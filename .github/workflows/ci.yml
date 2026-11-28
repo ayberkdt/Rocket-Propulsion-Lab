@@ -23,7 +23,59 @@ jobs:
         run: python -m ruff check .
       - name: Test
         run: python -m unittest discover -s tests -v
+      - name: Write offline verification evidence
+        if: always()
+        run: python -m scripts.vv --json vv-offline/evidence.json --markdown vv-offline/summary.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-python-${{ matrix.python-version }}
+          path: vv-offline/
       - name: Build source and wheel distributions
         run: |
           python -m pip install build
           python -m build
+
+  combustion-verification:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Cantera reference version and test tools
+        run: python -m pip install -e ".[dev,kinetics]" "cantera==3.2.0"
+      - name: Install verified NASA CEA 3.3.4 release assets
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "rplab-cea-3.3.4"
+          New-Item -Path $root -ItemType Directory | Out-Null
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/nasa/cea/releases/tags/v3.3.4" -TimeoutSec 30
+          foreach ($name in @("cea.exe", "thermo.lib", "trans.lib")) {
+            $candidates = @($release.assets | Where-Object { $_.name -like ("cea-cli-windows-amd64-gfortran*__" + $name) })
+            if ($candidates.Count -ne 1 -or $candidates[0].digest -notmatch "^sha256:[0-9a-f]{64}$") {
+              throw "Invalid CEA release metadata for $name"
+            }
+            $asset = $candidates[0]
+            $file = Join-Path $root $name
+            Invoke-WebRequest -Uri "$($asset.browser_download_url)?download=1" -TimeoutSec 30 -OutFile $file
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $asset.digest.Substring(7)) {
+              throw "SHA-256 verification failed for $name"
+            }
+          }
+          @(
+            "RPLAB_CEA_EXECUTABLE=$(Join-Path $root 'cea.exe')"
+            "RPLAB_CEA_LIBRARY_DIRECTORY=$root"
+            "RPLAB_CEA_INVOCATION=input-argument"
+            "RPLAB_CEA_VERSION=3.3.4"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify combustion, finite-rate integration, and HTTP contracts
+        run: python -m pytest -q tests/test_combustion.py tests/test_finite_rate_reactor.py tests/test_http_server.py
+      - name: Require live external reference verification
+        if: always()
+        run: python -m scripts.vv --require-external --json vv-external/evidence.json --markdown vv-external/summary.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-live-nasa-cea
+          path: vv-external/

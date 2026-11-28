@@ -1,9 +1,18 @@
 """Connections between static, total, and process thermodynamic states."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
-from math import isfinite, log, sqrt
+from math import exp, expm1, isfinite, log1p, sqrt
+from typing import TYPE_CHECKING
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.numerics import positive_log_ratio
+
+from .frozen_gas import calculate_frozen_gas_process, complete_frozen_gas_state
+
+if TYPE_CHECKING:
+    from rocket_propulsion.thermochemistry import Mixture
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +60,7 @@ def calculate_stagnation_state(
     static_temperature_k: float,
     gamma: float = 1.4,
     gas_constant_j_kg_k: float = 287.05,
+    mixture: Mixture | None = None,
 ) -> StagnationState:
     """Connect a static perfect-gas flow state to its stagnation state.
 
@@ -59,8 +69,9 @@ def calculate_stagnation_state(
     pressure minus static pressure at finite Mach number.
     """
 
+    if not isfinite(mach) or mach < 0.0:
+        raise DomainError("Mach number must be finite and non-negative.", field="mach")
     for value, label in (
-        (mach, "Mach number"),
         (static_pressure_pa, "Static pressure"),
         (static_temperature_k, "Static temperature"),
         (gas_constant_j_kg_k, "Specific gas constant"),
@@ -69,13 +80,54 @@ def calculate_stagnation_state(
     if not isfinite(gamma) or gamma <= 1.0:
         raise DomainError("Gamma must be finite and greater than one.")
 
-    factor = 1.0 + 0.5 * (gamma - 1.0) * mach**2
+    if mixture is not None:
+        static = complete_frozen_gas_state(
+            mixture,
+            temperature_k=static_temperature_k,
+            pressure_pa=static_pressure_pa,
+        )
+        velocity = mach * static.speed_of_sound_m_s
+        total = (
+            static
+            if mach == 0.0
+            else complete_frozen_gas_state(
+                mixture,
+                input_pair="HS",
+                enthalpy_j_kg=static.enthalpy_j_kg + 0.5 * velocity * velocity,
+                entropy_j_kg_k=static.entropy_j_kg_k,
+            )
+        )
+        return StagnationState(
+            mach,
+            static_pressure_pa,
+            static_temperature_k,
+            static.density_kg_m3,
+            total.pressure_pa,
+            total.temperature_k,
+            total.density_kg_m3,
+            static.speed_of_sound_m_s,
+            velocity,
+            0.5 * static.density_kg_m3 * velocity * velocity,
+            static.enthalpy_j_kg,
+            total.enthalpy_j_kg,
+        )
+
+    increment = 0.5 * (gamma - 1.0) * mach * mach
+    log_factor = log1p(increment)
     static_density = static_pressure_pa / (gas_constant_j_kg_k * static_temperature_k)
-    stagnation_temperature = static_temperature_k * factor
-    stagnation_pressure = static_pressure_pa * factor ** (gamma / (gamma - 1.0))
-    stagnation_density = static_density * factor ** (1.0 / (gamma - 1.0))
+    stagnation_temperature = static_temperature_k * (1.0 + increment)
+    try:
+        stagnation_pressure = static_pressure_pa * exp(log_factor * gamma / (gamma - 1.0))
+        stagnation_density = static_density * exp(log_factor / (gamma - 1.0))
+    except OverflowError as error:
+        raise DomainError("The stagnation state exceeds the SI float range.") from error
     speed_of_sound = sqrt(gamma * gas_constant_j_kg_k * static_temperature_k)
     velocity = mach * speed_of_sound
+    if not all(
+        isfinite(value)
+        for value in (velocity, stagnation_temperature, stagnation_pressure, stagnation_density)
+    ):
+        raise DomainError("The stagnation state exceeds the SI float range.")
     cp = gamma * gas_constant_j_kg_k / (gamma - 1.0)
     return StagnationState(
         mach=mach,
@@ -87,7 +139,7 @@ def calculate_stagnation_state(
         stagnation_density_kg_m3=stagnation_density,
         speed_of_sound_m_s=speed_of_sound,
         velocity_m_s=velocity,
-        dynamic_pressure_pa=0.5 * static_density * velocity**2,
+        dynamic_pressure_pa=0.5 * static_density * velocity * velocity,
         static_enthalpy_j_kg=cp * static_temperature_k,
         stagnation_enthalpy_j_kg=cp * stagnation_temperature,
     )
@@ -101,6 +153,7 @@ def calculate_isentropic_process(
     efficiency: float = 1.0,
     gamma: float = 1.4,
     gas_constant_j_kg_k: float = 287.05,
+    mixture: Mixture | None = None,
 ) -> IsentropicProcessResult:
     """Calculate ideal and efficiency-corrected compression or expansion.
 
@@ -123,30 +176,57 @@ def calculate_isentropic_process(
     if outlet_pressure_pa == inlet_pressure_pa:
         raise DomainError("Inlet and outlet pressures must differ.")
 
-    pressure_ratio = outlet_pressure_pa / inlet_pressure_pa
-    ideal_temperature = inlet_temperature_k * pressure_ratio ** ((gamma - 1.0) / gamma)
-    if pressure_ratio > 1.0:
-        process = "compression"
-        actual_temperature = inlet_temperature_k + (
-            ideal_temperature - inlet_temperature_k
-        ) / efficiency
-    else:
-        process = "expansion"
-        actual_temperature = inlet_temperature_k - efficiency * (
-            inlet_temperature_k - ideal_temperature
+    if mixture is not None:
+        state = calculate_frozen_gas_process(
+            mixture,
+            inlet_temperature_k=inlet_temperature_k,
+            inlet_pressure_pa=inlet_pressure_pa,
+            outlet_pressure_pa=outlet_pressure_pa,
+            efficiency=efficiency,
+        )
+        return IsentropicProcessResult(
+            state.process,
+            inlet_pressure_pa,
+            outlet_pressure_pa,
+            inlet_temperature_k,
+            state.isentropic_outlet.temperature_k,
+            state.outlet.temperature_k,
+            efficiency,
+            state.specific_work_input_j_kg,
+            state.entropy_generation_j_kg_k,
         )
 
+    log_ratio = positive_log_ratio(outlet_pressure_pa, inlet_pressure_pa)
+    log_ideal_temperature_ratio = log_ratio * (gamma - 1.0) / gamma
+    try:
+        ideal_change = expm1(log_ideal_temperature_ratio)
+        ideal_temperature = inlet_temperature_k * exp(log_ideal_temperature_ratio)
+    except OverflowError as error:
+        raise DomainError("The isentropic outlet exceeds the SI float range.") from error
+    compression = log_ratio > 0.0
+    actual_change = ideal_change / efficiency if compression else ideal_change * efficiency
+    if efficiency == 1.0:
+        actual_temperature = ideal_temperature
+        actual_log_temperature_ratio = log_ideal_temperature_ratio
+    elif actual_change > -0.5:
+        actual_temperature = inlet_temperature_k * (1.0 + actual_change)
+        actual_log_temperature_ratio = log1p(actual_change)
+    else:
+        actual_temperature = (
+            inlet_temperature_k * (1.0 - efficiency) + efficiency * ideal_temperature
+        )
+        actual_log_temperature_ratio = positive_log_ratio(actual_temperature, inlet_temperature_k)
+    if not all(isfinite(value) and value > 0 for value in (ideal_temperature, actual_temperature)):
+        raise DomainError("The isentropic outlet exceeds the SI float range.")
     cp = gamma * gas_constant_j_kg_k / (gamma - 1.0)
     return IsentropicProcessResult(
-        process=process,
+        process="compression" if compression else "expansion",
         inlet_pressure_pa=inlet_pressure_pa,
         outlet_pressure_pa=outlet_pressure_pa,
         inlet_temperature_k=inlet_temperature_k,
         ideal_outlet_temperature_k=ideal_temperature,
         actual_outlet_temperature_k=actual_temperature,
         efficiency=efficiency,
-        specific_work_j_kg=cp * (actual_temperature - inlet_temperature_k),
-        entropy_change_j_kg_k=cp * log(actual_temperature / inlet_temperature_k)
-        - gas_constant_j_kg_k * log(pressure_ratio),
+        specific_work_j_kg=cp * inlet_temperature_k * actual_change,
+        entropy_change_j_kg_k=cp * actual_log_temperature_ratio - gas_constant_j_kg_k * log_ratio,
     )
-

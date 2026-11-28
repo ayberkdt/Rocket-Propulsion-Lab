@@ -123,10 +123,14 @@ acceptance gates, and the first three sprints are specified in
 - Implemented in the isolated propulsion core: a two-state dynamic liquid-line
   surrogate with hydraulic inertance/compliance, quadratic damping, explicit
   stored-mass closure, pressure/flow events and engine/feed-composed Jacobians
+- Implemented in the isolated propulsion core: stream-resolved performance
+  maps and a dual-regulated-feed bipropellant coupling with independent
+  oxidizer/fuel scales, O/F roots, component-limited depletion and a four-state
+  analytic Jacobian
 - Remaining: native Sidera wrapper for the propagation bridge, public HTTP
   API/UI surfaces for the isolated transient core,
   higher-order distributed water-hammer/priming models, regulator hysteresis,
-  ullage stratification,
+  ullage stratification, chamber/valve control states,
   calibrated uncertainty and
   discrepancy fields over the operating-condition surface, Sidera-side
   trajectory/pointing/epoch dispersion and broader

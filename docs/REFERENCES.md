@@ -107,6 +107,13 @@ relations. These primary NASA resources anchor terminology and screening values:
 - NASA NESC Technical Bulletin 22-03, **Treatment of Transient Pressure
   Events** — screening and design treatment for transient pressure and water
   hammer: <https://ntrs.nasa.gov/citations/20220006583>
+- NASA, **Simulation Analysis of Computer-Controlled Pressurization for Mixture
+  Ratio Control** — independent propellant-flow/tank-quantity feedback,
+  pressure targets, O/F regulation and residual-propellant reduction:
+  <https://ntrs.nasa.gov/citations/20050206420>
+- NASA, **Space Simulation Experiments on Reaction Control System Thruster
+  Plumes** — measured fast oxidizer/fuel flow-ratio variation during short
+  bipropellant pulses: <https://ntrs.nasa.gov/citations/19730002016>
 
 Stable identifiers and scopes are defined in
 `rocket_propulsion.propulsion.burns.references`. The transient public API is

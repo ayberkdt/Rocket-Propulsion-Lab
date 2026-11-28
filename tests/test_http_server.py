@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
@@ -10,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from rocket_propulsion.api.server import RocketPropulsionHandler
+from rocket_propulsion.thermochemistry import finite_rate_available
 
 
 class QuietHandler(RocketPropulsionHandler):
@@ -33,7 +35,9 @@ class HttpContractTests(unittest.TestCase):
         cls.server.server_close()
         cls.thread.join(timeout=2.0)
 
-    def post(self, path: str, payload: object) -> tuple[int, dict[str, object]]:
+    def post(
+        self, path: str, payload: object, *, timeout: float = 2.0
+    ) -> tuple[int, dict[str, object]]:
         request = Request(
             self.base_url + path,
             data=json.dumps(payload).encode("utf-8"),
@@ -41,7 +45,7 @@ class HttpContractTests(unittest.TestCase):
             method="POST",
         )
         try:
-            with urlopen(request, timeout=2.0) as response:
+            with urlopen(request, timeout=timeout) as response:
                 return response.status, json.load(response)
         except HTTPError as error:
             return error.code, json.load(error)
@@ -64,6 +68,124 @@ class HttpContractTests(unittest.TestCase):
         self.assertEqual(body["error"]["code"], "invalid_input")
         self.assertEqual(body["error"]["field"], "upstream_mach")
         self.assertIn("message", body["error"])
+
+    def test_duct_inverse_over_http_requires_branch_and_preserves_choking_margin(self) -> None:
+        key = "stagnation_temperature_deficit_fraction"
+        status, forward = self.post("/api/v1/duct-flow", {"model": "rayleigh", "mach": 2.0})
+        self.assertEqual(status, 200, forward)
+        deficit = forward["data"][key]
+        request = {"model": "rayleigh", "input_kind": key, "value": deficit}
+        status, rejected = self.post("/api/v1/duct-flow", request)
+        self.assertEqual(status, 400, rejected)
+        status, inverse = self.post("/api/v1/duct-flow", request | {"branch": "supersonic"})
+        self.assertEqual(status, 200, inverse)
+        self.assertAlmostEqual(inverse["data"]["mach"], 2.0, places=13)
+        self.assertAlmostEqual(inverse["data"][key], deficit, places=14)
+        self.assertEqual(inverse["meta"]["units"][key], "1")
+
+    @unittest.skipUnless(os.environ.get("RPLAB_CEA_EXECUTABLE"), "NASA CEA CLI is not configured.")
+    def test_cea_tv_over_http(self) -> None:
+        status, capabilities = self.post("/api/v1/chemistry-capabilities", {})
+        self.assertEqual(status, 200)
+        self.assertTrue(capabilities["data"]["providers"][1]["available"])
+        self.assertIn("TV", capabilities["data"]["providers"][1]["supports"])
+        status, body = self.post(
+            "/api/v1/equilibrium",
+            {
+                "provider": "cea",
+                "problem_type": "TV",
+                "reactants": {"N2": 1.0},
+                "temperature_k": 750.0,
+                "volume_m3": 8.31446261815324 * 750 / 200_000,
+            },
+            timeout=20.0,
+        )
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["data"]["problem_type"], "TV")
+        self.assertAlmostEqual(body["data"]["pressure_pa"], 200_000.0, delta=200.0)
+        self.assertLess(body["data"]["residuals"]["volume_relative"], 0.001)
+        self.assertEqual(body["meta"]["units"]["volume_m3"], "m³")
+
+    def test_multistream_combustion_over_http(self) -> None:
+        request = {
+            "pressure_pa": 101325,
+            "streams": [
+                {"composition": {"CH4": 1.0}, "mass_kg": 0.016, "temperature_k": 320},
+                {"composition": {"O2": 0.23, "N2": 0.77}, "basis": "mass",
+                 "mass_kg": 0.29, "temperature_k": 520},
+            ],
+        }
+        status, forward = self.post("/api/v1/combustion", request | {"outlet_temperature_k": 1600})
+        self.assertEqual(status, 200, forward)
+        heat = forward["data"]["heat_transfer_j"]
+        status, inverse = self.post("/api/v1/combustion", request | {"heat_transfer_j": heat})
+        self.assertEqual(status, 200, inverse)
+        self.assertAlmostEqual(inverse["data"]["products"]["temperature_k"], 1600, places=6)
+        self.assertLess(inverse["data"]["residuals"]["energy_relative"], 5e-10)
+        self.assertEqual(inverse["meta"]["units"]["heat_transfer_j_kg_inlet"], "J/kg")
+
+    @unittest.skipUnless(finite_rate_available(), "Cantera 3.2 kinetics extra is not installed.")
+    def test_finite_rate_reactor_over_http(self) -> None:
+        status, body = self.post("/api/v1/combustion/finite-rate", {
+            "composition": {"AR": 1.0},
+            "temperature_k": 500,
+            "pressure_pa": 100000,
+            "sample_times_s": [0.01, 0.03],
+        })
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["data"]["provider"], "Cantera")
+        self.assertEqual(body["data"]["states"][-1]["time_s"], 0.03)
+        self.assertEqual(body["meta"]["units"]["time_s"], "s")
+
+    def test_thermally_perfect_nozzle_over_http(self) -> None:
+        status, body = self.post("/api/v1/nozzle-flow", {
+            "composition": {"N2": 0.8, "O2": 0.2},
+            "stations": [
+                {"x_m": 0.0, "area_m2": 0.02},
+                {"x_m": 0.1, "area_m2": 0.01},
+                {"x_m": 0.4, "area_m2": 0.03},
+            ],
+            "stagnation_temperature_k": 1500.0,
+            "stagnation_pressure_pa": 200_000.0,
+            "back_pressure_pa": 145_000.0,
+        })
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["data"]["regime"], "internal_normal_shock")
+        self.assertAlmostEqual(body["data"]["exit"]["pressure_pa"], 145_000.0, places=5)
+        self.assertLess(body["data"]["shock"]["momentum_relative_residual"], 2.0e-9)
+        self.assertIn("NASA/TP-2002-211556", body["meta"]["references"])
+
+    def test_frozen_state_inverse_over_http(self) -> None:
+        gas = {"composition": {"N2": 0.75, "CO2": 0.25}}
+        status, forward = self.post(
+            "/api/v1/frozen-gas-state", gas | {"temperature_k": 1200, "pressure_pa": 2e5},
+        )
+        self.assertEqual(status, 200, forward)
+        state = forward["data"]
+        status, inverse = self.post(
+            "/api/v1/frozen-gas-state", gas | {
+                "input_pair": "DS", "density_kg_m3": state["density_kg_m3"],
+                "entropy_j_kg_k": state["entropy_j_kg_k"],
+            },
+        )
+        self.assertEqual(status, 200, inverse)
+        self.assertAlmostEqual(inverse["data"]["temperature_k"], 1200.0, places=6)
+        self.assertEqual(inverse["meta"]["units"]["chemical_potential_j_mol"], "J/mol")
+
+    def test_entropy_and_volume_equilibrium_over_http(self) -> None:
+        gas = {"reactants": {"N2": 1}, "volume_m3": 0.05}
+        status, reference = self.post(
+            "/api/v1/equilibrium", gas | {"problem_type": "TV", "temperature_k": 500},
+        )
+        self.assertEqual(status, 200, reference)
+        status, solved = self.post(
+            "/api/v1/equilibrium", gas | {
+                "problem_type": "SV", "target_entropy_j_k": reference["data"]["entropy_j_k"],
+            },
+        )
+        self.assertEqual(status, 200, solved)
+        self.assertAlmostEqual(solved["data"]["temperature_k"], 500, places=6)
+        self.assertLess(solved["data"]["optimality"]["chemical_stationarity_rt"], 5e-10)
 
     def test_unknown_route_is_structured_not_found(self) -> None:
         status, body = self.post("/api/v1/not-real", {})

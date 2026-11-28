@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "id": "coesa1976-geopotential",
+      "model": "standard-atmosphere",
+      "source": {
+        "title": "U.S. Standard Atmosphere, 1976",
+        "url": "https://ntrs.nasa.gov/citations/19770009539",
+        "kind": "published_calculation",
+        "revision": "NASA-TM-X-74335",
+        "artifact_sha256": "23eb6b68346d4abc6071fc598872d51c40cf8c613d1a5d1006c6261bcd09dcea"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "pressure_pa": {
+          "unit": "Pa",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 6e-05,
+          "rationale": "Five-significant-digit publication and layer constants."
+        }
+      },
+      "rows": [
+        {"id": "h0", "location": "Table I, p. 52, H=0 m, P(mb) converted to Pa", "inputs": {"altitude_m": 0}, "expected": {"pressure_pa": 101325.0}},
+        {"id": "h500", "location": "Table I, p. 52, H=500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 500}, "expected": {"pressure_pa": 95460.0}},
+        {"id": "h3000", "location": "Table I, p. 54, H=3000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 3000}, "expected": {"pressure_pa": 70108.0}},
+        {"id": "h3500", "location": "Table I, p. 54, H=3500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 3500}, "expected": {"pressure_pa": 65764.0}},
+        {"id": "h4000", "location": "Table I, p. 54, H=4000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 4000}, "expected": {"pressure_pa": 61640.0}},
+        {"id": "h4500", "location": "Table I, p. 54, H=4500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 4500}, "expected": {"pressure_pa": 57728.0}},
+        {"id": "h5000", "location": "Table I, p. 54, H=5000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 5000}, "expected": {"pressure_pa": 54019.0}},
+        {"id": "h5500", "location": "Table I, p. 54, H=5500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 5500}, "expected": {"pressure_pa": 50506.0}},
+        {"id": "h6000", "location": "Table I, p. 54, H=6000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 6000}, "expected": {"pressure_pa": 47181.0}},
+        {"id": "h6500", "location": "Table I, p. 54, H=6500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 6500}, "expected": {"pressure_pa": 44034.0}},
+        {"id": "h7000", "location": "Table I, p. 56, H=7000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 7000}, "expected": {"pressure_pa": 41060.0}},
+        {"id": "h7500", "location": "Table I, p. 56, H=7500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 7500}, "expected": {"pressure_pa": 38251.0}},
+        {"id": "h8000", "location": "Table I, p. 56, H=8000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 8000}, "expected": {"pressure_pa": 35599.0}},
+        {"id": "h8500", "location": "Table I, p. 56, H=8500 m, P(mb) converted to Pa", "inputs": {"altitude_m": 8500}, "expected": {"pressure_pa": 33099.0}},
+        {"id": "h11000", "location": "Table I, p. 58, H=11000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 11000}, "expected": {"pressure_pa": 22632.0}},
+        {"id": "h12000", "location": "Table I, p. 58, H=12000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 12000}, "expected": {"pressure_pa": 19330.0}},
+        {"id": "h13000", "location": "Table I, p. 58, H=13000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 13000}, "expected": {"pressure_pa": 16510.0}},
+        {"id": "h14000", "location": "Table I, p. 58, H=14000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 14000}, "expected": {"pressure_pa": 14101.0}},
+        {"id": "h19000", "location": "Table I, p. 60, H=19000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 19000}, "expected": {"pressure_pa": 6410.0}},
+        {"id": "h20000", "location": "Table I, p. 60, H=20000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 20000}, "expected": {"pressure_pa": 5474.8}},
+        {"id": "h21000", "location": "Table I, p. 60, H=21000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 21000}, "expected": {"pressure_pa": 4677.8}},
+        {"id": "h22000", "location": "Table I, p. 60, H=22000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 22000}, "expected": {"pressure_pa": 3999.7}},
+        {"id": "h27000", "location": "Table I, p. 62, H=27000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 27000}, "expected": {"pressure_pa": 1847.4}},
+        {"id": "h28000", "location": "Table I, p. 62, H=28000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 28000}, "expected": {"pressure_pa": 1586.2}},
+        {"id": "h29000", "location": "Table I, p. 62, H=29000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 29000}, "expected": {"pressure_pa": 1362.9}},
+        {"id": "h30000", "location": "Table I, p. 62, H=30000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 30000}, "expected": {"pressure_pa": 1171.8}},
+        {"id": "h31000", "location": "Table I, p. 62, H=31000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 31000}, "expected": {"pressure_pa": 1008.2}},
+        {"id": "h32000", "location": "Table I, p. 62, H=32000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 32000}, "expected": {"pressure_pa": 868.01}},
+        {"id": "h34000", "location": "Table I, p. 62, H=34000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 34000}, "expected": {"pressure_pa": 646.12}},
+        {"id": "h36000", "location": "Table I, p. 62, H=36000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 36000}, "expected": {"pressure_pa": 484.31}},
+        {"id": "h38000", "location": "Table I, p. 64, H=38000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 38000}, "expected": {"pressure_pa": 365.45}},
+        {"id": "h40000", "location": "Table I, p. 64, H=40000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 40000}, "expected": {"pressure_pa": 277.52}},
+        {"id": "h42000", "location": "Table I, p. 64, H=42000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 42000}, "expected": {"pressure_pa": 212.02}},
+        {"id": "h44000", "location": "Table I, p. 64, H=44000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 44000}, "expected": {"pressure_pa": 162.93}},
+        {"id": "h60000", "location": "Table I, p. 66, H=60000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 60000}, "expected": {"pressure_pa": 20.314}},
+        {"id": "h65000", "location": "Table I, p. 66, H=65000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 65000}, "expected": {"pressure_pa": 9.922}},
+        {"id": "h70000", "location": "Table I, p. 66, H=70000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 70000}, "expected": {"pressure_pa": 4.6342}},
+        {"id": "h75000", "location": "Table I, p. 66, H=75000 m, P(mb) converted to Pa", "inputs": {"altitude_m": 75000}, "expected": {"pressure_pa": 2.0679}},
+        {"id": "h84852", "location": "Table I, p. 68, H=84852 m, P(mb) converted to Pa", "inputs": {"altitude_m": 84852}, "expected": {"pressure_pa": 0.37338}}
+      ]
+    }
+  ]
+}

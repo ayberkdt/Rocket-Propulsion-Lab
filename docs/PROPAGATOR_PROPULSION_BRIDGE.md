@@ -115,6 +115,14 @@ evaluation drains the tank with line flow, drives compliant storage with the
 difference between line and engine flow, and inserts the engine demand
 gradient into the line-state Jacobian. See `DYNAMIC_FEED_LINE.md`.
 
+For multi-stream engines, `RectilinearStreamPerformanceSurface` scales force
+and every named propellant stream independently. The bridge reconstructs total
+vehicle mass flow from those streams and returns component-specific condition
+partials. `BipropellantDynamicFeedCoupling` uses that contract to connect two
+regulated tanks and lines without forcing oxidizer and fuel to share one flow
+scale. See `STREAM_RESOLVED_PERFORMANCE.md` and
+`BIPROPELLANT_DYNAMIC_FEED.md`.
+
 ## Integrity and refusal rules
 
 Construction reopens and verifies the source artifact through its public hash

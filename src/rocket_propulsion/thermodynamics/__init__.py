@@ -6,6 +6,13 @@ from .flow_state import (
     calculate_isentropic_process,
     calculate_stagnation_state,
 )
+from .frozen_gas import (
+    FrozenGasChemicalPotential,
+    FrozenGasProcess,
+    FrozenGasState,
+    calculate_frozen_gas_process,
+    complete_frozen_gas_state,
+)
 from .heat_transfer import (
     BartzHeatTransferResult,
     HeatFluxStation,
@@ -17,6 +24,9 @@ from .regenerative import RegenerativeCoolingResult, calculate_regenerative_cool
 
 __all__ = [
     "BartzHeatTransferResult",
+    "FrozenGasChemicalPotential",
+    "FrozenGasProcess",
+    "FrozenGasState",
     "HeatFluxStation",
     "IdealGasState",
     "IsentropicProcessResult",
@@ -25,9 +35,11 @@ __all__ = [
     "RegenerativeCoolingResult",
     "StagnationState",
     "calculate_bartz_heat_transfer",
+    "calculate_frozen_gas_process",
     "calculate_isentropic_process",
     "calculate_polytropic_process",
     "calculate_regenerative_cooling",
     "calculate_stagnation_state",
+    "complete_frozen_gas_state",
     "complete_ideal_gas_state",
 ]

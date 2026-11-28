@@ -44,6 +44,18 @@ class SpeciesPropertyTests(unittest.TestCase):
             get_species("H2O").properties(6_001.0)
         self.assertEqual(context.exception.code, "property_temperature_out_of_range")
 
+    def test_absolute_enthalpy_and_entropy_match_on_both_sides_of_every_fit_knot(self) -> None:
+        from itertools import pairwise
+
+        for species in species_catalog().values():
+            for lower, upper in pairwise(species.intervals):
+                t = lower.maximum_temperature_k
+                with self.subTest(species=species.key, knot=t):
+                    self.assertAlmostEqual(lower.enthalpy_molar_j_mol(t), upper.enthalpy_molar_j_mol(t),
+                                           places=8)
+                    self.assertAlmostEqual(lower.entropy_molar_j_mol_k(t), upper.entropy_molar_j_mol_k(t),
+                                           places=10)
+
     def test_species_enthalpy_and_entropy_inverse(self) -> None:
         species = get_species("H2O")
         state = species.properties(3_500.0)

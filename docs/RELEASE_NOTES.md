@@ -127,6 +127,21 @@
 - Added central-finite-difference checks of the fully composed dynamic-line
   Jacobian, inactive-engine relaxation behavior, double-resistance refusal,
   reference/docstring audit coverage, documentation and a runnable example.
+- Added `rocket_propulsion_stream_performance_surface_v1`, a hash-verified
+  complete rectilinear engine map with independent force and named-stream flow
+  scales, analytic per-stream condition gradients, strict no-extrapolation and
+  validity event roots.
+- Extended the propagator bridge to rebuild total mass flow from independently
+  scaled streams while preserving total/component mass derivatives, parameter
+  derivatives, condition Jacobians, discontinuity timing, and backward
+  compatibility with the original total-flow surface.
+- Added `rocket_propulsion_bipropellant_dynamic_feed_v1`, composing two
+  regulated tanks, two liquid-line states per leg, stream-resolved engine
+  demand, active O/F cutoff roots, first-component depletion prediction,
+  two independent mass-closure residuals, and a four-state analytic Jacobian.
+- Added fully composed central-finite-difference tests for all four line-state
+  columns, both feed-state blocks, acceleration, individual component drains,
+  total vehicle mass and mixture-ratio derivatives.
 
 ## 0.9.0 — engineering preview
 

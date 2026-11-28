@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "id": "tp3447-nitrogen",
+      "model": "thermal-nozzle",
+      "source": {
+        "title": "Witte and Tatum, Computer Code for Determination of Thermally Perfect Gas Properties",
+        "url": "https://ntrs.nasa.gov/citations/19950005582",
+        "kind": "published_calculation",
+        "revision": "NASA TP-3447, 1994",
+        "artifact_sha256": "6ba1d6464b22b934191f706b7bbcc4350182217ada66a386d9f64b1ca2efba21"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "mach": {
+          "unit": "1",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        },
+        "temperature_k": {
+          "unit": "K",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        },
+        "pressure_total_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        },
+        "downstream_mach": {
+          "unit": "1",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        },
+        "shock_pressure_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        },
+        "shock_stagnation_pressure_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.0,
+          "relative_tolerance": 0.0015,
+          "rationale": "Four-significant-digit table area and different nitrogen polynomial fits."
+        }
+      },
+      "rows": [
+        {"id": "area-1p635", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=1.635", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 1.635}, "expected": {"mach": 1.907, "temperature_k": 1950.0, "pressure_total_ratio": 0.1509, "downstream_mach": 0.5804, "shock_pressure_ratio": 3.996, "shock_stagnation_pressure_ratio": 0.7454}},
+        {"id": "area-1p8", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=1.8", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 1.8}, "expected": {"mach": 2.011, "temperature_k": 1875.0, "pressure_total_ratio": 0.1274, "downstream_mach": 0.5603, "shock_pressure_ratio": 4.46, "shock_stagnation_pressure_ratio": 0.6928}},
+        {"id": "area-1p994", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=1.994", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 1.994}, "expected": {"mach": 2.116, "temperature_k": 1800.0, "pressure_total_ratio": 0.1069, "downstream_mach": 0.5423, "shock_pressure_ratio": 4.962, "shock_stagnation_pressure_ratio": 0.639}},
+        {"id": "area-2p312", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=2.312", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 2.312}, "expected": {"mach": 2.262, "temperature_k": 1700.0, "pressure_total_ratio": 0.08379, "downstream_mach": 0.5209, "shock_pressure_ratio": 5.696, "shock_stagnation_pressure_ratio": 0.5667}},
+        {"id": "area-2p714", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=2.714", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 2.714}, "expected": {"mach": 2.415, "temperature_k": 1600.0, "pressure_total_ratio": 0.0648, "downstream_mach": 0.502, "shock_pressure_ratio": 6.519, "shock_stagnation_pressure_ratio": 0.4956}},
+        {"id": "area-3p23", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=3.23", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 3.23}, "expected": {"mach": 2.575, "temperature_k": 1500.0, "pressure_total_ratio": 0.04939, "downstream_mach": 0.4851, "shock_pressure_ratio": 7.447, "shock_stagnation_pressure_ratio": 0.427}},
+        {"id": "area-3p897", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=3.897", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 3.897}, "expected": {"mach": 2.745, "temperature_k": 1400.0, "pressure_total_ratio": 0.03704, "downstream_mach": 0.4701, "shock_pressure_ratio": 8.503, "shock_stagnation_pressure_ratio": 0.3624}},
+        {"id": "area-4p774", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=4.774", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 4.774}, "expected": {"mach": 2.927, "temperature_k": 1300.0, "pressure_total_ratio": 0.02727, "downstream_mach": 0.4565, "shock_pressure_ratio": 9.714, "shock_stagnation_pressure_ratio": 0.3025}},
+        {"id": "area-5p947", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=5.947", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 5.947}, "expected": {"mach": 3.124, "temperature_k": 1200.0, "pressure_total_ratio": 0.01967, "downstream_mach": 0.4442, "shock_pressure_ratio": 11.12, "shock_stagnation_pressure_ratio": 0.248}},
+        {"id": "area-7p546", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=7.546", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 7.546}, "expected": {"mach": 3.338, "temperature_k": 1100.0, "pressure_total_ratio": 0.01386, "downstream_mach": 0.433, "shock_pressure_ratio": 12.77, "shock_stagnation_pressure_ratio": 0.1994}},
+        {"id": "area-9p776", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=9.776", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 9.776}, "expected": {"mach": 3.575, "temperature_k": 1000.0, "pressure_total_ratio": 0.009496, "downstream_mach": 0.4229, "shock_pressure_ratio": 14.74, "shock_stagnation_pressure_ratio": 0.1568}},
+        {"id": "area-12p98", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=12.98", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 12.98}, "expected": {"mach": 3.841, "temperature_k": 900.0, "pressure_total_ratio": 0.006297, "downstream_mach": 0.4136, "shock_pressure_ratio": 17.13, "shock_stagnation_pressure_ratio": 0.1203}},
+        {"id": "area-17p72", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=17.72", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 17.72}, "expected": {"mach": 4.145, "temperature_k": 800.0, "pressure_total_ratio": 0.004015, "downstream_mach": 0.4052, "shock_pressure_ratio": 20.1, "shock_stagnation_pressure_ratio": 0.08959}},
+        {"id": "area-25p04", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=25.04", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 25.04}, "expected": {"mach": 4.5, "temperature_k": 700.0, "pressure_total_ratio": 0.002437, "downstream_mach": 0.3974, "shock_pressure_ratio": 23.89, "shock_stagnation_pressure_ratio": 0.06439}},
+        {"id": "area-37p03", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=37.03", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 37.03}, "expected": {"mach": 4.932, "temperature_k": 600.0, "pressure_total_ratio": 0.001387, "downstream_mach": 0.3903, "shock_pressure_ratio": 28.92, "shock_stagnation_pressure_ratio": 0.0442}},
+        {"id": "area-58p32", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=58.32", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 58.32}, "expected": {"mach": 5.48, "temperature_k": 500.0, "pressure_total_ratio": 0.0007211, "downstream_mach": 0.3838, "shock_pressure_ratio": 35.93, "shock_stagnation_pressure_ratio": 0.02846}},
+        {"id": "area-101", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=101", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 101.0}, "expected": {"mach": 6.216, "temperature_k": 400.0, "pressure_total_ratio": 0.0003274, "downstream_mach": 0.3776, "shock_pressure_ratio": 46.43, "shock_stagnation_pressure_ratio": 0.01665}},
+        {"id": "area-204p7", "location": "Table 15, p. 55, nitrogen, Tt=3000 K, A/A*=204.7", "inputs": {"species": "N2", "stagnation_temperature_k": 3000, "area_ratio": 204.7}, "expected": {"mach": 7.286, "temperature_k": 300.0, "pressure_total_ratio": 0.0001193, "downstream_mach": 0.3719, "shock_pressure_ratio": 63.9, "shock_stagnation_pressure_ratio": 0.008327}}
+      ]
+    }
+  ]
+}

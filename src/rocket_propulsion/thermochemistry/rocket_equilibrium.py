@@ -14,6 +14,7 @@ from rocket_propulsion.compressible.nozzle import (
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 
+from .combustion import CombustionStream, solve_combustion
 from .equilibrium import (
     EquilibriumProblem,
     EquilibriumProvider,
@@ -164,7 +165,7 @@ def reactants_for_mass_ratio(pair: PropellantPair, ratio: float) -> dict[str, fl
 def _isentropic_equilibrium_exit(
     *,
     chamber: EquilibriumResult,
-    problem: EquilibriumProblem,
+    reactants: Mapping[str, float],
     provider: EquilibriumProvider,
     exit_pressure_pa: float,
     exit_area_m2: float,
@@ -182,10 +183,9 @@ def _isentropic_equilibrium_exit(
         nonlocal latest
         latest = provider.solve(
             EquilibriumProblem.tp(
-                {item.species: item.moles for item in problem.reactants},
+                reactants,
                 temperature_k=temperature,
                 pressure_pa=exit_pressure_pa,
-                candidate_species=problem.candidate_species,
             )
         )
         return (latest.entropy_j_k - target_entropy) / max(abs(target_entropy), 1.0)
@@ -250,12 +250,12 @@ def compare_nozzle_chemistry(
     """Compare frozen and experimental equilibrium nozzle expansion."""
 
     active_provider = provider or LocalEquilibriumProvider()
-    chamber_problem = EquilibriumProblem.hp(
-        reactants,
+    chamber = solve_combustion(
+        (CombustionStream.from_moles(reactants, temperature_k=reactant_temperature_k),),
         pressure_pa=chamber_pressure_pa,
-        reactant_temperature_k=reactant_temperature_k,
-    )
-    chamber = active_provider.solve(chamber_problem)
+        product_set="core",
+        provider=active_provider,
+    ).products
     frozen = calculate_ideal_nozzle(
         chamber_pressure_pa=chamber_pressure_pa,
         chamber_temperature_k=chamber.temperature_k,
@@ -267,7 +267,7 @@ def compare_nozzle_chemistry(
     )
     equilibrium = _isentropic_equilibrium_exit(
         chamber=chamber,
-        problem=chamber_problem,
+        reactants=reactants,
         provider=active_provider,
         exit_pressure_pa=frozen.exit_pressure_pa,
         exit_area_m2=frozen.exit_area_m2,

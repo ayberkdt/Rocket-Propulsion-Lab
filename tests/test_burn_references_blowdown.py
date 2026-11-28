@@ -14,6 +14,7 @@ from rocket_propulsion.propulsion.burns import (
     PressurePerformanceLaw,
     PressurePerformanceSample,
     PressurePerformanceTable,
+    bipropellant,
     blowdown,
     burn_reference,
     calibration,
@@ -31,8 +32,10 @@ from rocket_propulsion.propulsion.burns import (
     scenarios,
     sequence,
     simulate_pressure_fed_blowdown,
+    stream_performance,
     tabulated,
     uncertainty,
+    vectoring,
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
@@ -74,6 +77,7 @@ class BurnReferenceTests(unittest.TestCase):
     def test_public_transient_types_and_functions_carry_references(self) -> None:
         modules = (
             references,
+            bipropellant,
             response,
             sequence,
             cluster,
@@ -90,6 +94,8 @@ class BurnReferenceTests(unittest.TestCase):
             feed_line,
             feed_system,
             propagator,
+            stream_performance,
+            vectoring,
         )
         missing: list[str] = []
         for module in modules:

@@ -642,13 +642,13 @@ _ATMOSPHERE_LAYERS = (
 
 
 def standard_atmosphere_pressure_pa(altitude_m: float) -> float:
-    """Return 1976 standard-atmosphere pressure through 84.852 km."""
+    """Return 1976 standard-atmosphere pressure through 84.852 km geopotential height."""
 
     if not isfinite(altitude_m) or not 0.0 <= altitude_m <= 84_852.0:
         raise DomainError("Altitude must be between 0 and 84,852 m.", field="altitude_m")
     gravity = 9.80665
     molar_mass = 0.0289644
-    universal_gas_constant = 8.3144598
+    universal_gas_constant = 8.31432
     layer = _ATMOSPHERE_LAYERS[0]
     for candidate in _ATMOSPHERE_LAYERS:
         if candidate[0] <= altitude_m:

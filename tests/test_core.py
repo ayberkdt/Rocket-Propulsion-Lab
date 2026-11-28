@@ -4,10 +4,12 @@ import unittest
 
 from rocket_propulsion.core import (
     ConvergenceError,
+    DomainError,
     InputError,
     from_si,
     get_unit,
     solve_bisect_monotonic,
+    solve_bracketed_newton,
     to_si,
 )
 
@@ -50,6 +52,27 @@ class NumericalEvidenceTests(unittest.TestCase):
         self.assertEqual(error.code, "non_convergence")
         self.assertEqual(error.details["iterations"], 1)
         self.assertIn("residual", error.details)
+
+    def test_bracketed_newton_handles_decreasing_function_and_endpoint(self) -> None:
+        root = solve_bracketed_newton(lambda x: (2.0 - x**2, -2.0 * x), 0.0, 2.0)
+        self.assertAlmostEqual(root.value**2, 2.0, places=11)
+        self.assertEqual(root.method, "bracketed-newton")
+        endpoint = solve_bracketed_newton(lambda x: (x - 4.0, 1.0), 0.0, 4.0)
+        self.assertEqual(endpoint.value, 4.0)
+        self.assertEqual(endpoint.iterations, 0)
+
+    def test_bracketed_newton_falls_back_if_derivative_is_unusable(self) -> None:
+        root = solve_bracketed_newton(lambda x: (x**2 - 2.0, float("nan")), 0.0, 2.0)
+        self.assertAlmostEqual(root.value**2, 2.0, places=11)
+        self.assertGreater(root.iterations, 20)
+
+    def test_bracketed_newton_reports_unsafe_bracket_and_iteration_limit(self) -> None:
+        with self.assertRaises(DomainError) as missing:
+            solve_bracketed_newton(lambda x: (x**2 + 1, 2 * x), 0.0, 2.0)
+        self.assertEqual(missing.exception.code, "target_not_bracketed")
+        with self.assertRaises(ConvergenceError) as limited:
+            solve_bracketed_newton(lambda x: (x**2 - 2.0, 2 * x), 0.0, 2.0, max_iterations=1)
+        self.assertEqual(limited.exception.details["iterations"], 1)
 
 
 if __name__ == "__main__":

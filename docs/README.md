@@ -23,6 +23,10 @@
 - `DYNAMIC_FEED_LINE.md` defines the propagated liquid-flow/manifold-pressure
   states, conservation law, cutoff roots and composed Jacobians used to add a
   calibrated first feed-line mode to an orbit propagator.
+- `STREAM_RESOLVED_PERFORMANCE.md` defines bounded engine maps with independent
+  force and named propellant-stream response and gradients.
+- `BIPROPELLANT_DYNAMIC_FEED.md` defines the dual-tank, dual-line O/F and
+  component-depletion coupling intended for a future native Sidera wrapper.
 
 Equations live next to their implementation in Python docstrings so the code and
 documentation cannot drift independently.

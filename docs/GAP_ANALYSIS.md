@@ -26,9 +26,11 @@ and what would require a higher-fidelity model.
 | Component efficiency process | Implemented | Lumped compressor/turbine/nozzle efficiency |
 | Polytropic P-v path and first law | Implemented | Quasistatic closed system |
 | Variable heat capacity | Implemented | NASA Glenn subset, 200–6000 K, no extrapolation |
-| Frozen ideal-gas mixtures | Implemented | Ten H/C/N/O combustion species, ideal mixing |
-| Combustion equilibrium | Partial | Local experimental Gibbs solver and external CEA adapter; nine-point CEA gate remains |
-| Dissociation / finite-rate chemistry | Open | Required at rocket chamber temperatures |
+| Frozen ideal-gas mixtures | Implemented | Core NASA Glenn data plus six optional CEA gas species, ideal mixing |
+| Combustion equilibrium and dissociation | Implemented for the stated gas-phase scope | Independent gas streams, HP/UV/TP/TV energy balance, source-labelled product sets, local and CEA providers |
+| Finite-rate chemistry | Implemented for closed homogeneous gas | Cantera GRI-Mech 3.0 at constant pressure or volume, adiabatic or isothermal |
+| Laboratory kinetics and spatial flames | Open | Measured reaction histories, spatial transport, turbulent chemistry and geometry |
+| CEA rocket performance release gate | Open | Separate nine-point propulsion and nozzle comparison |
 | Two-phase flow | Partial | Condensed-fraction coupling band only; no particle-resolved flow |
 
 ## Geometry and visualization

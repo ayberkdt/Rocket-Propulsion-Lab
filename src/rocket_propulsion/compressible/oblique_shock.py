@@ -1,12 +1,12 @@
 """Attached oblique-shock relations for a calorically perfect gas."""
 
 from dataclasses import dataclass
-from math import asin, atan, cos, degrees, isfinite, pi, radians, sin, tan
+from math import atan, atan2, degrees, hypot, isfinite, radians, sqrt, tan
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.numerics import bisect_monotonic
+from rocket_propulsion.core.numerics import solve_bracketed_newton
 
-from .normal_shock import calculate_normal_shock
+from .normal_shock import _normal_shock_from_excess
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,35 +25,7 @@ class ObliqueShockResult:
     density_ratio: float
     temperature_ratio: float
     stagnation_pressure_ratio: float
-
-
-def _turning_angle_rad(upstream_mach: float, wave_angle_rad: float, gamma: float) -> float:
-    """Return theta from the theta-beta-M relation for a candidate beta."""
-
-    mach_normal_squared = upstream_mach**2 * sin(wave_angle_rad) ** 2
-    numerator = 2.0 * (mach_normal_squared - 1.0)
-    denominator = tan(wave_angle_rad) * (
-        upstream_mach**2 * (gamma + cos(2.0 * wave_angle_rad)) + 2.0
-    )
-    return atan(numerator / denominator)
-
-
-def _maximum_turn_state(upstream_mach: float, gamma: float) -> tuple[float, float]:
-    """Return wave angle and maximum attached turning angle in radians."""
-
-    lower = asin(1.0 / upstream_mach) + 1.0e-10
-    upper = 0.5 * pi - 1.0e-10
-    for _ in range(120):
-        left = lower + (upper - lower) / 3.0
-        right = upper - (upper - lower) / 3.0
-        if _turning_angle_rad(upstream_mach, left, gamma) < _turning_angle_rad(
-            upstream_mach, right, gamma
-        ):
-            lower = left
-        else:
-            upper = right
-    beta = 0.5 * (lower + upper)
-    return beta, _turning_angle_rad(upstream_mach, beta, gamma)
+    stagnation_pressure_loss_fraction: float
 
 
 def calculate_oblique_shock(
@@ -70,11 +42,9 @@ def calculate_oblique_shock(
         turning_angle_deg: Positive flow-deflection angle in degrees.
         gamma: Ratio of specific heats.
         branch: ``weak`` or ``strong`` attached solution.
-
     Raises:
         DomainError: If no attached solution exists at the requested deflection.
     """
-
     if not isfinite(upstream_mach) or upstream_mach <= 1.0:
         raise DomainError("Upstream Mach number must be greater than one.")
     if not isfinite(gamma) or gamma <= 1.0:
@@ -85,27 +55,91 @@ def calculate_oblique_shock(
     if normalized_branch not in {"weak", "strong"}:
         raise DomainError("Oblique-shock branch must be weak or strong.")
 
-    mach_angle = asin(1.0 / upstream_mach)
-    peak_beta, maximum_theta = _maximum_turn_state(upstream_mach, gamma)
-    target_theta = radians(turning_angle_deg)
-    if target_theta > maximum_theta + 1.0e-12:
+    inverse_mach = 1.0 / upstream_mach
+    inverse_mach_squared = inverse_mach * inverse_mach
+    if inverse_mach_squared == 0.0:
+        raise DomainError("Upstream Mach exceeds the oblique-shock floating-point range.")
+    excess_fraction = ((upstream_mach - 1.0) * inverse_mach) * (1.0 + inverse_mach)
+    cosine_mach_angle = sqrt(excess_fraction)
+    base = (gamma - 1.0) + 2.0 * inverse_mach_squared
+    # At the maximum turn, z = (cos(beta)/cos(mu))² satisfies a quadratic.
+    ratio = 2.0 * excess_fraction / base
+    linear = 3.0 + ratio
+    quadratic = gamma * ratio
+    peak_z = 2.0 / (linear + sqrt(linear * linear - 4.0 * quadratic))
+    peak_compression = 1.0 - peak_z
+    peak_cosine = sqrt(peak_z)
+    coefficient = 2.0 * excess_fraction * cosine_mach_angle
+
+    def weak_turn(compression: float) -> tuple[float, float]:
+        cosine_squared = max(peak_z, 1.0 - compression)
+        sine_squared = inverse_mach_squared + excess_fraction * compression
+        denominator = base + 2.0 * excess_fraction * cosine_squared
+        scale = coefficient * sqrt(cosine_squared) / (sqrt(sine_squared) * denominator)
+        turn = compression * scale
+        slope = scale + turn * (
+            2.0 * excess_fraction / denominator
+            - 0.5 / cosine_squared
+            - 0.5 * excess_fraction / sine_squared
+        )
+        return turn, slope
+
+    def strong_turn(cosine: float) -> tuple[float, float]:
+        cosine_squared = cosine * cosine
+        compression = 1.0 - cosine_squared
+        sine_squared = inverse_mach_squared + excess_fraction * compression
+        denominator = base + 2.0 * excess_fraction * cosine_squared
+        scale = coefficient * compression / (sqrt(sine_squared) * denominator)
+        turn = cosine * scale
+        slope = scale + turn * cosine * (
+            excess_fraction / sine_squared - 4.0 * excess_fraction / denominator - 2.0 / compression
+        )
+        return turn, slope
+
+    peak_tangent, _ = strong_turn(peak_cosine)
+    maximum_turning_angle_deg = degrees(atan(peak_tangent))
+    if turning_angle_deg > maximum_turning_angle_deg:
         raise DomainError(
-            f"Detached shock: maximum attached turn is {degrees(maximum_theta):.6g} degrees."
+            f"Detached shock: maximum attached turn is {maximum_turning_angle_deg:.6g} degrees."
         )
 
-    if normalized_branch == "weak":
-        lower, upper = mach_angle + 1.0e-10, peak_beta
+    if turning_angle_deg == maximum_turning_angle_deg:
+        compression, cosine = peak_compression, peak_cosine
     else:
-        lower, upper = peak_beta, 0.5 * pi - 1.0e-10
-    wave_angle = bisect_monotonic(
-        lambda candidate: _turning_angle_rad(upstream_mach, candidate, gamma),
-        target_theta,
-        lower,
-        upper,
-    )
-    upstream_normal = upstream_mach * sin(wave_angle)
-    normal = calculate_normal_shock(upstream_normal, gamma)
-    downstream_mach = normal.downstream_mach / sin(wave_angle - target_theta)
+        weak_branch = normalized_branch == "weak"
+        upper = peak_compression if weak_branch else peak_cosine
+        turn_function = weak_turn if weak_branch else strong_turn
+        branch_peak, _ = turn_function(upper)
+        target = min(branch_peak, tan(radians(turning_angle_deg)))
+        target_fraction = target / branch_peak
+
+        def evaluate(coordinate: float) -> tuple[float, float]:
+            turn, slope = turn_function(coordinate)
+            return (turn - target) / branch_peak, slope / branch_peak
+
+        if target == 0.0:
+            coordinate = 0.0
+        else:
+            coordinate = solve_bracketed_newton(
+                evaluate,
+                0.0,
+                upper,
+                residual_tolerance=max(5.0e-324, 8.0e-15 * target_fraction),
+                relative_position_tolerance=9.0e-16,
+            ).value
+        if weak_branch:
+            compression, cosine = coordinate, sqrt(max(peak_z, 1.0 - coordinate))
+        else:
+            compression, cosine = 1.0 - coordinate * coordinate, coordinate
+
+    normal_excess = (upstream_mach * excess_fraction * compression) * upstream_mach
+    upstream_normal = sqrt(1.0 + normal_excess)
+    normal = _normal_shock_from_excess(upstream_normal, normal_excess, gamma)
+    wave_cosine = cosine_mach_angle * cosine
+    wave_angle = atan2(upstream_normal / upstream_mach, wave_cosine)
+    downstream_mach = hypot(
+        upstream_mach * wave_cosine, upstream_normal / normal.density_ratio
+    ) / sqrt(normal.temperature_ratio)
 
     return ObliqueShockResult(
         branch=normalized_branch,
@@ -113,12 +147,12 @@ def calculate_oblique_shock(
         downstream_mach=downstream_mach,
         turning_angle_deg=turning_angle_deg,
         wave_angle_deg=degrees(wave_angle),
-        maximum_turning_angle_deg=degrees(maximum_theta),
+        maximum_turning_angle_deg=maximum_turning_angle_deg,
         upstream_normal_mach=upstream_normal,
         downstream_normal_mach=normal.downstream_mach,
         pressure_ratio=normal.pressure_ratio,
         density_ratio=normal.density_ratio,
         temperature_ratio=normal.temperature_ratio,
         stagnation_pressure_ratio=normal.stagnation_pressure_ratio,
+        stagnation_pressure_loss_fraction=normal.stagnation_pressure_loss_fraction,
     )
-

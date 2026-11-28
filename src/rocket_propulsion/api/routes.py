@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 from dataclasses import asdict
 from math import isfinite, log
-from pathlib import Path
 from typing import Any
 
 from rocket_propulsion.compressible import (
+    NozzleAreaStation,
     calculate_fanno,
     calculate_ideal_nozzle,
     calculate_isentropic,
@@ -19,9 +18,12 @@ from rocket_propulsion.compressible import (
     calculate_rayleigh,
     generate_isentropic_sweep,
     generate_nozzle_altitude_sweep,
+    mach_from_fanno_friction,
     mach_from_isentropic,
+    mach_from_rayleigh_deficit,
+    solve_thermally_perfect_nozzle,
 )
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
 from rocket_propulsion.geometry import (
     NozzleContour,
@@ -69,21 +71,30 @@ from rocket_propulsion.studies import (
 )
 from rocket_propulsion.thermochemistry import (
     PROPELLANT_PAIRS,
+    CeaEquilibriumProblem,
     CeaEquilibriumProvider,
+    CeaReactantAmount,
+    CeaSpeciesDefinition,
     CeaSubprocessAdapter,
+    CombustionStream,
     EquilibriumProblem,
     LocalEquilibriumProvider,
     Mixture,
+    finite_rate_available,
     generate_oxidizer_fuel_sweep,
     get_species,
+    solve_combustion,
+    solve_finite_rate_reactor,
     species_catalog,
 )
 from rocket_propulsion.thermodynamics import (
     calculate_bartz_heat_transfer,
+    calculate_frozen_gas_process,
     calculate_isentropic_process,
     calculate_polytropic_process,
     calculate_regenerative_cooling,
     calculate_stagnation_state,
+    complete_frozen_gas_state,
     complete_ideal_gas_state,
 )
 
@@ -201,6 +212,7 @@ def calculate_stagnation_route(payload: dict[str, Any]) -> dict[str, Any]:
             static_temperature_k=_number(payload, "static_temperature_k"),
             gamma=_number(payload, "gamma", default=1.4),
             gas_constant_j_kg_k=_number(payload, "gas_constant_j_kg_k", default=287.05),
+            mixture=_optional_frozen_mixture(payload),
         )
     )
 
@@ -216,6 +228,7 @@ def calculate_process_route(payload: dict[str, Any]) -> dict[str, Any]:
             efficiency=_number(payload, "efficiency", default=1.0),
             gamma=_number(payload, "gamma", default=1.4),
             gas_constant_j_kg_k=_number(payload, "gas_constant_j_kg_k", default=287.05),
+            mixture=_optional_frozen_mixture(payload),
         )
     )
 
@@ -232,21 +245,34 @@ def calculate_polytropic_route(payload: dict[str, Any]) -> dict[str, Any]:
             gamma=_number(payload, "gamma", default=1.4),
             gas_constant_j_kg_k=_number(payload, "gas_constant_j_kg_k", default=287.05),
             point_count=_integer(payload, "point_count", default=61),
+            mixture=_optional_frozen_mixture(payload),
         )
     )
 
 
 def calculate_duct_flow_route(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return Fanno or Rayleigh line properties for a local Mach number."""
+    """Return duct properties from Mach or a branch-specific choking margin."""
 
     model = str(payload.get("model", "fanno")).strip().lower()
-    mach = _number(payload, "mach")
+    if model not in {"fanno", "rayleigh"}:
+        raise DomainError("Duct-flow model must be fanno or rayleigh.")
     gamma = _number(payload, "gamma", default=1.4)
+    input_kind = str(payload.get("input_kind", "mach")).strip().lower()
+    if input_kind == "mach":
+        mach = _number(payload, "mach")
+    elif model == "fanno" and input_kind == "friction_parameter_to_sonic":
+        mach = mach_from_fanno_friction(
+            _number(payload, "value"), str(payload.get("branch", "")), gamma
+        )
+    elif model == "rayleigh" and input_kind == "stagnation_temperature_deficit_fraction":
+        mach = mach_from_rayleigh_deficit(
+            _number(payload, "value"), str(payload.get("branch", "")), gamma
+        )
+    else:
+        raise DomainError("Input kind is not supported by the selected duct-flow model.")
     if model == "fanno":
         return {"model": model, **asdict(calculate_fanno(mach, gamma))}
-    if model == "rayleigh":
-        return {"model": model, **asdict(calculate_rayleigh(mach, gamma))}
-    raise DomainError("Duct-flow model must be fanno or rayleigh.")
+    return {"model": model, **asdict(calculate_rayleigh(mach, gamma))}
 
 
 def calculate_nozzle_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -303,6 +329,29 @@ def calculate_off_design_nozzle_route(payload: dict[str, Any]) -> dict[str, Any]
             )
         )
     return result
+
+
+def calculate_thermal_nozzle_flow_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate thermally perfect flow for a supplied area profile."""
+
+    composition = _composition(payload)
+    if composition is None:
+        raise InputError("A frozen gas composition is required.", field="composition")
+    records = payload.get("stations")
+    if not isinstance(records, list) or any(not isinstance(record, dict) for record in records):
+        raise InputError("stations must be an array of area records.", field="stations")
+    return asdict(
+        solve_thermally_perfect_nozzle(
+            mixture=Mixture.from_fractions(composition, basis=str(payload.get("basis", "mole"))),
+            stations=tuple(
+                NozzleAreaStation(x_m=_number(record, "x_m"), area_m2=_number(record, "area_m2"))
+                for record in records
+            ),
+            stagnation_temperature_k=_number(payload, "stagnation_temperature_k"),
+            stagnation_pressure_pa=_number(payload, "stagnation_pressure_pa"),
+            back_pressure_pa=_number(payload, "back_pressure_pa"),
+        )
+    )
 
 
 def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -981,7 +1030,7 @@ def list_propellants_route(payload: dict[str, Any]) -> dict[str, Any]:
 def list_species_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Return the source-labelled variable-property species catalog."""
 
-    del payload
+    extended = _boolean(payload, "extended", default=False)
     records = [
         {
             "key": species.key,
@@ -993,32 +1042,32 @@ def list_species_route(payload: dict[str, Any]) -> dict[str, Any]:
             "source": species.source,
             "source_url": species.source_url,
         }
-        for species in species_catalog().values()
+        for species in species_catalog(extended=extended).values()
     ]
     return {"count": len(records), "records": records}
 
 
-def _composition(payload: dict[str, Any]) -> dict[str, float] | None:
-    raw_composition = payload.get("composition")
+def _composition(payload: dict[str, Any], *, field: str = "composition") -> dict[str, float] | None:
+    raw_composition = payload.get(field)
     if raw_composition is None:
         return None
     if not isinstance(raw_composition, dict):
-        raise InputError("Field composition must be an object.", field="composition")
+        raise InputError(f"Field {field} must be an object.", field=field)
     result: dict[str, float] = {}
     for key, raw_value in raw_composition.items():
         if isinstance(raw_value, bool):
             raise InputError(
-                f"Composition fraction for {key} must be a number.", field="composition"
+                f"{field} entry for {key} must be a number.", field=field
             )
         try:
             value = float(raw_value)
-        except (TypeError, ValueError) as error:
+        except (TypeError, ValueError, OverflowError) as error:
             raise InputError(
-                f"Composition fraction for {key} must be a number.", field="composition"
+                f"{field} entry for {key} must be a number.", field=field
             ) from error
         if not isfinite(value):
             raise InputError(
-                f"Composition fraction for {key} must be finite.", field="composition"
+                f"{field} entry for {key} must be finite.", field=field
             )
         result[str(key)] = value
     return result
@@ -1156,13 +1205,7 @@ def _equilibrium_provider(payload: dict[str, Any]):
     if name == "local":
         return LocalEquilibriumProvider()
     if name == "cea":
-        executable = os.environ.get("RPLAB_CEA_EXECUTABLE")
-        cache = os.environ.get("RPLAB_CEA_CACHE")
-        adapter = CeaSubprocessAdapter(
-            executable,
-            cache_directory=Path(cache) if cache else None,
-        )
-        return CeaEquilibriumProvider(adapter)
+        return CeaEquilibriumProvider(CeaSubprocessAdapter.from_environment())
     raise InputError(
         "Equilibrium provider must be local or cea.",
         field="provider",
@@ -1170,32 +1213,120 @@ def _equilibrium_provider(payload: dict[str, Any]):
     )
 
 
+def _cea_reactant_records(payload: dict[str, Any]) -> tuple[CeaReactantAmount, ...]:
+    raw = payload.get("reactants")
+    if isinstance(raw, dict):
+        return tuple(
+            CeaReactantAmount(species=key, moles=value)
+            for key, value in _reactant_amounts(payload).items()
+        )
+    if not isinstance(raw, list) or not raw:
+        raise InputError("CEA reactants must be a non-empty object or array.", field="reactants")
+    reactants = []
+    for record in raw:
+        if not isinstance(record, dict) or not isinstance(record.get("species"), str):
+            raise InputError("Each CEA reactant requires a species name.", field="reactants")
+        inline = record.get("inline_formula", False)
+        if not isinstance(inline, bool):
+            raise InputError("inline_formula must be a boolean.", field="inline_formula")
+        reactants.append(
+            CeaReactantAmount(
+                species=record["species"],
+                moles=_number(record, "moles"),
+                temperature_k=_optional_number(record, "temperature_k"),
+                enthalpy_molar_j_mol=_optional_number(record, "enthalpy_molar_j_mol"),
+                inline_formula=inline,
+            )
+        )
+    return tuple(reactants)
+
+
+def _cea_species_definitions(payload: dict[str, Any]) -> tuple[CeaSpeciesDefinition, ...]:
+    raw = payload.get("species_definitions", {})
+    if not isinstance(raw, dict):
+        raise InputError("CEA species definitions must be an object.", field="species_definitions")
+    definitions = []
+    for key, record in raw.items():
+        if not isinstance(record, dict) or not isinstance(record.get("formula"), dict):
+            raise InputError("Each CEA definition requires an elemental formula.", field="formula")
+        formula = record["formula"]
+        definitions.append(
+            CeaSpeciesDefinition(
+                key=str(key),
+                formula=tuple((element, _number(formula, element)) for element in formula),
+                molecular_mass_kg_mol=_number(record, "molecular_mass_kg_mol"),
+            )
+        )
+    return tuple(definitions)
+
+
+def _optional_frozen_mixture(payload: dict[str, Any]) -> Mixture | None:
+    composition = _composition(payload)
+    return None if composition is None else Mixture.from_fractions(
+        composition, basis=str(payload.get("basis", "mole"))
+    )
+
+
+def _frozen_mixture(payload: dict[str, Any]) -> Mixture:
+    mixture = _optional_frozen_mixture(payload)
+    if mixture is None:
+        raise InputError("A frozen gas composition is required.", field="composition")
+    return mixture
+
+
+def calculate_frozen_gas_state_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Complete a variable-cp ideal-gas state and report its response functions."""
+
+    return asdict(complete_frozen_gas_state(
+        _frozen_mixture(payload),
+        input_pair=str(payload.get("input_pair", "TP")),
+        temperature_k=_optional_number(payload, "temperature_k"),
+        pressure_pa=_optional_number(payload, "pressure_pa"),
+        density_kg_m3=_optional_number(payload, "density_kg_m3"),
+        enthalpy_j_kg=_optional_number(payload, "enthalpy_j_kg"),
+        internal_energy_j_kg=_optional_number(payload, "internal_energy_j_kg"),
+        entropy_j_kg_k=_optional_number(payload, "entropy_j_kg_k"),
+    ))
+
+
+def calculate_frozen_gas_process_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Compute a pressure-changing, adiabatic frozen ideal-gas process."""
+
+    return asdict(calculate_frozen_gas_process(
+        _frozen_mixture(payload),
+        inlet_temperature_k=_number(payload, "inlet_temperature_k"),
+        inlet_pressure_pa=_number(payload, "inlet_pressure_pa"),
+        outlet_pressure_pa=_number(payload, "outlet_pressure_pa"),
+        efficiency=_number(payload, "efficiency", default=1.0),
+    ))
+
+
 def calculate_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]:
-    """Solve a provider-neutral TP, HP, or UV equilibrium problem."""
+    """Solve an equilibrium problem with the selected provider."""
 
     problem_type = str(payload.get("problem_type", "HP")).strip().upper()
-    reactants = _reactant_amounts(payload)
     candidates = _candidate_species(payload)
+    state: dict[str, Any] = {}
     if problem_type == "TP":
-        problem = EquilibriumProblem.tp(
-            reactants,
+        state.update(
             temperature_k=_number(payload, "temperature_k"),
             pressure_pa=_number(payload, "pressure_pa"),
-            candidate_species=candidates,
+        )
+    elif problem_type == "TV":
+        state.update(
+            temperature_k=_number(payload, "temperature_k"),
+            volume_m3=_number(payload, "volume_m3"),
         )
     elif problem_type == "HP":
-        problem = EquilibriumProblem.hp(
-            reactants,
+        state.update(
             pressure_pa=_number(payload, "pressure_pa"),
             reactant_temperature_k=_number(
                 payload, "reactant_temperature_k", default=298.15
             ),
             target_enthalpy_j=_optional_number(payload, "target_enthalpy_j"),
-            candidate_species=candidates,
         )
     elif problem_type == "UV":
-        problem = EquilibriumProblem.uv(
-            reactants,
+        state.update(
             volume_m3=_number(payload, "volume_m3"),
             reactant_temperature_k=_number(
                 payload, "reactant_temperature_k", default=298.15
@@ -1203,37 +1334,147 @@ def calculate_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]:
             target_internal_energy_j=_optional_number(
                 payload, "target_internal_energy_j"
             ),
-            candidate_species=candidates,
         )
+    elif problem_type in {"SP", "SV"}:
+        state["target_entropy_j_k"] = _number(payload, "target_entropy_j_k")
+        boundary = "pressure_pa" if problem_type == "SP" else "volume_m3"
+        state[boundary] = _number(payload, boundary)
     else:
         raise InputError(
-            "Equilibrium problem type must be TP, HP, or UV.",
+            "Equilibrium problem type must be TP, TV, HP, UV, SP, or SV.",
             field="problem_type",
         )
-    return asdict(_equilibrium_provider(payload).solve(problem))
+    provider = _equilibrium_provider(payload)
+    custom_inputs = isinstance(payload.get("reactants"), list) or "species_definitions" in payload
+    if custom_inputs and isinstance(provider, LocalEquilibriumProvider):
+        raise InputError(
+            "Case-defined reactants require the NASA CEA provider.",
+            code="provider_not_supported_for_route",
+            field="provider",
+        )
+    if problem_type in {"SP", "SV"} and isinstance(provider, CeaEquilibriumProvider):
+        raise InputError(
+            "The API entropy-constrained modes use the local Gibbs provider.",
+            code="provider_not_supported_for_route", field="provider",
+        )
+    if custom_inputs:
+        problem = CeaEquilibriumProblem(
+            problem_type=problem_type,
+            reactants=_cea_reactant_records(payload),
+            candidate_species=candidates,
+            species_definitions=_cea_species_definitions(payload),
+            **state,
+        )
+    else:
+        builders = {
+            "TP": EquilibriumProblem.tp,
+            "TV": EquilibriumProblem.tv,
+            "HP": EquilibriumProblem.hp,
+            "UV": EquilibriumProblem.uv,
+            "SP": EquilibriumProblem.sp,
+            "SV": EquilibriumProblem.sv,
+        }
+        problem = builders[problem_type](
+            _reactant_amounts(payload), candidate_species=candidates, **state
+        )
+    return asdict(provider.solve(problem))
+
+
+def calculate_combustion_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Calculate a multi-inlet combustion balance at assigned pressure or volume."""
+    raw_streams = payload.get("streams")
+    if not isinstance(raw_streams, list) or not raw_streams:
+        raise InputError("Field streams must be a non-empty array.", field="streams")
+    streams = []
+    for index, raw_stream in enumerate(raw_streams):
+        if not isinstance(raw_stream, dict):
+            raise InputError(f"Inlet stream {index} must be an object.", field="streams")
+        temperature = _number(raw_stream, "temperature_k")
+        moles = _composition(raw_stream, field="moles")
+        if moles is not None:
+            if any(key in raw_stream for key in ("composition", "mass_kg", "basis")):
+                raise InputError(
+                    "Assign moles or mass and composition for each stream.", field="moles"
+                )
+            streams.append(CombustionStream.from_moles(moles, temperature_k=temperature))
+            continue
+        composition = _composition(raw_stream)
+        if composition is None:
+            raise InputError(f"Inlet stream {index} requires composition.", field="streams")
+        streams.append(CombustionStream(
+            mixture=Mixture.from_fractions(composition, basis=str(raw_stream.get("basis", "mole"))),
+            mass_kg=_number(raw_stream, "mass_kg"),
+            temperature_k=temperature,
+        ))
+    return asdict(solve_combustion(
+        tuple(streams),
+        pressure_pa=_optional_number(payload, "pressure_pa"),
+        volume_m3=_optional_number(payload, "volume_m3"),
+        heat_transfer_j=_optional_number(payload, "heat_transfer_j"),
+        outlet_temperature_k=_optional_number(payload, "outlet_temperature_k"),
+        product_set=payload.get("product_set"),
+        candidate_species=_candidate_species(payload),
+        provider=_equilibrium_provider(payload),
+    ))
+
+
+def calculate_finite_rate_reactor_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return a closed homogeneous finite-rate reactor history."""
+    composition = _composition(payload)
+    if composition is None:
+        raise InputError("Reactor composition is required.", field="composition")
+    raw_times = payload.get("sample_times_s")
+    if not isinstance(raw_times, list) or not 1 <= len(raw_times) <= 300:
+        raise InputError("Supply one to 300 sample times.", field="sample_times_s")
+    times = tuple(_number({"sample_times_s": value}, "sample_times_s") for value in raw_times)
+    return asdict(solve_finite_rate_reactor(
+        composition,
+        temperature_k=_number(payload, "temperature_k"),
+        pressure_pa=_number(payload, "pressure_pa"),
+        sample_times_s=times,
+        basis=str(payload.get("basis", "mole")),
+        constraint=str(payload.get("constraint", "constant_volume")),
+        thermal_mode=str(payload.get("thermal_mode", "adiabatic")),
+        relative_tolerance=_number(payload, "relative_tolerance", default=1.0e-9),
+        absolute_tolerance=_number(payload, "absolute_tolerance", default=1.0e-15),
+    ))
 
 
 def list_chemistry_capabilities_route(payload: dict[str, Any]) -> dict[str, Any]:
     """List chemistry providers and source-labelled propellant presets."""
 
     del payload
-    cea_path = os.environ.get("RPLAB_CEA_EXECUTABLE")
+    try:
+        CeaSubprocessAdapter.from_environment().check_installation()
+        cea_available = True
+    except (DomainError, FeatureUnavailableError):
+        cea_available = False
     return {
         "providers": [
             {
                 "key": "local",
                 "available": True,
                 "status": "experimental",
-                "supports": ["TP", "HP", "UV", "O/F sweep"],
+                "supports": ["TP", "TV", "HP", "UV", "SP", "SV", "O/F sweep"],
             },
             {
                 "key": "cea",
-                "available": bool(cea_path),
-                "status": "validated external adapter",
-                "supports": ["TP", "HP", "UV", "rocket"],
+                "available": cea_available,
+                "status": "external adapter",
+                "supports": ["TP", "TV", "HP", "UV"],
+                "input_options": ["individual_reactant_states", "case_defined_gas_species"],
                 "configuration": "RPLAB_CEA_EXECUTABLE",
             },
         ],
+        "combustion": {
+            "equilibrium_product_sets": ["core", "standard", "extended"],
+            "finite_rate": {
+                "available": finite_rate_available(),
+                "provider": "Cantera 3.2",
+                "mechanism": "gri30.yaml",
+                "install_extra": "kinetics",
+            },
+        },
         "propellant_pairs": [asdict(pair) for pair in PROPELLANT_PAIRS.values()],
     }
 
@@ -1274,6 +1515,7 @@ ROUTES = {
     "/api/v1/duct-flow": calculate_duct_flow_route,
     "/api/v1/nozzle": calculate_nozzle_route,
     "/api/v1/nozzle-off-design": calculate_off_design_nozzle_route,
+    "/api/v1/nozzle-flow": calculate_thermal_nozzle_flow_route,
     "/api/v1/nozzle-contour": calculate_nozzle_contour_route,
     "/api/v1/rocket-equation": calculate_rocket_equation_route,
     "/api/v1/thrust": calculate_thrust_route,
@@ -1294,6 +1536,10 @@ ROUTES = {
     "/api/v1/species": list_species_route,
     "/api/v1/thermal-properties": calculate_thermal_properties_route,
     "/api/v1/equilibrium": calculate_equilibrium_route,
+    "/api/v1/combustion": calculate_combustion_route,
+    "/api/v1/combustion/finite-rate": calculate_finite_rate_reactor_route,
+    "/api/v1/frozen-gas-state": calculate_frozen_gas_state_route,
+    "/api/v1/frozen-gas-process": calculate_frozen_gas_process_route,
     "/api/v1/chemistry-capabilities": list_chemistry_capabilities_route,
     "/api/v1/of-sweep": calculate_oxidizer_fuel_sweep_route,
 }
@@ -1318,7 +1564,7 @@ ROUTE_METADATA = {
         model="perfect-gas normal shock",
         version="1.0",
         assumptions=_PERFECT_GAS + ("planar normal discontinuity",),
-        units={"mach": "1", "*_ratio": "1"},
+        units={"mach": "1", "*_ratio": "1", "stagnation_pressure_loss_fraction": "1"},
         validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
         references=("NASA Glenn normal shock equations",),
     ),
@@ -1326,7 +1572,10 @@ ROUTE_METADATA = {
         model="theta-beta-M attached oblique shock",
         version="1.0",
         assumptions=_PERFECT_GAS + ("planar attached shock",),
-        units={"mach": "1", "*_ratio": "1", "*_deg": "deg"},
+        units={
+            "mach": "1", "*_ratio": "1", "*_deg": "deg",
+            "stagnation_pressure_loss_fraction": "1",
+        },
         validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
         references=("theta-beta-M relation",),
     ),
@@ -1351,26 +1600,33 @@ ROUTE_METADATA = {
     "/api/v1/stagnation": ModelMetadata(
         model="perfect-gas static-to-stagnation state",
         version="1.0",
-        assumptions=_PERFECT_GAS + ("adiabatic reversible deceleration",),
+        assumptions=("ideal gas", "adiabatic reversible deceleration",
+                     "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_m_s": "m/s"},
     ),
     "/api/v1/thermo-process": ModelMetadata(
         model="efficiency-corrected compression or expansion",
         version="1.0",
-        assumptions=("calorically perfect gas", "adiabatic steady component"),
+        assumptions=("ideal gas", "adiabatic steady component",
+                     "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_j_kg_k": "J/kg/K"},
     ),
     "/api/v1/polytropic": ModelMetadata(
         model="closed-system polytropic process",
         version="1.0",
-        assumptions=("ideal gas", "quasistatic path", "constant exponent"),
+        assumptions=("ideal gas", "quasistatic path", "constant exponent",
+                     "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pa": "Pa", "*_k": "K", "*_j_kg": "J/kg", "*_m3_kg": "m3/kg"},
     ),
     "/api/v1/duct-flow": ModelMetadata(
         model="perfect-gas Fanno or Rayleigh line",
         version="1.0",
         assumptions=_PERFECT_GAS + ("constant-area duct",),
-        units={"mach": "1", "*_ratio": "1", "friction_parameter_to_sonic": "1"},
+        units={
+            "mach": "1", "*_ratio": "1", "friction_parameter_to_sonic": "1",
+            "stagnation_temperature_deficit_fraction": "1",
+        },
+        references=("NASA NTRS 20070036728",),
     ),
     "/api/v1/nozzle": ModelMetadata(
         model="ideal choked converging-diverging nozzle",
@@ -1411,6 +1667,24 @@ ROUTE_METADATA = {
             "quasi-one-dimensional normal-shock nozzle relations",
             "NASA SP-8041 Summerfield separation screen",
             "U.S. Standard Atmosphere 1976",
+        ),
+    ),
+    "/api/v1/nozzle-flow": ModelMetadata(
+        model="thermally perfect quasi-one-dimensional nozzle flow",
+        version="1.0",
+        assumptions=(
+            "frozen gas composition and temperature-dependent heat capacity",
+            "steady adiabatic inviscid quasi-one-dimensional flow",
+            "at most one stationary normal shock",
+            "prescribed area with piecewise-linear geometry for shock position",
+        ),
+        units={
+            "x_m": "m", "area_m2": "m²", "*_pa": "Pa", "*_k": "K", "*_m_s": "m/s",
+            "*_kg_s": "kg/s", "density_kg_m3": "kg/m³", "*_j_kg_k": "J/(kg K)",
+        },
+        references=(
+            "NASA thermally perfect gas formulation, NTRS 19950005582",
+            "NASA/TP-2002-211556",
         ),
     ),
     "/api/v1/nozzle-contour": ModelMetadata(
@@ -1589,28 +1863,82 @@ ROUTE_METADATA = {
         validity=(ValidityRange("temperature", minimum=200.0, maximum=6000.0, unit="K"),),
         references=("NASA/TP-2002-211556",),
     ),
+    "/api/v1/frozen-gas-state": ModelMetadata(
+        model="NASA9 frozen ideal-gas state and response",
+        version="1.0",
+        assumptions=("fixed composition", "single ideal-gas phase", "common species temperature range"),
+        units={
+            "temperature_k": "K", "pressure_pa": "Pa", "density_kg_m3": "kg/m³",
+            "specific_volume_m3_kg": "m³/kg", "*_j_kg": "J/kg", "*_j_kg_k": "J/(kg K)",
+            "chemical_potential_j_mol": "J/mol",
+        },
+        references=("NASA/TP-2002-211556",),
+    ),
+    "/api/v1/frozen-gas-process": ModelMetadata(
+        model="variable-cp adiabatic frozen ideal-gas process",
+        version="1.0",
+        assumptions=("fixed composition", "steady adiabatic pressure change",
+                     "isentropic efficiency based on enthalpy"),
+        units={"*_pressure_pa": "Pa", "specific_work_input_j_kg": "J/kg",
+               "entropy_generation_j_kg_k": "J/(kg K)"},
+        references=("NASA/TP-2002-211556",),
+    ),
     "/api/v1/equilibrium": ModelMetadata(
         model="provider-neutral ideal-gas chemical equilibrium",
         version="0.1-experimental",
         assumptions=(
             "element conservation",
             "ideal-gas products",
-            "gas-phase bundled species for local provider",
+            "gas-phase bundled species",
         ),
         units={
             "temperature_k": "K",
             "pressure_pa": "Pa",
+            "volume_m3": "m³",
             "*_j": "J",
             "*_j_k": "J/K",
+            "*_j_kg_k": "J/(kg K)",
             "molecular_mass_kg_mol": "kg/mol",
         },
-        validity=(ValidityRange("temperature", minimum=200.0, maximum=6000.0, unit="K"),),
+        validity=(ValidityRange("local_temperature", minimum=200.0, maximum=6000.0, unit="K"),),
         references=("NASA RP-1311 Part I", "NASA/TP-2002-211556"),
+    ),
+    "/api/v1/combustion": ModelMetadata(
+        model="multi-inlet gas-phase equilibrium combustion",
+        version="1.0",
+        assumptions=(
+            "ideal-gas reactants and equilibrium products",
+            "prescribed outlet pressure or rigid vessel volume",
+            "no shaft work or kinetic and potential energy changes",
+        ),
+        units={
+            "mass_kg": "kg", "inlet_mass_kg": "kg", "inlet_moles": "mol",
+            "temperature_k": "K", "outlet_temperature_k": "K",
+            "pressure_pa": "Pa", "volume_m3": "m³",
+            "*_j": "J", "heat_transfer_j_kg_inlet": "J/kg",
+        },
+        references=("NASA RP-1311 Part I", "NASA/TP-2002-211556"),
+    ),
+    "/api/v1/combustion/finite-rate": ModelMetadata(
+        model="homogeneous closed finite-rate ideal-gas reactor",
+        version="1.0",
+        assumptions=(
+            "GRI-Mech 3.0 gas-phase reaction mechanism",
+            "spatially uniform temperature and composition",
+            "closed system at constant pressure or constant volume",
+            "adiabatic or ideal isothermal temperature control",
+        ),
+        units={
+            "time_s": "s", "temperature_k": "K", "pressure_pa": "Pa",
+            "specific_volume_m3_kg": "m³/kg", "*_j_kg": "J/kg", "mass_fractions": "1",
+        },
+        validity=(ValidityRange("temperature_k", minimum=300.0, maximum=3000.0, unit="K"),),
+        references=("Cantera 3.2 homogeneous ideal-gas reactors", "GRI-Mech 3.0"),
     ),
     "/api/v1/chemistry-capabilities": ModelMetadata(
         model="chemistry provider capability registry",
         version="1.0",
-        assumptions=("availability reflects current process configuration",),
+        assumptions=("CEA availability reflects executable and configured library paths",),
         units={},
         references=("NASA RP-1311 Part II",),
     ),

@@ -63,18 +63,37 @@ def complete_ideal_gas_state(
         if candidate is not None and (not isfinite(candidate) or candidate <= 0.0):
             raise DomainError(f"{label} must be finite and positive.")
 
-    if pressure_pa is None:
-        assert temperature_k is not None and density_kg_m3 is not None
-        pressure_pa = density_kg_m3 * gas_constant_j_kg_k * temperature_k
-    elif temperature_k is None:
-        assert density_kg_m3 is not None
-        temperature_k = pressure_pa / (density_kg_m3 * gas_constant_j_kg_k)
-    else:
-        density_kg_m3 = pressure_pa / (gas_constant_j_kg_k * temperature_k)
+    try:
+        if pressure_pa is None:
+            assert temperature_k is not None and density_kg_m3 is not None
+            pressure_pa = density_kg_m3 * gas_constant_j_kg_k * temperature_k
+        elif temperature_k is None:
+            assert density_kg_m3 is not None
+            temperature_k = pressure_pa / (density_kg_m3 * gas_constant_j_kg_k)
+        else:
+            density_kg_m3 = pressure_pa / (gas_constant_j_kg_k * temperature_k)
+    except ZeroDivisionError as error:
+        raise DomainError("The ideal-gas state exceeds the SI float range.") from error
 
     assert pressure_pa is not None and temperature_k is not None and density_kg_m3 is not None
     cv = gas_constant_j_kg_k / (gamma - 1.0)
     cp = gamma * cv
+    enthalpy, energy = cp * temperature_k, cv * temperature_k
+    sound_squared = gamma * gas_constant_j_kg_k * temperature_k
+    if not all(
+        isfinite(item) and item > 0
+        for item in (
+            pressure_pa,
+            temperature_k,
+            density_kg_m3,
+            cp,
+            cv,
+            enthalpy,
+            energy,
+            sound_squared,
+        )
+    ):
+        raise DomainError("The ideal-gas state exceeds the SI float range.")
     return IdealGasState(
         pressure_pa=pressure_pa,
         temperature_k=temperature_k,
@@ -83,8 +102,7 @@ def complete_ideal_gas_state(
         gamma=gamma,
         cp_j_kg_k=cp,
         cv_j_kg_k=cv,
-        enthalpy_j_kg=cp * temperature_k,
-        internal_energy_j_kg=cv * temperature_k,
-        speed_of_sound_m_s=sqrt(gamma * gas_constant_j_kg_k * temperature_k),
+        enthalpy_j_kg=enthalpy,
+        internal_energy_j_kg=energy,
+        speed_of_sound_m_s=sqrt(sound_squared),
     )
-

@@ -884,8 +884,11 @@ block the standalone release train.
 - implemented: a two-state dynamic liquid feed line with inertance,
   compliance, nonlinear damping, stored-mass closure, positive-safe roots and
   engine/feed-composed analytic Jacobians;
+- implemented: hash-verified stream-resolved operating maps plus a dual-tank,
+  dual-line bipropellant coupling with independent oxidizer/fuel response,
+  mixture-ratio roots, component-limited depletion and a four-state Jacobian;
 - still open: higher-order distributed line/priming physics, regulator
-  hysteresis, ullage stratification, bipropellant tank-pair depletion, the
+  hysteresis, ullage stratification, chamber/valve controller states, the
   native Sidera wrapper around the bridge, Sidera-side pointing/epoch
   dispersion, external qualification-data closure and HTTP/UI.
 
@@ -893,7 +896,8 @@ block the standalone release train.
 
 - pressure-fed regulated and isothermal blow-down provider interfaces;
 - a validated preliminary monopropellant blow-down implementation;
-- bipropellant tank-pair depletion with component-limited cutoff;
+- completed in isolated core: bipropellant tank-pair depletion with
+  component-limited cutoff; native Sidera state/event registration remains;
 - rocket-model provider joining equilibrium, nozzle, loss and cycle outputs;
 - ambient-pressure schedule support for propulsion-only altitude/test profiles;
 - provider state schema/versioning and reproducible initial-state builder;
@@ -935,6 +939,8 @@ block the standalone release train.
 - registration of dynamic line-flow/manifold-pressure states, replacement of
   the static injector-pressure root, and mapping of the composed two-state
   Jacobian;
+- registration of both bipropellant feed legs, O/F event roots, independent
+  tank drains and the composed four-state/cross-pressure Jacobian;
 - end-to-end trajectory example using a Rocket Propulsion Lab profile;
 - constant/native versus constant/tabulated and transient comparisons;
 - CCSDS OPM comparison for constant burns;

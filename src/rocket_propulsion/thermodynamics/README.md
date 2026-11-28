@@ -1,20 +1,26 @@
 # Thermodynamics
 
-The first module models a calorically perfect ideal gas.
-
 `complete_ideal_gas_state` solves `p = rho R T` from any two state variables and
-derives speed of sound, specific enthalpy, and specific internal energy. Future
-modules can add variable heat capacity, mixtures, combustion, and equilibrium
-adapters without changing the API boundary.
+derives speed of sound, specific enthalpy, and specific internal energy for
+constant heat capacity.
 
-`flow_state.py` links static and stagnation properties through Mach number and
-models efficiency-corrected isentropic compression or expansion. This creates a
-shared thermodynamic layer for inlets, compressors, turbines, chambers, and
-nozzles.
+`frozen_gas.py` completes a frozen ideal-gas mixture state from TP, TD, PH,
+PS, DU, DS or HS. The letters identify temperature, pressure, mass density,
+specific enthalpy, entropy and internal energy. Output includes Gibbs and
+Helmholtz energies, species chemical potentials, the sound speed, thermal
+expansion, compressibilities and the fundamental derivative of gas dynamics.
+The state inversions use the analytic NASA9 slopes `cp`, `cv`, `cp/T`
+and `cv/T` over the common species temperature interval.
 
-`polytropic.py` adds a closed-system `p v^n = constant` path with boundary work,
-heat transfer, internal-energy, enthalpy, entropy, and sampled P-v/T-s data for
-thermodynamic diagrams.
+`flow_state.py` links static and stagnation properties using `h0 = h + u²/2`
+and an isentropic deceleration. The pressure-changing process uses enthalpy
+differences for isentropic efficiency. Both accept a frozen mixture.
+
+`polytropic.py` evaluates a closed-system `p v^n = constant` path with
+`Q - W_by = ΔU`. When given a mixture, it integrates the piecewise NASA9 heat
+capacity for temperature-dependent enthalpy and entropy changes. Work uses
+the analytic logarithmic limit at `n = 1`.
+[NASA Glenn thermochemical coefficients](https://ntrs.nasa.gov/citations/20020085330)
 
 `heat_transfer.py` evaluates a source-labelled Bartz gas-side heat-transfer
 correlation over a shared nozzle contour. Gas properties are explicit inputs;

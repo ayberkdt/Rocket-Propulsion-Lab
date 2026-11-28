@@ -116,6 +116,14 @@ or modifying Sidera:
   dynamics, nonlinear damping, positive-safe pressure/flow roots, explicit
   storage-mass closure, and engine-composed analytic Jacobians. See
   `docs/DYNAMIC_FEED_LINE.md`.
+- `stream_performance.py` maps operating conditions to force and independent
+  named-stream flow scales. It preserves oxidizer/fuel response and analytic
+  per-stream gradients instead of hiding them inside total flow. See
+  `docs/STREAM_RESOLVED_PERFORMANCE.md`.
+- `bipropellant.py` composes two regulated tanks, two dynamic lines, and the
+  stream-resolved bridge. It reports engine/line O/F, first-component
+  depletion, closure residuals, O/F cutoff roots, and a four-state coupled
+  Jacobian. See `docs/BIPROPELLANT_DYNAMIC_FEED.md`.
 
 The exchange artifact intentionally has no epoch, direction, frame, position,
 velocity, central body, or orbital result. A future Sidera adapter will combine

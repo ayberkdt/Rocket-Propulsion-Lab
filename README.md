@@ -6,19 +6,25 @@ small, dependency-free Python application. The current release contains:
 - isentropic perfect-gas relations with forward and inverse conversions;
 - normal-shock relations;
 - ideal-gas thermodynamic state calculations;
-- NASA Glenn temperature-dependent properties for ten combustion species;
-- frozen ideal-gas mixtures with mole/mass fraction conversion and inverse
-  enthalpy/entropy temperature solutions;
-- static/stagnation state and compression/expansion connections;
+- NASA Glenn temperature-dependent gas properties with optional extended combustion species;
+- multi-inlet gas-phase combustion at fixed pressure or volume, signed heat
+  balances and optional Cantera finite-rate homogeneous reactors;
+- frozen ideal-gas mixtures with seven state input pairs, chemical potentials,
+  Gibbs and Helmholtz energies, and analytic thermodynamic derivatives;
+- static/stagnation state, adiabatic compression/expansion, and polytropic
+  paths with temperature-dependent gas properties;
 - Fanno and Rayleigh constant-area duct-flow relations;
 - weak/strong oblique-shock branches with detachment limits;
 - ideal choked converging-diverging nozzle performance;
 - back-pressure nozzle regimes, internal normal shocks, altitude sweeps, and a
   source-labelled empirical separation screen;
+- thermally perfect flow on supplied nozzle profiles with temperature-dependent
+  gas properties, shock-position closure, and per-station conservation evidence;
 - conical, preliminary Hermite, Rao/TOP, and MOC nozzle contours with
   station-by-station flow solutions and CSV/SVG/DXF/STL export;
-- external NASA CEA adaptation plus an explicitly experimental local Gibbs
-  equilibrium provider and O/F performance sweeps;
+- external NASA CEA with case-defined gas species and individual reactant
+  states, plus local TP/TV/HP/UV/SP/SV equilibrium with chemical stationarity
+  checks and analytic equilibrium response properties;
 - switchable performance loss budgets, Bartz wall heat flux, experimental
   regenerative channel balance, and condensed-phase performance bands;
 - isentropic, nozzle, P-v, and T-s engineering plots;
@@ -72,6 +78,9 @@ small, dependency-free Python application. The current release contains:
 - a two-state dynamic liquid feed line with hydraulic inertance, compliance,
   nonlinear damping, manifold-pressure coupling, protective roots, mass
   closure and analytic composed Jacobians for orbit propagation;
+- stream-resolved performance maps and a dual-tank/dual-line bipropellant
+  coupling with independent oxidizer/fuel response, O/F event limits,
+  component-limited depletion and a four-state analytic Jacobian;
 - a screening catalog for common liquid, solid, and hybrid propellant systems;
 - a responsive browser interface backed by a versioned JSON API.
 
@@ -104,7 +113,7 @@ src/rocket_propulsion/
 ├── propulsion/       Rocket equations, burn analysis, thrust, and propellants
 ├── studies/          Workspaces, comparison, sampling, and reports
 ├── thermochemistry/  NASA species data and frozen ideal-mixture properties
-├── thermodynamics/   Calorically perfect-gas relations
+├── thermodynamics/   Ideal-gas states, response functions, and process paths
 └── web/              Browser UI
 tests/                Unit and API-level tests
 docs/                 Architecture and roadmap

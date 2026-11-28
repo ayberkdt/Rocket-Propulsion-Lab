@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "NASA CEA 3.3.4 thermodynamic database, NASA Glenn NASA9 data",
+    "url": "https://github.com/nasa/cea/blob/v3.3.4/data/thermo.inp",
+    "sha256": "fa7746572952d74e249e818a82a35c113829742fb421a308e167185528884363",
+    "reference": "NASA/TP-2002-211556",
+    "notice": "NASA CEA data by the United States Government, distributed under the Apache License, Version 2.0."
+  },
+  "species": [
+    {
+      "key": "N",
+      "name": "Atomic nitrogen",
+      "formula": {
+        "N": 1
+      },
+      "molecular_mass_g_mol": 14.0067,
+      "heat_of_formation_j_mol_298": 472680.0,
+      "intervals": [
+        {
+          "minimum_temperature_k": 200.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            0.0,
+            0.0,
+            2.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            56104.6378,
+            4.193905036
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            88765.0138,
+            -107.12315,
+            2.362188287,
+            0.0002916720081,
+            -1.7295151e-07,
+            4.01265788e-11,
+            -2.677227571e-15,
+            56973.5133,
+            4.865231506
+          ]
+        }
+      ]
+    },
+    {
+      "key": "NO",
+      "name": "Nitric oxide",
+      "formula": {
+        "N": 1,
+        "O": 1
+      },
+      "molecular_mass_g_mol": 30.0061,
+      "heat_of_formation_j_mol_298": 91271.31,
+      "intervals": [
+        {
+          "minimum_temperature_k": 200.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            -11439.16503,
+            153.6467592,
+            3.43146873,
+            -0.002668592368,
+            8.48139912e-06,
+            -7.68511105e-09,
+            2.386797655e-12,
+            9098.21441,
+            6.72872549
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            223901.8716,
+            -1289.651623,
+            5.43393603,
+            -0.00036560349,
+            9.88096645e-08,
+            -1.416076856e-11,
+            9.38018462e-16,
+            17503.17656,
+            -8.50166909
+          ]
+        }
+      ]
+    },
+    {
+      "key": "NO2",
+      "name": "Nitrogen dioxide",
+      "formula": {
+        "N": 1,
+        "O": 2
+      },
+      "molecular_mass_g_mol": 46.0055,
+      "heat_of_formation_j_mol_298": 34193.019,
+      "intervals": [
+        {
+          "minimum_temperature_k": 300.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            -56420.3878,
+            963.308572,
+            -2.434510974,
+            0.01927760886,
+            -1.874559328e-05,
+            9.14549773e-09,
+            -1.777647635e-12,
+            -1547.925037,
+            40.6785121
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            721300.157,
+            -3832.6152,
+            11.13963285,
+            -0.002238062246,
+            6.54772343e-07,
+            -7.6113359e-11,
+            3.32836105e-15,
+            25024.97403,
+            -43.0513004
+          ]
+        }
+      ]
+    },
+    {
+      "key": "N2O",
+      "name": "Nitrous oxide",
+      "formula": {
+        "N": 2,
+        "O": 1
+      },
+      "molecular_mass_g_mol": 44.0128,
+      "heat_of_formation_j_mol_298": 81600.0,
+      "intervals": [
+        {
+          "minimum_temperature_k": 300.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            42882.2597,
+            -644.011844,
+            6.03435143,
+            0.0002265394436,
+            3.47278285e-06,
+            -3.62774864e-09,
+            1.137969552e-12,
+            11794.05506,
+            -10.0312857
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            343844.804,
+            -2404.557558,
+            9.12563622,
+            -0.000540166793,
+            1.315124031e-07,
+            -1.4142151e-11,
+            6.38106687e-16,
+            21986.32638,
+            -31.47805016
+          ]
+        }
+      ]
+    },
+    {
+      "key": "HO2",
+      "name": "Hydroperoxyl",
+      "formula": {
+        "H": 1,
+        "O": 2
+      },
+      "molecular_mass_g_mol": 33.00674,
+      "heat_of_formation_j_mol_298": 12020.0,
+      "intervals": [
+        {
+          "minimum_temperature_k": 300.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            -75988.8254,
+            1329.383918,
+            -4.67738824,
+            0.02508308202,
+            -3.006551588e-05,
+            1.895600056e-08,
+            -4.82856739e-12,
+            -5873.35096,
+            51.9360214
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            -1810669.724,
+            4963.19203,
+            -1.039498992,
+            0.00456014853,
+            -1.061859447e-06,
+            1.144567878e-10,
+            -4.76306416e-15,
+            -32008.1719,
+            40.6685092
+          ]
+        }
+      ]
+    },
+    {
+      "key": "H2O2",
+      "name": "Hydrogen peroxide",
+      "formula": {
+        "H": 2,
+        "O": 2
+      },
+      "molecular_mass_g_mol": 34.01468,
+      "heat_of_formation_j_mol_298": -135880.0,
+      "intervals": [
+        {
+          "minimum_temperature_k": 300.0,
+          "maximum_temperature_k": 1000.0,
+          "coefficients": [
+            -92795.3358,
+            1564.748385,
+            -5.97646014,
+            0.0327074452,
+            -3.93219326e-05,
+            2.509255235e-08,
+            -6.46504529e-12,
+            -24940.04728,
+            58.7717418
+          ]
+        },
+        {
+          "minimum_temperature_k": 1000.0,
+          "maximum_temperature_k": 6000.0,
+          "coefficients": [
+            1489428.027,
+            -5170.82178,
+            11.2820497,
+            -8.04239779e-05,
+            -1.818383769e-08,
+            6.94726559e-12,
+            -4.8278319e-16,
+            14182.51038,
+            -46.5085566
+          ]
+        }
+      ]
+    }
+  ]
+}
