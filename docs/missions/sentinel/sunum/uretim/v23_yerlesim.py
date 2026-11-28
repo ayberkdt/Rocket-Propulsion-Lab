@@ -40,7 +40,7 @@ def inch(v):
 
 # ---------- okur metni: önce ozel/ altına yazılır, sonra desteden silinir ----------
 sys.path.insert(0, str(HERE))
-from notlari_ayir import ayir  # noqa: E402
+from notlari_ayir import ayir
 
 ayir(prs, NOTES, "v23")
 

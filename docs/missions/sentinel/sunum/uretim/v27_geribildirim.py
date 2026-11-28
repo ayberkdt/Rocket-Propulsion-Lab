@@ -20,9 +20,9 @@ import math
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.dml.color import RGBColor
 from pptx.util import Inches
 
 HERE = Path(__file__).resolve().parent
@@ -197,7 +197,7 @@ drivers = slide_from(s9, [145, 146, 1013, 1018, 1021])
 # ---------- 1 · Mission Details ----------
 s = slides[0]
 delete(find_text(s, "Spacecraft Architectures and Subsystems Design"))
-replace_in_table([sh for sh in s.shapes if sh.has_table][0].table, "end-2026", "end-2027")
+replace_in_table(next(sh for sh in s.shapes if sh.has_table).table, "end-2026", "end-2027")
 set_text(find_text(s, "Fleet status on"),
          "Fleet status on 12 Nov 2026. 1A ended 29 Jun 2026 (ESA); 2A extended to 31 Dec 2027 "
          "(Copernicus, 9 Oct 2026); 2D in storage (ESA FutureEO 2026).")
@@ -243,7 +243,7 @@ set_text(find_text(s, "2C tank charging pressure"),
 
 # ---------- 6 · Catalogue / TRL ----------
 s = slides[5]
-replace_in_table([sh for sh in s.shapes if sh.has_table][0].table,
+replace_in_table(next(sh for sh in s.shapes if sh.has_table).table,
                  "5.5–22 bar. Pressure reference unspecified.", "5.5–22 bar (abs/gauge not stated)")
 trl = find_text(s, "TRL 9")
 set_text(trl, "TRL 9 for the families: Rafael 1 N on Sentinel-1 since 2014, CHT1N on Sentinel-2 since 2015. "
@@ -356,12 +356,12 @@ set_text(S[145], "Design Drivers")
 claim_src, text_src = S[1018], S[1021]
 DRIVERS = [
     ("Disposal dominates", f"73 m/s and 47 kg of 133 kg on Sentinel-2C: {SHARE * 100:.0f} % of the known Δv."),
-    ("Routine Δv is small", f"2C acquisition {DV['acq']:.1f} m/s; 2A maintenance {DV['maint'] / 12:.2f} m/s per year "
-                            "(2015–2024)."),
+    ("Routine Δv is small", (f"2C acquisition {DV['acq']:.1f} m/s; 2A maintenance {DV['maint'] / 12:.2f} m/s per year "
+                            "(2015–2024).")),
     ("Plumes limit burn length", "1A in-plane burns cut from 300 s to 30 s → nearly 500 manoeuvres in four months."),
     ("1 N is enough", f"{A_S1C * 1000:.2f} mm/s² on 1C; 2C's thrusters gave {F_NET:.1f} N net on its largest burn."),
-    ("Margin buys extensions", "Propellant for 12 years vs 7-year design life: 1A flew 12.2 years; "
-                               "2A runs to end-2027."),
+    ("Margin buys extensions", ("Propellant for 12 years vs 7-year design life: 1A flew 12.2 years; "
+                               "2A runs to end-2027.")),
 ]
 for k, (claim, evidence) in enumerate(DRIVERS):
     y = 1.55 + k * 1.0
