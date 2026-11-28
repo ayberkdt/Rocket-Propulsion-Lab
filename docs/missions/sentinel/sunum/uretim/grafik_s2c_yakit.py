@@ -7,8 +7,8 @@ import math
 import sys
 from pathlib import Path
 
-import matplotlib as mpl
 import datawiz as dw
+import matplotlib as mpl
 
 SURUM = sys.argv[1] if len(sys.argv) > 1 else "v23"
 ORAN = {"v22": None, "v23": 0.85, "v25": 0.85, "v27": 0.85, "v28": 0.85, "v29": 0.85}[SURUM]

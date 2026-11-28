@@ -25,13 +25,13 @@ import io
 import math
 from pathlib import Path
 
+from lxml import etree
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
-from lxml import etree
 
 HERE = Path(__file__).resolve().parent
 SUNUM = HERE.parent
@@ -289,8 +289,8 @@ for xml in FLOW_XML:                                            # v28'deki akÄ±Å
     s.shapes._spTree.append(copy.deepcopy(xml))
 picture(s, "layout", X0, 2.30, 2.45, 3.90)
 picture(s, "dirs", 3.25, 2.30, 2.50, 3.90)
-text(s, X0, 6.24, 5.30, 0.45, [("Sentinel-1B thruster layout and firing directions (SpaceOps 2025 "
-                                "papers 360 and 226)", 11.25, False, SRC_INK)])
+text(s, X0, 6.24, 5.30, 0.45, [(("Sentinel-1B thruster layout and firing directions (SpaceOps 2025 "
+                                "papers 360 and 226)"), 11.25, False, SRC_INK)])
 text(s, 6.35, 2.45, 6.39, 3.80, [
     ("Blowdown: no regulator. Tank pressure, thrust and Isp fall as hydrazine is used.", 17.25, False, NAVY),
     ("Isolation (latch) valves separate the tank from two thruster branches; one branch is active.",

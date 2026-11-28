@@ -186,7 +186,7 @@ set_text(find_text(s, "In-plane thrust"), "Simplified estimate, in-plane −21 t
 # ---------- 9 · Sentinel-2C ΔV Budget ----------
 s = slides[8]
 set_text(find_text(s, "Known items over"), "Illustrative 12-year budget")
-table = [sh for sh in s.shapes if sh.has_table][0].table
+table = next(sh for sh in s.shapes if sh.has_table).table
 BASIS = {
     1: "Flown · SpaceOps 617 pp. 15–16, Table 3",
     2: "Planned (0.57) · execution not reported",
@@ -216,7 +216,7 @@ set_text(find_text(s, "Loss vs. impulse"), "Finite-burn penalty (node-centred, c
 set_text(find_text(s, "Allocation estimate"),
          "Scenario, not telemetry. 47 kg is the A/B design value; unallocated excludes inclination "
          "control and residuals.")
-old = [sh for sh in s.shapes if sh.shape_type == 13][0]
+old = next(sh for sh in s.shapes if sh.shape_type == 13)
 assert old.name == "S2C hydrazine allocation", old.name
 pic = s.shapes.add_picture(str(CHART), old.left, old.top, old.width, old.height)
 old._element.addprevious(pic._element)
