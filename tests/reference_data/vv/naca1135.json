@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "id": "naca1135-isentropic",
+      "model": "isentropic",
+      "source": {
+        "title": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow",
+        "url": "https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf",
+        "kind": "published_calculation",
+        "revision": "NACA Report 1135, 1953",
+        "artifact_sha256": "3d99551f762503583e3066e6d8a87b5be03e8ec75f1536002635e1c40f218479"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "pressure_total_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 5.5e-05,
+          "relative_tolerance": 0.0,
+          "rationale": "One rounding interval in Tables I and II, including three decimals for supersonic area."
+        },
+        "density_total_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 5.5e-05,
+          "relative_tolerance": 0.0,
+          "rationale": "One rounding interval in Tables I and II, including three decimals for supersonic area."
+        },
+        "temperature_total_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 5.5e-05,
+          "relative_tolerance": 0.0,
+          "rationale": "One rounding interval in Tables I and II, including three decimals for supersonic area."
+        },
+        "area_critical_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.00055,
+          "relative_tolerance": 0.0,
+          "rationale": "One rounding interval in Tables I and II, including three decimals for supersonic area."
+        }
+      },
+      "rows": [
+        {"id": "m0p05", "location": "Table I, p. 633, M=0.05", "inputs": {"mach": 0.05, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9983, "density_total_ratio": 0.9988, "temperature_total_ratio": 0.9995, "area_critical_ratio": 11.5914}},
+        {"id": "m0p1", "location": "Table I, p. 633, M=0.10", "inputs": {"mach": 0.1, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.993, "density_total_ratio": 0.995, "temperature_total_ratio": 0.998, "area_critical_ratio": 5.8218}},
+        {"id": "m0p15", "location": "Table I, p. 633, M=0.15", "inputs": {"mach": 0.15, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9844, "density_total_ratio": 0.9888, "temperature_total_ratio": 0.9955, "area_critical_ratio": 3.9103}},
+        {"id": "m0p2", "location": "Table I, p. 633, M=0.20", "inputs": {"mach": 0.2, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9725, "density_total_ratio": 0.9803, "temperature_total_ratio": 0.9921, "area_critical_ratio": 2.9635}},
+        {"id": "m0p25", "location": "Table I, p. 633, M=0.25", "inputs": {"mach": 0.25, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9575, "density_total_ratio": 0.9694, "temperature_total_ratio": 0.9877, "area_critical_ratio": 2.4027}},
+        {"id": "m0p3", "location": "Table I, p. 633, M=0.30", "inputs": {"mach": 0.3, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9395, "density_total_ratio": 0.9564, "temperature_total_ratio": 0.9823, "area_critical_ratio": 2.0351}},
+        {"id": "m0p35", "location": "Table I, p. 633, M=0.35", "inputs": {"mach": 0.35, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.9188, "density_total_ratio": 0.9413, "temperature_total_ratio": 0.9761, "area_critical_ratio": 1.778}},
+        {"id": "m0p4", "location": "Table I, p. 633, M=0.40", "inputs": {"mach": 0.4, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.8956, "density_total_ratio": 0.9243, "temperature_total_ratio": 0.969, "area_critical_ratio": 1.5901}},
+        {"id": "m0p45", "location": "Table I, p. 633, M=0.45", "inputs": {"mach": 0.45, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.8703, "density_total_ratio": 0.9055, "temperature_total_ratio": 0.9611, "area_critical_ratio": 1.4487}},
+        {"id": "m0p5", "location": "Table I, p. 633, M=0.50", "inputs": {"mach": 0.5, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.843, "density_total_ratio": 0.8852, "temperature_total_ratio": 0.9524, "area_critical_ratio": 1.3398}},
+        {"id": "m0p55", "location": "Table I, p. 633, M=0.55", "inputs": {"mach": 0.55, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.8142, "density_total_ratio": 0.8634, "temperature_total_ratio": 0.943, "area_critical_ratio": 1.255}},
+        {"id": "m0p65", "location": "Table I, p. 633, M=0.65", "inputs": {"mach": 0.65, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.7528, "density_total_ratio": 0.8164, "temperature_total_ratio": 0.9221, "area_critical_ratio": 1.1356}},
+        {"id": "m0p7", "location": "Table I, p. 633, M=0.70", "inputs": {"mach": 0.7, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.7209, "density_total_ratio": 0.7916, "temperature_total_ratio": 0.9107, "area_critical_ratio": 1.0944}},
+        {"id": "m0p75", "location": "Table I, p. 633, M=0.75", "inputs": {"mach": 0.75, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.6886, "density_total_ratio": 0.766, "temperature_total_ratio": 0.8989, "area_critical_ratio": 1.0624}},
+        {"id": "m0p8", "location": "Table I, p. 633, M=0.80", "inputs": {"mach": 0.8, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.656, "density_total_ratio": 0.74, "temperature_total_ratio": 0.8865, "area_critical_ratio": 1.0382}},
+        {"id": "m0p85", "location": "Table I, p. 633, M=0.85", "inputs": {"mach": 0.85, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.6235, "density_total_ratio": 0.7136, "temperature_total_ratio": 0.8737, "area_critical_ratio": 1.0207}},
+        {"id": "m0p9", "location": "Table I, p. 633, M=0.90", "inputs": {"mach": 0.9, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.5913, "density_total_ratio": 0.687, "temperature_total_ratio": 0.8606, "area_critical_ratio": 1.0089}},
+        {"id": "m0p95", "location": "Table I, p. 633, M=0.95", "inputs": {"mach": 0.95, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.5595, "density_total_ratio": 0.6604, "temperature_total_ratio": 0.8471, "area_critical_ratio": 1.0022}},
+        {"id": "m0p98", "location": "Table I, p. 633, M=0.98", "inputs": {"mach": 0.98, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.5407, "density_total_ratio": 0.6445, "temperature_total_ratio": 0.8389, "area_critical_ratio": 1.0003}},
+        {"id": "m0p99", "location": "Table I, p. 633, M=0.99", "inputs": {"mach": 0.99, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.5345, "density_total_ratio": 0.6392, "temperature_total_ratio": 0.8361, "area_critical_ratio": 1.0001}},
+        {"id": "m1p01", "location": "Table II, p. 633, M=1.01", "inputs": {"mach": 1.01, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.5221, "density_total_ratio": 0.6287, "temperature_total_ratio": 0.8306, "area_critical_ratio": 1.0}},
+        {"id": "m1p05", "location": "Table II, p. 633, M=1.05", "inputs": {"mach": 1.05, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.4979, "density_total_ratio": 0.6077, "temperature_total_ratio": 0.8193, "area_critical_ratio": 1.002}},
+        {"id": "m1p1", "location": "Table II, p. 633, M=1.10", "inputs": {"mach": 1.1, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.4684, "density_total_ratio": 0.5817, "temperature_total_ratio": 0.8052, "area_critical_ratio": 1.008}},
+        {"id": "m1p15", "location": "Table II, p. 633, M=1.15", "inputs": {"mach": 1.15, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.4398, "density_total_ratio": 0.5562, "temperature_total_ratio": 0.7908, "area_critical_ratio": 1.017}},
+        {"id": "m1p2", "location": "Table II, p. 633, M=1.20", "inputs": {"mach": 1.2, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.4124, "density_total_ratio": 0.5311, "temperature_total_ratio": 0.7764, "area_critical_ratio": 1.03}},
+        {"id": "m1p25", "location": "Table II, p. 634, M=1.25", "inputs": {"mach": 1.25, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.3861, "density_total_ratio": 0.5067, "temperature_total_ratio": 0.7619, "area_critical_ratio": 1.047}},
+        {"id": "m1p3", "location": "Table II, p. 634, M=1.30", "inputs": {"mach": 1.3, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.3609, "density_total_ratio": 0.4829, "temperature_total_ratio": 0.7474, "area_critical_ratio": 1.066}},
+        {"id": "m1p35", "location": "Table II, p. 634, M=1.35", "inputs": {"mach": 1.35, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.337, "density_total_ratio": 0.4598, "temperature_total_ratio": 0.7329, "area_critical_ratio": 1.089}},
+        {"id": "m1p4", "location": "Table II, p. 634, M=1.40", "inputs": {"mach": 1.4, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.3142, "density_total_ratio": 0.4374, "temperature_total_ratio": 0.7184, "area_critical_ratio": 1.115}},
+        {"id": "m1p45", "location": "Table II, p. 634, M=1.45", "inputs": {"mach": 1.45, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2927, "density_total_ratio": 0.4158, "temperature_total_ratio": 0.704, "area_critical_ratio": 1.144}},
+        {"id": "m1p5", "location": "Table II, p. 634, M=1.50", "inputs": {"mach": 1.5, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2724, "density_total_ratio": 0.395, "temperature_total_ratio": 0.6897, "area_critical_ratio": 1.176}},
+        {"id": "m1p55", "location": "Table II, p. 634, M=1.55", "inputs": {"mach": 1.55, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2533, "density_total_ratio": 0.375, "temperature_total_ratio": 0.6754, "area_critical_ratio": 1.212}},
+        {"id": "m1p6", "location": "Table II, p. 634, M=1.60", "inputs": {"mach": 1.6, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2353, "density_total_ratio": 0.3557, "temperature_total_ratio": 0.6614, "area_critical_ratio": 1.25}},
+        {"id": "m1p65", "location": "Table II, p. 634, M=1.65", "inputs": {"mach": 1.65, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2184, "density_total_ratio": 0.3373, "temperature_total_ratio": 0.6475, "area_critical_ratio": 1.292}},
+        {"id": "m1p7", "location": "Table II, p. 634, M=1.70", "inputs": {"mach": 1.7, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.2026, "density_total_ratio": 0.3197, "temperature_total_ratio": 0.6337, "area_critical_ratio": 1.338}},
+        {"id": "m1p75", "location": "Table II, p. 634, M=1.75", "inputs": {"mach": 1.75, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1878, "density_total_ratio": 0.3029, "temperature_total_ratio": 0.6202, "area_critical_ratio": 1.386}},
+        {"id": "m1p8", "location": "Table II, p. 634, M=1.80", "inputs": {"mach": 1.8, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.174, "density_total_ratio": 0.2868, "temperature_total_ratio": 0.6068, "area_critical_ratio": 1.439}},
+        {"id": "m1p85", "location": "Table II, p. 634, M=1.85", "inputs": {"mach": 1.85, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1612, "density_total_ratio": 0.2715, "temperature_total_ratio": 0.5936, "area_critical_ratio": 1.495}},
+        {"id": "m1p9", "location": "Table II, p. 634, M=1.90", "inputs": {"mach": 1.9, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1492, "density_total_ratio": 0.257, "temperature_total_ratio": 0.5807, "area_critical_ratio": 1.555}},
+        {"id": "m1p95", "location": "Table II, p. 634, M=1.95", "inputs": {"mach": 1.95, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1381, "density_total_ratio": 0.2432, "temperature_total_ratio": 0.568, "area_critical_ratio": 1.619}},
+        {"id": "m2", "location": "Table II, p. 634, M=2.00", "inputs": {"mach": 2.0, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1278, "density_total_ratio": 0.23, "temperature_total_ratio": 0.5556, "area_critical_ratio": 1.688}},
+        {"id": "m2p05", "location": "Table II, p. 634, M=2.05", "inputs": {"mach": 2.05, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1182, "density_total_ratio": 0.2176, "temperature_total_ratio": 0.5433, "area_critical_ratio": 1.76}},
+        {"id": "m2p1", "location": "Table II, p. 634, M=2.10", "inputs": {"mach": 2.1, "gamma": 1.4}, "expected": {"pressure_total_ratio": 0.1094, "density_total_ratio": 0.2058, "temperature_total_ratio": 0.5313, "area_critical_ratio": 1.837}}
+      ]
+    },
+    {
+      "id": "naca1135-normal-shock",
+      "model": "normal-shock",
+      "source": {
+        "title": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow",
+        "url": "https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf",
+        "kind": "published_calculation",
+        "revision": "NACA Report 1135, 1953",
+        "artifact_sha256": "3d99551f762503583e3066e6d8a87b5be03e8ec75f1536002635e1c40f218479"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "downstream_mach": {
+          "unit": "1",
+          "absolute_tolerance": 5.5e-05,
+          "relative_tolerance": 0.0,
+          "rationale": "Printed precision of the Table II jump ratio."
+        },
+        "pressure_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.00055,
+          "relative_tolerance": 0.0,
+          "rationale": "Printed precision of the Table II jump ratio."
+        },
+        "density_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.00055,
+          "relative_tolerance": 0.0,
+          "rationale": "Printed precision of the Table II jump ratio."
+        },
+        "temperature_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 0.00055,
+          "relative_tolerance": 0.0,
+          "rationale": "Printed precision of the Table II jump ratio."
+        },
+        "stagnation_pressure_ratio": {
+          "unit": "1",
+          "absolute_tolerance": 5.5e-05,
+          "relative_tolerance": 0.0,
+          "rationale": "Printed precision of the Table II jump ratio."
+        }
+      },
+      "rows": [
+        {"id": "m1p01", "location": "Table II, p. 633, M=1.01", "inputs": {"upstream_mach": 1.01, "gamma": 1.4}, "expected": {"downstream_mach": 0.9901, "pressure_ratio": 1.023, "density_ratio": 1.017, "temperature_ratio": 1.007, "stagnation_pressure_ratio": 1.0}},
+        {"id": "m1p05", "location": "Table II, p. 633, M=1.05", "inputs": {"upstream_mach": 1.05, "gamma": 1.4}, "expected": {"downstream_mach": 0.9531, "pressure_ratio": 1.12, "density_ratio": 1.084, "temperature_ratio": 1.033, "stagnation_pressure_ratio": 0.9999}},
+        {"id": "m1p1", "location": "Table II, p. 633, M=1.10", "inputs": {"upstream_mach": 1.1, "gamma": 1.4}, "expected": {"downstream_mach": 0.9118, "pressure_ratio": 1.245, "density_ratio": 1.169, "temperature_ratio": 1.065, "stagnation_pressure_ratio": 0.9989}},
+        {"id": "m1p15", "location": "Table II, p. 633, M=1.15", "inputs": {"upstream_mach": 1.15, "gamma": 1.4}, "expected": {"downstream_mach": 0.875, "pressure_ratio": 1.376, "density_ratio": 1.255, "temperature_ratio": 1.097, "stagnation_pressure_ratio": 0.9967}},
+        {"id": "m1p2", "location": "Table II, p. 633, M=1.20", "inputs": {"upstream_mach": 1.2, "gamma": 1.4}, "expected": {"downstream_mach": 0.8422, "pressure_ratio": 1.513, "density_ratio": 1.342, "temperature_ratio": 1.128, "stagnation_pressure_ratio": 0.9928}},
+        {"id": "m1p25", "location": "Table II, p. 634, M=1.25", "inputs": {"upstream_mach": 1.25, "gamma": 1.4}, "expected": {"downstream_mach": 0.8126, "pressure_ratio": 1.656, "density_ratio": 1.429, "temperature_ratio": 1.159, "stagnation_pressure_ratio": 0.9871}},
+        {"id": "m1p3", "location": "Table II, p. 634, M=1.30", "inputs": {"upstream_mach": 1.3, "gamma": 1.4}, "expected": {"downstream_mach": 0.786, "pressure_ratio": 1.805, "density_ratio": 1.516, "temperature_ratio": 1.191, "stagnation_pressure_ratio": 0.9794}},
+        {"id": "m1p35", "location": "Table II, p. 634, M=1.35", "inputs": {"upstream_mach": 1.35, "gamma": 1.4}, "expected": {"downstream_mach": 0.7618, "pressure_ratio": 1.96, "density_ratio": 1.603, "temperature_ratio": 1.223, "stagnation_pressure_ratio": 0.9697}},
+        {"id": "m1p4", "location": "Table II, p. 634, M=1.40", "inputs": {"upstream_mach": 1.4, "gamma": 1.4}, "expected": {"downstream_mach": 0.7397, "pressure_ratio": 2.12, "density_ratio": 1.69, "temperature_ratio": 1.255, "stagnation_pressure_ratio": 0.9582}},
+        {"id": "m1p45", "location": "Table II, p. 634, M=1.45", "inputs": {"upstream_mach": 1.45, "gamma": 1.4}, "expected": {"downstream_mach": 0.7196, "pressure_ratio": 2.286, "density_ratio": 1.776, "temperature_ratio": 1.287, "stagnation_pressure_ratio": 0.9448}},
+        {"id": "m1p5", "location": "Table II, p. 634, M=1.50", "inputs": {"upstream_mach": 1.5, "gamma": 1.4}, "expected": {"downstream_mach": 0.7011, "pressure_ratio": 2.458, "density_ratio": 1.862, "temperature_ratio": 1.32, "stagnation_pressure_ratio": 0.9298}},
+        {"id": "m1p55", "location": "Table II, p. 634, M=1.55", "inputs": {"upstream_mach": 1.55, "gamma": 1.4}, "expected": {"downstream_mach": 0.6841, "pressure_ratio": 2.636, "density_ratio": 1.947, "temperature_ratio": 1.354, "stagnation_pressure_ratio": 0.9132}},
+        {"id": "m1p6", "location": "Table II, p. 634, M=1.60", "inputs": {"upstream_mach": 1.6, "gamma": 1.4}, "expected": {"downstream_mach": 0.6684, "pressure_ratio": 2.82, "density_ratio": 2.032, "temperature_ratio": 1.388, "stagnation_pressure_ratio": 0.8952}},
+        {"id": "m1p65", "location": "Table II, p. 634, M=1.65", "inputs": {"upstream_mach": 1.65, "gamma": 1.4}, "expected": {"downstream_mach": 0.654, "pressure_ratio": 3.01, "density_ratio": 2.115, "temperature_ratio": 1.423, "stagnation_pressure_ratio": 0.876}},
+        {"id": "m1p7", "location": "Table II, p. 634, M=1.70", "inputs": {"upstream_mach": 1.7, "gamma": 1.4}, "expected": {"downstream_mach": 0.6405, "pressure_ratio": 3.205, "density_ratio": 2.198, "temperature_ratio": 1.458, "stagnation_pressure_ratio": 0.8557}},
+        {"id": "m1p75", "location": "Table II, p. 634, M=1.75", "inputs": {"upstream_mach": 1.75, "gamma": 1.4}, "expected": {"downstream_mach": 0.6281, "pressure_ratio": 3.406, "density_ratio": 2.279, "temperature_ratio": 1.495, "stagnation_pressure_ratio": 0.8346}},
+        {"id": "m1p8", "location": "Table II, p. 634, M=1.80", "inputs": {"upstream_mach": 1.8, "gamma": 1.4}, "expected": {"downstream_mach": 0.6165, "pressure_ratio": 3.613, "density_ratio": 2.359, "temperature_ratio": 1.532, "stagnation_pressure_ratio": 0.8127}},
+        {"id": "m1p85", "location": "Table II, p. 634, M=1.85", "inputs": {"upstream_mach": 1.85, "gamma": 1.4}, "expected": {"downstream_mach": 0.6057, "pressure_ratio": 3.826, "density_ratio": 2.438, "temperature_ratio": 1.569, "stagnation_pressure_ratio": 0.7902}},
+        {"id": "m1p9", "location": "Table II, p. 634, M=1.90", "inputs": {"upstream_mach": 1.9, "gamma": 1.4}, "expected": {"downstream_mach": 0.5956, "pressure_ratio": 4.045, "density_ratio": 2.516, "temperature_ratio": 1.608, "stagnation_pressure_ratio": 0.7674}},
+        {"id": "m1p95", "location": "Table II, p. 634, M=1.95", "inputs": {"upstream_mach": 1.95, "gamma": 1.4}, "expected": {"downstream_mach": 0.5862, "pressure_ratio": 4.27, "density_ratio": 2.592, "temperature_ratio": 1.647, "stagnation_pressure_ratio": 0.7442}},
+        {"id": "m2", "location": "Table II, p. 634, M=2.00", "inputs": {"upstream_mach": 2.0, "gamma": 1.4}, "expected": {"downstream_mach": 0.5774, "pressure_ratio": 4.5, "density_ratio": 2.667, "temperature_ratio": 1.688, "stagnation_pressure_ratio": 0.7209}},
+        {"id": "m2p05", "location": "Table II, p. 634, M=2.05", "inputs": {"upstream_mach": 2.05, "gamma": 1.4}, "expected": {"downstream_mach": 0.5691, "pressure_ratio": 4.736, "density_ratio": 2.74, "temperature_ratio": 1.729, "stagnation_pressure_ratio": 0.6975}},
+        {"id": "m2p1", "location": "Table II, p. 634, M=2.10", "inputs": {"upstream_mach": 2.1, "gamma": 1.4}, "expected": {"downstream_mach": 0.5613, "pressure_ratio": 4.978, "density_ratio": 2.812, "temperature_ratio": 1.77, "stagnation_pressure_ratio": 0.6742}}
+      ]
+    }
+  ]
+}

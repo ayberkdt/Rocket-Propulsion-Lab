@@ -446,6 +446,31 @@ class Mixture:
             tolerance=1.0e-10,
         ).value
 
+    def cp_temperature_derivative(self, temperature_k: float) -> float:
+        """Return dcp/dT at fixed composition, in J/(kg K²)."""
+
+        return (
+            fsum(
+                component.mole_fraction
+                * component.species.cp_molar_temperature_derivative(temperature_k)
+                for component in self.components
+            )
+            / self.molecular_mass_kg_mol
+        )
+
+    def reference_changes(self, start_k: float, delta_k: float) -> tuple[float, float]:
+        """Integrate temperature-only enthalpy and entropy changes per unit mass."""
+
+        contributions = [
+            (component.mole_fraction, component.species.reference_changes(start_k, delta_k))
+            for component in self.components
+        ]
+        mass = self.molecular_mass_kg_mol
+        return (
+            fsum(fraction * changes[0] for fraction, changes in contributions) / mass,
+            fsum(fraction * changes[1] for fraction, changes in contributions) / mass,
+        )
+
 
 def _binary64_mixing(entries, temperature_k, pressure_pa):
     """Main's original binary64 ideal-mixing evaluation over (species, mole fraction) pairs."""

@@ -638,3 +638,82 @@ It represents the closed sampled fluid domain, with no nozzle wall thickness.
 SVG independently scales axes; it is not a manufacturing drawing. Contour
 construction and MOC flow findings remain open; see [geometry review](GEOMETRY_REVIEW.md).
 
+## Perfect-gas duct and shock calculations
+
+`POST /api/v1/duct-flow` accepts a local `mach` for either `model="fanno"`
+or `model="rayleigh"`. To recover Mach from a choking margin, supply
+`input_kind`, `value`, and `branch="subsonic"` or `branch="supersonic"`.
+
+| Model | Inverse `input_kind` | Dimensionless input |
+|---|---|---|
+| Fanno | `friction_parameter_to_sonic` | Remaining Darcy friction parameter `f_D L*/D` |
+| Rayleigh | `stagnation_temperature_deficit_fraction` | Remaining stagnation temperature rise `(T₀* − T₀) / T₀*` |
+
+Both branches give Mach 1 at a zero margin. A margin at or above the
+finite branch asymptote returns HTTP 400. The Rayleigh result includes the
+temperature margin for forward and inverse inputs.
+
+Both shock endpoints return `stagnation_pressure_loss_fraction` in addition
+to `stagnation_pressure_ratio`. Use the loss fraction to resolve weak-shock
+losses when the pressure ratio rounds to one.
+
+## Gas-phase combustion
+
+`POST /api/v1/combustion` accepts one or more gas streams with individual
+temperatures. For each stream, specify either `moles` by species or
+`mass_kg` with a normalized `composition` and a `basis` of `mole` or
+`mass`. Use exactly one pressure or volume constraint.
+
+| Constraint | Prescribe heat to find temperature | Prescribe temperature to find heat |
+|---|---|---|
+| `pressure_pa` | HP using total enthalpy | TP using total enthalpy |
+| `volume_m3` | UV using total internal energy | TV using total internal energy |
+
+Use `heat_transfer_j` for net heat into the system or use
+`outlet_temperature_k` to calculate the required heat transfer.
+Omit both fields for an adiabatic calculation. Positive heat enters the
+system and negative heat leaves it.
+
+```json
+{
+  "pressure_pa": 101325,
+  "streams": [
+    {"temperature_k": 320, "moles": {"CH4": 1.0}},
+    {"temperature_k": 500, "moles": {"O2": 2.0, "N2": 7.52}}
+  ]
+}
+```
+
+The default `product_set="standard"` includes atomic nitrogen and NO.
+`core` uses the original ten species. `extended` adds NO₂, N₂O, HO₂ and
+H₂O₂ and has a common local fit range of 300–6000 K for inventories that
+support these species. An explicit `candidate_species` list can define
+another product set. `POST /api/v1/species` with `{"extended": true}`
+lists the available gases and their source ranges.
+
+The result includes each inlet's molar inventory and both energy totals,
+the equilibrium product state, signed heat, and mass, element, state and
+energy closure evidence. For prescribed outlet temperature, the energy
+balance determines heat and the reported independent residual is the
+temperature error. Select `provider="cea"` to use a configured NASA CEA
+installation with the same inlet energy balance.
+
+### Finite-rate reactor
+
+`POST /api/v1/combustion/finite-rate` integrates the packaged GRI-Mech 3.0
+gas-phase mechanism through Cantera 3.2. Install the optional backend with
+`python -m pip install ".[kinetics]"`. The chemistry capabilities
+endpoint reports its availability.
+
+Supply normalized `composition`, `temperature_k`, `pressure_pa` and
+strictly increasing positive `sample_times_s`. The response also
+includes the state at zero. Set `constraint` to `constant_volume`
+(default) or `constant_pressure`, and `thermal_mode` to `adiabatic`
+(default) or `isothermal`. The optional `basis` defaults to `mole`.
+
+The reactor is homogeneous and closed. Its state and energies are
+reported per kilogram. Isothermal heat is cumulative from the initial
+state. Each result records the mechanism digest, Cantera version,
+requested solver tolerances, integrator step count, and maximum
+conservation residuals across the samples. The packaged mechanism's
+shared thermodynamic temperature range is 300–3000 K.

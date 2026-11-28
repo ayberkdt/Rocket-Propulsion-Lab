@@ -16,6 +16,11 @@ NUMBER_FIELDS = MappingProxyType(
         "/api/v1/burn/simulate": frozenset(),
         "/api/v1/case-comparison": frozenset(),
         "/api/v1/chemistry-capabilities": frozenset(),
+        "/api/v1/nozzle-flow": frozenset({"back_pressure_pa", "stagnation_pressure_pa", "stagnation_temperature_k"}),
+        "/api/v1/frozen-gas-process": frozenset({"efficiency", "inlet_pressure_pa", "inlet_temperature_k", "outlet_pressure_pa"}),
+        "/api/v1/frozen-gas-state": frozenset({"density_kg_m3", "enthalpy_j_kg", "entropy_j_kg_k", "internal_energy_j_kg", "pressure_pa", "temperature_k"}),
+        "/api/v1/combustion/finite-rate": frozenset({"absolute_tolerance", "pressure_pa", "relative_tolerance", "temperature_k"}),
+        "/api/v1/combustion": frozenset({"heat_transfer_j", "outlet_temperature_k", "pressure_pa", "volume_m3"}),
         "/api/v1/combustion-losses": frozenset(
             {
                 "area_ratio",
@@ -43,7 +48,7 @@ NUMBER_FIELDS = MappingProxyType(
                 "oxidizer_fuel_ratio",
             }
         ),
-        "/api/v1/duct-flow": frozenset({"gamma", "mach"}),
+        "/api/v1/duct-flow": frozenset({"gamma", "mach", "value"}),
         "/api/v1/engine-cycle": frozenset(
             {
                 "chamber_mass_flow_kg_s",
@@ -91,6 +96,7 @@ NUMBER_FIELDS = MappingProxyType(
                 "pressure_pa",
                 "reactant_temperature_k",
                 "target_enthalpy_j",
+                "target_entropy_j_k",
                 "target_internal_energy_j",
                 "temperature_k",
                 "volume_m3",
@@ -553,6 +559,11 @@ EXACT_INTEGER_FIELDS = MappingProxyType(
         "/api/v1/burn/simulate": frozenset(),
         "/api/v1/case-comparison": frozenset(),
         "/api/v1/chemistry-capabilities": frozenset(),
+        "/api/v1/nozzle-flow": frozenset(),
+        "/api/v1/frozen-gas-process": frozenset(),
+        "/api/v1/frozen-gas-state": frozenset(),
+        "/api/v1/combustion/finite-rate": frozenset(),
+        "/api/v1/combustion": frozenset(),
         "/api/v1/combustion-losses": frozenset(),
         "/api/v1/combustion-products": frozenset(),
         "/api/v1/combustion-stability": frozenset(),

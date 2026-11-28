@@ -233,6 +233,11 @@ pressure.
 The burn start, profile-boundary, stop, dry-mass, tank-reserve, and performance
 map-domain roots remain owned by `PropagatorPropulsionBridge`.
 
+For bipropellant systems, `BipropellantDynamicFeedCoupling` composes one model
+per leg and adds active-engine mixture-ratio roots plus a complete 4×4 line
+Jacobian. Independent stream performance scales are required so pressure
+asymmetry can change O/F instead of being erased by one common flow multiplier.
+
 ## Propagator state ownership
 
 A native Sidera or Orekit-style consumer should integrate, in one state vector:

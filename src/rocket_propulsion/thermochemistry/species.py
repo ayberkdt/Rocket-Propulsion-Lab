@@ -23,6 +23,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
+from itertools import pairwise
+from math import fsum, inf, nextafter
 from pathlib import Path
 from typing import Any, TypedDict, cast
 
@@ -330,6 +332,41 @@ class Species:
             tolerance=1.0e-10,
         )
         return result.value
+
+    def cp_molar_temperature_derivative(self, temperature_k: float) -> float:
+        """Return the local NASA-fit derivative in J/(mol K²)."""
+
+        return self._interval(temperature_k).cp_derivative_molar_j_mol_k2(temperature_k)
+
+    def reference_changes(self, start_k: float, delta_k: float) -> tuple[float, float]:
+        """Integrate cp and cp/T across NASA fit intervals in molar SI units."""
+
+        self._interval(start_k)
+        end_k = start_k + delta_k
+        self._interval(end_k)
+        if delta_k == 0.0:
+            return 0.0, 0.0
+        lower, upper = sorted((start_k, end_k))
+        offsets = sorted(
+            (
+                item.maximum_temperature_k - start_k
+                for item in self.intervals
+                if lower < item.maximum_temperature_k < upper
+            ),
+            reverse=delta_k < 0,
+        )
+        changes = []
+        for start, end in pairwise((0.0, *offsets, delta_k)):
+            actual_start = start_k + start
+            midpoint = actual_start + (end - start) / 2.0
+            if midpoint == actual_start:
+                step = nextafter(actual_start, inf if delta_k > 0 else -inf)
+                if self.minimum_temperature_k <= step <= self.maximum_temperature_k:
+                    midpoint = step
+            fit = self._interval(midpoint)
+            changes.append(fit.changes_over_r(actual_start, end - start))
+        enthalpy, entropy = map(fsum, zip(*changes, strict=True))
+        return UNIVERSAL_GAS_CONSTANT_J_MOL_K * enthalpy, UNIVERSAL_GAS_CONSTANT_J_MOL_K * entropy
 
 
 @lru_cache(maxsize=4096)

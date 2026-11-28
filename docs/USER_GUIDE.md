@@ -33,6 +33,122 @@ memory; saving writes version 2. A workspace stores inputs, scalar results,
 model versions, warnings, and dataset identifiers. It does not embed large
 thermochemical tables. A save/open round trip is deterministic.
 
+## Temperature-dependent gas states and equilibrium
+
+Use `POST /api/v1/frozen-gas-state` with a `composition` map, a `basis`
+of `mole` or `mass`, and one of the following input pairs.
+
+| `input_pair` | Required fields |
+|---|---|
+| TP | `temperature_k`, `pressure_pa` |
+| TD | `temperature_k`, `density_kg_m3` |
+| PH | `pressure_pa`, `enthalpy_j_kg` |
+| PS | `pressure_pa`, `entropy_j_kg_k` |
+| DU | `density_kg_m3`, `internal_energy_j_kg` |
+| DS | `density_kg_m3`, `entropy_j_kg_k` |
+| HS | `enthalpy_j_kg`, `entropy_j_kg_k` |
+
+Use `POST /api/v1/frozen-gas-process` with the same composition fields,
+`inlet_temperature_k`, `inlet_pressure_pa`, `outlet_pressure_pa`, and
+optional `efficiency` for a frozen, adiabatic pressure change. The existing
+`/api/v1/stagnation`, `/api/v1/thermo-process`, and `/api/v1/polytropic`
+routes apply temperature-dependent heat capacities when supplied a composition.
+
+The local provider at `POST /api/v1/equilibrium` accepts TP, TV, HP, UV, SP
+and SV with `reactants` in moles. SP and SV accept `target_entropy_j_k` for
+the total batch and either `pressure_pa` or the total `volume_m3`.
+The fields `optimality` and `residuals` report chemical stationarity and
+state closure. `thermal_response` gives heat capacities, sound speed and
+other derivatives for composition free to equilibrate. The local top-level
+heat capacities and gamma are for frozen composition.
+
+## NASA CEA equilibrium
+
+Use `provider: "cea"` with `POST /api/v1/equilibrium` for TP, TV, HP and UV
+gas-phase equilibrium. TV accepts `reactants` in moles, `temperature_k` in
+kelvin and `volume_m3` as the total reactant-batch volume in cubic metres.
+`POST /api/v1/chemistry-capabilities` with an empty JSON object reports the
+provider's supported calculations and installation availability.
+
+Set these environment variables before launching the server or running its tests.
+
+| Variable | Value |
+|---|---|
+| `RPLAB_CEA_EXECUTABLE` | Path to an installed NASA CEA CLI executable |
+| `RPLAB_CEA_INVOCATION` | `stdin-prefix` by default for legacy CEA, or `input-argument` for the NASA CEA 3.3.4 CLI |
+| `RPLAB_CEA_LIBRARY_DIRECTORY` | Optional directory with `thermo.lib` and, when available, `trans.lib`. The executable directory is checked by default |
+| `RPLAB_CEA_VERSION` | Optional installation version label included in results |
+| `RPLAB_CEA_TIMEOUT_SECONDS` | Positive timeout in seconds, default 60 |
+| `RPLAB_CEA_CACHE` | Optional directory for raw output and replayable parsed results |
+
+The adapter prefers the numeric plot. If the CLI produces only a complete
+single-state SI report, it reads the rounded values and attaches a warning.
+For reproducible cached results, keep the data libraries next to the executable
+or set their explicit directory so the cache can fingerprint them.
+For UV, omit `target_internal_energy_j` to derive it from the bundled
+reactant polynomials at `reactant_temperature_k`. Supply a target explicitly
+when the input is outside that reference range and the CLI requires `u/r`.
+
+### Case-defined species and reactant states
+
+`reactants` accepts a list of records with `species`, `moles`, and an optional
+`temperature_k`. Separate records for the same species model independently
+conditioned inlet streams. A record with `enthalpy_molar_j_mol` supplies the
+enthalpy at its inlet temperature on the same reference basis as CEA. For ideal
+gas UV cases the adapter computes the corresponding molar internal energy
+`u = h - Rᵤ T`. The total-batch energy target, when provided, takes precedence.
+When the inlet record count exceeds the selected product count, the adapter
+provides CEA with an equivalent batch that preserves the element totals and
+the assigned energy.
+
+`species_definitions` maps each name outside the bundled catalog to an
+elemental `formula` and a `molecular_mass_kg_mol`. Use `inline_formula: true`
+to send a custom reactant's formula to CEA. Inline HP and UV reactants require
+molar enthalpy. To select a nonbundled product, include its exact library name
+in `candidate_species` and provide its definition. CEA reads that product's
+thermochemistry from the configured `thermo.lib`. A UV case whose library
+reactant lacks a bundled enthalpy reference can use a supplied molar enthalpy
+or total internal energy. [NASA CEA input](https://ntrs.nasa.gov/citations/19960044559)
+
+This HP request supplies a nitrogen-equivalent inlet label and its energy
+directly in the case.
+
+```json
+{
+  "provider": "cea",
+  "problem_type": "HP",
+  "pressure_pa": 200000,
+  "reactants": [
+    {"species": "BatchN2", "moles": 1, "temperature_k": 750,
+     "inline_formula": true, "enthalpy_molar_j_mol": 13500}
+  ],
+  "species_definitions": {
+    "BatchN2": {"formula": {"N": 2}, "molecular_mass_kg_mol": 0.0280134}
+  },
+  "candidate_species": ["N2"]
+}
+```
+
+## Temperature-dependent nozzle flow
+
+Use `POST /api/v1/nozzle-flow` or Python's `solve_thermally_perfect_nozzle` with
+a frozen ideal-gas mixture. Send `composition` as mole or mass fractions and
+set `basis` to `mole` or `mass`. Provide `stagnation_temperature_k`,
+`stagnation_pressure_pa`, `back_pressure_pa`, and `stations` with `x_m` and
+`area_m2`. The area must converge to one interior throat and then diverge.
+The station records returned by `POST /api/v1/nozzle-contour` can be used
+directly in a flow request.
+
+The result includes Mach number, static temperature, density, pressure,
+velocity and heat capacity at each station. An internal normal shock produces
+two states at the same axial position. Back-pressure limits outside the common
+species temperature domain appear as `null`. Any requested state outside
+that domain raises `nozzle_temperature_domain`.
+
+The flow is steady, adiabatic and inviscid with a fixed composition. The
+cross-sectional area changes along the axis, with linear interpolation in
+area used to locate the shock between supplied stations. [NASA TP-3447](https://ntrs.nasa.gov/citations/19950005582)
+
 ## Fidelity labels
 
 - **Perfect gas / frozen:** constant composition and, where stated, constant

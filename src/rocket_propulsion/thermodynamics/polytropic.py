@@ -8,11 +8,18 @@ References
        https://www.grc.nasa.gov/www/k-12/airplane/specheat.html
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
-from math import isfinite, log
+from math import exp, expm1, isfinite, log
+from typing import TYPE_CHECKING
 
 from rocket_propulsion.core.constants import AIR_SPECIFIC_GAS_CONSTANT_J_KG_K
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.numerics import positive_log_ratio
+
+if TYPE_CHECKING:
+    from rocket_propulsion.thermochemistry import Mixture
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +115,7 @@ def calculate_polytropic_process(
     gamma: float = 1.4,
     gas_constant_j_kg_k: float = AIR_SPECIFIC_GAS_CONSTANT_J_KG_K,
     point_count: int = 61,
+    mixture: Mixture | None = None,
 ) -> PolytropicResult:
     """Calculate a quasistatic closed-system ideal-gas polytropic process.
 
@@ -169,44 +177,66 @@ def calculate_polytropic_process(
             raise DomainError(f"{label} must be finite and greater than zero.")
     if inlet_pressure_pa == outlet_pressure_pa:
         raise DomainError("Inlet and outlet pressures must differ.")
-    if gamma <= 1.0:
-        raise DomainError("Gamma must be greater than one.")
+    if not isfinite(gamma) or gamma <= 1.0:
+        raise DomainError("Gamma must be finite and greater than one.")
     if not 21 <= point_count <= 401:
         raise DomainError("Point count must be between 21 and 401.")
 
-    pressure_ratio = outlet_pressure_pa / inlet_pressure_pa
-    outlet_temperature = inlet_temperature_k * pressure_ratio ** ((exponent - 1.0) / exponent)
-    inlet_volume = gas_constant_j_kg_k * inlet_temperature_k / inlet_pressure_pa
-    outlet_volume = gas_constant_j_kg_k * outlet_temperature / outlet_pressure_pa
-    if abs(exponent - 1.0) < 1.0e-10:
-        boundary_work = gas_constant_j_kg_k * inlet_temperature_k * log(
-            outlet_volume / inlet_volume
-        )
+    log_pressure_ratio = positive_log_ratio(outlet_pressure_pa, inlet_pressure_pa)
+    log_volume_ratio = -log_pressure_ratio / exponent
+    log_temperature_ratio = (1.0 - exponent) * log_volume_ratio
+    if mixture is None:
+        r = gas_constant_j_kg_k
+        cp = gamma * r / (gamma - 1.0)
     else:
-        boundary_work = (
-            outlet_pressure_pa * outlet_volume - inlet_pressure_pa * inlet_volume
-        ) / (1.0 - exponent)
-
-    cv = gas_constant_j_kg_k / (gamma - 1.0)
-    cp = gamma * cv
-    delta_u = cv * (outlet_temperature - inlet_temperature_k)
-    delta_h = cp * (outlet_temperature - inlet_temperature_k)
-    delta_s = cp * log(outlet_temperature / inlet_temperature_k) - gas_constant_j_kg_k * log(
-        pressure_ratio
+        reference = mixture.properties(inlet_temperature_k, pressure_pa=inlet_pressure_pa)
+        r, cp = reference.gas_constant_j_kg_k, reference.cp_j_kg_k
+    try:
+        relative_temperature_change = expm1(log_temperature_ratio)
+        outlet_temperature = inlet_temperature_k * exp(log_temperature_ratio)
+    except OverflowError as error:
+        raise DomainError("The polytropic outlet exceeds the SI float range.") from error
+    if not isfinite(outlet_temperature) or outlet_temperature <= 0.0:
+        raise DomainError("The polytropic outlet exceeds the SI float range.")
+    work_factor = (
+        relative_temperature_change / log_temperature_ratio if log_temperature_ratio else 1.0
     )
+    boundary_work = r * inlet_temperature_k * log_volume_ratio * work_factor
+    inlet_volume = r * inlet_temperature_k / inlet_pressure_pa
+    outlet_volume = r * outlet_temperature / outlet_pressure_pa
+    delta_t = (
+        inlet_temperature_k * relative_temperature_change
+        if abs(log_temperature_ratio) < 0.5
+        else outlet_temperature - inlet_temperature_k
+    )
+    if mixture is None:
+        delta_h, entropy_ref = cp * delta_t, cp * log_temperature_ratio
+    else:
+        delta_h, entropy_ref = mixture.reference_changes(inlet_temperature_k, delta_t)
+    delta_u = delta_h - r * delta_t
+    delta_s = entropy_ref - r * log_pressure_ratio
     heat = delta_u + boundary_work
 
     path: list[PolytropicPoint] = []
     for index in range(point_count):
         fraction = index / (point_count - 1)
-        pressure = inlet_pressure_pa * pressure_ratio**fraction
-        temperature = inlet_temperature_k * (pressure / inlet_pressure_pa) ** (
-            (exponent - 1.0) / exponent
+        log_p = fraction * log_pressure_ratio
+        log_t = fraction * log_temperature_ratio
+        pressure = (
+            outlet_pressure_pa if index == point_count - 1 else exp(log(inlet_pressure_pa) + log_p)
         )
-        volume = gas_constant_j_kg_k * temperature / pressure
-        entropy = cp * log(temperature / inlet_temperature_k) - gas_constant_j_kg_k * log(
-            pressure / inlet_pressure_pa
-        )
+        temperature = inlet_temperature_k * exp(log_t)
+        volume = r * temperature / pressure
+        if mixture is None:
+            entropy_ref = cp * log_t
+        else:
+            delta = (
+                inlet_temperature_k * expm1(log_t)
+                if abs(log_t) < 0.5
+                else temperature - inlet_temperature_k
+            )
+            _, entropy_ref = mixture.reference_changes(inlet_temperature_k, delta)
+        entropy = entropy_ref - r * log_p
         path.append(
             PolytropicPoint(
                 fraction=fraction,
@@ -218,7 +248,7 @@ def calculate_polytropic_process(
         )
 
     return PolytropicResult(
-        process="compression" if pressure_ratio > 1.0 else "expansion",
+        process="compression" if outlet_pressure_pa > inlet_pressure_pa else "expansion",
         exponent=exponent,
         inlet_pressure_pa=inlet_pressure_pa,
         outlet_pressure_pa=outlet_pressure_pa,
@@ -233,4 +263,3 @@ def calculate_polytropic_process(
         entropy_change_j_kg_k=delta_s,
         path=tuple(path),
     )
-

@@ -290,6 +290,11 @@ omits:
 - dissolved pressurant and diaphragm/bladder mechanics; and
 - multi-tank bipropellant mixture-ratio control.
 
+The optional `BipropellantDynamicFeedCoupling` now supplies preliminary
+two-tank depletion, independent pressure/flow response, mixture-ratio events,
+and component-limited cutoff. A closed-loop pressure/valve controller and
+multi-tank manifold network remain outside this single-node feed model.
+
 The optional `DynamicFeedLine` adds one calibrated inertance/compliance mode
 and engine-manifold pressure state. It does not remove the remaining
 distributed water-hammer, priming, cavitation, two-phase, or structural

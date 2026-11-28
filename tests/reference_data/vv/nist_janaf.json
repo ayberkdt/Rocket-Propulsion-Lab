@@ -1,0 +1,1157 @@
+{
+  "schema_version": 1,
+  "datasets": [
+    {
+      "id": "janaf-ch4-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, CH4 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/C-067.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "dfca3269f4c15ccaa7d064d70ca290c7da98553e8869454b5b1918446ec039ba"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "C-067, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.708, "entropy_molar_j_mol_k": 186.472, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "C-067, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 40.5, "entropy_molar_j_mol_k": 197.356, "enthalpy_increment_j_mol": 3795.0}},
+        {"id": "t600", "location": "C-067, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 52.227, "entropy_molar_j_mol_k": 215.987, "enthalpy_increment_j_mol": 13064.0}},
+        {"id": "t800", "location": "C-067, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 62.932, "entropy_molar_j_mol_k": 232.518, "enthalpy_increment_j_mol": 24609.0}},
+        {"id": "t900", "location": "C-067, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 67.601, "entropy_molar_j_mol_k": 240.205, "enthalpy_increment_j_mol": 31139.0}},
+        {"id": "t1000", "location": "C-067, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 71.795, "entropy_molar_j_mol_k": 247.549, "enthalpy_increment_j_mol": 38113.0}},
+        {"id": "t1100", "location": "C-067, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 75.529, "entropy_molar_j_mol_k": 254.57, "enthalpy_increment_j_mol": 45483.0}},
+        {"id": "t1200", "location": "C-067, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 78.833, "entropy_molar_j_mol_k": 261.287, "enthalpy_increment_j_mol": 53204.0}},
+        {"id": "t1500", "location": "C-067, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 86.556, "entropy_molar_j_mol_k": 279.763, "enthalpy_increment_j_mol": 78087.0}},
+        {"id": "t2000", "location": "C-067, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 94.399, "entropy_molar_j_mol_k": 305.853, "enthalpy_increment_j_mol": 123526.0}},
+        {"id": "t2500", "location": "C-067, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 98.772, "entropy_molar_j_mol_k": 327.431, "enthalpy_increment_j_mol": 171918.0}},
+        {"id": "t3000", "location": "C-067, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 101.389, "entropy_molar_j_mol_k": 345.69, "enthalpy_increment_j_mol": 222010.0}},
+        {"id": "t4000", "location": "C-067, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 104.183, "entropy_molar_j_mol_k": 375.293, "enthalpy_increment_j_mol": 324979.0}},
+        {"id": "t5000", "location": "C-067, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 105.546, "entropy_molar_j_mol_k": 398.703, "enthalpy_increment_j_mol": 429916.0}},
+        {"id": "t6000", "location": "C-067, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CH4", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 106.306, "entropy_molar_j_mol_k": 418.02, "enthalpy_increment_j_mol": 535876.0}}
+      ]
+    },
+    {
+      "id": "janaf-co",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, CO ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/C-093.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "6e83a83919179c4d2e5ded1f6d070bb248f04ce1bee90a5fa3e05c6bbeb4b5b1"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "C-093, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.142, "entropy_molar_j_mol_k": 197.833, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "C-093, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.342, "entropy_molar_j_mol_k": 206.238, "enthalpy_increment_j_mol": 2922.0}},
+        {"id": "t600", "location": "C-093, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.443, "entropy_molar_j_mol_k": 218.319, "enthalpy_increment_j_mol": 8888.0}},
+        {"id": "t800", "location": "C-093, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 31.899, "entropy_molar_j_mol_k": 227.277, "enthalpy_increment_j_mol": 15123.0}},
+        {"id": "t900", "location": "C-093, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.577, "entropy_molar_j_mol_k": 231.074, "enthalpy_increment_j_mol": 18347.0}},
+        {"id": "t1000", "location": "C-093, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.183, "entropy_molar_j_mol_k": 234.538, "enthalpy_increment_j_mol": 21636.0}},
+        {"id": "t1100", "location": "C-093, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.71, "entropy_molar_j_mol_k": 237.726, "enthalpy_increment_j_mol": 24981.0}},
+        {"id": "t1200", "location": "C-093, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.175, "entropy_molar_j_mol_k": 240.679, "enthalpy_increment_j_mol": 28376.0}},
+        {"id": "t1500", "location": "C-093, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.217, "entropy_molar_j_mol_k": 248.426, "enthalpy_increment_j_mol": 38796.0}},
+        {"id": "t2000", "location": "C-093, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.25, "entropy_molar_j_mol_k": 258.714, "enthalpy_increment_j_mol": 56690.0}}
+      ]
+    },
+    {
+      "id": "janaf-co-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, CO ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/C-093.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "6e83a83919179c4d2e5ded1f6d070bb248f04ce1bee90a5fa3e05c6bbeb4b5b1"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "C-093, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.836, "entropy_molar_j_mol_k": 266.871, "enthalpy_increment_j_mol": 74973.0}},
+        {"id": "t3000", "location": "C-093, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.217, "entropy_molar_j_mol_k": 273.623, "enthalpy_increment_j_mol": 93492.0}},
+        {"id": "t4000", "location": "C-093, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.715, "entropy_molar_j_mol_k": 284.403, "enthalpy_increment_j_mol": 130977.0}},
+        {"id": "t5000", "location": "C-093, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.074, "entropy_molar_j_mol_k": 292.859, "enthalpy_increment_j_mol": 168878.0}},
+        {"id": "t6000", "location": "C-093, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.388, "entropy_molar_j_mol_k": 299.829, "enthalpy_increment_j_mol": 207109.0}}
+      ]
+    },
+    {
+      "id": "janaf-co2",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, CO2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/C-095.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "5deea31a78e60fbd73061e820eb73a2d520760b7afacbc1262bb58967ff89115"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "C-095, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.221, "entropy_molar_j_mol_k": 214.025, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "C-095, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 41.325, "entropy_molar_j_mol_k": 225.314, "enthalpy_increment_j_mol": 3934.0}},
+        {"id": "t600", "location": "C-095, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 47.321, "entropy_molar_j_mol_k": 243.283, "enthalpy_increment_j_mol": 12838.0}},
+        {"id": "t800", "location": "C-095, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 51.434, "entropy_molar_j_mol_k": 257.494, "enthalpy_increment_j_mol": 22737.0}},
+        {"id": "t900", "location": "C-095, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 52.999, "entropy_molar_j_mol_k": 263.645, "enthalpy_increment_j_mol": 27961.0}},
+        {"id": "t1000", "location": "C-095, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 54.308, "entropy_molar_j_mol_k": 269.299, "enthalpy_increment_j_mol": 33328.0}},
+        {"id": "t1100", "location": "C-095, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.409, "entropy_molar_j_mol_k": 274.528, "enthalpy_increment_j_mol": 38815.0}},
+        {"id": "t1200", "location": "C-095, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 56.342, "entropy_molar_j_mol_k": 279.39, "enthalpy_increment_j_mol": 44404.0}},
+        {"id": "t1500", "location": "C-095, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 58.379, "entropy_molar_j_mol_k": 292.199, "enthalpy_increment_j_mol": 61636.0}},
+        {"id": "t2000", "location": "C-095, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.35, "entropy_molar_j_mol_k": 309.293, "enthalpy_increment_j_mol": 91370.0}}
+      ]
+    },
+    {
+      "id": "janaf-co2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, CO2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/C-095.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "5deea31a78e60fbd73061e820eb73a2d520760b7afacbc1262bb58967ff89115"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "C-095, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 61.471, "entropy_molar_j_mol_k": 322.89, "enthalpy_increment_j_mol": 121848.0}},
+        {"id": "t3000", "location": "C-095, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 62.229, "entropy_molar_j_mol_k": 334.169, "enthalpy_increment_j_mol": 152783.0}},
+        {"id": "t4000", "location": "C-095, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 63.254, "entropy_molar_j_mol_k": 352.219, "enthalpy_increment_j_mol": 215553.0}},
+        {"id": "t5000", "location": "C-095, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 64.046, "entropy_molar_j_mol_k": 366.422, "enthalpy_increment_j_mol": 279214.0}},
+        {"id": "t6000", "location": "C-095, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "CO2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 64.957, "entropy_molar_j_mol_k": 378.178, "enthalpy_increment_j_mol": 343710.0}}
+      ]
+    },
+    {
+      "id": "janaf-h",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-001.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "090a9618a12491e4893cfe327436825ba6eacd3c69b7fe097e4804ad2f731ac9"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-001, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 114.845, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-001, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 120.825, "enthalpy_increment_j_mol": 2079.0}},
+        {"id": "t600", "location": "H-001, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 129.253, "enthalpy_increment_j_mol": 6236.0}},
+        {"id": "t800", "location": "H-001, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 135.232, "enthalpy_increment_j_mol": 10393.0}},
+        {"id": "t900", "location": "H-001, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 137.681, "enthalpy_increment_j_mol": 12472.0}},
+        {"id": "t1000", "location": "H-001, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 139.871, "enthalpy_increment_j_mol": 14551.0}},
+        {"id": "t1100", "location": "H-001, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 141.852, "enthalpy_increment_j_mol": 16629.0}},
+        {"id": "t1200", "location": "H-001, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 143.66, "enthalpy_increment_j_mol": 18708.0}},
+        {"id": "t1500", "location": "H-001, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 148.299, "enthalpy_increment_j_mol": 24944.0}},
+        {"id": "t2000", "location": "H-001, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 154.278, "enthalpy_increment_j_mol": 35337.0}}
+      ]
+    },
+    {
+      "id": "janaf-h-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-001.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "090a9618a12491e4893cfe327436825ba6eacd3c69b7fe097e4804ad2f731ac9"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "H-001, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 158.917, "enthalpy_increment_j_mol": 45730.0}},
+        {"id": "t3000", "location": "H-001, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 162.706, "enthalpy_increment_j_mol": 56123.0}},
+        {"id": "t4000", "location": "H-001, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 168.686, "enthalpy_increment_j_mol": 76909.0}},
+        {"id": "t5000", "location": "H-001, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 173.325, "enthalpy_increment_j_mol": 97695.0}},
+        {"id": "t6000", "location": "H-001, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 177.114, "enthalpy_increment_j_mol": 118481.0}}
+      ]
+    },
+    {
+      "id": "janaf-h2",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-050.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "351a69a678dcb190b343dfa52682347d1416036f87570dff0a6ff74c4b4c50b9"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-050, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 28.849, "entropy_molar_j_mol_k": 130.858, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-050, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.181, "entropy_molar_j_mol_k": 139.216, "enthalpy_increment_j_mol": 2906.0}},
+        {"id": "t600", "location": "H-050, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.327, "entropy_molar_j_mol_k": 151.077, "enthalpy_increment_j_mol": 8758.0}},
+        {"id": "t800", "location": "H-050, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.624, "entropy_molar_j_mol_k": 159.548, "enthalpy_increment_j_mol": 14649.0}},
+        {"id": "t900", "location": "H-050, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.881, "entropy_molar_j_mol_k": 163.051, "enthalpy_increment_j_mol": 17623.0}},
+        {"id": "t1000", "location": "H-050, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.205, "entropy_molar_j_mol_k": 166.216, "enthalpy_increment_j_mol": 20627.0}},
+        {"id": "t1100", "location": "H-050, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.581, "entropy_molar_j_mol_k": 169.112, "enthalpy_increment_j_mol": 23666.0}},
+        {"id": "t1200", "location": "H-050, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.992, "entropy_molar_j_mol_k": 171.79, "enthalpy_increment_j_mol": 26744.0}},
+        {"id": "t1500", "location": "H-050, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.298, "entropy_molar_j_mol_k": 178.846, "enthalpy_increment_j_mol": 36237.0}},
+        {"id": "t2000", "location": "H-050, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.28, "entropy_molar_j_mol_k": 188.418, "enthalpy_increment_j_mol": 52898.0}}
+      ]
+    },
+    {
+      "id": "janaf-h2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-050.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "351a69a678dcb190b343dfa52682347d1416036f87570dff0a6ff74c4b4c50b9"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "H-050, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.842, "entropy_molar_j_mol_k": 196.243, "enthalpy_increment_j_mol": 70445.0}},
+        {"id": "t3000", "location": "H-050, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.087, "entropy_molar_j_mol_k": 202.891, "enthalpy_increment_j_mol": 88687.0}},
+        {"id": "t4000", "location": "H-050, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 39.116, "entropy_molar_j_mol_k": 213.848, "enthalpy_increment_j_mol": 126821.0}},
+        {"id": "t5000", "location": "H-050, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 40.829, "entropy_molar_j_mol_k": 222.767, "enthalpy_increment_j_mol": 166823.0}},
+        {"id": "t6000", "location": "H-050, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 41.965, "entropy_molar_j_mol_k": 230.323, "enthalpy_increment_j_mol": 208288.0}}
+      ]
+    },
+    {
+      "id": "janaf-h2o",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H2O ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-064.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "f1c611cdfbfa84a6a4551a4b64f0d7f283c3b43b2d5bec5d0d8ba2d472d255f2"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-064, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.596, "entropy_molar_j_mol_k": 189.042, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-064, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.262, "entropy_molar_j_mol_k": 198.788, "enthalpy_increment_j_mol": 3390.0}},
+        {"id": "t600", "location": "H-064, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.325, "entropy_molar_j_mol_k": 213.052, "enthalpy_increment_j_mol": 10439.0}},
+        {"id": "t800", "location": "H-064, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.721, "entropy_molar_j_mol_k": 223.825, "enthalpy_increment_j_mol": 17940.0}},
+        {"id": "t900", "location": "H-064, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 39.987, "entropy_molar_j_mol_k": 228.459, "enthalpy_increment_j_mol": 21876.0}},
+        {"id": "t1000", "location": "H-064, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 41.268, "entropy_molar_j_mol_k": 232.738, "enthalpy_increment_j_mol": 25938.0}},
+        {"id": "t1100", "location": "H-064, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 42.536, "entropy_molar_j_mol_k": 236.731, "enthalpy_increment_j_mol": 30129.0}},
+        {"id": "t1200", "location": "H-064, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 43.768, "entropy_molar_j_mol_k": 240.485, "enthalpy_increment_j_mol": 34444.0}},
+        {"id": "t1500", "location": "H-064, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 47.09, "entropy_molar_j_mol_k": 250.62, "enthalpy_increment_j_mol": 48089.0}}
+      ]
+    },
+    {
+      "id": "janaf-h2o-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H2O ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-064.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "f1c611cdfbfa84a6a4551a4b64f0d7f283c3b43b2d5bec5d0d8ba2d472d255f2"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2000", "location": "H-064, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 51.18, "entropy_molar_j_mol_k": 264.769, "enthalpy_increment_j_mol": 72728.0}},
+        {"id": "t2500", "location": "H-064, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 53.904, "entropy_molar_j_mol_k": 276.503, "enthalpy_increment_j_mol": 99046.0}},
+        {"id": "t3000", "location": "H-064, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.748, "entropy_molar_j_mol_k": 286.504, "enthalpy_increment_j_mol": 126487.0}},
+        {"id": "t4000", "location": "H-064, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 58.033, "entropy_molar_j_mol_k": 302.887, "enthalpy_increment_j_mol": 183490.0}},
+        {"id": "t5000", "location": "H-064, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 59.39, "entropy_molar_j_mol_k": 315.993, "enthalpy_increment_j_mol": 242251.0}},
+        {"id": "t6000", "location": "H-064, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.571, "entropy_molar_j_mol_k": 326.926, "enthalpy_increment_j_mol": 302233.0}}
+      ]
+    },
+    {
+      "id": "janaf-h2o2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, H2O2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-070.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "953cd69afa40e55536ec85698a0638385ce07beb3d7567d1fa50d4964271d500"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-070, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 43.221, "entropy_molar_j_mol_k": 233.258, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-070, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 48.451, "entropy_molar_j_mol_k": 246.435, "enthalpy_increment_j_mol": 4593.0}},
+        {"id": "t600", "location": "H-070, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.689, "entropy_molar_j_mol_k": 267.576, "enthalpy_increment_j_mol": 15070.0}},
+        {"id": "t800", "location": "H-070, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 59.831, "entropy_molar_j_mol_k": 284.205, "enthalpy_increment_j_mol": 26651.0}},
+        {"id": "t900", "location": "H-070, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 61.463, "entropy_molar_j_mol_k": 291.349, "enthalpy_increment_j_mol": 32717.0}},
+        {"id": "t1000", "location": "H-070, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 62.844, "entropy_molar_j_mol_k": 297.897, "enthalpy_increment_j_mol": 38933.0}},
+        {"id": "t1100", "location": "H-070, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 64.141, "entropy_molar_j_mol_k": 303.949, "enthalpy_increment_j_mol": 45284.0}},
+        {"id": "t1200", "location": "H-070, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 65.312, "entropy_molar_j_mol_k": 309.58, "enthalpy_increment_j_mol": 51757.0}},
+        {"id": "t1500", "location": "H-070, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "H2O2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 68.325, "entropy_molar_j_mol_k": 324.492, "enthalpy_increment_j_mol": 71821.0}}
+      ]
+    },
+    {
+      "id": "janaf-ho2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, HO2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-043.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "c0763b4e37a0c2740a94f1ccfd47b9d58ce66cc0234b1d754dace193567e2e2f"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-043, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.943, "entropy_molar_j_mol_k": 229.322, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-043, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.296, "entropy_molar_j_mol_k": 239.688, "enthalpy_increment_j_mol": 3608.0}},
+        {"id": "t600", "location": "H-043, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 41.781, "entropy_molar_j_mol_k": 255.697, "enthalpy_increment_j_mol": 11536.0}},
+        {"id": "t800", "location": "H-043, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 45.084, "entropy_molar_j_mol_k": 268.193, "enthalpy_increment_j_mol": 20239.0}},
+        {"id": "t900", "location": "H-043, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 46.418, "entropy_molar_j_mol_k": 273.582, "enthalpy_increment_j_mol": 24815.0}},
+        {"id": "t1000", "location": "H-043, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 47.604, "entropy_molar_j_mol_k": 278.535, "enthalpy_increment_j_mol": 29518.0}},
+        {"id": "t1100", "location": "H-043, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 48.672, "entropy_molar_j_mol_k": 283.123, "enthalpy_increment_j_mol": 34332.0}},
+        {"id": "t1200", "location": "H-043, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 49.643, "entropy_molar_j_mol_k": 287.4, "enthalpy_increment_j_mol": 39249.0}},
+        {"id": "t1500", "location": "H-043, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 52.128, "entropy_molar_j_mol_k": 298.755, "enthalpy_increment_j_mol": 54528.0}},
+        {"id": "t2000", "location": "H-043, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.299, "entropy_molar_j_mol_k": 314.21, "enthalpy_increment_j_mol": 81427.0}},
+        {"id": "t2500", "location": "H-043, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.578, "entropy_molar_j_mol_k": 326.809, "enthalpy_increment_j_mol": 109680.0}},
+        {"id": "t3000", "location": "H-043, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 59.115, "entropy_molar_j_mol_k": 337.453, "enthalpy_increment_j_mol": 138881.0}},
+        {"id": "t4000", "location": "H-043, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.592, "entropy_molar_j_mol_k": 354.702, "enthalpy_increment_j_mol": 198876.0}},
+        {"id": "t5000", "location": "H-043, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.897, "entropy_molar_j_mol_k": 368.269, "enthalpy_increment_j_mol": 259680.0}},
+        {"id": "t6000", "location": "H-043, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "HO2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.745, "entropy_molar_j_mol_k": 379.362, "enthalpy_increment_j_mol": 320521.0}}
+      ]
+    },
+    {
+      "id": "janaf-n",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, N ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-002.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "7ecc02d705c8fea4626fac59461c932dd56e11658d6d28f63aefd3ae97f39a33"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "N-002, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 153.429, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "N-002, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 159.408, "enthalpy_increment_j_mol": 2079.0}},
+        {"id": "t600", "location": "N-002, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 167.836, "enthalpy_increment_j_mol": 6236.0}},
+        {"id": "t800", "location": "N-002, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 173.816, "enthalpy_increment_j_mol": 10393.0}},
+        {"id": "t900", "location": "N-002, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 176.264, "enthalpy_increment_j_mol": 12472.0}},
+        {"id": "t1000", "location": "N-002, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 178.454, "enthalpy_increment_j_mol": 14551.0}},
+        {"id": "t1100", "location": "N-002, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 180.436, "enthalpy_increment_j_mol": 16629.0}},
+        {"id": "t1200", "location": "N-002, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 182.244, "enthalpy_increment_j_mol": 18708.0}},
+        {"id": "t1500", "location": "N-002, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.786, "entropy_molar_j_mol_k": 186.882, "enthalpy_increment_j_mol": 24944.0}},
+        {"id": "t2000", "location": "N-002, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.79, "entropy_molar_j_mol_k": 192.863, "enthalpy_increment_j_mol": 35337.0}}
+      ]
+    },
+    {
+      "id": "janaf-n-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, N ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-002.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "7ecc02d705c8fea4626fac59461c932dd56e11658d6d28f63aefd3ae97f39a33"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "N-002, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.826, "entropy_molar_j_mol_k": 197.504, "enthalpy_increment_j_mol": 45739.0}},
+        {"id": "t3000", "location": "N-002, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.963, "entropy_molar_j_mol_k": 201.311, "enthalpy_increment_j_mol": 56180.0}},
+        {"id": "t4000", "location": "N-002, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.809, "entropy_molar_j_mol_k": 207.437, "enthalpy_increment_j_mol": 77494.0}},
+        {"id": "t5000", "location": "N-002, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 23.461, "entropy_molar_j_mol_k": 212.469, "enthalpy_increment_j_mol": 100073.0}},
+        {"id": "t6000", "location": "N-002, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 25.521, "entropy_molar_j_mol_k": 216.926, "enthalpy_increment_j_mol": 124552.0}}
+      ]
+    },
+    {
+      "id": "janaf-n2",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, N2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-023.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "2ee8057f52a4ecf3e030cb68c38858970f936d82ea72f7f5ef423066d54bab2c"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "N-023, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.125, "entropy_molar_j_mol_k": 191.789, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "N-023, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.249, "entropy_molar_j_mol_k": 200.181, "enthalpy_increment_j_mol": 2917.0}},
+        {"id": "t600", "location": "N-023, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.11, "entropy_molar_j_mol_k": 212.176, "enthalpy_increment_j_mol": 8840.0}},
+        {"id": "t800", "location": "N-023, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 31.433, "entropy_molar_j_mol_k": 221.017, "enthalpy_increment_j_mol": 14992.0}},
+        {"id": "t900", "location": "N-023, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.09, "entropy_molar_j_mol_k": 224.757, "enthalpy_increment_j_mol": 18169.0}},
+        {"id": "t1000", "location": "N-023, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.697, "entropy_molar_j_mol_k": 228.17, "enthalpy_increment_j_mol": 21409.0}},
+        {"id": "t1100", "location": "N-023, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.241, "entropy_molar_j_mol_k": 231.313, "enthalpy_increment_j_mol": 24706.0}},
+        {"id": "t1200", "location": "N-023, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.723, "entropy_molar_j_mol_k": 234.226, "enthalpy_increment_j_mol": 28055.0}},
+        {"id": "t1500", "location": "N-023, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.843, "entropy_molar_j_mol_k": 241.88, "enthalpy_increment_j_mol": 38351.0}},
+        {"id": "t2000", "location": "N-023, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.971, "entropy_molar_j_mol_k": 252.074, "enthalpy_increment_j_mol": 56083.0}}
+      ]
+    },
+    {
+      "id": "janaf-n2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, N2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-023.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "2ee8057f52a4ecf3e030cb68c38858970f936d82ea72f7f5ef423066d54bab2c"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "N-023, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.616, "entropy_molar_j_mol_k": 260.176, "enthalpy_increment_j_mol": 74242.0}},
+        {"id": "t3000", "location": "N-023, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.03, "entropy_molar_j_mol_k": 266.891, "enthalpy_increment_j_mol": 92661.0}},
+        {"id": "t4000", "location": "N-023, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.55, "entropy_molar_j_mol_k": 277.622, "enthalpy_increment_j_mol": 129973.0}},
+        {"id": "t5000", "location": "N-023, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.912, "entropy_molar_j_mol_k": 286.041, "enthalpy_increment_j_mol": 167709.0}},
+        {"id": "t6000", "location": "N-023, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.276, "entropy_molar_j_mol_k": 292.984, "enthalpy_increment_j_mol": 205794.0}}
+      ]
+    },
+    {
+      "id": "janaf-n2o-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, N2O ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-026.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "d910d664d88c946ec29c15ab050588b3c78be1dd10099ffaf260befbf3684489"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "N-026, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.701, "entropy_molar_j_mol_k": 220.196, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "N-026, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 42.68, "entropy_molar_j_mol_k": 231.899, "enthalpy_increment_j_mol": 4077.0}},
+        {"id": "t600", "location": "N-026, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 48.389, "entropy_molar_j_mol_k": 250.363, "enthalpy_increment_j_mol": 13223.0}},
+        {"id": "t800", "location": "N-026, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 52.241, "entropy_molar_j_mol_k": 264.846, "enthalpy_increment_j_mol": 23311.0}},
+        {"id": "t900", "location": "N-026, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 53.678, "entropy_molar_j_mol_k": 271.085, "enthalpy_increment_j_mol": 28609.0}},
+        {"id": "t1000", "location": "N-026, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 54.865, "entropy_molar_j_mol_k": 276.804, "enthalpy_increment_j_mol": 34038.0}},
+        {"id": "t1100", "location": "N-026, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.848, "entropy_molar_j_mol_k": 282.081, "enthalpy_increment_j_mol": 39575.0}},
+        {"id": "t1200", "location": "N-026, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 56.665, "entropy_molar_j_mol_k": 286.976, "enthalpy_increment_j_mol": 45202.0}},
+        {"id": "t1500", "location": "N-026, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 58.41, "entropy_molar_j_mol_k": 299.825, "enthalpy_increment_j_mol": 62485.0}},
+        {"id": "t2000", "location": "N-026, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 59.983, "entropy_molar_j_mol_k": 316.871, "enthalpy_increment_j_mol": 92131.0}},
+        {"id": "t2500", "location": "N-026, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 60.788, "entropy_molar_j_mol_k": 330.352, "enthalpy_increment_j_mol": 122345.0}},
+        {"id": "t3000", "location": "N-026, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 61.248, "entropy_molar_j_mol_k": 341.479, "enthalpy_increment_j_mol": 152863.0}},
+        {"id": "t4000", "location": "N-026, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 61.722, "entropy_molar_j_mol_k": 359.173, "enthalpy_increment_j_mol": 214381.0}},
+        {"id": "t5000", "location": "N-026, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 61.947, "entropy_molar_j_mol_k": 372.973, "enthalpy_increment_j_mol": 276227.0}},
+        {"id": "t6000", "location": "N-026, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "N2O", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 62.072, "entropy_molar_j_mol_k": 384.279, "enthalpy_increment_j_mol": 338242.0}}
+      ]
+    },
+    {
+      "id": "janaf-no",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, NO ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-005.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "e2873286d99995450132ee625a077a0c021229c4bb5465e49944a35af9636c43"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "N-005, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.841, "entropy_molar_j_mol_k": 210.943, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "N-005, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.944, "entropy_molar_j_mol_k": 219.529, "enthalpy_increment_j_mol": 2985.0}},
+        {"id": "t600", "location": "N-005, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 31.238, "entropy_molar_j_mol_k": 231.886, "enthalpy_increment_j_mol": 9089.0}},
+        {"id": "t800", "location": "N-005, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.767, "entropy_molar_j_mol_k": 241.087, "enthalpy_increment_j_mol": 15493.0}},
+        {"id": "t900", "location": "N-005, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.422, "entropy_molar_j_mol_k": 244.985, "enthalpy_increment_j_mol": 18803.0}},
+        {"id": "t1000", "location": "N-005, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.987, "entropy_molar_j_mol_k": 248.536, "enthalpy_increment_j_mol": 22174.0}},
+        {"id": "t1100", "location": "N-005, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.468, "entropy_molar_j_mol_k": 251.799, "enthalpy_increment_j_mol": 25598.0}},
+        {"id": "t1200", "location": "N-005, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.877, "entropy_molar_j_mol_k": 254.816, "enthalpy_increment_j_mol": 29065.0}},
+        {"id": "t1500", "location": "N-005, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.78, "entropy_molar_j_mol_k": 262.703, "enthalpy_increment_j_mol": 39674.0}},
+        {"id": "t2000", "location": "N-005, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.647, "entropy_molar_j_mol_k": 273.128, "enthalpy_increment_j_mol": 57804.0}}
+      ]
+    },
+    {
+      "id": "janaf-no-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, NO ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-005.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "e2873286d99995450132ee625a077a0c021229c4bb5465e49944a35af9636c43"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "N-005, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.141, "entropy_molar_j_mol_k": 281.363, "enthalpy_increment_j_mol": 76261.0}},
+        {"id": "t3000", "location": "N-005, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.466, "entropy_molar_j_mol_k": 288.165, "enthalpy_increment_j_mol": 94918.0}},
+        {"id": "t4000", "location": "N-005, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.898, "entropy_molar_j_mol_k": 299.008, "enthalpy_increment_j_mol": 132616.0}},
+        {"id": "t5000", "location": "N-005, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.208, "entropy_molar_j_mol_k": 307.499, "enthalpy_increment_j_mol": 170675.0}},
+        {"id": "t6000", "location": "N-005, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.468, "entropy_molar_j_mol_k": 314.488, "enthalpy_increment_j_mol": 209015.0}}
+      ]
+    },
+    {
+      "id": "janaf-no2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, NO2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/N-007.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "9f082a3c5741de6933939fef514510a4dc6b0bc65ab799b65c03342981e022d5"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "N-007, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.029, "entropy_molar_j_mol_k": 240.262, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "N-007, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 40.171, "entropy_molar_j_mol_k": 251.342, "enthalpy_increment_j_mol": 3859.0}},
+        {"id": "t600", "location": "N-007, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 45.834, "entropy_molar_j_mol_k": 268.755, "enthalpy_increment_j_mol": 12487.0}},
+        {"id": "t800", "location": "N-007, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 49.708, "entropy_molar_j_mol_k": 282.512, "enthalpy_increment_j_mol": 22070.0}},
+        {"id": "t900", "location": "N-007, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 51.076, "entropy_molar_j_mol_k": 288.449, "enthalpy_increment_j_mol": 27111.0}},
+        {"id": "t1000", "location": "N-007, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 52.166, "entropy_molar_j_mol_k": 293.889, "enthalpy_increment_j_mol": 32276.0}},
+        {"id": "t1100", "location": "N-007, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 53.041, "entropy_molar_j_mol_k": 298.903, "enthalpy_increment_j_mol": 37537.0}},
+        {"id": "t1200", "location": "N-007, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 53.748, "entropy_molar_j_mol_k": 303.55, "enthalpy_increment_j_mol": 42878.0}},
+        {"id": "t1500", "location": "N-007, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 55.2, "entropy_molar_j_mol_k": 315.715, "enthalpy_increment_j_mol": 59241.0}},
+        {"id": "t2000", "location": "N-007, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 56.441, "entropy_molar_j_mol_k": 331.788, "enthalpy_increment_j_mol": 87191.0}},
+        {"id": "t2500", "location": "N-007, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.052, "entropy_molar_j_mol_k": 344.455, "enthalpy_increment_j_mol": 115580.0}},
+        {"id": "t3000", "location": "N-007, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.394, "entropy_molar_j_mol_k": 354.889, "enthalpy_increment_j_mol": 144199.0}},
+        {"id": "t4000", "location": "N-007, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.742, "entropy_molar_j_mol_k": 371.455, "enthalpy_increment_j_mol": 201791.0}},
+        {"id": "t5000", "location": "N-007, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.906, "entropy_molar_j_mol_k": 384.36, "enthalpy_increment_j_mol": 259624.0}},
+        {"id": "t6000", "location": "N-007, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "NO2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 57.995, "entropy_molar_j_mol_k": 394.926, "enthalpy_increment_j_mol": 317579.0}}
+      ]
+    },
+    {
+      "id": "janaf-o",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, O ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/O-001.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "bf4799d7bd1193b644ca6843ff28d8ffbc40b2368b7523462b68d7f98415aec1"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "O-001, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.901, "entropy_molar_j_mol_k": 161.194, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "O-001, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.482, "entropy_molar_j_mol_k": 167.43, "enthalpy_increment_j_mol": 2166.0}},
+        {"id": "t600", "location": "O-001, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.124, "entropy_molar_j_mol_k": 176.06, "enthalpy_increment_j_mol": 6421.0}},
+        {"id": "t800", "location": "O-001, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.984, "entropy_molar_j_mol_k": 182.116, "enthalpy_increment_j_mol": 10630.0}},
+        {"id": "t900", "location": "O-001, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.944, "entropy_molar_j_mol_k": 184.585, "enthalpy_increment_j_mol": 12726.0}},
+        {"id": "t1000", "location": "O-001, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.915, "entropy_molar_j_mol_k": 186.79, "enthalpy_increment_j_mol": 14819.0}},
+        {"id": "t1100", "location": "O-001, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.893, "entropy_molar_j_mol_k": 188.782, "enthalpy_increment_j_mol": 16909.0}},
+        {"id": "t1200", "location": "O-001, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.877, "entropy_molar_j_mol_k": 190.599, "enthalpy_increment_j_mol": 18998.0}},
+        {"id": "t1500", "location": "O-001, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.845, "entropy_molar_j_mol_k": 195.254, "enthalpy_increment_j_mol": 25255.0}},
+        {"id": "t2000", "location": "O-001, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.826, "entropy_molar_j_mol_k": 201.247, "enthalpy_increment_j_mol": 35672.0}}
+      ]
+    },
+    {
+      "id": "janaf-o-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, O ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/O-001.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "bf4799d7bd1193b644ca6843ff28d8ffbc40b2368b7523462b68d7f98415aec1"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "O-001, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.851, "entropy_molar_j_mol_k": 205.896, "enthalpy_increment_j_mol": 46089.0}},
+        {"id": "t3000", "location": "O-001, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 20.937, "entropy_molar_j_mol_k": 209.704, "enthalpy_increment_j_mol": 56533.0}},
+        {"id": "t4000", "location": "O-001, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.302, "entropy_molar_j_mol_k": 215.772, "enthalpy_increment_j_mol": 77634.0}},
+        {"id": "t5000", "location": "O-001, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 21.799, "entropy_molar_j_mol_k": 220.578, "enthalpy_increment_j_mol": 99181.0}},
+        {"id": "t6000", "location": "O-001, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 22.273, "entropy_molar_j_mol_k": 224.596, "enthalpy_increment_j_mol": 121223.0}}
+      ]
+    },
+    {
+      "id": "janaf-o2",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, O2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/O-029.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "2e83baf2360e0d09a528e556f9aae30bf0a74281469767c10243085f863317b8"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "O-029, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.385, "entropy_molar_j_mol_k": 205.329, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "O-029, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.106, "entropy_molar_j_mol_k": 213.871, "enthalpy_increment_j_mol": 2971.0}},
+        {"id": "t600", "location": "O-029, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.09, "entropy_molar_j_mol_k": 226.451, "enthalpy_increment_j_mol": 9190.0}},
+        {"id": "t800", "location": "O-029, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 33.733, "entropy_molar_j_mol_k": 235.921, "enthalpy_increment_j_mol": 15781.0}},
+        {"id": "t900", "location": "O-029, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.355, "entropy_molar_j_mol_k": 239.931, "enthalpy_increment_j_mol": 19187.0}},
+        {"id": "t1000", "location": "O-029, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.87, "entropy_molar_j_mol_k": 243.578, "enthalpy_increment_j_mol": 22649.0}},
+        {"id": "t1100", "location": "O-029, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.3, "entropy_molar_j_mol_k": 246.922, "enthalpy_increment_j_mol": 26158.0}},
+        {"id": "t1200", "location": "O-029, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.667, "entropy_molar_j_mol_k": 250.01, "enthalpy_increment_j_mol": 29707.0}},
+        {"id": "t1500", "location": "O-029, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.544, "entropy_molar_j_mol_k": 258.068, "enthalpy_increment_j_mol": 40545.0}},
+        {"id": "t2000", "location": "O-029, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.741, "entropy_molar_j_mol_k": 268.748, "enthalpy_increment_j_mol": 59121.0}}
+      ]
+    },
+    {
+      "id": "janaf-o2-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, O2 ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/O-029.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "2e83baf2360e0d09a528e556f9aae30bf0a74281469767c10243085f863317b8"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "O-029, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.856, "entropy_molar_j_mol_k": 277.29, "enthalpy_increment_j_mol": 78274.0}},
+        {"id": "t3000", "location": "O-029, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 39.864, "entropy_molar_j_mol_k": 284.466, "enthalpy_increment_j_mol": 97959.0}},
+        {"id": "t4000", "location": "O-029, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 41.421, "entropy_molar_j_mol_k": 296.162, "enthalpy_increment_j_mol": 138651.0}},
+        {"id": "t5000", "location": "O-029, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 42.675, "entropy_molar_j_mol_k": 305.538, "enthalpy_increment_j_mol": 180695.0}},
+        {"id": "t6000", "location": "O-029, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "O2", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 44.387, "entropy_molar_j_mol_k": 313.457, "enthalpy_increment_j_mol": 224156.0}}
+      ]
+    },
+    {
+      "id": "janaf-oh",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, OH ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-038.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "7faba3f113a989880ace025af76f60ec9092c4e2073bfaf78d6deeab1eb660da"
+      },
+      "applicability": "acceptance",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.005,
+          "rationale": "Engineering agreement across independent NASA and JANAF fits in the specified regime."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0.001,
+          "relative_tolerance": 0.0025,
+          "rationale": "Both datasets use a 1 bar standard state. Different evaluations permit a fit allowance."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 1.5,
+          "relative_tolerance": 0.005,
+          "rationale": "Subtracting the printed 300 K row introduces a separate tabulation allowance."
+        }
+      },
+      "rows": [
+        {"id": "t300", "location": "H-038, T=300 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 300, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.977, "entropy_molar_j_mol_k": 183.894, "enthalpy_increment_j_mol": 0.0}},
+        {"id": "t400", "location": "H-038, T=400 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 400, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.65, "entropy_molar_j_mol_k": 192.466, "enthalpy_increment_j_mol": 2980.0}},
+        {"id": "t600", "location": "H-038, T=600 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 600, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.527, "entropy_molar_j_mol_k": 204.447, "enthalpy_increment_j_mol": 8888.0}},
+        {"id": "t800", "location": "H-038, T=800 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 800, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 29.917, "entropy_molar_j_mol_k": 212.983, "enthalpy_increment_j_mol": 14825.0}},
+        {"id": "t900", "location": "H-038, T=900 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 900, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.264, "entropy_molar_j_mol_k": 216.526, "enthalpy_increment_j_mol": 17833.0}},
+        {"id": "t1000", "location": "H-038, T=1000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 1000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 30.676, "entropy_molar_j_mol_k": 219.736, "enthalpy_increment_j_mol": 20880.0}},
+        {"id": "t1100", "location": "H-038, T=1100 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 1100, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 31.124, "entropy_molar_j_mol_k": 222.68, "enthalpy_increment_j_mol": 23969.0}},
+        {"id": "t1200", "location": "H-038, T=1200 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 1200, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 31.586, "entropy_molar_j_mol_k": 225.408, "enthalpy_increment_j_mol": 27105.0}},
+        {"id": "t1500", "location": "H-038, T=1500 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 1500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 32.917, "entropy_molar_j_mol_k": 232.602, "enthalpy_increment_j_mol": 36784.0}},
+        {"id": "t2000", "location": "H-038, T=2000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 2000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 34.67, "entropy_molar_j_mol_k": 242.327, "enthalpy_increment_j_mol": 53707.0}}
+      ]
+    },
+    {
+      "id": "janaf-oh-characterization",
+      "model": "species-thermo",
+      "source": {
+        "title": "NIST-JANAF Fourth Edition, OH ideal-gas table",
+        "url": "https://janaf.nist.gov/tables/H-038.html",
+        "kind": "published_calculation",
+        "revision": "NIST SRD 13, 1998",
+        "artifact_sha256": "7faba3f113a989880ace025af76f60ec9092c4e2073bfaf78d6deeab1eb660da"
+      },
+      "applicability": "observation",
+      "metrics": {
+        "cp_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "entropy_molar_j_mol_k": {
+          "unit": "J/(mol K)",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        },
+        "enthalpy_increment_j_mol": {
+          "unit": "J/mol",
+          "absolute_tolerance": 0,
+          "relative_tolerance": 0,
+          "rationale": "Cross-database model-form characterization at this species and temperature."
+        }
+      },
+      "rows": [
+        {"id": "t2500", "location": "H-038, T=2500 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 2500, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 35.881, "entropy_molar_j_mol_k": 250.202, "enthalpy_increment_j_mol": 71364.0}},
+        {"id": "t3000", "location": "H-038, T=3000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 3000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 36.736, "entropy_molar_j_mol_k": 256.824, "enthalpy_increment_j_mol": 89529.0}},
+        {"id": "t4000", "location": "H-038, T=4000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 4000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 37.885, "entropy_molar_j_mol_k": 267.562, "enthalpy_increment_j_mol": 126884.0}},
+        {"id": "t5000", "location": "H-038, T=5000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 5000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 38.699, "entropy_molar_j_mol_k": 276.107, "enthalpy_increment_j_mol": 165191.0}},
+        {"id": "t6000", "location": "H-038, T=6000 K, H increment rebased to printed 300 K row", "inputs": {"species": "OH", "temperature_k": 6000, "reference_temperature_k": 300}, "expected": {"cp_molar_j_mol_k": 39.423, "entropy_molar_j_mol_k": 283.226, "enthalpy_increment_j_mol": 204253.0}}
+      ]
+    }
+  ]
+}

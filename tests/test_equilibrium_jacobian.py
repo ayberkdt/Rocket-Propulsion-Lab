@@ -1,57 +1,82 @@
-"""Independent high-precision element-potential finite-difference Jacobians."""
+"""Independent high-precision checks of the Gibbs element-balance Jacobian."""
 
-import math
 import unittest
-from unittest.mock import patch
+from fractions import Fraction
+from itertools import permutations
+from math import log
 
 import mpmath as mp
 
-from rocket_propulsion.thermochemistry import equilibrium as model
-from rocket_propulsion.thermochemistry.species import get_species
+from rocket_propulsion.thermochemistry import get_species
+from rocket_propulsion.thermochemistry.gibbs import IdealGasEquilibrium, _MomentSystem
 
 
 class EquilibriumJacobianAttacks(unittest.TestCase):
-    def test_initial_jacobian_matches_independent_high_precision_residuals(self):
-        candidates=tuple(get_species(key) for key in ('H2','O2','H2O','OH','H','O','CO','CO2','CH4'))
-        temperature=3200.0;pressure=7e6
-        gibbs=[]
-        for species in candidates:
-            state=species.properties(temperature)
-            gibbs.append((state.enthalpy_molar_j_mol-temperature*state.entropy_molar_j_mol_k)
-                         /(model.UNIVERSAL_GAS_CONSTANT_J_MOL_K*temperature))
-        atoms=[dict(species.formula) for species in candidates]
-        pressure_term=math.log(model.REFERENCE_PRESSURE_PA/pressure)
-        inventory={'C':1.0,'H':4.0,'O':4.0}
-        linear=model._solve_linear
-        for elements in (('C','H','O'),('H','O','C'),('O','C','H')):
-            with self.subTest(elements=elements),mp.workdps(100):
-                def residual(potentials,*,elements=elements):
-                    weights=[mp.exp(mp.mpf(pressure_term)-g+mp.fsum(
-                        mp.mpf(record.get(e,0))*p for e,p in zip(elements,potentials,strict=True)))
-                        for record,g in zip(atoms,gibbs,strict=True)]
-                    total=mp.fsum(weights)
-                    amounts={e:mp.fsum(w*record.get(e,0) for w,record in zip(weights,atoms,strict=True))
-                             for e in elements}
-                    return [mp.log(total)]+[mp.log(amounts[e]/amounts[elements[0]])
-                        -mp.log(mp.mpf(inventory[e])/inventory[elements[0]]) for e in elements[1:]]
-                zero=[mp.mpf(0)]*3;baseline=residual(zero);step=mp.mpf(1e-5)
-                expected=[]
-                for column in range(3):
-                    shifted=zero.copy();shifted[column]+=step
-                    expected.append([(value-base)/step for value,base in zip(residual(shifted),baseline,strict=True)])
-                calls=[]
+    def test_jacobian_matches_independent_high_precision_residuals(self):
+        candidates = tuple(
+            get_species(key) for key in ("H2", "O2", "H2O", "OH", "H", "O", "CO", "CO2", "CH4")
+        )
+        inventory = {"C": 1, "H": 4, "O": 4}
+        for order in permutations(inventory):
+            for at_pressure in (False, True):
+                with self.subTest(elements=order, at_pressure=at_pressure), mp.workdps(90):
+                    model = IdealGasEquilibrium(
+                        {element: Fraction(inventory[element]) for element in order}, candidates
+                    )
+                    vertex = next(vertex for vertex in model.vertices if min(vertex.amounts) > 0)
+                    moment = _MomentSystem(vertex)
+                    atoms = mp.matrix([
+                        [dict(species.formula).get(element, 0) for species in model.species]
+                        for element in order
+                    ])
+                    basis = mp.matrix([
+                        [atoms[i, j] for j in vertex.basis.indices] for i in range(len(order))
+                    ])
+                    transform = basis ** -1
+                    columns = transform * atoms
+                    targets = transform * mp.matrix([
+                        mp.mpf(inventory[element]) / max(inventory.values()) for element in order
+                    ])
+                    base = tuple(log(i + 1) for i in range(len(model.species)))
+                    state = (0.23, -0.19, 0.51) + ((-0.2,) if at_pressure else ())
 
-                def capture(matrix,rhs,*,expected=expected,calls=calls,baseline=baseline):
-                    if not calls:
-                        for row in range(3):
-                            self.assertAlmostEqual(rhs[row],-float(baseline[row]),delta=1e-10)
-                            for column in range(3):
-                                self.assertAlmostEqual(matrix[row][column],float(expected[column][row]),delta=2e-7)
-                    calls.append(1)
-                    return linear(matrix,rhs)
+                    def residual(
+                        parameters, *, at_pressure=at_pressure, base=base, columns=columns, targets=targets
+                    ):
+                        offset = parameters[-1] if at_pressure else 0
+                        amounts = [
+                            mp.exp(base[j] + offset + mp.fsum(
+                                columns[i, j] * parameters[i] for i in range(columns.rows)
+                            ))
+                            for j in range(len(base))
+                        ]
+                        values = []
+                        for i in range(columns.rows):
+                            positive = mp.fsum(
+                                max(0, columns[i, j]) * amount for j, amount in enumerate(amounts)
+                            )
+                            negative = mp.fsum(
+                                max(0, -columns[i, j]) * amount for j, amount in enumerate(amounts)
+                            )
+                            values.append(mp.log(positive) - mp.log(negative + targets[i]))
+                        if at_pressure:
+                            values.append(mp.log(mp.fsum(amounts)) - offset)
+                        return values
 
-                provider=model.LocalEquilibriumProvider()
-                with patch.object(model,'_solve_linear',side_effect=capture):
-                    provider._composition_at_tp(inventory={e:inventory[e] for e in elements},
-                        candidates=candidates,temperature_k=temperature,pressure_pa=pressure)
-                self.assertTrue(calls)
+                    baseline = tuple(map(mp.mpf, state))
+                    expected = residual(baseline)
+                    value, jacobian, _ = moment.evaluate(
+                        moment.weights(base, state, at_pressure), state[-1] if at_pressure else None
+                    )
+                    for row in range(len(value)):
+                        self.assertAlmostEqual(value[row], float(expected[row]), delta=2e-13)
+                        for column in range(len(state)):
+                            def perturb(
+                                coordinate, *, row=row, column=column, baseline=baseline, residual=residual
+                            ):
+                                sample = list(baseline)
+                                sample[column] = coordinate
+                                return residual(sample)[row]
+
+                            slope = mp.diff(perturb, baseline[column])
+                            self.assertAlmostEqual(jacobian[row][column], float(slope), delta=2e-12)

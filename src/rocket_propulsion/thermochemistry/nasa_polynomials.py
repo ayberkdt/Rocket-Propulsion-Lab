@@ -25,7 +25,7 @@ from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
-from math import inf, log
+from math import fsum, inf, log, log1p
 from typing import TypedDict
 
 from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
@@ -294,6 +294,56 @@ class NasaPolynomialInterval:
         t = self._temperature(temperature_k)
         base, log_coefficient = self._terms(t)[2]
         return _export(base, log_coefficient, t, 'entropy_molar_j_mol_k')
+
+    def cp_derivative_molar_j_mol_k2(self, temperature_k: float) -> float:
+        """Return the analytical temperature derivative of molar heat capacity."""
+
+        a1, a2, _, a4, a5, a6, a7, _, _ = self.coefficients
+        t = temperature_k
+        return UNIVERSAL_GAS_CONSTANT_J_MOL_K * (
+            -2.0 * a1 / t**3 - a2 / t**2 + a4 + t * (2.0 * a5 + t * (3.0 * a6 + 4.0 * a7 * t))
+        )
+
+    def changes_over_r(self, start_k: float, delta_k: float) -> tuple[float, float]:
+        """Exact enthalpy and reference entropy changes divided by the gas constant."""
+
+        a1, a2, a3, a4, a5, a6, a7, _, _ = self.coefficients
+        t, t0 = start_k + delta_k, start_k
+        first = t + t0
+        second = t * t + t0 * first
+        third = t**3 + t0 * second
+        fourth = t**4 + t0 * third
+        inverse_product = 1.0 / (t * t0)
+        log_ratio = log1p(delta_k / t0)
+        enthalpy = fsum(
+            (
+                delta_k
+                * (
+                    a1 * inverse_product
+                    + a3
+                    + a4 * first / 2.0
+                    + a5 * second / 3.0
+                    + a6 * third / 4.0
+                    + a7 * fourth / 5.0
+                ),
+                a2 * log_ratio,
+            )
+        )
+        entropy = fsum(
+            (
+                delta_k
+                * (
+                    a1 * first * inverse_product**2 / 2.0
+                    + a2 * inverse_product
+                    + a4
+                    + a5 * first / 2.0
+                    + a6 * second / 3.0
+                    + a7 * third / 4.0
+                ),
+                a3 * log_ratio,
+            )
+        )
+        return enthalpy, entropy
 
 
 

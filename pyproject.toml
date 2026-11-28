@@ -30,6 +30,7 @@ Issues = "https://github.com/ayberkdt/Rocket-Propulsion-Lab/issues"
 
 [project.optional-dependencies]
 cea = ["cea==3.3.4"]
+kinetics = ["cantera>=3.2,<3.3"]
 dev = [
     "pytest>=8",
     "ruff==0.17.2",

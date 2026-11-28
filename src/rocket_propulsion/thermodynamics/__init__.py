@@ -7,6 +7,13 @@ from .flow_state import (
     calculate_isentropic_process,
     calculate_stagnation_state,
 )
+from .frozen_gas import (
+    FrozenGasChemicalPotential,
+    FrozenGasProcess,
+    FrozenGasState,
+    calculate_frozen_gas_process,
+    complete_frozen_gas_state,
+)
 from .heat_transfer import (
     BartzContour,
     BartzContourStation,
@@ -48,6 +55,9 @@ __all__ = [
     "CitedProperty",
     "CoolantRecord",
     "CoolantSelection",
+    "FrozenGasChemicalPotential",
+    "FrozenGasProcess",
+    "FrozenGasState",
     "HeatFluxStation",
     "IdealGasState",
     "IsentropicProcessResult",
@@ -61,11 +71,13 @@ __all__ = [
     "WallConductionResult",
     "WallMaterialRecord",
     "calculate_bartz_heat_transfer",
+    "calculate_frozen_gas_process",
     "calculate_isentropic_process",
     "calculate_polytropic_process",
     "calculate_regenerative_cooling",
     "calculate_stagnation_state",
     "calculate_wall_conduction",
+    "complete_frozen_gas_state",
     "complete_ideal_gas_state",
     "coolant_catalog",
     "get_coolant",

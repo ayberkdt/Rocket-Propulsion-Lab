@@ -39,3 +39,9 @@ sources are listed in [`REFERENCES.md`](REFERENCES.md). In particular:
 NASA Glenn coefficients, NASA/TP-2002-211556,
 <https://ntrs.nasa.gov/citations/20020085330>; U.S. Standard Atmosphere
 1976, <https://ntrs.nasa.gov/citations/19770009539>.
+
+## Reference catalog
+
+The reference catalog reports absolute error against the sum of its absolute
+limit and relative limit times the reference magnitude. Per-metric acceptance
+criteria and experimental uncertainty are recorded in `tests/reference_data/vv/`.

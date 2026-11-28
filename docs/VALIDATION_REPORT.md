@@ -137,3 +137,39 @@ NASA RP-1311 (CEA), <https://ntrs.nasa.gov/citations/19950013764>; NASA SP-8120
 e-Handbook §7.4.4, <https://www.itl.nist.gov/div898/handbook/prc/section4/prc44.htm>. Physical constants and their defining
 sources are registered in `rocket_propulsion.core.constants` and listed under
 *Physical constants* there.
+
+## Reference verification catalog
+
+Run from the repository root after an editable install.
+
+```sh
+python -m scripts.vv --json verification/evidence.json --markdown verification/summary.md
+```
+
+Use `--require-external` with the configured CEA installation to require live
+solver evidence. The offline run permits skips for an unavailable optional
+provider. The strict run fails on an external skip or a catalog without external
+acceptance cases. Calculation errors and acceptance failures fail both runs.
+CI publishes offline reports for each Python version and a strict CEA report.
+
+The strict run on Windows with CEA 3.3.4 evaluated **538 reference rows and
+1,533 numeric comparisons**. It recorded 342 accepted rows and 196 observations.
+
+| Evidence | Accepted | Observed | Declared scope and result |
+|---|---:|---:|---|
+| NACA Report 1135 Tables I and II | 66 | 0 | Perfect-gas isentropic and normal-shock ratios at the printed precision. [Report 1135](https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf) |
+| NASA TP-3447 Table 15 | 18 | 0 | Thermally perfect nitrogen at 3000 K stagnation temperature. Maximum relative deviation 0.074%. [NASA TP-3447](https://ntrs.nasa.gov/citations/19950005582) |
+| U.S. Standard Atmosphere 1976 Table I | 39 | 0 | Pressure through 84,852 m geopotential height. Using the original gas constant improved the worst deviation from 82.7 to 56.8 ppm. [COESA 1976](https://ntrs.nasa.gov/citations/19770009539) |
+| NASA CEA 3.3.4 `thermo.inp` | 64 | 0 | Independent 60-digit evaluation of dimensionless heat capacity Cp/R from published NASA9 records for 16 species. [Versioned coefficient data](https://github.com/nasa/cea/blob/v3.3.4/data/thermo.inp) |
+| NIST-JANAF ideal-gas tables | 109 | 125 | Accepted heat capacity, entropy and sensible enthalpy for ten gases through 2000 K and water through 1500 K, from 300 K. The characterization data include methane, whose NASA polynomial heat capacity differs by 37.54% at 6000 K. [NIST-JANAF](https://janaf.nist.gov/) [Methane table](https://janaf.nist.gov/tables/C-067.html) |
+| NIST laboratory acoustics | 34 | 71 | Low-pressure CO and CO₂ had maximum deviations of 0.321% and 1.430%, respectively. Compressed nitrogen observations reached 60.70% near 100 MPa and quantify the ideal-gas model limitation. [CO and CO₂ measurements](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=830994) [Nitrogen measurements](https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00720.html) |
+| NASA CEA against Cantera 3.2.0 | 12 | 0 | Live TP, TV, HP and UV gas equilibrium with matched candidate species. Maximum differences were 1.85 K, 0.068% pressure and 0.000606 absolute mole fraction. [Cantera thermochemical data](https://github.com/Cantera/cantera/blob/v3.2.0/data/gri30.yaml) |
+
+The JSON report includes a source revision, source SHA-256, exact table or case
+locator, fixture and implementation digests, and actual value, reference value,
+unit, signed error, acceptance limit and measurement uncertainty for each
+applicable metric. For experimental evidence, the reported standard or expanded
+uncertainty is recorded in the measured unit. The engineering acceptance limit
+is defined separately in the fixture. Observations quantify discrepancies and
+carry no acceptance verdict. These practices follow the project-level evidence
+and acceptance-criteria approach described in [NASA-STD-7009B](https://standards.nasa.gov/standard/NASA/NASA-STD-7009).
