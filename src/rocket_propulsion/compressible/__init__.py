@@ -1,5 +1,20 @@
-"""Compressible-flow relations for perfect and thermally perfect gases."""
+"""Compressible-flow relations for calorically perfect gases.
 
+The package provides one-dimensional isentropic, normal-shock, oblique-shock,
+Prandtl-Meyer [1]_, Fanno and Rayleigh relations, ideal and off-design
+converging-diverging nozzle performance [2]_, and the U.S. Standard Atmosphere
+1976 pressure used for altitude sweeps. Each public callable documents its own
+assumptions and sources.
+
+References
+----------
+.. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+       Compressible Flow", NACA Report 1135, 1953.
+.. [2] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
+       Elements", 9th ed., Wiley, 2017.
+"""
+
+from . import cone_flow, hypersonic_inviscid, linearized_flow, shock_expansion, thermally_perfect
 from .duct_flow import (
     FannoResult,
     RayleighResult,
@@ -64,13 +79,18 @@ __all__ = [
     "calculate_oblique_shock",
     "calculate_off_design_nozzle",
     "calculate_rayleigh",
+    "cone_flow",
     "generate_isentropic_sweep",
     "generate_nozzle_altitude_sweep",
+    "hypersonic_inviscid",
+    "linearized_flow",
     "mach_from_fanno_friction",
     "mach_from_isentropic",
     "mach_from_rayleigh_deficit",
     "nozzle_regime_thresholds",
+    "shock_expansion",
     "solve_thermally_perfect_nozzle",
     "standard_atmosphere_pressure_pa",
+    "thermally_perfect",
 ]
 

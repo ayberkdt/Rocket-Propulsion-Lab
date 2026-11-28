@@ -31,9 +31,7 @@ surface = RectilinearStreamPerformanceSurface(
     points=tuple(
         StreamPerformanceScalePoint(
             (oxidizer_pressure, fuel_pressure),
-            0.8
-            + 1.0e-7 * (oxidizer_pressure - 1.0e6)
-            + 5.0e-8 * (fuel_pressure - 1.0e6),
+            0.8 + 1.0e-7 * (oxidizer_pressure - 1.0e6) + 5.0e-8 * (fuel_pressure - 1.0e6),
             (
                 ("oxidizer", 0.9 + 2.0e-7 * (oxidizer_pressure - 1.0e6)),
                 ("fuel", 1.1 + 1.0e-7 * (fuel_pressure - 1.0e6)),
@@ -97,12 +95,8 @@ base_configuration = RegulatedFeedConfiguration(
     minimum_bottle_pressure_margin_pa=0.1e6,
     maximum_tank_pressure_pa=2.3e6,
 )
-oxidizer_feed = RegulatedFeedSystem(
-    replace(base_configuration, propellant_density_kg_m3=1_200.0)
-)
-fuel_feed = RegulatedFeedSystem(
-    replace(base_configuration, propellant_density_kg_m3=800.0)
-)
+oxidizer_feed = RegulatedFeedSystem(replace(base_configuration, propellant_density_kg_m3=1_200.0))
+fuel_feed = RegulatedFeedSystem(replace(base_configuration, propellant_density_kg_m3=800.0))
 oxidizer_feed_state = oxidizer_feed.initial_state(
     propellant_mass_kg=10.0,
     tank_pressure_pa=2.0e6,

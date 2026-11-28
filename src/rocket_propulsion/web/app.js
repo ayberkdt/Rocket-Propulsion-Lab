@@ -22,19 +22,35 @@ function formatValue(value, key) {
       tank_reserve: "tank rezervi",
       dry_mass_floor: "kuru kütle sınırı",
       maximum_duration: "maksimum süre",
+      minimum_supply_pressure: "en düşük besleme basıncı",
+      liquid: "sıvı",
+      vapor: "buhar",
+      supercritical: "süperkritik",
+      propellant_reserve: "itici rezervi",
     };
     return labels[value] || value;
   }
   if (key.endsWith("_deg")) return `${numberFormatter.format(value)}°`;
   const magnitude = Math.abs(value);
   if ((magnitude > 0 && magnitude < 1e-5) || magnitude >= 1e7) {
-    return Number(value).toExponential(6);
+    const [mantissa, exponent] = Number(value).toExponential(6).split("e");
+    const power = [...String(Number(exponent))].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("");
+    return `${mantissa.replace(".", ",")}×10${power}`;
   }
   return numberFormatter.format(value);
 }
 
 function formPayload(form) {
-  return Object.fromEntries(new FormData(form).entries());
+  const payload = Object.fromEntries(new FormData(form).entries());
+  if (form.id === "loss-budget-form" && "correlation_matrix" in payload) {
+    payload.correlation_matrix = JSON.parse(payload.correlation_matrix);
+  }
+  return payload;
+}
+
+function announceResult(form, data) {
+  // Lets the visual layer (visuals.js) draw extra charts from the same API result.
+  form.dispatchEvent(new CustomEvent("calculated", { bubbles: true, detail: data }));
 }
 
 function apiErrorMessage(payload, fallback) {
@@ -45,6 +61,9 @@ function apiErrorMessage(payload, fallback) {
 
 function renderResults(module, data) {
   module.querySelectorAll("[data-key]").forEach((element) => {
+    // A nested workbench owns its own fields: re-solving the normal shock must not
+    // overwrite the oblique-shock results that share keys such as downstream_mach.
+    if (element.closest("[data-module]") !== module) return;
     const key = element.dataset.key;
     element.textContent = formatValue(data[key], key);
   });
@@ -59,12 +78,84 @@ function svgElement(tag, attributes = {}, text = "") {
   return element;
 }
 
+const tickFormatter = new Intl.NumberFormat("tr-TR", { maximumSignificantDigits: 4 });
+const SUPERSCRIPT_DIGITS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
 function chartTick(value) {
+  // Turkish decimal comma on every axis; very large or small ticks use m×10ⁿ, never "e+".
   const magnitude = Math.abs(value);
-  if (magnitude >= 10000 || (magnitude > 0 && magnitude < 0.001)) {
-    return value.toExponential(1);
+  if (magnitude >= 1e9 || (magnitude > 0 && magnitude < 0.001)) {
+    const [mantissa, exponent] = value.toExponential(1).split("e");
+    const power = [...String(Number(exponent))].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("");
+    return `${mantissa.replace(".", ",")}×10${power}`;
   }
-  return Number(value.toPrecision(4)).toString();
+  return tickFormatter.format(Number(value.toPrecision(4)));
+}
+
+// Series classes map onto the Sunumatik chart theme slots (chart-theme.css):
+// colour from --color-data-N, plus a dash pattern per slot so colour is never the only cue.
+const SERIES_SLOTS = { "series-1": "1", "series-2": "2", "series-3": "3" };
+
+function seriesAttributes(className) {
+  const slot = SERIES_SLOTS[className];
+  const attributes = { class: `chart-line series-line ${className}` };
+  if (slot) attributes["data-series-slot"] = slot;
+  return attributes;
+}
+
+function chartAxis(values, paddingFraction) {
+  let minimum = Infinity;
+  let maximum = -Infinity;
+  for (const value of values) {
+    minimum = Math.min(minimum, value);
+    maximum = Math.max(maximum, value);
+  }
+  const scale = Math.max(Math.abs(minimum), Math.abs(maximum)) || 1;
+  let lower = minimum / scale;
+  let upper = maximum / scale;
+  const padding = (upper - lower || 1) * paddingFraction;
+  const finiteLimit = Number.MAX_VALUE / scale;
+  lower = Math.max(-finiteLimit, lower - padding);
+  upper = Math.min(finiteLimit, upper + padding);
+  return {
+    fraction: value => (value / scale - lower) / (upper - lower),
+    // Axis ticks are approximate display values. Keep their final conversion
+    // finite even at the last binary cell; model values are never changed.
+    tick: fraction => Math.max(-Number.MAX_VALUE, Math.min(Number.MAX_VALUE,
+      ((1 - fraction) * lower + fraction * upper) * scale)),
+  };
+}
+
+function axisTicks(axis, { count = 5, integer = false } = {}) {
+  // Round 1–2–2.5–5 steps in real units with one decimal count per axis. When the
+  // padded range is not a finite real span (±MAX_VALUE, subnormal), fall back to
+  // six evenly spaced fractions so every coordinate and label stays finite.
+  const lower = axis.tick(0);
+  const upper = axis.tick(1);
+  const span = upper - lower;
+  const power = Number.isFinite(span) && span > 0 ? 10 ** Math.floor(Math.log10(span / count)) : 0;
+  const magnitude = Math.max(Math.abs(lower), Math.abs(upper));
+  if (!Number.isFinite(power) || power === 0 || magnitude >= 1e9 || magnitude < 1e-3) {
+    return [0, 0.2, 0.4, 0.6, 0.8, 1].map((fraction) => ({ fraction, label: chartTick(axis.tick(fraction)) }));
+  }
+  const niceStep = [1, 2, 2.5, 5, 10].map((factor) => factor * power).find((candidate) => span / candidate <= count + 1);
+  // Discrete x (stage, term, sample index) never shows fractional ticks.
+  const step = integer ? Math.max(1, Math.ceil(niceStep)) : niceStep;
+  // Large axes (≥ 10⁵) share one engineering power of ten so labels stay short: 2,5×10⁶.
+  const exponent = magnitude >= 1e5 ? 3 * Math.floor(Math.log10(magnitude) / 3) : 0;
+  const unit = 10 ** exponent;
+  const suffix = exponent ? `×10${[...String(exponent)].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("")}` : "";
+  const scaledStep = step / unit;
+  const decimals = Math.max(0, -Math.floor(Math.log10(scaledStep) + 1e-9))
+    + (Math.abs(step / power - 2.5) < 1e-9 ? 1 : 0);
+  const formatter = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const ticks = [];
+  for (let index = Math.ceil(lower / step - 1e-9); index * step <= upper + step * 1e-9; index += 1) {
+    const value = index * step;
+    const label = value === 0 ? "0" : `${formatter.format(value / unit)}${suffix}`;
+    ticks.push({ fraction: (value - lower) / span, label });
+  }
+  return ticks;
 }
 
 function renderLineChart(svg, series, { xLabel, yLabel }) {
@@ -80,30 +171,24 @@ function renderLineChart(svg, series, { xLabel, yLabel }) {
   svg.replaceChildren();
   if (!allPoints.length) return;
 
-  let xMin = Math.min(...allPoints.map((point) => point.x));
-  let xMax = Math.max(...allPoints.map((point) => point.x));
-  let yMin = Math.min(...allPoints.map((point) => point.y));
-  let yMax = Math.max(...allPoints.map((point) => point.y));
-  const xPadding = Math.max((xMax - xMin) * 0.03, 1e-12);
-  const yPadding = Math.max((yMax - yMin) * 0.08, 1e-12);
-  xMin -= xPadding;
-  xMax += xPadding;
-  yMin -= yPadding;
-  yMax += yPadding;
-
-  const xScale = (value) => margin.left + ((value - xMin) / (xMax - xMin)) * plotWidth;
-  const yScale = (value) => margin.top + plotHeight - ((value - yMin) / (yMax - yMin)) * plotHeight;
+  const xAxis = chartAxis(allPoints.map(point => point.x), 0.03);
+  const yAxis = chartAxis(allPoints.map(point => point.y), 0.08);
+  const xScale = value => margin.left + xAxis.fraction(value) * plotWidth;
+  const yScale = value => margin.top + plotHeight - yAxis.fraction(value) * plotHeight;
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-  for (let index = 0; index <= 5; index += 1) {
-    const fraction = index / 5;
+  for (const { fraction, label } of axisTicks(xAxis, { integer: series.some((item) => item.points) })) {
     const x = margin.left + fraction * plotWidth;
-    const y = margin.top + fraction * plotHeight;
     svg.append(
       svgElement("line", { x1: x, y1: margin.top, x2: x, y2: margin.top + plotHeight, class: "chart-grid-line" }),
+      svgElement("text", { x, y: margin.top + plotHeight + 20, "text-anchor": "middle", class: "chart-tick" }, label),
+    );
+  }
+  for (const { fraction, label } of axisTicks(yAxis)) {
+    const y = margin.top + (1 - fraction) * plotHeight;
+    svg.append(
       svgElement("line", { x1: margin.left, y1: y, x2: margin.left + plotWidth, y2: y, class: "chart-grid-line" }),
-      svgElement("text", { x, y: margin.top + plotHeight + 20, "text-anchor": "middle", class: "chart-tick" }, chartTick(xMin + fraction * (xMax - xMin))),
-      svgElement("text", { x: margin.left - 10, y: y + 4, "text-anchor": "end", class: "chart-tick" }, chartTick(yMax - fraction * (yMax - yMin))),
+      svgElement("text", { x: margin.left - 10, y: y + 4, "text-anchor": "end", class: "chart-tick" }, label),
     );
   }
   svg.append(
@@ -114,11 +199,41 @@ function renderLineChart(svg, series, { xLabel, yLabel }) {
   );
 
   series.forEach((item, index) => {
-    const path = item.data
-      .map((point, pointIndex) => `${pointIndex ? "L" : "M"}${xScale(Number(point[item.x])).toFixed(2)},${yScale(Number(point[item.y])).toFixed(2)}`)
-      .join(" ");
-    svg.append(svgElement("path", { d: path, class: `chart-line ${item.className || `series-${index + 1}`}` }));
+    const className = item.className || `series-${index + 1}`;
+    if (item.points) {
+      // Discrete x (stage, loss term, sample index): markers, not a line between categories.
+      for (const point of item.data) {
+        const x = Number(point[item.x]);
+        const y = Number(point[item.y]);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        const marker = seriesAttributes(className);
+        marker.class = `series-marker ${className}`;
+        svg.append(svgElement("circle", { ...marker, cx: xScale(x).toFixed(2), cy: yScale(y).toFixed(2), r: 4 }));
+      }
+      return;
+    }
+    let drawing = false;
+    const parts = [];
+    for (const point of item.data) {
+      const x = Number(point[item.x]);
+      const y = Number(point[item.y]);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) { drawing = false; continue; }
+      parts.push(`${drawing ? "L" : "M"}${xScale(x).toFixed(2)},${yScale(y).toFixed(2)}`);
+      drawing = true;
+    }
+    const path = parts.join(" ");
+    svg.append(svgElement("path", { d: path, ...seriesAttributes(className) }));
   });
+  // Scales and data for the pointer read-out and state markers (visuals.js).
+  svg.__chart = {
+    xScale, yScale, xLabel, yLabel,
+    plot: { left: margin.left, top: margin.top, width: plotWidth, height: plotHeight },
+    series: series.map((item, index) => ({
+      className: item.className || `series-${index + 1}`,
+      points: item.data.map((point) => ({ x: Number(point[item.x]), y: Number(point[item.y]) }))
+        .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y)),
+    })),
+  };
 }
 
 function renderPolytropicCharts(data) {
@@ -135,6 +250,14 @@ function renderPolytropicCharts(data) {
 }
 
 let latestGeometryExports = null;
+
+function renderGeometryExportScope(exports) {
+  const units = exports?.coordinate_unit === "m"
+    ? "Koordinatlar metre cinsindedir; STL içe aktarırken metre birimini seçin."
+    : "STL birimi dosyanın içinde standart olarak taşınmaz; içe aktarma birimini doğrulayın.";
+  document.getElementById("geometry-export-scope-note").textContent =
+    `Dışa aktarılan STL, örneklenmiş kapalı akış hacminin yüzeyidir. Duvar kalınlığı veya üretim çizimi içermez. ${units} Akış çözümünün ve donanımın fiziksel doğrulaması açık. SVG görünümünde eksenler ayrı ölçeklenir.`;
+}
 
 function renderGeometryComparison(records = []) {
   const body = document.getElementById("geometry-comparison-body");
@@ -186,6 +309,7 @@ function renderNozzleGeometry(data) {
     { xLabel: "x (m)", yLabel: "Statik / toplam" },
   );
   latestGeometryExports = data.exports || null;
+  renderGeometryExportScope(latestGeometryExports);
   renderGeometryComparison(data.comparison);
 }
 
@@ -203,6 +327,7 @@ async function downloadGeometryExport(format) {
     const result = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(result, "Dışa aktarma üretilemedi."));
     latestGeometryExports = result.data.exports;
+    renderGeometryExportScope(latestGeometryExports);
   }
   const mediaTypes = {
     csv: "text/csv;charset=utf-8",
@@ -221,10 +346,18 @@ async function downloadGeometryExport(format) {
 function renderLossBudget(data) {
   document.getElementById("loss-band-low").textContent = formatValue(data.delivered_thrust_band_n[0], "thrust_n");
   document.getElementById("loss-band-high").textContent = formatValue(data.delivered_thrust_band_n[1], "thrust_n");
+  const ispBand = data.delivered_specific_impulse_band_s || [];
+  document.getElementById("loss-isp-band-low").textContent = formatValue(ispBand[0], "specific_impulse_s");
+  document.getElementById("loss-isp-band-high").textContent = formatValue(ispBand[1], "specific_impulse_s");
+  const basis = data.operating_basis === "fixed-pressure-area"
+    ? "Sabit Pc × At: c*, debi katsayısı ve net itki katsayısı ayrı etkiler taşır. Katsayı uyumu ve gerçek gaz/nozul akışı çözülmez; Isp artışı fiziksel başarım kanıtı değildir."
+    : "Sabit debili eski çarpan modeli: deşarj adlı çarpan gerçek boğaz debi katsayısı değildir.";
+  const warnings = (data.warnings || []).map(w => w.message).join(" ");
+  document.getElementById("loss-scope-note").textContent = `${basis} Debi oranı: ${formatValue(data.mass_flow_ratio, "mass_flow_ratio")}. Bantlar birinci mertebe katsayı kovaryansı yaklaşımıdır; doğrulanmış güven/kapsama aralığı değildir. Sıfır bakiye cebirsel özdeşliktir; kayıp etkilerinin örtüşmediğini kanıtlamaz. ${warnings}`;
   const terms = data.terms.map((term, index) => ({ ...term, index: index + 1 }));
   renderLineChart(
     document.getElementById("loss-budget-chart"),
-    [{ data: terms, x: "index", y: "thrust_loss_n", className: "series-2" }],
+    [{ data: terms, x: "index", y: "thrust_loss_n", className: "series-2", points: true }],
     { xLabel: "Terim sırası", yLabel: "İtki kaybı (N)" },
   );
 }
@@ -234,13 +367,35 @@ function renderTwoPhaseBand(data) {
   document.getElementById("two-phase-thrust-high").textContent = formatValue(data.thrust_range_n[1], "thrust_n");
   document.getElementById("two-phase-isp-low").textContent = formatValue(data.specific_impulse_range_s[0], "specific_impulse_s");
   document.getElementById("two-phase-isp-high").textContent = formatValue(data.specific_impulse_range_s[1], "specific_impulse_s");
+  const definition = data.coupling_definition === "specific-kinetic-energy-ratio"
+    ? "Girdi, parçacık/gaz birim kütle başına kinetik enerji oranıdır; momentum için hız oranına dönüştürülür."
+    : "Girdi, parçacık/gaz çıkış hızı oranıdır.";
+  const pressure = data.reference_pressure_thrust_n === 0
+    ? "Sıfır basınç itkisi bir giriş varsayımıdır; eşleşmiş nozul genişlemesini kanıtlamaz."
+    : `Sabit tutulan referans basınç itkisi: ${formatValue(data.reference_pressure_thrust_n, "thrust_n")} N.`;
+  const sign = data.contains_nonpositive_thrust
+    ? " En az bir uçta sıfır veya negatif koşullu itki var; gerçek nozul/karşı basınç uyumluluğu çözülmedi." : "";
+  const warnings = (data.warnings || []).map(w => w.message).join(" ");
+  document.getElementById("two-phase-scope-note").textContent = `${definition} ${pressure}${sign} Toplam debi ve gaz çıkış durumu sabittir; parçacıkların gazın momentum ve enerjisine tepkisi çözülmez. Bu aralık doğrulanmış fiziksel sınır veya güven/kapsama aralığı değildir. ${warnings}`;
 }
 
 function renderNozzleThermal(data) {
   const cooling = data.cooling || {};
   document.getElementById("coolant-outlet-temperature").textContent = formatValue(cooling.outlet_temperature_k, "temperature_k");
   document.getElementById("coolant-pressure-drop").textContent = formatValue(cooling.pressure_drop_pa, "pressure_pa");
-  document.getElementById("coolant-energy-residual").textContent = formatValue(cooling.energy_balance_residual_w, "residual_w");
+  document.getElementById("coolant-energy-residual").textContent = formatValue(cooling.displayed_temperature_energy_residual_w, "residual_w");
+  const wall = cooling.wall_conduction;
+  document.getElementById("wall-hot-temperature").textContent = wall ? formatValue(wall.hot_wall_temperature_k, "temperature_k") : "duvar seçilmedi";
+  document.getElementById("wall-limit-temperature").textContent = wall
+    ? `${formatValue(wall.wall_limit_temperature_k, "temperature_k")} · ${wall.wall_limit_exceeded ? "AŞILDI" : "aşılmadı"}`
+    : "—";
+  const limit = cooling.temperature_limit_exceeded === true
+    ? "Verilen soğutucu sıcaklık sınırı tam hesapta AŞILDI; gösterilen çıkış sıcaklığı sınırla aynı yuvarlanabilir."
+    : cooling.temperature_limit_exceeded === false ? "Tam hesapta verilen sıcaklık sınırı aşılmadı; bu karar kaynama veya donanım yeterliliğini doğrulamaz." : "Soğutucu sıcaklık sınırı kararı mevcut değil.";
+  const regime = cooling.flow_regime === "transition"
+    ? " Geçiş rejimindeki Swamee–Jain uzatması doğrulanmış geçiş bağıntısı değildir."
+    : cooling.flow_regime === "laminar" ? ` Laminar Darcy f × Re katsayısı: ${formatValue(cooling.inputs?.laminar_darcy_poiseuille_number, "coefficient")}; 64 dairesel eşdeğer varsayımıdır.` : "";
+  document.getElementById("coolant-scope-note").textContent = `${limit}${regime} Sabit özellikler ve eşit kanal debileri varsayılır; kesit, pürüzlülük ve akış bağıntısının fiziksel uygunluğu ayrıca doğrulanmalıdır.`;
   renderLineChart(
     document.getElementById("heat-flux-chart"),
     [{ data: data.stations, x: "x_m", y: "heat_flux_w_m2", className: "series-2" }],
@@ -251,10 +406,13 @@ function renderNozzleThermal(data) {
     [{ data: data.stations, x: "x_m", y: "adiabatic_wall_temperature_k", className: "series-1" }],
     { xLabel: "x (m)", yLabel: "Taw (K)" },
   );
-  const warnings = [...(data.warnings || []), ...(cooling.warnings || [])];
-  document.getElementById("thermal-warning").textContent = warnings.length
-    ? warnings.map((warning) => warning.message).join(" ")
-    : "Bartz ve kanal enerji dengesi tanımlı girdi aralıklarında kapandı.";
+  const warnings = [
+    ...(data.warnings || []), ...(cooling.warnings || []),
+    ...(cooling.coolant_selection?.warnings || []), ...(cooling.wall_conduction?.warnings || []),
+  ];
+  const signed = data.contains_negative_heat_flux
+    ? " Bazı noktalarda ısı duvardan gaza geçiyor; negatif akı ve toplam yük korunur." : "";
+  document.getElementById("thermal-warning").textContent = `Bartz hesabı verilen duvar sıcaklığını ve gaz özelliklerini kullanır; eşlenik duvar/soğutucu çözümü yapılmaz.${signed} Sıfır bakiye integral defterinin özdeşliğidir; ölçülmüş enerji kapanışı değildir. Sürekli profil hatası ve fiziksel/donanım yeterliliği doğrulanmadı. ${warnings.map((warning) => warning.message).join(" ")}`;
 }
 
 let latestStagingResult = null;
@@ -388,6 +546,7 @@ async function runBurn(form) {
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn çözümü tamamlanamadı."));
     renderBurn(payload.data, simulationRequest);
+    announceResult(form, payload.data);
     message.textContent = payload.data.summary.target_achieved
       ? "Burn hedefi analitik olarak kapandı."
       : `Hedefe ulaşılamadı: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`;
@@ -404,18 +563,42 @@ async function runBurn(form) {
 
 function renderStaging(data) {
   latestStagingResult = data;
+  const grid = data.refinement_performed
+    ? (data.refinement_grid_nested ? "İç içe iki ızgaranın kütle farkı gösteriliyor." : "Karşılaştırılan ızgaralar iç içe değil; fark bir hata sınırı değildir.")
+    : "İkinci bir ızgara çözülmedi; ağ farkı mevcut değil.";
+  document.getElementById("staging-scope-note").textContent = `Sabit Isp ve yapı oranıyla belirtilen Δv ızgarasında en küçük başlangıç kütlesi. ${grid} Sürekli optimum, gerçek uçuş ve donanım yeterliliği doğrulanmadı.`;
   document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
   const stages = data.stages.map((stage, index) => ({ ...stage, index: index + 1 }));
   renderLineChart(
     document.getElementById("staging-chart"),
-    [{ data: stages, x: "index", y: "delta_v_m_s", className: "series-3" }],
+    [{ data: stages, x: "index", y: "delta_v_m_s", className: "series-3", points: true }],
     { xLabel: "Kademe sırası", yLabel: "Δv (m/s)" },
   );
+}
+
+function updateCycleControls(form) {
+  const cycle = form.elements.cycle.value;
+  const names = ["propellant_density_kg_m3", "pump_efficiency", "turbine_efficiency",
+    "turbine_inlet_temperature_k", "turbine_specific_heat_j_kg_k", "turbine_gamma", "turbine_pressure_ratio"];
+  for (const name of names) form.elements[name].disabled = cycle === "pressure-fed";
+  form.elements.pump_feed_policy.disabled = cycle !== "gas-generator";
 }
 
 function renderEngineCycle(data) {
   latestCycleResult = data;
   document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
+  let scope;
+  if (data.cycle === "pressure-fed") {
+    scope = data.pressure_fed_supply_sufficient === true
+      ? "Girdi basıncı belirtilen enjektör hedefini karşılıyor; bu bir basınç ihtiyacı hesabıdır."
+      : "Girdi basıncı belirtilen enjektör hedefini karşılamıyor; sonuç ulaşılmış bir besleme durumunu göstermiyor.";
+  } else {
+    scope = data.cycle === "gas-generator" && data.inputs?.pump_feed_policy === "external-gg-feed"
+      ? "GG akışı ayrı bir kaynaktan besleniyor; o kaynağın basınç ve güç ihtiyacı bu hesabın dışında."
+      : "Belirtilen akışlar ortak pompa/türbin bileşen modelinde dengeleniyor.";
+  }
+  const messages = (data.warnings || []).map(warning => warning.message).join(" ");
+  document.getElementById("cycle-scope-note").textContent = `${scope} Sıfır güç artığı model özdeşliğidir; deney doğrulaması değildir. ${messages}`;
 }
 
 function renderUncertainty(data) {
@@ -423,10 +606,22 @@ function renderUncertainty(data) {
   document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
   document.getElementById("uncertainty-p05").textContent = formatValue(data.output_percentiles.p05, "delta_v_m_s");
   document.getElementById("uncertainty-p95").textContent = formatValue(data.output_percentiles.p95, "delta_v_m_s");
+  const sensitivity = document.getElementById("uncertainty-sensitivity");
+  sensitivity.replaceChildren();
+  for (const record of data.sensitivity) {
+    const item = document.createElement("li");
+    item.textContent = record.correlation === null
+      ? `${record.parameter}: tanımsız (girdi veya çıktı sabit); sıralama yok.`
+      : `${record.rank}. ${record.parameter}: Pearson r = ${formatValue(record.correlation, "correlation")}`;
+    sensitivity.append(item);
+  }
+  document.getElementById("uncertainty-inference").textContent =
+    "P05/P95 örnek yüzdelikleridir; güven aralığı değildir. Pearson yalnızca doğrusal ilişkiyi tarar; fiziksel doğrulama sağlamaz."
+    + (data.method === "latin-hypercube" ? " Latin hypercube satırları bağımlıdır." : "");
   const samples = data.samples.map((sample, index) => ({ index: index + 1, output: sample.output }));
   renderLineChart(
     document.getElementById("uncertainty-chart"),
-    [{ data: samples, x: "index", y: "output", className: "series-1" }],
+    [{ data: samples, x: "index", y: "output", className: "series-1", points: true }],
     { xLabel: "Örnek", yLabel: "Δv (m/s)" },
   );
 }
@@ -437,14 +632,15 @@ function analysisWorkspace() {
     case_id: "staging",
     name: "Kademe optimizasyonu",
     model: "staging-optimizer",
-    inputs: formPayload(document.getElementById("staging-form")),
+    inputs: latestStagingResult.inputs,
     results: {
       initial_mass_kg: latestStagingResult.initial_mass_kg,
       payload_fraction: latestStagingResult.payload_fraction,
       achieved_delta_v_m_s: latestStagingResult.achieved_delta_v_m_s,
+      artifact: latestStagingResult,
     },
-    model_versions: { "staging-optimizer": "1.0" },
-    warnings: latestStagingResult.active_constraints || [],
+    model_versions: { "staging-optimizer": "2.0" },
+    warnings: [...(latestStagingResult.active_constraints || []), "Conditional finite-grid optimum; continuous optimum and hardware are unqualified."],
   });
   if (latestCycleResult) cases.push({
     case_id: "engine-cycle",
@@ -456,7 +652,7 @@ function analysisWorkspace() {
       turbine_power_w: latestCycleResult.turbine_power_w,
       delivered_mass_fraction: latestCycleResult.delivered_mass_fraction,
     },
-    model_versions: { "engine-cycle": "1.0" },
+    model_versions: { "engine-cycle": "2.0", "cycle-numerics": latestCycleResult.numerical_policy },
     warnings: (latestCycleResult.warnings || []).map((warning) => warning.message),
   });
   if (latestUncertaintyResult) cases.push({
@@ -470,8 +666,9 @@ function analysisWorkspace() {
       p05: latestUncertaintyResult.output_percentiles.p05,
       p95: latestUncertaintyResult.output_percentiles.p95,
     },
-    model_versions: { "uncertainty": "1.0" },
-    warnings: [],
+    model_versions: { "uncertainty": "2.0", "sampling-numerics": latestUncertaintyResult.sampling_numerics,
+      "summary-numerics": latestUncertaintyResult.summary_numerics },
+    warnings: latestUncertaintyResult.warnings,
   });
   if (latestBurnResult && latestBurnInput) cases.push({
     case_id: "standalone-burn",
@@ -486,7 +683,7 @@ function analysisWorkspace() {
       ideal_delta_v_m_s: latestBurnResult.summary.ideal_delta_v_m_s,
       result_hash: latestBurnResult.result_hash,
     },
-    model_versions: { "standalone-constant-burn": "analytic_constant_v1" },
+    model_versions: { "standalone-constant-burn": "analytic_constant_binary_ledgers_decimal1100_v2" },
     warnings: latestBurnResult.warnings || [],
   });
   return {
@@ -698,6 +895,68 @@ async function loadIsentropicCharts() {
   );
 }
 
+function renderRocketPerformance(data) {
+  const module = document.querySelector('[data-module="rocket-performance"]');
+  const result = data.result;
+  const exits = result.exits.map((item) => ({
+    area_ratio: item.area_ratio,
+    vacuum_specific_impulse_s: item.vacuum_specific_impulse_s,
+    exit_temperature_k: item.station.temperature_k,
+  }));
+  const near40 = result.exits.reduce((best, item) => (
+    Math.abs(item.area_ratio - 40) < Math.abs(best.area_ratio - 40) ? item : best
+  ));
+  const percent = (value) => `${(value * 100).toFixed(4).replace(".", ",")} %`;
+  renderResults(module, {
+    isp_40: near40.vacuum_specific_impulse_s,
+    chamber_temperature_k: result.chamber.temperature_k,
+    chamber_molecular_mass_g_mol: result.chamber.molecular_mass_kg_mol * 1000,
+    characteristic_velocity_m_s: result.characteristic_velocity_m_s,
+    throat_pressure_ratio: result.throat.pressure_pa / result.chamber_pressure_pa,
+    throat_temperature_k: result.throat.temperature_k,
+    cea_isp_difference: data.differences
+      ? data.differences.vacuum_specific_impulse.map(percent).join(" · ")
+      : (data.cea.available ? "karşılaştırma seçilmedi" : "CEA paketi kurulu değil"),
+    provider_label: `${result.provider} · ${result.provider_version} · ${result.chemistry === "frozen" ? "donmuş" : "kayan denge"}`,
+  });
+  renderLineChart(
+    document.getElementById("performance-isp-chart"),
+    [{ data: exits, x: "area_ratio", y: "vacuum_specific_impulse_s", className: "series-1", points: true }],
+    { xLabel: "Aₑ/A*", yLabel: "Isp,vac (s)" },
+  );
+  renderLineChart(
+    document.getElementById("performance-temperature-chart"),
+    [{ data: exits, x: "area_ratio", y: "exit_temperature_k", className: "series-2", points: true }],
+    { xLabel: "Aₑ/A*", yLabel: "Tₑ (K)" },
+  );
+}
+
+function renderNozzleChemistry(data) {
+  const module = document.querySelector('[data-module="nozzle-chemistry"]');
+  const gas = data.equivalent_gas;
+  renderResults(module, {
+    regime: data.off_design.regime,
+    equivalent_gamma: gas.gamma,
+    equivalent_gas_constant: gas.gas_constant_j_kg_k,
+    chamber_temperature_k: gas.chamber_temperature_k,
+    specific_impulse_s: data.off_design.specific_impulse_s,
+    thrust_n: data.off_design.thrust_n,
+    separation_status: data.off_design.separation.predicted ? "olası ayrılma" : "eşik aşılmadı",
+    calibration_residual: `${(gas.vacuum_isp_relative_residual * 100).toFixed(2).replace(".", ",")} %`,
+  });
+  const altitude = data.altitude_sweep.points;
+  renderLineChart(
+    document.getElementById("chemistry-altitude-thrust-chart"),
+    [{ data: altitude, x: "altitude_m", y: "thrust_n", className: "series-1" }],
+    { xLabel: "İrtifa (m)", yLabel: "F (N)" },
+  );
+  renderLineChart(
+    document.getElementById("chemistry-altitude-isp-chart"),
+    [{ data: altitude, x: "altitude_m", y: "specific_impulse_s", className: "series-3" }],
+    { xLabel: "İrtifa (m)", yLabel: "Isp (s)" },
+  );
+}
+
 async function calculate(form, endpoint, onSuccess = null) {
   const module = form.closest("[data-module]");
   const message = form.querySelector(".form-message");
@@ -716,6 +975,7 @@ async function calculate(form, endpoint, onSuccess = null) {
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Hesaplama tamamlanamadı."));
     renderResults(module, payload.data);
     if (onSuccess) onSuccess(payload.data);
+    announceResult(form, payload.data);
     message.textContent = "Durum başarıyla çözüldü.";
     message.className = "form-message success";
   } catch (error) {
@@ -733,6 +993,8 @@ const calculators = [
   ["thermo-form", "/api/v1/ideal-gas"],
   ["thermal-properties-form", "/api/v1/thermal-properties", renderThermalProperties],
   ["equilibrium-sweep-form", "/api/v1/of-sweep", renderEquilibriumSweep],
+  ["rocket-performance-form", "/api/v1/rocket-performance", renderRocketPerformance],
+  ["nozzle-chemistry-form", "/api/v1/nozzle-chemistry", renderNozzleChemistry],
   ["stagnation-form", "/api/v1/stagnation"],
   ["process-form", "/api/v1/thermo-process"],
   ["polytropic-form", "/api/v1/polytropic", renderPolytropicCharts],
@@ -749,6 +1011,21 @@ const calculators = [
   ["rocket-form", "/api/v1/rocket-equation"],
   ["thrust-form", "/api/v1/thrust"],
 ];
+
+// A catalog coolant supplies cp, density and viscosity: the hand-entry fields are disabled
+// so the form omits them and the API fills them from the cited catalog record.
+const thermalCoolant = document.getElementById("thermal-coolant");
+thermalCoolant.addEventListener("change", () => {
+  const catalog = thermalCoolant.value !== "";
+  const form = thermalCoolant.form;
+  form.elements.coolant_density_kg_m3.disabled = catalog;
+  form.elements.coolant_dynamic_viscosity_pa_s.disabled = catalog && thermalCoolant.value !== "rp-1";
+  form.elements.coolant_specific_heat_j_kg_k.disabled = catalog && thermalCoolant.value !== "rp-1";
+});
+
+const cycleForm = document.getElementById("engine-cycle-form");
+cycleForm.addEventListener("change", () => updateCycleControls(cycleForm));
+updateCycleControls(cycleForm);
 
 for (const [formId, endpoint, onSuccess] of calculators) {
   const form = document.getElementById(formId);
@@ -837,9 +1114,14 @@ async function loadSideraCapabilities() {
     const payload = await response.json();
     if (!response.ok) throw new Error("Yetenek sorgusu başarısız.");
     const capability = payload.data;
+    if (capability.status === "checking") {
+      label.textContent = "Sidera yetenekleri denetleniyor; JSON aktarımı kullanılabilir.";
+      setTimeout(loadSideraCapabilities, 500);
+      return;
+    }
     label.textContent = capability.constant_burn_exact
       ? `Native Sidera ${capability.version}: exact constant burn destekleniyor.`
-      : "Native Sidera kullanılamıyor; doğrulanmış JSON hand-off yine üretilebilir.";
+      : "Native Sidera kullanılamıyor; JSON aktarımı yine üretilebilir.";
   } catch (error) {
     label.textContent = error.message;
   }
@@ -927,11 +1209,51 @@ equilibriumPair.addEventListener("change", () => {
   const ranges = {
     LOX_LH2: [4, 8],
     LOX_CH4: [2, 5],
+    LOX_RP1: [2, 3.5],
+    NTO_MMH: [1.2, 2.6],
   };
   const [minimum, maximum] = ranges[equilibriumPair.value];
   form.elements.minimum_ratio.value = minimum;
   form.elements.maximum_ratio.value = maximum;
 });
+
+const pairReferences = {};
+
+async function loadChemistryCapabilities() {
+  try {
+    const response = await fetch("/api/v1/chemistry-capabilities", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const payload = await response.json();
+    if (!response.ok) return;
+    for (const pair of payload.data.propellant_pairs) pairReferences[pair.key] = pair.reference_oxidizer_fuel_ratio;
+    const library = payload.data.providers.find((item) => item.key === "cea-library");
+    const option = document.querySelector('#performance-provider option[value="compare"]');
+    if (library && library.available && option) {
+      option.disabled = false;
+      option.textContent = `Yerel + NASA CEA ${library.version}`;
+    }
+  } catch (error) {
+    console.warn("Kimya yetenekleri okunamadı:", error);
+  }
+}
+loadChemistryCapabilities();
+
+document.getElementById("performance-pair").addEventListener("change", (event) => {
+  const reference = pairReferences[event.target.value];
+  if (reference) event.target.form.elements.oxidizer_fuel_ratio.value = reference;
+});
+
+function openPerformance(pairKey) {
+  const form = document.getElementById("rocket-performance-form");
+  form.elements.propellant_pair.value = pairKey;
+  const reference = pairReferences[pairKey];
+  if (reference) form.elements.oxidizer_fuel_ratio.value = reference;
+  window.location.hash = "#performance";
+  form.requestSubmit();
+}
 
 const categoryLabels = { liquid: "Sıvı–sıvı", solid: "Katı", hybrid: "Hibrit" };
 
@@ -981,13 +1303,32 @@ function propellantCard(record) {
     details.append(row);
   }
 
+  if (record.published_isp_s !== null) {
+    const row = document.createElement("div");
+    row.append(
+      textElement("dt", "NASA KSC örnek Isp"),
+      textElement("dd", `${record.published_isp_s} s · ${record.published_isp_source}`),
+    );
+    details.append(row);
+  }
+
   const trades = document.createElement("div");
   trades.className = "trade-list";
   trades.append(
     tradeColumn("Güçlü yönler", record.strengths),
     tradeColumn("Sınırlamalar", record.limitations),
   );
-  card.append(header, isp, details, trades);
+
+  const chemistry = document.createElement("div");
+  chemistry.className = "computability";
+  chemistry.append(textElement("p", record.computability_note));
+  if (record.thermochemistry_pair) {
+    const action = textElement("button", "Performansı hesapla", "btn-secondary");
+    action.type = "button";
+    action.addEventListener("click", () => openPerformance(record.thermochemistry_pair));
+    chemistry.append(action);
+  }
+  card.append(header, isp, details, trades, chemistry);
   return card;
 }
 
@@ -1006,6 +1347,7 @@ async function loadPropellants(form) {
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Katalog yüklenemedi."));
     grid.replaceChildren(...payload.data.records.map(propellantCard));
+    announceResult(form, payload.data);
     message.textContent = `${payload.data.count} sistem gösteriliyor.`;
     message.className = "form-message success";
   } catch (error) {

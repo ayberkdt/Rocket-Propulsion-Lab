@@ -1,39 +1,57 @@
-"""Isentropic relations for a calorically perfect gas."""
+"""Isentropic relations for a calorically perfect gas.
+
+The module evaluates the one-dimensional isentropic ratios of NACA Report 1135
+[1]_ and inverts them for Mach number.
+
+References
+----------
+.. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+       Compressible Flow", NACA Report 1135, 1953.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import (
-    atan,
-    atan2,
-    degrees,
-    exp,
-    expm1,
-    hypot,
-    isfinite,
-    log,
-    log1p,
-    pi,
-    radians,
-    sin,
-    sqrt,
-)
+from math import asin, degrees, isfinite, sqrt
 
-from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.numerics import positive_log_ratio, solve_bracketed_newton
+from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.validation import real, text
 
-from ._perfect_gas import LOG_MAX_FLOAT, sonic_excess, sonic_log_ratio
+from .isentropic_inverse import mach_angle_inverse, ratio_inverse
+from .isentropic_numerics import precise_area, precise_ratios, requires_precise_ratios
+from .sonic_numerics import sonic_area, sonic_inverse, sonic_pm
 
-_TOTAL_POWER = {
-    "pressure": lambda gamma: (gamma - 1.0) / gamma,
-    "density": lambda gamma: gamma - 1.0,
-    "temperature": lambda gamma: 1.0,
-}
+#: Supported numerical inverse bracket; this is an implementation limit,
+#: not a physical validity boundary for a perfect gas.
+_MINIMUM_MACH = 1.0e-8
+_MAXIMUM_MACH = 1000.0
 
 
 @dataclass(frozen=True, slots=True)
 class IsentropicResult:
-    """Dimensionless isentropic properties associated with a Mach number."""
+    """Dimensionless isentropic properties associated with a Mach number [1]_.
+
+    Attributes
+    ----------
+    mach : float
+        Local Mach number.
+    mach_angle_deg : float or None
+        Mach angle ``asin(1/M)`` in degrees; ``None`` for subsonic flow.
+    prandtl_meyer_deg : float or None
+        Prandtl-Meyer function in degrees; ``None`` for subsonic flow.
+    pressure_total_ratio, density_total_ratio, temperature_total_ratio : float
+        Static-to-stagnation ratios ``p/p0``, ``rho/rho0`` and ``T/T0``.
+    pressure_critical_ratio, density_critical_ratio, temperature_critical_ratio : float
+        Ratios ``p/p*``, ``rho/rho*`` and ``T/T*`` to the sonic state at the
+        same stagnation condition.
+    area_critical_ratio : float
+        Area ratio ``A/A*`` for the same mass flow.
+
+    References
+    ----------
+    .. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+           Compressible Flow", NACA Report 1135, 1953.
+    """
 
     mach: float
     mach_angle_deg: float | None
@@ -48,219 +66,81 @@ class IsentropicResult:
 
 
 def _validate_gamma(gamma: float) -> None:
+    """Raise :class:`DomainError` unless ``gamma`` is finite and greater than one."""
     if not isfinite(gamma) or gamma <= 1.0:
         raise DomainError("Gamma must be finite and greater than 1.")
 
 
 def _validate_mach(mach: float) -> None:
+    """Raise :class:`DomainError` unless ``mach`` is finite and positive."""
     if not isfinite(mach) or mach <= 0.0:
         raise DomainError("Mach number must be finite and greater than 0.")
 
 
-def _log_area_and_slope(log_mach: float, weight: float, complement: float) -> tuple[float, float]:
-    """Evaluate ln(A/A*) and its derivative with respect to ln(M)."""
-    if log_mach >= 300.0:
-        # Dividing the sonic temperature factor by M² keeps the slope finite.
-        return (
-            (complement * log_mach + 0.5 * log(weight)) / weight,
-            complement / weight,
-        )
-    excess = expm1(2.0 * log_mach)
-    if log_mach > 0.01 and weight > 0.5:
-        scaled_excess = complement * expm1(-2.0 * log_mach)
-        log_area = (complement * log_mach + 0.5 * log1p(scaled_excess)) / weight
-    elif excess < -0.5 and weight > 0.5:
-        factor = complement + weight * exp(2.0 * log_mach)
-        return 0.5 * log(factor) / weight - log_mach, complement * excess / factor
-    elif abs(excess) <= 0.01:
-        log_area = 0.5 * sonic_log_ratio(excess, weight)
-    else:
-        log_area = 0.5 * log1p(weight * excess) / weight - log_mach
-    slope = complement * excess / (1.0 + weight * excess)
-    return log_area, slope
-
-
-def _prandtl_meyer(root: float, root_weight: float, complement: float) -> float:
-    """Prandtl-Meyer angle in radians as a function of sqrt(M² - 1)."""
-    if root > 0.1:
-        return atan(root_weight * root) / root_weight - atan(root)
-    squared = root * root
-    weight = root_weight * root_weight
-    if squared <= 1.0e-6:
-        series = 1.0 / 3.0 - squared * (
-            (1.0 + weight) / 5.0 - squared * (1.0 + weight * (1.0 + weight)) / 7.0
-        )
-        return complement * squared * root * series
-    series = 1.0 / 3.0
-    coefficient = 1.0
-    power = 1.0
-    # Integrate (1-k)r² / ((1+r²)(1+kr²)) from zero to root.
-    for order in range(1, 8):
-        coefficient = 1.0 + weight * coefficient
-        power *= -squared
-        series += coefficient * power / (2 * order + 3)
-    return complement * squared * root * series
-
-
-def _mach_from_prandtl_meyer(value: float, weight: float, complement: float) -> float:
-    root_weight = sqrt(weight)
-    maximum = degrees(0.5 * pi * complement / (root_weight * (1.0 + root_weight)))
-    if not 0.0 <= value < maximum:
-        raise DomainError(f"Prandtl-Meyer angle must be in [0, {maximum:g}).")
-    target = radians(value)
-    if target == 0.0:
-        return 1.0
-    log_scale = (log(target) + log(3.0 / complement)) / 3.0
-    if log_scale < log(0.001):
-        # Reversion of the cubic sonic expansion through its first correction.
-        scale = exp(log_scale)
-        return hypot(1.0, scale * (1.0 + (1.0 + weight) * scale * scale / 5.0))
-    log_lower = log_scale - 1.0e-8
-    tail = radians(maximum - value)
-    if log_lower < log(0.25):
-        log_upper = log_lower + log(2.0)
-    else:
-        log_upper = log(complement) - log(weight) - log(tail) + 1.0e-8
-    use_tail = value > maximum * 0.5
-
-    def evaluate(log_root: float) -> tuple[float, float]:
-        root = exp(log_root)
-        if use_tail:
-            inverse_root = 1.0 / root
-            residual = tail - (atan(inverse_root / root_weight) / root_weight - atan(inverse_root))
-        else:
-            residual = _prandtl_meyer(root, root_weight, complement) - target
-        slope = complement * (root / hypot(1.0, root)) ** 2 * root / (1.0 + weight * root * root)
-        return residual, slope
-
-    result = solve_bracketed_newton(
-        evaluate,
-        log_lower,
-        log_upper,
-        residual_tolerance=1.0e-14 * min(1.0, target),
-        relative_position_tolerance=2.0e-15,
-    )
-    return hypot(1.0, exp(result.value))
-
-
-def _mach_from_area(value: float, weight: float, complement: float, subsonic: bool) -> float:
-    if value < 1.0:
-        raise DomainError("A/A* must be greater than or equal to 1.")
-    if value == 1.0:
-        return 1.0
-    target = log(value)
-
-    def evaluate(log_mach: float) -> tuple[float, float]:
-        log_area, slope = _log_area_and_slope(log_mach, weight, complement)
-        return log_area - target, slope
-
-    sonic_scale = 2.0 * sqrt(target / complement)
-    if sonic_scale < 0.1:
-        limit = -sonic_scale if subsonic else sonic_scale
-    elif subsonic:
-        limit = -1.0 - target + 0.5 * log(complement) / weight
-    else:
-        limit = min(LOG_MAX_FLOAT, max(1.0, target * weight / complement))
-        while limit < LOG_MAX_FLOAT and evaluate(limit)[0] < 0.0:
-            limit = min(LOG_MAX_FLOAT, 2.0 * limit)
-    lower, upper = (limit, 0.0) if subsonic else (0.0, limit)
-    return exp(
-        solve_bracketed_newton(
-            evaluate,
-            lower,
-            upper,
-            residual_tolerance=8.0e-15 * max(1.0, target),
-            relative_position_tolerance=9.0e-16,
-        ).value
-    )
-
-
-def _mach_from_thermal_ratio(kind: str, value: float, gamma: float) -> float:
-    property_name, reference, _ = kind.split("_")
-    inverse_power = _TOTAL_POWER[property_name](gamma)
-    energy_weight = 0.5 * (gamma - 1.0)
-    log_sonic_energy = log1p(energy_weight)
-    if value <= 0.0:
-        raise DomainError("Flow ratios must be greater than zero.")
-    log_energy = -inverse_power * log(value)
-    if reference == "critical":
-        # Use the sonic reference directly when M² is close to one.
-        sonic_weight = (gamma - 1.0) / (gamma + 1.0)
-        if log_energy >= log1p(-0.5 * sonic_weight) and log_energy < 1.0:
-            return sqrt(1.0 + expm1(log_energy) / sonic_weight)
-        upper_ratio = exp(log_sonic_energy / inverse_power)
-        log_energy = -inverse_power * positive_log_ratio(value, upper_ratio)
-    if log_energy <= 0.0:
-        raise DomainError("The ratio must be below its zero-Mach limit.")
-    if log_energy < 700.0:
-        mach = sqrt(expm1(log_energy)) / sqrt(energy_weight)
-    else:
-        log_mach = 0.5 * (log_energy - log(energy_weight))
-        if log_mach > LOG_MAX_FLOAT:
-            raise DomainError("Mach number exceeds the floating-point range.")
-        mach = exp(log_mach)
-    _validate_mach(mach)
-    return mach
-
-
 def calculate_isentropic(mach: float, gamma: float = 1.4) -> IsentropicResult:
-    """Calculate perfect-gas isentropic flow relations.
+    """Calculate perfect-gas isentropic flow relations at one Mach number.
 
-    Uses ``T/T0 = 1 / (1 + (gamma-1) M²/2)`` and its pressure and density
-    power laws. Starred properties are referenced to the sonic state at the
-    same stagnation condition. Mach and Prandtl-Meyer angles are defined only
-    for ``M >= 1`` and are returned as ``None`` below sonic speed.
+    Parameters
+    ----------
+    mach : float
+        Local Mach number, finite and strictly positive.
+    gamma : float, default 1.4
+        Ratio of specific heats, finite and strictly greater than one.
 
-    Args:
-        mach: Local Mach number, strictly positive.
-        gamma: Ratio of specific heats, strictly greater than one.
+    Returns
+    -------
+    IsentropicResult
+        Immutable set of flow ratios and, for ``M >= 1``, angles in degrees.
 
-    Returns:
-        An immutable set of flow ratios and angles in degrees.
+    Raises
+    ------
+    DomainError
+        If ``mach`` or ``gamma`` is outside its domain, or a positive output
+        ratio is not representable as a finite nonzero float. The latter
+        carries ``numeric_range`` and the affected computed field.
+
+    Notes
+    -----
+    With ``X = 1 + (gamma - 1) M^2 / 2`` the stagnation ratios are
+    ``T/T0 = 1/X``, ``p/p0 = X^(-gamma/(gamma-1))`` and
+    ``rho/rho0 = X^(-1/(gamma-1))`` [1]_. Starred properties are referenced to
+    the sonic state at the same stagnation condition, and
+    ``A/A* = (1/M) (2 X/(gamma+1))^((gamma+1)/(2(gamma-1)))``. The Mach angle
+    ``mu = asin(1/M)`` and the Prandtl-Meyer function
+    ``nu = sqrt((gamma+1)/(gamma-1)) atan(sqrt((gamma-1)/(gamma+1) (M^2-1)))
+    - atan(sqrt(M^2-1))`` [1]_ are defined only for ``M >= 1`` and are
+    returned as ``None`` below sonic speed.
+
+    References
+    ----------
+    .. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+           Compressible Flow", NACA Report 1135, 1953.
     """
 
+    gamma = real(gamma, 'gamma')
+    mach = real(mach, 'mach')
     _validate_gamma(gamma)
     _validate_mach(mach)
 
-    gamma_excess = gamma - 1.0
-    gamma_sum = gamma + 1.0
-    weight = gamma_excess / gamma_sum
-    complement = 2.0 / gamma_sum
-    log_mach = log(mach)
-    if log_mach < 300.0:
-        energy_excess = (0.5 * gamma_excess * mach) * mach
-        log_energy = (
-            log1p(energy_excess)
-            if isfinite(energy_excess)
-            else log(0.5 * gamma_excess) + 2.0 * log_mach
-        )
-        excess = sonic_excess(mach)
-        if weight > 0.5 and excess < -0.5:
-            log_critical_energy = log(complement + weight * mach * mach)
-        else:
-            log_critical_energy = log1p(weight * excess)
-        if abs(excess) <= 0.01:
-            log_area = 0.5 * sonic_log_ratio(excess, weight)
-        elif weight > 0.5 and mach > 1.0:
-            log_area, _ = _log_area_and_slope(log_mach, weight, complement)
-        else:
-            log_area = 0.5 * log_critical_energy / weight - log_mach
+    if requires_precise_ratios(mach, gamma):
+        ratios = precise_ratios(mach, gamma)
     else:
-        log_energy = log(0.5 * gamma_excess) + 2.0 * log_mach
-        log_critical_energy = log(weight) + 2.0 * log_mach
-        log_area = (complement * log_mach + 0.5 * log(weight)) / weight
-        excess = float("inf")
-    if not log_area <= LOG_MAX_FLOAT:
-        raise DomainError("A/A* exceeds the floating-point range.")
-    temperature_total = exp(-log_energy)
-    density_total = exp(-log_energy / gamma_excess)
-    temperature_critical = exp(-log_critical_energy)
-    density_critical = exp(-log_critical_energy / gamma_excess)
-
+        energy_factor = 1.0 + 0.5 * (gamma - 1.0) * mach * mach
+        critical_factor = (gamma + 1.0) / (2.0 * energy_factor)
+        ratios = {
+            'temperature_total_ratio': energy_factor**-1.0,
+            'pressure_total_ratio': energy_factor ** (-gamma / (gamma - 1.0)),
+            'density_total_ratio': energy_factor ** (-1.0 / (gamma - 1.0)),
+            'temperature_critical_ratio': critical_factor,
+            'pressure_critical_ratio': critical_factor ** (gamma / (gamma - 1.0)),
+            'density_critical_ratio': critical_factor ** (1.0 / (gamma - 1.0)),
+            'area_critical_ratio': _area_ratio(mach, gamma),
+        }
+        if any(not isfinite(value) or value <= 0 for value in ratios.values()):
+            ratios = precise_ratios(mach, gamma)
     if mach >= 1.0:
-        root = sqrt(excess) if isfinite(excess) else mach
-        mach_angle = degrees(atan2(1.0, root))
-        prandtl_meyer = degrees(_prandtl_meyer(root, sqrt(weight), complement)) if root else 0.0
+        mach_angle = degrees(asin(1.0 / mach))
+        prandtl_meyer = _prandtl_meyer_deg(mach, gamma)
     else:
         mach_angle = None
         prandtl_meyer = None
@@ -269,13 +149,7 @@ def calculate_isentropic(mach: float, gamma: float = 1.4) -> IsentropicResult:
         mach=mach,
         mach_angle_deg=mach_angle,
         prandtl_meyer_deg=prandtl_meyer,
-        pressure_total_ratio=temperature_total * density_total,
-        density_total_ratio=density_total,
-        temperature_total_ratio=temperature_total,
-        pressure_critical_ratio=temperature_critical * density_critical,
-        density_critical_ratio=density_critical,
-        temperature_critical_ratio=temperature_critical,
-        area_critical_ratio=exp(log_area),
+        **ratios,
     )
 
 
@@ -284,51 +158,165 @@ def mach_from_isentropic(
     value: float,
     gamma: float = 1.4,
 ) -> float:
-    """Recover Mach number from an isentropic property.
+    """Recover Mach number from one isentropic property.
 
-    Supported inputs are ``mach``, ``mach_angle_deg``, ``prandtl_meyer_deg``,
-    ``pressure_total_ratio``, ``density_total_ratio``,
-    ``temperature_total_ratio``, ``pressure_critical_ratio``,
-    ``density_critical_ratio``, ``temperature_critical_ratio``,
-    ``area_ratio_subsonic``, and ``area_ratio_supersonic``.
+    Parameters
+    ----------
+    input_kind : str
+        Name of the supplied property: ``mach``, ``mach_angle_deg``,
+        ``prandtl_meyer_deg``, ``pressure_total_ratio``,
+        ``density_total_ratio``, ``temperature_total_ratio``,
+        ``pressure_critical_ratio``, ``density_critical_ratio``,
+        ``temperature_critical_ratio``, ``area_ratio_subsonic`` or
+        ``area_ratio_supersonic``.
+    value : float
+        Finite value of that property (angles in degrees).
+    gamma : float, default 1.4
+        Ratio of specific heats, finite and strictly greater than one.
 
-    Area ratio is double-valued and therefore requires an explicit branch.
-    Thermal ratios have analytic inverses. Area and angle inversions use
-    safeguarded Newton iteration with analytic derivatives.
+    Returns
+    -------
+    float
+        Mach inferred from the supplied rounded float, with the conditioning
+        limits described below. A rounded forward value need not recover the
+        Mach that generated it.
+
+    Raises
+    ------
+    DomainError
+        If ``input_kind`` is unsupported, ``value`` is not finite, or
+        ``value`` lies outside the range of the selected property: Mach angle
+        in ``(0, 90]`` degrees, Prandtl-Meyer angle below its ``M -> infinity``
+        limit, positive flow ratios, or ``A/A* >= 1``.
+
+    Notes
+    -----
+    The implementation uses the following numerical inverses of [1]_. Rounded
+    forward plateaus and conditioning can limit recoverable Mach precision:
+
+    * Mach angle: ``M = 1/sin(mu)`` with complete degree conversion and a
+      root/bracket comparison before binary64 export;
+    * stagnation ratios, with ``X = 1 + (gamma-1) M^2/2``:
+      ``M^2 = 2 (X - 1)/(gamma - 1)`` and ``X - 1`` from ``T/T0 = 1/X``,
+      ``p/p0 = X^(-gamma/(gamma-1))`` or ``rho/rho0 = X^(-1/(gamma-1))``
+      in closed form using private complete logarithmic expressions;
+    * critical ratios: retain the sonic factor ``(gamma+1)/2`` before the
+      logarithm, without first rounding the sonic temperature ratio;
+    * area ratio: solve the complete logarithmic area relation inside the
+      selected branch with safeguarded Decimal Newton/bisection steps;
+    * Prandtl-Meyer angle: complete Decimal evaluations and degree conversion,
+      with safeguarded Newton/bisection inside a shrinking bracket using
+      ``d nu/dM = sqrt(M^2-1)/(M X)``.
+
+    Derived results lie in ``[1e-8, 1000]``; the six scalar flow-ratio inverses
+    compare their complete logarithmic root with these bounds before float
+    export. Mach-angle, area and Prandtl-Meyer inverses also compare before export.
+    Direct ``input_kind='mach'`` validates and returns any positive
+    finite Mach without imposing this inverse bracket. The area ratio is
+    double-valued, so the subsonic or supersonic branch must be named explicitly;
+    ``A/A* = 1`` returns
+    ``M = 1`` on either branch.
+
+    References
+    ----------
+    .. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+           Compressible Flow", NACA Report 1135, 1953.
     """
 
+    gamma = real(gamma, 'gamma')
+    value = real(value, 'value')
+    input_kind = text(input_kind, 'input_kind')
     _validate_gamma(gamma)
-    if not isfinite(value):
-        raise DomainError("Input value must be finite.")
     if input_kind == "mach":
         _validate_mach(value)
         return value
     if input_kind == "mach_angle_deg":
         if not 0.0 < value <= 90.0:
-            raise DomainError("Mach angle must be in the interval (0, 90].")
-        sine = sin(radians(value))
-        if sine == 0.0:
-            raise DomainError("Mach number exceeds the floating-point range.")
-        mach = 1.0 / sine
-        _validate_mach(mach)
-        return mach
+            raise DomainError('Mach angle must be in the interval (0, 90].', field='value')
+        return mach_angle_inverse(value, _MINIMUM_MACH, _MAXIMUM_MACH)
     if input_kind == "prandtl_meyer_deg":
-        return _mach_from_prandtl_meyer(value, (gamma - 1.0) / (gamma + 1.0), 2.0 / (gamma + 1.0))
+        if value == 0.0:
+            return 1.0
+        return sonic_inverse(value, gamma, area=False,
+                              minimum_mach=_MINIMUM_MACH, maximum_mach=_MAXIMUM_MACH)
+
     if input_kind in {
-        "pressure_total_ratio",
-        "density_total_ratio",
-        "temperature_total_ratio",
-        "pressure_critical_ratio",
-        "density_critical_ratio",
-        "temperature_critical_ratio",
+        'pressure_total_ratio', 'pressure_critical_ratio',
+        'density_total_ratio', 'density_critical_ratio',
+        'temperature_total_ratio', 'temperature_critical_ratio',
     }:
-        return _mach_from_thermal_ratio(input_kind, value, gamma)
+        if value <= 0.0:
+            raise DomainError('Flow ratios must be greater than zero.', field='value')
+        return ratio_inverse(input_kind, value, gamma, _MINIMUM_MACH, _MAXIMUM_MACH)
+
     if input_kind in {"area_ratio_subsonic", "area_ratio_supersonic"}:
-        return _mach_from_area(
-            value,
-            (gamma - 1.0) / (gamma + 1.0),
-            2.0 / (gamma + 1.0),
-            input_kind.endswith("subsonic"),
-        )
+        if value < 1.0:
+            raise DomainError('A/A* must be greater than or equal to 1.', field='value')
+        if value == 1.0:
+            return 1.0
+        return sonic_inverse(value, gamma, area=True,
+                             subsonic=input_kind.endswith('subsonic'),
+                             minimum_mach=_MINIMUM_MACH, maximum_mach=_MAXIMUM_MACH)
 
     raise DomainError(f"Unsupported isentropic input kind: {input_kind!r}.")
+
+
+def _area_ratio(mach: float, gamma: float) -> float:
+    if abs(mach-1.0) <= .01:
+        return sonic_area(mach, gamma)
+    if requires_precise_ratios(mach, gamma):
+        return precise_area(mach, gamma)
+    x = 1.0 + 0.5 * (gamma - 1.0) * mach * mach
+    result = (2.0 * x / (gamma + 1.0)) ** ((gamma + 1.0) / (2.0 * (gamma - 1.0))) / mach
+    return result if isfinite(result) and result > 0 else precise_area(mach, gamma)
+
+
+def _prandtl_meyer_deg(mach: float, gamma: float) -> float:
+    return sonic_pm(mach, gamma)
+
+
+def _prandtl_meyer_slope(gamma: float):
+    def slope(mach: float, _value: float) -> float:
+        return degrees(sqrt(max(0.0, mach * mach - 1.0)) / (mach * (1.0 + 0.5 * (gamma - 1.0) * mach * mach)))
+    return slope
+
+
+def _newton_bracketed(function, slope, target: float, lower: float, upper: float, kind: str) -> float:
+    """Solve ``function(M) = target`` for monotonic ``function`` on ``[lower, upper]``.
+
+    Newton steps with an analytic slope, replaced by a bisection step whenever
+    they would leave the current bracket; the bracket is updated from the sign
+    of every residual. Newton convergence is local and depends on a smooth,
+    well-resolved callback. Stops at a sampled zero or when
+    the bracket or step is below 4 ulp of ``M``. Rounded callback plateaus are
+    not a mathematical enclosure; exhausting the iteration budget is refused.
+    """
+    f_low, f_high = function(lower) - target, function(upper) - target
+    if f_low == 0.0:
+        return lower
+    if f_high == 0.0:
+        return upper
+    if (f_low > 0.0) == (f_high > 0.0):
+        raise DomainError(f"{kind} = {target:g} corresponds to a Mach number outside "
+                          f"[{lower:g}, {upper:g}].", code="outside_inverse_range", field="value")
+    increasing = f_high > 0.0
+    mach = 0.5 * (lower + upper) if upper < 10.0 else sqrt(lower * upper)
+    for _ in range(200):
+        value = function(mach)
+        residual = value - target
+        if residual == 0.0:
+            return mach
+        if (residual > 0.0) == increasing:
+            upper = mach
+        else:
+            lower = mach
+        derivative = slope(mach, value)
+        step_ok = derivative != 0.0 and isfinite(derivative)
+        candidate = mach - residual / derivative if step_ok else 0.5 * (lower + upper)
+        if not (lower < candidate < upper):
+            candidate = 0.5 * (lower + upper)
+        if abs(candidate - mach) <= 4.0 * 2.220446049250313e-16 * mach or upper - lower <= 4.0 * 2.220446049250313e-16 * upper:
+            return candidate
+        mach = candidate
+    raise ConvergenceError('Isentropic inverse exhausted its iteration budget.',
+                           code='isentropic_inverse_not_converged', field='value')

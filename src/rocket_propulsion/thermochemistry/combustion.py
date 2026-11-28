@@ -16,7 +16,7 @@ from .equilibrium import (
 )
 from .mixtures import Mixture
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K
-from .species import get_species, species_catalog
+from .species import get_species
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -157,12 +157,15 @@ def _product_candidates(
     if product_set is not None and not isinstance(product_set, str):
         raise InputError("Field product_set must be a string.", field="product_set")
     selection = "standard" if product_set is None else product_set.strip().lower()
-    if selection == "core":
-        return selection, tuple(species_catalog())
-    if selection == "standard":
-        return selection, (*species_catalog(), "N", "NO")
-    if selection == "extended":
-        return selection, tuple(species_catalog(extended=True))
+    core = ("H2", "O2", "H2O", "OH", "H", "O", "N2", "CO", "CO2", "CH4")
+    standard = (*core, "N", "NO")
+    groups = {
+        "core": core,
+        "standard": standard,
+        "extended": (*standard, "NO2", "N2O", "HO2", "H2O2"),
+    }
+    if selection in groups:
+        return selection, groups[selection]
     raise InputError(
         "Product set must be core, standard or extended.",
         field="product_set",

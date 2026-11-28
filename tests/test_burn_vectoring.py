@@ -141,8 +141,7 @@ class MountedEngineClusterTests(unittest.TestCase):
             )
             for index in range(3):
                 force_fd = (
-                    _component(plus.force_body_n, index)
-                    - _component(minus.force_body_n, index)
+                    _component(plus.force_body_n, index) - _component(minus.force_body_n, index)
                 ) / (2.0 * step)
                 moment_fd = (
                     _component(plus.moment_body_n_m, index)
@@ -208,9 +207,7 @@ class MountedEngineClusterTests(unittest.TestCase):
         with self.assertRaises(DomainError):
             self.cluster.evaluate((EngineVectorCommand("unknown", 1.0),))
         with self.assertRaises(DomainError):
-            self.cluster.evaluate(
-                (EngineVectorCommand("main", 1.0, gimbal_axis_1_rad=0.21),)
-            )
+            self.cluster.evaluate((EngineVectorCommand("main", 1.0, gimbal_axis_1_rad=0.21),))
         with self.assertRaises(DomainError):
             self.cluster.evaluate(
                 (EngineVectorCommand("main", 1.0),),

@@ -1,228 +1,142 @@
-# Validation report — 0.9.0
+# Software verification evidence — 0.9.0 preview
 
-| Capability | Evidence | Status |
+This table describes software checks and their intended model scope. It is
+not a physical validation or qualification report. No selected motor/feed
+hardware has accepted relevant-environment measurement, calibration or
+holdout evidence in this review. Hardware readiness is not assessed.
+Estimator tests and synthetic hot-fire fixtures do not establish that a
+physical engine has been calibrated. Source references/hashes do not establish
+measurement authenticity or model validity.
+
+Current test identities, source/dependency digests and results are generated
+in `output/assurance/verification_summary.json`. The per-symbol review remains
+partial (`objective_audit.json`); a passing suite does not establish the
+adequacy of every check or a universal correctness guarantee. The table's
+scope labels must be read within these limits. See
+[motor/feed assurance gaps](PROPULSION_ASSURANCE.md).
+
+| Capability | Listed software evidence | Verification scope / open work |
 |---|---|---|
-| Ideal gas, isentropic, shocks | source-labelled fixtures, high-precision sonic limits and analytic conservation checks | verified for the declared perfect-gas scope |
-| Fanno and Rayleigh | high-precision choking margins and entropy, branch inverse, flow invariants, and HTTP contract | verified for steady constant-area single-effect flow |
-| NASA Glenn species and mixtures | published coefficients, 298 K checks, fit-knot continuity, range and inverse tests | verified for the bundled polynomial implementation and the declared cross-database scope |
-| Frozen thermodynamic states and processes | seven state pairs, Gibbs/Helmholtz identities, species potentials, Maxwell derivatives, acoustic derivatives, adiabatic and polytropic balances | verified for the bundled frozen ideal gases |
-| Local equilibrium provider | TP/TV/HP/UV/SP/SV closure, exact feasible face, trace limits, closed-form dissociation, stationarity and equilibrium response derivatives | verified for the bundled gas-phase species and declared comparisons |
-| Multi-inlet combustion | four energy-control modes, three product sets, 12 independent Cantera cases, NIST gas-phase methane heat and live NASA CEA cross-check | verified for the stated gas-phase equilibrium scope |
-| Finite-rate combustion | inert limit, independent first-law slope, integration refinement, equilibrium endpoint, isothermal heat and HTTP | numerical verification for the closed homogeneous GRI-Mech 3.0 model |
-| NASA CEA gas-phase equilibrium | TP/TV/HP/UV analytic and CLI cases, plus parser, cache, subprocess and API regression tests and 12 matched-species Cantera comparisons | verified with NASA CEA 3.3.4 and Cantera 3.2.0 on Windows for the declared cases |
-| NASA CEA case-defined inputs | inline formula and molar energy in TP/TV/HP/UV, independent inlet temperatures, nonbundled argon and inconsistent molar-mass refusal | verified against NASA CEA 3.3.4 on Windows |
-| NASA CEA rocket comparison | RP-1311 Example 8 reference recorded | **external nine-point gate open** |
-| Off-design nozzle | analytical regime order, internal-shock mass conservation, atmosphere sweep | closed for perfect gas |
-| Thermally perfect nozzle | closed-form limit, manufactured variable heat capacity, published nitrogen/air tables, shock conservation, axial refinement and HTTP profile | verified for frozen, adiabatic, inviscid quasi-1D flow |
-| Separation | NASA SP-8041/Summerfield screen and validity warning | screening only |
-| Rao/MOC geometry | common contract, wall/centerline residuals, 2× mesh refinement | closed for documented approximation |
-| CAD exchange | CSV/SVG and parsed DXF/STL dimension tests | closed for preliminary exchange |
-| Loss and thermal models | switch-off tests, budget/energy residuals, domain warnings | closed for preliminary scope |
-| Workspaces and uncertainty | exact round trip, v1 migration, seeded reproducibility | closed |
-| Staging and cycles | target/constraint tests and component power balance | closed for constant-property scope |
-| Constant propulsion burn | analytic inverse cases, stream/tank conservation, cutoff, provider construction, persistence and Python/API/CLI/workspace parity tests | closed for L0 preliminary scope |
-| Profiled propulsion burn | analytic ramp/step integrals, exact cutoff inversion, open-cycle scaling, v2 reproduction and Python/API/HTTP/CLI parity | closed for proportional-throttle L1 scope |
-| Transient engine response | analytic first-order step exposure, first moment, zero-lag limit and convergence-qualified sampling | closed for declared first-order model |
-| Engine sequence and cluster | minimum-pulse/cooldown/restart refusal, staggered ignition, cant, disabled-engine and force/mass composition tests | closed for isolated propulsion scope |
-| Tabulated burn contract | discontinuity-side semantics, stream closure, source/artifact hashes, tamper refusal, CSV linear/hold replay and CLI round trip | closed for `rocket_propulsion_tabulated_burn_v1` prototype |
-| Pressure-fed blowdown | analytic polytropic endpoints/inverse cutoff, monotonic pressure/thrust/mass history, system-Isp flow identity, pressure-map interpolation/refusal, Simpson-to-artifact residuals | closed for declared preliminary L2 assumptions |
-| Burn source/docstring traceability | unique primary-source registry, official-domain URL checks, citation-bearing artifact hashes and public transient API `References` audit | closed for isolated transient modules |
-| Propulsion uncertainty | seeded reproducibility, bounded marginal transforms, singular-correlation refusal, empirical copula correlation, nominal/model consistency, pressure-envelope refusal and per-realization artifact closure | closed for preliminary continuous-parameter UQ scope |
-| Discrete propulsion scenarios | probability completeness, single-engine-out, common-cause all-engine loss, exact zero-thrust history, early cutoff, delay, performance degradation and conflicting-event refusal | closed for propulsion-consequence scope; trajectory risk remains in Sidera |
-| Hierarchical propulsion ensemble | exact scenario/conditional/joint weight closure, deterministic artifact reproduction, evidence-sensitive hashes, thrust/Isp/time physical identities, axial-force refusal, zero-thrust retention, scenario-contribution closure and independent audit seeds | closed for conditional scale-based propulsion scope; trajectory ensemble remains in Sidera |
-| Hierarchical ensemble persistence | complete JSON round trip, outer SHA-256, nested burn hash refusal, recomputed probability/statistic/contribution/evidence checks, and within/between/total variance identity | closed for `rocket_propulsion_hierarchical_ensemble_v1`; Sidera consumer remains open |
-| Hot-fire scale calibration | NIST §7.4.4 variance-component reproduction, unbalanced engine groups, heteroscedastic measurement uncertainty removal, nonnegative boundary behavior, condition/identity refusal, deterministic hashes and population/same-engine residual mapping | closed for the declared one-factor random-effects model; variance-component sampling distributions remain open |
-| Paired hot-fire covariance calibration | full positive-semidefinite measurement covariance validation, analytic cross-covariance removal, scalar/component diagonal identity, bounded correlated ensemble draws, recorded positive-definite regularization, complete JSON round trip and derived-result tamper refusal | closed for paired method-of-moments covariance with Mandel-Paule marginals; multivariate REML/Bayesian inference remains open |
-| Model/flight discrepancy calibration | independent ratio evidence, application-domain pooling refusal, consensus-plus-predictive epistemic variance, hash and semantic round trip, evidence-reuse refusal, aleatory/epistemic component retention, and thrust/Isp/flow identities through a complete hierarchical ensemble | closed for constant in-domain random-effects discrepancy; response surfaces and extrapolation remain open |
-| Propagator propulsion bridge | verified source-artifact reopening, force/total-mass/tank-state closure, explicit left/right jump limits, time/dry-mass/reserve roots, zero outside/inhibited behavior, bounded named drivers, analytic mass/parameter Jacobians checked by central finite differences, and configuration-sensitive manifest hash | closed for the framework-neutral bridge; native Sidera force-model wrapper remains intentionally isolated |
-| Operating-condition performance surface | complete Cartesian-grid validation, arbitrary-dimensional multilinear interpolation, analytic force/flow condition gradients checked against central differences, strict no-extrapolation refusal, lower/upper domain event roots, hash-verified JSON round trip, and exact bridge composition | closed for deterministic rectilinear maps; node covariance and condition-dependent discrepancy remain open |
-| Regulated feed dynamics | ideal-gas pressure reproduction, bottle-to-ullage pressurant mass closure, independent open-system energy residuals, choked-flow branch, valve command/lag, feed-line loss, positive-safe inventory/pressure events, analytic pressure partials, converged feed/engine algebraic closure, and implicit coupled derivatives checked against fully re-solved finite differences | closed for preliminary single-node ideal-gas scope; multi-node priming dynamics, real fluids and stratification remain open |
-| Dynamic liquid feed line | steady operating-point reproduction, compliant storage/tank/engine mass closure, natural-frequency and damping diagnostics, positive-safe reverse-flow/pressure/flow roots, configuration hash, inactive-engine relaxation, double-loss refusal, and local/composed/feed-state/acceleration Jacobians checked against central finite differences | closed for a calibrated first-mode lumped surrogate; distributed water hammer, priming, cavitation, two-phase flow and structural coupling remain open |
-| Stream-resolved performance surface | complete-grid/channel identity checks, independent oxidizer/fuel scale interpolation, analytic force/component/total-flow gradients checked against fully evaluated bridge finite differences, no-extrapolation roots, hash round trip and semantic-tamper refusal | closed for deterministic rectilinear maps; applicable engine data and condition-dependent covariance remain external |
-| Bipropellant dynamic feed | independent two-tank/two-line drain, component-to-total and tank/storage/vehicle mass closure, engine-versus-line O/F, active-only O/F roots, first-component reserve prediction/cutoff, configuration hash and full four-state/feed-state/acceleration/O/F Jacobian checks | closed for preliminary dual pressure-fed legs; chamber/valve controller states, ignition chemistry, cavitation and real-fluid effects remain open |
-| Sidera weighted ensemble hand-off | parent/nested/outer hash chain, normalized frame direction, exact joint closure, zero-thrust retention, axial-force/total-flow semantics, semantic-tamper refusal and explicit missing-capability report | producer contract closed; native Sidera consumer remains intentionally absent |
-| Sidera hand-off | artifact force/mass identity and native public-contract test against local Sidera environment | closed for exact constant burns |
-| Canted constant Sidera hand-off | axial impulse maps to native force while rocket-equivalent Isp reproduces total tank drain | closed for constant cant efficiency |
-| Equivalent Sidera reduction | duration/impulse/propellant identities, variation and centroid evidence, explicit opt-in requirement | closed as declared approximation |
-| Browser UI | desktop visual QA, Burn target/inventory rendering, clean console, keyboard focus/skip link, responsive and print CSS | closed locally |
-| Python packaging | 3.11/3.12 CI matrix, wheel/sdist job | configured; local wheel verified at release |
+| Shared bisection | exact-rational residual decisions, owned callback trace, finite extremes, independent nonlinear roots and curated faults; see [shared-root review](SHARED_ROOT_REVIEW.md) | sampled numerical protocol only; model-specific root enclosures, conditioning, thermochemical interval gaps and physical validation remain open; current run status must be read from the source-bound reports |
+| Element-potential residual/Jacobian reuse | independent 100-digit residual vectors and finite-difference matrices for three element orderings, targeted faults and retained slow-regression timeouts; see [Jacobian review](EQUILIBRIUM_JACOBIAN_REVIEW.md) | local numerical construction only; original tolerances and full-run deadlines retained; no global solver, catalogue or physical qualification |
+| Near-throat Hall approximation | primary Cartesian/speed-angle comparisons, independent PDE differentiation, bracketed sonic roots and explicit approximation defects; see [Hall review](HALL_THROAT_REVIEW.md) | retained polynomial and numerical root only; complete nonlinear sonic initialization, wall matching and physical validation remain open |
+| Supersonic MOC field | connected axis/interior/finite-wall marching, complete cell area/edge coverage, independent signed radial refinement and mass quadrature; see [field review](MOC_FIELD_REVIEW.md) | prescribed straight-wall supersonic strip only; sonic initialization, curved/optimized wall, shocks, full nozzle/exit and physical validation remain open |
+| Bounded measurement/model comparisons | exact interval corners, outward endpoint containment, guarded decision checks and archived-file integrity | numerical protocol checks only; physical holdout/calibration and model-source authentication unestablished |
+| Ideal gas, isentropic, shocks | source-labelled reference fixtures and inverse/limit tests | listed software checks |
+| NASA Glenn species and mixtures | published coefficients, 298 K checks, range and inverse tests; 26 added species and six condensed reactants extracted from NASA CEA `thermo.inp` (commit 2f79a64, SHA-256 pinned), parser reproducing the ten TP-2002 records, heat-of-formation and interval-continuity checks (`tests/test_nasa_cea_data.py`) | software checks cover bundled species |
+| Equilibrium provider contract | TP/HP/UV element and energy residual tests | software checks cover experimental |
+| NASA CEA comparison | nine points (LOX/LH2, LOX/CH4, LOX/RP-1 × three O/F; 6.895 MPa; area ratio 40; IAC shifting equilibrium) recorded from NASA CEA 3.3.4 with tolerances declared before comparison (1 %); local solver agrees within 2e-5 relative on Tc, c* and vacuum Isp; RP-1311 example 8 reproduced at its published area-ratio-75 station; all four pairs also agree within 2e-5 at 0.5 and 25 MPa (`tests/test_cea_gate.py`, `tests/test_nasa_cea_data.py`) | **nine-point gate closed** for the solver-comparison criterion; same thermodynamic data on both sides, so this verifies the solver, not the data |
+| Off-design nozzle | analytical regime order, internal-shock mass conservation, atmosphere sweep; chemistry-calibrated perfect gas reproducing equilibrium mass flow and design exit pressure to 1e-9 (`tests/test_chemistry_nozzle.py`) | perfect gas; equilibrium coupling exact at the design area ratio only, vacuum-Isp residual reported (about 0.4–1.3 %) |
+| Separation | NASA SP-8120 p.17 exit-pressure-ratio screen and validity warning; Schmucker's Eq. (11) (NASA TM-77396) located on the 1-D wall pressure, re-solved by SciPy `brentq` to 1e-10, first-crossing, back-pressure and chamber-pressure trends, M = 5 data limit (`tests/test_nozzle_separation.py`) | empirical criteria on the 1-D wall Mach number; no bell-contour wall Mach, side loads or viscous separation |
+| Rao/MOC geometry | legacy boundary checks plus independent raw/mapped characteristic-chord diagnostic; see [geometry review](GEOMETRY_REVIEW.md) | mapped interior flow, ineffective axisymmetric toggle, maximum-count self-refinement, generic boundaries and construction claims remain open |
+| Interior MOC unit process | independent constant/radial/spherical flows, local refinement, Cartesian balances, range/coordinate-cell/hostile replay checks and controlled faults; see [unit-process review](MOC_UNIT_PROCESS_REVIEW.md) | constant-gamma interior intersection only; integration with boundary processes, sonic initialization, complete field/exit validation and physical qualification remain open; legacy mapped solver unchanged |
+| MOC axis and prescribed-wall processes | independent signed radial/spherical boundary flows, refinement, chained axis history, containment/topology and controlled faults; see [boundary review](MOC_BOUNDARY_REVIEW.md) | local constant-gamma boundary processes only; sonic initialization, full characteristic-field assembly, optimized wall and physical/hardware validation remain open |
+| MOC axis departure | signed radial oracles, retained coupled-stencil instability, regularity repair, perturbation/refinement tests and visible unenforced C+ defect; see [departure review](MOC_AXIS_DEPARTURE_REVIEW.md) | near-axis local process; frozen-mode and sampled coupled checks do not prove full-field stability or physical/hardware qualification; legacy generator unchanged |
+| CAD exchange | independent directed-edge/normal/analytic-volume oracles, exact serialized coordinate round trips, extreme-scale/hostile records and controlled faults; see [geometry review](GEOMETRY_REVIEW.md) | sampled closed fluid-domain software exchange only; continuous geometry/flow, third-party CAD conformance, nozzle-wall manufacture and hardware remain unqualified |
+| Loss-factor model | declared operating bases, exact ledgers, replay and first-order covariance tests | conditional coefficient model; coupled nozzle physics and statistical coverage remain unqualified |
+| Prescribed Bartz profile | independent signed profile equations, Gaussian surface-integration oracle, guarded geometry, retained replay and controlled faults; see [Bartz review](BARTZ_REVIEW.md) | integral ledger identity is not measured energy closure; prescribed wall/gas states, empirical domain, unsampled-profile error and hardware applicability remain unqualified |
+| Bulk regenerative cooling | exact energy/laminar ledgers, enclosed turbulent formula, exact limit/regime decisions, explicit cross-section factor, owned replay and controlled faults; see [regenerative review](REGENERATIVE_REVIEW.md) | prescribed single-phase model; transition/cross-section/correlation applicability, wall coupling, changing properties, boiling and hardware validation remain open |
+| Workspaces and uncertainty | exact round trip, v1 migration, seeded reproducibility | listed software checks |
+| Staging and cycles | target/constraint tests and component power balance | software checks cover constant-property scope |
+| Constant propulsion burn | analytic inverse cases, stream/tank conservation, cutoff, provider construction, persistence and Python/API/CLI/workspace parity tests | software checks cover L0 preliminary scope |
+| Profiled propulsion burn | analytic ramp/step integrals, exact cutoff inversion, open-cycle scaling, v2 reproduction and Python/API/HTTP/CLI parity | software checks cover proportional-throttle L1 scope |
+| Transient engine response | analytic first-order step exposure, first moment, zero-lag limit and convergence-qualified sampling | software checks cover declared first-order model |
+| Engine sequence and cluster | minimum-pulse/cooldown/restart refusal, staggered ignition, cant, disabled-engine and force/mass composition tests | software checks cover isolated propulsion scope |
+| Tabulated burn contract | discontinuity-side semantics, stream closure, source/artifact hashes, tamper refusal, CSV linear/hold replay and CLI round trip | software checks cover `rocket_propulsion_tabulated_burn_v1` prototype |
+| Pressure-fed blowdown | analytic polytropic endpoints/inverse cutoff, monotonic pressure/thrust/mass history, system-Isp flow identity, pressure-map interpolation/refusal, Simpson-to-artifact residuals | software checks cover declared preliminary L2 assumptions |
+| Burn source/docstring traceability | unique primary-source registry, official-domain URL checks, citation-bearing artifact hashes and public transient API `References` audit | software checks cover isolated transient modules |
+| Propulsion uncertainty | seeded reproducibility, bounded marginal transforms, singular-correlation refusal, empirical copula correlation, nominal/model consistency, pressure-envelope refusal and per-realization artifact closure | software checks cover preliminary continuous-parameter UQ scope |
+| Discrete propulsion scenarios | probability completeness, single-engine-out, common-cause all-engine loss, exact zero-thrust history, early cutoff, delay, performance degradation and conflicting-event refusal | software checks cover propulsion-consequence scope; trajectory risk remains in Sidera |
+| Hierarchical propulsion ensemble | exact scenario/conditional/joint weight closure, deterministic artifact reproduction, evidence-sensitive hashes, thrust/Isp/time physical identities, axial-force refusal, zero-thrust retention, scenario-contribution closure and independent audit seeds | software checks cover conditional scale-based propulsion scope; trajectory ensemble remains in Sidera |
+| Hierarchical ensemble persistence | complete JSON round trip, outer SHA-256, nested burn hash refusal, recomputed probability/statistic/contribution/evidence checks, and within/between/total variance identity | software checks cover `rocket_propulsion_hierarchical_ensemble_v1`; Sidera consumer remains open |
+| Hot-fire scale calibration | NIST §7.4.4 variance-component reproduction, unbalanced engine groups, heteroscedastic measurement uncertainty removal, nonnegative boundary behavior, condition/identity refusal, deterministic hashes and population/same-engine residual mapping | software checks cover the declared one-factor random-effects model; variance-component sampling distributions remain open |
+| Paired hot-fire covariance calibration | full positive-semidefinite measurement covariance validation, analytic cross-covariance removal, scalar/component diagonal identity, bounded correlated ensemble draws, recorded positive-definite regularization, complete JSON round trip and derived-result tamper refusal | software checks cover paired method-of-moments covariance with Mandel-Paule marginals; multivariate REML/Bayesian inference remains open |
+| Model/flight discrepancy calibration | independent ratio evidence, application-domain pooling refusal, consensus-plus-predictive epistemic variance, hash and semantic round trip, evidence-reuse refusal, aleatory/epistemic component retention, and thrust/Isp/flow identities through a complete hierarchical ensemble | software checks cover constant in-domain random-effects discrepancy; response surfaces and extrapolation remain open |
+| Propagator propulsion bridge | verified source-artifact reopening, force/total-mass/tank-state closure, explicit left/right jump limits, time/dry-mass/reserve roots, zero outside/inhibited behavior, bounded named drivers, analytic mass/parameter Jacobians checked by central finite differences, and configuration-sensitive manifest hash | software checks cover the framework-neutral bridge; native Sidera force-model wrapper remains intentionally isolated |
+| Operating-condition performance surface | complete Cartesian-grid validation, arbitrary-dimensional multilinear interpolation, analytic force/flow condition gradients checked against central differences, strict no-extrapolation refusal, lower/upper domain event roots, hash-verified JSON round trip, and exact bridge composition | software checks cover deterministic rectilinear maps; node covariance and condition-dependent discrepancy remain open |
+| Regulated feed dynamics | ideal-gas pressure reproduction, bottle-to-ullage pressurant mass closure, independent open-system energy residuals, choked-flow branch, valve command/lag, feed-line loss, positive-safe inventory/pressure events, analytic pressure partials, converged feed/engine algebraic closure, and implicit coupled derivatives checked against fully re-solved finite differences | software checks cover preliminary single-node ideal-gas scope; a separate layered-ullage model with natural-convection heat transfer and a quasi-static regulator force balance with friction hysteresis and lockup now exist ([distributed feed dynamics](DISTRIBUTED_FEED_DYNAMICS.md)); priming and real fluids remain open |
+| Dynamic liquid feed line | steady operating-point reproduction, compliant storage/tank/engine mass closure, natural-frequency and damping diagnostics, positive-safe reverse-flow/pressure/flow roots, configuration hash, inactive-engine relaxation, double-loss refusal, and local/composed/feed-state/acceleration Jacobians checked against central finite differences | software checks cover a first-mode lumped surrogate; calibration for selected hardware is unaccepted; distributed single-pipe water hammer is a separate MOC model checked against the Joukowsky limit and NASA/TM-20210022275 case 8-1; priming, cavitation/column separation, two-phase flow and structural coupling remain open |
+| Sidera weighted ensemble hand-off | parent/nested/outer hash chain, normalized frame direction, exact joint closure, zero-thrust retention, axial-force/total-flow semantics, semantic-tamper refusal and explicit missing-capability report | producer contract checks listed; native Sidera consumer remains intentionally absent |
+| Sidera hand-off | artifact force/mass identity and native public-contract test against local Sidera environment | software checks cover exact constant burns |
+| Native Sidera wrapper | end-to-end Sidera `propagate` of a bridge burn: final mass within 1e-10 kg, Δv within 1e-8 m/s of the bridge metric and rocket equation, start/boundary/stop and dry-mass events (`tests/test_sidera_native.py`, run with `RPLAB_SIDERA_SRC`) | mass-only 7-state; named tanks, operating conditions and analytic partials refused |
+| Canted constant Sidera hand-off | axial impulse maps to native force while rocket-equivalent Isp reproduces total tank drain | software checks cover constant cant efficiency |
+| Equivalent Sidera reduction | duration/impulse/propellant identities, variation and centroid evidence, explicit opt-in requirement | software checks cover declared approximation |
+| Browser UI | HTTP/HTML contract checks and JavaScript syntax checks; on 2026-10-25 all 48 forms solved in the in-app browser, the live DOM passed the ux-yasalari audit (0 errors) and the heat-transfer, regenerative-cooling, combustion and launch-vehicle views were checked by eye | older views not re-inspected by eye in this pass |
+| Real-fluid EOS | H2, O2, N2, CH4, He against 106 NIST WebBook single-phase rows and 36 saturation pairs within 11 ppm; thermodynamic identities (`tests/test_real_fluids.py`) | within the published T/p ranges; mixtures and melting lines not modelled |
+| Transport and equilibrium derivatives | NASA CEA 3.3.4 transport and derivative output for 17 species, 4 mixtures and 18 rocket states (`tests/test_transport_and_derivatives.py`) | species omitted when trans.inp has no fit (≤3.3e-4 of the mixture) |
+| Advanced compressible flow | NACA 1135 imperfect-gas tables/charts, NASA SP-3004 cone tables, Anderson examples (`tests/test_compressible_advanced.py`) | chart readings carry stated reading tolerances |
+| Subsonic aerodynamics | exact cylinder and Joukowski solutions, Anderson examples, NACA TR 824 data (`tests/test_aero_subsonic.py`); vortex-panel influence integrals corrected for concave contours (NACA 4412 cl₀ 0.5172 against an independent Hess–Smith code; `tests/test_oracle_aerodynamics.py`) | inviscid; lifting-line δ is 70–80 % of Anderson Fig. 5.20 (unresolved, recorded) |
+| Viscous flow and heating | Blasius, Anderson examples, NASA TN D-6945, TP-2914, USSA 1976 (`tests/test_aero_viscous_aerothermal.py`) | no Fay–Riddell, transition or radiation |
+| Launch-vehicle aerodynamics | NACA TR 1048/1307 data, Barrowman closed forms, SP-8035 (`tests/test_launch_vehicle_aero.py`) | Allen–Perkins 22–24 % above the TR 1048 measured point; vehicle databases are user data |
+| Python packaging | 3.11/3.12 CI matrix and wheel/sdist job configuration; `scripts/package_smoke_test.py` builds the wheel, installs it into an empty venv and runs a first calculation, workspace save/open, geometry export and the console-script web shell (passed 2026-10-25) | clean environment, not a clean machine |
+| Hot-fire calibration fields | node reproduction, interpolation, extrapolation refusal, tamper-checked persistence and surface composition (`tests/test_burn_calibration_field.py`) | uncertainty envelope per JCGM 100:2008 §5.2.2; between-node model-form error not estimated |
+| Heat conduction | Lienhard Table 5.2 (41 rows, 6e-6) and Table 5.3; Chapter 1, 2, 4 and 5 worked examples to printed digits; DLMF Bessel identities (5e-15); observed finite-volume orders 1.98–2.01 in space and 2.000 in time; energy audit below 1e-9 (`tests/test_heat_conduction.py`) | 1-D; no rocket-specific k(T) data bundled |
+| Convection | Lienhard Examples 6.5, 7.2–7.8, 8.1, 8.6, 9.2, 9.5–9.6 to printed digits; Taylor Fig. 2 exponent; Hatch–Papell example within 0.5 % (`tests/test_heat_convection.py`) | Hess–Kunz original not opened; no NASA tabulated coolant data digitised |
+| Radiation | NIST constants (< 1e-9); Planck quadrature (1e-9); band fractions (1e-10); Lienhard Examples 10.1–10.10 within 0.22 %; enclosure identities to 1e-12 (`tests/test_heat_radiation.py`) | WSGG fits are 1 atm; Example 10.11 is cross-model, not validation |
+| Regenerative cooling | component consistency (Bartz 1e-12), energy balance below 1e-9 of the load, resistance network 1e-9, trends, refinement 41/81/161, Taylor at the coolant-side wall within its ratio range (`tests/test_regen_chamber.py`); every segment's pressure drop recomputed from the reported states (Wadel eq. (14) friction, Euler momentum, GFSSP sudden-area-change loss at bifurcations) to 1e-6, Bernoulli and Borda-Carnot limits exact, constant `ChannelProfile` identical to `CoolingChannels`, helix and narrowed-throat trends, near-choking flag (`tests/test_regen_channel_geometry.py`) | quasi-1-D; constant channel count; no sudden-area-change losses; gas side only compared with a firing (next row) |
+| Gas-side h against a hot firing | NASA TN D-6396 Table I, LOX/GH₂ at 2.09 MPa, 5 readings × 6 plugs: Bartz/measured 1.07–1.30 in the chamber (mean 1.17) and 1.13–1.61 at the throat (mean 1.37); recovery temperature within 3.3 % of the authors' (`tests/test_hotfire_validation.py`) | one chamber, one pressure, heat-sink transient data; agrees in direction with TN D-2832's fitted constants; regression band, not a correction |
+| Total heat load against a hot firing | NASA TN D-3532 firings 8-10: integrated Bartz 1.27-1.35 × (1100 K wall) and 0.93-0.99 × (1500 K wall) the coolant enthalpy rise; ideal gas state 1.5-1.6 × (`tests/test_hotfire_heat_load.py`) | wall temperature only graphical (Fig. 15); helical passages not representable, so totals only |
+| Flow-boiling burnout | NASA/TM-1998-206612 Table III: ethanol Eq. (1) 22 of 23 low-pressure tests within ±20 %, all 38 with the pressure factor σ 13 %; MMH Eq. (A-1) constants (`tests/test_burnout.py`) | electrically heated tubes; ethanol and MMH only |
+| Feed-coupled chugging | SP-194 Eq. (5.4.2-1) equals the composed component chain to 1e-12, Eq. (5.4.2-2) and (5.4.2-3) limits, quarter/half-wave resonances, Example 5.5.1.1 by Nyquist count (`tests/test_feed_coupled_instability.py`) | linear; no pumps; no hot-fire stability data |
+| Transpiration cooling | TN 3208 Table VII film-theory column within 0.6 %; Kelley Appendix B Rannie example within 1 %; film-theory coolant flow inside the four-method spread of Kelley Table B.1; Eckert–Livingood Eq. (31) → (30) to 1e-14; energy balance 1e-10; porous-wall equations 1e-7 (`tests/test_transpiration.py`) | no rocket-firing comparison; Rannie's original not read |
+| Combustion instability | SP-194 Table 3.5.1 within 1.5e-4 (1T2R misprint documented); Example 5.5.1.1 K 0.894/1.372 and 1.779 ms against printed 1.78; characteristic equations at the neutral point to 1e-12; Fig. 4.2.2a minimum (`tests/test_combustion_instability.py`) | linear, rigid cylinder; no hot-fire stability data |
+| Propellant vaporization | CR-168066 curve nodes and interpolation; generalized-length reference point and exponents; TN 4219 c* efficiency to 1e-12 (`tests/test_vaporization.py`) | TR R-67 not read; curve from a secondary source |
+| Combustion products and FAC | CEA 3.3.4: FAC Isp 3.9e-6, Mach 1.3e-4; mole fractions ≥ 1e-2 within 4.6e-6, down to 1e-10 within 2.5e-4; O/F optima within 0.03 (`tests/test_combustion_efficiency.py`) | gas phase; JANNAF manual itself not available |
+| Condensed-phase equilibrium | CEA 3.3.4 with graphite, ice/water and alumina: c* 5.1e-6, Isp 4.2e-6, condensed mass fraction 5.8e-6 absolute (`tests/test_condensed_equilibrium.py`) | no particle lag; no FAC with condensed phases |
+| Finite-rate nozzle kinetics | Hairer stiff test set (ROBER, HIRES); zero-rate limit equals frozen to 2.6e-8; LOX/LH₂ 450.64 s between CEA frozen 430.44 s and shifting 451.67 s; monotone rate multipliers; rtol and start-station convergence (`tests/test_finite_rate_kinetics.py`) | GRI-Mech 3.0 not validated at rocket conditions; LOX/LH₂ only |
+| Real-fluid transport | 76 NIST WebBook rows: viscosity 8.8e-10 and conductivity 2.2e-5 for N₂, O₂, H₂, He; the papers' own tables (`tests/test_real_fluid_transport.py`) | methane viscosity 4.4 % from the WebBook's unpublished correlation |
+| Cross-model consistency | EOS ideal-gas limit against NASA Glenn cₚ, frozen < shifting Isp, FAC → IAC limit, condensed = gas-only when nothing condenses, Le Chatelier trends, seeded enclosure and wall-energy properties (`tests/test_cross_validation.py`) | consistency, not external validation |
+| Thermal HTTP routes | strict JSON, conservation through the HTTP layer, refused inputs (`tests/test_api_thermal.py`) | listed software checks |
+| Independent-oracle suites | compressible relations against Rankine–Hugoniot residuals, quadrature and `solve_ivp`; conduction against SciPy Bessel, mpmath erfc, `brentq` and a BDF method of lines; EOS derivatives by Richardson differences; Gibbs minimum by KKT certificate and SLSQP; kinetics against Radau; view factors by Monte Carlo ray tracing (5σ); rocket performance by energy, entropy, continuity, c* and C_F identities; vortex panels against Kutta–Joukowski, d'Alembert and an independent Hess–Smith code (`tests/test_oracle_*.py`) | consistency with mathematics and conservation laws, not external validation; the slow kinetics detailed-balance tests run with `RPL_SLOW_TESTS=1` |
+| Global sensitivity | Spearman, PRCC, SRRC and rank R² against numpy least squares and `scipy.stats` (1e-9); invariance to monotone transforms and row order; Sobol first-order and total indices against the Ishigami and rocket-equation closed forms within 99 % bootstrap intervals; exact zero for a dummy input; mutants of the estimator and of the output centring are detected (`tests/test_global_sensitivity.py`) | independent uniform inputs; pseudo-random design; Sobol error falls as N^(-1/2) |
+| 2-D channel wall | lumped limit (k → ∞) to 1e-5; an independent `scipy.sparse` assembly on the same cells agrees to 1e-9 and the library's finer grid within 2e-3; refinement converges; energy conserved to 1e-11 over 40 random designs; slender conductive land within 2 % of the fin model; coupled `wall_model="2d"` march conserves energy and finds a hotter peak than the fin model (`tests/test_channel_wall_2d.py`, `tests/test_regen_channel_geometry.py`) | steady, constant k, no axial conduction or closeout path |
+| Conjugate axial wall conduction and closeout | axial fluxes recomputed from the reported states with an independent network to 2e-5 of the peak gas flux; zero sum to 1e-9 of the load; gas-side heat equal to the coolant's to 1e-8; every segment's enthalpy rise equals (gas + axial flux) x area; peak lowered and profile smoothed; closeout checked against the independent sparse assembly (1e-9) and the thin-closeout limit; mutants of the coolant heat and of the metal section detected (`tests/test_regen_conjugate.py`, `tests/test_channel_wall_2d.py`) | linearised implicit coupling iterated to 1e-6; no splitter loss at bifurcations |
+| Rocket-performance numerics | bounded Brent throat search against SciPy `fminbound`; warm-started isentropes equal cold solves to 1e-8; throat is a mass-flux maximum; 481 → 268 equilibrium solves per call with c* and vacuum Isp unchanged to 3e-9 (`tests/test_rocket_performance_numerics.py`) | as the solver it serves |
+| Hostile HTTP input | every field of every route (AST-discovered) receives NaN, ±inf, booleans, text, lists and objects, then 0, −0, −1, 1e−300, ±1e300 and 10⁹; only `RocketPropulsionError` may escape and answers must be strict JSON (`tests/test_api_adversarial_fuzz.py`) | single-field perturbations of default payloads; combinations of extremes are not enumerated |
 
-## Perfect-gas compressible flow V&V
+## Release decision
 
-The regression set covers pressure, density, temperature, area and
-Prandtl–Meyer inversions across Mach and specific-heat ratio. It checks
-normal-shock mass, momentum and energy conservation, and oblique-shock
-branch coincidence at detachment and tangential-velocity continuity.
-Fanno checks mass and stagnation-temperature conservation. Rayleigh
-checks mass and momentum conservation. The duct HTTP test checks branch
-selection and a complete forward-to-inverse round trip.
+Version `0.9.0` labels a local engineering preview. The Phase 2 solver
+comparison gate is closed: nine reference points across LOX/LH2, LOX/RP-1 and
+LOX/CH4 were produced by NASA CEA 3.3.4 (NASA's own implementation, not the
+local solver) and recorded with the CEA version and database hash in
+`tests/reference_data/cea_gate_points.json`; the local solver matches them
+within the tolerance declared beforehand. Both sides use NASA's thermodynamic
+data, so this establishes the solver, not the data. Closing this gate does not
+establish motor/feed hardware maturity, quantified physical uncertainty or
+qualification; the separate hardware evidence gates remain open, and the 1.0
+tag additionally requires the clean-machine package smoke test.
 
-An 80-digit reference for the first representable area ratio above unity
-gave a supersonic Mach of `1.0000000163234044` at gamma 1.4. The former
-solver's absolute Mach error was `9.14e-7`. The current result matches
-the rounded reference. At upstream Mach `1.0000000001`, the former
-normal-shock loss obtained by subtraction was zero. The new loss fraction
-resolves `1.2962966178e-30`, in agreement with the 110-digit reference.
-For the same Mach the Fanno friction margin agrees with the 85-digit
-reference `1.1904763873e-20`. Inverse results near high-Mach
-asymptotes are limited by the resolution of the input ratios.
+## NASA9 data and numerical follow-up
 
-Seven alternating timing batches on Windows with Python 3.12.1 compared
-the previous and current Python functions on identical inputs. These
-medians exclude HTTP overhead. The isentropic and duct samples span Mach
-0.1–10 and gamma 1.15–1.67. The shock samples include both attached branches.
+The [NASA9 catalogue review](NASA9_CATALOGUE_REVIEW.md) corrects two atomic-H
+coefficient transcriptions and the fit's defining gas constant, owns interval
+inputs and cached catalogue records, and checks rational/logarithmic exports.
+Twenty-three attack methods and 25 curated faults target these contracts;
+original failures and the incomplete first fault trial are retained.
+These are source and software checks. Mixture contracts, inverse certification,
+equilibrium/CEA agreement and the motor/feed hardware gates remain open.
 
-| Calculation | Cases | Previous (µs/call) | Current (µs/call) |
-|---|---:|---:|---:|
-| Isentropic pressure, density or temperature inverse | 216 | 245.07 | 1.86 |
-| Isentropic area inverse | 36 | 196.65 | 13.34 |
-| Prandtl–Meyer inverse | 20 | 242.82 | 14.07 |
-| Attached oblique shock | 30 | 249.42 | 23.79 |
-| Isentropic forward | 36 | 3.94 | 3.45 |
-| Normal shock | 20 | 2.50 | 2.75 |
-| Fanno forward | 36 | 2.97 | 2.80 |
-| Rayleigh forward | 36 | 3.06 | 2.69 |
+## Frozen-mixture forward follow-up
 
-Sources include [NASA Glenn isentropic relations](https://www.grc.nasa.gov/www/k-12/airplane/isentrop.html),
-the [Prandtl–Meyer relation](https://www.grc.nasa.gov/www/k-12/airplane/pranmyer.html),
-[normal-shock relations](https://www.grc.nasa.gov/www/k-12/airplane/normal.html),
-[oblique-shock relations](https://www.grc.nasa.gov/www/k-12/airplane/oblique.html),
-and the [NASA GFSSP duct-flow verification study](https://ntrs.nasa.gov/citations/20070036728).
+The [mixture forward review](MIXTURE_FORWARD_REVIEW.md) repairs composition
+identity, explicit normalization, extreme-pressure entropy, exact weighted
+properties and owned result replay. Independent high-precision equations and
+150 Cantera 3.2.0 states check the retained ideal-gas model. A green suite
+that missed a valid shared-endpoint refusal and its failing regression are
+preserved. Neither these checks nor inverse input guards qualify physical
+applicability, inverse accuracy, equilibrium chemistry or motor/feed hardware.
 
-## Combustion V&V
+## References
 
-The equilibrium matrix covers lean, stoichiometric, rich, preheated,
-cooled, humidified and rigid-vessel cases with methane, hydrogen or
-syngas. The twelve cases are evaluated with each of the core, standard
-and extended product sets. Cantera 3.2.0 independently solves the same
-constraints using GRI-Mech thermodynamic fits. The fixture records the
-mechanism digest, solver settings, inputs and product species. The
-generator at `scripts/generate_combustion_reference.py` uses Cantera
-directly. [Cantera adiabatic equilibrium example](https://cantera.org/3.2/userguide/flame-temperature.html)
-
-| Comparison | Maximum observed difference |
-|---|---:|
-| Matched species, all 36 cases, temperature | 2.11 K |
-| Matched species, all 36 cases, pressure | 0.079% |
-| Matched species, all 36 cases, individual mole fraction | 0.000653 |
-| Matched species, both prescribed-temperature cases, required heat | 95.7 J on the fixture inlet amounts |
-| Core products against full GRI-Mech, temperature | 17.60 K |
-| Standard products against full GRI-Mech, temperature | 1.81 K |
-| Extended products against full GRI-Mech, temperature | 1.85 K |
-
-The standard set adds atomic nitrogen and NO using two NASA9 fit
-intervals per species from the NASA CEA 3.3.4 database. The extended set
-adds NO₂, N₂O, HO₂ and H₂O₂ for further composition coverage. Their
-reported abundances are equilibrium values. [NASA CEA source data](https://github.com/nasa/cea/blob/v3.3.4/data/thermo.inp)
-
-At 298.15 K the methane test compares gas-product heat release with
-calorimetry corrected from liquid to gaseous product water. The
-reference is −802.342 kJ/mol and the test tolerance is 0.500 kJ/mol.
-The installed-wheel result is −802.557 kJ/mol, an absolute difference
-of 0.215 kJ/mol.
-[NIST methane calorimetry](https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=1)
-[NIST water phase thermochemistry](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=3)
-
-Live NASA CEA 3.3.4 checks run HP, UV, TP and TV through the new
-multi-inlet balance with the extended product set. The same cases
-retain rounding-aware pressure, energy, composition and state closure
-criteria. The CI combustion job installs the pinned CEA release
-with its published asset digests and runs the Cantera-backed tests.
-[NASA CEA 3.3.4 release](https://github.com/nasa/cea/releases/tag/v3.3.4)
-
-The finite-rate checks exercise inert and reacting states at constant
-pressure and volume. They compare the initial temperature derivative
-with the energy equation evaluated from species rates, use two
-integrator tolerance settings, compare adiabatic endpoints with separate
-HP/UV equilibrium solves, and verify isothermal heat on the correct
-energy basis. Mass and element closure are checked on the evolving
-composition. This evidence verifies the numerical homogeneous reactor
-model. Laboratory rates and spatial flame structure require separate
-validation data. [Cantera constant-pressure energy equation](https://cantera.org/3.2/reference/reactors/ideal-gas-constant-pressure-reactor.html)
-[Cantera constant-volume energy equation](https://cantera.org/3.2/reference/reactors/ideal-gas-reactor.html)
-
-The Windows run with Cantera 3.2.0 and NASA CEA 3.3.4 passed 371 tests.
-The native Sidera check was skipped because its optional installation
-was unavailable. A wheel smoke test verified the extended species
-data and the equilibrium API without Cantera, then exercised the
-finite-rate reactor with Cantera installed.
-
-## CEA gas-phase equilibrium V&V
-
-The adapter checks requested temperature, pressure, volume or energy where
-applicable, plus the ideal-gas equation of state, the enthalpy identity, element
-and mass balance, and the reported mole-fraction sum. The relative acceptance
-limit is `1e-3`, which accommodates rounded CEA report values. Near-zero energy
-targets are scaled by the thermal energy `nRT`. HP/UV use the explicit energy
-target or the bundled reactant polynomial reference when its temperature range
-covers the input. The result carries a warning when that reference is unavailable.
-The adapter derives equilibrium `cv` from the reported volume derivatives
-and verifies the isentropic exponent. Reports without both derivatives
-retain an explicitly labelled `cp - R` estimate.
-
-The Windows NASA CEA 3.3.4 CLI comparison exercises TP and TV, HP and UV with
-explicit, zero and reactant-derived energies, a TV request through HTTP, and
-two gas-phase TP states from
-[RP-1311 Example 14](https://nasa.github.io/cea/examples/equilibrium/example14.html).
-The test suite runs these checks when `RPLAB_CEA_EXECUTABLE` is configured.
-The remaining checks in `tests/test_cea.py` run without a CEA installation.
-
-The case-defined-input tests also exercise the original CEA executable with
-an inline nitrogen-equivalent gas in every mode, independently heated inlet
-streams, and argon outside the bundled catalog. The gas composition and mass
-checks reject an inconsistent case-defined molecular mass. The test module is
-`tests/test_cea_custom_inputs.py`. [CEA reactant syntax](https://ntrs.nasa.gov/citations/19960044559)
-
-## Thermodynamic foundations V&V
-
-- Frozen NASA9 inversions are checked for all seven input pairs across
-  200–6000 K, including the fit knot. Independent central differences check
-  `dh/dT`, `du/dT`, `dcp/dT`, Maxwell's relation, isentropic sound speed
-  and the fundamental derivative. Polytropic work agrees with a separate
-  numerical integration of `p dv` and approaches the isothermal limit from
-  either side. [NASA Glenn coefficients](https://ntrs.nasa.gov/citations/20020085330)
-- Local Gibbs and Helmholtz equilibrium reproduce closed-form diatomic
-  dissociation at fixed pressure and volume. Tests check a free-energy
-  minimum against feasible perturbations, chemical potentials, structural
-  zeros, conserved trace inventories, and extensive scaling from
-  `1e-22` to `1e22`. The solver accepts normalized closure up to `5e-10`.
-  A separate seeded numerical stress run executed 3,200 TP and TV solves.
-  The largest normalized closure residual was `4.91e-12`.
-  [NASA RP-1311, Part I](https://ntrs.nasa.gov/citations/19950013764)
-- Fixed-entropy and fixed-energy round trips verify the local temperature
-  closure at the 200 K and 6000 K endpoints. Central differences
-  with independent state solves verify
-  equilibrium heat capacities, compressibility, expansion, sound speed
-  and Joule–Thomson response. The Windows NASA CEA 3.3.4 comparison covers
-  two dissociating oxygen conditions, each solved at fixed pressure and fixed
-  volume. The heat capacities and isentropic exponent agree within `0.2%`.
-- Direct fixed-volume closure eliminated the 1,183 pressure iterations in
-  the existing UV regression case. The final result with aligned NASA9 fit
-  reference constants was within `0.0013 K` of the former temperature.
-
-## Thermally perfect nozzle V&V
-
-- The calorically perfect limit reproduces Mach 2, choked mass flux, and the
-  normal-shock jumps. A manufactured linear `cp(T)` case independently
-  reproduces the sonic temperature and isentropic outlet state.
-- The 3000 K nitrogen reservoir rows at `A/A* = 1.994` and `4.774` reproduce
-  the published isentropic and normal-shock values within `0.1%` relative.
-  The 400 K air benchmark accounts for the rounded table and newer species
-  fits with a `0.5%` relative pressure and shock tolerance.
-  [NASA TP-3447, Table 15](https://ntrs.nasa.gov/citations/19950005582)
-  [NASA Langley air benchmark, Table 3](https://ntrs.nasa.gov/citations/20040110856)
-- The profile and shock acceptance threshold is `2e-9` for normalized
-  conservation and applicable back-pressure residuals. Tests cover the
-  entropy inequality, weak-shock and near-stagnant limits, unavailable
-  temperature branches, and refinement of the interpolated shock coordinate.
-- At the internal-shock benchmark in `tests/test_thermal_nozzle.py`, the
-  analytic Newton solver required 170 thermodynamic evaluations and 4
-  shock-position iterations. The same brackets and tolerances with bisection
-  required 5,568 evaluations and 40 shock-position iterations. A centered
-  finite difference independently verifies the analytic pressure slope.
-  In a local Windows run with Python 3.12, median solve time across ten runs
-  after one warm-up was 1.45 ms with Newton and 42.14 ms with bisection. The
-  exit temperature differed by `6.9e-11 K` and the shock position by `1.3e-12 m`.
+The evidence rows above cite their sources by name; full entries and URLs are
+in [`REFERENCES.md`](REFERENCES.md). The principal ones: NASA Glenn
+coefficients, NASA/TP-2002-211556, <https://ntrs.nasa.gov/citations/20020085330>;
+NASA RP-1311 (CEA), <https://ntrs.nasa.gov/citations/19950013764>; NASA SP-8120
+(nozzle separation, p.17), <https://ntrs.nasa.gov/citations/19770009165>; NIST/SEMATECH
+e-Handbook §7.4.4, <https://www.itl.nist.gov/div898/handbook/prc/section4/prc44.htm>. Physical constants and their defining
+sources are registered in `rocket_propulsion.core.constants` and listed under
+*Physical constants* there.
 
 ## Reference verification catalog
 
@@ -240,15 +154,13 @@ CI publishes offline reports for each Python version and a strict CEA report.
 
 The strict run on Windows with CEA 3.3.4 evaluated **538 reference rows and
 1,533 numeric comparisons**. It recorded 342 accepted rows and 196 observations.
-The complete pytest run with CEA and Cantera enabled had 918 passing tests,
-951 passing subtests and one unavailable optional Sidera integration test.
 
 | Evidence | Accepted | Observed | Declared scope and result |
 |---|---:|---:|---|
 | NACA Report 1135 Tables I and II | 66 | 0 | Perfect-gas isentropic and normal-shock ratios at the printed precision. [Report 1135](https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf) |
 | NASA TP-3447 Table 15 | 18 | 0 | Thermally perfect nitrogen at 3000 K stagnation temperature. Maximum relative deviation 0.074%. [NASA TP-3447](https://ntrs.nasa.gov/citations/19950005582) |
 | U.S. Standard Atmosphere 1976 Table I | 39 | 0 | Pressure through 84,852 m geopotential height. Using the original gas constant improved the worst deviation from 82.7 to 56.8 ppm. [COESA 1976](https://ntrs.nasa.gov/citations/19770009539) |
-| NASA CEA 3.3.4 `thermo.inp` | 64 | 0 | Independent 60-digit evaluation of published NASA9 records for 16 species. [Versioned coefficient data](https://github.com/nasa/cea/blob/v3.3.4/data/thermo.inp) |
+| NASA CEA 3.3.4 `thermo.inp` | 64 | 0 | Independent 60-digit evaluation of dimensionless heat capacity Cp/R from published NASA9 records for 16 species. [Versioned coefficient data](https://github.com/nasa/cea/blob/v3.3.4/data/thermo.inp) |
 | NIST-JANAF ideal-gas tables | 109 | 125 | Accepted heat capacity, entropy and sensible enthalpy for ten gases through 2000 K and water through 1500 K, from 300 K. The characterization data include methane, whose NASA polynomial heat capacity differs by 37.54% at 6000 K. [NIST-JANAF](https://janaf.nist.gov/) [Methane table](https://janaf.nist.gov/tables/C-067.html) |
 | NIST laboratory acoustics | 34 | 71 | Low-pressure CO and CO₂ had maximum deviations of 0.321% and 1.430%, respectively. Compressed nitrogen observations reached 60.70% near 100 MPa and quantify the ideal-gas model limitation. [CO and CO₂ measurements](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=830994) [Nitrogen measurements](https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00720.html) |
 | NASA CEA against Cantera 3.2.0 | 12 | 0 | Live TP, TV, HP and UV gas equilibrium with matched candidate species. Maximum differences were 1.85 K, 0.068% pressure and 0.000606 absolute mole fraction. [Cantera thermochemical data](https://github.com/Cantera/cantera/blob/v3.2.0/data/gri30.yaml) |
@@ -261,12 +173,3 @@ uncertainty is recorded in the measured unit. The engineering acceptance limit
 is defined separately in the fixture. Observations quantify discrepancies and
 carry no acceptance verdict. These practices follow the project-level evidence
 and acceptance-criteria approach described in [NASA-STD-7009B](https://standards.nasa.gov/standard/NASA/NASA-STD-7009).
-
-## Release decision
-
-Version `0.9.0` is a feature-complete local preview. It is not labelled
-`1.0.0` because the plan requires nine independent CEA reference points across
-LOX/LH2, LOX/RP-1, and LOX/CH4. The adapter deliberately requires a
-user-supplied CEA installation, so that gate cannot be replaced by self-generated
-local-solver values.
-

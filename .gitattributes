@@ -1,0 +1,11 @@
+# Preserve reviewed bytes used by the native patch manifest's SHA-256 checks.
+scripts/native_lunaris_candidate/plans.py -text whitespace=cr-at-eol
+# A unified diff uses a single space to represent an empty context line.
+docs/assurance/lunaris_impulse.patch -text whitespace=-blank-at-eol
+# Windows batch files must keep CRLF line endings for cmd.exe.
+*.cmd text eol=crlf
+# Vendored presets are pinned by SHA-256 in PROVENANCE.json: keep their bytes exactly.
+src/rocket_propulsion/web/vendor/** -text
+# Mixture reference fixtures are pinned by SHA-256 in mixture_cantera_reference.json: keep their bytes exactly.
+docs/assurance/nasa9_catalogue_reference.json -text
+scripts/generate_mixture_cantera_reference.py -text

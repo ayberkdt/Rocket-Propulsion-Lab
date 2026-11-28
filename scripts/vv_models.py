@@ -11,6 +11,7 @@ from rocket_propulsion.compressible import (
     standard_atmosphere_pressure_pa,
 )
 from rocket_propulsion.thermochemistry import (
+    UNIVERSAL_GAS_CONSTANT_J_MOL_K,
     CeaEquilibriumProvider,
     CeaSubprocessAdapter,
     CombustionStream,
@@ -42,6 +43,7 @@ def _species(species, temperature_k, reference_temperature_k=298.15):
     baseline = gas.properties(reference_temperature_k)
     return {
         "cp_molar_j_mol_k": state.cp_molar_j_mol_k,
+        "cp_over_r": state.cp_molar_j_mol_k / UNIVERSAL_GAS_CONSTANT_J_MOL_K,
         "entropy_molar_j_mol_k": state.entropy_molar_j_mol_k,
         "enthalpy_increment_j_mol": state.enthalpy_molar_j_mol - baseline.enthalpy_molar_j_mol,
     }
@@ -126,7 +128,7 @@ MODELS = {
     }),
     "species-thermo": Model(_species, {
         "cp_molar_j_mol_k": "J/(mol K)", "entropy_molar_j_mol_k": "J/(mol K)",
-        "enthalpy_increment_j_mol": "J/mol",
+        "enthalpy_increment_j_mol": "J/mol", "cp_over_r": "1",
     }),
     "standard-atmosphere": Model(_atmosphere, {"pressure_pa": "Pa"}),
     "frozen-acoustics": Model(_acoustics, {"speed_of_sound_m_s": "m/s"}),

@@ -52,7 +52,7 @@ def solve_dense(matrix: tuple[tuple[float, ...], ...], rhs: tuple[float, ...]) -
 def _rref(rows: list[list[Fraction]], columns: int) -> tuple[int, ...]:
     """Exact pivot columns of a small stoichiometric matrix."""
 
-    pivots = []
+    pivots: list[int] = []
     for column in range(columns):
         index = len(pivots)
         pivot = next((j for j in range(index, len(rows)) if rows[j][column]), None)
@@ -109,12 +109,13 @@ class _Vertex:
     log_amounts: tuple[float | None, ...]
 
 
+@lru_cache(maxsize=32)
 def _feasible_vertices(
     columns: tuple[tuple[Fraction, ...], ...], inventory: tuple[Fraction, ...]
 ) -> tuple[tuple[_Vertex, ...], tuple[int, ...]]:
     independent, bases = _basis_library(columns)
     reduced = tuple(inventory[i] for i in independent)
-    support = set()
+    support: set[int] = set()
     vertices = []
     for basis in bases:
         amounts = tuple(
@@ -165,8 +166,8 @@ class _MomentSystem:
             negative = tuple(
                 (j, log(-column[i])) for j, column in enumerate(self.columns) if column[i] < 0
             )
-            if vertex.log_amounts[i] is not None:
-                negative += ((-1, vertex.log_amounts[i]),)
+            if (amount := vertex.log_amounts[i]) is not None:
+                negative += ((-1, amount),)
             self.groups.append((positive, negative))
 
     def _rows(
@@ -198,8 +199,7 @@ class _MomentSystem:
         self, weights: tuple[float, ...], total_coordinate: float | None
     ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...]]:
         residuals, coefficients = self._rows(weights)
-        at_pressure = total_coordinate is not None
-        if at_pressure:
+        if total_coordinate is not None:
             log_total, fractions = _log_weights(weights)
             residuals += (log_total - total_coordinate,)
             coefficients += (fractions,)
@@ -212,7 +212,7 @@ class _MomentSystem:
                 )
                 for i in range(self.size)
             )
-            if at_pressure:
+            if total_coordinate is not None:
                 values += (fsum(row) if index < self.size else 0.0,)
             matrix.append(values)
         return residuals, tuple(matrix), coefficients
@@ -323,7 +323,7 @@ class IdealGasEquilibrium:
             vertices, _ = _feasible_vertices(columns, exact)
         self.vertices = vertices
         self.minimum_temperature = max(item.minimum_temperature_k for item in self.species)
-        self.maximum_temperature = min(item.maximum_temperature_k for item in self.species)
+        self.maximum_temperature = min(6000.0, *(item.maximum_temperature_k for item in self.species))
 
     def _columns(self, species: tuple[Species, ...]) -> tuple[tuple[Fraction, ...], ...]:
         return tuple(
@@ -383,6 +383,7 @@ class IdealGasEquilibrium:
         try:
             amounts = tuple(exp(self.log_scale + value) for value in weights)
             if pressure is None:
+                assert volume is not None
                 pressure = exp(self.log_scale + log_total + log(R * temperature) - log(volume))
         except OverflowError as error:
             raise DomainError("Equilibrium state exceeds the SI float range.") from error

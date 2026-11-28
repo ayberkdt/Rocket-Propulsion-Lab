@@ -1,12 +1,54 @@
+# Byte-compiled / cached
 __pycache__/
 *.py[cod]
-*.egg-info/
+*$py.class
 .pytest_cache/
 .ruff_cache/
-.venv/
-dist/
-build/
+.mypy_cache/
+.hypothesis/
 
-# Local verification archives and dependency snapshots
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+*.egg
+wheels/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.python-version
+
+# Test and coverage reports
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local tooling and secrets
+.env
+.env.*
+*.log
+.claude/
+
+# Local verification archives and pinned external dependency snapshots
 /output/
 /.tmp/
+
+# Presentation: speaker notes stay local; Office lock files
+docs/missions/sentinel/sunum/ozel/
+~$*

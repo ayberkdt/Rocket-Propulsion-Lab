@@ -1,0 +1,3334 @@
+[
+  [
+    "non_object_forwarded",
+    "src/rocket_propulsion/api/routes.py",
+    "        raise InputError(\"Request payload must be a JSON object.\", field=\"payload\")\n",
+    "        return route(payload)\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_non_object_requests_are_refused_before_the_route_body"
+  ],
+  [
+    "number_preflight_removed",
+    "src/rocket_propulsion/api/routes.py",
+    "            _number(payload, key)\n",
+    "            pass\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_inactive_but_numeric_geometry_control_still_refuses_a_boolean"
+  ],
+  [
+    "bool_as_number",
+    "src/rocket_propulsion/api/routes.py",
+    "    if isinstance(raw_value, bool):\n        raise InputError(f\"Field {key} must be a number.\", field=key)\n",
+    "    if False:\n        raise InputError(f\"Field {key} must be a number.\", field=key)\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_inactive_but_numeric_geometry_control_still_refuses_a_boolean"
+  ],
+  [
+    "wrong_error_field",
+    "src/rocket_propulsion/api/routes.py",
+    "        raise InputError(f\"Field {key} must be a number.\", field=key)\n",
+    "        raise InputError(f\"Field {key} must be a number.\", field=\"unrelated\")\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_inactive_but_numeric_geometry_control_still_refuses_a_boolean"
+  ],
+  [
+    "exact_integer_float_reader",
+    "src/rocket_propulsion/api/routes.py",
+    "            _study_request_integer(payload, key, 0)\n",
+    "            _number(payload, key)\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_exact_integer_fields_keep_large_integer_and_form_text_semantics"
+  ],
+  [
+    "fractional_integer_accepted",
+    "src/rocket_propulsion/api/routes.py",
+    "if not number.is_finite() or number != number.to_integral_value():",
+    "if not number.is_finite():",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_overflow_and_fractional_integer_controls_never_run_the_body"
+  ],
+  [
+    "exact_integer_check_removed",
+    "src/rocket_propulsion/api/routes.py",
+    "            _study_request_integer(payload, key, 0)\n",
+    "            pass\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_overflow_and_fractional_integer_controls_never_run_the_body"
+  ],
+  [
+    "optional_placeholder_rejected",
+    "src/rocket_propulsion/api/routes.py",
+    "            if raw is None or (isinstance(raw, str) and raw == \"\"):\n",
+    "            if False:\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_forms_and_optional_placeholders_are_not_rewritten"
+  ],
+  [
+    "request_rewritten",
+    "src/rocket_propulsion/api/routes.py",
+    "            _number(payload, key)\n",
+    "            payload[key] = _number(payload, key)\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_forms_and_optional_placeholders_are_not_rewritten"
+  ],
+  [
+    "catalogue_mutable",
+    "src/rocket_propulsion/api/numeric_contracts.py",
+    "NUMBER_FIELDS = MappingProxyType(\n",
+    "NUMBER_FIELDS = dict(\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_contract_catalogue_and_field_sets_are_immutable"
+  ],
+  [
+    "catalogue_omits_field",
+    "src/rocket_propulsion/api/numeric_contracts.py",
+    "\"/api/v1/isentropic\": frozenset({\"gamma\", \"value\"}),",
+    "\"/api/v1/isentropic\": frozenset({\"gamma\"}),",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_contract_catalogue_matches_scalar_readers_and_shared_helpers"
+  ],
+  [
+    "finite_success_oracle",
+    "tests/test_api_adversarial_fuzz.py",
+    "    if require_refusal:\n        return f\"{field}={value!r}: malformed number returned success\"\n",
+    "    if False:\n        return f\"{field}={value!r}: malformed number returned success\"\n",
+    "tests/test_api_adversarial_fuzz.py::RefusalOracle::test_finite_success_is_a_failure_when_refusal_is_required"
+  ],
+  [
+    "unrelated_error_oracle",
+    "tests/test_api_adversarial_fuzz.py",
+    "        if require_refusal and exc.field != field:\n",
+    "        if False:\n",
+    "tests/test_api_adversarial_fuzz.py::RefusalOracle::test_an_unrelated_field_error_cannot_prove_refusal"
+  ],
+  [
+    "generated_family_skips_refusal",
+    "tests/test_api_adversarial_fuzz.py",
+    "require_refusal=numeric_refusal and field in NUMERIC_FIELDS[path]",
+    "require_refusal=False",
+    "tests/test_api_adversarial_fuzz.py::RefusalOracle::test_generated_numeric_family_requires_refusal"
+  ],
+  [
+    "generated_family_omits_helpers",
+    "tests/test_api_adversarial_fuzz.py",
+    "        fields = sorted(set(payload_fields(ROUTES[path])) | NUMERIC_FIELDS[path])\n",
+    "        fields = payload_fields(ROUTES[path])\n",
+    "tests/test_api_adversarial_fuzz.py::RefusalOracle::test_generated_family_covers_numbers_read_only_in_helpers"
+  ],
+  [
+    "audit_ignores_keyword_aliases",
+    "tests/api_numeric_contract_tools.py",
+    "            named = [key for key, arg in keywords.items()\n                     if isinstance(arg, ast.Name) and arg.id == parameter]\n",
+    "            named = []\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_source_audit_follows_keyword_aliases_and_reports_computed_keys"
+  ],
+  [
+    "audit_discards_unresolved",
+    "tests/api_numeric_contract_tools.py",
+    "                    unresolved.append((function.__name__, ast.unparse(node)))\n",
+    "                    pass\n",
+    "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_source_audit_follows_keyword_aliases_and_reports_computed_keys"
+  ],
+  [
+    "inverse_always_empty",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "if log_expansion >= empty_log:",
+    "if True:",
+    "tests/test_blowdown_range_numerics.py::BlowdownPressureRangeTests::test_inverse_preserves_finite_answer_when_unscaled_power_overflows"
+  ],
+  [
+    "scaled_pressure_fallback_erased",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "return _positive_decimal(logarithm.exp(), label)",
+    "return 0.0",
+    "tests/test_blowdown_range_numerics.py::PressurePerformanceRangeTests::test_underflowing_power_does_not_erase_representable_scaled_thrust_or_streams"
+  ],
+  [
+    "large_exponent_discarded",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "logarithm = v.ln() + power * (p / pref).ln()",
+    "logarithm = v.ln() + Decimal(0) * (p / pref).ln()",
+    "tests/test_blowdown_range_numerics.py::PressurePerformanceRangeTests::test_overflowing_power_does_not_refuse_representable_scaled_thrust_or_streams"
+  ],
+  [
+    "zero_maximum_defaulted",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        maximum = (self.reference_supply_pressure_pa if self.maximum_supply_pressure_pa is None\n                   else self.maximum_supply_pressure_pa)",
+    "        maximum = self.maximum_supply_pressure_pa or self.reference_supply_pressure_pa",
+    "tests/test_blowdown_range_numerics.py::PressurePerformanceRangeTests::test_explicit_zero_maximum_is_not_silently_replaced_by_reference"
+  ],
+  [
+    "jacobian_erased",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2)",
+    "_fraction(0.0)",
+    "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_representable_pressure_partials_survive_overflowing_ullage_square"
+  ],
+  [
+    "jacobian_sign_reversed",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2)",
+    "-(_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2))",
+    "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_partial_sign_and_mass_pressure_elasticities_remain_physical"
+  ],
+  [
+    "initial_gas_mass_halved",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "_fraction(tank_pressure_pa) * ullage",
+    "_fraction(tank_pressure_pa) * ullage / 2",
+    "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_initial_mass_and_recovered_pressure_survive_overflowing_pv_product"
+  ],
+  [
+    "recovered_pressure_halved",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * _fraction(state.tank_gas_temperature_k) / ullage",
+    "_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * _fraction(state.tank_gas_temperature_k) / (2 * ullage)",
+    "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_initial_mass_and_recovered_pressure_survive_overflowing_pv_product"
+  ],
+  [
+    "small_expansion_lost",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "expansion = log_expansion if log_expansion < Decimal('1e-20') else log_expansion.exp() - 1",
+    "expansion = Decimal(0)",
+    "tests/test_blowdown_range_numerics.py::BlowdownPressureRangeTests::test_inverse_resolves_near_initial_pressure_without_losing_expelled_volume"
+  ],
+  [
+    "near_reference_log_discarded",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "log_factor = exponent * log1p((numerator - denominator) / denominator)",
+    "log_factor = 0.0 * log1p((numerator - denominator) / denominator)",
+    "tests/test_blowdown_range_numerics.py::PressurePerformanceRangeTests::test_near_reference_ratio_rounding_is_not_amplified_by_large_exponent"
+  ],
+  [
+    "decimal_budget_removed",
+    "src/rocket_propulsion/api/routes.py",
+    "if not number.is_zero() and number.adjusted() >= limit:",
+    "if False:",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_compact_exponents_refuse_before_expansion_and_model"
+  ],
+  [
+    "allocated_integer_budget_removed",
+    "src/rocket_propulsion/api/routes.py",
+    "if not -threshold < value < threshold:",
+    "if False:",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_allocated_oversized_integers_refuse_without_stringification"
+  ],
+  [
+    "wrong_integer_budget_code",
+    "src/rocket_propulsion/api/routes.py",
+    "code=\"integer_budget_exceeded\", field=key,",
+    "code=\"invalid_input\", field=key,",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_compact_exponents_refuse_before_expansion_and_model"
+  ],
+  [
+    "host_lower_budget_ignored",
+    "src/rocket_propulsion/api/routes.py",
+    "limit = min(_MAXIMUM_ROUTE_INTEGER_DIGITS, configured) if configured else _MAXIMUM_ROUTE_INTEGER_DIGITS",
+    "limit = _MAXIMUM_ROUTE_INTEGER_DIGITS",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_lower_host_limit_is_honored_and_disabled_host_limit_keeps_api_cap"
+  ],
+  [
+    "disabled_host_budget_widened",
+    "src/rocket_propulsion/api/routes.py",
+    "limit = min(_MAXIMUM_ROUTE_INTEGER_DIGITS, configured) if configured else _MAXIMUM_ROUTE_INTEGER_DIGITS",
+    "limit = min(_MAXIMUM_ROUTE_INTEGER_DIGITS, configured) if configured else _MAXIMUM_ROUTE_INTEGER_DIGITS + (1 if configured == 0 else 0)",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_lower_host_limit_is_honored_and_disabled_host_limit_keeps_api_cap"
+  ],
+  [
+    "integer_conversion_before_budget",
+    "src/rocket_propulsion/api/routes.py",
+    "        if not number.is_zero() and number.adjusted() >= limit:",
+    "        int(number)\n        if not number.is_zero() and number.adjusted() >= limit:",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_compact_exponents_refuse_before_expansion_and_model"
+  ],
+  [
+    "typed_budget_code_swallowed",
+    "src/rocket_propulsion/api/routes.py",
+    "    except InputError:\n        raise\n",
+    "",
+    "tests/test_api_integer_budget.py::IntegerExpansionBudgetTests::test_compact_exponents_refuse_before_expansion_and_model"
+  ],
+  [
+    "builtin_reuse_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        operating_point_at_pressure = cached_point",
+    "        operating_point_at_pressure = None",
+    "tests/test_blowdown_evaluation_reuse.py::BlowdownEvaluationReuseTests::test_builtin_law_avoids_duplicate_solver_work_and_keeps_analytic_history"
+  ],
+  [
+    "subclass_implicitly_cached",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "if type(pressure_law) is PressurePerformanceLaw:",
+    "if isinstance(pressure_law, PressurePerformanceLaw):",
+    "tests/test_blowdown_evaluation_reuse.py::BlowdownEvaluationReuseTests::test_custom_provider_keeps_its_evaluation_behavior_and_analytic_history"
+  ],
+  [
+    "cached_pressure_ignored",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "            return pressure_law.scale_operating_point(rated_point, pressure)",
+    "            return pressure_law.scale_operating_point(rated_point, pressure_law.reference_supply_pressure_pa)",
+    "tests/test_blowdown_evaluation_reuse.py::BlowdownEvaluationReuseTests::test_reuse_cannot_leak_across_rated_points_or_pressure_laws"
+  ],
+  [
+    "law_scalar_ownership_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        coerce_fields(self, 'Pressure performance law')\n",
+    "",
+    "tests/test_blowdown_record_ownership.py::PressureRecordOwnershipTests::test_caller_numeric_mutation_cannot_change_law_or_flow"
+  ],
+  [
+    "tank_scalar_ownership_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        coerce_fields(self, 'Blowdown tank')\n",
+    "",
+    "tests/test_blowdown_record_ownership.py::PressureRecordOwnershipTests::test_supported_real_values_are_owned_native_floats"
+  ],
+  [
+    "sample_scalar_ownership_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        coerce_fields(self, 'Pressure performance sample')\n",
+    "",
+    "tests/test_blowdown_record_ownership.py::PressureRecordOwnershipTests::test_supported_real_values_are_owned_native_floats"
+  ],
+  [
+    "table_source_coercion_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        coerce_fields(self, 'Pressure performance table')\n",
+    "",
+    "tests/test_blowdown_record_ownership.py::PressureRecordOwnershipTests::test_table_source_is_validated_without_calling_foreign_strip"
+  ],
+  [
+    "table_sample_ownership_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        object.__setattr__(self, 'samples', records(self.samples, PressurePerformanceSample, 'samples'))\n",
+    "",
+    "tests/test_blowdown_record_ownership.py::PressureRecordOwnershipTests::test_list_mutation_cannot_change_table_range_or_interpolation"
+  ],
+  [
+    "channel_scalar_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        coerce_fields(self, 'Cooling channels')\n",
+    "",
+    "tests/test_regen_input_records.py::RegenInputRecordTests::test_owned_width_cannot_be_changed_by_caller_arithmetic"
+  ],
+  [
+    "coolant_scalar_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        coerce_fields(self, 'Coolant')\n",
+    "",
+    "tests/test_regen_input_records.py::RegenInputRecordTests::test_direct_physical_fields_refuse_boolean_text_and_erased_reals"
+  ],
+  [
+    "coolant_boolean_direction_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "if not isinstance(self.counterflow, bool):",
+    "if False:",
+    "tests/test_regen_input_records.py::RegenInputRecordTests::test_coolant_direction_requires_an_actual_boolean"
+  ],
+  [
+    "premature_regen_chemistry",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "    channels = CoolingChannels(",
+    "    hot_gas_from_propellant(propellant_pair=pair.key, chamber_pressure_pa=pressure, throat_radius_of_curvature_m=sqrt(throat_area/pi))\n    channels = CoolingChannels(",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_invalid_controls_are_rejected_before_chemistry"
+  ],
+  [
+    "coolant_lower_range_ignored",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "if not fluid_model.t_min_k <= inlet_temperature <= fluid_model.t_max_k:",
+    "if inlet_temperature > fluid_model.t_max_k:",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_declared_coolant_range_is_checked_before_chemistry"
+  ],
+  [
+    "coolant_temperature_endpoints_rejected",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "if not fluid_model.t_min_k <= inlet_temperature <= fluid_model.t_max_k:",
+    "if not fluid_model.t_min_k < inlet_temperature < fluid_model.t_max_k:",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_positive_land_and_declared_eos_endpoints_are_not_rejected"
+  ],
+  [
+    "coolant_pressure_endpoint_rejected",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "if inlet_pressure > fluid_model.p_max_pa:",
+    "if inlet_pressure >= fluid_model.p_max_pa:",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_positive_land_and_declared_eos_endpoints_are_not_rejected"
+  ],
+  [
+    "throat_pitch_helix_ignored",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "* cos(radians(channels.helix_angle_deg))/channels.count)",
+    "* 1.0/channels.count)",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_width_limit_uses_channel_normal_pitch_and_wall_thickness"
+  ],
+  [
+    "throat_pitch_wall_thickness_ignored",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "sqrt(throat_area/pi)+channels.hot_wall_thickness_m",
+    "sqrt(throat_area/pi)",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_positive_land_and_declared_eos_endpoints_are_not_rejected"
+  ],
+  [
+    "closeout_compatibility_ignored",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "if closeout > 0.0 and wall_model != '2d':",
+    "if False:",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_incompatible_closeout_is_rejected_before_chemistry"
+  ],
+  [
+    "early_exit_area_check_removed",
+    "src/rocket_propulsion/api/thermal_routes.py",
+    "if area_ratio < 1.0:",
+    "if False:",
+    "tests/test_api_regen_admission_order.py::RegenAdmissionOrderTests::test_invalid_controls_are_rejected_before_chemistry"
+  ],
+  [
+    "direct_mass_normalization_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        remaining_propellant_mass_kg = real(remaining_propellant_mass_kg, 'remaining_propellant_mass_kg')\n",
+    "",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_query_methods_refuse_malformed_and_erased_input_with_field"
+  ],
+  [
+    "cutoff_pressure_normalization_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        pressure_pa = real(pressure_pa, 'pressure_pa')\n",
+    "",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_query_methods_refuse_malformed_and_erased_input_with_field"
+  ],
+  [
+    "correlation_query_normalization_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        supply_pressure_pa = real(supply_pressure_pa, 'supply_pressure_pa')\n        tolerance = max(1e-9, self.maximum_pressure_pa * 1e-12)\n        if not isfinite(supply_pressure_pa) or (\n            supply_pressure_pa < self.minimum_supply_pressure_pa - tolerance\n            or supply_pressure_pa > self.maximum_pressure_pa + tolerance\n        ):\n            raise DomainError(\"Supply pressure lies outside the declared correlation range.\")",
+    "        tolerance = max(1e-9, self.maximum_pressure_pa * 1e-12)\n        if not isfinite(supply_pressure_pa) or (\n            supply_pressure_pa < self.minimum_supply_pressure_pa - tolerance\n            or supply_pressure_pa > self.maximum_pressure_pa + tolerance\n        ):\n            raise DomainError(\"Supply pressure lies outside the declared correlation range.\")",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_performance_queries_also_refuse_boolean_or_text_pressure"
+  ],
+  [
+    "table_query_normalization_removed",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        supply_pressure_pa = real(supply_pressure_pa, 'supply_pressure_pa')\n        tolerance = max(1e-9, self.maximum_pressure_pa * 1e-12)\n        if not isfinite(supply_pressure_pa) or (\n            supply_pressure_pa < self.minimum_supply_pressure_pa - tolerance\n            or supply_pressure_pa > self.maximum_pressure_pa + tolerance\n        ):\n            raise DomainError(\"Supply pressure lies outside the tabulated map range.\")",
+    "        tolerance = max(1e-9, self.maximum_pressure_pa * 1e-12)\n        if not isfinite(supply_pressure_pa) or (\n            supply_pressure_pa < self.minimum_supply_pressure_pa - tolerance\n            or supply_pressure_pa > self.maximum_pressure_pa + tolerance\n        ):\n            raise DomainError(\"Supply pressure lies outside the tabulated map range.\")",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_performance_queries_also_refuse_boolean_or_text_pressure"
+  ],
+  [
+    "premature_ullage_export_restored",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        remaining = self._validate_remaining_mass(remaining_propellant_mass_kg)\n        expelled = self.initial_propellant_mass_kg - remaining\n        if expelled == 0.0:",
+    "        ullage = self.ullage_volume_m3(remaining_propellant_mass_kg)\n        return _scaled_pressure_power(self.initial_pressure_pa, self.initial_ullage_volume_m3,\n                                      ullage, self.polytropic_exponent, \"Ullage pressure\")\n        remaining = self._validate_remaining_mass(remaining_propellant_mass_kg)\n        expelled = self.initial_propellant_mass_kg - remaining\n        if expelled == 0.0:",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_complete_pressure_survives_unrepresentable_intermediate_volume"
+  ],
+  [
+    "small_growth_erased_before_power",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "log1p(growth)",
+    "__import__('math').log(1.0+growth)",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_small_volume_growth_is_not_erased_before_large_exponent"
+  ],
+  [
+    "small_growth_fallback_erased",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "log_growth = growth_d if growth_d < Decimal('1e-20') else (1+growth_d).ln()",
+    "log_growth = (1+growth_d).ln()",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_small_growth_fallback_handles_capacity_overflow_and_subnormal_ratio"
+  ],
+  [
+    "unchecked_initial_volume_export",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "        return _finite_rational(\n            _fraction(self.initial_propellant_mass_kg) / _fraction(self.propellant_density_kg_m3),\n            'Initial propellant volume')",
+    "        return self.initial_propellant_mass_kg / self.propellant_density_kg_m3",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_public_volume_outputs_do_not_export_false_zero_or_infinity"
+  ],
+  [
+    "cutoff_pressure_field_omitted",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "raise DomainError('Requested ullage pressure must be positive.', field='pressure_pa')",
+    "raise DomainError('Requested ullage pressure must be positive.')",
+    "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_nonpositive_cutoff_pressure_names_its_field"
+  ],
+  [
+    "tank_forward_pressure_fallback_erased",
+    "src/rocket_propulsion/propulsion/burns/blowdown.py",
+    "return _positive_decimal(logarithm.exp(), 'Ullage pressure')",
+    "return 0.0",
+    "tests/test_blowdown_range_numerics.py::BlowdownPressureRangeTests::test_forward_pressure_recovers_underflowed_power_after_scaling"
+  ],
+  [
+    "profile_scalar_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        coerce_fields(self, 'Channel profile')\n",
+    "",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_scalar_roughness_and_helix_do_not_retain_caller_conversion"
+  ],
+  [
+    "profile_columns_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "columns = {name: real_tuple(getattr(self, name), name) for name in",
+    "columns = {name: tuple(float(v) for v in getattr(self, name)) for name in",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_columns_refuse_invalid_scalars_with_correct_field"
+  ],
+  [
+    "profile_columns_consumed_twice",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        columns = {name: real_tuple(getattr(self, name), name) for name in",
+    "        for name in ('x_m','width_m','height_m','hot_wall_thickness_m'): tuple(getattr(self,name))\n        columns = {name: real_tuple(getattr(self, name), name) for name in",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_single_pass_columns_retain_interpolation_and_nodes"
+  ],
+  [
+    "profile_scalar_count_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "            object.__setattr__(self, 'count', integer(self.count, 'count'))\n",
+    "",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_native_counts_prevent_post_validation_flow_divisor_mutation"
+  ],
+  [
+    "profile_row_count_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "counts = tuple(integer(value, 'count') for value in self.count)",
+    "counts = tuple(self.count)",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_native_counts_prevent_post_validation_flow_divisor_mutation"
+  ],
+  [
+    "profile_geometry_query_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        \"\"\"Return ``(width, height, hot-wall thickness)`` at ``x_m`` by linear interpolation.\"\"\"\n        x_m = real(x_m, 'x_m')\n",
+    "        \"\"\"Return ``(width, height, hot-wall thickness)`` at ``x_m`` by linear interpolation.\"\"\"\n",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_direct_queries_refuse_malformed_coordinates_even_for_constant_count"
+  ],
+  [
+    "profile_count_query_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        \"\"\"Return the channel count at ``x_m`` (piecewise constant, right-continuous).\"\"\"\n        x_m = real(x_m, 'x_m')\n",
+    "        \"\"\"Return the channel count at ``x_m`` (piecewise constant, right-continuous).\"\"\"\n",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_direct_queries_refuse_malformed_coordinates_even_for_constant_count"
+  ],
+  [
+    "profile_axial_span_rounded",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        weight = min(Fraction(1), max(Fraction(0), (Fraction(x_m)-x0)/(x1-x0)))",
+    "        weight = Fraction(min(1.,max(0.,(x_m-float(x0))/(float(x1)-float(x0)))))",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_affine_geometry_survives_unrepresentable_axial_span"
+  ],
+  [
+    "profile_tiny_weight_erased",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        weight = min(Fraction(1), max(Fraction(0), (Fraction(x_m)-x0)/(x1-x0)))",
+    "        weight = min(Fraction(1), max(Fraction(0), (Fraction(x_m)-x0)/(x1-x0)))\n        weight = Fraction(float(weight))",
+    "tests/test_channel_profile_contract.py::ChannelProfileContractTests::test_tiny_barycentric_terms_are_retained_before_geometry_scaling"
+  ],
+  [
+    "hot_gas_scalar_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        coerce_fields(self, 'Hot gas')\n",
+    "",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_owned_native_floats_do_not_retain_caller_arithmetic"
+  ],
+  [
+    "hot_gas_gamma_one_admitted",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "if self.gamma <= 1.0:",
+    "if self.gamma < 1.0:",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_physical_domains_include_gamma_and_composition_closure"
+  ],
+  [
+    "hot_gas_composition_closure_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "if self.h2o_mole_fraction + self.co2_mole_fraction > 1.0:",
+    "if False:",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_physical_domains_include_gamma_and_composition_closure"
+  ],
+  [
+    "bartz_negative_wall_admitted",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    wall_temperature_k = _positive(real(wall_temperature_k, 'wall_temperature_k'),\n                                   'wall_temperature_k')",
+    "    wall_temperature_k = real(wall_temperature_k, 'wall_temperature_k')",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_direct_query_refuses_invalid_scalars_and_physical_domains"
+  ],
+  [
+    "bartz_subnormal_ratio_rounded",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "not isfinite(v) or v < float_info.min for v in",
+    "not isfinite(v) or v == 0.0 for v in",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_finite_results_survive_intermediate_overflow_and_underflow"
+  ],
+  [
+    "bartz_subnormal_product_rounded",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "not isfinite(coefficient) or coefficient < float_info.min:",
+    "not isfinite(coefficient) or coefficient == 0.0:",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_finite_results_survive_intermediate_overflow_and_underflow"
+  ],
+  [
+    "bartz_extended_replaced_by_zero",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "return _bartz_extended(gas, throat_radius_m, area_ratio, mach, wall_temperature_k)",
+    "return 0.0, 0.0",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_large_mach_recovery_and_film_coefficient_are_not_nan_or_false_zero"
+  ],
+  [
+    "bartz_extended_precision_reduced",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "with localcontext(Context(prec=90)):",
+    "with localcontext(Context(prec=6)):",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_large_mach_recovery_and_film_coefficient_are_not_nan_or_false_zero"
+  ],
+  [
+    "bartz_recovery_small_term_cancelled",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "gas.prandtl_number ** (1.0 / 3.0) * kinetic) / compression",
+    "gas.prandtl_number ** (1.0 / 3.0) * (compression - 1.0)) / compression",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_small_kinetic_term_is_not_erased_before_large_recovery_factor"
+  ],
+  [
+    "bartz_pressure_exponent_wrong",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "pressure_ratio**0.8,",
+    "pressure_ratio**0.7,",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_normal_operating_points_agree_with_independent_log_oracle"
+  ],
+  [
+    "bartz_unrepresentable_output_exported",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    if not all(isfinite(v) and v > 0.0 for v in result):",
+    "    if False:",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_unrepresentable_positive_outputs_raise_typed_numeric_range"
+  ],
+  [
+    "hot_gas_factory_radius_admitted_late",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    throat_radius_of_curvature_m = _positive(real(throat_radius_of_curvature_m,\n                                                 'throat_radius_of_curvature_m'),\n                                             'throat_radius_of_curvature_m')\n",
+    "",
+    "tests/test_hot_gas_contract.py::HotGasContractTests::test_invalid_factory_radius_precedes_expensive_chemistry"
+  ],
+  [
+    "regen_closeout_scalar_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "closeout = real(closeout_thickness_m, 'closeout_thickness_m')",
+    "closeout = float(closeout_thickness_m)",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_optional_numbers_are_rejected_before_fluid_work_even_when_inactive"
+  ],
+  [
+    "regen_wall_conductivity_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "real(wall_thermal_conductivity_w_m_k, 'wall_thermal_conductivity_w_m_k')",
+    "float(wall_thermal_conductivity_w_m_k)",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_optional_numbers_are_rejected_before_fluid_work_even_when_inactive"
+  ],
+  [
+    "regen_closeout_conductivity_untyped",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "real(closeout_conductivity_w_m_k, 'closeout_conductivity_w_m_k')",
+    "float(closeout_conductivity_w_m_k)",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_optional_numbers_are_rejected_before_fluid_work_even_when_inactive"
+  ],
+  [
+    "regen_option_text_ownership_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    coolant_correlation = cast(CoolantCorrelation, text(coolant_correlation, 'coolant_correlation'))\n",
+    "",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_options_use_owned_text_not_subclass_equality"
+  ],
+  [
+    "regen_radiation_guard_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    if gas_radiation not in (\"none\", \"wsgg\"):\n        raise InputError(\"Gas radiation must be none or wsgg.\", field=\"gas_radiation\")\n",
+    "",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_bad_options_are_rejected_before_axial_dispatch"
+  ],
+  [
+    "regen_required_record_guard_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        if not isinstance(value, record_type):\n            raise DomainError(f'{field} has the wrong record type.', field=field)",
+    "        pass",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_required_records_fail_with_their_field_before_fluid_or_axial_work"
+  ],
+  [
+    "regen_material_selection_delayed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    conductivity, limit, wall_use, wall_notes = _wall_property_use(\n        wall_material, wall_thermal_conductivity_w_m_k)\n",
+    "",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_bad_options_are_rejected_before_axial_dispatch"
+  ],
+  [
+    "regen_override_basis_forged",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "basis: Literal['catalog_reference_constant', 'user_constant'] = 'user_constant'",
+    "basis: Literal['catalog_reference_constant', 'user_constant'] = 'catalog_reference_constant'",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_override_does_not_claim_the_catalog_conductivity_source"
+  ],
+  [
+    "regen_override_citation_forged",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    else:\n        conductivity = override\n    limit_reference:",
+    "    else:\n        conductivity = override\n        conductivity_reference = None if record is None else record.thermal_conductivity\n    limit_reference:",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_override_does_not_claim_the_catalog_conductivity_source"
+  ],
+  [
+    "regen_melting_limit_relabelled",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        limit_reference, limit_basis = record.temperature_limit()\n",
+    "        limit_reference, limit_basis = record.temperature_limit()\n        limit_basis = 'maximum_service_temperature'\n",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_copper_melting_limit_is_not_relabelled_as_service_limit"
+  ],
+  [
+    "regen_material_evidence_omitted",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "        wall_property_use=wall_use,\n",
+    "",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_grcop_source_and_conditional_limit_survive_the_real_solver"
+  ],
+  [
+    "regen_material_notes_omitted",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    warnings: list[WarningMessage] = list(wall_notes)",
+    "    warnings: list[WarningMessage] = []",
+    "tests/test_regen_solver_contract.py::RegenSolverContractTests::test_grcop_source_and_conditional_limit_survive_the_real_solver"
+  ],
+  [
+    "regen_contour_snapshot_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    contour = snapshot_thermal_contour(contour)\n",
+    "",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_malformed_consumed_quantities_fail_before_eos_and_axial_work"
+  ],
+  [
+    "regen_contour_snapshot_skips_axial",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    contour = snapshot_thermal_contour(contour)\n",
+    "    contour = contour if axial_conduction else snapshot_thermal_contour(contour)\n",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_duplicate_or_reversed_positions_fail_before_work"
+  ],
+  [
+    "regen_contour_subunity_guard_removed",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "    if any(station.area_ratio < 1.0 for station in contour.stations):\n        raise DomainError('Cooling station area ratio must be at least one.', field='area_ratio')\n",
+    "",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_subunity_area_ratio_is_not_clamped_even_with_overlapping_cells"
+  ],
+  [
+    "thermal_station_scalar_ownership_removed",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "        for f in fields(self):object.__setattr__(self,f.name,real(getattr(self,f.name),f.name))\n        if self.radius_m<=0 or self.area_ratio<=0 or self.mach<0:",
+    "        for f in fields(self):object.__setattr__(self,f.name,getattr(self,f.name))\n        if self.radius_m<=0 or self.area_ratio<=0 or self.mach<0:",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_axial_dispatch_owns_container_stations_and_native_scalars"
+  ],
+  [
+    "thermal_throat_scalar_ownership_removed",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "        object.__setattr__(self,'throat_radius_m',radius)",
+    "        object.__setattr__(self,'throat_radius_m',self.throat_radius_m)",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_axial_dispatch_owns_container_stations_and_native_scalars"
+  ],
+  [
+    "thermal_contour_order_guard_removed",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "            if index and point.x_m<=points[index-1].x_m:",
+    "            if False:",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_duplicate_or_reversed_positions_fail_before_work"
+  ],
+  [
+    "thermal_contour_cardinality_guard_removed",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "        if len(points)<2:raise DomainError('A surface profile needs at least two stations.',field='Contour stations')",
+    "        if False:raise DomainError('A surface profile needs at least two stations.',field='Contour stations')",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_invalid_station_container_or_record_fails_before_work"
+  ],
+  [
+    "thermal_contour_coherence_guard_removed",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "            if hi<rlo or ahi<(lo/rhi)**2 or alo>(hi/rlo)**2:",
+    "            if False:",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_incoherent_geometry_and_negative_physical_values_fail_before_work"
+  ],
+  [
+    "thermal_negative_mach_admitted",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "        if self.radius_m<=0 or self.area_ratio<=0 or self.mach<0:",
+    "        if self.radius_m<=0 or self.area_ratio<=0:",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_incoherent_geometry_and_negative_physical_values_fail_before_work"
+  ],
+  [
+    "thermal_snapshot_mach_dropped",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "            points.append(BartzContourStation(s.x_m,s.radius_m,s.area_ratio,s.mach))",
+    "            points.append(BartzContourStation(s.x_m,s.radius_m,s.area_ratio,0.))",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_axial_dispatch_owns_container_stations_and_native_scalars"
+  ],
+  [
+    "thermal_snapshot_profile_truncated",
+    "src/rocket_propulsion/thermodynamics/heat_transfer.py",
+    "        return BartzContour(value.throat_radius_m,tuple(points))",
+    "        return BartzContour(value.throat_radius_m,tuple(points[:2]))",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_axial_dispatch_owns_container_stations_and_native_scalars"
+  ],
+  [
+    "regen_axial_model_evidence_denied",
+    "src/rocket_propulsion/heat_transfer/regen_chamber.py",
+    "if _axial_sources is not None\n           else",
+    "if False\n           else",
+    "tests/test_regen_contour_contract.py::RegenContourContractTests::test_real_axial_solve_reuses_the_owned_profile_and_reports_its_model"
+  ],
+  [
+    "geometry_positive_scalar_untyped",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    value = real(value, label)",
+    "    value = float(value)",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_every_physical_scalar_rejects_malformed_values_before_flow"
+  ],
+  [
+    "geometry_general_count_untyped",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    station_count = integer(station_count, 'station_count')\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_counts_require_bounded_actual_integers"
+  ],
+  [
+    "geometry_rao_count_untyped",
+    "src/rocket_propulsion/geometry/rao.py",
+    "    station_count = integer(station_count, 'station_count')\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_counts_require_bounded_actual_integers"
+  ],
+  [
+    "geometry_moc_count_untyped",
+    "src/rocket_propulsion/geometry/moc.py",
+    "    characteristic_count = integer(characteristic_count, 'characteristic_count')\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_counts_require_bounded_actual_integers"
+  ],
+  [
+    "geometry_family_text_unowned",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    normalized_contour = text(contour, 'contour').strip().lower()",
+    "    normalized_contour = contour.strip().lower()",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_family_name_is_owned_and_bad_names_are_typed"
+  ],
+  [
+    "geometry_moc_boolean_guard_removed",
+    "src/rocket_propulsion/geometry/moc.py",
+    "    if not isinstance(axisymmetric_correction, bool):\n        raise DomainError('axisymmetric_correction must be a boolean.', field='axisymmetric_correction')\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_moc_correction_is_an_actual_boolean_before_any_build"
+  ],
+  [
+    "geometry_rao_gamma_guard_removed",
+    "src/rocket_propulsion/geometry/rao.py",
+    "    if gamma <= 1.0:\n        raise DomainError('Gamma must exceed one.', field='gamma')\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_nonphysical_domains_are_labelled_before_flow"
+  ],
+  [
+    "geometry_unity_duplicate_sampling",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    converging_count = station_count if area_ratio == 1.0 else max(15, round(station_count * 0.3))",
+    "    converging_count = max(15, round(station_count * 0.3))",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_unity_ratio_is_a_resolved_converging_only_sonic_exit"
+  ],
+  [
+    "geometry_unity_divergence_forged",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    effective_angle = (0.0 if area_ratio == 1.0 else",
+    "    effective_angle = (15.0 if area_ratio == 1.0 else",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_unity_ratio_is_a_resolved_converging_only_sonic_exit"
+  ],
+  [
+    "geometry_unity_fidelity_forged",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "\"analytical cosine contraction; sonic exit\" if area_ratio == 1.0 else",
+    "\"preliminary Hermite\" if area_ratio == 1.0 else",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_unity_ratio_is_a_resolved_converging_only_sonic_exit"
+  ],
+  [
+    "geometry_dimensional_range_label_lost",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "        return _finite_rational(value, label)",
+    "        return float(value)",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_unrepresentable_total_wall_area_is_not_a_successful_infinite_result"
+  ],
+  [
+    "geometry_conical_angle_ignored",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "        diverging_length = dimensional(F(radius_increment)/F(tan(radians(half_angle_deg))), 'diverging_length_m')",
+    "        diverging_length = dimensional(F(radius_increment)/F(tan(radians(15.0))), 'diverging_length_m')",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_nondefault_conical_lengths_match_independent_tangent_geometry"
+  ],
+  [
+    "geometry_general_mach_forged",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "                mach=mach,",
+    "                mach=1.0,",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_independent_dimensions_area_mach_and_wall_area"
+  ],
+  [
+    "geometry_general_wall_area_scaled",
+    "src/rocket_propulsion/geometry/nozzle_contour.py",
+    "    surface_area = wall_area(stations)",
+    "    surface_area = 1.1*wall_area(stations)",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_independent_dimensions_area_mach_and_wall_area"
+  ],
+  [
+    "geometry_unity_comparison_angle_forged",
+    "src/rocket_propulsion/geometry/comparison.py",
+    "    if contour.diverging_length_m == 0.0:\n        return 0.0\n",
+    "",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_http_unity_comparison_keeps_supported_models_and_explains_exclusions"
+  ],
+  [
+    "geometry_unity_comparison_dispatch_invalid",
+    "src/rocket_propulsion/api/routes.py",
+    "        if area_ratio > 1.0:\n            contours += (",
+    "        if area_ratio >= 1.0:\n            contours += (",
+    "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_http_unity_comparison_keeps_supported_models_and_explains_exclusions"
+  ],
+  [
+    "geometry_throat_quotient_erased",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "    return _sqrt_output(F(area)/F(pi), 'throat_radius_m')",
+    "    return sqrt(area/pi)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_all_six_finite_counterexamples_produce_resolved_usable_contours"
+  ],
+  [
+    "geometry_radial_growth_cancelled",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "    return dimensional(F(radius)*(F(area_ratio)-1)/(F(sqrt(area_ratio))+1), 'radial_growth_m')",
+    "    return radius*(sqrt(area_ratio)-1)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_all_six_finite_counterexamples_produce_resolved_usable_contours"
+  ],
+  [
+    "geometry_station_area_private_product_erased",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "    area = F(pi)*F(radius)**2",
+    "    area = F(pi)*F(radius*radius)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_all_six_finite_counterexamples_produce_resolved_usable_contours"
+  ],
+  [
+    "geometry_station_ratio_private_area_rounded",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "else dimensional(area/F(throat_area), 'area_ratio')",
+    "else dimensional(F(float(area))/F(throat_area), 'area_ratio')",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_subnormal_interior_area_ratios_are_not_quantized_before_division"
+  ],
+  [
+    "geometry_private_frustum_rounded_early",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "        area += F(pi)*(F(left.radius_m)+F(right.radius_m))*F(length)",
+    "        area += F(float(F(pi)*(F(left.radius_m)+F(right.radius_m))*F(length)))",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_tiny_sampled_wall_area_matches_independent_complete_quadrature"
+  ],
+  [
+    "sonic_area_inverse_bypassed",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "        return sonic_inverse(value, gamma, area=True,\n                             subsonic=input_kind.endswith('subsonic'),\n                             minimum_mach=_MINIMUM_MACH, maximum_mach=_MAXIMUM_MACH)",
+    "        return _newton_bracketed(lambda m: _area_ratio(m, gamma),\n                                 lambda m, a: a*(m*m-1)/(m*(1+.5*(gamma-1)*m*m)),\n                                 value, _MINIMUM_MACH if input_kind.endswith('subsonic') else 1.,\n                                 1. if input_kind.endswith('subsonic') else _MAXIMUM_MACH, input_kind)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_area_inverse_distinguishes_the_two_roots_at_one_ulp_above_sonic"
+  ],
+  [
+    "sonic_forward_area_bypassed",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "    if abs(mach-1.0) <= .01:\n        return sonic_area(mach, gamma)\n",
+    "",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_near_sonic_area_evaluation_matches_an_independent_mass_flux_ratio"
+  ],
+  [
+    "sonic_pm_precise_angle_bypassed",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "    return sonic_pm(mach, gamma)",
+    "    from math import atan\n    root = sqrt(max(0.0, (mach-1.0)*(mach+1.0)))\n    return degrees(sqrt((gamma+1)/(gamma-1))*atan(sqrt((gamma-1)/(gamma+1))*root)-atan(root))",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_pm_evaluation_matches_independent_scaled_differential_quadrature"
+  ],
+  [
+    "sonic_gamma_precision_not_adaptive",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return 90+max(0, D.from_float(gamma).adjusted())",
+    "    return 90",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_small_pm_inverse_keeps_representable_mach_offsets"
+  ],
+  [
+    "sonic_inverse_caller_context_inherited",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    with localcontext(_context(gamma)):\n        g, wanted = D(gamma), D(target)",
+    "    with localcontext():\n        g, wanted = D(gamma), D(target)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_private_decimal_arithmetic_ignores_hostile_caller_context"
+  ],
+  [
+    "moc_near_sonic_wall_offset_removed",
+    "src/rocket_propulsion/geometry/moc.py",
+    "    wall_offset = area_ratio <= 1.001",
+    "    wall_offset = False",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_moc_lengths_match_independent_high_precision_characteristic_intersections"
+  ],
+  [
+    "moc_mapped_growth_cancelled",
+    "src/rocket_propulsion/geometry/moc.py",
+    "    x_scale = dimensional(F(radius_increment)/F(raw_growth), 'x_scale_m')",
+    "    x_scale = dimensional(F(radius_throat*(area_ratio**.5-1))/F(raw_growth), 'x_scale_m')",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_all_six_finite_counterexamples_produce_resolved_usable_contours"
+  ],
+  [
+    "moc_wall_intersection_cancellation_restored",
+    "src/rocket_propulsion/geometry/moc.py",
+    "                point.x, point.y = _intersection(\n                    previous_wall.x,\n                    previous_wall.y,\n                    wall_slope,\n                    lower.x,\n                    lower.y,\n                    characteristic_slope,\n                )",
+    "                point.x, point.y = _intersection(\n                    lower.x,\n                    lower.y,\n                    characteristic_slope,\n                    previous_wall.x,\n                    previous_wall.y,\n                    wall_slope,\n                )",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_moc_lengths_match_independent_high_precision_characteristic_intersections"
+  ],
+  [
+    "moc_dimensional_refinement_floor_restored",
+    "src/rocket_propulsion/geometry/moc.py",
+    "/F(refined.diverging_length_m), 'refined_length_change_relative')",
+    "/F(max(refined.diverging_length_m,1e-12)), 'refined_length_change_relative')",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_moc_refinement_indicator_is_dimensionless_even_at_minimum_area"
+  ],
+  [
+    "rao_retained_control_growth_cancelled",
+    "src/rocket_propulsion/geometry/rao.py",
+    "    control_x = dimensional((F(radius_increment)-F(exit_slope)*F(diverging_length))",
+    "    control_x = dimensional(((F(exit_radius)-F(radius_throat))-F(exit_slope)*F(diverging_length))",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_rao_samples_keep_the_control_point_increment_before_adding_the_radius"
+  ],
+  [
+    "isentropic_exhausted_budget_exported",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "    raise ConvergenceError('Isentropic inverse exhausted its iteration budget.',\n                           code='isentropic_inverse_not_converged', field='value')",
+    "    return mach",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_exhausted_newton_budget_is_not_exported_as_a_converged_inverse"
+  ],
+  [
+    "isentropic_public_mach_untyped",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "    mach = real(mach, 'mach')",
+    "    mach = float(mach)",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_public_flow_boundary_owns_reals_and_refuses_malformed_values"
+  ],
+  [
+    "geometry_nominal_boundary_ratio_erased",
+    "src/rocket_propulsion/geometry/dimensional_numerics.py",
+    "    ratio = (prescribed_ratio if prescribed_ratio is not None else 1.0 if radius == throat\n             else dimensional(area/F(throat_area), 'area_ratio'))",
+    "    ratio = (1.0 if radius == throat\n             else dimensional(area/F(throat_area), 'area_ratio'))",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_nominal_boundary_data_and_export_redundancies_remain_coherent_across_scale"
+  ],
+  [
+    "sonic_mutable_defaults_inherited",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return Context(prec=_precision(gamma), rounding=ROUND_HALF_EVEN,\n                   Emin=-999999, Emax=999999, capitals=1, clamp=0, flags=[],\n                   traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    return Context(prec=_precision(gamma))",
+    "tests/test_geometry_precision.py::GeometryPrecisionTests::test_mutable_decimal_defaults_cannot_configure_the_private_solver"
+  ],
+  [
+    "isentropic_precise_dispatch_disabled",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    if gamma < 1.1 or gamma > 1e6 or mach < 1e-80 or mach > 1e3:\n        return True\n    energy = 1.0 + 0.5*(gamma-1.0)*mach*mach\n    critical = (gamma+1.0)/(2.0*energy)\n    # Rounded exponents lose accuracy in proportion to their log arguments.\n    # Select complete expressions before that amplification becomes large.\n    return max(abs(log(energy)), abs(log(critical)))*gamma/(gamma-1.0) > 16.0\n",
+    "    return False\n",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_small_mach_high_gamma_area_does_not_become_inverse_mach"
+  ],
+  [
+    "isentropic_area_exponent_overflows_privately",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    area = ((g+1)/(2*(g-1)))*((2*x)/(g+1)).ln()-m.ln()",
+    "    area = D.from_float((gamma+1)/(2*(gamma-1)))*((2*x)/(g+1)).ln()-m.ln()",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_small_mach_high_gamma_area_does_not_become_inverse_mach"
+  ],
+  [
+    "isentropic_sonic_reference_rounded_first",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    critical = ((g+1)/(2*x)).ln()",
+    "    critical = (D.from_float((gamma+1)/2)/x).ln()",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_nearly_unit_gamma_retains_the_sonic_normalization"
+  ],
+  [
+    "isentropic_pressure_uses_density_exponent",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "'pressure_total_ratio': _export_exp(-g/(g-1)*total, 'pressure_total_ratio')",
+    "'pressure_total_ratio': _export_exp(-total/(g-1), 'pressure_total_ratio')",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_nearly_unit_gamma_retains_the_sonic_normalization"
+  ],
+  [
+    "isentropic_sonic_density_uses_total_reference",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "'density_critical_ratio': _export_exp(critical/(g-1), 'density_critical_ratio')",
+    "'density_critical_ratio': _export_exp(-total/(g-1), 'density_critical_ratio')",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_nearly_unit_gamma_retains_the_sonic_normalization"
+  ],
+  [
+    "isentropic_amplified_power_guard_disabled",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    return max(abs(log(energy)), abs(log(critical)))*gamma/(gamma-1.0) > 16.0",
+    "    return False",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_large_power_arguments_do_not_amplify_rounded_exponents"
+  ],
+  [
+    "isentropic_subnormal_cutoff_is_normal_only",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    if not D(-800) < logarithm < D(800):",
+    "    if not D(-709) < logarithm < D(800):",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_subnormal_rounding_is_not_confused_with_real_zero"
+  ],
+  [
+    "isentropic_false_zero_exported",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    if not isfinite(result) or result <= 0:",
+    "    if not isfinite(result):",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_genuinely_unrepresentable_results_are_typed_refusals"
+  ],
+  [
+    "isentropic_infinite_ratio_exported",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    if not isfinite(result) or result <= 0:",
+    "    if result <= 0:",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_genuinely_unrepresentable_results_are_typed_refusals"
+  ],
+  [
+    "isentropic_ratio_context_inherits_caller",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    return Context(prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,\n                   capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    return __import__('decimal').getcontext()",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_active_decimal_environment_is_private_and_unchanged"
+  ],
+  [
+    "isentropic_ratio_context_inherits_defaults",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    return Context(prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,\n                   capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    return Context(prec=precision)",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_process_decimal_defaults_cannot_poison_ratio_context"
+  ],
+  [
+    "isentropic_ratio_precision_insufficient",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    precision = 90 + max(0, D.from_float(gamma).adjusted()) + 2*abs(D.from_float(mach).adjusted())",
+    "    precision = 20",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_nearly_unit_gamma_retains_the_sonic_normalization"
+  ],
+  [
+    "isentropic_ratio_range_label_lost",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "    if not D(-800) < logarithm < D(800):\n        raise DomainError('Isentropic ratio is outside its positive finite output range.',\n                          code='numeric_range', field=field)",
+    "    if not D(-800) < logarithm < D(800):\n        raise DomainError('Isentropic ratio is outside its positive finite output range.',\n                          code='numeric_range', field='mach')",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_genuinely_unrepresentable_results_are_typed_refusals"
+  ],
+  [
+    "isentropic_area_requires_unrelated_total_fields",
+    "src/rocket_propulsion/compressible/isentropic_numerics.py",
+    "        return _export_exp(_logarithms(mach, gamma)[3], 'area_critical_ratio')",
+    "        return precise_ratios(mach, gamma)['area_critical_ratio']",
+    "tests/test_isentropic_forward_range.py::IsentropicForwardRangeTests::test_area_only_solver_does_not_require_unrelated_stagnation_outputs"
+  ],
+  [
+    "ratio_inverse_gamma_not_forwarded",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "        return ratio_inverse(input_kind, value, gamma, _MINIMUM_MACH, _MAXIMUM_MACH)",
+    "        return ratio_inverse(input_kind, value, 1.4, _MINIMUM_MACH, _MAXIMUM_MACH)",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_balanced_extreme_and_unit_gamma_false_refusals"
+  ],
+  [
+    "ratio_inverse_sonic_factor_rounded_early",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            log_x += ((g+1)/2).ln()",
+    "            log_x += D.from_float((gamma+1)/2).ln()",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_sonic_critical_inputs_keep_the_complete_normalization"
+  ],
+  [
+    "ratio_inverse_sonic_factor_omitted",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            log_x += ((g+1)/2).ln()",
+    "            log_x += 0",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_sonic_critical_inputs_keep_the_complete_normalization"
+  ],
+  [
+    "ratio_inverse_pressure_uses_density_power",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        inverse_power = ((g-1)/g if kind.startswith('pressure')",
+    "        inverse_power = (g-1 if kind.startswith('pressure')",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_pressure_and_density_exponents_are_distinct"
+  ],
+  [
+    "ratio_inverse_density_uses_pressure_power",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "                         else g-1 if kind.startswith('density') else D(1))",
+    "                         else (g-1)/g if kind.startswith('density') else D(1))",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_pressure_and_density_exponents_are_distinct"
+  ],
+  [
+    "ratio_inverse_logarithm_sign_reversed",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        log_x = -inverse_power*r.ln()",
+    "        log_x = inverse_power*r.ln()",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_pressure_and_density_exponents_are_distinct"
+  ],
+  [
+    "ratio_inverse_physical_domain_misclassified",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        if log_x < 0:",
+    "        if False:",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_physical_domain_is_not_the_inverse_bracket"
+  ],
+  [
+    "ratio_inverse_minimum_bracket_removed",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        log_lower = (1+(g-1)*lower*lower/2).ln()",
+    "        log_lower = D(0)",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_finite_roots_outside_the_inverse_bracket_are_refused"
+  ],
+  [
+    "ratio_inverse_maximum_bracket_removed",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        log_upper = (1+(g-1)*upper*upper/2).ln()",
+    "        log_upper = D('Infinity')",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_finite_roots_outside_the_inverse_bracket_are_refused"
+  ],
+  [
+    "ratio_inverse_private_energy_exported_early",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        return float((2*(log_x.exp()-1)/(g-1)).sqrt())",
+    "        return float((2*(D.from_float(float(log_x.exp()))-1)/(g-1)).sqrt())",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_balanced_extreme_and_unit_gamma_false_refusals"
+  ],
+  [
+    "ratio_inverse_context_inherits_caller",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    return Context(prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,\n                   capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    return __import__('decimal').getcontext()",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_active_decimal_environment_is_private_and_unchanged"
+  ],
+  [
+    "ratio_inverse_context_inherits_defaults",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    return Context(prec=precision, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,\n                   capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    return Context(prec=precision)",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_default_decimal_environment_cannot_choose_inverse_behavior"
+  ],
+  [
+    "ratio_inverse_precision_reduced",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    precision = 90 + max(0, D.from_float(gamma).adjusted()) + 2*abs(D.from_float(value).adjusted())",
+    "    precision = 20",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_sonic_critical_inputs_keep_the_complete_normalization"
+  ],
+  [
+    "ratio_inverse_power_before_bracket",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        lower, upper = D.from_float(minimum), D.from_float(maximum)",
+    "        log_x.exp()\n        lower, upper = D.from_float(minimum), D.from_float(maximum)",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_huge_private_exponents_are_refused_before_power"
+  ],
+  [
+    "ratio_inverse_range_field_lost",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            raise DomainError(f'{kind} corresponds to a Mach number outside [{minimum:g}, {maximum:g}].',\n                              code='outside_inverse_range', field='value')",
+    "            raise DomainError(f'{kind} corresponds to a Mach number outside [{minimum:g}, {maximum:g}].',\n                              code='outside_inverse_range', field='mach')",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_finite_roots_outside_the_inverse_bracket_are_refused"
+  ],
+  [
+    "ratio_inverse_decimal_text_replaces_supplied_float",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        g, r = D.from_float(gamma), D.from_float(value)",
+    "        g, r = D(str(gamma)), D(str(value))",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_pressure_and_density_exponents_are_distinct"
+  ],
+  [
+    "ratio_inverse_bounds_checked_after_float_rounding",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        if not log_lower <= log_x <= log_upper:",
+    "        if not minimum <= float((2*(log_x.exp()-1)/(g-1)).sqrt()) <= maximum:",
+    "tests/test_isentropic_ratio_inverse.py::IsentropicRatioInverseTests::test_neighboring_ratios_at_both_inverse_boundaries"
+  ],
+  [
+    "area_inverse_branch_selection_reversed",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "                             subsonic=input_kind.endswith('subsonic'),",
+    "                             subsonic=input_kind.endswith('supersonic'),",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_both_area_branches_match_independent_entropy_and_continuity"
+  ],
+  [
+    "area_inverse_unrelated_endpoint_state_required",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    log_left, log_right = value(lower), value(upper)",
+    "    from .isentropic import _area_ratio\n    _area_ratio(float(upper), float(gamma))\n    log_left, log_right = value(lower), value(upper)",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_valid_area_does_not_require_a_representable_endpoint_area"
+  ],
+  [
+    "area_inverse_sonic_reference_rounded_first",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return ((gamma+1)/(2*(gamma-1)))*((2+(gamma-1)*m*m)/(gamma+1)).ln()-m.ln()",
+    "    return ((gamma+1)/(2*(gamma-1)))*((2+(gamma-1)*m*m)/D.from_float(float(gamma+1))).ln()-m.ln()",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_valid_area_does_not_require_a_representable_endpoint_area"
+  ],
+  [
+    "area_inverse_native_exponent_overflow_restored",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return ((gamma+1)/(2*(gamma-1)))*((2+(gamma-1)*m*m)/(gamma+1)).ln()-m.ln()",
+    "    return D.from_float((float(gamma)+1)/(2*(float(gamma)-1)))*((2+(gamma-1)*m*m)/(gamma+1)).ln()-m.ln()",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_both_area_branches_match_independent_entropy_and_continuity"
+  ],
+  [
+    "area_inverse_continuity_factor_missing",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return ((gamma+1)/(2*(gamma-1)))*((2+(gamma-1)*m*m)/(gamma+1)).ln()-m.ln()",
+    "    return ((gamma+1)/(2*(gamma-1)))*((2+(gamma-1)*m*m)/(gamma+1)).ln()",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_valid_area_does_not_require_a_representable_endpoint_area"
+  ],
+  [
+    "area_inverse_wrong_bracket_direction",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        if (residual > 0) == (not subsonic):",
+    "        if (residual > 0) == subsonic:",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_both_area_branches_match_independent_entropy_and_continuity"
+  ],
+  [
+    "area_inverse_safeguard_removed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        if not lower < candidate < upper or candidate == mach:",
+    "        if False:",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_both_area_branches_match_independent_entropy_and_continuity"
+  ],
+  [
+    "area_inverse_absolute_interval_tolerance",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        if float(lower) == float(upper):\n            return float(lower)\n        derivative = (mach*mach-1)/(mach*(1+(gamma-1)*mach*mach/2))",
+    "        if abs(upper-lower) < D('.001'):\n            return float(lower)\n        derivative = (mach*mach-1)/(mach*(1+(gamma-1)*mach*mach/2))",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_both_area_branches_match_independent_entropy_and_continuity"
+  ],
+  [
+    "area_inverse_exhausted_budget_exported",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    raise ConvergenceError('Area inverse exhausted its iteration budget.',\n                           code='area_inverse_not_converged', field='value')",
+    "    return float(mach)",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_area_budget_exhaustion_is_not_a_last_iterate"
+  ],
+  [
+    "area_inverse_outside_bracket_wrong_code",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        raise DomainError('Requested area inverse is outside the Mach bracket.',\n                          code='outside_inverse_range', field='value')",
+    "        raise DomainError('Requested area inverse is outside the Mach bracket.',\n                          code='numeric_range', field='value')",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_area_boundary_neighbors_classify_before_float_export"
+  ],
+  [
+    "mach_angle_native_radians_reintroduced",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        angle = D.from_float(value)*pi_value/180",
+    "        return 1/__import__('math').sin(__import__('math').radians(value))\n        angle = D.from_float(value)*pi_value/180",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_tiny_positive_mach_angles_have_typed_range_refusals"
+  ],
+  [
+    "mach_angle_degree_scale_wrong",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        angle = D.from_float(value)*pi_value/180",
+    "        angle = D.from_float(value)*pi_value/360",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_angle_degree_conversion_and_gamma_independence"
+  ],
+  [
+    "mach_angle_root_rounded_before_bracket",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        mach = 1/_sine(angle)",
+    "        mach = D.from_float(float(1/_sine(angle)))",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_angle_inverse_boundary_neighbors"
+  ],
+  [
+    "mach_angle_inverse_bracket_removed",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "        if not D.from_float(minimum) <= mach <= D.from_float(maximum):",
+    "        if False:",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_tiny_positive_mach_angles_have_typed_range_refusals"
+  ],
+  [
+    "mach_angle_range_field_lost",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            raise DomainError('Mach angle corresponds to a root outside the inverse bracket.',\n                              code='outside_inverse_range', field='value')",
+    "            raise DomainError('Mach angle corresponds to a root outside the inverse bracket.',\n                              code='outside_inverse_range', field='mach')",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_tiny_positive_mach_angles_have_typed_range_refusals"
+  ],
+  [
+    "mach_angle_context_inherits_caller",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    with localcontext(_context(value, 1.0)):",
+    "    with localcontext():",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_active_decimal_context_is_owned_and_unchanged"
+  ],
+  [
+    "mach_angle_context_inherits_defaults",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    with localcontext(_context(value, 1.0)):",
+    "    with localcontext(Context(prec=90)):",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_default_decimal_context_cannot_choose_solver_behavior"
+  ],
+  [
+    "mach_angle_partial_sine_exported",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    raise ConvergenceError('Mach-angle sine series did not settle.',\n                           code='mach_angle_not_converged', field='value')",
+    "    return total",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_angle_series_exhaustion_is_not_a_partial_sine"
+  ],
+  [
+    "mach_angle_failed_pi_exported_as_sonic",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            raise ConvergenceError('Mach-angle pi evaluation did not settle.',\n                                   code='mach_angle_not_converged', field='value') from error",
+    "            return 1.0",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_pi_failure_is_propagated_as_a_typed_inverse_failure"
+  ],
+  [
+    "mach_angle_premature_sonic_tolerance",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "    if value == 90.0:",
+    "    if value >= 89.99:",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_angle_degree_conversion_and_gamma_independence"
+  ],
+  [
+    "mach_angle_linear_small_angle_used_globally",
+    "src/rocket_propulsion/compressible/isentropic_inverse.py",
+    "            return following",
+    "            return argument",
+    "tests/test_isentropic_area_angle_inverse.py::IsentropicAreaAngleInverseTests::test_angle_degree_conversion_and_gamma_independence"
+  ],
+  [
+    "pm_native_inverse_callback_restored",
+    "src/rocket_propulsion/compressible/isentropic.py",
+    "        return sonic_inverse(value, gamma, area=False,\n                              minimum_mach=_MINIMUM_MACH, maximum_mach=_MAXIMUM_MACH)",
+    "        return _newton_bracketed(lambda m: _prandtl_meyer_deg(m, gamma), _prandtl_meyer_slope(gamma),\n                                 value, 1.0, _MAXIMUM_MACH, input_kind)",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_exact_supplied_angles_resolve_beyond_native_callback_plateaus"
+  ],
+  [
+    "pm_endpoint_rounded_before_admission",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    if wanted > _pm(upper, gamma, pi_value):",
+    "    if wanted > D.from_float(float(_pm(upper, gamma, pi_value))):",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_upper_boundary_neighbors_classify_before_float_export"
+  ],
+  [
+    "pm_inverse_range_check_removed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    if wanted > _pm(upper, gamma, pi_value):",
+    "    if False:",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_upper_boundary_neighbors_classify_before_float_export"
+  ],
+  [
+    "pm_inverse_range_wrong_field",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        raise DomainError('PM angle corresponds to a root outside the inverse bracket.',\n                          code='outside_inverse_range', field='value')",
+    "        raise DomainError('PM angle corresponds to a root outside the inverse bracket.',\n                          code='outside_inverse_range', field='mach')",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_upper_boundary_neighbors_classify_before_float_export"
+  ],
+  [
+    "pm_inverse_range_wrong_code",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        raise DomainError('PM angle corresponds to a root outside the inverse bracket.',\n                          code='outside_inverse_range', field='value')",
+    "        raise DomainError('PM angle corresponds to a root outside the inverse bracket.',\n                          code='numeric_range', field='value')",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_upper_boundary_neighbors_classify_before_float_export"
+  ],
+  [
+    "pm_physical_interval_not_checked",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    if not 0 <= wanted < limit:",
+    "    if False:",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_physical_refusals_identify_the_supplied_value"
+  ],
+  [
+    "pm_physical_refusal_wrong_field",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        raise DomainError('PM angle is outside its physical interval.', field='value')",
+    "        raise DomainError('PM angle is outside its physical interval.', field='mach')",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_physical_refusals_identify_the_supplied_value"
+  ],
+  [
+    "pm_pi_rounded_to_binary64",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        return 4*_atan(D(1))",
+    "        return D.from_float(__import__(\"math\").pi)",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_exact_supplied_angles_resolve_beyond_native_callback_plateaus"
+  ],
+  [
+    "pm_pi_cache_miss_inherits_defaults",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    context = Context(prec=precision, rounding=ROUND_HALF_EVEN,\n                      Emin=-999999, Emax=999999, capitals=1, clamp=0, flags=[],\n                      traps=[InvalidOperation, DivisionByZero, Overflow])",
+    "    context = Context(prec=precision)",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_pi_cache_misses_own_mutable_default_context"
+  ],
+  [
+    "pm_pi_cache_miss_inherits_caller",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    with localcontext(context):",
+    "    with localcontext():",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_pi_cache_seeded_by_low_precision_caller_cannot_corrupt_forward_or_inverse"
+  ],
+  [
+    "pm_inverse_budget_exported",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    raise ConvergenceError('PM inverse exhausted its iteration budget.',\n                           code='prandtl_meyer_not_converged', field='value')",
+    "    return float(mach)",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_exhausted_inverse_does_not_export_an_unresolved_iterate"
+  ],
+  [
+    "pm_failed_callback_exports_sonic",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "            raise ConvergenceError('PM inverse evaluation did not settle.',\n                                   code='prandtl_meyer_not_converged', field='value') from error",
+    "            return 1.0",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_failed_angle_evaluation_preserves_the_inverse_failure_cause"
+  ],
+  [
+    "pm_failed_callback_loses_cause",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "            raise ConvergenceError('PM inverse evaluation did not settle.',\n                                   code='prandtl_meyer_not_converged', field='value') from error",
+    "            raise ConvergenceError('PM inverse evaluation did not settle.',\n                                   code='prandtl_meyer_not_converged', field='value') from None",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_failed_angle_evaluation_preserves_the_inverse_failure_cause"
+  ],
+  [
+    "pm_inverse_premature_step_acceptance",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        if float(lower) == float(upper):\n            return float(lower)\n        derivative = ((mach-1)*(mach+1)).sqrt()",
+    "        if abs(upper-lower) < D(\".01\"):\n            return float(lower)\n        derivative = ((mach-1)*(mach+1)).sqrt()",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_exact_supplied_angles_resolve_beyond_native_callback_plateaus"
+  ],
+  [
+    "pm_inverse_bracket_update_reversed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        if residual > 0:\n            upper = mach",
+    "        if residual < 0:\n            upper = mach",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_two_valid_upper_bracket_angles_are_not_falsely_refused"
+  ],
+  [
+    "pm_near_sonic_partial_series_exported",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    raise ConvergenceError('Near-sonic PM series did not settle.', field='prandtl_meyer_deg')",
+    "    return b*total*180/pi_value",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_forward_series_exhaustion_is_never_a_partial_angle"
+  ],
+  [
+    "pm_partial_arctangent_exported",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    raise ConvergenceError('Decimal arctangent did not settle.', field='prandtl_meyer_deg')",
+    "    return multiplier*total",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_forward_series_exhaustion_is_never_a_partial_angle"
+  ],
+  [
+    "pm_forward_underflow_exports_zero",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    if value and result == 0.:",
+    "    if False:",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_nonzero_unrepresentable_forward_angle_has_a_typed_refusal"
+  ],
+  [
+    "pm_forward_degree_scale_wrong",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        return (factor*_atan(root/factor)-_atan(root))*180/pi_value",
+    "        return (factor*_atan(root/factor)-_atan(root))*90/pi_value",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_forward_angles_match_independent_differential_quadrature"
+  ],
+  [
+    "pm_unchecked_native_bracket_admitted",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    lo_exact = proposed_lo if _pm(proposed_lo, gamma, pi_value) <= wanted else D(1)\n    hi_exact = proposed_hi if _pm(proposed_hi, gamma, pi_value) >= wanted else maximum",
+    "    lo_exact, hi_exact = proposed_lo, proposed_hi",
+    "tests/test_prandtl_meyer_precision.py::PrandtlMeyerPrecisionTests::test_inaccurate_native_bracket_proposals_cannot_exclude_the_true_root"
+  ],
+  [
+    "normal_shock_entropy_sign_reversed",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "        log_recovery = (g * density.ln() - pressure.ln()) / gm",
+    "        log_recovery = (pressure.ln() - g * density.ln()) / gm",
+    "tests/test_normal_shock_precision.py::test_normal_shock_complete_outputs_against_conservation[2.0-1.4]"
+  ],
+  [
+    "normal_shock_recovery_uses_rounded_static_ratios",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "        log_recovery = (g * density.ln() - pressure.ln()) / gm",
+    "        log_recovery = (g * Decimal.from_float(density_ratio).ln() - Decimal.from_float(pressure_ratio).ln()) / gm",
+    "tests/test_normal_shock_precision.py::test_normal_shock_complete_outputs_against_conservation[1.0000000000000002-1.0000000000000002]"
+  ],
+  [
+    "normal_shock_accepts_zero_recovery",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "    if not isfinite(result) or result <= 0.0:",
+    "    if not isfinite(result) or result < 0.0:",
+    "tests/test_normal_shock_precision.py::test_normal_shock_unrepresentable_outputs_have_typed_failures"
+  ],
+  [
+    "normal_shock_uses_inlet_label_for_pressure_overflow",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "        pressure_ratio = _positive_export(pressure, \"pressure_ratio\")",
+    "        pressure_ratio = _positive_export(pressure, \"upstream_mach\")",
+    "tests/test_normal_shock_precision.py::test_normal_shock_unrepresentable_outputs_have_typed_failures"
+  ],
+  [
+    "normal_shock_inherits_caller_decimal_context",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "    with localcontext(context):",
+    "    with localcontext():",
+    "tests/test_normal_shock_precision.py::test_normal_shock_route_retains_context_and_strict_json"
+  ],
+  [
+    "normal_shock_accepts_bool_gamma",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "    specific_heat_ratio = real(gamma, \"gamma\")",
+    "    specific_heat_ratio = 1.4 if isinstance(gamma, bool) else real(gamma, \"gamma\")",
+    "tests/test_normal_shock_precision.py::test_normal_shock_direct_input_failure_identifies_the_field"
+  ],
+  [
+    "sonic_fast_sign_bound_ignored",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    if abs(residual) <= allowance:",
+    "    if abs(residual) <= 0:",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_uncertain_signs_and_wide_intervals_defer_to_the_complete_stage"
+  ],
+  [
+    "sonic_fast_forward_unproved_interval_accepted",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return low if low == high and low != 0.0 else None",
+    "    return low if low != 0.0 else None",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_uncertain_signs_and_wide_intervals_defer_to_the_complete_stage"
+  ],
+  [
+    "sonic_fast_midpoint_not_half_ulp",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return _EXACT.divide(_EXACT.add(D(left), D(right)), 2)",
+    "    return D(left)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_midpoints_are_exact_half_ulp_boundaries"
+  ],
+  [
+    "sonic_fast_lower_boundary_side_reversed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "            if below > 0:\n                value = _jump(point, residual, slope, value, -inf, lower, upper)",
+    "            if below < 0:\n                value = _jump(point, residual, slope, value, -inf, lower, upper)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_forward_and_inverse_values_match_the_complete_stage_bit_for_bit"
+  ],
+  [
+    "sonic_fast_upper_boundary_side_reversed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "            if above < 0:\n                value = _jump(point, residual, slope, value, inf, lower, upper)",
+    "            if above > 0:\n                value = _jump(point, residual, slope, value, inf, lower, upper)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_forward_and_inverse_values_match_the_complete_stage_bit_for_bit"
+  ],
+  [
+    "sonic_fast_subsonic_orientation_lost",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "                return (-certain, -residual) if subsonic else (certain, residual)",
+    "                return (certain, residual)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_ordinary_nozzle_states_are_answered_by_the_first_stage"
+  ],
+  [
+    "dynamic_line_rounds_friction_before_pressure_balance",
+    "src/rocket_propulsion/propulsion/burns/feed_line.py",
+    "(head - friction) / inertance",
+    "(head - Fraction(friction_drop)) / inertance",
+    "tests/test_dynamic_line_numerics.py::test_signed_acceleration_survives_head_loss_cancellation"
+  ],
+  [
+    "dynamic_line_drops_factor_two_from_jacobian",
+    "src/rocket_propulsion/propulsion/burns/feed_line.py",
+    "-2 * resistance_flow / inertance",
+    "-resistance_flow / inertance",
+    "tests/test_dynamic_line_numerics.py::test_finite_jacobian_when_doubling_resistance_would_overflow"
+  ],
+  [
+    "dynamic_line_reports_zero_pressure_rate_mass_residual",
+    "src/rocket_propulsion/propulsion/burns/feed_line.py",
+    "closure_error = float(abs(compliance * Fraction(pressure_rate) - storage))",
+    "closure_error = 0.0",
+    "tests/test_dynamic_line_numerics.py::test_mass_residual_audits_the_exported_pressure_rate"
+  ],
+  [
+    "dynamic_line_reverses_pressure_cutoff_direction",
+    "src/rocket_propulsion/propulsion/burns/feed_line.py",
+    "return state.manifold_pressure_pa - config.minimum_manifold_pressure_pa",
+    "return config.minimum_manifold_pressure_pa - state.manifold_pressure_pa",
+    "tests/test_dynamic_line_numerics.py::test_demand_step_reaches_pressure_cutoff_at_closed_form_time"
+  ],
+  [
+    "bipropellant_rounds_component_sum_before_acceptance",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "oxidizer_engine_rate + fuel_engine_rate - total_engine_rate,",
+    "Fraction(oxidizer_engine_flow + fuel_engine_flow) - total_engine_rate,",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_component_rounding_cannot_hide_error_above_tolerance"
+  ],
+  [
+    "bipropellant_ignores_oxidizer_leg_error",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "oxidizer_internal_rate + oxidizer_engine_rate,",
+    "Fraction(0),",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_either_leg_can_fail_while_the_vehicle_total_is_within_tolerance"
+  ],
+  [
+    "bipropellant_ignores_fuel_leg_error",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "fuel_internal_rate + fuel_engine_rate,",
+    "Fraction(0),",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_either_leg_can_fail_while_the_vehicle_total_is_within_tolerance"
+  ],
+  [
+    "bipropellant_ignores_vehicle_pressure_storage_error",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "oxidizer_internal_rate + fuel_internal_rate + total_engine_rate,",
+    "Fraction(0),",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_vehicle_residual_audits_the_integrators_pressure_rates"
+  ],
+  [
+    "bipropellant_silently_erases_self_pressure_gain",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "                _finite_quotient(\n                    -oxidizer_demand[oxidizer_pressure], oxidizer_compliance,\n                    \"Oxidizer manifold self-pressure sensitivity\",\n                ),",
+    "                -oxidizer_demand[oxidizer_pressure] / oxidizer_compliance,",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_active_pressure_jacobian_cannot_erase_a_nonzero_gradient"
+  ],
+  [
+    "bipropellant_rounds_residual_before_tolerance_check",
+    "src/rocket_propulsion/propulsion/burns/bipropellant.py",
+    "    if magnitude > tolerance:",
+    "    if float(magnitude) > float(tolerance):",
+    "tests/test_burn_bipropellant_numerics.py::BipropellantNumericalAttacks::test_closure_threshold_uses_unrounded_error"
+  ],
+  [
+    "feed_rounds_liquid_volume_before_checking_tank_capacity",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "ullage = _fraction(config.tank_internal_volume_m3) - (\n            _fraction(propellant_mass_kg) / _fraction(config.propellant_density_kg_m3)\n        )",
+    "ullage = _fraction(config.tank_internal_volume_m3 - (\n            propellant_mass_kg / config.propellant_density_kg_m3\n        ))",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_near_full_tank_preserves_positive_ullage_and_rejects_adjacent_overfill"
+  ],
+  [
+    "feed_cutoff_rounds_injector_before_threshold",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "margin = tank_pressure - loss - _fraction(config.minimum_injector_pressure_pa)",
+    "margin = _fraction(float(tank_pressure - loss)) - _fraction(config.minimum_injector_pressure_pa)",
+    "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[injector_pressure]"
+  ],
+  [
+    "feed_cutoff_rounds_bottle_and_tank_before_threshold",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "margin = bottle_pressure - tank_pressure - _fraction(config.minimum_bottle_pressure_margin_pa)",
+    "margin = _fraction(float(bottle_pressure)) - _fraction(float(tank_pressure)) - _fraction(config.minimum_bottle_pressure_margin_pa)",
+    "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[bottle_pressure_margin]"
+  ],
+  [
+    "feed_cutoff_rounds_tank_before_overpressure_check",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "margin = _fraction(config.maximum_tank_pressure_pa) - tank_pressure",
+    "margin = _fraction(config.maximum_tank_pressure_pa) - _fraction(float(tank_pressure))",
+    "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[tank_overpressure]"
+  ],
+  [
+    "feed_cutoff_reserve_reenters_full_rhs",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "            self._ullage_volume(state.propellant_mass_kg)\n            return state.propellant_mass_kg - config.minimum_propellant_mass_kg",
+    "            self.evaluate(state, demand)\n            return state.propellant_mass_kg - config.minimum_propellant_mass_kg",
+    "tests/test_feed_cutoff_precision.py::test_reserve_and_overpressure_queries_ignore_unrelated_static_loss_overflow"
+  ],
+  [
+    "feed_cutoff_accepts_forged_stop_flag",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "if not isinstance(self.stops_burn, bool):",
+    "if False:",
+    "tests/test_feed_cutoff_precision.py::test_cutoff_metadata_cannot_forge_a_stop_flag_or_an_event_kind"
+  ],
+  [
+    "feed_cutoff_reverses_injector_loss_sign",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "margin = tank_pressure - loss - _fraction(config.minimum_injector_pressure_pa)",
+    "margin = tank_pressure + loss - _fraction(config.minimum_injector_pressure_pa)",
+    "tests/test_feed_cutoff_precision.py::test_adiabatic_tank_reaches_injector_cutoff_at_closed_form_time"
+  ],
+  [
+    "regulator_rounds_upstream_before_checking_forward_head",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "            upstream_pressure_pa=bottle,\n",
+    "            upstream_pressure_pa=bottle_pressure,\n",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_equal_display_pressures_still_resolve_forward_head"
+  ],
+  [
+    "regulator_rounds_tank_before_setpoint_error",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "pressure_error = _fraction(config.regulator_set_pressure_pa) - tank",
+    "pressure_error = _fraction(config.regulator_set_pressure_pa) - _fraction(tank_pressure)",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_valve_motion_uses_unrounded_pressure_error_and_command"
+  ],
+  [
+    "regulator_rounds_command_before_actuator_rate",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "(command - _fraction(state.regulator_opening)) / _fraction(config.valve_time_constant_s)",
+    "(_fraction(float(command)) - _fraction(state.regulator_opening)) / _fraction(config.valve_time_constant_s)",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_valve_motion_uses_unrounded_pressure_error_and_command"
+  ],
+  [
+    "regulator_rounds_effective_area_before_scaling",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "* _fraction(config.regulator_maximum_area_m2) * _fraction(opening)",
+    "* _fraction(config.regulator_maximum_area_m2 * opening)",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_regulator_flow_survives_compensated_area_and_pressure_scales"
+  ],
+  [
+    "regulator_overflows_area_pressure_before_gas_scaling",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "area_pressure = effective_area * upstream",
+    "from .numeric_outputs import _finite_rational\n    area_pressure = Fraction(_finite_rational(effective_area * upstream, label))",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_regulator_flow_survives_compensated_area_and_pressure_scales"
+  ],
+  [
+    "regulator_exports_near_equilibrium_head_before_square_root",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "        shape_squared = 2 * head",
+    "        shape_squared = Fraction(2 * float(head))",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_regulator_flow_preserves_head_smaller_than_smallest_binary64"
+  ],
+  [
+    "feed_refuses_empty_tank_initial_state",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "_nonnegative(propellant_mass_kg, \"Initial propellant mass\")",
+    "_positive(propellant_mass_kg, \"Initial propellant mass\")",
+    "tests/test_feed_cutoff_precision.py::test_zero_reserve_admits_empty_tank_and_zero_demand_but_no_withdrawal"
+  ],
+  [
+    "feed_allows_withdrawal_after_depletion",
+    "src/rocket_propulsion/propulsion/burns/feed_system.py",
+    "if state.propellant_mass_kg == 0.0 and propellant_mass_flow_kg_s != 0.0:",
+    "if state.propellant_mass_kg == 0.0 and propellant_mass_flow_kg_s < 0.0:",
+    "tests/test_feed_cutoff_precision.py::test_zero_reserve_admits_empty_tank_and_zero_demand_but_no_withdrawal"
+  ],
+  [
+    "sonic_dynamic_reintroduces_binary64_log_cutoff",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "choked = _sonic_regime(ratio, gamma)",
+    "choked = log(float(ratio)) <= -(gamma / delta_gamma) * log1p(0.5 * delta_gamma)",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_adjacent_sonic_states_match_independent_pressure_ratio"
+  ],
+  [
+    "sonic_direct_reintroduces_rounded_critical_pressure",
+    "src/rocket_propulsion/propulsion/burns/regulator_hysteresis.py",
+    "return _sonic_regime(Fraction(regulated) / Fraction(supply), gas.gamma)",
+    "return regulated <= supply * (2.0 / (gas.gamma + 1.0)) ** (gas.gamma / (gas.gamma - 1.0))",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_adjacent_sonic_states_match_independent_pressure_ratio"
+  ],
+  [
+    "sonic_exact_boundary_is_treated_as_subsonic",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "if ratio <= lower:",
+    "if ratio < lower:",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_exact_sonic_ratio_is_choked_and_has_distinct_adjacent_sides"
+  ],
+  [
+    "sonic_guesses_with_first_interval_midpoint",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "        if precision == _SONIC_PRECISIONS[0]:\n            exact_gamma = Fraction(gamma)",
+    "        if precision == _SONIC_PRECISIONS[0]:\n            return ratio <= (lower + upper) / 2",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_sonic_regime_resolves_pressure_ratios_closer_than_initial_precision"
+  ],
+  [
+    "sonic_drops_exact_large_integer_power_comparison",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "if exponent.denominator == 1 and exponent.numerator < ratio.denominator.bit_length():",
+    "if False:",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_exact_integer_power_sonic_equality_after_first_bound"
+  ],
+  [
+    "sonic_guesses_subsonic_after_precision_limit",
+    "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
+    "    raise DomainError(\"Pressure ratio could not be separated from the sonic threshold.\",\n                      field=\"Sonic pressure ratio\")",
+    "    return False",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_unresolved_sonic_side_is_refused_instead_of_guessed"
+  ],
+  [
+    "regulator_direct_erases_flow_at_near_equal_head",
+    "src/rocket_propulsion/propulsion/burns/regulator_hysteresis.py",
+    "    flow, _ = _restriction_flow(",
+    "    if (upstream / downstream) ** ((gas.gamma - 1.0) / gas.gamma) == 1.0:\n        return 0.0\n    flow, _ = _restriction_flow(",
+    "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_direct_valve_flow_does_not_vanish_at_one_ulp_forward_head"
+  ],
+  [
+    "valve_response_uses_other_heads_observations",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "command_by_head[head], measured_by_head[head], head in observed_initial,",
+    "command_by_head[head], measured_by_head[commanded.head_ids[-1]], head in observed_initial,",
+    "tests/test_sass_valve_response.py::test_observation_on_other_head_cannot_satisfy_missing_response"
+  ],
+  [
+    "valve_response_matches_wrong_transition_direction",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "elif first < 0 or commands[first].opened != observation.opened:",
+    "elif first < 0:",
+    "tests/test_sass_valve_response.py::test_late_open_cannot_be_reassigned_across_a_superseding_close"
+  ],
+  [
+    "valve_response_ignores_relative_clock_error_in_latency_grade",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "\"late_response\" if bounds[0] > limit else\n                      \"within_limit\" if bounds[1] <= limit",
+    "\"late_response\" if delay > limit else\n                      \"within_limit\" if delay <= limit",
+    "tests/test_sass_valve_response.py::test_time_order_and_delay_classification_against_all_possible_clock_offsets"
+  ],
+  [
+    "valve_response_infers_failure_from_unverified_coverage",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "        if head not in verified:\n            responses.extend",
+    "        if False:\n            responses.extend",
+    "tests/test_sass_valve_response.py::test_absent_response_requires_verified_coverage_and_does_not_hide_other_failure"
+  ],
+  [
+    "valve_response_treats_an_unverified_idle_head_as_covered",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "not (unverified or initial_mismatch or issues)",
+    "not (initial_mismatch or issues)",
+    "tests/test_sass_valve_response.py::test_unverified_idle_head_cannot_be_inferred_closed_from_silence"
+  ],
+  [
+    "valve_response_ignores_end_window_clock_error",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "deadline = command.tick + limit + timing_error",
+    "deadline = command.tick + limit",
+    "tests/test_sass_valve_response.py::test_window_boundary_distinguishes_missing_from_unobservable"
+  ],
+  [
+    "valve_response_ignores_start_window_clock_error",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "            if command.tick < timing_error:",
+    "            if False:",
+    "tests/test_sass_valve_response.py::test_window_boundary_distinguishes_missing_from_unobservable"
+  ],
+  [
+    "valve_response_hides_multiple_observed_movements",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "        if len(matching) > 1:",
+    "        if False:",
+    "tests/test_sass_valve_response.py::test_multiple_matching_transitions_cannot_hide_oscillation_after_a_command"
+  ],
+  [
+    "valve_response_assigns_an_observation_across_command_boundaries",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "        if first != last or lower < 0 or upper > duration:",
+    "        if lower < 0 or upper > duration:",
+    "tests/test_sass_valve_response.py::test_uncertain_transition_ownership_keeps_both_neighboring_commands_open"
+  ],
+  [
+    "valve_response_uses_opening_delay_to_grade_closure",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "limit = limits.opening_ticks if command.opened else limits.closing_ticks",
+    "limit = limits.opening_ticks",
+    "tests/test_sass_valve_response.py::test_opening_and_closing_use_their_own_approved_limits"
+  ],
+  [
+    "valve_response_assigns_failure_to_ambiguous_prehistory",
+    "src/rocket_propulsion/studies/sass/valve_response.py",
+    "        elif first < 0 and initial_mismatch:",
+    "        elif False:",
+    "tests/test_sass_valve_response.py::test_left_boundary_state_disagreement_cannot_be_promoted_to_hardware_failure_or_pass"
+  ],
+  [
+    "command_life_counts_unobserved_opening_as_complete_cycle",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "                if head in opened_in_window:\n                    cycles[head] += 1\n                    opened_in_window.remove(head)",
+    "                cycles[head] += 1\n                opened_in_window.discard(head)",
+    "tests/test_sass_command_life.py::test_atomic_head_swap_and_boundary_censoring"
+  ],
+  [
+    "command_life_drops_right_censored_open_time",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "        total[head] += duration\n        longest[head] = max(longest[head], duration)\n    usage =",
+    "    usage =",
+    "tests/test_sass_command_life.py::test_atomic_head_swap_and_boundary_censoring"
+  ],
+  [
+    "command_life_counts_instantaneous_swap_as_overlap",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "                opened_in_window.add(head)\n",
+    "                opened_in_window.add(head)\n                peak = max(peak, len(active))\n",
+    "tests/test_sass_command_life.py::test_atomic_head_swap_and_boundary_censoring"
+  ],
+  [
+    "command_life_rounds_large_epoch_before_subtracting_ticks",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "                duration = tick - active.pop(head)",
+    "                duration = int(float(tick) - float(active.pop(head)))",
+    "tests/test_sass_command_life.py::test_integer_ticks_preserve_short_window_at_large_epoch_and_strict_boundary"
+  ],
+  [
+    "command_life_treats_equality_as_exceedance",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "                if lower > threshold:",
+    "                if lower >= threshold:",
+    "tests/test_sass_command_life.py::test_command_cycles_cross_the_actual_59000_reference"
+  ],
+  [
+    "command_life_resolves_censored_below_limit_as_complete",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "elif upper is not None and upper <= threshold and not (\n                    item.left_censored or item.right_censored\n                ):",
+    "elif upper is not None and upper <= threshold:",
+    "tests/test_sass_command_life.py::test_atomic_head_swap_and_boundary_censoring"
+  ],
+  [
+    "command_life_lets_clock_roundoff_create_exceedance",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "                if lower > threshold:",
+    "                if exact > threshold:",
+    "tests/test_sass_command_life.py::test_decimal_clock_representation_near_duration_limit_requires_review"
+  ],
+  [
+    "command_life_project_ignores_head_exceedance",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            if any(check.status == \"exceeds_reference\" for check in command_review.comparisons):",
+    "            if False:",
+    "tests/test_sass_command_life.py::test_project_archives_history_and_blocks_a_head_exceedance_hidden_by_mean"
+  ],
+  [
+    "command_life_project_ignores_parallel_head_mismatch",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            if command_review.peak_simultaneous_open > config.firing_count:",
+    "            if False:",
+    "tests/test_sass_command_life.py::test_project_flags_peak_concurrency_and_requires_every_installed_head"
+  ],
+  [
+    "command_life_accepts_two_transitions_per_head_at_one_tick",
+    "src/rocket_propulsion/studies/sass/command_life.py",
+    "            if head not in total or head in seen:",
+    "            if head not in total:",
+    "tests/test_sass_command_life.py::test_ambiguous_or_inconsistent_transitions_cannot_produce_evidence[commands0]"
+  ],
+  [
+    "catalogue_life_treats_repeated_allocations_as_one_continuous_burn",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            if item.count == 1\n",
+    "            if True\n",
+    "tests/test_sass_studies.py::ProjectTests::test_continuous_burn_limit_is_not_applied_to_aggregated_or_rotating_heads"
+  ],
+  [
+    "catalogue_life_assumes_all_heads_are_fixed_despite_spares",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            and config.installed_count == config.firing_count):",
+    "            and True):",
+    "tests/test_sass_studies.py::ProjectTests::test_continuous_burn_limit_is_not_applied_to_aggregated_or_rotating_heads"
+  ],
+  [
+    "catalogue_life_assumes_intermittent_operation_is_continuous",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "if (sizing is not None and config.duty_fraction.value == 1.0",
+    "if (sizing is not None",
+    "tests/test_sass_studies.py::ProjectTests::test_continuous_burn_limit_is_not_applied_to_aggregated_or_rotating_heads"
+  ],
+  [
+    "catalogue_life_drops_simultaneously_firing_heads_from_accumulation",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "         Fraction(config.firing_count, installed), True,",
+    "         Fraction(1, installed), True,",
+    "tests/test_sass_studies.py::ProjectTests::test_accumulated_burn_reference_uses_simultaneous_and_installed_counts"
+  ],
+  [
+    "catalogue_life_charges_retained_propellant_as_throughput",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "summary.get(\"consumed_propellant\"),",
+    "summary.get(\"loaded_propellant\"),",
+    "tests/test_sass_studies.py::ProjectTests::test_throughput_uses_consumed_propellant_and_impulse_uses_scalar_load"
+  ],
+  [
+    "catalogue_life_keeps_exceeded_alternative_ranked",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "        replace(score, eligibility=\"incomplete\", score=None)",
+    "        score",
+    "tests/test_sass_studies.py::ProjectTests::test_continuous_burn_limit_is_not_applied_to_aggregated_or_rotating_heads"
+  ],
+  [
+    "catalogue_life_transfers_single_burn_limit_between_variants",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "_field(\"single_burn_life\", \"upper_bound\", None, 8 * 3600,",
+    "_field(\"single_burn_life\", \"upper_bound\", None, 12 * 3600,",
+    "tests/test_sass_studies.py::ProjectTests::test_throughput_uses_consumed_propellant_and_impulse_uses_scalar_load"
+  ],
+  [
+    "catalog_pairs_nominals_at_different_conditions",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "        if (force is None or isp is None or force.nominal_point_id is None\n                or force.nominal_point_id != isp.nominal_point_id):",
+    "        if force is None or isp is None:",
+    "tests/test_sass_studies.py::EvidenceTests::test_nominal_labels_do_not_pair_different_operating_points_or_sources"
+  ],
+  [
+    "catalog_pairs_nominals_from_different_sources",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "        if not {citation.source_id for citation in force.upper.citations}.intersection(\n            citation.source_id for citation in isp.upper.citations\n        ):",
+    "        if False:",
+    "tests/test_sass_studies.py::EvidenceTests::test_nominal_labels_do_not_pair_different_operating_points_or_sources"
+  ],
+  [
+    "catalog_reports_flow_range_ceiling_as_nominal",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    if reported_field is not None and reported_field.kind == \"nominal\":",
+    "    if reported_field is not None:",
+    "tests/test_sass_studies.py::EvidenceTests::test_study_point_cannot_publish_a_flow_range_endpoint_as_nominal"
+  ],
+  [
+    "catalog_converts_through_overflowed_nominal_flow_denominator",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    return Fraction(force_value) / (Fraction(STANDARD_GRAVITY_M_S2) * Fraction(isp_value))",
+    "    return Fraction(force_value / (STANDARD_GRAVITY_M_S2 * isp_value))",
+    "tests/test_sass_studies.py::EvidenceTests::test_nominal_flow_preserves_finite_result_across_intermediate_overflow"
+  ],
+  [
+    "catalog_disguises_reactor_preheat_as_general_power",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "_field(\"reactor_preheat_power\", \"range\", 8, 10, \"W\", \"ECAPS-1N-BRADFORD\",",
+    "_field(\"power\", \"range\", 8, 10, \"W\", \"ECAPS-1N-BRADFORD\",",
+    "tests/test_sass_studies.py::EvidenceTests::test_ecaps_sources_preserve_distinct_isp_and_preheat_power_scope"
+  ],
+  [
+    "catalog_exports_newer_record_than_the_one_used_for_sizing",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "\"catalog_record\": asdict(item.catalog_record),",
+    "\"catalog_record\": asdict(thruster(item.candidate.catalog_key)),",
+    "tests/test_sass_studies.py::ProjectTests::test_old_study_cannot_export_a_newer_catalogue_record"
+  ],
+  [
+    "catalog_uses_unchecked_component_mass_in_bus_budget",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            installed_mass = quantity(component_mass, \"kg\", strictly_positive=True)",
+    "            installed_mass = component_mass.value",
+    "tests/test_sass_studies.py::ProjectTests::test_catalogue_mass_with_wrong_units_or_sign_cannot_enter_bus_budget"
+  ],
+  [
+    "validation_ignores_archived_model_bytes",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if model_digest != evidence.model_sha256:",
+    "    if False:",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_pass_requires_declared_archives_and_actual_matching_bytes"
+  ],
+  [
+    "validation_ignores_approved_prediction_archive_digest",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if output_digest != approved_digest:",
+    "    if False:",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_pass_requires_declared_archives_and_actual_matching_bytes"
+  ],
+  [
+    "validation_grades_missing_model_run_archives",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        status = \"not_declared\" if approved_digest is None else \"missing_archives\"\n        excluded = {} if approved_digest is None else dict.fromkeys(matched, \"missing_model_run_archives\")",
+    "        status = \"not_declared\"\n        excluded = {}",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_pass_requires_declared_archives_and_actual_matching_bytes"
+  ],
+  [
+    "validation_trusts_prediction_without_matching_archive_row",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        elif row != (sample.condition_record, sample.predicted.unit, sample.predicted.value, bound):",
+    "        elif False:",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_approved_row_cannot_replace_prediction_or_bound_from_same_run"
+  ],
+  [
+    "validation_accepts_prediction_archive_for_wrong_model_revision",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if any(payload[key] != value for key, value in header.items()):",
+    "    if False:",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_hash_match_does_not_override_schema_or_configuration_identity"
+  ],
+  [
+    "validation_accepts_duplicate_archive_sample_ids",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        if identifier in result:",
+    "        if False:",
+    "tests/test_sass_validation.py::ArchivedPredictionAttacks::test_hash_match_does_not_override_schema_or_configuration_identity"
+  ],
+  [
+    "validation_ignores_changed_reviewed_sample",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "elif actual != expected:",
+    "elif False:",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_archived_file_hash_alone_does_not_validate_an_edited_row"
+  ],
+  [
+    "validation_accepts_unreviewed_numeric_row",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "excluded[sample.identifier] = \"missing_reviewed_sample_sha256\"",
+    "pass",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_independent_row_review_cannot_follow_a_replaced_archive_or_model"
+  ],
+  [
+    "validation_omits_measurement_bound_from_review",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    payload: dict[str, object] = {\n        \"schema\": \"rocket-propulsion-validation-sample-v1\",",
+    "    sample_data.pop(\"measurement_bound\")\n    payload: dict[str, object] = {\n        \"schema\": \"rocket-propulsion-validation-sample-v1\",",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_archived_file_hash_alone_does_not_validate_an_edited_row"
+  ],
+  [
+    "validation_omits_raw_archive_identity_from_review",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        \"schema\": \"rocket-propulsion-validation-sample-v1\",\n        \"test_article_id\": evidence.test_article_id,\n        \"raw_data_sha256\": evidence.raw_data_sha256,",
+    "        \"schema\": \"rocket-propulsion-validation-sample-v1\",\n        \"test_article_id\": evidence.test_article_id,\n        \"raw_data_sha256\": \"ignored\",",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_independent_row_review_cannot_follow_a_replaced_archive_or_model"
+  ],
+  [
+    "validation_omits_model_digest_from_review",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        \"model_sha256\": evidence.model_sha256,\n        \"calibration_sample_ids\": sorted",
+    "        \"model_sha256\": \"ignored\",\n        \"calibration_sample_ids\": sorted",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_independent_row_review_cannot_follow_a_replaced_archive_or_model"
+  ],
+  [
+    "validation_omits_domain_review_decision",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    sample_data = asdict(sample)",
+    "    sample_data = asdict(sample)\n    sample_data[\"in_validation_domain\"] = True",
+    "tests/test_sass_validation.py::ValidationTranscriptAttacks::test_archived_file_hash_alone_does_not_validate_an_edited_row"
+  ],
+  [
+    "validation_ignores_missing_planned_measurements",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if missing or unexpected or mismatches",
+    "if unexpected or mismatches",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_missing_local_sensor_cannot_inherit_aggregate_peak_agreement"
+  ],
+  [
+    "validation_ignores_unplanned_measurements_in_coverage",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if missing or unexpected or mismatches",
+    "if missing or mismatches",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_scope_and_allowance_cannot_be_changed_by_result_rows"
+  ],
+  [
+    "validation_accepts_an_inflated_error_allowance",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if sample.allowable_error.value != target.allowable_error.value:",
+    "if False:",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_scope_and_allowance_cannot_be_changed_by_result_rows"
+  ],
+  [
+    "validation_accepts_a_different_test_condition",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if sample.condition_record != target.condition_record:",
+    "if False:",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_scope_and_allowance_cannot_be_changed_by_result_rows"
+  ],
+  [
+    "validation_accepts_a_different_measurand_unit",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if sample.measured.unit != target.allowable_error.unit:",
+    "if False:",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_scope_and_allowance_cannot_be_changed_by_result_rows"
+  ],
+  [
+    "validation_allows_same_run_in_calibration_and_holdout",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if {target.condition_record for target in targets}.intersection(calibration):",
+    "if False:",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_same_run_cannot_cross_calibration_boundary_under_a_new_sensor_id"
+  ],
+  [
+    "validation_ignores_unreported_calibration_conditions",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "evidence.calibration_sample_ids and not plan.calibration_condition_records",
+    "False",
+    "tests/test_sass_validation.py::ValidationCoverageAttacks::test_same_run_cannot_cross_calibration_boundary_under_a_new_sensor_id"
+  ],
+  [
+    "trajectory_skips_protection_after_profile_jump",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "        if cutoff_id is None:\n            cutoff_id = next((identifier",
+    "        if cutoff_id is None and time == 0.0:\n            cutoff_id = next((identifier",
+    "tests/test_regulated_feed_trajectory.py::test_demand_jump_trips_pressure_cutoff_at_exact_profile_boundary[4.0]"
+  ],
+  [
+    "trajectory_uses_right_motor_limit_at_segment_end",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "            side = \"left\" if epoch == active_segment.end_time_s else \"right\"",
+    "            side = \"right\"",
+    "tests/test_regulated_feed_trajectory.py::test_nominal_stop_uses_left_limit_and_burn_cannot_restart_during_coast"
+  ],
+  [
+    "trajectory_queries_negative_trial_inventory_as_physical",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "        if trial and liquid <= 0.0:",
+    "        if False:",
+    "tests/test_regulated_feed_trajectory.py::test_reserve_root_with_solver_overshoot_cannot_publish_negative_or_consumed_reserve"
+  ],
+  [
+    "trajectory_discards_gravity_after_motor_cutoff",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "        return (*values[3:6], *gravity(values), *gas.derivative.as_tuple())",
+    "        return (*values[3:6], 0.0, 0.0, 0.0, *gas.derivative.as_tuple())",
+    "tests/test_regulated_feed_trajectory.py::test_coast_retains_central_gravity_against_exact_circular_orbit"
+  ],
+  [
+    "trajectory_continues_liquid_withdrawal_on_coast",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "        gas = feed_system.evaluate(feed_state(values), 0.0)",
+    "        gas = feed_system.evaluate(feed_state(values), 0.01)",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_and_coast_match_sealed_adiabatic_tank_and_rocket_equation[0.07]"
+  ],
+  [
+    "trajectory_refuses_pressure_map_boundary_trials",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "                for_pressure_event_location=True,",
+    "                for_pressure_event_location=False,",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_map_lower_edge_stops_before_injector_protection_and_allows_bracketing"
+  ],
+  [
+    "trajectory_reintroduces_flow_scale_floor_for_tiny_motor",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "                mass_flow_scale_floor_kg_s=0.0,",
+    "                mass_flow_scale_floor_kg_s=1.0,",
+    "tests/test_regulated_feed_trajectory.py::test_small_nonzero_flow_cannot_accelerate_without_draining_the_tank"
+  ],
+  [
+    "trajectory_skips_safe_to_unsafe_brackets",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "            if bracket_value <= 0.0:",
+    "            if False:",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_and_coast_match_sealed_adiabatic_tank_and_rocket_equation[0.07]"
+  ],
+  [
+    "trajectory_ignores_recovering_margin",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "            if left_rates[index] < 0.0 <= right_rates[index]:",
+    "            if False:",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_during_underpressure_excursion_with_safe_segment_endpoints[grazing]"
+  ],
+  [
+    "trajectory_ignores_time_dependent_flow_in_pressure_rate",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "            injector_rate = ((tank_rate + line_term)",
+    "            injector_rate = ((tank_rate)",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_during_underpressure_excursion_with_safe_segment_endpoints[grazing]"
+  ],
+  [
+    "trajectory_chooses_later_crossing_in_same_scan_interval",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "            return min(roots)",
+    "            return max(roots)",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_during_underpressure_excursion_with_safe_segment_endpoints[grazing-before-dry-mass]"
+  ],
+  [
+    "trajectory_reverses_bottle_margin_rate",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "                FeedEventKind.BOTTLE_PRESSURE_MARGIN: bottle_rate - tank_rate,",
+    "                FeedEventKind.BOTTLE_PRESSURE_MARGIN: tank_rate - bottle_rate,",
+    "tests/test_regulated_feed_trajectory.py::test_bottle_pressure_margin_cuts_at_first_of_two_thermal_crossings"
+  ],
+  [
+    "trajectory_uses_fixed_absolute_root_time_tolerance",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "    root_absolute_tolerance = nextafter(0.0, 1.0)",
+    "    root_absolute_tolerance = 8.881784197001252e-16",
+    "tests/test_regulated_feed_trajectory.py::test_pressure_cutoff_during_underpressure_excursion_with_safe_segment_endpoints[rescaled-time]"
+  ],
+  [
+    "trajectory_inverts_upper_performance_margin",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "                           -map_upper.event_value(injector, state, demand)))",
+    "                           map_upper.event_value(injector, state, demand)))",
+    "tests/test_regulated_feed_trajectory.py::test_heated_sealed_tank_crosses_the_earliest_upper_pressure_bound[performance:pressure-maximum-2200000.0]"
+  ],
+  [
+    "trajectory_requests_motor_before_checking_initial_inventory",
+    "src/rocket_propulsion/integrations/regulated_feed_trajectory.py",
+    "        if current[6] <= config.minimum_propellant_mass_kg:",
+    "        if False:",
+    "tests/test_regulated_feed_trajectory.py::test_initial_unsafe_inventory_and_gas_cannot_request_engine_flow[empty]"
+  ],
+  [
+    "transient_omit_interior_peak",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "        peak_hi = max(peak_hi, *(value for _, value in upper))",
+    "        peak_hi = max(peak_hi, hi1)",
+    "tests/test_sass_transient_observation.py::test_identical_samples_hide_the_largest_pressure_peak"
+  ],
+  [
+    "transient_use_trapezoid_between_samples",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    if slew == 0:\n        return ((Fraction(0), left), (elapsed, right))",
+    "    if slew >= 0:\n        return ((Fraction(0), left), (elapsed, right))",
+    "tests/test_sass_transient_observation.py::test_identical_samples_hide_the_largest_pressure_peak"
+  ],
+  [
+    "transient_midpoint_for_asymmetric_cones",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    crossing = (right - left + gradient * elapsed) / (2 * gradient)",
+    "    crossing = elapsed / 2",
+    "tests/test_sass_transient_observation.py::test_asymmetric_cone_crossing_at_a_subsample_time"
+  ],
+  [
+    "transient_missing_start_ignored",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "first == stop or ticks[first] != start or ticks[stop - 1] != end",
+    "first == stop or ticks[stop - 1] != end",
+    "tests/test_sass_transient_observation.py::test_missing_edges_gaps_and_missing_slew_never_publish_bounds"
+  ],
+  [
+    "transient_missing_end_ignored",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "first == stop or ticks[first] != start or ticks[stop - 1] != end",
+    "first == stop or ticks[first] != start",
+    "tests/test_sass_transient_observation.py::test_missing_edges_gaps_and_missing_slew_never_publish_bounds"
+  ],
+  [
+    "transient_gap_ignored",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    if max(gaps) > trace.max_gap_ticks:",
+    "    if min(gaps) > trace.max_gap_ticks:",
+    "tests/test_sass_transient_observation.py::test_missing_edges_gaps_and_missing_slew_never_publish_bounds"
+  ],
+  [
+    "transient_missing_slew_defaults_to_point",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "        return TransientReview(\"missing_slew\", trace, window, review_record,\n                               positive_impulse_start_ticks=starts)",
+    "        return TransientReview(\"bounded\", trace, window, review_record)",
+    "tests/test_sass_transient_observation.py::test_missing_edges_gaps_and_missing_slew_never_publish_bounds"
+  ],
+  [
+    "transient_global_feasibility_bypassed",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    if not _tighten(ranges, steps, slew):",
+    "    if False and not _tighten(ranges, steps, slew):",
+    "tests/test_sass_transient_observation.py::test_pairwise_feasibility_does_not_establish_a_common_middle_value"
+  ],
+  [
+    "transient_future_constraint_ignored",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    for indices in (range(1, len(ranges)), range(len(ranges) - 2, -1, -1)):",
+    "    for indices in (range(1, len(ranges)),):",
+    "tests/test_sass_transient_observation.py::test_late_constraint_tightens_earlier_samples_even_with_zero_slew"
+  ],
+  [
+    "transient_tick_seconds_dropped",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "    steps = [gap * period for gap in gaps]",
+    "    steps = [Fraction(gap) for gap in gaps]",
+    "tests/test_sass_transient_observation.py::test_clock_uses_exact_tick_differences_and_requested_window"
+  ],
+  [
+    "transient_forward_impulse_cancels",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "            positive_lo += _area(lower, positive_only=True, start_at=latest_offset)",
+    "            positive_lo += _area(lower, positive_only=False, start_at=latest_offset)",
+    "tests/test_sass_transient_observation.py::test_reverse_thrust_cannot_erase_forward_impulse"
+  ],
+  [
+    "transient_upper_endpoint_rounds_inward",
+    "src/rocket_propulsion/studies/sass/rational_numerics.py",
+    "    if upward and Fraction(binary) < value:",
+    "    if upward and Fraction(binary) > value:",
+    "tests/test_sass_transient_observation.py::test_outward_rounding_keeps_nonzero_subnormal_area_enclosed"
+  ],
+  [
+    "replay_bypass_missing_archive",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        return _TransientReplay(\n            dict.fromkeys(matched & targets.keys(), \"missing_transient_archive\"),\n            {\"status\": \"missing_archive\", \"required_sample_ids\": sorted(targets)}, {}, {},\n        )",
+    "        return _TransientReplay({}, {\"status\": \"not_declared\"}, {}, {})",
+    "tests/test_sass_transient_validation.py::test_no_archive_cannot_be_treated_as_a_verified_transcription"
+  ],
+  [
+    "replay_allow_measurement_understatement",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                  or sample.measurement_bound.value != result.absolute_error):",
+    "                  or False):",
+    "tests/test_sass_transient_validation.py::test_reapproved_understatement_still_fails_raw_replay"
+  ],
+  [
+    "replay_allow_measurement_center_change",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "elif (sample.measurement_bound is None or sample.measured.value != result.value",
+    "elif (sample.measurement_bound is None or False",
+    "tests/test_sass_transient_validation.py::test_reapproved_understatement_still_fails_raw_replay"
+  ],
+  [
+    "replay_channel_can_cross_runs",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        trace = channels.get((sample.condition_record, target.channel_id))",
+    "        trace = next((t for (_, c), t in channels.items() if c == target.channel_id), None)",
+    "tests/test_sass_transient_validation.py::test_synchronized_channel_name_cannot_cross_physical_runs"
+  ],
+  [
+    "replay_disable_archive_reconstruction_hash",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if sha256(transient_archive_bytes(run)).hexdigest() != evidence.raw_data_sha256:",
+    "    if False and sha256(transient_archive_bytes(run)).hexdigest() != evidence.raw_data_sha256:",
+    "tests/test_sass_transient_validation.py::test_original_bytes_and_reconstructed_trace_are_both_bound"
+  ],
+  [
+    "replay_archive_ignores_acquisition_review",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "            \"acquisition_review_record\": trace.acquisition_review_record,",
+    "            \"acquisition_review_record\": \"\",",
+    "tests/test_sass_transient_validation.py::test_original_bytes_and_reconstructed_trace_are_both_bound"
+  ],
+  [
+    "replay_digest_ignores_target_window",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        payload[\"transient_target\"] = asdict(transient_target)",
+    "        payload[\"transient_target\"] = {\"channel_id\": transient_target.channel_id}",
+    "tests/test_sass_transient_validation.py::test_same_numeric_value_cannot_reuse_a_digest_after_recipe_change"
+  ],
+  [
+    "replay_uses_signed_instead_of_forward_impulse",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "        \"positive_impulse\": review.positive_impulse_ns,",
+    "        \"positive_impulse\": review.signed_integral,",
+    "tests/test_sass_transient_validation.py::test_valid_pressure_and_fixed_impulse_replay_on_same_run"
+  ],
+  [
+    "replay_rounds_recentered_radius_inward",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    radius = outward_endpoint(max(Fraction(center) - lo, hi - Fraction(center)), upward=True)",
+    "    radius = outward_endpoint(max(Fraction(center) - lo, hi - Fraction(center)), upward=False)",
+    "tests/test_sass_transient_validation.py::test_midpoint_rounding_cannot_shrink_the_transient_interval"
+  ],
+  [
+    "replay_accepts_assumed_clock_or_slew",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    if trace.tick_period.assumption_notes or slew.assumption_notes:",
+    "    if trace.tick_period.assumption_notes and slew.assumption_notes:",
+    "tests/test_sass_transient_validation.py::test_incomplete_acquisition_cannot_supply_a_measurement"
+  ],
+  [
+    "replay_mislabeled_pressure_time_unit",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    unit = trace.unit if target.metric == \"peak\" else f\"{trace.unit}*s\"",
+    "    unit = trace.unit",
+    "tests/test_sass_transient_validation.py::test_metric_dimensions_and_sign_do_not_cross"
+  ],
+  [
+    "replay_archive_accepts_noncanonical_bytes",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    if transient_archive_bytes(run) != data:",
+    "    if False and transient_archive_bytes(run) != data:",
+    "tests/test_sass_transient_validation.py::test_archive_reader_rejects_noncanonical_and_ambiguous_records"
+  ],
+  [
+    "shutdown_uses_first_closure",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "    last = max(ticks.values())",
+    "    last = min(ticks.values())",
+    "tests/test_sass_shutdown_observation.py::test_last_physical_closure_and_both_clock_errors_anchor_impulse"
+  ],
+  [
+    "shutdown_uses_command_timestamps",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "    last = max(ticks.values())",
+    "    last = max(command.tick for command in commands)",
+    "tests/test_sass_shutdown_observation.py::test_last_physical_closure_and_both_clock_errors_anchor_impulse"
+  ],
+  [
+    "shutdown_force_clock_error_ignored",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "    total_error = valves.max_relative_timing_error_ticks + sync_error",
+    "    total_error = valves.max_relative_timing_error_ticks",
+    "tests/test_sass_shutdown_observation.py::test_last_physical_closure_and_both_clock_errors_anchor_impulse"
+  ],
+  [
+    "shutdown_unobserved_closure_falls_back_to_command",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "    if len(ticks) != len(closures) or heads.intersection(valves.initial_state_mismatch_head_ids):",
+    "    ticks = {command.head_id: ticks.get(command.head_id, command.tick) for command in commands}\n    if heads.intersection(valves.initial_state_mismatch_head_ids):",
+    "tests/test_sass_shutdown_observation.py::test_no_command_based_fallback_when_physical_closure_is_unresolved"
+  ],
+  [
+    "shutdown_valve_tail_coverage_ignores_clock_error",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "end + total_error > valves.duration_ticks",
+    "end > valves.duration_ticks",
+    "tests/test_sass_shutdown_observation.py::test_valve_and_force_records_both_cover_the_tail"
+  ],
+  [
+    "shutdown_ignores_reopening_before_final_close",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "event.head_id in heads and ticks[event.head_id] < event.tick",
+    "event.head_id in heads and last < event.tick",
+    "tests/test_sass_shutdown_observation.py::test_reopening_before_the_last_closure_invalidates_shared_shutdown"
+  ],
+  [
+    "shutdown_opening_at_uncertain_tail_boundary_ignored",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "           and event.tick - total_error <= end for event in observed.history.commands):",
+    "           and event.tick - total_error < end for event in observed.history.commands):",
+    "tests/test_sass_shutdown_observation.py::test_reopening_within_clock_error_at_tail_end_is_not_outside"
+  ],
+  [
+    "shutdown_later_open_command_ignored",
+    "src/rocket_propulsion/studies/sass/shutdown_observation.py",
+    "           and event.tick - sync_error <= end for event in commanded.commands):",
+    "           and event.tick - sync_error < end for event in commanded.commands):",
+    "tests/test_sass_shutdown_observation.py::test_issued_reopening_at_tail_boundary_is_a_new_condition"
+  ],
+  [
+    "shutdown_bounds_both_use_earliest_closure",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "            positive_lo += _area(lower, positive_only=True, start_at=latest_offset)",
+    "            positive_lo += _area(lower, positive_only=True, start_at=earliest_offset)",
+    "tests/test_sass_shutdown_observation.py::test_analytic_linear_path_for_all_uncertain_closure_locations"
+  ],
+  [
+    "shutdown_subsample_start_is_rounded_to_old_left_force",
+    "src/rocket_propulsion/studies/sass/transient_observation.py",
+    "                y0 += (y1 - y0) * (start_at - left) / (right - left)",
+    "                y0 += 0",
+    "tests/test_sass_shutdown_observation.py::test_subsample_closure_does_not_erase_between_sample_force"
+  ],
+  [
+    "shutdown_replay_uses_valve_from_wrong_experiment",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        valve = valve_acquisitions.get(sample.condition_record)",
+    "        valve = next(iter(valve_acquisitions.values()), None)",
+    "tests/test_sass_shutdown_replay.py::test_no_valve_record_or_other_condition_cannot_supply_closure"
+  ],
+  [
+    "shutdown_replay_allows_missing_valve_record",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            result = (\"missing_archived_valve_acquisition\" if valve is None\n                      else shutdown_measurement(trace, target, valve))",
+    "            result = (TransientMeasurement(\"N*s\", sample.measured.value, 4.0, (10.0, 18.0)) if valve is None\n                      else shutdown_measurement(trace, target, valve))",
+    "tests/test_sass_shutdown_replay.py::test_no_valve_record_or_other_condition_cannot_supply_closure"
+  ],
+  [
+    "shutdown_replay_digest_omits_selected_valves",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        payload[\"transient_target\"] = asdict(transient_target)",
+    "        recipe_fields = asdict(transient_target)\n        if isinstance(transient_target, ShutdownValidationTarget):\n            recipe_fields.pop(\"close_commands\")\n        payload[\"transient_target\"] = recipe_fields",
+    "tests/test_sass_shutdown_replay.py::test_review_digest_binds_recipe_even_for_unchanged_numerical_result"
+  ],
+  [
+    "shutdown_replay_archive_omits_valve_clock_review",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    data = asdict(row)\n    data[\"commanded\"][\"tick_period\"][\"value\"]",
+    "    data = asdict(row)\n    data[\"observed\"][\"clock_alignment_record\"] = \"\"\n    data[\"commanded\"][\"tick_period\"][\"value\"]",
+    "tests/test_sass_shutdown_replay.py::test_archived_alignment_and_observed_position_are_hash_bound"
+  ],
+  [
+    "shutdown_replay_archive_omits_observed_valve_position",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    data = asdict(row)\n    data[\"commanded\"][\"tick_period\"][\"value\"]",
+    "    data = asdict(row)\n    data[\"observed\"][\"history\"][\"commands\"] = []\n    data[\"commanded\"][\"tick_period\"][\"value\"]",
+    "tests/test_sass_shutdown_replay.py::test_archived_alignment_and_observed_position_are_hash_bound"
+  ],
+  [
+    "shutdown_replay_accepts_assumed_observed_clock",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "        trace.tick_period, slew, valve.commanded.tick_period, valve.observed.history.tick_period,",
+    "        trace.tick_period, slew, valve.commanded.tick_period,",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_input_does_not_replace_missing_closure_or_justify_assumed_clock"
+  ],
+  [
+    "shutdown_replay_overwrites_late_timing_failure",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "final_closure_ticks=review.final_closure_ticks, valve_timing_status=review.valve_review.status,",
+    "final_closure_ticks=review.final_closure_ticks, valve_timing_status=\"pass\",",
+    "tests/test_sass_shutdown_replay.py::test_late_closure_can_agree_with_prediction_but_keeps_timing_failure"
+  ],
+  [
+    "shutdown_replay_emits_valve_data_under_legacy_schema",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "        data[\"schema\"] = \"rocket-propulsion-transient-run-v2\"",
+    "        data[\"schema\"] = \"rocket-propulsion-transient-run-v1\"",
+    "tests/test_sass_shutdown_replay.py::test_shutdown_archive_roundtrip_preserves_actual_closed_window"
+  ],
+  [
+    "physical_limit_upper_exclusive",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "minimum <= lo and hi <= maximum",
+    "minimum <= lo and hi < maximum",
+    "tests/test_sass_physical_acceptance.py::test_inclusive_limits_and_one_ulp_straddles_in_both_directions"
+  ],
+  [
+    "physical_limit_lower_exclusive",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "minimum <= lo and hi <= maximum",
+    "minimum < lo and hi <= maximum",
+    "tests/test_sass_physical_acceptance.py::test_inclusive_limits_and_one_ulp_straddles_in_both_directions"
+  ],
+  [
+    "physical_limit_overlap_treated_as_pass",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "minimum <= lo and hi <= maximum",
+    "lo <= maximum and hi >= minimum",
+    "tests/test_sass_physical_acceptance.py::test_inclusive_limits_and_one_ulp_straddles_in_both_directions"
+  ],
+  [
+    "physical_gate_uses_widened_symmetric_bounds",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            lo, hi = measurement.enclosure",
+    "            lo = Fraction(measurement.value) - Fraction(measurement.absolute_error)\n            hi = Fraction(measurement.value) + Fraction(measurement.absolute_error)",
+    "tests/test_sass_physical_acceptance.py::test_physical_band_uses_original_outward_interval_not_symmetrized_row"
+  ],
+  [
+    "physical_criteria_gate_depends_on_model_archive",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    physical_review = _check_physical_acceptance(plan, replay, exclusions)",
+    "    physical_review = _check_physical_acceptance(plan, _TransientReplay(replay.exclusions, replay.report, {key: value for key, value in replay.measurements.items() if key not in archive_exclusions}, replay.valve_timing), exclusions)",
+    "tests/test_sass_physical_acceptance.py::test_matching_prediction_and_missing_model_archive_cannot_hide_physical_failure"
+  ],
+  [
+    "physical_criteria_digest_omits_limits_and_approval",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        payload[\"physical_criteria\"] = limits",
+    "        payload[\"physical_criteria\"] = {}",
+    "tests/test_sass_physical_acceptance.py::test_edited_physical_limit_or_approval_cannot_reuse_prior_review"
+  ],
+  [
+    "physical_gate_ignores_failed_valve_timing",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        timing = timing_review.status if isinstance(timing_review, ValveResponseReview) else \"unassessed\"",
+    "        timing = \"pass\" if isinstance(timing_review, ValveResponseReview) else \"unassessed\"",
+    "tests/test_sass_physical_acceptance.py::test_timing_failure_dominates_passing_band_and_matching_prediction"
+  ],
+  [
+    "physical_gate_missing_measurement_treated_as_pass",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        band = \"unassessed\"\n        if measurement is not None:",
+    "        band = \"pass\"\n        if measurement is not None:",
+    "tests/test_sass_physical_acceptance.py::test_absent_required_measurement_cannot_turn_a_partial_pass_into_complete_pass"
+  ],
+  [
+    "physical_gate_missing_measurement_hides_a_confirmed_failure",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    status = (\"not_declared\" if not rows else \"fail\" if \"fail\" in states else",
+    "    status = (\"not_declared\" if not rows else \"fail\" if states == {\"fail\"} else",
+    "tests/test_sass_physical_acceptance.py::test_absent_required_measurement_cannot_turn_a_partial_pass_into_complete_pass"
+  ],
+  [
+    "valve_acceptance_no_force_hides_timing",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        if isinstance(target, ShutdownValidationTarget) and criteria is not None and criteria.require_valve_timing:",
+    "        if (trace is not None and isinstance(target, ShutdownValidationTarget)\n                and criteria is not None and criteria.require_valve_timing):",
+    "tests/test_sass_valve_acceptance.py::test_confirmed_late_close_survives_force_channel_absence"
+  ],
+  [
+    "valve_acceptance_missing_thrust_band_treated_as_pass",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    status = (\"fail\" if \"fail\" in states else \"pass\" if states == {\"pass\"} else\n              \"indeterminate\" if \"indeterminate\" in states else \"unassessed\")",
+    "    status = (\"fail\" if \"fail\" in states else \"pass\" if \"pass\" in states else\n              \"indeterminate\" if \"indeterminate\" in states else \"unassessed\")",
+    "tests/test_sass_valve_acceptance.py::test_passing_timing_only_criterion_does_not_supply_an_impulse"
+  ],
+  [
+    "valve_acceptance_reopens_but_force_refusal_hides_it",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        if isinstance(result, str):\n            exclusions[sample.identifier] = result",
+    "        if isinstance(result, str):\n            valve_timing.pop(sample.identifier, None)\n            exclusions[sample.identifier] = result",
+    "tests/test_sass_valve_acceptance.py::test_unexpected_reopening_remains_failure_even_when_tail_is_unassessable"
+  ],
+  [
+    "valve_acceptance_wrong_experiment_supplies_timing",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        valve = valve_acquisitions.get(sample.condition_record)",
+    "        valve = next(iter(valve_acquisitions.values()), None)",
+    "tests/test_sass_valve_acceptance.py::test_unreviewed_clock_or_substituted_condition_cannot_supply_timing"
+  ],
+  [
+    "valve_acceptance_assumed_clock_clears_admission",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    if command_clock.assumption_notes or observation_clock.assumption_notes:",
+    "    if command_clock.assumption_notes and observation_clock.assumption_notes:",
+    "tests/test_sass_valve_acceptance.py::test_unreviewed_clock_or_substituted_condition_cannot_supply_timing"
+  ],
+  [
+    "valve_acceptance_bad_force_transcription_masks_timing",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                exclusions[sample.identifier] = \"replayed_transient_measurement_mismatch\"",
+    "                valve_timing.pop(sample.identifier, None)\n                exclusions[sample.identifier] = \"replayed_transient_measurement_mismatch\"",
+    "tests/test_sass_valve_acceptance.py::test_force_transcription_mismatch_cannot_erase_verified_timing"
+  ],
+  [
+    "valve_acceptance_invented_close_is_admitted",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    if not set(target.close_commands).issubset(valve.commanded.commands):\n        return \"shutdown_close_not_archived\"\n    command_clock",
+    "    if False and not set(target.close_commands).issubset(valve.commanded.commands):\n        return \"shutdown_close_not_archived\"\n    command_clock",
+    "tests/test_sass_valve_acceptance.py::test_required_timing_still_requires_reviewed_recipe_and_selected_commands"
+  ],
+  [
+    "catalogue_flow_rank_ignores_conflict",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "            unresolved.append(\"Calculated nominal mass flow falls outside the published range. Review before ranking.\")\n            catalogue_review_needed.add(config.identifier)",
+    "            unresolved.append(\"Calculated nominal mass flow falls outside the published range. Review before ranking.\")",
+    "tests/test_sass_catalogue_flow.py::test_manufacturer_1n_conflict_is_retained_but_cannot_win_trade"
+  ],
+  [
+    "catalogue_flow_uses_reported_nominal_instead_of_equation",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    flow = _closed_flow(quantity(force, \"N\", strictly_positive=True),\n                        quantity(isp, \"s\", strictly_positive=True))",
+    "    flow = Fraction(operating.get(\"reported_mass_flow\").value)",
+    "tests/test_sass_catalogue_flow.py::test_manufacturer_1n_conflict_is_retained_but_cannot_win_trade"
+  ],
+  [
+    "catalogue_flow_can_mix_sources",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    if not set.intersection(*cited):",
+    "    if not set.union(*cited):",
+    "tests/test_sass_catalogue_flow.py::test_flow_comparison_does_not_assume_endpoint_from_different_sources"
+  ],
+  [
+    "catalogue_flow_rank_ignores_low_flow",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "flow_check.status in (\"above_published_range\", \"below_published_range\")",
+    "flow_check.status == \"above_published_range\"",
+    "tests/test_sass_catalogue_flow.py::test_below_range_also_blocks_ranking_without_removing_budget"
+  ],
+  [
+    "catalogue_flow_range_comparison_rounds_first",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    status: Literal[\"below_published_range\", \"above_published_range\", \"within_published_range\"] = (",
+    "    flow = Fraction(float(flow))\n    status: Literal[\"below_published_range\", \"above_published_range\", \"within_published_range\"] = (",
+    "tests/test_sass_catalogue_flow.py::test_exact_flow_outside_range_cannot_round_itself_inside"
+  ],
+  [
+    "catalogue_flow_upper_end_substitution",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "    hi = quantity(bounds.upper, \"kg/s\", strictly_positive=True)",
+    "    hi = quantity(bounds.lower, \"kg/s\", strictly_positive=True)",
+    "tests/test_sass_catalogue_flow.py::test_manufacturer_1n_conflict_is_retained_but_cannot_win_trade"
+  ],
+  [
+    "pressure_inlet_guesses_datum",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    if window.reference == \"absolute\":",
+    "    if window.reference == \"absolute\" or window.gauge_reference_lower is None:",
+    "tests/test_sass_pressure_interface.py::test_unreferenced_gauge_and_differential_do_not_match_absolute_nominal"
+  ],
+  [
+    "pressure_inlet_discards_gauge_reference_upper",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "high + Fraction(window.gauge_reference_upper.value)",
+    "high + Fraction(window.gauge_reference_lower.value)",
+    "tests/test_sass_pressure_interface.py::test_actual_gauge_reference_is_added_at_both_endpoints"
+  ],
+  [
+    "pressure_inlet_rounds_before_comparison",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    low, high = absolute\n    reported = (outward_endpoint(low, upward=False), outward_endpoint(high, upward=True))",
+    "    low, high = map(float, absolute)\n    reported = (outward_endpoint(low, upward=False), outward_endpoint(high, upward=True))",
+    "tests/test_sass_pressure_interface.py::test_nearby_window_is_not_rounded_onto_a_nominal_point"
+  ],
+  [
+    "pressure_inlet_assumes_unspecified_manufacturer_reference",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "source is None or source.pressure_reference != \"absolute\" or source.lower is None",
+    "source is None or source.lower is None",
+    "tests/test_sass_pressure_interface.py::test_unstated_manufacturer_datum_and_bipropellant_ports_stay_unassessed"
+  ],
+  [
+    "pressure_inlet_skips_missing_companion_port",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    return tuple(_inlet_check(record, port, by_port.get(port)) for port in inlet_ports(record))",
+    "    return tuple(_inlet_check(record, port, by_port.get(port)) for port in by_port)",
+    "tests/test_sass_pressure_interface.py::test_declared_port_limits_cannot_substitute_for_companion_port"
+  ],
+  [
+    "pressure_inlet_uses_pressure_from_other_port",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "field for field in record.fields if field.pressure_port == port",
+    "field for field in record.fields if field.pressure_port == \"fuel_inlet\"",
+    "tests/test_sass_pressure_interface.py::test_declared_port_limits_cannot_substitute_for_companion_port"
+  ],
+  [
+    "pressure_inlet_accepts_unpaired_nominal",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "                or source.nominal_point_id != record.field(\"thrust\").nominal_point_id",
+    "                or False",
+    "tests/test_sass_pressure_interface.py::test_nominal_pressure_at_unpaired_point_is_not_reused"
+  ],
+  [
+    "pressure_inlet_drops_rank_gate",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "                unresolved.append(f\"Review required for {check.port}: {check.reason}\")\n                catalogue_review_needed.add(config.identifier)",
+    "                unresolved.append(f\"Review required for {check.port}: {check.reason}\")",
+    "tests/test_sass_pressure_interface.py::test_unreferenced_gauge_and_differential_do_not_match_absolute_nominal"
+  ],
+  [
+    "pressure_referent_ignores_acquisition_mismatch",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if acquired_pressure != target.pressure_referent:",
+    "            if False:",
+    "tests/test_sass_pressure_referent.py::test_same_values_with_wrong_measured_location_or_datum_never_supply_a_result"
+  ],
+  [
+    "pressure_referent_ignores_prediction_mismatch",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if pressure_referents.get(sample.identifier) != reference:",
+    "            if False:",
+    "tests/test_sass_pressure_referent.py::test_model_location_and_datum_are_checked_even_with_identical_numbers"
+  ],
+  [
+    "pressure_referent_ignores_reference_location",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if pressure_referents.get(sample.identifier) != reference:",
+    "            if ((pressure_referents.get(sample.identifier) is None) != (reference is None)\n                    or (sample.identifier in pressure_referents and reference is not None\n                        and pressure_referents[sample.identifier].location != reference.location)):",
+    "tests/test_sass_pressure_referent.py::test_reference_node_and_differential_polarity_cannot_change"
+  ],
+  [
+    "pressure_referent_digest_ignores_pressure",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if isinstance(transient_target, TransientValidationTarget) and transient_target.pressure_referent is None:",
+    "if isinstance(transient_target, TransientValidationTarget):",
+    "tests/test_sass_pressure_referent.py::test_independent_review_digest_binds_location_and_acquisition_bytes"
+  ],
+  [
+    "pressure_referent_allows_no_model_archive",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                for key, recipe in expected_fixed.items() if key in matched",
+    "                for key, recipe in expected_fixed.items() if key in matched and recipe.pressure_referent is None",
+    "tests/test_sass_pressure_referent.py::test_legacy_prediction_or_missing_archive_cannot_clear_typed_pressure"
+  ],
+  [
+    "pressure_referent_archive_discards_physical_identity",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "            channel_data[\"pressure_referent\"] = asdict(channel.pressure_referent)",
+    "            channel_data[\"pressure_referent\"] = None",
+    "tests/test_sass_pressure_referent.py::test_independent_review_digest_binds_location_and_acquisition_bytes"
+  ],
+  [
+    "pressure_referent_archive_drops_valves_in_v3",
+    "src/rocket_propulsion/studies/sass/transient_validation.py",
+    "    if \"valve_acquisitions\" in payload:",
+    "    if payload[\"schema\"] == \"rocket-propulsion-transient-run-v2\":",
+    "tests/test_sass_pressure_referent.py::test_pressure_and_valve_evidence_share_the_v3_archive"
+  ],
+  [
+    "prediction_pressure_window_ignores_start",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(window.start_tick, window.end_tick, window.metric, window.window_review_record)",
+    "(recipe.start_tick, window.end_tick, window.metric, window.window_review_record)",
+    "tests/test_sass_pressure_prediction_window.py::test_reapproved_different_prediction_window_cannot_match_same_numeric_peak"
+  ],
+  [
+    "prediction_pressure_window_ignores_end",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(window.start_tick, window.end_tick, window.metric, window.window_review_record)",
+    "(window.start_tick, recipe.end_tick, window.metric, window.window_review_record)",
+    "tests/test_sass_pressure_prediction_window.py::test_reapproved_different_prediction_window_cannot_match_same_numeric_peak"
+  ],
+  [
+    "prediction_pressure_window_ignores_alignment",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(window.start_tick, window.end_tick, window.metric, window.window_review_record)",
+    "(window.start_tick, window.end_tick, window.metric, recipe.window_review_record)",
+    "tests/test_sass_pressure_prediction_window.py::test_reapproved_different_prediction_window_cannot_match_same_numeric_peak"
+  ],
+  [
+    "prediction_pressure_window_ignores_clock_scale",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                elif clock is not None and window.tick_period_s != clock:",
+    "                elif False:",
+    "tests/test_sass_pressure_prediction_window.py::test_same_tick_numbers_with_different_clock_scale_cannot_match"
+  ],
+  [
+    "prediction_pressure_window_admits_missing_v2_scope",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                if window is None:\n                    excluded[sample.identifier] = \"missing_pressure_prediction_window\"",
+    "                if window is None:\n                    pass",
+    "tests/test_sass_pressure_prediction_window.py::test_v2_archive_can_identify_pressure_but_cannot_establish_its_window"
+  ],
+  [
+    "prediction_pressure_window_allows_metric_unit_disagreement",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if (metric, unit) not in ((\"peak\", \"Pa\"), (\"signed_integral\", \"Pa*s\")):",
+    "    if metric not in (\"peak\", \"signed_integral\"):",
+    "tests/test_sass_pressure_prediction_window.py::test_metric_with_wrong_unit_and_invalid_clock_cannot_enter_archive"
+  ],
+  [
+    "prediction_pressure_window_allows_incomplete_v3",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if (window is None) != (pressure is None):",
+    "            if False:",
+    "tests/test_sass_pressure_prediction_window.py::test_partial_v3_pressure_metadata_is_rejected"
+  ],
+  [
+    "prediction_pressure_window_compares_ticks_as_floats",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                elif ((window.start_tick, window.end_tick, window.metric, window.window_review_record)\n                      != (recipe.start_tick, recipe.end_tick, recipe.metric, recipe.window_review_record)):",
+    "                elif ((float(window.start_tick), float(window.end_tick), window.metric, window.window_review_record)\n                      != (float(recipe.start_tick), float(recipe.end_tick), recipe.metric, recipe.window_review_record)):",
+    "tests/test_sass_pressure_prediction_window.py::test_valid_integral_with_large_exact_ticks_and_fractional_clock"
+  ],
+  [
+    "meop_uses_proof_as_operating_ceiling",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    metric = Fraction(quantity(limit.upper, \"Pa\", strictly_positive=True))",
+    "    metric = Fraction(quantity(next((field.upper for field in fields if field.name == \"proof_pressure\"), limit.upper), \"Pa\", strictly_positive=True))",
+    "tests/test_sass_meop.py::test_meop_classifies_exact_boundary_crossing_and_exceedance"
+  ],
+  [
+    "meop_falls_back_to_proof_when_absent",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    limit = next((field for field in fields if field.name == \"maximum_expected_operating_pressure\"), None)",
+    "    limit = next((field for field in fields if field.name in (\"maximum_expected_operating_pressure\", \"proof_pressure\")), None)",
+    "tests/test_sass_meop.py::test_proof_and_burst_cannot_be_used_as_performance_or_meop_fallback"
+  ],
+  [
+    "meop_uses_exclusive_instead_of_inclusive_ceiling",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    if high <= lower_limit:",
+    "    if high < lower_limit:",
+    "tests/test_sass_meop.py::test_metric_boundary_is_inclusive_for_a_single_limit_or_a_higher_psia_limit"
+  ],
+  [
+    "meop_hides_possible_exceedance_in_uncertain_window",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    if high <= lower_limit:",
+    "    if low <= lower_limit:",
+    "tests/test_sass_meop.py::test_meop_classifies_exact_boundary_crossing_and_exceedance"
+  ],
+  [
+    "meop_treats_crossing_as_definite_failure",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    if low > upper_limit:",
+    "    if high > upper_limit:",
+    "tests/test_sass_meop.py::test_meop_classifies_exact_boundary_crossing_and_exceedance"
+  ],
+  [
+    "meop_bypasses_gauge_conversion",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    meop = _meop_check(fields, absolute)",
+    "    meop = _meop_check(fields, None if window is None else (Fraction(window.lower.value), Fraction(window.upper.value)))",
+    "tests/test_sass_meop.py::test_gauge_datum_is_used_for_meop_and_missing_reference_stays_unassessed"
+  ],
+  [
+    "meop_ratings_replace_nominal_performance_source",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    references = tuple(field for field in fields if field.name not in ratings)",
+    "    references = tuple(field for field in fields if field.name in (\"proof_pressure\", \"burst_pressure\"))[:1]",
+    "tests/test_sass_meop.py::test_proof_and_burst_cannot_be_used_as_performance_or_meop_fallback"
+  ],
+  [
+    "meop_rank_gate_ignored_when_nominal_matches",
+    "src/rocket_propulsion/studies/sass/project.py",
+    "                unresolved.append(f\"Operating pressure review required for {check.port}. {check.meop.reason}\")\n                catalogue_review_needed.add(config.identifier)",
+    "                unresolved.append(f\"Operating pressure review required for {check.port}. {check.meop.reason}\")",
+    "tests/test_sass_meop.py::test_matching_nominal_does_not_hide_an_operating_rating_conflict"
+  ],
+  [
+    "meop_drops_psia_expression",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    imperial = metric if alternate is None else Fraction(alternate.value) * _PA_PER_PSI",
+    "    imperial = metric",
+    "tests/test_sass_meop.py::test_meop_classifies_exact_boundary_crossing_and_exceedance"
+  ],
+  [
+    "meop_drops_metric_expression",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    lower_limit, upper_limit = sorted((metric, imperial))",
+    "    lower_limit = upper_limit = imperial",
+    "tests/test_sass_meop.py::test_meop_classifies_exact_boundary_crossing_and_exceedance"
+  ],
+  [
+    "meop_rounds_psia_conversion_before_comparison",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "    imperial = metric if alternate is None else Fraction(alternate.value) * _PA_PER_PSI",
+    "    imperial = metric if alternate is None else Fraction(float(Fraction(alternate.value) * _PA_PER_PSI))",
+    "tests/test_sass_meop.py::test_meop_keeps_exact_conversion_between_adjacent_binary_values"
+  ],
+  [
+    "meop_treats_unit_disagreement_as_admitted",
+    "src/rocket_propulsion/studies/sass/pressure_interface.py",
+    "        return CatalogueMeopCheck(\"meop_unit_disagreement\", limit,",
+    "        return CatalogueMeopCheck(\"within_meop_reference\", limit,",
+    "tests/test_sass_meop.py::test_matching_nominal_does_not_hide_an_operating_rating_conflict"
+  ],
+  [
+    "meop_accepts_alternate_from_another_row",
+    "src/rocket_propulsion/studies/sass/catalog.py",
+    "                    or self.pressure_port is None or self.reported_psia.status != \"published\"\n                    or not set(self.upper.citations).intersection(self.reported_psia.citations)):",
+    "                    or self.pressure_port is None or self.reported_psia.status != \"published\"):",
+    "tests/test_sass_meop.py::test_alternate_pressure_requires_same_row_and_absolute_inlet_scope"
+  ],
+  [
+    "shutdown_prediction_ignores_force_channel",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.closing_commands, scope.window)",
+    "(recipe.channel_id, scope.closing_commands, scope.window)",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_shutdown_prediction_cannot_change_channel_commands_or_window"
+  ],
+  [
+    "shutdown_prediction_ignores_selected_valves",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.closing_commands, scope.window)",
+    "(scope.channel_id, commands, scope.window)",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_shutdown_prediction_cannot_change_channel_commands_or_window"
+  ],
+  [
+    "shutdown_prediction_ignores_tail_review",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.closing_commands, scope.window)",
+    "(scope.channel_id, scope.closing_commands, recipe.window)",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_shutdown_prediction_cannot_change_channel_commands_or_window"
+  ],
+  [
+    "shutdown_prediction_ignores_replayed_closure_band",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if scope.final_closure_ticks != measurement.final_closure_ticks:",
+    "    if False:",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_shutdown_prediction_cannot_change_channel_commands_or_window"
+  ],
+  [
+    "shutdown_prediction_ignores_clock_scale",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if scope.tick_period_s != clock:\n        return \"shutdown_prediction_clock_mismatch\"",
+    "    if False:\n        return \"shutdown_prediction_clock_mismatch\"",
+    "tests/test_sass_shutdown_replay.py::test_reapproved_shutdown_prediction_cannot_change_channel_commands_or_window"
+  ],
+  [
+    "shutdown_prediction_accepts_legacy_scope",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if scope is None:\n        return \"missing_shutdown_prediction_scope\"",
+    "    if scope is None:\n        return None",
+    "tests/test_sass_shutdown_replay.py::test_legacy_or_explicit_null_prediction_cannot_establish_shutdown_scope"
+  ],
+  [
+    "shutdown_prediction_allows_signed_impulse",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if raw[\"metric\"] != \"post_closure_positive_impulse\" or unit != \"N*s\":",
+    "    if unit != \"N*s\":",
+    "tests/test_sass_shutdown_replay.py::test_prediction_cannot_use_signed_impulse_or_malformed_closure_scope"
+  ],
+  [
+    "fixed_prediction_ignores_channel_identity",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, scope.metric, scope.window_review_record)",
+    "(recipe.channel_id, scope.start_tick, scope.end_tick, scope.metric, scope.window_review_record)",
+    "tests/test_sass_fixed_prediction.py::test_same_impulse_on_other_channel_window_clock_or_metric_cannot_match"
+  ],
+  [
+    "fixed_prediction_ignores_force_metric_sign",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, scope.metric, scope.window_review_record)",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, recipe.metric, scope.window_review_record)",
+    "tests/test_sass_fixed_prediction.py::test_same_impulse_on_other_channel_window_clock_or_metric_cannot_match"
+  ],
+  [
+    "fixed_prediction_rounds_large_integer_ticks",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, scope.metric, scope.window_review_record) != (\n        recipe.channel_id, recipe.start_tick, recipe.end_tick, recipe.metric, recipe.window_review_record,",
+    "(scope.channel_id, float(scope.start_tick), float(scope.end_tick), scope.metric, scope.window_review_record) != (\n        recipe.channel_id, float(recipe.start_tick), float(recipe.end_tick), recipe.metric, recipe.window_review_record,",
+    "tests/test_sass_fixed_prediction.py::test_valid_typed_pressure_uses_exact_ticks_beyond_binary64_integer_precision"
+  ],
+  [
+    "fixed_prediction_accepts_absent_archive_scope",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if scope is None:\n        return \"missing_fixed_prediction_scope\"",
+    "    if scope is None:\n        return None",
+    "tests/test_sass_fixed_prediction.py::test_legacy_numeric_prediction_and_null_scope_leave_valid_measurement_unassessed"
+  ],
+  [
+    "fixed_prediction_accepts_conflicting_window_types",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        if shutdown is not None and fixed is not None:",
+    "        if False:",
+    "tests/test_sass_fixed_prediction.py::test_invalid_fixed_metric_clock_or_dual_window_cannot_enter_archive"
+  ],
+  [
+    "fixed_prediction_ignores_window_alignment_record",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, scope.metric, scope.window_review_record)",
+    "(scope.channel_id, scope.start_tick, scope.end_tick, scope.metric, recipe.window_review_record)",
+    "tests/test_sass_fixed_prediction.py::test_same_impulse_on_other_channel_window_clock_or_metric_cannot_match"
+  ],
+  [
+    "fixed_prediction_uses_clock_from_other_condition",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "                clock = None if recipe is None else clocks.get((sample.condition_record, recipe.channel_id))",
+    "                clock = None if recipe is None else next((period for (_, channel), period in clocks.items() if channel == recipe.channel_id), None)",
+    "tests/test_sass_fixed_prediction.py::test_same_impulse_on_other_channel_window_clock_or_metric_cannot_match"
+  ],
+  [
+    "partition_ignores_shared_firing_across_files",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        for condition in calibration_by_firing.get(scope.firing_id, ()):",
+    "        for condition in ():",
+    "tests/test_sass_acquisition_partition.py::test_new_names_and_reapproval_cannot_hide_shared_firing_or_native_indices"
+  ],
+  [
+    "partition_ignores_shared_native_indices_after_renaming",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if max(scope.first_index, other.first_index) < min(scope.past_end_index, other.past_end_index):",
+    "            if scope.firing_id == other.firing_id and max(scope.first_index, other.first_index) < min(scope.past_end_index, other.past_end_index):",
+    "tests/test_sass_acquisition_partition.py::test_new_names_and_reapproval_cannot_hide_shared_firing_or_native_indices"
+  ],
+  [
+    "partition_rounds_native_indices",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if max(scope.first_index, other.first_index) < min(scope.past_end_index, other.past_end_index):",
+    "            if float(max(scope.first_index, other.first_index)) < float(min(scope.past_end_index, other.past_end_index)):",
+    "tests/test_sass_acquisition_partition.py::test_new_names_and_reapproval_cannot_hide_shared_firing_or_native_indices"
+  ],
+  [
+    "partition_treats_adjacent_native_slices_as_overlap",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            if max(scope.first_index, other.first_index) < min(scope.past_end_index, other.past_end_index):",
+    "            if max(scope.first_index, other.first_index) <= min(scope.past_end_index, other.past_end_index):",
+    "tests/test_sass_acquisition_partition.py::test_adjacent_native_slices_can_be_independent_if_the_firings_differ"
+  ],
+  [
+    "partition_accepts_edited_mapping_with_old_approval",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if digest != plan.reviewed_acquisition_partition_sha256:",
+    "    if False:",
+    "tests/test_sass_acquisition_partition.py::test_model_bytes_and_sample_review_cannot_replace_partition_approval"
+  ],
+  [
+    "partition_ignores_calibration_sample_coverage",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if missing or unexpected or missing_ids or unexpected_ids or not mapping_matches:",
+    "    if missing or unexpected or not mapping_matches:",
+    "tests/test_sass_acquisition_partition.py::test_model_bytes_and_sample_review_cannot_replace_partition_approval"
+  ],
+  [
+    "partition_approval_ignores_raw_archive_identity",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        \"schema\": \"rocket-propulsion-acquisition-partition-v1\",\n        \"test_article_id\": evidence.test_article_id,\n        \"raw_data_sha256\": evidence.raw_data_sha256,",
+    "        \"schema\": \"rocket-propulsion-acquisition-partition-v1\",\n        \"test_article_id\": evidence.test_article_id,",
+    "tests/test_sass_acquisition_partition.py::test_partition_approval_binds_raw_model_and_calibration_identifiers"
+  ],
+  [
+    "native_daq_accepts_declared_hash_without_reading_bytes",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            actual = _file_sha256(sources[digest], \"Native acquisition file\")",
+    "            actual = digest",
+    "tests/test_sass_acquisition_partition.py::test_complete_native_file_content_is_checked_after_relocation_and_after_edit"
+  ],
+  [
+    "native_daq_hashes_only_first_block",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            for block in iter(lambda: stream.read(1_048_576), b\"\"):\n                digest.update(block)",
+    "            digest.update(stream.read(1_048_576))",
+    "tests/test_sass_acquisition_partition.py::test_complete_native_file_content_is_checked_after_relocation_and_after_edit"
+  ],
+  [
+    "native_daq_ignores_missing_file_binding",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "not (missing or unplanned or repurposed or empty or unreadable or mismatches)",
+    "not (unplanned or repurposed or empty or unreadable or mismatches)",
+    "tests/test_sass_acquisition_partition.py::test_missing_unreadable_and_unplanned_sources_withhold_model_agreement"
+  ],
+  [
+    "native_daq_ignores_unreadable_file",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "not (missing or unplanned or repurposed or empty or unreadable or mismatches)",
+    "not (missing or unplanned or repurposed or empty or mismatches)",
+    "tests/test_sass_acquisition_partition.py::test_missing_unreadable_and_unplanned_sources_withhold_model_agreement"
+  ],
+  [
+    "native_daq_ignores_unplanned_binding",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "not (missing or unplanned or repurposed or empty or unreadable or mismatches)",
+    "not (missing or repurposed or empty or unreadable or mismatches)",
+    "tests/test_sass_acquisition_partition.py::test_missing_unreadable_and_unplanned_sources_withhold_model_agreement"
+  ],
+  [
+    "native_daq_accepts_model_or_derived_export",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    repurposed = expected & {\n        evidence.raw_data_sha256, evidence.model_sha256, plan.reviewed_predictions_sha256,\n    }",
+    "    repurposed = set()",
+    "tests/test_sass_acquisition_partition.py::test_model_exports_and_empty_file_cannot_stand_in_for_original_daq"
+  ],
+  [
+    "native_daq_accepts_empty_file_for_nonempty_slice",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    empty = expected & {sha256(b\"\").hexdigest()}",
+    "    empty = set()",
+    "tests/test_sass_acquisition_partition.py::test_model_exports_and_empty_file_cannot_stand_in_for_original_daq"
+  ],
+  [
+    "native_csv_ignores_reviewed_column",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "tick_column, value_column = header.index(\"tick\"), header.index(scope.value_column)",
+    "tick_column, value_column = header.index(\"tick\"), 1",
+    "tests/test_sass_native_trace.py::test_wrong_column_or_rows_fail_despite_matching_file_and_reviewed_digest"
+  ],
+  [
+    "native_csv_rounds_ticks_before_rebasing",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "if tick + scope.tick_offset != sample.tick or value.hex() != sample.value.hex():",
+    "if float(tick) + float(scope.tick_offset) != sample.tick or value.hex() != sample.value.hex():",
+    "tests/test_sass_native_trace.py::test_wrong_column_or_rows_fail_despite_matching_file_and_reviewed_digest"
+  ],
+  [
+    "native_csv_ignores_sample_center",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "if tick + scope.tick_offset != sample.tick or value.hex() != sample.value.hex():",
+    "if tick + scope.tick_offset != sample.tick:",
+    "tests/test_sass_native_trace.py::test_wrong_header_and_nonfinite_sample_cannot_enter_trace"
+  ],
+  [
+    "native_csv_trusts_hash_from_earlier_read",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "    if digest.hexdigest() != scope.native_sha256:",
+    "    if False:",
+    "tests/test_sass_native_trace.py::test_csv_bytes_must_match_while_parsing_even_after_initial_hash_check"
+  ],
+  [
+    "native_csv_approval_ignores_mapping",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "    if not plan.acquisition_partition.native_csv_traces:\n        partition.pop(\"native_csv_traces\")",
+    "    partition.pop(\"native_csv_traces\")",
+    "tests/test_sass_native_trace.py::test_csv_mapping_cannot_reuse_old_approval_or_move_to_another_channel"
+  ],
+  [
+    "native_csv_ignores_approved_source_slice",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "        elif not any(lo <= mapping.first_index and mapping.past_end_index <= hi\n                     for lo, hi in slices.get((condition, mapping.native_sha256), ())):",
+    "        elif False:",
+    "tests/test_sass_native_trace.py::test_wrong_column_or_rows_fail_despite_matching_file_and_reviewed_digest"
+  ],
+  [
+    "native_csv_allows_physical_pass_for_mistranscribed_trace",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "            key: value for key, value in replay.measurements.items() if key not in native_exclusions",
+    "            key: value for key, value in replay.measurements.items()",
+    "tests/test_sass_native_trace.py::test_wrong_column_or_rows_fail_despite_matching_file_and_reviewed_digest"
+  ],
+  [
+    "native_csv_drops_center_rounding_from_uncertainty",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "required = radius + abs(Fraction(sample.value) - center)",
+    "required = radius",
+    "tests/test_sass_native_trace.py::test_native_decimal_interval_must_fit_both_binary64_endpoints"
+  ],
+  [
+    "native_csv_rounds_uncertainty_inward",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "required = radius + abs(Fraction(sample.value) - center)",
+    "required = Fraction(float(radius)) + abs(Fraction(sample.value) - center)",
+    "tests/test_sass_native_trace.py::test_native_decimal_interval_must_fit_both_binary64_endpoints"
+  ],
+  [
+    "native_csv_absolute_error_column_not_bound_to_approval",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if mapping[\"absolute_error_column\"] is None:",
+    "if True:",
+    "tests/test_sass_native_trace.py::test_narrowed_native_error_withholds_measurement_acceptance"
+  ],
+  [
+    "native_csv_narrowing_does_not_withhold_acceptance",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "mismatch = mismatch or \"native_csv_uncertainty_narrowed\"",
+    "mismatch = mismatch",
+    "tests/test_sass_native_trace.py::test_narrowed_native_error_withholds_measurement_acceptance"
+  ],
+  [
+    "native_csv_allows_wrong_clock_scale",
+    "src/rocket_propulsion/studies/sass/native_trace.py",
+    "if scope.tick_period_s is not None and trace.tick_period.value != scope.tick_period_s:",
+    "if False:",
+    "tests/test_sass_native_trace.py::test_native_clock_scale_requires_approval_and_matches_pipeline_clock"
+  ],
+  [
+    "native_csv_approval_ignores_clock_scale",
+    "src/rocket_propulsion/studies/sass/validation.py",
+    "if mapping[\"tick_period_s\"] is None:",
+    "if True:",
+    "tests/test_sass_native_trace.py::test_native_clock_scale_requires_approval_and_matches_pipeline_clock"
+  ],
+  [
+    "normal_shock_first_stage_interval_not_proved",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "        if low != high or not isfinite(low) or low <= 0.0:",
+    "        if not isfinite(low) or low <= 0.0:",
+    "tests/test_normal_shock_first_stage.py::NormalShockFirstStageTests::test_wide_allowance_defers_every_output_to_the_complete_stage"
+  ],
+  [
+    "normal_shock_first_stage_allowance_ignored",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "        allowance = abs(value)*Decimal(10)**(_ALLOWANCE_DIGITS-getcontext().prec)",
+    "        allowance = Decimal(0)",
+    "tests/test_normal_shock_first_stage.py::NormalShockFirstStageTests::test_wide_allowance_defers_every_output_to_the_complete_stage"
+  ],
+  [
+    "normal_shock_first_stage_marker_not_reset",
+    "src/rocket_propulsion/compressible/normal_shock.py",
+    "            _FIRST_STAGE.reset(token)",
+    "            pass",
+    "tests/test_normal_shock_first_stage.py::NormalShockFirstStageTests::test_stage_marker_is_restored_after_success_and_fallback"
+  ],
+  [
+    "sonic_table_ln_drops_power_of_two",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    return exponent*ln2+table[index]+_log1p(reduced/base-1)",
+    "    return table[index]+_log1p(reduced/base-1)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_table_logarithm_stays_within_a_few_units_of_the_working_precision"
+  ],
+  [
+    "sonic_table_ln_wrong_table_base",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "    base = 1+D(index)/_LN_TABLE_SIZE",
+    "    base = 1+D(index+1)/_LN_TABLE_SIZE",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_table_logarithm_stays_within_a_few_units_of_the_working_precision"
+  ],
+  [
+    "sonic_log1p_series_sign_lost",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "        total += term if n % 2 else -term\n        if abs(term) < limit:",
+    "        total += term\n        if abs(term) < limit:",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_table_logarithm_stays_within_a_few_units_of_the_working_precision"
+  ],
+  [
+    "sonic_area_anchor_mach_offset_sign_reversed",
+    "src/rocket_propulsion/compressible/sonic_numerics.py",
+    "                        return value+scale*_log1p(dq)-_log1p(dm)",
+    "                        return value+scale*_log1p(dq)+_log1p(dm)",
+    "tests/test_sonic_fast_path.py::BoundedFirstStageTests::test_ordinary_nozzle_states_are_answered_by_the_first_stage"
+  ]
+]

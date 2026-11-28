@@ -8,10 +8,12 @@ from rocket_propulsion.thermochemistry import Mixture, get_species, species_cata
 
 class SpeciesPropertyTests(unittest.TestCase):
     def test_catalog_contains_initial_rocket_species(self) -> None:
-        self.assertEqual(
-            set(species_catalog()),
-            {"H2", "O2", "H2O", "OH", "H", "O", "N2", "CO", "CO2", "CH4"},
-        )
+        catalog = species_catalog()
+        initial = {"H2", "O2", "H2O", "OH", "H", "O", "N2", "CO", "CO2", "CH4"}
+        self.assertLessEqual(initial, set(catalog))
+        for key in initial:
+            with self.subTest(species=key):
+                self.assertIn("2002-211556", catalog[key].source)
 
     def test_published_298_k_reference_values(self) -> None:
         references = {
@@ -44,17 +46,18 @@ class SpeciesPropertyTests(unittest.TestCase):
             get_species("H2O").properties(6_001.0)
         self.assertEqual(context.exception.code, "property_temperature_out_of_range")
 
-    def test_absolute_enthalpy_and_entropy_match_on_both_sides_of_every_fit_knot(self) -> None:
+    def test_species_uses_the_published_fit_on_each_side_of_every_knot(self) -> None:
         from itertools import pairwise
+        from math import nextafter
 
         for species in species_catalog().values():
             for lower, upper in pairwise(species.intervals):
-                t = lower.maximum_temperature_k
-                with self.subTest(species=species.key, knot=t):
-                    self.assertAlmostEqual(lower.enthalpy_molar_j_mol(t), upper.enthalpy_molar_j_mol(t),
-                                           places=8)
-                    self.assertAlmostEqual(lower.entropy_molar_j_mol_k(t), upper.entropy_molar_j_mol_k(t),
-                                           places=10)
+                knot = lower.maximum_temperature_k
+                for fit, temperature in ((lower, nextafter(knot, 0.0)), (upper, knot)):
+                    with self.subTest(species=species.key, temperature=temperature):
+                        molar = species.properties(temperature)
+                        self.assertEqual(molar.enthalpy_molar_j_mol, fit.enthalpy_molar_j_mol(temperature))
+                        self.assertEqual(molar.entropy_molar_j_mol_k, fit.entropy_molar_j_mol_k(temperature))
 
     def test_species_enthalpy_and_entropy_inverse(self) -> None:
         species = get_species("H2O")
@@ -82,7 +85,8 @@ class MixturePropertyTests(unittest.TestCase):
     def test_air_like_mixture_at_300_k(self) -> None:
         state = Mixture.from_fractions({"N2": 0.79, "O2": 0.21}).properties(300.0)
         self.assertAlmostEqual(state.molecular_mass_kg_mol, 0.028850334, places=12)
-        self.assertAlmostEqual(state.gas_constant_j_kg_k, 288.19294, places=4)
+        # NASA R / (0.79 M_N2 + 0.21 M_O2), retaining the original tolerance.
+        self.assertAlmostEqual(state.gas_constant_j_kg_k, 288.19458, places=4)
         self.assertAlmostEqual(state.gamma, 1.398476, places=5)
 
     def test_mixture_fraction_sum_is_not_silently_normalized(self) -> None:

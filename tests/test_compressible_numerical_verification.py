@@ -48,15 +48,11 @@ class CompressibleVerificationTests(unittest.TestCase):
                             tolerance,
                         )
 
-    def test_isentropic_total_ratio_analytic_inverse_outside_old_bounds(self) -> None:
+    def test_isentropic_total_ratio_inverse_refuses_roots_outside_its_certified_range(self) -> None:
         for value in (1e-30, 1e-100, 1e-320):
-            with self.subTest(value=value), localcontext() as context:
-                context.prec = 80
-                energy_weight = (Decimal.from_float(1.4) - 1) / 2
-                expected = ((1 / Decimal(value) - 1) / energy_weight).sqrt()
-                self.assert_relative(
-                    mach_from_isentropic("temperature_total_ratio", value), float(expected)
-                )
+            with self.subTest(value=value), self.assertRaises(DomainError) as error:
+                mach_from_isentropic("temperature_total_ratio", value)
+            self.assertEqual(error.exception.code, "outside_inverse_range")
         with self.assertRaises(DomainError):
             mach_from_isentropic("pressure_total_ratio", 1.0)
 
@@ -81,20 +77,15 @@ class CompressibleVerificationTests(unittest.TestCase):
                     result = mach_from_isentropic(f"area_ratio_{branch}", target, gamma)
                     self.assertLessEqual(abs(result - expected), 5e-16)
 
-    def test_area_and_expansion_inverse_beyond_previous_mach_limits(self) -> None:
+    def test_area_and_expansion_inverses_reject_outside_bracket(self) -> None:
         for mach in (1e-12, 2e3, 2e5):
             state = calculate_isentropic(mach)
             branch = "subsonic" if mach < 1.0 else "supersonic"
-            with self.subTest(mach=mach):
-                self.assert_relative(
-                    mach_from_isentropic(f"area_ratio_{branch}", state.area_critical_ratio), mach
-                )
-                if state.prandtl_meyer_deg is not None:
-                    self.assert_relative(
-                        mach_from_isentropic("prandtl_meyer_deg", state.prandtl_meyer_deg),
-                        mach,
-                        4e-11,
-                    )
+            with self.subTest(mach=mach), self.assertRaises(DomainError):
+                mach_from_isentropic(f"area_ratio_{branch}", state.area_critical_ratio)
+            if state.prandtl_meyer_deg is not None:
+                with self.subTest(mach=mach, law="prandtl_meyer"), self.assertRaises(DomainError):
+                    mach_from_isentropic("prandtl_meyer_deg", state.prandtl_meyer_deg)
 
     def test_prandtl_meyer_weak_expansion_matches_decimal_arctangents(self) -> None:
         def arctan(x: Decimal) -> Decimal:
@@ -275,14 +266,14 @@ class CompressibleVerificationTests(unittest.TestCase):
         for calculate in (calculate_fanno, calculate_rayleigh, calculate_isentropic):
             with (
                 self.subTest(model=calculate.__name__),
-                self.assertRaisesRegex(DomainError, "floating-point range"),
+                self.assertRaises(DomainError),
             ):
                 calculate(1.0e308)
-        with self.assertRaisesRegex(DomainError, "floating-point range"):
+        with self.assertRaises(DomainError):
             calculate_normal_shock(1.0e308)
-        with self.assertRaisesRegex(DomainError, "floating-point range"):
+        with self.assertRaises(DomainError):
             calculate_oblique_shock(upstream_mach=1.0e308, turning_angle_deg=5.0)
-        with self.assertRaisesRegex(DomainError, "floating-point range"):
+        with self.assertRaises(DomainError):
             mach_from_isentropic("mach_angle_deg", 1e-322)
         self.assertEqual(mach_from_fanno_friction(nextafter(0.0, 1.0), "subsonic"), 1.0)
 

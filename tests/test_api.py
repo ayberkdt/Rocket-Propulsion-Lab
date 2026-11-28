@@ -257,7 +257,7 @@ class ApiRouteTests(unittest.TestCase):
                 "point_count": 41,
             },
         )
-        self.assertEqual(catalog["count"], 10)
+        self.assertEqual(catalog["count"], 36)
         self.assertEqual(result["model"]["kind"], "species")
         self.assertEqual(len(result["curve"]), 41)
         self.assertGreater(result["properties"]["cp_j_kg_k"], 2_000.0)
@@ -390,7 +390,7 @@ class ApiRouteTests(unittest.TestCase):
         )
         self.assertEqual(export["schema"], "sidera_maneuver_plan_v1")
         self.assertEqual(export["maneuvers"][0]["throttle"], 1.0)
-        self.assertIn(capabilities["status"], {"unavailable", "incompatible", "supported"})
+        self.assertIn(capabilities["status"], {"checking", "unavailable", "incompatible", "supported"})
 
         report = dispatch_calculation(
             "/api/v1/burn/report", {"burn_result": result}

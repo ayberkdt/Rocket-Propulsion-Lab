@@ -83,8 +83,10 @@ Still open before the broader B1 evidence target is complete: expanded
 reference fixtures/property grids. The B2 analytic and exchange foundation is
 implemented in Rocket Propulsion Lab; its API/CLI/UI product surfaces and the
 future Sidera-side consumer remain intentionally open. The preliminary
-pressure-fed blowdown provider has started B3; coupled regulator/feed-line and
-thermal-pressurant dynamics remain open.
+pressure-fed blowdown provider has started B3; the regulated six-state feed,
+dynamic feed line, regulator hysteresis, layered ullage and distributed water
+hammer have since been implemented (see ROADMAP Milestone 8); priming remains
+open.
 
 ### 1.1 Product modes
 
@@ -968,7 +970,9 @@ Deferred until the underlying providers are validated:
 - thermal soak, cumulative on-time and cooldown availability;
 - regulated pressurization and feed-line pressure-drop dynamics;
 - hybrid regression coupling and solid grain/nozzle erosion providers;
-- electric-propulsion power-limited performance maps;
+- electric-propulsion power-limited performance maps (implemented in
+  `electric.py`, see `ELECTRIC_PROPULSION.md`; Sidera-side power model and
+  mode-state wiring remain);
 - qualification-data residual dashboards and Bayesian calibration;
 - burn targeting/optimization, which remains in Sidera or another mission
   layer and consumes this project's propulsion profiles.

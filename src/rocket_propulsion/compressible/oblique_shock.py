@@ -1,17 +1,53 @@
-"""Attached oblique-shock relations for a calorically perfect gas."""
+"""Attached oblique-shock relations for a calorically perfect gas.
+
+The wave angle follows from the theta-beta-M relation and the jump from the
+normal-shock relations applied to the normal Mach component [1]_.
+
+References
+----------
+.. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+       Compressible Flow", NACA Report 1135, 1953.
+"""
 
 from dataclasses import dataclass
 from math import atan, atan2, degrees, hypot, isfinite, radians, sqrt, tan
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.numerics import solve_bracketed_newton
+from rocket_propulsion.core.validation import numeric_range_guard
 
 from .normal_shock import _normal_shock_from_excess
 
 
 @dataclass(frozen=True, slots=True)
 class ObliqueShockResult:
-    """Flow state across an attached weak or strong oblique shock."""
+    """Flow state across an attached weak or strong oblique shock [1]_.
+
+    Attributes
+    ----------
+    branch : str
+        Selected attached solution, ``"weak"`` or ``"strong"``.
+    upstream_mach, downstream_mach : float
+        Mach numbers before and after the wave.
+    turning_angle_deg, wave_angle_deg : float
+        Flow-deflection angle ``theta`` and shock-wave angle ``beta`` in
+        degrees.
+    maximum_turning_angle_deg : float
+        Largest deflection for which an attached shock exists at this Mach
+        number.
+    upstream_normal_mach, downstream_normal_mach : float
+        Mach-number components normal to the wave.
+    pressure_ratio, density_ratio, temperature_ratio : float
+        Static ratios across the wave, from the normal-shock relations
+        evaluated with the upstream normal Mach number.
+    stagnation_pressure_ratio : float
+        Total-pressure recovery across the wave.
+
+    References
+    ----------
+    .. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+           Compressible Flow", NACA Report 1135, 1953.
+    """
 
     branch: str
     upstream_mach: float
@@ -25,9 +61,10 @@ class ObliqueShockResult:
     density_ratio: float
     temperature_ratio: float
     stagnation_pressure_ratio: float
-    stagnation_pressure_loss_fraction: float
+    stagnation_pressure_loss_fraction: float = 0.0
 
 
+@numeric_range_guard("upstream_mach")
 def calculate_oblique_shock(
     *,
     upstream_mach: float,
@@ -37,14 +74,42 @@ def calculate_oblique_shock(
 ) -> ObliqueShockResult:
     """Solve an attached oblique shock using the theta-beta-M relation.
 
-    Args:
-        upstream_mach: Supersonic Mach number before the wave.
-        turning_angle_deg: Positive flow-deflection angle in degrees.
-        gamma: Ratio of specific heats.
-        branch: ``weak`` or ``strong`` attached solution.
-    Raises:
-        DomainError: If no attached solution exists at the requested deflection.
+    Parameters
+    ----------
+    upstream_mach : float
+        Mach number before the wave, finite and greater than one.
+    turning_angle_deg : float
+        Flow-deflection angle in degrees, finite and positive.
+    gamma : float, default 1.4
+        Ratio of specific heats, finite and strictly greater than one.
+    branch : str, default "weak"
+        ``"weak"`` or ``"strong"`` attached solution (case-insensitive;
+        surrounding whitespace is ignored).
+
+    Returns
+    -------
+    ObliqueShockResult
+        Wave angle, downstream Mach number and property ratios.
+
+    Raises
+    ------
+    DomainError
+        If an input is outside its domain, the branch name is unknown, or no
+        attached solution exists at the requested deflection (detached shock).
+
+    Notes
+    -----
+    A normalized branch coordinate resolves the normal Mach excess near
+    the Mach-wave limit. An analytic maximum-turn condition anchors the weak
+    and strong brackets. Safeguarded Newton solves the theta-beta-M relation
+    within the selected bracket [1]_.
+
+    References
+    ----------
+    .. [1] NACA-TR-1135. Ames Research Staff, "Equations, Tables, and Charts for
+           Compressible Flow", NACA Report 1135, 1953.
     """
+
     if not isfinite(upstream_mach) or upstream_mach <= 1.0:
         raise DomainError("Upstream Mach number must be greater than one.")
     if not isfinite(gamma) or gamma <= 1.0:

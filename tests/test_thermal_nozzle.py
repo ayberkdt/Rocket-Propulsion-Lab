@@ -36,7 +36,7 @@ def _species(fit, *, name="TEST", molar_mass=0.028):
         0.0,
         (fit,),
         "test gas",
-        "",
+        "urn:rocket-propulsion:test:manufactured-polynomial",
     )
 
 

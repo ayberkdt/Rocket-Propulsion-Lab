@@ -20,8 +20,9 @@ from rocket_propulsion.core.numerics import solve_bracketed_newton
 
 from .gibbs import GasEquilibrium, IdealGasEquilibrium
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K
-from .species import Species, get_species, species_catalog
+from .species import CondensedReactant, Species, get_reactant, get_species, species_catalog
 
+MAXIMUM_IDEAL_GAS_PRESSURE_PA = 1.0e9
 
 @dataclass(frozen=True, slots=True)
 class ReactantAmount:
@@ -328,7 +329,7 @@ def _reactants(values: Mapping[str, float]) -> tuple[ReactantAmount, ...]:
                 f"Reactant amount for {key} must be finite and positive.",
                 field="reactants",
             )
-        get_species(str(key))
+        get_reactant(str(key))
         result.append(ReactantAmount(str(key).upper(), value))
     return tuple(sorted(result, key=lambda item: item.species))
 
@@ -364,11 +365,30 @@ class LocalEquilibriumProvider:
         pressure = _required_positive(problem.pressure_pa, "pressure_pa") if at_pressure else None
         volume = None if at_pressure else _required_positive(problem.volume_m3, "volume_m3")
         inventory, initial_mass = self._reactant_inventory(problem)
-        system = IdealGasEquilibrium(inventory, self._candidates(problem, inventory))
+        temperature = (
+            _required_positive(problem.temperature_k, "temperature_k")
+            if kind in {"TP", "TV"} else None
+        )
+        if temperature is not None and temperature > 6000.0:
+            raise DomainError(
+                "Equilibrium temperature exceeds the validated model range.",
+                code="equilibrium_temperature_domain", field="temperature_k",
+            )
+        candidates = self._candidates(problem, inventory)
+        if temperature is not None and problem.candidate_species is None:
+            candidates = tuple(
+                species for species in candidates
+                if species.minimum_temperature_k <= temperature <= species.maximum_temperature_k
+            )
+            if not candidates:
+                raise DomainError(
+                    "No candidate has data at the assigned temperature.",
+                    code="equilibrium_temperature_domain", field="temperature_k",
+                )
+        system = IdealGasEquilibrium(inventory, candidates)
         energy_target = entropy_target = None
         temperature_iterations = 0
-        if kind in {"TP", "TV"}:
-            temperature = _required_positive(problem.temperature_k, "temperature_k")
+        if temperature is not None:
             solution = system.solve(temperature, pressure=pressure, volume=volume)
         else:
             entropy_mode = kind in {"SP", "SV"}
@@ -422,6 +442,11 @@ class LocalEquilibriumProvider:
             temperature_iterations = root.iterations
             solution = solutions[root.value]
 
+        if solution.pressure > MAXIMUM_IDEAL_GAS_PRESSURE_PA:
+            raise DomainError(
+                "Equilibrium pressure exceeds the ideal gas model limit.",
+                code="pressure_outside_ideal_gas_range", field="pressure_pa",
+            )
         return self._result(
             kind,
             solution,
@@ -441,7 +466,7 @@ class LocalEquilibriumProvider:
         masses = []
         for reactant in problem.reactants:
             amount = _required_positive(reactant.moles, "reactants")
-            species = get_species(reactant.species)
+            species = get_reactant(reactant.species)
             masses.append(amount * species.molecular_mass_kg_mol)
             for element, coefficient in species.formula:
                 inventory[element] = inventory.get(element, Fraction(0)) + (
@@ -494,11 +519,15 @@ class LocalEquilibriumProvider:
                 problem.reactant_temperature_k, "reactant_temperature_k"
             )
             offset = UNIVERSAL_GAS_CONSTANT_J_MOL_K * temperature if kind == "UV" else 0.0
-            assigned = fsum(
-                item.moles
-                * (get_species(item.species).properties(temperature).enthalpy_molar_j_mol - offset)
-                for item in problem.reactants
-            )
+            terms = []
+            for item in problem.reactants:
+                species = get_reactant(item.species)
+                if isinstance(species, CondensedReactant):
+                    value = species.enthalpy_j_mol
+                else:
+                    value = species.properties(temperature).enthalpy_molar_j_mol - offset
+                terms.append(item.moles * value)
+            assigned = fsum(terms)
         if not isfinite(assigned):
             raise DomainError(f"{field} must be finite.", field=field)
         return assigned

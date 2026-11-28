@@ -18,6 +18,7 @@ from rocket_propulsion.core.errors import (
     InputError,
 )
 from rocket_propulsion.thermochemistry import (
+    UNIVERSAL_GAS_CONSTANT_J_MOL_K,
     CeaEquilibriumProvider,
     CeaSubprocessAdapter,
     EquilibriumProblem,
@@ -101,7 +102,7 @@ def _plot_process(row=None, *, repeats=1, output="ok"):
     def run(command, *, cwd, **kwargs):
         deck = (cwd / "case.inp").read_text(encoding="ascii")
         columns = deck.split(" plot ", 1)[1].splitlines()[0].split()
-        plot_row = " ".join(f"{values[key]:.12e}" for key in columns)
+        plot_row = " ".join(f"{values.get(key, 0.0) if key.isupper() else values[key]:.12e}" for key in columns)
         (cwd / "case.plt").write_text((plot_row + "\n") * repeats, encoding="ascii")
         return subprocess.CompletedProcess(command, 0, output, "")
 
@@ -389,8 +390,11 @@ class CeaProviderTests(unittest.TestCase):
 
     def test_native_volume_derivatives_accept_legacy_labels_and_reject_inconsistency(self) -> None:
         outcome = self._solve(_problem("TP"), output=" (dLV/dLP)t -1.0\n (dLV/dLT)p 1.0\n")
-        self.assertAlmostEqual(outcome.cv_j_kg_k, NITROGEN.cv_j_kg_k, places=7)
-        self.assertAlmostEqual(outcome.thermal_response.isentropic_exponent, NITROGEN.gamma)
+        expected_cv = NITROGEN.cp_j_kg_k - GAS_CONSTANT / MASS
+        self.assertAlmostEqual(outcome.cv_j_kg_k, expected_cv, places=7)
+        self.assertAlmostEqual(
+            outcome.thermal_response.isentropic_exponent, NITROGEN.cp_j_kg_k / expected_cv
+        )
         for line in ("(dLV/dLP)t 1.0", "(dLV/dLP)t -1.3"):
             with self.subTest(line=line), self.assertRaises(ConvergenceError) as caught:
                 self._solve(_problem("TP"), output=f"{line}\n(dLV/dLT)p 1.0\n")
@@ -519,7 +523,9 @@ class CeaApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(result["provider"], "local-gibbs")
-        self.assertAlmostEqual(result["pressure_pa"], PRESSURE)
+        self.assertAlmostEqual(
+            result["pressure_pa"], PRESSURE * UNIVERSAL_GAS_CONSTANT_J_MOL_K / GAS_CONSTANT
+        )
         self.assertEqual(result["convergence"]["pressure_iterations"], 0)
 
     def test_capability_requires_valid_installation_paths_and_settings(self) -> None:
@@ -531,7 +537,9 @@ class CeaApiTests(unittest.TestCase):
         ):
             with self.subTest(settings=settings), patch.dict(os.environ, settings, clear=True):
                 registry = dispatch_calculation("/api/v1/chemistry-capabilities", {})
-                local, cea = registry["providers"]
+                providers = {provider["key"]: provider for provider in registry["providers"]}
+                local, cea = providers["local"], providers["cea"]
+                self.assertIn("cea-library", providers)
                 self.assertIn("TV", local["supports"])
                 self.assertIn("SP", local["supports"])
                 self.assertIn("TV", cea["supports"])

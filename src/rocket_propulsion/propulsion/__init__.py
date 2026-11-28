@@ -1,4 +1,14 @@
-"""Rocket-system performance equations and propellant reference data."""
+"""Rocket-system performance equations, engine-cycle, staging and loss models.
+
+The package provides the ideal rocket and steady thrust equations
+(:mod:`.performance`), preliminary engine-cycle balances (:mod:`.cycles`),
+centrifugal-pump similarity, suction and head-flow relations (:mod:`.turbopump`),
+finite-grid staging optimization (:mod:`.staging`), declared performance-factor
+budgets (:mod:`.losses`), conditional two-phase exit-state ranges
+(:mod:`.two_phase`), propellant screening records (:mod:`.propellants`) and the
+finite-burn interfaces re-exported from :mod:`.burns`. Each module documents its
+model assumptions and references.
+"""
 
 from .burns import (
     BurnDefinition,
@@ -28,8 +38,8 @@ from .burns import (
     simulate_constant_burn,
     simulate_profiled_burn,
 )
-from .cycles import EngineCycleResult, calculate_engine_cycle
-from .losses import LossTerm, PerformanceLossBudget, calculate_loss_budget
+from .cycles import EngineCycleInputs, EngineCycleResult, calculate_engine_cycle
+from .losses import LossBudgetInputs, LossTerm, PerformanceLossBudget, calculate_loss_budget
 from .performance import (
     STANDARD_GRAVITY_M_S2,
     RocketEquationResult,
@@ -41,10 +51,25 @@ from .propellants import PROPELLANTS, PropellantRecord, list_propellants
 from .staging import (
     StageDefinition,
     StageSolution,
+    StagingInputs,
     StagingOptimizationResult,
     optimize_staging,
 )
-from .two_phase import TwoPhasePerformanceBand, calculate_two_phase_band
+from .turbopump import (
+    CyclePumpOperatingPoint,
+    PumpAffinityResult,
+    PumpCharacteristic,
+    PumpMapPoint,
+    PumpSuctionResult,
+    evaluate_cycle_pump_point,
+    evaluate_pump_map,
+    evaluate_pump_suction,
+    net_positive_suction_head,
+    pump_specific_speed,
+    pump_suction_specific_speed,
+    scale_pump_affinity,
+)
+from .two_phase import TwoPhaseInputs, TwoPhasePerformanceBand, calculate_two_phase_band
 
 __all__ = [
     "PROPELLANTS",
@@ -55,9 +80,12 @@ __all__ = [
     "BurnTargetKind",
     "ConstantBurnReduction",
     "ConstantPerformanceProvider",
+    "CyclePumpOperatingPoint",
+    "EngineCycleInputs",
     "EngineCycleResult",
     "EngineOperatingPoint",
     "FlowDestination",
+    "LossBudgetInputs",
     "LossTerm",
     "PerformanceLossBudget",
     "ProfiledBurnPoint",
@@ -67,14 +95,20 @@ __all__ = [
     "PropellantRecord",
     "PropellantRole",
     "PropulsionProvider",
+    "PumpAffinityResult",
+    "PumpCharacteristic",
+    "PumpMapPoint",
+    "PumpSuctionResult",
     "RocketEquationResult",
     "StageDefinition",
     "StageSolution",
+    "StagingInputs",
     "StagingOptimizationResult",
     "TankDefinition",
     "ThrottleSchedule",
     "ThrottleSegment",
     "ThrustResult",
+    "TwoPhaseInputs",
     "TwoPhasePerformanceBand",
     "build_burn_html_report",
     "burn_result_from_dict",
@@ -86,9 +120,16 @@ __all__ = [
     "calculate_rocket_equation",
     "calculate_thrust",
     "calculate_two_phase_band",
+    "evaluate_cycle_pump_point",
+    "evaluate_pump_map",
+    "evaluate_pump_suction",
     "list_propellants",
+    "net_positive_suction_head",
     "optimize_staging",
+    "pump_specific_speed",
+    "pump_suction_specific_speed",
     "reduce_to_constant",
+    "scale_pump_affinity",
     "simulate_burn",
     "simulate_constant_burn",
     "simulate_profiled_burn",

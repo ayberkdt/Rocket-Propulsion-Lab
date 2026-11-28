@@ -6,7 +6,7 @@ from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
 from math import exp, fsum, isfinite, log, sqrt
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.numerics import solve_bracketed_newton
@@ -165,7 +165,7 @@ class _FrozenGas:
                 for component in mixture.components
             ]
             coefficients = [fsum(fraction * fit[i] for fraction, fit in terms) for i in range(9)]
-            interval = NasaPolynomialInterval(lower, upper, tuple(coefficients))
+            interval = NasaPolynomialInterval(lower, upper, cast(tuple[float, float, float, float, float, float, float, float, float], tuple(coefficients)))
             if intervals:
                 # Remove tiny integration-constant jumps from independently rounded fits.
                 previous = intervals[-1]
@@ -175,7 +175,7 @@ class _FrozenGas:
                 coefficients[8] += (
                     previous.entropy_molar_j_mol_k(lower) - interval.entropy_molar_j_mol_k(lower)
                 ) / UNIVERSAL_GAS_CONSTANT_J_MOL_K
-                interval = NasaPolynomialInterval(lower, upper, tuple(coefficients))
+                interval = NasaPolynomialInterval(lower, upper, cast(tuple[float, float, float, float, float, float, float, float, float], tuple(coefficients)))
             intervals.append(interval)
         self.intervals = intervals
         self.evaluations = 0
@@ -653,7 +653,7 @@ def solve_thermally_perfect_nozzle(
         else:
             regime = "overexpanded" if back_ratio > sup_ratio else "underexpanded"
 
-    profile = []
+    profile: list[ThermalNozzleStation] = []
     inserted_shock = False
     assert throat_flux is not None
     for index, station in enumerate(geometry):
@@ -763,6 +763,7 @@ def _place_shock(
     back_ratio: float,
 ) -> tuple[float, _ShockState, _FlowTemperature, int]:
     assert flow.sonic is not None and flow.sonic_flux is not None
+    sonic_flux = flow.sonic_flux
     maximum = log(choked.shock_limit_area / throat_area)
     target = log(back_ratio)
     current: dict[float, tuple[_ShockState, _FlowTemperature]] = {
@@ -772,9 +773,9 @@ def _place_shock(
 
     def evaluate(log_area: float) -> tuple[float, float]:
         if log_area not in current:
-            upstream = flow.at_flux(flow.sonic_flux * exp(-log_area), supersonic=True)
+            upstream = flow.at_flux(sonic_flux * exp(-log_area), supersonic=True)
             shock = flow.normal_shock(upstream)
-            exit_flux = flow.sonic_flux * throat_area / exit_area / shock.total_pressure_ratio
+            exit_flux = sonic_flux * throat_area / exit_area / shock.total_pressure_ratio
             current[log_area] = (shock, flow.at_flux(exit_flux, supersonic=False))
         shock, outlet = current[log_area]
         value = log(shock.total_pressure_ratio) + outlet.log_pressure_ratio - target

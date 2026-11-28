@@ -1,4 +1,32 @@
-"""Standalone propulsion-burn models, accounting, and transient solvers."""
+"""Standalone propulsion-burn models, accounting, and transient solvers.
+
+The package evaluates finite burns independently of any trajectory tool and
+exposes the results through versioned, hash-bound documents.  It groups:
+
+* Burn definitions, operating points and constant or profiled integration
+  (``models``, ``operating_point``, ``integration``, ``profiles``,
+  ``profile_integration``, ``reduction``, ``burn_metrics``).
+* Transient and hardware-facing models: first-order response, pulse trains,
+  engine clusters, throttleable and tabulated engines, pressure-fed blowdown,
+  feed lines and feed systems, bipropellant mixture-ratio coupling, thrust
+  vectoring and vehicle mass properties (``response``, ``sequence``,
+  ``pulse_mode``, ``cluster``, ``throttleable``, ``tabulated``, ``blowdown``,
+  ``feed_line``, ``feed_system``, ``bipropellant``, ``vectoring``,
+  ``vehicle_geometry``).
+* Propagation interfaces: the propagator bridge, mission timelines and
+  power-limited electric propulsion (``propagator``, ``timeline``,
+  ``electric``).
+* Calibration, uncertainty, scenarios and ensembles (``calibration``,
+  ``discrepancy``, ``multivariate_calibration``, ``uncertainty``,
+  ``execution_errors``, ``scenarios``, ``ensemble``).
+* Reporting and the command-line entry point (``report``, ``cli``).
+
+Each public model documents its sources in a ``References`` section; stable
+reference identifiers are registered in
+:mod:`rocket_propulsion.propulsion.burns.references` and indexed in
+``docs/REFERENCES.md``.  Model inputs are caller-supplied, and each model
+states its own validity limits and validation status.
+"""
 
 from .bipropellant import (
     BIPROPELLANT_DYNAMIC_FEED_REFERENCE_IDS,
@@ -23,6 +51,11 @@ from .blowdown import (
     PressurePerformanceSample,
     PressurePerformanceTable,
     simulate_pressure_fed_blowdown,
+)
+from .burn_metrics import (
+    FreeSpaceBurnMetrics,
+    free_space_burn_metrics,
+    gauss_legendre,
 )
 from .calibration import (
     HOT_FIRE_CALIBRATION_REFERENCE_IDS,
@@ -51,6 +84,20 @@ from .discrepancy import (
     calibrate_scale_discrepancy,
     qualified_scale_component_name,
 )
+from .electric import (
+    ELECTRIC_PROPULSION_REFERENCE_IDS,
+    ELECTRIC_THROTTLE_TABLE_SCHEMA,
+    POWER_LIMITED_PROPULSION_SCHEMA,
+    DiscreteThrottlePath,
+    ElectricPropulsionEvaluation,
+    ElectricPropulsionPartials,
+    ElectricThrottleLevel,
+    ElectricThrottleTable,
+    FixedEfficiencyThrottle,
+    LevelOperatingPoint,
+    PowerLimitedPropulsionModel,
+    PowerSwitchSurface,
+)
 from .ensemble import (
     HIERARCHICAL_ENSEMBLE_REFERENCE_IDS,
     ConditionalPropulsionRealization,
@@ -69,6 +116,14 @@ from .ensemble_serialization import (
     hierarchical_ensemble_hash,
     hierarchical_ensemble_to_dict,
     hierarchical_ensemble_to_json,
+)
+from .execution_errors import (
+    EXECUTION_ERROR_REFERENCE_IDS,
+    PROPULSION_PRIOR_SCHEMA,
+    FirstOrderGaussMarkov,
+    GatesExecutionErrorModel,
+    PropulsionParameterPrior,
+    delta_v_log_sensitivities,
 )
 from .feed_line import (
     DYNAMIC_FEED_LINE_REFERENCE_IDS,
@@ -136,6 +191,7 @@ from .performance_surface import (
     PERFORMANCE_SURFACE_REFERENCE_IDS,
     PERFORMANCE_SURFACE_SCHEMA,
     PerformanceAxis,
+    PerformanceGridLineSurface,
     PerformanceScalePoint,
     PerformanceSurfaceEvaluation,
     PerformanceValiditySurface,
@@ -158,9 +214,18 @@ from .propagator import (
     BurnEventSurface,
     EstimableParameter,
     PropagatorPropulsionBridge,
+    PropellantMassClosure,
+    PropulsionDerivativeJump,
     PropulsionDynamicsEvaluation,
     PropulsionPartials,
     StreamStateBinding,
+)
+from .pulse_mode import (
+    PULSE_MODE_SCHEMA,
+    QUANTIZATION_POLICIES,
+    PulseBit,
+    PulseModeThruster,
+    PulsePlan,
 )
 from .reduction import ConstantBurnReduction, reduce_to_constant
 from .references import (
@@ -239,9 +304,26 @@ from .tabulated import (
     InterpolationPolicy,
     TabulatedBurnArtifact,
     TabulatedBurnSegment,
+    epoch_time_tolerance,
     scale_tabulated_artifact,
     tabulated_artifact_from_csv,
     tabulated_artifact_from_profiled_burn,
+)
+from .throttleable import (
+    THROTTLEABLE_ENGINE_SCHEMA,
+    MonotoneCubicCurve,
+    ThrottleableEngineModel,
+    ThrottleableEvaluation,
+    ThrottleablePartials,
+)
+from .timeline import (
+    PROPULSION_TIMELINE_SCHEMA,
+    MassJettison,
+    PropulsionTimeline,
+    ScheduledBurn,
+    TimelineEvaluation,
+    TimelineEvent,
+    TimelineEventKind,
 )
 from .uncertainty import (
     UNCERTAINTY_REFERENCE_IDS,
@@ -270,6 +352,15 @@ from .vectoring import (
     MountedEngineCluster,
     Vector3,
 )
+from .vehicle_geometry import (
+    ForceTorque,
+    MassPropertiesEvaluation,
+    PropellantMassModel,
+    PropellantStation,
+    ThrustAllocation,
+    ThrusterLayout,
+    ThrusterMount,
+)
 
 __all__ = [
     "BIPROPELLANT_DYNAMIC_FEED_REFERENCE_IDS",
@@ -281,6 +372,9 @@ __all__ = [
     "DISCREPANCY_REFERENCE_IDS",
     "DYNAMIC_FEED_LINE_REFERENCE_IDS",
     "DYNAMIC_FEED_LINE_SCHEMA",
+    "ELECTRIC_PROPULSION_REFERENCE_IDS",
+    "ELECTRIC_THROTTLE_TABLE_SCHEMA",
+    "EXECUTION_ERROR_REFERENCE_IDS",
     "FEED_SYSTEM_REFERENCE_IDS",
     "FEED_SYSTEM_SCHEMA",
     "HIERARCHICAL_ENSEMBLE_REFERENCE_IDS",
@@ -320,11 +414,17 @@ __all__ = [
     "OREKIT_PROPULSION_MODEL",
     "PERFORMANCE_SURFACE_REFERENCE_IDS",
     "PERFORMANCE_SURFACE_SCHEMA",
+    "POWER_LIMITED_PROPULSION_SCHEMA",
     "PROPAGATOR_BRIDGE_REFERENCE_IDS",
     "PROPAGATOR_BRIDGE_SCHEMA",
+    "PROPULSION_PRIOR_SCHEMA",
+    "PROPULSION_TIMELINE_SCHEMA",
+    "PULSE_MODE_SCHEMA",
+    "QUANTIZATION_POLICIES",
     "SCENARIO_REFERENCE_IDS",
     "STREAM_PERFORMANCE_SURFACE_REFERENCE_IDS",
     "STREAM_PERFORMANCE_SURFACE_SCHEMA",
+    "THROTTLEABLE_ENGINE_SCHEMA",
     "THRUST_VECTORING_REFERENCE_IDS",
     "THRUST_VECTORING_SCHEMA",
     "UNCERTAINTY_REFERENCE_IDS",
@@ -367,6 +467,7 @@ __all__ = [
     "CutoffReason",
     "DiscrepancyKind",
     "DiscrepancyRatioObservation",
+    "DiscreteThrottlePath",
     "DistributionKind",
     "DynamicFeedCoupledPartials",
     "DynamicFeedLine",
@@ -378,6 +479,10 @@ __all__ = [
     "DynamicFeedLinePartials",
     "DynamicFeedLineState",
     "DynamicFeedPropulsionEvaluation",
+    "ElectricPropulsionEvaluation",
+    "ElectricPropulsionPartials",
+    "ElectricThrottleLevel",
+    "ElectricThrottleTable",
     "EngineCalibrationSummary",
     "EngineClusterMember",
     "EngineClusterProfile",
@@ -395,7 +500,12 @@ __all__ = [
     "FeedEventKind",
     "FeedPressurePartials",
     "FeedSystemEventSurface",
+    "FirstOrderGaussMarkov",
+    "FixedEfficiencyThrottle",
     "FlowDestination",
+    "ForceTorque",
+    "FreeSpaceBurnMetrics",
+    "GatesExecutionErrorModel",
     "HierarchicalMetricStatistics",
     "HierarchicalPropulsionEnsemble",
     "HierarchicalVarianceDecomposition",
@@ -407,12 +517,19 @@ __all__ = [
     "IntegrationEvidence",
     "InterpolationPolicy",
     "LayeredCalibrationPlan",
+    "LevelOperatingPoint",
     "MandelPauleEvidence",
+    "MassJettison",
+    "MassPropertiesEvaluation",
+    "MonotoneCubicCurve",
     "MountedEngineCluster",
     "PerformanceAxis",
+    "PerformanceGridLineSurface",
     "PerformanceScalePoint",
     "PerformanceSurfaceEvaluation",
     "PerformanceValiditySurface",
+    "PowerLimitedPropulsionModel",
+    "PowerSwitchSurface",
     "PressurePerformanceLaw",
     "PressurePerformanceModel",
     "PressurePerformanceSample",
@@ -422,9 +539,14 @@ __all__ = [
     "ProfiledPerformanceProvider",
     "PropagatorPropulsionBridge",
     "PropellantFlow",
+    "PropellantMassClosure",
+    "PropellantMassModel",
     "PropellantRole",
+    "PropellantStation",
+    "PropulsionDerivativeJump",
     "PropulsionDynamicsEvaluation",
     "PropulsionMetricStatistics",
+    "PropulsionParameterPrior",
     "PropulsionPartials",
     "PropulsionProvider",
     "PropulsionScenario",
@@ -433,6 +555,10 @@ __all__ = [
     "PropulsionScenarioSet",
     "PropulsionSensitivity",
     "PropulsionState",
+    "PropulsionTimeline",
+    "PulseBit",
+    "PulseModeThruster",
+    "PulsePlan",
     "RealizedThrottleHistory",
     "RectilinearPerformanceSurface",
     "RectilinearStreamPerformanceSurface",
@@ -450,6 +576,7 @@ __all__ = [
     "ScenarioMetricContribution",
     "ScenarioMetricStatistics",
     "ScheduleInterval",
+    "ScheduledBurn",
     "StreamPerformanceScalePoint",
     "StreamPerformanceSurfaceEvaluation",
     "StreamStateBinding",
@@ -458,6 +585,15 @@ __all__ = [
     "TankDefinition",
     "ThrottleSchedule",
     "ThrottleSegment",
+    "ThrottleableEngineModel",
+    "ThrottleableEvaluation",
+    "ThrottleablePartials",
+    "ThrustAllocation",
+    "ThrusterLayout",
+    "ThrusterMount",
+    "TimelineEvaluation",
+    "TimelineEvent",
+    "TimelineEventKind",
     "UncertainParameter",
     "UncertaintyClass",
     "UncertaintyDraw",
@@ -475,8 +611,12 @@ __all__ = [
     "calibrate_hot_fire_multivariate",
     "calibrate_hot_fire_scale",
     "calibrate_scale_discrepancy",
+    "delta_v_log_sensitivities",
+    "epoch_time_tolerance",
     "evaluate_coupled_feed_propulsion",
     "evaluate_dynamic_feed_propulsion",
+    "free_space_burn_metrics",
+    "gauss_legendre",
     "hierarchical_ensemble_from_dict",
     "hierarchical_ensemble_from_json",
     "hierarchical_ensemble_hash",
@@ -500,4 +640,3 @@ __all__ = [
     "time_for_integrated_throttle",
     "validate_engine_sequence",
 ]
-

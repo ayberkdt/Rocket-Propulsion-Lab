@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
+from importlib import import_module
 from itertools import pairwise
 from math import fsum, isfinite
 from pathlib import Path
@@ -68,7 +69,7 @@ class FiniteRateReactorResult:
 
 def _cantera():
     try:
-        import cantera
+        cantera = import_module("cantera")
     except ImportError as error:
         raise FeatureUnavailableError(
             "Finite-rate combustion requires Cantera 3.2. Install the kinetics extra."
@@ -113,8 +114,8 @@ def solve_finite_rate_reactor(
         ("thermal_mode", thermal_mode, {"adiabatic", "isothermal"}),
         ("basis", basis, {"mole", "mass"}),
     )
-    for field, value, valid in choices:
-        if value not in valid:
+    for field, choice, valid in choices:
+        if choice not in valid:
             raise InputError(
                 f"Unsupported reactor {field}.",
                 field=field,
