@@ -1,0 +1,733 @@
+"""Verify KIT replay timing, instrument mapping and pressure measurement contracts."""
+
+from __future__ import annotations
+
+import unittest
+from csv import DictWriter
+from dataclasses import asdict, replace
+from importlib.util import find_spec
+from io import StringIO
+from math import cos, exp, log10, pi, sin, sqrt
+
+from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
+from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
+    KITPressureSensorResponse,
+    _FilteredPressure,
+)
+from rocket_propulsion.heat_transfer.kit_water_replay import (
+    DRIVER_CHANNELS,
+    MIXED_OUTLET_CHANNEL,
+    KITTelemetrySample,
+    KITTemperatureSensorResponse,
+    read_kit_telemetry_csv,
+    replay_kit_water,
+)
+from rocket_propulsion.heat_transfer.kit_water_rig import (
+    KITPressureAdapter,
+    KITPressureTaps,
+    kit_heater_fluxes_from_power,
+    kit_water_geometry,
+)
+from rocket_propulsion.heat_transfer.kit_water_transient import (
+    KITTransientStage,
+    _OutletTransport,
+    _sensor_response_step,
+    solve_kit_water_transient,
+)
+from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
+
+_ENDPOINT = "/api/v1/kit-water-replay"
+_ASSEMBLY = KITElectricalHeater(3.2258e-5)
+_OUTLET = "water.outlet_temperature_k"
+_RAW = "pressure.raw_taps_pa"
+
+
+def _inputs(time: float = 0.0) -> list[KITTelemetrySample]:
+    return [KITTelemetrySample(time, channel, value) for channel, value in
+            zip(DRIVER_CHANNELS, (291.0, 0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), strict=True)]
+
+
+class ReplayAdmissionTests(unittest.TestCase):
+    def test_calorimetry_requires_a_positive_explicit_gap(self) -> None:
+        with self.assertRaises(InputError) as raised:
+            replay_kit_water(
+                _inputs() + [KITTelemetrySample(0.5, _OUTLET, 291.0)], duration_s=1.0,
+                electrical_heater=_ASSEMBLY, maximum_calorimetry_gap_s=0.0,
+            )
+        self.assertEqual(raised.exception.field, "maximum_calorimetry_gap_s")
+
+    def test_mixer_delay_tracks_displaced_mass_and_interpolates_enthalpy(self) -> None:
+        mixer = _OutletTransport(1.0, 100.0)
+        self.assertEqual(mixer.advance(0.25, 110.0), 100.0)
+        self.assertEqual(mixer.advance(0.75, 140.0), 100.0)
+        self.assertEqual(mixer.advance(0.50, 160.0), 120.0)
+        self.assertEqual(mixer.advance(1.00, 200.0), 160.0)
+
+    def test_mixer_observation_requires_positive_installed_water_volume(self) -> None:
+        rows = _inputs() + [KITTelemetrySample(0.5, MIXED_OUTLET_CHANNEL, 291.0)]
+        for volume in (None, 0.0, -1.0):
+            with self.subTest(volume=volume), self.assertRaises(InputError) as raised:
+                replay_kit_water(rows, duration_s=1.0, electrical_heater=_ASSEMBLY, outlet_hold_up_volume_m3=volume)
+            self.assertEqual(raised.exception.field, "outlet_hold_up_volume_m3")
+
+    def test_prehistory_requires_earliest_drivers_checks_hold_age_and_preserves_precision(self) -> None:
+        observation = KITTelemetrySample(0.5, _OUTLET, 291.0)
+        cases = (
+            (_inputs() + [observation], {"prehistory_duration_s": -1.0}, "prehistory_duration_s"),
+            (_inputs() + [observation], {"prehistory_duration_s": 4.0}, "samples"),
+            (_inputs(-4.0) + _inputs() + [observation],
+             {"prehistory_duration_s": 4.0, "maximum_input_hold_s": 2.0}, "maximum_input_hold_s"),
+            (_inputs(-1e16) + [observation], {"prehistory_duration_s": 1e16}, "prehistory_duration_s"),
+        )
+        for rows, settings, field in cases:
+            with self.subTest(settings=settings), self.assertRaises(InputError) as raised:
+                replay_kit_water(rows, duration_s=1.0, electrical_heater=_ASSEMBLY, **settings)
+            self.assertEqual(raised.exception.field, field)
+
+    def test_sensor_response_matches_constant_and_ramp_solutions(self) -> None:
+        duration, tau = 3.25, 2.0
+        decay = exp(-duration / tau)
+        self.assertAlmostEqual(_sensor_response_step(290.0, 300.0, 300.0, duration, tau), 300.0 - 10.0 * decay)
+        ramp = 2.0
+        expected = 290.0 + ramp * (duration - tau * (1.0 - decay))
+        self.assertAlmostEqual(_sensor_response_step(290.0, 290.0, 290.0 + ramp * duration, duration, tau), expected)
+        self.assertEqual(_sensor_response_step(290.0, 290.0, 300.0, 1.0, 1e308), 290.0)
+
+    def test_pressure_sensor_tracks_analytic_ramp_across_damping_regimes(self) -> None:
+        import numpy as np
+        from scipy.linalg import expm
+
+        frequency, slope = 2.5, -61.0
+        for damping in (0.3, 1.0, 2.0):
+            with self.subTest(damping=damping):
+                lag_offset = 2 * damping * slope / (2 * pi * frequency)
+                response = KITPressureSensorResponse(frequency, damping, -18.0 - lag_offset, slope)
+                probe = _FilteredPressure(response, -18.0, np, expm)
+                time = 0.0
+                for dt in (0.00000001, 0.25, 1.0, 0.073):
+                    probe.advance(-18.0 + slope * time, -18.0 + slope * (time + dt), dt)
+                    time += dt
+                    self.assertAlmostEqual(probe.value, -18.0 + slope * time - lag_offset, places=10)
+
+    def test_pressure_sensor_step_is_continuous_at_a_held_flow_change(self) -> None:
+        origin, offset = 100.0, 0.125
+        channel = "pressure.nickel_span_pa"
+        times = (0.0, 0.5, 0.625, 0.875, 1.5)
+        inputs = _inputs(origin - 2.0) + [KITTelemetrySample(origin + 0.5, DRIVER_CHANNELS[1], 0.2)]
+        observations = [KITTelemetrySample(origin + time - offset, channel, 0.0) for time in times]
+        options = {"duration_s": 1.5, "time_origin_s": origin, "prehistory_duration_s": 2.0,
+                   "clock_offsets_s": {channel: offset}, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                   "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8}
+        baseline = dispatch_calculation(_ENDPOINT, {**options, "samples": [asdict(row) for row in inputs + observations]})
+        starting, changed = [point["predicted"] for point in baseline["channels"][0]["points"][:2]]
+        self.assertGreater(changed, starting)
+        frequency, damping = 1.25, 0.25
+        angular = 2 * pi * frequency
+        damped = angular * sqrt(1 - damping**2)
+        expected = []
+        for time in times:
+            elapsed = max(0.0, time - 0.5)
+            shape = 1 - exp(-damping * angular * elapsed) * (
+                cos(damped * elapsed) + damping * angular / damped * sin(damped * elapsed)
+            )
+            expected.append(starting + (changed - starting) * shape)
+        measured = [replace(row, value=value) for row, value in zip(observations, expected, strict=True)]
+        filtered = dispatch_calculation(_ENDPOINT, {
+            **options, "samples": [asdict(row) for row in inputs + measured],
+            "pressure_sensor_response": {channel: {"natural_frequency_hz": frequency, "damping_ratio": damping}},
+        })
+        (comparison,) = filtered["channels"]
+        self.assertLess(comparison["rmse"], 1e-8)
+        self.assertGreater(comparison["physical_rmse"], 100.0)
+        self.assertAlmostEqual(comparison["points"][1]["predicted"], starting)
+        self.assertAlmostEqual(comparison["points"][1]["physical_prediction"], changed)
+        self.assertEqual(filtered["integration_steps"], baseline["integration_steps"])
+        self.assertEqual(filtered["largest_energy_residual_j"], baseline["largest_energy_residual_j"])
+
+    def test_pressure_transport_delay_preserves_the_step_between_solver_nodes(self) -> None:
+        channel, step_time, delay, frequency = "pressure.nickel_span_pa", 0.25, 0.17, 1.25
+        times = (0.0, step_time, 0.40, 0.42, 0.50, 1.0)
+        inputs = _inputs() + [KITTelemetrySample(step_time, DRIVER_CHANNELS[1], 0.2)]
+        observations = [KITTelemetrySample(time, channel, 0.0) for time in times]
+        controls = {"duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                    "time_step_s": 0.3, "axial_cells": 8, "harmonics": 8}
+        payload = {**controls, "samples": [asdict(sample) for sample in inputs + observations]}
+        (unfiltered,) = dispatch_calculation(_ENDPOINT, payload)["channels"]
+        options = {"natural_frequency_hz": frequency, "damping_ratio": 1.0, "transport_delay_s": delay}
+        (filtered,) = dispatch_calculation(_ENDPOINT, {**payload, "pressure_sensor_response": {channel: options}})["channels"]
+        p0, p1 = [point["predicted"] for point in unfiltered["points"][:2]]
+        for point in filtered["points"]:
+            phase = 2 * pi * frequency * max(0.0, point["time_s"] - step_time - delay)
+            expected = p0 + (p1 - p0) * (1 - (1 + phase) * exp(-phase))
+            self.assertAlmostEqual(point["predicted"], expected, places=8)
+        self.assertEqual(filtered["pressure_sensor_response"]["transport_delay_s"], delay)
+
+    def test_published_pressure_traces_reveal_both_improvements_and_phase_limits(self) -> None:
+        from scripts.kit_pressure_sensor_vv import verify
+
+        report = verify()
+        short, long = report["configurations"]
+        self.assertEqual([short["tube_length_mm"], long["tube_length_mm"]], [150, 300])
+        for case in (short, long):
+            self.assertLess(case["step_rmse"]["with_delay"], 0.75 * case["step_rmse"]["second_order"])
+        self.assertGreater(short["phase_holdout_rmse_deg"]["with_delay"], short["phase_holdout_rmse_deg"]["second_order"])
+        self.assertLess(long["phase_holdout_rmse_deg"]["with_delay"], long["phase_holdout_rmse_deg"]["second_order"])
+
+    def test_sensor_config_requires_active_temperature_channel_and_valid_constants(self) -> None:
+        base = {
+            "duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "samples": [asdict(row) for row in _inputs() + [
+                KITTelemetrySample(0.5, _OUTLET, 291.0), KITTelemetrySample(0.5, "pressure.nickel_span_pa", 800.0),
+            ]],
+        }
+        cases = (
+            [],
+            {_OUTLET: {"time_constant_s": 0}},
+            {_OUTLET: {"time_constant_s": 1, "initial_temperature_k": -1}},
+            {_OUTLET: {"time_constant_s": 1, "mount_conductance_fraction": 0.2}},
+            {_OUTLET: {"time_constant_s": 1, "mount_conductance_fraction": 1, "mount_temperature_k": 285}},
+            {_OUTLET: {"time_constant_s": 1, "mount_conductance_fraction": -0.1, "mount_temperature_k": 285}},
+            {_OUTLET: {"time_constant_s": 1, "mount_conductance_fraction": 0.2, "mount_temperature_k": 0}},
+            {_OUTLET: {"delay_s": 1}},
+            {"pressure.nickel_span_pa": {"time_constant_s": 1}},
+            {"pm.9.90.junction_temperature_k": {"time_constant_s": 1}},
+        )
+        for config in cases:
+            with self.subTest(config=config), self.assertRaises(InputError) as raised:
+                dispatch_calculation(_ENDPOINT, {**base, "temperature_sensor_response": config})
+            self.assertEqual(raised.exception.field, "temperature_sensor_response")
+        pressure = {"natural_frequency_hz": 1.0, "damping_ratio": 0.7}
+        for config in ({_OUTLET: pressure}, {"pressure.nickel_span_pa": {**pressure, "damping_ratio": 0.0}},
+                       {"pressure.nickel_span_pa": {**pressure, "transport_delay_s": -0.1}},
+                       {"pressure.nickel_span_pa": {"damping_ratio": 0.7}}, []):
+            with self.subTest(pressure_config=config), self.assertRaises(InputError) as raised:
+                dispatch_calculation(_ENDPOINT, {**base, "pressure_sensor_response": config})
+            self.assertEqual(raised.exception.field, "pressure_sensor_response")
+
+    def test_csv_reads_bom_optional_declared_uncertainty_and_numeric_values(self) -> None:
+        result = read_kit_telemetry_csv("\ufefftime_s,channel,value,expanded_uncertainty\r\n1.25,pm.9.90.junction_temperature_k,291.5,0.2\r\n")
+        self.assertEqual(result, (KITTelemetrySample(1.25, "pm.9.90.junction_temperature_k", 291.5, 0.2),))
+        with self.assertRaises(InputError):
+            read_kit_telemetry_csv("time_s,channel,value\n1,water.outlet_temperature_k,NaN\n")
+        with self.assertRaises(InputError):
+            read_kit_telemetry_csv("seconds,channel,value\n")
+
+    def test_replay_rejects_missing_driver_stale_sample_duplicate_and_unknown_instrument(self) -> None:
+        observation = KITTelemetrySample(0, _OUTLET, 291.0)
+        cases = [
+            (_inputs()[1:] + [observation], {}, "samples"),
+            (_inputs() + [observation], {"maximum_input_hold_s": 0.5}, "maximum_input_hold_s"),
+            (_inputs() + [observation, observation], {}, "time_s"),
+            (_inputs() + [KITTelemetrySample(0, "pm.1.150.junction_temperature_k", 291.0)], {}, "channel"),
+            (_inputs() + [observation], {"clock_offsets_s": {"unknown": 0.5}}, "clock_offsets_s"),
+            (_inputs() + [KITTelemetrySample(0, _RAW, 50.0)], {}, "pressure_taps"),
+        ]
+        for rows, options, expected in cases:
+            with self.subTest(field=expected), self.assertRaises(InputError) as raised:
+                replay_kit_water(rows, duration_s=1, electrical_heater=_ASSEMBLY, **options)
+            self.assertEqual(raised.exception.field, expected)
+
+
+@unittest.skipUnless(find_spec("scipy"), "KIT replay requires SciPy")
+class ReplayMeasurementTests(unittest.TestCase):
+    def test_calorimetry_integrates_disjoint_aligned_intervals_and_held_drivers(self) -> None:
+        origin = 100.0
+        times_and_temperatures = ((0.5, 292.0), (2.5, 294.0), (6.0, 291.0), (7.0, 291.0), (7.5, 390.0), (8.0, 291.0))
+        rows = _inputs(origin) + [
+            KITTelemetrySample(origin + 0.5, DRIVER_CHANNELS[2], 800.0),
+            KITTelemetrySample(origin + 1.5, DRIVER_CHANNELS[1], 0.20),
+            KITTelemetrySample(origin + 2.0, DRIVER_CHANNELS[0], 292.0),
+            KITTelemetrySample(origin + 2.5, DRIVER_CHANNELS[2], 0.0),
+            *(KITTelemetrySample(origin + time - 0.125, _OUTLET, temperature)
+              for time, temperature in times_and_temperatures),
+        ]
+        result = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 8.0, "time_origin_s": origin, "clock_offsets_s": {_OUTLET: 0.125},
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "maximum_calorimetry_gap_s": 2.0,
+            "samples": [asdict(row) for row in rows], "axial_cells": 8, "harmonics": 8,
+        })
+        report, = result["recorded_calorimetry"]
+        self.assertEqual(report["included_intervals"], [[0.5, 2.5], [6.0, 7.0]])
+        self.assertEqual(report["integrated_duration_s"], 3.0)
+        self.assertEqual(report["skipped_gap_duration_s"], 3.5)
+        self.assertEqual(report["skipped_out_of_table_duration_s"], 1.0)
+        self.assertAlmostEqual(report["recorded_electrical_energy_j"], 1600.0)
+        water = wall_fluid_isobar("water", 150000.0)
+        h291, h292, h294 = [water.at_temperature(t).enthalpy_j_kg for t in (291.0, 292.0, 294.0)]
+        rise = h294 - h292
+        expected = (0.12 * (h292 + 0.25 * rise - h291)
+                    + 0.10 * (h292 + 0.625 * rise - h291)
+                    + 0.10 * (0.875 * rise)
+                    + 0.20 * (h291 - h292))
+        self.assertAlmostEqual(report["recorded_water_enthalpy_gain_j"], expected)
+        self.assertAlmostEqual(report["recorded_energy_remainder_j"], 1600.0 - expected)
+        ranges = report["measurement_ranges"]
+        self.assertIsNone(ranges["electrical_energy"])
+        self.assertIsNone(ranges["water_enthalpy_gain"])
+        self.assertIsNone(ranges["energy_remainder"])
+        self.assertEqual(ranges["missing_electrical_uncertainty_channels"], list(DRIVER_CHANNELS[2:]))
+        self.assertEqual(ranges["missing_water_uncertainty_channels"], sorted((*DRIVER_CHANNELS[:2], _OUTLET)))
+        model = report["nickel_model"]
+        self.assertAlmostEqual(model["modeled_electrical_energy_j"], 1600.0)
+        self.assertAlmostEqual(
+            model["modeled_electrical_energy_j"] - model["modeled_water_enthalpy_gain_j"]
+            - model["modeled_storage_change_j"] - model["modeled_ambient_loss_j"],
+            model["modeled_balance_residual_j"], places=7,
+        )
+
+    def test_calorimetry_uses_held_uncertainties_even_when_driver_values_stay_equal(self) -> None:
+        inlet, flow, heater = DRIVER_CHANNELS[:3]
+        rows = [
+            KITTelemetrySample(0.0, inlet, 291.0, 0.1),
+            KITTelemetrySample(0.0, flow, 0.12, 0.01),
+            KITTelemetrySample(0.5, flow, 0.12, 0.02),
+            KITTelemetrySample(0.0, heater, 10.0, 2.0),
+            KITTelemetrySample(0.5, heater, 10.0, 1.0),
+            KITTelemetrySample(2.0, heater, 10.0),
+            *(KITTelemetrySample(0.0, channel, 0.0, 0.5) for channel in DRIVER_CHANNELS[3:]),
+            KITTelemetrySample(0.0, _OUTLET, 290.5, 0.1),
+            KITTelemetrySample(1.0, _OUTLET, 290.5, 0.1),
+            KITTelemetrySample(2.0, _OUTLET, 292.2, 0.2),
+        ]
+        report = replay_kit_water(rows, duration_s=2.0, maximum_calorimetry_gap_s=1.0,
+                                  electrical_heater=_ASSEMBLY, axial_cells=8, harmonics=8)
+        self.assertEqual(report.driver_stage_count, 1)
+        (energy,) = report.recorded_calorimetry
+        self.assertEqual(energy.recorded_electrical_energy_j, 20.0)
+        ranges = energy.measurement_ranges
+        assert ranges is not None and ranges.electrical_energy is not None
+        assert ranges.water_enthalpy_gain is not None and ranges.energy_remainder is not None
+        self.assertAlmostEqual(ranges.electrical_energy.lower_j, 17.5)
+        self.assertAlmostEqual(ranges.electrical_energy.upper_j, 27.5)
+        self.assertEqual(ranges.missing_electrical_uncertainty_channels, ())
+        water = wall_fluid_isobar("water", 150000.0)
+
+        def h(temperature: float) -> float:
+            return water.at_temperature(temperature).enthalpy_j_kg
+
+        expected_lower = (0.135 * (h(290.4) - h(291.1))
+                          + 0.10 * ((h(290.4) + h(292.0)) / 2 - h(291.1)))
+        expected_upper = (0.105 * (h(290.6) - h(290.9))
+                          + 0.14 * ((h(290.6) + h(292.4)) / 2 - h(290.9)))
+        self.assertAlmostEqual(ranges.water_enthalpy_gain.lower_j, expected_lower)
+        self.assertAlmostEqual(ranges.water_enthalpy_gain.upper_j, expected_upper)
+        self.assertAlmostEqual(ranges.energy_remainder.lower_j, 17.5 - expected_upper)
+        self.assertAlmostEqual(ranges.energy_remainder.upper_j, 27.5 - expected_lower)
+
+    def test_calorimetry_reports_missing_and_out_of_table_bands_without_losing_nominal_energy(self) -> None:
+        rows = [replace(row, expanded_uncertainty=0.01) for row in _inputs()] + [
+            KITTelemetrySample(0.0, _OUTLET, 291.0, 100.0),
+            KITTelemetrySample(1.0, _OUTLET, 292.0, 0.1),
+        ]
+        controls = {"duration_s": 1.0, "maximum_calorimetry_gap_s": 1.0,
+                    "electrical_heater": _ASSEMBLY, "axial_cells": 8, "harmonics": 8}
+        (energy,) = replay_kit_water(rows, **controls).recorded_calorimetry
+        ranges = energy.measurement_ranges
+        assert ranges is not None
+        self.assertEqual(energy.integrated_duration_s, 1.0)
+        self.assertEqual(energy.skipped_out_of_table_duration_s, 0.0)
+        self.assertIsNotNone(energy.recorded_water_enthalpy_gain_j)
+        self.assertIsNotNone(ranges.electrical_energy)
+        self.assertIsNone(ranges.water_enthalpy_gain)
+        self.assertIsNone(ranges.energy_remainder)
+        self.assertEqual(ranges.temperature_band_outside_table_channels, (_OUTLET,))
+        rows[-2] = replace(rows[-2], expanded_uncertainty=0.1)
+        rows[2] = replace(rows[2], expanded_uncertainty=None)
+        (energy,) = replay_kit_water(rows, **controls).recorded_calorimetry
+        ranges = energy.measurement_ranges
+        assert ranges is not None
+        self.assertIsNone(ranges.electrical_energy)
+        self.assertIsNotNone(ranges.water_enthalpy_gain)
+        self.assertIsNone(ranges.energy_remainder)
+        self.assertEqual(ranges.missing_electrical_uncertainty_channels, (DRIVER_CHANNELS[2],))
+
+    def test_post_mixer_temperature_is_distinct_and_keeps_the_nickel_energy_budget(self) -> None:
+        rows = _inputs() + [KITTelemetrySample(0.25, DRIVER_CHANNELS[0], 297.0),
+                           KITTelemetrySample(3.125, DRIVER_CHANNELS[1], 0.18)]
+        for time in (0.0, 3.125, 5.0, 8.0):
+            rows.extend(KITTelemetrySample(time, channel, 291.0) for channel in (_OUTLET, MIXED_OUTLET_CHANNEL))
+        controls = {"duration_s": 8.0, "axial_cells": 8, "harmonics": 8, "electrical_heater": _ASSEMBLY}
+        reference = replay_kit_water([row for row in rows if row.channel != MIXED_OUTLET_CHANNEL], **controls)
+        report = replay_kit_water(rows, **controls, outlet_hold_up_volume_m3=2.5e-4,
+                                  temperature_sensor_response={MIXED_OUTLET_CHANNEL: KITTemperatureSensorResponse(1.5)})
+        self.assertEqual(report.integration_steps, reference.integration_steps)
+        self.assertEqual(report.largest_energy_residual_j, reference.largest_energy_residual_j)
+        transport = report.outlet_transport
+        assert transport is not None
+        self.assertAlmostEqual(transport.initial_flow_residence_time_s, transport.water_inventory_kg / 0.12)
+        self.assertEqual(transport.temperature_at_comparison_start_k, 291.0)
+        by_channel = {channel.channel: channel for channel in report.channels}
+        self.assertEqual(by_channel[_OUTLET], reference.channels[0])
+        regular = by_channel[_OUTLET].points[-1].predicted
+        final = by_channel[MIXED_OUTLET_CHANNEL].points[-1]
+        self.assertGreater(regular, final.physical_prediction)
+        self.assertGreater(final.physical_prediction, final.predicted)
+
+    def test_prehistory_carries_the_full_thermal_state_into_the_comparison(self) -> None:
+        origin, prehistory, duration = 100.0, 8.0, 4.0
+        wall = "pm.9.90.junction_temperature_k"
+        heater = "heater.2.piece.2.temperature_k"
+        pressure = "pressure.nickel_span_pa"
+        power = (600.0, 750.0, 700.0, 0.0, 0.0, 0.0)
+        cold = (0.0,) * 6
+        stages = (
+            KITTransientStage(0.0, 291.0, 0.12, cold),
+            KITTransientStage(0.25, 291.0, 0.12, kit_heater_fluxes_from_power(power)),
+            KITTransientStage(6.0, 291.0, 0.12, cold),
+            KITTransientStage(8.0, 292.0, 0.18, cold),
+        )
+        options = {"axial_cells": 8, "harmonics": 8, "time_step_s": 0.125}
+        reference = solve_kit_water_transient(
+            stages, duration_s=12.0, electrical_heater=_ASSEMBLY, sample_times_s=(8.0, 9.25, 12.0), **options,
+        )
+        shifted_power = DRIVER_CHANNELS[3]
+        offsets = {shifted_power: 0.25, wall: -0.125}
+        rows = _inputs(origin - prehistory) + _inputs(origin - 0.5)
+        rows = [KITTelemetrySample(row.time_s - offsets.get(row.channel, 0.0), row.channel, row.value) for row in rows]
+        rows += [KITTelemetrySample(origin - 7.75 - offsets.get(channel, 0.0), channel, watts)
+                 for channel, watts in zip(DRIVER_CHANNELS[2:], power, strict=True)]
+        rows += [KITTelemetrySample(origin - 2.0 - offsets.get(channel, 0.0), channel, 0.0) for channel in DRIVER_CHANNELS[2:]]
+        rows += [KITTelemetrySample(origin, DRIVER_CHANNELS[0], 292.0), KITTelemetrySample(origin, DRIVER_CHANNELS[1], 0.18),
+                 KITTelemetrySample(origin - 1.0, _OUTLET, 290.0)]
+        for frame in reference.frames[1:]:
+            assert frame.electrical_heaters is not None
+            observations = {
+                _OUTLET: frame.outlet_temperature_k, wall: frame.planes[8].junction_temperature_k[3],
+                heater: frame.electrical_heaters.axial_piece_temperatures_k[1][1], pressure: frame.nickel_span_pressure_drop_pa,
+            }
+            time = origin + frame.time_s - prehistory
+            rows += [KITTelemetrySample(time - offsets.get(channel, 0.0), channel, value) for channel, value in observations.items()]
+        result = replay_kit_water(
+            rows[::-1], duration_s=duration, prehistory_duration_s=prehistory, time_origin_s=origin,
+            clock_offsets_s=offsets, electrical_heater=_ASSEMBLY, **options,
+        )
+        self.assertEqual(result.prehistory_duration_s, 8.0)
+        self.assertEqual(result.observations_outside_window, 1)
+        self.assertEqual(result.driver_stage_count, 4)
+        self.assertEqual(result.integration_steps, reference.integration_steps)
+        self.assertEqual(result.largest_energy_residual_j, reference.largest_absolute_energy_residual_j)
+        state = result.comparison_start_state
+        assert state is not None
+        self.assertGreater(state.outlet_temperature_k, 291.0)
+        self.assertGreater(state.stored_water_energy_j, 0.0)
+        self.assertGreater(state.stored_nickel_energy_j, 0.0)
+        self.assertGreater(state.stored_heater_energy_j, 1000.0)
+        for channel in result.channels:
+            self.assertAlmostEqual(channel.rmse, 0.0, places=10)
+            self.assertEqual([point.time_s for point in channel.points], [0.0, 1.25, 4.0])
+
+    def test_sensor_state_also_advances_during_the_recorded_prehistory(self) -> None:
+        rows = _inputs(-4.0) + [KITTelemetrySample(1.25, _OUTLET, 291.0 + 5.0 * exp(-5.25 / 2.0))]
+        response = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 1.5, "prehistory_duration_s": 4.0, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "samples": [asdict(row) for row in rows],
+            "temperature_sensor_response": {_OUTLET: {"time_constant_s": 2.0, "initial_temperature_k": 296.0}},
+            "axial_cells": 8, "harmonics": 8,
+        })
+        channel, = response["channels"]
+        self.assertAlmostEqual(channel["rmse"], 0.0, places=10)
+        self.assertAlmostEqual(response["comparison_start_state"]["outlet_temperature_k"], 291.0, places=10)
+        self.assertEqual(response["observation_count"], 1)
+
+    def test_initialized_sensor_response_is_independent_of_clock_alignment(self) -> None:
+        origin = 1000.0
+        rows = _inputs(origin) + [
+            KITTelemetrySample(origin + time - 0.125, _OUTLET, 291.0 + 5.0 * exp(-time / 2.0), 0.01)
+            for time in (0, 0.625, 2.0, 3.25)
+        ]
+        config = {
+            "duration_s": 3.25, "time_origin_s": origin, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "clock_offsets_s": {_OUTLET: 0.125}, "samples": [asdict(row) for row in rows],
+            "temperature_sensor_response": {_OUTLET: {"time_constant_s": 2.0, "initial_temperature_k": 296.0}},
+            "axial_cells": 8, "harmonics": 8,
+        }
+        result = dispatch_calculation(_ENDPOINT, config)
+        channel, = result["channels"]
+        self.assertEqual([point["time_s"] for point in channel["points"]], [0, 0.625, 2, 3.25])
+        self.assertAlmostEqual(channel["rmse"], 0.0, places=10)
+        self.assertGreater(channel["physical_rmse"], 2.0)
+        self.assertEqual(channel["sensor_response"]["time_constant_s"], 2.0)
+        self.assertAlmostEqual(channel["points"][-1]["physical_prediction"], 291.0, places=10)
+
+    def test_sensor_mount_shifts_the_indication_without_changing_the_physical_energy_ledger(self) -> None:
+        equilibrium = 289.8
+        tau = 1.5
+        initial = 295.0
+        rows = _inputs() + [KITTelemetrySample(time, _OUTLET, equilibrium + (initial - equilibrium) * exp(-time / tau))
+                           for time in (0.0, 0.75, 2.0)]
+        options = {"duration_s": 2.0, "electrical_heater": _ASSEMBLY, "axial_cells": 8, "harmonics": 8,
+                   "maximum_calorimetry_gap_s": 2.0}
+        reference = replay_kit_water(rows, **options)
+        corrected = replay_kit_water(rows, **options, temperature_sensor_response={
+            _OUTLET: KITTemperatureSensorResponse(tau, initial, mount_conductance_fraction=0.2, mount_temperature_k=285.0),
+        })
+        equilibrated = replay_kit_water(rows, **options, temperature_sensor_response={
+            _OUTLET: KITTemperatureSensorResponse(tau, mount_conductance_fraction=0.2, mount_temperature_k=285.0),
+        })
+        (corrected_channel,) = corrected.channels
+        self.assertAlmostEqual(corrected_channel.rmse, 0.0, places=10)
+        self.assertEqual(corrected_channel.physical_rmse, reference.channels[0].rmse)
+        self.assertEqual(corrected.recorded_calorimetry, reference.recorded_calorimetry)
+        self.assertEqual(corrected.largest_energy_residual_j, reference.largest_energy_residual_j)
+        for point in equilibrated.channels[0].points:
+            self.assertAlmostEqual(point.predicted, equilibrium, places=10)
+
+    def test_telemetry_can_select_electrical_buoyancy_for_a_lower_heater_pulse(self) -> None:
+        inlet, flow = 297.9216161986715, 0.04663517405631207
+        geometry = kit_water_geometry()
+        power = 92000.0 * pi * geometry.inner_diameter_m * geometry.effective_heated_length_m / 6.0
+        wall = "pm.9.270.junction_temperature_k"
+        rows = [KITTelemetrySample(0.0, channel, value)
+                for channel, value in zip(DRIVER_CHANNELS, (inlet, flow, 0, 0, 0, power, power, power), strict=True)]
+        rows += [KITTelemetrySample(280.0, channel, 0) for channel in DRIVER_CHANNELS[-3:]]
+        rows += [KITTelemetrySample(time, wall, inlet) for time in (40.0, 270.0, 300.0)]
+        options = {"samples": [asdict(sample) for sample in rows], "duration_s": 300.0,
+                   "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                   "time_step_s": 4.0, "axial_cells": 8, "radial_cells": 2, "harmonics": 8}
+        baseline = dispatch_calculation(_ENDPOINT, options)
+        directional = dispatch_calculation(_ENDPOINT, {**options, "angular_mixing_model": "kit_buoyancy", "include_diagnostics": True})
+        self.assertEqual(directional["settings"]["angular_mixing_model"], "kit_buoyancy")
+        points = directional["channels"][0]["points"]
+        baseline_points = baseline["channels"][0]["points"]
+        self.assertEqual(points[0]["predicted"], baseline_points[0]["predicted"])
+        self.assertLess(points[1]["predicted"], baseline_points[1]["predicted"] - 2.0)
+        self.assertLess(points[2]["predicted"], baseline_points[2]["predicted"] - 2.0)
+        self.assertLess(directional["largest_energy_residual_j"], 1e-4)
+        diagnostic = directional["diagnostics"]
+        self.assertEqual([point["time_s"] for point in diagnostic["power_commands"]], [0.0, 280.0, 300.0])
+        self.assertEqual([frame["time_s"] for frame in diagnostic["frames"]], [0.0, 40.0, 270.0, 300.0])
+        self.assertEqual(diagnostic["frames"][-1]["commanded_electrical_power_w"], 0.0)
+        self.assertGreater(diagnostic["frames"][-1]["modeled_nickel_contact_power_w"], 1900.0)
+        self.assertGreater(diagnostic["frames"][-1]["planes"][8]["rayleigh_to_threshold_ratio"], 1.0)
+        self.assertEqual([plane["number"] for plane in diagnostic["frames"][-1]["planes"]],
+                         [plane["number"] for plane in diagnostic["geometry"]["wall_planes"]])
+
+    def test_telemetry_retains_sector_contact_calibration_and_csv_parity(self) -> None:
+        samples = [
+            asdict(KITTelemetrySample(0, name, value))
+            for name, value in zip(DRIVER_CHANNELS, (291, 0.2, 850, 850, 850, 0, 0, 0), strict=True)
+        ]
+        names = ("heater.1.piece.1.temperature_k", "heater.3.piece.1.temperature_k")
+        samples.extend(asdict(KITTelemetrySample(12, name, 292)) for name in names)
+        samples.extend(asdict(KITTelemetrySample(time, _OUTLET, 291.0)) for time in (0, 12))
+        resistance = [1.29032e-5, 3.2258e-5, 8.38708e-5, 3.2258e-5, 3.2258e-5, 3.2258e-5]
+        options = {
+            "duration_s": 12, "axial_cells": 10, "radial_cells": 2, "harmonics": 8,
+            "time_step_s": 0.5, "include_diagnostics": True,
+            "heater_contact_resistances_by_sector_m2_k_w": resistance,
+            "heater_separator_conductance_w_k": 7.5,
+            "heater_separator_heat_capacity_j_k": 302.3,
+            "maximum_calorimetry_gap_s": 12,
+        }
+        report = dispatch_calculation(_ENDPOINT, options | {"samples": samples})
+        self.assertEqual(report["settings"]["heater_contact_resistances_by_sector_m2_k_w"], resistance)
+        self.assertIsNone(report["settings"]["heater_contact_resistance_m2_k_w"])
+        self.assertEqual(report["settings"]["heater_separator_conductance_w_k"], 7.5)
+        self.assertEqual(report["settings"]["heater_separator_heat_capacity_j_k"], 302.3)
+        temperatures = {channel["channel"]: channel["points"][0]["predicted"] for channel in report["channels"]}
+        self.assertLess(temperatures[names[0]], temperatures[names[1]])
+        contact = report["diagnostics"]["frames"][-1]["modeled_contact_power_by_sector_w"]
+        self.assertGreater(contact[0], contact[2])
+        final = report["diagnostics"]["frames"][-1]
+        transfers = final["modeled_separator_heat_flow_by_interface_w"]
+        self.assertEqual(len(transfers), 6)
+        self.assertGreater(sum(final["modeled_separator_heat_input_by_interface_w"]) - sum(transfers), 0.0)
+        self.assertGreater(final["modeled_stored_separator_energy_j"], 0.0)
+        self.assertAlmostEqual(report["recorded_calorimetry"][0]["nickel_model"]["modeled_balance_residual_j"], 0.0, delta=1e-5)
+        self.assertLess(report["largest_energy_residual_j"], 1e-5)
+
+        buffer = StringIO()
+        writer = DictWriter(buffer, fieldnames=list(samples[0]))
+        writer.writeheader()
+        writer.writerows(samples)
+        self.assertEqual(report, dispatch_calculation(_ENDPOINT, options | {"telemetry_csv": buffer.getvalue()}))
+
+    def test_telemetry_applies_the_supplied_ratio_with_unequal_electrical_commands(self) -> None:
+        channels = (*DRIVER_CHANNELS, "pm.9.90.junction_temperature_k")
+        values = (291, 0.12, 1080, 1000, 920, 0, 0, 0, 291)
+        samples = [asdict(KITTelemetrySample(0.0, name, value))
+                   for name, value in zip(channels[:-1], values[:-1], strict=True)]
+        samples.append(asdict(KITTelemetrySample(10.0, channels[-1], values[-1])))
+        options = {
+            "samples": samples, "duration_s": 10, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+            "time_step_s": 0.5, "heater_contact_resistance_m2_k_w": 3.2258e-5, "include_diagnostics": True,
+        }
+        baseline = dispatch_calculation(_ENDPOINT, options)
+        mixed = dispatch_calculation(_ENDPOINT, {
+            **options, "angular_mixing_model": "specified_ratio", "angular_fluid_mixing_ratio": 0.38,
+        })
+        self.assertEqual(mixed["settings"]["angular_fluid_mixing_ratio"], 0.38)
+        frame = mixed["diagnostics"]["frames"][-1]
+        self.assertEqual(frame["planes"][8]["angular_mixing_ratio"], 0.38)
+        self.assertAlmostEqual(frame["commanded_electrical_power_w"], 3000.0)
+        self.assertLess(mixed["channels"][0]["points"][0]["predicted"], baseline["channels"][0]["points"][0]["predicted"])
+        self.assertLess(mixed["largest_energy_residual_j"], 1e-4)
+
+    def test_diagnostics_preserve_solver_times_and_include_command_changes_between_observations(self) -> None:
+        origin = 1000.0
+        rows = _inputs(origin - 2.0) + [
+            KITTelemetrySample(origin - 1.0, DRIVER_CHANNELS[2], 500.0),
+            KITTelemetrySample(origin + 1.25, DRIVER_CHANNELS[2], 0.0),
+            KITTelemetrySample(origin + 1.5, DRIVER_CHANNELS[1], 0.14),
+            KITTelemetrySample(origin + 0.125, _OUTLET, 291.0),
+            KITTelemetrySample(origin + 1.875, _OUTLET, 291.0),
+        ]
+        options = {"duration_s": 4.0, "prehistory_duration_s": 2.0, "time_origin_s": origin,
+                   "clock_offsets_s": {_OUTLET: 0.125}, "samples": [asdict(row) for row in rows],
+                   "heater_contact_resistance_m2_k_w": 3.2258e-5, "axial_cells": 8, "harmonics": 8}
+        reference = dispatch_calculation(_ENDPOINT, options)
+        enhanced = dispatch_calculation(_ENDPOINT, {**options, "include_diagnostics": True})
+        self.assertIsNone(reference["diagnostics"])
+        details = enhanced.pop("diagnostics")
+        reference.pop("diagnostics")
+        self.assertEqual(enhanced, reference)
+        commands = details["power_commands"]
+        self.assertEqual([point["time_s"] for point in commands], [0.0, 1.25, 4.0])
+        self.assertAlmostEqual(commands[0]["commanded_electrical_power_w"], 500.0)
+        self.assertEqual(commands[1]["commanded_electrical_power_w"], 0.0)
+        self.assertEqual([frame["time_s"] for frame in details["frames"]], [0.0, 0.25, 2.0, 4.0])
+        frame = details["frames"][2]
+        self.assertEqual(frame["commanded_electrical_power_w"], 0.0)
+        self.assertGreater(frame["modeled_nickel_contact_power_w"], 0.0)
+        self.assertAlmostEqual(frame["modeled_nickel_contact_power_w"], sum(frame["modeled_contact_power_by_sector_w"]))
+        self.assertTrue(all(plane["rayleigh_to_threshold_ratio"] is None for plane in frame["planes"]))
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(_ENDPOINT, {**options, "include_diagnostics": "true"})
+        self.assertEqual(invalid.exception.field, "include_diagnostics")
+
+    def test_replay_uses_flow_knots_only_and_can_compare_pressure_with_inertia(self) -> None:
+        origin = 500.0
+        pressure_channels = ("pressure.heated_span_pa", "pressure.nickel_span_pa", _RAW)
+        rows = _inputs(origin)
+        rows += [KITTelemetrySample(origin + t, DRIVER_CHANNELS[1], flow) for t, flow in ((2, 0.20), (3, 0.20), (5, 0.12), (7, 0.30))]
+        rows += [KITTelemetrySample(origin + 1.25, DRIVER_CHANNELS[2], 600)]
+        rows += [KITTelemetrySample(origin + time - 0.125, channel, 0.0)
+                 for channel in pressure_channels for time in (1.5, 2.5, 4.0, 5.0)]
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.06}
+        options = {"duration_s": 5.0, "time_origin_s": origin, "samples": [asdict(row) for row in rows],
+                   "heater_contact_resistance_m2_k_w": 3.2258e-5, "axial_cells": 8, "harmonics": 8,
+                   "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+                   "clock_offsets_s": dict.fromkeys(pressure_channels, 0.125), "include_diagnostics": True}
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(_ENDPOINT, {**options, "pressure_observation_model": "lumped_inertial"})
+        self.assertEqual(invalid.exception.field, "pressure_observation_model")
+        linear = {**options, "mass_flow_interpolation": "linear"}
+        steady = dispatch_calculation(_ENDPOINT, linear)
+        inertial = dispatch_calculation(_ENDPOINT, {**linear, "pressure_observation_model": "lumped_inertial"})
+        self.assertEqual(steady["diagnostics"], inertial["diagnostics"])
+        records = {frame["time_s"]: frame["flow_inertia"] for frame in inertial["diagnostics"]["frames"]}
+        for time, flow, derivative in ((1.5, 0.18, 0.04), (2.5, 0.2, 0.0), (4.0, 0.16, -0.04), (5.0, 0.12, 0.0)):
+            self.assertAlmostEqual(records[time]["mass_flow_kg_s"], flow)
+            self.assertAlmostEqual(records[time]["mass_flow_derivative_kg_s2"], derivative)
+        fields = dict(zip(pressure_channels, ("heated_span_pa", "nickel_span_pa", "raw_taps_pa"), strict=True))
+        for original, corrected in zip(steady["channels"], inertial["channels"], strict=True):
+            for before, after in zip(original["points"], corrected["points"], strict=True):
+                delta = records[after["time_s"]][fields[corrected["channel"]]]
+                self.assertAlmostEqual(after["predicted"] - before["predicted"], delta)
+
+    def test_ramped_flow_calorimetry_integrates_the_product_of_two_linear_signals(self) -> None:
+        rows = [replace(sample, value=0.1, expanded_uncertainty=0.003) if sample.channel == DRIVER_CHANNELS[1]
+                else replace(sample, expanded_uncertainty=0.05) for sample in _inputs()]
+        rows += [KITTelemetrySample(4, DRIVER_CHANNELS[1], 0.2, 0.003),
+                 KITTelemetrySample(0, _OUTLET, 291.0, 0.05), KITTelemetrySample(4, _OUTLET, 295.0, 0.05)]
+        report = replay_kit_water(rows, duration_s=4.0, electrical_heater=_ASSEMBLY, axial_cells=8, harmonics=8,
+                                  maximum_calorimetry_gap_s=4.0, mass_flow_interpolation="linear")
+        (record,) = report.recorded_calorimetry
+        water = wall_fluid_isobar("water", 150000.0)
+        rise = water.at_temperature(295.0).enthalpy_j_kg - water.at_temperature(291.0).enthalpy_j_kg
+        expected = 4.0 * rise * (0.1 / 2.0 + 0.1 / 3.0)
+        self.assertAlmostEqual(record.recorded_water_enthalpy_gain_j, expected)
+        assert record.measurement_ranges is not None and record.measurement_ranges.water_enthalpy_gain is not None
+        ranges = record.measurement_ranges.water_enthalpy_gain
+        self.assertLess(ranges.lower_j, expected)
+        self.assertGreater(ranges.upper_j, expected)
+
+    def test_sparse_probes_use_intermediate_solver_steps_and_match_spatial_readouts(self) -> None:
+        thermal_channels = (_OUTLET, "pm.9.90.junction_temperature_k", "heater.2.piece.2.temperature_k")
+        rows = _inputs() + [KITTelemetrySample(1.0, channel, 950.0) for channel in DRIVER_CHANNELS[2:5]]
+        rows += [KITTelemetrySample(time, channel, 291.0)
+                 for time in (1.5, 9.0) for channel in thermal_channels]
+        options = {"duration_s": 9.0, "electrical_heater": _ASSEMBLY, "axial_cells": 8, "harmonics": 8, "time_step_s": 0.125}
+        for transport in ("implicit_upwind", "limited_remap"):
+            instantaneous = replay_kit_water(
+                rows, **options, advection_scheme=transport,
+                temperature_sensor_response={channel: KITTemperatureSensorResponse(1e-8) for channel in thermal_channels},
+            )
+            for channel in instantaneous.channels:
+                self.assertAlmostEqual(channel.points[-1].predicted, channel.points[-1].physical_prediction, places=6)
+        lagged = replay_kit_water(
+            rows, **options, temperature_sensor_response={channel: KITTemperatureSensorResponse(1.5) for channel in thermal_channels},
+        )
+        dense = rows + [KITTelemetrySample(time, channel, 291.0)
+                        for time in (2.0, 3.125, 4.5, 7.0) for channel in thermal_channels]
+        same_steps = replay_kit_water(
+            dense, **options, temperature_sensor_response={channel: KITTemperatureSensorResponse(1.5) for channel in thermal_channels},
+        )
+        self.assertEqual(lagged.integration_steps, same_steps.integration_steps)
+        self.assertAlmostEqual(lagged.largest_energy_residual_j, same_steps.largest_energy_residual_j, places=9)
+        for sparse_channel, dense_channel in zip(lagged.channels, same_steps.channels, strict=True):
+            last = sparse_channel.points[-1]
+            self.assertGreater(last.physical_prediction, last.predicted)
+            self.assertAlmostEqual(last.predicted, dense_channel.points[-1].predicted, places=10)
+
+    def test_async_observations_are_compared_at_the_aligned_times(self) -> None:
+        origin = 1000.0
+        rows = _inputs(origin - 0.125) + [
+            KITTelemetrySample(origin + 0.375, _OUTLET, 290.75, 0.30),
+            KITTelemetrySample(origin + 1.125, _OUTLET, 291.75, 0.50),
+            KITTelemetrySample(origin + 2.0, _OUTLET, 291.0),
+            KITTelemetrySample(origin + 0.25, "pm.9.270.junction_temperature_k", 291.0),
+            KITTelemetrySample(origin + 0.875, "heater.5.piece.2.temperature_k", 291.0),
+        ]
+        report = replay_kit_water(rows[::-1], duration_s=1.5, time_origin_s=origin, clock_offsets_s={_OUTLET: 0.125},
+                                  electrical_heater=_ASSEMBLY, axial_cells=8, harmonics=8)
+        comparisons = {comparison.channel: comparison for comparison in report.channels}
+        water = comparisons[_OUTLET]
+        self.assertEqual(report.observation_count, 4)
+        self.assertEqual(report.observations_outside_window, 1)
+        self.assertEqual(report.driver_stage_count, 1)
+        self.assertEqual(report.maximum_driver_age_s[DRIVER_CHANNELS[0]], 1.625)
+        self.assertEqual([point.time_s for point in water.points], [0.5, 1.25])
+        self.assertEqual(water.points[0].recorded_time_s, origin + 0.375)
+        self.assertAlmostEqual(water.bias, -0.25, places=8)
+        self.assertAlmostEqual(water.mae, 0.50, places=8)
+        self.assertAlmostEqual(water.rmse, (0.3125)**0.5, places=8)
+        self.assertEqual(water.uncertainty_count, 2)
+        self.assertEqual(water.within_reported_uncertainty, 1)
+        self.assertLess(comparisons["pm.9.270.junction_temperature_k"].mae, 1e-8)
+        self.assertLess(comparisons["heater.5.piece.2.temperature_k"].mae, 1e-8)
+
+    def test_raw_tap_pressure_matches_analytic_isothermal_darcy_at_flow_change(self) -> None:
+        geometry = kit_water_geometry()
+        adapter = KITPressureAdapter(geometry.inner_diameter_m, 0.0)
+        taps = KITPressureTaps(adapter, adapter)
+        rows = _inputs() + [KITTelemetrySample(1.5, DRIVER_CHANNELS[1], 0.16)]
+        properties = wall_fluid_isobar("water", 150000.0).at_temperature(291.0)
+        diameter = geometry.inner_diameter_m
+        for time, flow in ((0.5, 0.12), (1.5, 0.16)):
+            flux = flow / (pi * diameter**2 / 4.0)
+            re = flux * diameter / properties.viscosity_pa_s
+            factor = (1.82 * log10(re) - 1.64)**-2
+            expected = factor * geometry.nickel_length_m / diameter * flux**2 / (2.0 * properties.density_kg_m3)
+            rows.append(KITTelemetrySample(time, _RAW, expected, 0.01))
+        response = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 1.5, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "samples": [asdict(row) for row in rows], "pressure_taps": asdict(taps), "axial_cells": 8, "harmonics": 8,
+        })
+        raw = response["channels"][0]
+        self.assertEqual(raw["within_reported_uncertainty"], 2)
+        self.assertLess(raw["mae"], 1e-8)
+        self.assertEqual(response["driver_stage_count"], 2)
+
+    def test_output_timestamps_are_independent_of_input_events(self) -> None:
+        stages = [KITTransientStage(time, 291.0, flow, (0.0,) * 6) for time, flow in
+                  ((0.0, 0.12), (0.3, 0.15), (0.67, 0.14), (1.0, 0.12))]
+        replay = solve_kit_water_transient(stages, duration_s=1.0, sample_times_s=(0.125, 0.5, 0.9), axial_cells=8, harmonics=8)
+        self.assertEqual([frame.time_s for frame in replay.frames], [0.0, 0.125, 0.5, 0.9, 1.0])
+        self.assertAlmostEqual(replay.frames[0].heated_span_pressure_drop_pa, replay.frames[-1].heated_span_pressure_drop_pa, places=9)
+
+
+if __name__ == "__main__":
+    unittest.main()

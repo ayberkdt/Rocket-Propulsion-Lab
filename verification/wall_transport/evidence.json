@@ -1,0 +1,4516 @@
+{
+  "nist_states": [
+    {
+      "fluid": "water",
+      "temperature_k": 281,
+      "pressure_pa": 175000.0,
+      "values": [
+        999.895531801,
+        33167.8142437,
+        4198.65726152,
+        0.00139086109606,
+        0.574231791071,
+        1438.62969555
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.175&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c95ff82c84dcebc04a5e4424c47bd810ff869a9706f1282bffae396269e4af6b"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0007104039146166308,
+        "enthalpy_j_kg": 0.002884953672155355,
+        "cp_j_kg_k": 0.001733870984588215,
+        "viscosity_pa_s": 0.02709160384366527,
+        "conductivity_w_m_k": 0.0035950423802777465,
+        "sound_speed_m_s": 0.0035313025761318784
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 299,
+      "pressure_pa": 175000.0,
+      "values": [
+        996.859321043,
+        108542.136359,
+        4180.77207111,
+        0.000873041655646,
+        0.607939030118,
+        1499.07219838
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.175&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c95ff82c84dcebc04a5e4424c47bd810ff869a9706f1282bffae396269e4af6b"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0004705234882163012,
+        "enthalpy_j_kg": 0.00017125307851806326,
+        "cp_j_kg_k": 0.0005601159810186829,
+        "viscosity_pa_s": 0.015583571891908399,
+        "conductivity_w_m_k": 0.0020221412659671145,
+        "sound_speed_m_s": 0.0025032958746340483
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 317,
+      "pressure_pa": 175000.0,
+      "values": [
+        990.721773886,
+        183772.52453599998,
+        4179.75356816,
+        0.000608143617437,
+        0.633415427882,
+        1534.97084238
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.175&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c95ff82c84dcebc04a5e4424c47bd810ff869a9706f1282bffae396269e4af6b"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003571479242014952,
+        "enthalpy_j_kg": 4.680283423041942e-05,
+        "cp_j_kg_k": 0.00023406493565580888,
+        "viscosity_pa_s": 0.01025794713489514,
+        "conductivity_w_m_k": 0.001469638027462583,
+        "sound_speed_m_s": 0.0018690107465246797
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 335,
+      "pressure_pa": 175000.0,
+      "values": [
+        982.266296168,
+        259053.18899000002,
+        4185.62356599,
+        0.00045331416266,
+        0.652778001046,
+        1552.14030356
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.175&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c95ff82c84dcebc04a5e4424c47bd810ff869a9706f1282bffae396269e4af6b"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00029568020518677685,
+        "enthalpy_j_kg": 8.944485527795365e-05,
+        "cp_j_kg_k": 0.00017771903950691836,
+        "viscosity_pa_s": 0.007412526987682355,
+        "conductivity_w_m_k": 0.0012244209727119149,
+        "sound_speed_m_s": 0.0014519122368161774
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 353,
+      "pressure_pa": 175000.0,
+      "values": [
+        971.916861393,
+        334484.42542700004,
+        4196.47918745,
+        0.000354734919438,
+        0.666936317394,
+        1554.60947499
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.175&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c95ff82c84dcebc04a5e4424c47bd810ff869a9706f1282bffae396269e4af6b"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00026068454006544783,
+        "enthalpy_j_kg": 0.00011219042543864077,
+        "cp_j_kg_k": 0.00021003291343912878,
+        "viscosity_pa_s": 0.005681148134484282,
+        "conductivity_w_m_k": 0.0010813367876005842,
+        "sound_speed_m_s": 0.001177941167507246
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 281,
+      "pressure_pa": 750000.0,
+      "values": [
+        1000.17331175,
+        33733.2246273,
+        4196.36756484,
+        0.00139022769061,
+        0.574618025215,
+        1439.55795083
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.75&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c486d9eb51a1cd7a4979aaa8ac472eddaac9fd1943d4f5876fefb4eb60e4e739"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0007098527241899966,
+        "enthalpy_j_kg": 0.0028568147150020984,
+        "cp_j_kg_k": 0.0017213622587330946,
+        "viscosity_pa_s": 0.027060223656127924,
+        "conductivity_w_m_k": 0.003582846795013861,
+        "sound_speed_m_s": 0.003523119022108556
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 299,
+      "pressure_pa": 750000.0,
+      "values": [
+        997.117933947,
+        109073.039118,
+        4179.12922,
+        0.000872975520043,
+        0.608263237817,
+        1500.0380236
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.75&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c486d9eb51a1cd7a4979aaa8ac472eddaac9fd1943d4f5876fefb4eb60e4e739"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00047134384409952546,
+        "enthalpy_j_kg": 0.00017935527567569665,
+        "cp_j_kg_k": 0.0005618016640340784,
+        "viscosity_pa_s": 0.015572101876082378,
+        "conductivity_w_m_k": 0.002019868206093456,
+        "sound_speed_m_s": 0.0025018370807705637
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 317,
+      "pressure_pa": 750000.0,
+      "values": [
+        990.973143639,
+        184276.61739300002,
+        4178.37972779,
+        0.000608236115807,
+        0.633718138233,
+        1535.98578621
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.75&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c486d9eb51a1cd7a4979aaa8ac472eddaac9fd1943d4f5876fefb4eb60e4e739"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003586638318897606,
+        "enthalpy_j_kg": 4.270427855779246e-05,
+        "cp_j_kg_k": 0.00023846288870199572,
+        "viscosity_pa_s": 0.010252341834315892,
+        "conductivity_w_m_k": 0.0014704188562530973,
+        "sound_speed_m_s": 0.001870850645757649
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 335,
+      "pressure_pa": 750000.0,
+      "values": [
+        982.517959659,
+        259533.67412199997,
+        4184.355006649999,
+        0.000453455259171,
+        0.653078929526,
+        1553.21353009
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.75&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c486d9eb51a1cd7a4979aaa8ac472eddaac9fd1943d4f5876fefb4eb60e4e739"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0002977226748024364,
+        "enthalpy_j_kg": 8.785526610655126e-05,
+        "cp_j_kg_k": 0.00018297640826947514,
+        "viscosity_pa_s": 0.0074084932428108985,
+        "conductivity_w_m_k": 0.001226304453849636,
+        "sound_speed_m_s": 0.001456140740585532
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 353,
+      "pressure_pa": 750000.0,
+      "values": [
+        972.174425017,
+        334942.297815,
+        4195.2225267700005,
+        0.000354889442916,
+        0.66724604849,
+        1555.75201631
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.75&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c486d9eb51a1cd7a4979aaa8ac472eddaac9fd1943d4f5876fefb4eb60e4e739"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0002632470505359308,
+        "enthalpy_j_kg": 0.00011218492035336425,
+        "cp_j_kg_k": 0.00021603854007956613,
+        "viscosity_pa_s": 0.00567718865580602,
+        "conductivity_w_m_k": 0.0010837157097265404,
+        "sound_speed_m_s": 0.0011844445520159397
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 281,
+      "pressure_pa": 1500000.0,
+      "values": [
+        1000.53510636,
+        34470.109315400005,
+        4193.39913734,
+        0.0013894071263,
+        0.575120437293,
+        1440.76943914
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=1.5&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "d866def67d57a4b264cd989e52dfed151235bdcede42c1a8ac653fe780b032cf"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0007151353265455462,
+        "enthalpy_j_kg": 0.0030219564738587223,
+        "cp_j_kg_k": 0.0017542695696537436,
+        "viscosity_pa_s": 0.02706563651535543,
+        "conductivity_w_m_k": 0.0035941621805646307,
+        "sound_speed_m_s": 0.0035064777630267052
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 299,
+      "pressure_pa": 1500000.0,
+      "values": [
+        997.454782444,
+        109765.156967,
+        4176.99663061,
+        0.000872890837101,
+        0.608685213845,
+        1501.29748102
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=1.5&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "d866def67d57a4b264cd989e52dfed151235bdcede42c1a8ac653fe780b032cf"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00047779268633751926,
+        "enthalpy_j_kg": 0.00022755900588311562,
+        "cp_j_kg_k": 0.0005918873579702222,
+        "viscosity_pa_s": 0.015577933618815543,
+        "conductivity_w_m_k": 0.0020337886839305597,
+        "sound_speed_m_s": 0.0025021390147483835
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 317,
+      "pressure_pa": 1500000.0,
+      "values": [
+        991.300540686,
+        184933.919968,
+        4176.59507715,
+        0.000608357239566,
+        0.634112305075,
+        1537.3085597
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=1.5&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "d866def67d57a4b264cd989e52dfed151235bdcede42c1a8ac653fe780b032cf"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003660854454357043,
+        "enthalpy_j_kg": 2.443940516627663e-05,
+        "cp_j_kg_k": 0.0002640504357165341,
+        "viscosity_pa_s": 0.01025402372418771,
+        "conductivity_w_m_k": 0.001483481423514288,
+        "sound_speed_m_s": 0.0018809836397126745
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 335,
+      "pressure_pa": 1500000.0,
+      "values": [
+        982.84570395,
+        260160.30403600002,
+        4182.70659682,
+        0.000453639387838,
+        0.653470890223,
+        1554.61167361
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=1.5&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "d866def67d57a4b264cd989e52dfed151235bdcede42c1a8ac653fe780b032cf"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003062819512678061,
+        "enthalpy_j_kg": 8.180658104262051e-05,
+        "cp_j_kg_k": 0.000206686264014877,
+        "viscosity_pa_s": 0.00740560179461891,
+        "conductivity_w_m_k": 0.0012383849259389734,
+        "sound_speed_m_s": 0.0014740486572351053
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 353,
+      "pressure_pa": 1500000.0,
+      "values": [
+        972.509802524,
+        335539.543208,
+        4193.5895726399995,
+        0.000355090927079,
+        0.667649544125,
+        1557.23992494
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=1.5&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "d866def67d57a4b264cd989e52dfed151235bdcede42c1a8ac653fe780b032cf"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00027326539465688526,
+        "enthalpy_j_kg": 0.00011280235299171437,
+        "cp_j_kg_k": 0.00024046362492313733,
+        "viscosity_pa_s": 0.005669964388332893,
+        "conductivity_w_m_k": 0.001095323184785446,
+        "sound_speed_m_s": 0.0012099654458141984
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 255,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.31506071368,
+        264101.502712,
+        1043.42265407,
+        1.5758765056e-05,
+        0.0226621696221,
+        325.597733838
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "aa194925ab2762ceef95bb0eb877e878fe8360cf7b8d935c1db47f122ab902e3"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.06174434547454588,
+        "enthalpy_j_kg": 0.00013366470709152978,
+        "cp_j_kg_k": 0.001060339974134905,
+        "viscosity_pa_s": 0.017854307483045062,
+        "conductivity_w_m_k": 0.004020429046258656,
+        "sound_speed_m_s": 0.0048131293222675176
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 305,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.93363328733,
+        316243.627857,
+        1042.52942897,
+        1.8129042101e-05,
+        0.0263520104551,
+        356.210115016
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "aa194925ab2762ceef95bb0eb877e878fe8360cf7b8d935c1db47f122ab902e3"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.031511342739731774,
+        "enthalpy_j_kg": 3.0139658657724056e-05,
+        "cp_j_kg_k": 0.0007831488755272176,
+        "viscosity_pa_s": 0.012073917369725962,
+        "conductivity_w_m_k": 0.003098314363503274,
+        "sound_speed_m_s": 0.0033960131927801562
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 355,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.66047783285,
+        368381.487088,
+        1043.2753240999998,
+        2.03398988617e-05,
+        0.0298365275106,
+        384.252926379
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "aa194925ab2762ceef95bb0eb877e878fe8360cf7b8d935c1db47f122ab902e3"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.015338029042677448,
+        "enthalpy_j_kg": 0.00014303704678475526,
+        "cp_j_kg_k": 0.0008919253897232693,
+        "viscosity_pa_s": 0.00863600709556378,
+        "conductivity_w_m_k": 0.002380753925701473,
+        "sound_speed_m_s": 0.002598046446655733
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 405,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.45511018273,
+        420602.91992899997,
+        1045.92372502,
+        2.24174486549e-05,
+        0.0331487308878,
+        410.199660231
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "aa194925ab2762ceef95bb0eb877e878fe8360cf7b8d935c1db47f122ab902e3"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.006027018746812551,
+        "enthalpy_j_kg": 0.00024340172204428967,
+        "cp_j_kg_k": 0.000995064673570134,
+        "viscosity_pa_s": 0.006443035088810056,
+        "conductivity_w_m_k": 0.0018563292123796593,
+        "sound_speed_m_s": 0.002086419634073078
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 455,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.29503482403,
+        473009.380927,
+        1050.69441095,
+        2.43822658471e-05,
+        0.0363150727557,
+        434.366878045
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "aa194925ab2762ceef95bb0eb877e878fe8360cf7b8d935c1db47f122ab902e3"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003979599161763048,
+        "enthalpy_j_kg": 0.0003269915063830453,
+        "cp_j_kg_k": 0.0009793939505842175,
+        "viscosity_pa_s": 0.0049673015153350875,
+        "conductivity_w_m_k": 0.0014701784534443263,
+        "sound_speed_m_s": 0.0017148516326837004
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 255,
+      "pressure_pa": 750000.0,
+      "values": [
+        9.96067150905,
+        262328.99777300004,
+        1057.3387492499999,
+        1.58558552287e-05,
+        0.0229056181298,
+        326.030501533
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c6308a362cfec4d8664bfc286825df451ddba6ff0084d858669a9bf93334c0df"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.09628573042275157,
+        "enthalpy_j_kg": 0.00044389259667987346,
+        "cp_j_kg_k": 0.0051668637452984,
+        "viscosity_pa_s": 0.012664065794010249,
+        "conductivity_w_m_k": 0.008955784399167221,
+        "sound_speed_m_s": 0.0027203219356231045
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 305,
+      "pressure_pa": 750000.0,
+      "values": [
+        8.29284559394,
+        315029.004466,
+        1051.4731633800002,
+        1.820529043e-05,
+        0.0265508720944,
+        357.176119045
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c6308a362cfec4d8664bfc286825df451ddba6ff0084d858669a9bf93334c0df"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03634783701027544,
+        "enthalpy_j_kg": 0.00015075310313417134,
+        "cp_j_kg_k": 0.0018379296945258972,
+        "viscosity_pa_s": 0.009129671984586807,
+        "conductivity_w_m_k": 0.00404213492943839,
+        "sound_speed_m_s": 0.001952916958336548
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 355,
+      "pressure_pa": 750000.0,
+      "values": [
+        7.11011985104,
+        367539.775023,
+        1049.4919461900001,
+        2.04021087536e-05,
+        0.0300046936222,
+        385.500603189
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c6308a362cfec4d8664bfc286825df451ddba6ff0084d858669a9bf93334c0df"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.006315340203921771,
+        "enthalpy_j_kg": 0.00032503672560135755,
+        "cp_j_kg_k": 0.0010900243247569108,
+        "viscosity_pa_s": 0.006772431899981779,
+        "conductivity_w_m_k": 0.0021734990305555257,
+        "sound_speed_m_s": 0.0016248324770984368
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 405,
+      "pressure_pa": 750000.0,
+      "values": [
+        6.22566373613,
+        420027.45573700004,
+        1050.4826114900002,
+        2.24696243258e-05,
+        0.0332944462121,
+        411.599604653
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c6308a362cfec4d8664bfc286825df451ddba6ff0084d858669a9bf93334c0df"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.009915463895315835,
+        "enthalpy_j_kg": 0.00040857460066323625,
+        "cp_j_kg_k": 0.0009321253767291537,
+        "viscosity_pa_s": 0.005173440600581003,
+        "conductivity_w_m_k": 0.001252036893317765,
+        "sound_speed_m_s": 0.0014201931765489562
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 455,
+      "pressure_pa": 750000.0,
+      "values": [
+        5.53842904215,
+        472633.01591200003,
+        1054.1707410200002,
+        2.44269513589e-05,
+        0.0364436424334,
+        435.846939801
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c6308a362cfec4d8664bfc286825df451ddba6ff0084d858669a9bf93334c0df"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.019047262986882085,
+        "enthalpy_j_kg": 0.0004621527541326387,
+        "cp_j_kg_k": 0.0008434973722604155,
+        "viscosity_pa_s": 0.004055520850854144,
+        "conductivity_w_m_k": 0.0007589577537547854,
+        "sound_speed_m_s": 0.001248872139036905
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 255,
+      "pressure_pa": 1500000.0,
+      "values": [
+        20.017726629,
+        260033.08605900002,
+        1075.80007295,
+        1.59945653651e-05,
+        0.0232702624137,
+        326.758695225
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c979e99e44b271fb7ebaacda3d7fcdc7bc5c48c9ce931f0726dece36f33148f0"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.14285779589264802,
+        "enthalpy_j_kg": 4.940313631518478e-05,
+        "cp_j_kg_k": 0.013051440368005984,
+        "viscosity_pa_s": 0.003096087195131325,
+        "conductivity_w_m_k": 0.04200749609615251,
+        "sound_speed_m_s": 0.006125473336293652
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 305,
+      "pressure_pa": 1500000.0,
+      "values": [
+        16.5973650572,
+        313466.916624,
+        1063.14932835,
+        1.83128880925e-05,
+        0.0268421109479,
+        358.546423166
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c979e99e44b271fb7ebaacda3d7fcdc7bc5c48c9ce931f0726dece36f33148f0"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03753337098104659,
+        "enthalpy_j_kg": 0.0011919731562670677,
+        "cp_j_kg_k": 0.0028886950949491563,
+        "viscosity_pa_s": 0.000246404945547507,
+        "conductivity_w_m_k": 0.0223669572287033,
+        "sound_speed_m_s": 0.0034426652875119146
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 355,
+      "pressure_pa": 1500000.0,
+      "values": [
+        14.2019706364,
+        366462.632653,
+        1057.54835812,
+        2.0489178605e-05,
+        0.030247153936,
+        387.203839465
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c979e99e44b271fb7ebaacda3d7fcdc7bc5c48c9ce931f0726dece36f33148f0"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.01267022518262051,
+        "enthalpy_j_kg": 0.0012309617265282569,
+        "cp_j_kg_k": 0.0005881965067899841,
+        "viscosity_pa_s": 0.0011357131974309986,
+        "conductivity_w_m_k": 0.014146928779013024,
+        "sound_speed_m_s": 0.0018011638933224106
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 405,
+      "pressure_pa": 1500000.0,
+      "values": [
+        12.4227221188,
+        419294.698773,
+        1056.36955756,
+        2.25422116625e-05,
+        0.0335020978817,
+        413.479118171
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c979e99e44b271fb7ebaacda3d7fcdc7bc5c48c9ce931f0726dece36f33148f0"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03861106647263801,
+        "enthalpy_j_kg": 0.0011124765621151056,
+        "cp_j_kg_k": 0.00012434947509465388,
+        "viscosity_pa_s": 0.0013135569596034458,
+        "conductivity_w_m_k": 0.00960610768725445,
+        "sound_speed_m_s": 0.0008428523586623271
+      }
+    },
+    {
+      "fluid": "nitrogen",
+      "temperature_k": 455,
+      "pressure_pa": 1500000.0,
+      "values": [
+        11.045642039,
+        472157.116153,
+        1058.6519241800002,
+        2.44888265052e-05,
+        0.0366251974954,
+        437.816097164
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7727379&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "c979e99e44b271fb7ebaacda3d7fcdc7bc5c48c9ce931f0726dece36f33148f0"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.05245676909991781,
+        "enthalpy_j_kg": 0.0009970794866864807,
+        "cp_j_kg_k": 6.035742108334574e-05,
+        "viscosity_pa_s": 0.001267663842785538,
+        "conductivity_w_m_k": 0.006865864683236467,
+        "sound_speed_m_s": 0.0002966139797999645
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 255,
+      "pressure_pa": 175000.0,
+      "values": [
+        3.30439953549,
+        132229.731518,
+        523.444428752,
+        1.9832012486e-05,
+        0.015568953416,
+        297.419864179
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "edcb25963ba179225a9431fe5983c4d596cf47bea330e54bb07125d254506006"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.07918018385486558,
+        "enthalpy_j_kg": 0.0003297703889737491,
+        "cp_j_kg_k": 0.0015895897048423535,
+        "viscosity_pa_s": 0.019246669390693416,
+        "conductivity_w_m_k": 0.004875973546303314,
+        "sound_speed_m_s": 0.004857204070718435
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 305,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.75943739199,
+        158371.18427,
+        522.333920927,
+        2.30679377513e-05,
+        0.0181085155309,
+        325.418508084
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "edcb25963ba179225a9431fe5983c4d596cf47bea330e54bb07125d254506006"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.045169751309392936,
+        "enthalpy_j_kg": 0.0001112814498549497,
+        "cp_j_kg_k": 0.0005886726147430466,
+        "viscosity_pa_s": 0.013088375544167974,
+        "conductivity_w_m_k": 0.0038122340775048613,
+        "sound_speed_m_s": 0.0033328301035639996
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 355,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.36932424037,
+        184471.228228,
+        521.722441967,
+        2.61134808003e-05,
+        0.0204974697305,
+        351.147175491
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "edcb25963ba179225a9431fe5983c4d596cf47bea330e54bb07125d254506006"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.02657285616600724,
+        "enthalpy_j_kg": 4.013688242876512e-05,
+        "cp_j_kg_k": 0.000249177559830116,
+        "viscosity_pa_s": 0.009404671315138557,
+        "conductivity_w_m_k": 0.0029987900120542754,
+        "sound_speed_m_s": 0.0024426742826544334
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 405,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.07609960494,
+        210547.355508,
+        521.3508837139999,
+        2.89938515791e-05,
+        0.0227553399255,
+        375.090662552
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "edcb25963ba179225a9431fe5983c4d596cf47bea330e54bb07125d254506006"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.015562464427576472,
+        "enthalpy_j_kg": 1.3828480494026962e-05,
+        "cp_j_kg_k": 0.00011444226311052574,
+        "viscosity_pa_s": 0.007042685116309677,
+        "conductivity_w_m_k": 0.0023885914329446756,
+        "sound_speed_m_s": 0.0018723036724677122
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 455,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.84758506054,
+        236608.443699,
+        521.108665782,
+        3.17301841214e-05,
+        0.0248987054179,
+        397.580134538
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.175&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "edcb25963ba179225a9431fe5983c4d596cf47bea330e54bb07125d254506006"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.008670614870265325,
+        "enthalpy_j_kg": 3.395060577116027e-06,
+        "cp_j_kg_k": 5.492822683361709e-05,
+        "viscosity_pa_s": 0.005446010588661121,
+        "conductivity_w_m_k": 0.0019329869441864211,
+        "sound_speed_m_s": 0.0014830158722278775
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 255,
+      "pressure_pa": 750000.0,
+      "values": [
+        14.2620724291,
+        130765.11295000001,
+        533.8764364689999,
+        1.99543158398e-05,
+        0.0157948648117,
+        297.470978906
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c99861144c150cda15b802b68f64f00f0c252f31aec36cf9619ed3342b1654"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.14529700960723702,
+        "enthalpy_j_kg": 0.001723066610959112,
+        "cp_j_kg_k": 0.010629494649627702,
+        "viscosity_pa_s": 0.013528610462154589,
+        "conductivity_w_m_k": 0.00275674898260192,
+        "sound_speed_m_s": 0.003730226236120515
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 305,
+      "pressure_pa": 750000.0,
+      "values": [
+        11.8635474398,
+        157322.375073,
+        528.962524276,
+        2.31671553319e-05,
+        0.0182991026839,
+        325.934272101
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c99861144c150cda15b802b68f64f00f0c252f31aec36cf9619ed3342b1654"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.07331849894931519,
+        "enthalpy_j_kg": 0.0003678651874783334,
+        "cp_j_kg_k": 0.0034479332019055065,
+        "viscosity_pa_s": 0.00994805319773917,
+        "conductivity_w_m_k": 1.0582212883747388e-05,
+        "sound_speed_m_s": 0.002381592061484472
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 355,
+      "pressure_pa": 750000.0,
+      "values": [
+        10.1658186784,
+        183697.821803,
+        526.297879555,
+        2.61963122078e-05,
+        0.0206630828881,
+        351.912450986
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c99861144c150cda15b802b68f64f00f0c252f31aec36cf9619ed3342b1654"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03613234316095504,
+        "enthalpy_j_kg": 7.086366005104594e-06,
+        "cp_j_kg_k": 0.0012296698317371124,
+        "viscosity_pa_s": 0.007471778175982546,
+        "conductivity_w_m_k": 0.0009024848857674961,
+        "sound_speed_m_s": 0.0017512346416670432
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 405,
+      "pressure_pa": 750000.0,
+      "values": [
+        8.89772538904,
+        209969.474417,
+        524.6918306379999,
+        2.90645076923e-05,
+        0.0229019730941,
+        375.996285825
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c99861144c150cda15b802b68f64f00f0c252f31aec36cf9619ed3342b1654"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.015108224616122712,
+        "enthalpy_j_kg": 8.968803706377315e-05,
+        "cp_j_kg_k": 0.0004289628442233351,
+        "viscosity_pa_s": 0.0057560910267207,
+        "conductivity_w_m_k": 0.0010644267373738359,
+        "sound_speed_m_s": 0.0013801512662725557
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 455,
+      "pressure_pa": 750000.0,
+      "values": [
+        7.91319897316,
+        236176.275452,
+        523.649751386,
+        3.17914774713e-05,
+        0.0250303814009,
+        398.565636761
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=0.75&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c99861144c150cda15b802b68f64f00f0c252f31aec36cf9619ed3342b1654"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0025150032328946637,
+        "enthalpy_j_kg": 0.00010723621561847807,
+        "cp_j_kg_k": 0.00011345947332763728,
+        "viscosity_pa_s": 0.0045393813486116485,
+        "conductivity_w_m_k": 0.0010425291601445785,
+        "sound_speed_m_s": 0.0011306561164214912
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 255,
+      "pressure_pa": 1500000.0,
+      "values": [
+        28.7862795819,
+        128846.380805,
+        547.9692318069999,
+        2.01312305055e-05,
+        0.0161088233892,
+        297.635420456
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "968232fb9eed51fc07c98a3903b71ed35988467a704cae3cfe918279d04a5dfa"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.2503779856126931,
+        "enthalpy_j_kg": 0.004245279895187526,
+        "cp_j_kg_k": 0.03304645831170294,
+        "viscosity_pa_s": 0.004876259640895775,
+        "conductivity_w_m_k": 0.027711645923145234,
+        "sound_speed_m_s": 0.002005556828832411
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 305,
+      "pressure_pa": 1500000.0,
+      "values": [
+        23.8220524076,
+        155959.14733,
+        537.729669737,
+        2.33078509072e-05,
+        0.0185582858879,
+        326.678662758
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "968232fb9eed51fc07c98a3903b71ed35988467a704cae3cfe918279d04a5dfa"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.11504290984707399,
+        "enthalpy_j_kg": 0.00026161129821344886,
+        "cp_j_kg_k": 0.009426457586925174,
+        "viscosity_pa_s": 8.860677608302225e-05,
+        "conductivity_w_m_k": 0.012045702191998409,
+        "sound_speed_m_s": 0.001513783669926383
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 355,
+      "pressure_pa": 1500000.0,
+      "values": [
+        20.3597424228,
+        182696.894687,
+        532.287658265,
+        2.63123247732e-05,
+        0.020886060222,
+        352.961964807
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "968232fb9eed51fc07c98a3903b71ed35988467a704cae3cfe918279d04a5dfa"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.04841194976985541,
+        "enthalpy_j_kg": 0.0005759917276249027,
+        "cp_j_kg_k": 0.0027463934722193883,
+        "viscosity_pa_s": 0.0014555235980595604,
+        "conductivity_w_m_k": 0.005595772192457105,
+        "sound_speed_m_s": 0.0008438794535825522
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 405,
+      "pressure_pa": 1500000.0,
+      "values": [
+        17.7944635944,
+        209223.78246400002,
+        529.0416984450001,
+        2.91626307588e-05,
+        0.0230981207275,
+        377.214671879
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "968232fb9eed51fc07c98a3903b71ed35988467a704cae3cfe918279d04a5dfa"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.011989869004369602,
+        "enthalpy_j_kg": 0.0006872595854190422,
+        "cp_j_kg_k": 0.0005415691255228339,
+        "viscosity_pa_s": 0.0017595161852290708,
+        "conductivity_w_m_k": 0.0030164640154817235,
+        "sound_speed_m_s": 0.0003823460107854615
+      }
+    },
+    {
+      "fluid": "argon",
+      "temperature_k": 455,
+      "pressure_pa": 1500000.0,
+      "values": [
+        15.8124023216,
+        235619.995543,
+        526.9480877,
+        3.18760709081e-05,
+        0.0252057345627,
+        399.878374031
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7440371&Type=IsoBar&Digits=12&P=1.5&TLow=255&THigh=455&TInc=50&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "968232fb9eed51fc07c98a3903b71ed35988467a704cae3cfe918279d04a5dfa"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00919201962762406,
+        "enthalpy_j_kg": 0.0006204493581574155,
+        "cp_j_kg_k": 0.00022695295380792402,
+        "viscosity_pa_s": 0.0017205484308502328,
+        "conductivity_w_m_k": 0.0016955781389160762,
+        "sound_speed_m_s": 9.501232740571908e-05
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 282,
+      "pressure_pa": 175000.0,
+      "values": [
+        3.3196435341,
+        491445.578336,
+        841.6860857539999,
+        1.41431507129e-05,
+        0.0154494561545,
+        261.203203561
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.07486206316951183,
+        "enthalpy_j_kg": 0.0003140102318610616,
+        "cp_j_kg_k": 0.0035989434080896388,
+        "viscosity_pa_s": 0.003704702194518017,
+        "conductivity_w_m_k": 0.0029742402930299505,
+        "sound_speed_m_s": 0.0014205599890848575
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 322,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.89626331777,
+        525824.269657,
+        877.3486810649999,
+        1.60577604301e-05,
+        0.0185188540164,
+        277.783181094
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.048330957389519646,
+        "enthalpy_j_kg": 0.0004204629526771697,
+        "cp_j_kg_k": 0.0008621018317223061,
+        "viscosity_pa_s": 0.0029558054412515133,
+        "conductivity_w_m_k": 0.0015125841466678835,
+        "sound_speed_m_s": 0.0008207957699180035
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 362,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.57047177777,
+        561622.876465,
+        912.30494651,
+        1.79233504801e-05,
+        0.0216866434788,
+        293.222171096
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03281981522988975,
+        "enthalpy_j_kg": 0.00041640333718895306,
+        "cp_j_kg_k": 1.585154727479221e-05,
+        "viscosity_pa_s": 0.0024034121038130074,
+        "conductivity_w_m_k": 0.0007647931786092244,
+        "sound_speed_m_s": 0.0005513569434345555
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 402,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.31142373586,
+        598781.338587,
+        945.2421648330001,
+        1.973464804e-05,
+        0.0249137104444,
+        307.771957626
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.023020707313192723,
+        "enthalpy_j_kg": 0.0003815747256386004,
+        "cp_j_kg_k": 0.0002525491761717902,
+        "viscosity_pa_s": 0.0019775507686725646,
+        "conductivity_w_m_k": 0.0003510522055494292,
+        "sound_speed_m_s": 0.0004086867626651447
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 442,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.10025976221,
+        637211.542618,
+        975.886318286,
+        2.14893500637e-05,
+        0.0281710716111,
+        321.591142656
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.016478991228963125,
+        "enthalpy_j_kg": 0.000340551858357685,
+        "cp_j_kg_k": 0.0003262192624586824,
+        "viscosity_pa_s": 0.001642833067361238,
+        "conductivity_w_m_k": 0.00011138875166682993,
+        "sound_speed_m_s": 0.00032240216302215075
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 482,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.92470409381,
+        676822.548404,
+        1004.3060511699999,
+        2.31873758464e-05,
+        0.0314371147073,
+        334.790233466
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8fb2028583076d93933b5a83f4ac795b0049f880a6984652d76a7968270b2c5d"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.011927671050226962,
+        "enthalpy_j_kg": 0.0003011904826211165,
+        "cp_j_kg_k": 0.00033152189972129875,
+        "viscosity_pa_s": 0.0013766777409829345,
+        "conductivity_w_m_k": 2.8347639668968583e-05,
+        "sound_speed_m_s": 0.000264738099087225
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 282,
+      "pressure_pa": 750000.0,
+      "values": [
+        14.7609980487,
+        485130.35170199996,
+        896.692420508,
+        1.41961395803e-05,
+        0.015826050511,
+        255.819920063
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.1646049970323027,
+        "enthalpy_j_kg": 0.0022517533610488805,
+        "cp_j_kg_k": 0.03965243203445379,
+        "viscosity_pa_s": 0.0008511726529047969,
+        "conductivity_w_m_k": 0.01487578368566389,
+        "sound_speed_m_s": 0.005376665740730591
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 322,
+      "pressure_pa": 750000.0,
+      "values": [
+        12.7014032787,
+        521197.27271600004,
+        909.693636361,
+        1.61312379175e-05,
+        0.0188421968775,
+        274.261192656
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.09753251076416447,
+        "enthalpy_j_kg": 0.0005260441378940328,
+        "cp_j_kg_k": 0.012198165960985996,
+        "viscosity_pa_s": 0.0012456099803825893,
+        "conductivity_w_m_k": 0.006261065987533954,
+        "sound_speed_m_s": 0.0018062088011805422
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 362,
+      "pressure_pa": 750000.0,
+      "values": [
+        11.1847056476,
+        558042.835569,
+        933.46540821,
+        1.80049330621e-05,
+        0.0219752695048,
+        290.847636834
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.06287875148962563,
+        "enthalpy_j_kg": 1.3120408559608165e-05,
+        "cp_j_kg_k": 0.004520534251062358,
+        "viscosity_pa_s": 0.0013354407936483348,
+        "conductivity_w_m_k": 0.0029633771720494195,
+        "sound_speed_m_s": 0.0006939809179651313
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 402,
+      "pressure_pa": 750000.0,
+      "values": [
+        10.0089548651,
+        595910.697764,
+        960.097226887,
+        1.98181509334e-05,
+        0.0251772855475,
+        306.16532819
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0424928070744901,
+        "enthalpy_j_kg": 0.00019894541318787873,
+        "cp_j_kg_k": 0.0017911853006591372,
+        "viscosity_pa_s": 0.0012836060504506364,
+        "conductivity_w_m_k": 0.0014164358557389178,
+        "sound_speed_m_s": 0.00028759020664903545
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 442,
+      "pressure_pa": 750000.0,
+      "values": [
+        9.06571590707,
+        634851.688568,
+        986.85959064,
+        2.15715651713e-05,
+        0.0284154202882,
+        320.52673654
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.029493327999796648,
+        "enthalpy_j_kg": 0.0002576686066291245,
+        "cp_j_kg_k": 0.0006819397879720412,
+        "viscosity_pa_s": 0.001176083560805452,
+        "conductivity_w_m_k": 0.0005958537592887225,
+        "sound_speed_m_s": 0.00012614913326158828
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 482,
+      "pressure_pa": 750000.0,
+      "values": [
+        8.28984691399,
+        674847.320738,
+        1012.7305027699999,
+        2.32666411314e-05,
+        0.0316662639025,
+        334.123533975
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "ca39682f7ec5858ade04911bf5bbf253ce3f4056c141bbce9c2e065c2dd5fd60"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.020731596781353723,
+        "enthalpy_j_kg": 0.0002664111043770845,
+        "cp_j_kg_k": 0.00019415846512771395,
+        "viscosity_pa_s": 0.0010533182755012582,
+        "conductivity_w_m_k": 0.00015245694959808986,
+        "sound_speed_m_s": 6.026004741865876e-05
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 282,
+      "pressure_pa": 1500000.0,
+      "values": [
+        31.1591758125,
+        476169.948177,
+        988.112070107,
+        1.42989671087e-05,
+        0.0164500526992,
+        248.271873843
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.41102320013426397,
+        "enthalpy_j_kg": 0.01367429077564486,
+        "cp_j_kg_k": 0.22382269504717112,
+        "viscosity_pa_s": 0.015563511431482269,
+        "conductivity_w_m_k": 0.08027520289124457,
+        "sound_speed_m_s": 0.022249712279098777
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 322,
+      "pressure_pa": 1500000.0,
+      "values": [
+        26.2256731172,
+        514886.737608,
+        957.926416652,
+        1.62486953894e-05,
+        0.0193265737987,
+        269.56652944
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.21384026163744352,
+        "enthalpy_j_kg": 0.003901509328685382,
+        "cp_j_kg_k": 0.05593724459262983,
+        "viscosity_pa_s": 0.006653047843441229,
+        "conductivity_w_m_k": 0.026586320749433234,
+        "sound_speed_m_s": 0.004648823956765469
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 362,
+      "pressure_pa": 1500000.0,
+      "values": [
+        22.8309137182,
+        553253.751633,
+        963.4779132790001,
+        1.81258737837e-05,
+        0.0223854688061,
+        287.7710766
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.12910250962274716,
+        "enthalpy_j_kg": 0.0012635263076599124,
+        "cp_j_kg_k": 0.019797287137679476,
+        "viscosity_pa_s": 0.0030769112930650877,
+        "conductivity_w_m_k": 0.011472910896981325,
+        "sound_speed_m_s": 0.0006370917889464423
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 402,
+      "pressure_pa": 1500000.0,
+      "values": [
+        20.2931863521,
+        592113.182131,
+        980.572271046,
+        1.99371904229e-05,
+        0.0255397064105,
+        304.12679743
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.08367704925864583,
+        "enthalpy_j_kg": 0.00032568016692380297,
+        "cp_j_kg_k": 0.008203516056415339,
+        "viscosity_pa_s": 0.0014008591049163854,
+        "conductivity_w_m_k": 0.005378393932642389,
+        "sound_speed_m_s": 0.0004736832834861815
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 442,
+      "pressure_pa": 1500000.0,
+      "values": [
+        18.301567097,
+        631751.756034,
+        1001.71364576,
+        2.16860622796e-05,
+        0.0287436351073,
+        319.20329055
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.05627674059500709,
+        "enthalpy_j_kg": 4.6448782642372066e-05,
+        "cp_j_kg_k": 0.003669524974103666,
+        "viscosity_pa_s": 0.0005547342271983169,
+        "conductivity_w_m_k": 0.002395589275439036,
+        "sound_speed_m_s": 0.0007520436571484268
+      }
+    },
+    {
+      "fluid": "carbon_dioxide",
+      "temperature_k": 482,
+      "pressure_pa": 1500000.0,
+      "values": [
+        16.6866561875,
+        672264.846628,
+        1023.99724562,
+        2.33753637367e-05,
+        0.031968908826,
+        333.316460943
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C124389&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "16c8368710d5f78aa7416aabcbb995063fd9a7cbd005bd6fe57dbc3265aba427"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03847138832291375,
+        "enthalpy_j_kg": 0.00019682076293214834,
+        "cp_j_kg_k": 0.001675814663903985,
+        "viscosity_pa_s": 0.0001119017765782715,
+        "conductivity_w_m_k": 0.000866925710574229,
+        "sound_speed_m_s": 0.0007613979198239917
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 282,
+      "pressure_pa": 175000.0,
+      "values": [
+        2.27997917489,
+        638325.057713,
+        1706.7503787,
+        8.7628630238e-06,
+        0.0188398244522,
+        302.181526635
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.10936972196777806,
+        "enthalpy_j_kg": 0.001114535566815178,
+        "cp_j_kg_k": 0.007753682943412166,
+        "viscosity_pa_s": 0.0029692042508244754,
+        "conductivity_w_m_k": 0.00962741014174373,
+        "sound_speed_m_s": 0.002279606575139592
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 322,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.98603197335,
+        709591.847724,
+        1859.50559959,
+        9.94402113806e-06,
+        0.0239356706457,
+        321.319176656
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.07161323229358807,
+        "enthalpy_j_kg": 0.0014846258287404268,
+        "cp_j_kg_k": 0.0028172053642361305,
+        "viscosity_pa_s": 0.0023223288675988663,
+        "conductivity_w_m_k": 0.006527980782866649,
+        "sound_speed_m_s": 0.0011465991349712823
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 362,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.76078455719,
+        787246.821756,
+        2024.4984026299999,
+        1.10981927368e-05,
+        0.0297484878854,
+        338.95030278
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.04911789384842713,
+        "enthalpy_j_kg": 0.0015114642093250197,
+        "cp_j_kg_k": 0.0009798010694561654,
+        "viscosity_pa_s": 0.0019004320992332957,
+        "conductivity_w_m_k": 0.00443846623425781,
+        "sound_speed_m_s": 0.0006571703821345309
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 402,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.58220790067,
+        871604.427706,
+        2193.5377166,
+        1.22232198535e-05,
+        0.0361937005848,
+        355.500305247
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03470356637187422,
+        "enthalpy_j_kg": 0.0014144718874842255,
+        "cp_j_kg_k": 0.00015342824857267345,
+        "viscosity_pa_s": 0.0016018147427576679,
+        "conductivity_w_m_k": 0.002981027658299773,
+        "sound_speed_m_s": 0.0004213848561751554
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 442,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.43694669136,
+        962711.917287,
+        2361.3042689,
+        1.33164857651e-05,
+        0.043166951921,
+        371.219935148
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.024990440637706612,
+        "enthalpy_j_kg": 0.0012744223094829366,
+        "cp_j_kg_k": 0.0002292590400743144,
+        "viscosity_pa_s": 0.0013799245274115357,
+        "conductivity_w_m_k": 0.001972568405017583,
+        "sound_speed_m_s": 0.0002985447830394783
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 482,
+      "pressure_pa": 175000.0,
+      "values": [
+        1.3163663393,
+        1060448.77595,
+        2524.62157951,
+        1.43751526256e-05,
+        0.0505612397754,
+        386.263197274
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.175&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "8d7770c102e3bc9b3cdc31a11498600512733a5a926734b43b7ec93d3ce2ab69"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.018194782987035474,
+        "enthalpy_j_kg": 0.0011271186568739822,
+        "cp_j_kg_k": 0.000391110873032563,
+        "viscosity_pa_s": 0.001209804868618214,
+        "conductivity_w_m_k": 0.0012780839984793957,
+        "sound_speed_m_s": 0.0002293734832292671
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 282,
+      "pressure_pa": 750000.0,
+      "values": [
+        10.3435771725,
+        625221.49676,
+        1811.67192231,
+        8.84746809051e-06,
+        0.0195319709949,
+        290.632201248
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.2692298241273816,
+        "enthalpy_j_kg": 0.005442546997558306,
+        "cp_j_kg_k": 0.06888546031054155,
+        "viscosity_pa_s": 0.008423486721231832,
+        "conductivity_w_m_k": 0.03423808299605202,
+        "sound_speed_m_s": 0.013891502740104311
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 322,
+      "pressure_pa": 750000.0,
+      "values": [
+        8.82361288709,
+        699716.421076,
+        1921.94432166,
+        1.00357144125e-05,
+        0.024435601245,
+        313.410716897
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.1556032513857053,
+        "enthalpy_j_kg": 0.0007106097913767151,
+        "cp_j_kg_k": 0.020450388264148245,
+        "viscosity_pa_s": 0.004538741271087332,
+        "conductivity_w_m_k": 0.01542210925040699,
+        "sound_speed_m_s": 0.0043757712996361775
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 362,
+      "pressure_pa": 750000.0,
+      "values": [
+        7.73026771108,
+        779422.1876960001,
+        2066.70637713,
+        1.11917006349e-05,
+        0.0301323311829,
+        333.322769194
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.09966054150953862,
+        "enthalpy_j_kg": 0.0006399385055422258,
+        "cp_j_kg_k": 0.007235998187971049,
+        "viscosity_pa_s": 0.002694032009920022,
+        "conductivity_w_m_k": 0.008487196475037706,
+        "sound_speed_m_s": 0.001502480767234804
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 402,
+      "pressure_pa": 750000.0,
+      "values": [
+        6.89479343507,
+        865218.144062,
+        2224.19458272,
+        1.23159296156e-05,
+        0.0365007169713,
+        351.425804815
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.06735518758804737,
+        "enthalpy_j_kg": 0.0010346421375206916,
+        "cp_j_kg_k": 0.0027762838053613237,
+        "viscosity_pa_s": 0.0016781706181356881,
+        "conductivity_w_m_k": 0.005105647928682622,
+        "sound_speed_m_s": 0.0004663296427009911
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 442,
+      "pressure_pa": 750000.0,
+      "values": [
+        6.23100594577,
+        957394.923862,
+        2384.6155740100003,
+        1.34070878886e-05,
+        0.0434199958911,
+        368.258754566
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.04692385662037335,
+        "enthalpy_j_kg": 0.0011037662240198642,
+        "cp_j_kg_k": 0.0010008648882342541,
+        "viscosity_pa_s": 0.00106770218422092,
+        "conductivity_w_m_k": 0.003202310712979717,
+        "sound_speed_m_s": 6.370240953623707e-05
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 482,
+      "pressure_pa": 750000.0,
+      "values": [
+        5.68874002574,
+        1055958.32511,
+        2542.93502844,
+        1.44630127318e-05,
+        0.0507746807312,
+        384.128899281
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=0.75&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "6898c30966b82a1c4df13ab71ae8a1fab705cd07aa1aeb2f897a5e00b61565bb"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.03321882171534174,
+        "enthalpy_j_kg": 0.0010529688279969918,
+        "cp_j_kg_k": 0.0002294636683330964,
+        "viscosity_pa_s": 0.0006784075727850336,
+        "conductivity_w_m_k": 0.0020425177373217807,
+        "sound_speed_m_s": 9.169432466649141e-05
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 282,
+      "pressure_pa": 1500000.0,
+      "values": [
+        22.6364821786,
+        605454.093811,
+        2024.8001972099999,
+        9.03396937934e-06,
+        0.0207769364129,
+        273.503369408
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.824583124521272,
+        "enthalpy_j_kg": 0.04512104714338161,
+        "cp_j_kg_k": 0.5347863289879573,
+        "viscosity_pa_s": 0.08729625894319248,
+        "conductivity_w_m_k": 0.21339327501850303,
+        "sound_speed_m_s": 0.08224558625617995
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 322,
+      "pressure_pa": 1500000.0,
+      "values": [
+        18.5868033073,
+        685863.4967980001,
+        2025.4893737500001,
+        1.02057142298e-05,
+        0.0252380916473,
+        302.546257919
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.3762697843933793,
+        "enthalpy_j_kg": 0.010347793115006443,
+        "cp_j_kg_k": 0.10773103351118252,
+        "viscosity_pa_s": 0.037305233967388496,
+        "conductivity_w_m_k": 0.05898268493527148,
+        "sound_speed_m_s": 0.016404846234563397
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 362,
+      "pressure_pa": 1500000.0,
+      "values": [
+        15.9821613374,
+        768797.495809,
+        2130.02960812,
+        1.1350884794e-05,
+        0.0307171083315,
+        325.877505146
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.2173612227822197,
+        "enthalpy_j_kg": 0.00260105627410967,
+        "cp_j_kg_k": 0.03293924710368046,
+        "viscosity_pa_s": 0.021107991040558716,
+        "conductivity_w_m_k": 0.025277264273060318,
+        "sound_speed_m_s": 0.003210857188595817
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 402,
+      "pressure_pa": 1500000.0,
+      "values": [
+        14.1011958122,
+        856693.381737,
+        2267.8454447199997,
+        1.24659434362e-05,
+        0.0369547004068,
+        346.159026629
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.13859197822849723,
+        "enthalpy_j_kg": 0.00021942247250272828,
+        "cp_j_kg_k": 0.012324316220535536,
+        "viscosity_pa_s": 0.013603613500334788,
+        "conductivity_w_m_k": 0.01319141826705561,
+        "sound_speed_m_s": 0.00041855482264541166
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 442,
+      "pressure_pa": 1500000.0,
+      "values": [
+        12.6562342059,
+        950369.1549569999,
+        2416.82427227,
+        1.35488307509e-05,
+        0.0437869900335,
+        364.497144363
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.09284610571225205,
+        "enthalpy_j_kg": 0.000601858695681301,
+        "cp_j_kg_k": 0.005105682089334707,
+        "viscosity_pa_s": 0.009460195018884399,
+        "conductivity_w_m_k": 0.007653802345020111,
+        "sound_speed_m_s": 0.0014654120293000616
+      }
+    },
+    {
+      "fluid": "ethane",
+      "temperature_k": 482,
+      "pressure_pa": 1500000.0,
+      "values": [
+        11.5014522363,
+        1050063.5389100001,
+        2567.76575275,
+        1.45971958692e-05,
+        0.0510799959683,
+        381.460304349
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C74840&Type=IsoBar&Digits=12&P=1.5&TLow=282&THigh=482&TInc=40&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "41eaf7d74df2d77daab930de26da3350aee86a030992e303e75123a7d051bf27"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.06375056700977932,
+        "enthalpy_j_kg": 0.0008689381796322948,
+        "cp_j_kg_k": 0.0021601893373857095,
+        "viscosity_pa_s": 0.00691848389471339,
+        "conductivity_w_m_k": 0.004723862099553777,
+        "sound_speed_m_s": 0.0016789843207742905
+      }
+    }
+  ],
+  "viscometer_sources": {
+    "schaefer-2015": {
+      "source": "https://doi.org/10.1016/j.jct.2015.04.015",
+      "archive": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2015.04.015.json",
+      "archive_sha256": "029f95e1b69e8558ad2ef024ea7b1d2d0b9764f410b38c834245789c59eff2a3",
+      "raw_count": 54,
+      "coverage_percent": 95
+    },
+    "wang-2010": {
+      "source": "https://doi.org/10.1021/je900279z",
+      "archive": "https://trc.nist.gov/ThermoML/10.1021/je900279z.json",
+      "archive_sha256": "3e8359f3e9c4db048f6552e57e3c56ed983ef6ffcf77d4b59b1ff4d41b78160c",
+      "raw_count": 17,
+      "coverage_percent": 95
+    },
+    "hoffert-2025": {
+      "source": "https://doi.org/10.1186/s40517-025-00339-4",
+      "locator": "Table 3",
+      "licence": "CC BY 4.0",
+      "coverage_percent": null,
+      "note": "Nominal temperature as printed. Viscosity converted from mPa s to Pa s. The method states manufacturer precision, with no individual measurement uncertainty in Table 3."
+    }
+  },
+  "viscometer_observations": [
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 1,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.153,
+      "pressure_pa": 604500.0,
+      "viscosity_pa_s": 1.4945e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.496700363864627e-05,
+      "reference": 1.4945e-05,
+      "error": 2.200363864626986e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 2,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.151,
+      "pressure_pa": 498500.0,
+      "viscosity_pa_s": 1.4929e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4954723844372853e-05,
+      "reference": 1.4929e-05,
+      "error": 2.5723844372852167e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 3,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.151,
+      "pressure_pa": 402900.0,
+      "viscosity_pa_s": 1.4918e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4944330528994089e-05,
+      "reference": 1.4918e-05,
+      "error": 2.6330528994088727e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 4,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.152,
+      "pressure_pa": 303300.0,
+      "viscosity_pa_s": 1.4911e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.49339843132737e-05,
+      "reference": 1.4911e-05,
+      "error": 2.2984313273699837e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 5,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.152,
+      "pressure_pa": 204600.0,
+      "viscosity_pa_s": 1.4903e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4924037013942936e-05,
+      "reference": 1.4903e-05,
+      "error": 2.1037013942936346e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 6,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.151,
+      "pressure_pa": 100800.0,
+      "viscosity_pa_s": 1.4901e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4914095853332878e-05,
+      "reference": 1.4901e-05,
+      "error": 1.3095853332878042e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 7,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.159,
+      "pressure_pa": 598700.0,
+      "viscosity_pa_s": 1.6128e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.6165219152259476e-05,
+      "reference": 1.6128e-05,
+      "error": 3.7219152259476956e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 8,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.16,
+      "pressure_pa": 500400.0,
+      "viscosity_pa_s": 1.6116e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.615226859676995e-05,
+      "reference": 1.6116e-05,
+      "error": 3.6268596769952084e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 9,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.159,
+      "pressure_pa": 400700.0,
+      "viscosity_pa_s": 1.6104e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.613952976825083e-05,
+      "reference": 1.6104e-05,
+      "error": 3.55297682508288e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 10,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.16,
+      "pressure_pa": 304900.0,
+      "viscosity_pa_s": 1.6099e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.612772090898024e-05,
+      "reference": 1.6099e-05,
+      "error": 2.872090898024102e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 11,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.159,
+      "pressure_pa": 200900.0,
+      "viscosity_pa_s": 1.6088e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.6115097320301338e-05,
+      "reference": 1.6088e-05,
+      "error": 2.7097320301338473e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 12,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.159,
+      "pressure_pa": 151600.0,
+      "viscosity_pa_s": 1.6079e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.6109354103154684e-05,
+      "reference": 1.6079e-05,
+      "error": 3.035410315468411e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 13,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 323.16,
+      "pressure_pa": 100800.0,
+      "viscosity_pa_s": 1.6078e-05,
+      "expanded_uncertainty_pa_s": 5.1e-08,
+      "predicted": 1.6103485999397774e-05,
+      "reference": 1.6078e-05,
+      "error": 2.5485999397773174e-08,
+      "published_expanded_uncertainty": 5.1e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 14,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.159,
+      "pressure_pa": 802600.0,
+      "viscosity_pa_s": 1.8493e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.8524542328142773e-05,
+      "reference": 1.8493e-05,
+      "error": 3.154232814277233e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 15,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.161,
+      "pressure_pa": 604900.0,
+      "viscosity_pa_s": 1.8456e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.8494900620674283e-05,
+      "reference": 1.8456e-05,
+      "error": 3.890062067428215e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 16,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.159,
+      "pressure_pa": 399900.0,
+      "viscosity_pa_s": 1.8431e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.846518147018538e-05,
+      "reference": 1.8431e-05,
+      "error": 3.4181470185378604e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 17,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.16,
+      "pressure_pa": 296800.0,
+      "viscosity_pa_s": 1.8416e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.8450732755642043e-05,
+      "reference": 1.8416e-05,
+      "error": 3.473275564204185e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 18,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.159,
+      "pressure_pa": 201100.0,
+      "viscosity_pa_s": 1.8403e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.84374077746115e-05,
+      "reference": 1.8403e-05,
+      "error": 3.440777461150154e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 19,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.159,
+      "pressure_pa": 151400.0,
+      "viscosity_pa_s": 1.8399e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.8430650081069594e-05,
+      "reference": 1.8399e-05,
+      "error": 3.165008106959278e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 20,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 373.16,
+      "pressure_pa": 100400.0,
+      "viscosity_pa_s": 1.8396e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 1.8423763325165947e-05,
+      "reference": 1.8396e-05,
+      "error": 2.7763325165945424e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 21,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.143,
+      "pressure_pa": 998900.0,
+      "viscosity_pa_s": 2.0768e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.078965068845409e-05,
+      "reference": 2.0768e-05,
+      "error": 2.1650688454091815e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 22,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.143,
+      "pressure_pa": 800800.0,
+      "viscosity_pa_s": 2.0725e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.075967850447221e-05,
+      "reference": 2.0725e-05,
+      "error": 3.4678504472211355e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 23,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.142,
+      "pressure_pa": 600400.0,
+      "viscosity_pa_s": 2.0696e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.072979323921176e-05,
+      "reference": 2.0696e-05,
+      "error": 3.379323921176092e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 24,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.141,
+      "pressure_pa": 397600.0,
+      "viscosity_pa_s": 2.0677e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.0700321432195695e-05,
+      "reference": 2.0677e-05,
+      "error": 2.3321432195696037e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 25,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.143,
+      "pressure_pa": 302000,
+      "viscosity_pa_s": 2.0665e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.068678295798285e-05,
+      "reference": 2.0665e-05,
+      "error": 2.178295798284987e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 26,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.141,
+      "pressure_pa": 204100.0,
+      "viscosity_pa_s": 2.0647e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.0672852783474883e-05,
+      "reference": 2.0647e-05,
+      "error": 2.5852783474882636e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 27,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.143,
+      "pressure_pa": 153300.0,
+      "viscosity_pa_s": 2.0656e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.06658517165357e-05,
+      "reference": 2.0656e-05,
+      "error": 9.8517165357012e-09,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 28,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 423.142,
+      "pressure_pa": 100200.0,
+      "viscosity_pa_s": 2.0648e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.065840309375954e-05,
+      "reference": 2.0648e-05,
+      "error": 1.0403093759541257e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 29,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.154,
+      "pressure_pa": 1200900.0,
+      "viscosity_pa_s": 2.2899e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.29617996787947e-05,
+      "reference": 2.2899e-05,
+      "error": 6.279967879470024e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 30,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.154,
+      "pressure_pa": 997800.0,
+      "viscosity_pa_s": 2.2878e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.2932003531658296e-05,
+      "reference": 2.2878e-05,
+      "error": 5.400353165829625e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 31,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.154,
+      "pressure_pa": 803000,
+      "viscosity_pa_s": 2.2844e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.290400219940598e-05,
+      "reference": 2.2844e-05,
+      "error": 6.000219940598066e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 32,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.155,
+      "pressure_pa": 601100.0,
+      "viscosity_pa_s": 2.2815e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.2875347489679362e-05,
+      "reference": 2.2815e-05,
+      "error": 6.034748967936095e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 33,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.154,
+      "pressure_pa": 403500.0,
+      "viscosity_pa_s": 2.2785e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.2847725518222394e-05,
+      "reference": 2.2785e-05,
+      "error": 6.27255182223943e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 34,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.154,
+      "pressure_pa": 202500.0,
+      "viscosity_pa_s": 2.2766e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.2820099934271665e-05,
+      "reference": 2.2766e-05,
+      "error": 5.409993427166635e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 35,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.155,
+      "pressure_pa": 153000,
+      "viscosity_pa_s": 2.2751e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.281342339816293e-05,
+      "reference": 2.2751e-05,
+      "error": 6.242339816293186e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 36,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 473.164,
+      "pressure_pa": 100100.0,
+      "viscosity_pa_s": 2.2751e-05,
+      "expanded_uncertainty_pa_s": 5e-08,
+      "predicted": 2.280662471057312e-05,
+      "reference": 2.2751e-05,
+      "error": 5.5624710573119436e-08,
+      "published_expanded_uncertainty": 5e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 48,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 502800.0,
+      "viscosity_pa_s": 1.4936e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.495516054309829e-05,
+      "reference": 1.4936e-05,
+      "error": 1.916054309829e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 49,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 400000,
+      "viscosity_pa_s": 1.4925e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4943966916262303e-05,
+      "reference": 1.4925e-05,
+      "error": 1.8966916262303234e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 50,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 303200.0,
+      "viscosity_pa_s": 1.4914e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4933877574409008e-05,
+      "reference": 1.4914e-05,
+      "error": 1.987757440900826e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 51,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 201600.0,
+      "viscosity_pa_s": 1.4903e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4923645045574034e-05,
+      "reference": 1.4903e-05,
+      "error": 2.0645045574034323e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 52,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 150400.0,
+      "viscosity_pa_s": 1.4906e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.491876758618951e-05,
+      "reference": 1.4906e-05,
+      "error": 1.2767586189510975e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 53,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.15,
+      "pressure_pa": 100800.0,
+      "viscosity_pa_s": 1.4902e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4914047834470834e-05,
+      "reference": 1.4902e-05,
+      "error": 1.2047834470833147e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "schaefer-2015",
+      "source_row": 54,
+      "fluid": "carbon_dioxide",
+      "temperature_k": 298.151,
+      "pressure_pa": 499700.0,
+      "viscosity_pa_s": 1.4935e-05,
+      "expanded_uncertainty_pa_s": 3e-08,
+      "predicted": 1.4954854304389788e-05,
+      "reference": 1.4935e-05,
+      "error": 1.9854304389787467e-08,
+      "published_expanded_uncertainty": 3e-08
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 1,
+      "fluid": "argon",
+      "temperature_k": 300.11,
+      "pressure_pa": 400000,
+      "viscosity_pa_s": 2.2715e-05,
+      "expanded_uncertainty_pa_s": 7.75e-07,
+      "predicted": 2.2799000740840386e-05,
+      "reference": 2.2715e-05,
+      "error": 8.400074084038723e-08,
+      "published_expanded_uncertainty": 7.75e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 2,
+      "fluid": "argon",
+      "temperature_k": 300.17,
+      "pressure_pa": 103000,
+      "viscosity_pa_s": 2.2788e-05,
+      "expanded_uncertainty_pa_s": 1.077e-06,
+      "predicted": 2.275177451257084e-05,
+      "reference": 2.2788e-05,
+      "error": -3.6225487429158125e-08,
+      "published_expanded_uncertainty": 1.077e-06
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 3,
+      "fluid": "argon",
+      "temperature_k": 300.19,
+      "pressure_pa": 199000,
+      "viscosity_pa_s": 2.2646e-05,
+      "expanded_uncertainty_pa_s": 1.074e-06,
+      "predicted": 2.2769249729510652e-05,
+      "reference": 2.2646e-05,
+      "error": 1.2324972951065268e-07,
+      "published_expanded_uncertainty": 1.074e-06
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 4,
+      "fluid": "argon",
+      "temperature_k": 300.25,
+      "pressure_pa": 302000,
+      "viscosity_pa_s": 2.2651e-05,
+      "expanded_uncertainty_pa_s": 7.7e-07,
+      "predicted": 2.2790621640865215e-05,
+      "reference": 2.2651e-05,
+      "error": 1.3962164086521456e-07,
+      "published_expanded_uncertainty": 7.7e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 5,
+      "fluid": "argon",
+      "temperature_k": 300.32,
+      "pressure_pa": 832000,
+      "viscosity_pa_s": 2.2861e-05,
+      "expanded_uncertainty_pa_s": 7.76e-07,
+      "predicted": 2.288992329281378e-05,
+      "reference": 2.2861e-05,
+      "error": 2.8923292813779334e-08,
+      "published_expanded_uncertainty": 7.76e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 6,
+      "fluid": "argon",
+      "temperature_k": 300.38,
+      "pressure_pa": 616000,
+      "viscosity_pa_s": 2.2801e-05,
+      "expanded_uncertainty_pa_s": 7.74e-07,
+      "predicted": 2.2854208146488833e-05,
+      "reference": 2.2801e-05,
+      "error": 5.320814648883233e-08,
+      "published_expanded_uncertainty": 7.74e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 13,
+      "fluid": "argon",
+      "temperature_k": 300.68,
+      "pressure_pa": 1446000,
+      "viscosity_pa_s": 2.3126e-05,
+      "expanded_uncertainty_pa_s": 7.85e-07,
+      "predicted": 2.3031884026936002e-05,
+      "reference": 2.3126e-05,
+      "error": -9.411597306399662e-08,
+      "published_expanded_uncertainty": 7.85e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 16,
+      "fluid": "argon",
+      "temperature_k": 300.76,
+      "pressure_pa": 1775000,
+      "viscosity_pa_s": 2.3247e-05,
+      "expanded_uncertainty_pa_s": 7.87e-07,
+      "predicted": 2.3102546767490235e-05,
+      "reference": 2.3247e-05,
+      "error": -1.4445323250976457e-07,
+      "published_expanded_uncertainty": 7.87e-07
+    },
+    {
+      "source_id": "wang-2010",
+      "source_row": 17,
+      "fluid": "argon",
+      "temperature_k": 300.89,
+      "pressure_pa": 1117000,
+      "viscosity_pa_s": 2.2932e-05,
+      "expanded_uncertainty_pa_s": 7.79e-07,
+      "predicted": 2.2978971186260575e-05,
+      "reference": 2.2932e-05,
+      "error": 4.6971186260575304e-08,
+      "published_expanded_uncertainty": 7.79e-07
+    },
+    {
+      "source_id": "hoffert-2025",
+      "source_row": 1,
+      "fluid": "water",
+      "temperature_k": 298,
+      "pressure_pa": 100000,
+      "viscosity_pa_s": 0.00089002,
+      "expanded_uncertainty_pa_s": null,
+      "predicted": 0.000893073078982,
+      "reference": 0.00089002,
+      "error": 3.0530789819999083e-06,
+      "published_expanded_uncertainty": null
+    },
+    {
+      "source_id": "hoffert-2025",
+      "source_row": 2,
+      "fluid": "water",
+      "temperature_k": 313,
+      "pressure_pa": 100000,
+      "viscosity_pa_s": 0.00065273,
+      "expanded_uncertainty_pa_s": null,
+      "predicted": 0.0006546463311129917,
+      "reference": 0.00065273,
+      "error": 1.9163311129916528e-06,
+      "published_expanded_uncertainty": null
+    },
+    {
+      "source_id": "hoffert-2025",
+      "source_row": 3,
+      "fluid": "water",
+      "temperature_k": 333,
+      "pressure_pa": 100000,
+      "viscosity_pa_s": 0.00046604000000000003,
+      "expanded_uncertainty_pa_s": null,
+      "predicted": 0.0004671295898073927,
+      "reference": 0.00046604000000000003,
+      "error": 1.0895898073926664e-06,
+      "published_expanded_uncertainty": null
+    },
+    {
+      "source_id": "hoffert-2025",
+      "source_row": 4,
+      "fluid": "water",
+      "temperature_k": 353,
+      "pressure_pa": 100000,
+      "viscosity_pa_s": 0.00035404999999999996,
+      "expanded_uncertainty_pa_s": null,
+      "predicted": 0.00035473491439146754,
+      "reference": 0.00035404999999999996,
+      "error": 6.849143914675819e-07,
+      "published_expanded_uncertainty": null
+    }
+  ],
+  "maximum_nist_error_percent": {
+    "water": {
+      "density_kg_m3": 0.0007151353265455462,
+      "enthalpy_j_kg": 0.0030219564738587223,
+      "cp_j_kg_k": 0.0017542695696537436,
+      "viscosity_pa_s": 0.02709160384366527,
+      "conductivity_w_m_k": 0.0035950423802777465,
+      "sound_speed_m_s": 0.0035313025761318784
+    },
+    "nitrogen": {
+      "density_kg_m3": 0.14285779589264802,
+      "enthalpy_j_kg": 0.0012309617265282569,
+      "cp_j_kg_k": 0.013051440368005984,
+      "viscosity_pa_s": 0.017854307483045062,
+      "conductivity_w_m_k": 0.04200749609615251,
+      "sound_speed_m_s": 0.006125473336293652
+    },
+    "argon": {
+      "density_kg_m3": 0.2503779856126931,
+      "enthalpy_j_kg": 0.004245279895187526,
+      "cp_j_kg_k": 0.03304645831170294,
+      "viscosity_pa_s": 0.019246669390693416,
+      "conductivity_w_m_k": 0.027711645923145234,
+      "sound_speed_m_s": 0.004857204070718435
+    },
+    "carbon_dioxide": {
+      "density_kg_m3": 0.41102320013426397,
+      "enthalpy_j_kg": 0.01367429077564486,
+      "cp_j_kg_k": 0.22382269504717112,
+      "viscosity_pa_s": 0.015563511431482269,
+      "conductivity_w_m_k": 0.08027520289124457,
+      "sound_speed_m_s": 0.022249712279098777
+    },
+    "ethane": {
+      "density_kg_m3": 0.824583124521272,
+      "enthalpy_j_kg": 0.04512104714338161,
+      "cp_j_kg_k": 0.5347863289879573,
+      "viscosity_pa_s": 0.08729625894319248,
+      "conductivity_w_m_k": 0.21339327501850303,
+      "sound_speed_m_s": 0.08224558625617995
+    }
+  },
+  "kit_source": {
+    "title": "Heat transfer and pressure drop data of a turbulent tube flow of water and GaInSn with azimuthally inhomogeneous heat flux",
+    "authors": "Tim Laube, Benjamin Dietrich, Luca Marocco, Thomas Wetzel",
+    "doi": "10.35097/1421",
+    "url": "https://doi.org/10.35097/1421",
+    "licence": "CC BY-NC 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "workbook_sha256": "c773da623ca97d6dc7d934d9f167891ef36a3f2af2718fa5afe40313e40286a7",
+    "sheet": "water_hom. heat flux",
+    "article_sha256": "eaf64d4324b82fca68579be5c20f6658648e4ee22e30a9b921d3268ce2d9b553",
+    "thesis_url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
+  },
+  "kit_runs": [
+    {
+      "workbook_row": 5,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 304.6301984345529,
+        "reference": 304.1668257029875,
+        "error": 0.4633727315653573,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 330.0230238821538,
+        "reference": 330.56507483861577,
+        "error": -0.542050956461992,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 108.04473025974585,
+        "reference": 89.5538,
+        "error": 18.490930259745852,
+        "published_expanded_uncertainty": 11.720007050292898
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0035301881935083657,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0016498639407132032,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.00816069234861061,
+      "pressure_drop_change_with_96_cells_pa": -5.6321528973057866e-05,
+      "energy_residual_w": 5.002220859751105e-12,
+      "momentum_residual_pa": -4.218904231523268e-08
+    },
+    {
+      "workbook_row": 6,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 302.03252741888946,
+        "reference": 301.465027753239,
+        "error": 0.5674996656504732,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 323.74357282609697,
+        "reference": 321.4701388115373,
+        "error": 2.2734340145596548,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 156.4153160044516,
+        "reference": 160.2516,
+        "error": -3.836283995548399,
+        "published_expanded_uncertainty": 11.765977507080184
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0029438916446338226,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.001541868562298987,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.015479998401133344,
+      "pressure_drop_change_with_96_cells_pa": -3.180681960657239e-05,
+      "energy_residual_w": 5.4569682106375694e-12,
+      "momentum_residual_pa": -9.042641357925874e-08
+    },
+    {
+      "workbook_row": 7,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 299.92989589826595,
+        "reference": 299.49146481986054,
+        "error": 0.43843107840541506,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 318.5124293829028,
+        "reference": 317.0609333979118,
+        "error": 1.45149598499097,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 224.35740876858472,
+        "reference": 231.5793,
+        "error": -7.22189123141527,
+        "published_expanded_uncertainty": 11.812756250054914
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0024538986213542557,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0014113680513787585,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.026243985892506316,
+      "pressure_drop_change_with_96_cells_pa": -1.9343046005815268e-05,
+      "energy_residual_w": 3.092281986027956e-11,
+      "momentum_residual_pa": -1.899419552753301e-07
+    },
+    {
+      "workbook_row": 8,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 298.6886251976646,
+        "reference": 298.3264302083333,
+        "error": 0.3621949893312717,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 315.35013535995597,
+        "reference": 314.3889871398237,
+        "error": 0.9611482201322588,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 288.0611040695512,
+        "reference": 288.09055639655514,
+        "error": -0.02945232700392353,
+        "published_expanded_uncertainty": 11.850098618741452
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0021574866563582873,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0013056449814712323,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.03663980183773674,
+      "pressure_drop_change_with_96_cells_pa": -3.0731025617569685e-06,
+      "energy_residual_w": 4.3655745685100555e-11,
+      "momentum_residual_pa": -3.2198610322442534e-07
+    },
+    {
+      "workbook_row": 9,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 297.77961936865046,
+        "reference": 297.4666942368956,
+        "error": 0.31292513175486647,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 312.9825487717552,
+        "reference": 312.2846374900442,
+        "error": 0.6979112817110149,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 354.64087397026015,
+        "reference": 356.0466,
+        "error": -1.405726029739867,
+        "published_expanded_uncertainty": 11.895326124544468
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0019370205706081833,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0012260957534522277,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.047734849533298984,
+      "pressure_drop_change_with_96_cells_pa": -1.357169821858406e-06,
+      "energy_residual_w": 5.95719029661268e-11,
+      "momentum_residual_pa": -4.959782094471343e-07
+    },
+    {
+      "workbook_row": 10,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 296.8259235210561,
+        "reference": 296.6214519804186,
+        "error": 0.20447154063748485,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 310.48588995054655,
+        "reference": 309.87073509832265,
+        "error": 0.6151548522238954,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 451.83079644388636,
+        "reference": 442.6363,
+        "error": 9.19449644388635,
+        "published_expanded_uncertainty": 11.953462837656973
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0017054232767463873,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.001130154361192126,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.06420722240000032,
+      "pressure_drop_change_with_96_cells_pa": -4.6202330850064754e-07,
+      "energy_residual_w": 4.547473508864641e-12,
+      "momentum_residual_pa": -2.342021021561891e-11
+    },
+    {
+      "workbook_row": 11,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 294.48996710168063,
+        "reference": 294.36532951877945,
+        "error": 0.12463758290118676,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 304.03826595166703,
+        "reference": 303.4980769491838,
+        "error": 0.5401890024832028,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1003.4489410024544,
+        "reference": 996.2087,
+        "error": 7.240241002454354,
+        "published_expanded_uncertainty": 12.338007065589387
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0011134563544601406,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0008356719121138667,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.16082354975515045,
+      "pressure_drop_change_with_96_cells_pa": 2.2033287677913904e-05,
+      "energy_residual_w": -1.5006662579253316e-11,
+      "momentum_residual_pa": -9.236911235888101e-11
+    },
+    {
+      "workbook_row": 12,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 293.4665540906079,
+        "reference": 293.3735081249999,
+        "error": 0.09304596560798473,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 300.98786124716503,
+        "reference": 300.5400099993856,
+        "error": 0.44785124777945384,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1694.6687010671303,
+        "reference": 1685.7549,
+        "error": 8.913801067130407,
+        "published_expanded_uncertainty": 12.845894137145434
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0008367226540144657,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0006696894582773893,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.28495235115406103,
+      "pressure_drop_change_with_96_cells_pa": 3.326439764350653e-05,
+      "energy_residual_w": 5.3660187404602766e-11,
+      "momentum_residual_pa": 1.0567224872914949e-10
+    },
+    {
+      "workbook_row": 13,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 292.8067604776517,
+        "reference": 292.74400944700454,
+        "error": 0.06275103064717769,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 299.0284922582886,
+        "reference": 298.65512438641304,
+        "error": 0.37336787187558684,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2566.8751933652675,
+        "reference": 2519.64573,
+        "error": 47.22946336526729,
+        "published_expanded_uncertainty": 13.498058258966283
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0006663449523216514,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0005589204762941336,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.4437929012347013,
+      "pressure_drop_change_with_96_cells_pa": 1.8164777429774404e-05,
+      "energy_residual_w": -4.229150363244116e-11,
+      "momentum_residual_pa": -3.3829161694143295e-11
+    },
+    {
+      "workbook_row": 14,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 292.36809454184026,
+        "reference": 292.31830111009725,
+        "error": 0.049793431743012206,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 297.7251419948593,
+        "reference": 297.4068633871319,
+        "error": 0.31827860772739314,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3558.413679489109,
+        "reference": 3452.8536,
+        "error": 105.56007948910928,
+        "published_expanded_uncertainty": 14.270509685649303
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0005576937172691032,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00048537567289486105,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.6259444836177863,
+      "pressure_drop_change_with_96_cells_pa": 6.80886150803417e-05,
+      "energy_residual_w": 1.864464138634503e-11,
+      "momentum_residual_pa": -1.0910694570043233e-10
+    },
+    {
+      "workbook_row": 15,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 292.0750302378001,
+        "reference": 292.0346349535865,
+        "error": 0.04039528421361638,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 296.86810969030984,
+        "reference": 296.5870370348388,
+        "error": 0.2810726554710641,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4535.32471429836,
+        "reference": 4362.9862,
+        "error": 172.33851429835977,
+        "published_expanded_uncertainty": 15.060858393417925
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0004890893592346401,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00043712046232258217,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.8064402570598759,
+      "pressure_drop_change_with_96_cells_pa": 7.069960702210665e-06,
+      "energy_residual_w": 4.9112713895738125e-11,
+      "momentum_residual_pa": -1.619828715604399e-10
+    },
+    {
+      "workbook_row": 16,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 312.91094947806255,
+        "reference": 311.7577941156462,
+        "error": 1.153155362416328,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 348.25093686182106,
+        "reference": 343.23771423126504,
+        "error": 5.013222630556015,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 81.83563260629307,
+        "reference": 90.24999,
+        "error": -8.414357393706922,
+        "published_expanded_uncertainty": 11.720440747705473
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.005292847031796555,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0009571558485959031,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.0002782968804240227,
+      "pressure_drop_change_with_96_cells_pa": -0.00023387419059872627,
+      "energy_residual_w": 1.546140993013978e-11,
+      "momentum_residual_pa": -2.6844114264790164e-08
+    },
+    {
+      "workbook_row": 17,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 308.60700218857534,
+        "reference": 307.7476348015701,
+        "error": 0.8593673870052498,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 339.1160621716381,
+        "reference": 336.35216167592114,
+        "error": 2.763900495716939,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 122.7001626220299,
+        "reference": 131.7955,
+        "error": -9.095337377970111,
+        "published_expanded_uncertainty": 11.747411497866945
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.004395302880766394,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0012241568618946985,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.005193492688704282,
+      "pressure_drop_change_with_96_cells_pa": -0.00015719112707301974,
+      "energy_residual_w": -1.8189894035458565e-12,
+      "momentum_residual_pa": -5.981720502257204e-08
+    },
+    {
+      "workbook_row": 18,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 304.9959077074509,
+        "reference": 304.3715051543348,
+        "error": 0.6244025531161128,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 331.05388608360283,
+        "reference": 329.6593519450149,
+        "error": 1.3945341385879146,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 185.60825304940226,
+        "reference": 193.595,
+        "error": -7.986746950597734,
+        "published_expanded_uncertainty": 11.78778277906848
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0036103819176673824,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0013098362013010956,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.013597219280200079,
+      "pressure_drop_change_with_96_cells_pa": -7.821549661457539e-05,
+      "energy_residual_w": 2.3646862246096134e-11,
+      "momentum_residual_pa": -1.3781174423854736e-07
+    },
+    {
+      "workbook_row": 19,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 302.9682684660186,
+        "reference": 302.44027169451766,
+        "error": 0.5279967715009661,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 326.3439527051713,
+        "reference": 325.6508798172548,
+        "error": 0.6930728879165144,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 244.52125469248858,
+        "reference": 248.0237,
+        "error": -3.502445307511408,
+        "published_expanded_uncertainty": 11.823586321678174
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.00315643111053987,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0013160026476839448,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.022012003435520455,
+      "pressure_drop_change_with_96_cells_pa": -6.373570067808032e-05,
+      "energy_residual_w": -1.8189894035458565e-12,
+      "momentum_residual_pa": -2.4251036601086184e-07
+    },
+    {
+      "workbook_row": 20,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.42422424045606,
+        "reference": 300.97287762324214,
+        "error": 0.45134661721391467,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 322.63957382527144,
+        "reference": 322.16196594914544,
+        "error": 0.477607876126001,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 311.0897105126933,
+        "reference": 318.1968,
+        "error": -7.107089487306723,
+        "published_expanded_uncertainty": 11.870082236623624
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0028009469710355006,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.001279369767814842,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.031940548709826544,
+      "pressure_drop_change_with_96_cells_pa": -3.3100193832069635e-05,
+      "energy_residual_w": 5.093170329928398e-11,
+      "momentum_residual_pa": -3.9777471727564517e-07
+    },
+    {
+      "workbook_row": 21,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 299.863098869511,
+        "reference": 299.6527595009596,
+        "error": 0.21033936855144475,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 318.86236068873313,
+        "reference": 318.4453346187863,
+        "error": 0.41702606994681446,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 407.7622630291735,
+        "reference": 394.6882,
+        "error": 13.074063029173487,
+        "published_expanded_uncertainty": 11.921202443377688
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0024461469890866283,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0012406648139631216,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.04687653866130859,
+      "pressure_drop_change_with_96_cells_pa": 1.92908919416368e-06,
+      "energy_residual_w": -4.547473508864641e-12,
+      "momentum_residual_pa": -1.5994761071169705e-11
+    },
+    {
+      "workbook_row": 22,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 296.4050199347075,
+        "reference": 296.2782271658614,
+        "error": 0.1267927688461441,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 309.8500009221756,
+        "reference": 309.3287217893661,
+        "error": 0.5212791328094681,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 923.3198467865004,
+        "reference": 914.4731,
+        "error": 8.846746786500375,
+        "published_expanded_uncertainty": 12.279870829377879
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001602080336056133,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0010102412799142257,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.131589537311811,
+      "pressure_drop_change_with_96_cells_pa": 2.0292442059144378e-05,
+      "energy_residual_w": 4.729372449219227e-11,
+      "momentum_residual_pa": -7.956302283673722e-11
+    },
+    {
+      "workbook_row": 23,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 294.8312884644461,
+        "reference": 294.7421663252639,
+        "error": 0.08912213918222278,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 305.3991470788036,
+        "reference": 304.92136563564395,
+        "error": 0.47778144315964255,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1602.3986620987998,
+        "reference": 1587.1872,
+        "error": 15.211462098799757,
+        "published_expanded_uncertainty": 12.77145819938147
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0011942263722630742,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0008411100882881328,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.24847517302259803,
+      "pressure_drop_change_with_96_cells_pa": 4.961155354976654e-06,
+      "energy_residual_w": -3.3651303965598345e-11,
+      "momentum_residual_pa": -8.933320749804352e-11
+    },
+    {
+      "workbook_row": 24,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 293.86854581861974,
+        "reference": 293.798840632716,
+        "error": 0.06970518590372876,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 302.58951249838594,
+        "reference": 302.1639167643584,
+        "error": 0.4255957340275245,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2472.6214771688974,
+        "reference": 2420.9977,
+        "error": 51.623777168897504,
+        "published_expanded_uncertainty": 13.418918783658922
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0009468732334312335,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0007175425582772732,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.4018962340487633,
+      "pressure_drop_change_with_96_cells_pa": 5.095353117212653e-05,
+      "energy_residual_w": -2.546585164964199e-11,
+      "momentum_residual_pa": -1.0347656065334832e-10
+    },
+    {
+      "workbook_row": 25,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 293.2633215692015,
+        "reference": 293.20935731215326,
+        "error": 0.0539642570482215,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 300.7902370010572,
+        "reference": 300.4172880240111,
+        "error": 0.3729489770461214,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3437.373834500264,
+        "reference": 3335.82019,
+        "error": 101.553644500264,
+        "published_expanded_uncertainty": 14.171407173281812
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0007910058038760326,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0006305809759510339,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.5744168304954655,
+      "pressure_drop_change_with_96_cells_pa": 3.3488962799310684e-05,
+      "energy_residual_w": -5.911715561524034e-11,
+      "momentum_residual_pa": -2.8198332557849426e-11
+    },
+    {
+      "workbook_row": 26,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 292.8682588650629,
+        "reference": 292.82796090788895,
+        "error": 0.04029795717394791,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 299.5365889010396,
+        "reference": 299.19718630794245,
+        "error": 0.33940259309713383,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4494.516424527101,
+        "reference": 4325.1198,
+        "error": 169.39662452710036,
+        "published_expanded_uncertainty": 15.027329734304756
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0006832702970882565,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0005631214074810487,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.7649096554960124,
+      "pressure_drop_change_with_96_cells_pa": 4.065423854626715e-05,
+      "energy_residual_w": 7.003109203651547e-11,
+      "momentum_residual_pa": -1.6054979568025374e-10
+    },
+    {
+      "workbook_row": 27,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 313.14140483543594,
+        "reference": 311.9867348458406,
+        "error": 1.1546699895953338,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 349.03163397876654,
+        "reference": 344.964136111019,
+        "error": 4.067497867747534,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 145.68566118454328,
+        "reference": 175.1264,
+        "error": -29.44073881545671,
+        "published_expanded_uncertainty": 11.775707372202067
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.005324552618390044,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0005360490590078371,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.0008409592555835843,
+      "pressure_drop_change_with_96_cells_pa": -0.00035199144622310996,
+      "energy_residual_w": 4.547473508864641e-12,
+      "momentum_residual_pa": -9.389696575823336e-08
+    },
+    {
+      "workbook_row": 28,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 309.6307341679934,
+        "reference": 308.68450649904435,
+        "error": 0.9462276689490636,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 341.7634494197057,
+        "reference": 338.90406427138765,
+        "error": 2.85938514831804,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 201.33221585530555,
+        "reference": 229.4879,
+        "error": -28.155684144694447,
+        "published_expanded_uncertainty": 11.811386672746728
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.004591049304963235,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0008138341277117433,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.006964033120311797,
+      "pressure_drop_change_with_96_cells_pa": -0.00016983845853246748,
+      "energy_residual_w": 2.3646862246096134e-11,
+      "momentum_residual_pa": -1.781644057841092e-07
+    },
+    {
+      "workbook_row": 29,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 306.7703083940842,
+        "reference": 306.0045769875688,
+        "error": 0.7657314065154424,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 335.61157914151954,
+        "reference": 333.77344566201765,
+        "error": 1.8381334795018915,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 272.8016926746641,
+        "reference": 291.5541,
+        "error": -18.752407325335923,
+        "published_expanded_uncertainty": 11.852404563170884
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0039820449968033245,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0009872079123169897,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.01564336256706156,
+      "pressure_drop_change_with_96_cells_pa": -0.00017657922580838203,
+      "energy_residual_w": 5.002220859751105e-11,
+      "momentum_residual_pa": -3.2906808700161605e-07
+    },
+    {
+      "workbook_row": 30,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 304.8611364092834,
+        "reference": 304.3473014703506,
+        "error": 0.5138349389328027,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 331.5228564831783,
+        "reference": 330.9155633442795,
+        "error": 0.6072931388987968,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 339.26081459605484,
+        "reference": 327.3014,
+        "error": 11.959414596054842,
+        "published_expanded_uncertainty": 11.876157409683298
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.003593872291560274,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.001091537188131042,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.024180313950637355,
+      "pressure_drop_change_with_96_cells_pa": -0.00012701077503152192,
+      "energy_residual_w": 5.820766091346741e-11,
+      "momentum_residual_pa": -5.117279520128193e-07
+    },
+    {
+      "workbook_row": 31,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 299.54111631128256,
+        "reference": 299.24179952231674,
+        "error": 0.29931678896582525,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 318.2179519340182,
+        "reference": 317.3324013371144,
+        "error": 0.8855505969037836,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 837.515345262771,
+        "reference": 828.1917,
+        "error": 9.323645262771038,
+        "published_expanded_uncertainty": 12.218888534541083
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0022868727075433526,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.001065095802232463,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.0976071102777496,
+      "pressure_drop_change_with_96_cells_pa": 1.3174721971154213e-05,
+      "energy_residual_w": 1.7280399333685637e-11,
+      "momentum_residual_pa": -9.979173043461742e-11
+    },
+    {
+      "workbook_row": 32,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 297.03356023057836,
+        "reference": 296.8172159661411,
+        "error": 0.21634426443728216,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 311.74985432866254,
+        "reference": 310.910886012357,
+        "error": 0.838968316305511,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1497.9834436162491,
+        "reference": 1478.4997,
+        "error": 19.483743616249058,
+        "published_expanded_uncertainty": 12.68996946945627
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001697094362725693,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0009658981934990152,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.2034964890917763,
+      "pressure_drop_change_with_96_cells_pa": 5.545237218029797e-05,
+      "energy_residual_w": -1.000444171950221e-11,
+      "momentum_residual_pa": -7.645128974331783e-11
+    },
+    {
+      "workbook_row": 33,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 295.5387618540047,
+        "reference": 295.37630407147043,
+        "error": 0.16245778253426124,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 307.8148230439983,
+        "reference": 307.0600866287201,
+        "error": 0.7547364152781597,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2307.5098308366723,
+        "reference": 2261.68399,
+        "error": 45.82584083667234,
+        "published_expanded_uncertainty": 13.292113733237217
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001355899342684097,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0008693600969991166,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.33904005895601586,
+      "pressure_drop_change_with_96_cells_pa": 2.9686634661629796e-05,
+      "energy_residual_w": -3.9108272176235914e-11,
+      "momentum_residual_pa": -7.112266331432693e-11
+    },
+    {
+      "workbook_row": 34,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 294.58230348577246,
+        "reference": 294.4547317511032,
+        "error": 0.12757173466923177,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 305.12864246411345,
+        "reference": 304.45250774634917,
+        "error": 0.6761347177642847,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3286.764338685898,
+        "reference": 3193.65802,
+        "error": 93.10631868589826,
+        "published_expanded_uncertainty": 14.051790510741283
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0011246081245417372,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0007862581475137631,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.5071157700149342,
+      "pressure_drop_change_with_96_cells_pa": 2.52405006904155e-05,
+      "energy_residual_w": 3.001332515850663e-11,
+      "momentum_residual_pa": -1.3502532425491154e-11
+    },
+    {
+      "workbook_row": 35,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 293.8407507367874,
+        "reference": 293.7335997333336,
+        "error": 0.10715100345379369,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 303.11630512770034,
+        "reference": 302.5034540600142,
+        "error": 0.6128510676861652,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4425.088175248529,
+        "reference": 4253.3935,
+        "error": 171.69467524852917,
+        "published_expanded_uncertainty": 14.963968408827965
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.000961518014264584,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0007179608045362329,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.7063206661841832,
+      "pressure_drop_change_with_96_cells_pa": 7.896957686170936e-05,
+      "energy_residual_w": 3.092281986027956e-11,
+      "momentum_residual_pa": -2.1292301255471102e-10
+    },
+    {
+      "workbook_row": 36,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 315.50846495742525,
+        "reference": 314.4892190501793,
+        "error": 1.0192459072459314,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 341.8610148054512,
+        "reference": 341.5386372795492,
+        "error": 0.32237752590197033,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 73.23316062366939,
+        "reference": 59.1491,
+        "error": 14.084060623669394,
+        "published_expanded_uncertainty": 11.700343386114776
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0038621320960601224,
+      "pm9_temperature_change_with_500kpa_inlet_k": 4.19667925370959e-05,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.005325233651092276,
+      "pressure_drop_change_with_96_cells_pa": -4.383487976156175e-05,
+      "energy_residual_w": -4.547473508864641e-13,
+      "momentum_residual_pa": -1.9507457815759466e-08
+    },
+    {
+      "workbook_row": 37,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 306.25631311359825,
+        "reference": 305.901916666667,
+        "error": 0.3543964469312755,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 320.88519833703896,
+        "reference": 320.3309553729616,
+        "error": 0.5542429640773321,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 291.1274809590541,
+        "reference": 286.322,
+        "error": 4.80548095905408,
+        "published_expanded_uncertainty": 11.848913813882158
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0018987513263368783,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00034522849387030874,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.03630601771874353,
+      "pressure_drop_change_with_96_cells_pa": 9.672105079516768e-06,
+      "energy_residual_w": 5.002220859751105e-11,
+      "momentum_residual_pa": -3.461155341222266e-07
+    },
+    {
+      "workbook_row": 38,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 303.3451574848756,
+        "reference": 303.1469102706338,
+        "error": 0.19824721424180325,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 313.5939413422799,
+        "reference": 313.17234574195624,
+        "error": 0.4215956003236556,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 649.954413293075,
+        "reference": 651.2767,
+        "error": -1.322286706924956,
+        "published_expanded_uncertainty": 12.095811689139529
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0012327421318900633,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00032139152312993247,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.09131541513488628,
+      "pressure_drop_change_with_96_cells_pa": 9.263516403734684e-06,
+      "energy_residual_w": -4.774847184307873e-11,
+      "momentum_residual_pa": 6.607314695372679e-11
+    },
+    {
+      "workbook_row": 39,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.979158249119,
+        "reference": 301.8519260934392,
+        "error": 0.12723215567979196,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 309.98474038577893,
+        "reference": 309.6694130852706,
+        "error": 0.31532730050832924,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1126.8338953436178,
+        "reference": 1119.6622,
+        "error": 7.171695343617785,
+        "published_expanded_uncertainty": 12.426657586097678
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0009141751197603298,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002779162180104322,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.16660275010508485,
+      "pressure_drop_change_with_96_cells_pa": 1.1583557352423668e-05,
+      "energy_residual_w": -6.002665031701326e-11,
+      "momentum_residual_pa": 4.316969004491966e-11
+    },
+    {
+      "workbook_row": 40,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.2358633395323,
+        "reference": 301.136720168902,
+        "error": 0.09914317063027056,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 307.923029895481,
+        "reference": 307.6494304706089,
+        "error": 0.2735994248721454,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1676.5004647281603,
+        "reference": 1655.1355,
+        "error": 21.364964728160203,
+        "published_expanded_uncertainty": 12.822691957907685
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0007337659498034554,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002419154683366287,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.2546695008059032,
+      "pressure_drop_change_with_96_cells_pa": 5.510752089321613e-06,
+      "energy_residual_w": -7.821654435247183e-11,
+      "momentum_residual_pa": 4.104272477434279e-11
+    },
+    {
+      "workbook_row": 41,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 300.686509246526,
+        "reference": 300.6111375868916,
+        "error": 0.07537165963441339,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 306.3934862610208,
+        "reference": 306.17270655357964,
+        "error": 0.22077970744118147,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2376.290352031414,
+        "reference": 2316.0557,
+        "error": 60.23465203141404,
+        "published_expanded_uncertainty": 13.335278187172735
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0006054712104628379,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00021160906908335164,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.3679056930122897,
+      "pressure_drop_change_with_96_cells_pa": 2.2767926566302776e-05,
+      "energy_residual_w": 5.32054400537163e-11,
+      "momentum_residual_pa": 3.699596184958409e-11
+    },
+    {
+      "workbook_row": 42,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 300.3225115941416,
+        "reference": 300.26196377111336,
+        "error": 0.06054782302823014,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 305.32584743758554,
+        "reference": 305.1356373975876,
+        "error": 0.1902100399979645,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3169.56346939542,
+        "reference": 3054.0378,
+        "error": 115.52566939541975,
+        "published_expanded_uncertainty": 13.935320408288613
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0005168001780475606,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0001892873458473332,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.49701623947476037,
+      "pressure_drop_change_with_96_cells_pa": 6.601272616535425e-06,
+      "energy_residual_w": 1.9554136088117957e-11,
+      "momentum_residual_pa": -1.252362658021866e-10
+    },
+    {
+      "workbook_row": 43,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 300.06323715981716,
+        "reference": 300.00533689064554,
+        "error": 0.057900269171625496,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 304.57028152422,
+        "reference": 304.3954480035762,
+        "error": 0.17483352064380142,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3982.5551878271217,
+        "reference": 3808.8764,
+        "error": 173.6787878271216,
+        "published_expanded_uncertainty": 14.575663214434561
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.00045610359796910416,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00017244440977037812,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.6299618956109043,
+      "pressure_drop_change_with_96_cells_pa": 4.0175364119932055e-05,
+      "energy_residual_w": -1.3415046851150692e-10,
+      "momentum_residual_pa": -1.333884114274042e-10
+    },
+    {
+      "workbook_row": 44,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 299.9794015687659,
+        "reference": 299.92035111568816,
+        "error": 0.05905045307775936,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 304.3083891039781,
+        "reference": 304.1377783687511,
+        "error": 0.17061073522694414,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4347.618968747003,
+        "reference": 4148.1029,
+        "error": 199.51606874700337,
+        "published_expanded_uncertainty": 14.871289747386792
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.00043453894977574237,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00016595011527442693,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.6897784154571127,
+      "pressure_drop_change_with_96_cells_pa": 5.537265678867698e-06,
+      "energy_residual_w": 1.8280843505635858e-10,
+      "momentum_residual_pa": -2.7940094682321615e-10
+    },
+    {
+      "workbook_row": 45,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 317.0292835641084,
+        "reference": 316.09157404999985,
+        "error": 0.9377095141085761,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 345.2292879517591,
+        "reference": 343.65342284436167,
+        "error": 1.5758651073974193,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 113.40315243255463,
+        "reference": 103.5253,
+        "error": 9.877852432554633,
+        "published_expanded_uncertainty": 11.729024980526964
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.004155606050403549,
+      "pm9_temperature_change_with_500kpa_inlet_k": 0.0003833270533846189,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.007433315535308793,
+      "pressure_drop_change_with_96_cells_pa": -5.492451600730419e-05,
+      "energy_residual_w": 1.7280399333685637e-11,
+      "momentum_residual_pa": -5.173543471403974e-08
+    },
+    {
+      "workbook_row": 46,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 313.63819332838915,
+        "reference": 312.9415316337467,
+        "error": 0.6966616946424438,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 338.11938452930264,
+        "reference": 337.24008477718974,
+        "error": 0.8792997521128996,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 163.75879508507205,
+        "reference": 160.2704,
+        "error": 3.4883950850720566,
+        "published_expanded_uncertainty": 11.765956675300876
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.003464170939764699,
+      "pm9_temperature_change_with_500kpa_inlet_k": 7.544959265715079e-05,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.013729488768149167,
+      "pressure_drop_change_with_96_cells_pa": -4.431765410117805e-05,
+      "energy_residual_w": -6.366462912410498e-12,
+      "momentum_residual_pa": -1.0941008676823571e-07
+    },
+    {
+      "workbook_row": 47,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 311.8104604053353,
+        "reference": 311.23309076165623,
+        "error": 0.5773696436790487,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 334.17893340802806,
+        "reference": 333.4039220011051,
+        "error": 0.7750114069229426,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 205.88966885246919,
+        "reference": 203.6555,
+        "error": 2.234168852469196,
+        "published_expanded_uncertainty": 11.794363620614773
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.003087729106880488,
+      "pm9_temperature_change_with_500kpa_inlet_k": -4.091832880703805e-05,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.019253581151133403,
+      "pressure_drop_change_with_96_cells_pa": -9.23851621337235e-06,
+      "energy_residual_w": 1.7280399333685637e-11,
+      "momentum_residual_pa": -1.752257399179058e-07
+    },
+    {
+      "workbook_row": 48,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 310.314375788896,
+        "reference": 309.8195658975617,
+        "error": 0.49480989133428466,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 330.8581568996043,
+        "reference": 330.2334932116145,
+        "error": 0.6246636879898233,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 254.4937112366315,
+        "reference": 253.1072,
+        "error": 1.3865112366314918,
+        "published_expanded_uncertainty": 11.826921146680062
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.00277178253566035,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00013457018297913237,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.02582156442804262,
+      "pressure_drop_change_with_96_cells_pa": -1.7320126062259078e-05,
+      "energy_residual_w": 3.8198777474462986e-11,
+      "momentum_residual_pa": -2.73234568082259e-07
+    },
+    {
+      "workbook_row": 49,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 305.76072613400225,
+        "reference": 305.50848236937674,
+        "error": 0.25224376462551845,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 320.1896794352933,
+        "reference": 319.73154639245416,
+        "error": 0.4581330428391084,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 595.7846275293559,
+        "reference": 599.7872,
+        "error": -4.002572470644054,
+        "published_expanded_uncertainty": 12.060365560011405
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0017798478260147022,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002883315395934005,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.07497862100717612,
+      "pressure_drop_change_with_96_cells_pa": 5.845504347234964e-07,
+      "energy_residual_w": 1.8189894035458565e-11,
+      "momentum_residual_pa": 2.0812240819623185e-11
+    },
+    {
+      "workbook_row": 50,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 303.6680094241662,
+        "reference": 303.50217649515275,
+        "error": 0.16583292901344748,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 314.90056304135385,
+        "reference": 314.5420241874861,
+        "error": 0.3585388538677421,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1066.6700542533654,
+        "reference": 1070.0700178959103,
+        "error": -3.39996364254489,
+        "published_expanded_uncertainty": 12.390907748668385
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001304289265249281,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002900983079712205,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.146363252250012,
+      "pressure_drop_change_with_96_cells_pa": 6.562197813764215e-05,
+      "energy_residual_w": 1.2732925824820995e-11,
+      "momentum_residual_pa": -2.7778890299146042e-11
+    },
+    {
+      "workbook_row": 51,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 302.574576397674,
+        "reference": 302.4510474169742,
+        "error": 0.12352898069980256,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 312.02265895870266,
+        "reference": 311.73173565511377,
+        "error": 0.2909233035888974,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1584.5720066484064,
+        "reference": 1577.2359,
+        "error": 7.336106648406485,
+        "published_expanded_uncertainty": 12.76396200814421
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001053251792654919,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002757546008638201,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.22685811249539256,
+      "pressure_drop_change_with_96_cells_pa": 1.8711230950430036e-05,
+      "energy_residual_w": 5.547917680814862e-11,
+      "momentum_residual_pa": -3.9319214550914694e-11
+    },
+    {
+      "workbook_row": 52,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.7754865116775,
+        "reference": 301.6856912547527,
+        "error": 0.08979525692478774,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 309.8600234710107,
+        "reference": 309.6223609123085,
+        "error": 0.23766255870219766,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2254.9710797496664,
+        "reference": 2212.2619,
+        "error": 42.70917974966642,
+        "published_expanded_uncertainty": 13.253165577907208
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0008700708206106356,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002535748989203057,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.3326932380150538,
+      "pressure_drop_change_with_96_cells_pa": 5.25482464581728e-05,
+      "energy_residual_w": 5.275069270282984e-11,
+      "momentum_residual_pa": -3.837019590946511e-11
+    },
+    {
+      "workbook_row": 53,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.22577798111087,
+        "reference": 301.1562339027393,
+        "error": 0.06954407837156396,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 308.3177061815546,
+        "reference": 308.12489988727873,
+        "error": 0.19280629427589702,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3025.078422388673,
+        "reference": 2932.5709,
+        "error": 92.5075223886729,
+        "published_expanded_uncertainty": 13.834717918196512
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0007404312144103642,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00023186131829788792,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.4555550742952619,
+      "pressure_drop_change_with_96_cells_pa": 1.1725991498678923e-05,
+      "energy_residual_w": 7.457856554538012e-11,
+      "momentum_residual_pa": -6.34616803552035e-11
+    },
+    {
+      "workbook_row": 54,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 300.8271128999544,
+        "reference": 300.7674500989797,
+        "error": 0.05966280097470644,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 307.19042432896845,
+        "reference": 307.0213525422479,
+        "error": 0.1690717867205649,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3853.0117922225036,
+        "reference": 3708.67821,
+        "error": 144.33358222250354,
+        "published_expanded_uncertainty": 14.489260171471953
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0006485551033392767,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00021342979641758575,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.5886297046672553,
+      "pressure_drop_change_with_96_cells_pa": 2.450327156111598e-05,
+      "energy_residual_w": 2.1827872842550278e-11,
+      "momentum_residual_pa": -1.492233003830279e-10
+    },
+    {
+      "workbook_row": 55,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 300.6682933686603,
+        "reference": 300.6089537137303,
+        "error": 0.0593396549299996,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 306.725173073014,
+        "reference": 306.5587888740122,
+        "error": 0.16638419900181134,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4299.146634750417,
+        "reference": 4124.7878,
+        "error": 174.35883475041737,
+        "published_expanded_uncertainty": 14.850846173917294
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0006108100540132,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00020484105328932856,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.6606163076939993,
+      "pressure_drop_change_with_96_cells_pa": 9.745737770572305e-06,
+      "energy_residual_w": 5.4569682106375694e-12,
+      "momentum_residual_pa": -1.2681189431873463e-10
+    },
+    {
+      "workbook_row": 56,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 315.3627740325938,
+        "reference": 314.4610073838705,
+        "error": 0.90176664872331,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 342.48062129945976,
+        "reference": 340.66908167181936,
+        "error": 1.8115396276403999,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 246.07323836689466,
+        "reference": 263.4085,
+        "error": -17.335261633105347,
+        "published_expanded_uncertainty": 11.833754357220633
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0037952131885390372,
+      "pm9_temperature_change_with_500kpa_inlet_k": 0.00036868819819346754,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.01806366755045019,
+      "pressure_drop_change_with_96_cells_pa": -7.815632852725685e-05,
+      "energy_residual_w": 4.001776687800884e-11,
+      "momentum_residual_pa": -2.718476215246568e-07
+    },
+    {
+      "workbook_row": 57,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 308.95379531668283,
+        "reference": 308.4675236850016,
+        "error": 0.4862716316812339,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 328.4344356191302,
+        "reference": 327.690463770531,
+        "error": 0.7439718485992444,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 582.3294827668578,
+        "reference": 587.067,
+        "error": -4.737517233142171,
+        "published_expanded_uncertainty": 12.051664882694594
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.002459424265225607,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00010521574017730018,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.06225856032688171,
+      "pressure_drop_change_with_96_cells_pa": 2.656699507497251e-05,
+      "energy_residual_w": 5.002220859751105e-11,
+      "momentum_residual_pa": -8.927170114247929e-11
+    },
+    {
+      "workbook_row": 58,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 306.0880438587067,
+        "reference": 305.7702693128653,
+        "error": 0.3177745458414165,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 321.5830680194844,
+        "reference": 321.019011383264,
+        "error": 0.564056636220414,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1023.2272730508121,
+        "reference": 1019.7125,
+        "error": 3.514773050812096,
+        "published_expanded_uncertainty": 12.354799385331956
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0018365405888403075,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002205939024406689,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.12512713897740468,
+      "pressure_drop_change_with_96_cells_pa": 6.3627667259424925e-06,
+      "energy_residual_w": 6.366462912410498e-12,
+      "momentum_residual_pa": 1.1538814348455162e-10
+    },
+    {
+      "workbook_row": 59,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 304.4499802119274,
+        "reference": 304.2100795731706,
+        "error": 0.2399006387568079,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 317.46402629874194,
+        "reference": 316.99838282400526,
+        "error": 0.4656434747366802,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 1553.828465578903,
+        "reference": 1539.5467,
+        "error": 14.281765578902878,
+        "published_expanded_uncertainty": 12.735685961972127
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.001473020834282579,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002555099509322645,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.2039132880163379,
+      "pressure_drop_change_with_96_cells_pa": 6.624232628382742e-05,
+      "energy_residual_w": -3.2741809263825417e-11,
+      "momentum_residual_pa": 2.8062441259635307e-11
+    },
+    {
+      "workbook_row": 60,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 303.2796791594438,
+        "reference": 303.0893129016553,
+        "error": 0.19036625778846883,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 314.41182168480617,
+        "reference": 314.0270471728538,
+        "error": 0.3847745119523438,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 2242.328930281452,
+        "reference": 2199.4299,
+        "error": 42.899030281451815,
+        "published_expanded_uncertainty": 13.243050266009703
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0012112938056247913,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002595116660017993,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.30873810400953516,
+      "pressure_drop_change_with_96_cells_pa": 2.8728536562994123e-05,
+      "energy_residual_w": 2.9103830456733704e-11,
+      "momentum_residual_pa": -5.999645225074346e-13
+    },
+    {
+      "workbook_row": 61,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 302.45330067209903,
+        "reference": 302.2977534725596,
+        "error": 0.1555471995394555,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 312.25588637697643,
+        "reference": 311.93917312884776,
+        "error": 0.3167132481286785,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3014.5417163486127,
+        "reference": 2920.4974,
+        "error": 94.04431634861248,
+        "published_expanded_uncertainty": 13.824752295879897
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0010342402323999522,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002551405129906925,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.42842971649952233,
+      "pressure_drop_change_with_96_cells_pa": 9.447819320484996e-05,
+      "energy_residual_w": 1.8189894035458565e-12,
+      "momentum_residual_pa": -1.4701440065323368e-10
+    },
+    {
+      "workbook_row": 62,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.896767001302,
+        "reference": 301.75725920063945,
+        "error": 0.13950780066255675,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 310.7522073188297,
+        "reference": 310.4706523392941,
+        "error": 0.28155497953559916,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 3808.013537608378,
+        "reference": 3668.9609,
+        "error": 139.05263760837806,
+        "published_expanded_uncertainty": 14.455118464428281
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0009125900699586964,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.00024567186073909397,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.5529063566355035,
+      "pressure_drop_change_with_96_cells_pa": 2.265151124447584e-05,
+      "energy_residual_w": 8.36735125631094e-11,
+      "momentum_residual_pa": -1.1806200461705885e-10
+    },
+    {
+      "workbook_row": 63,
+      "pm9_position_m": 1.12,
+      "outlet_temperature_k": {
+        "predicted": 301.69693176999505,
+        "reference": 301.55453524738164,
+        "error": 0.14239652261341007,
+        "published_expanded_uncertainty": 0.04084387618997764
+      },
+      "pm9_inner_wall_temperature_k": {
+        "predicted": 310.16985155746175,
+        "reference": 309.89731597979124,
+        "error": 0.27253557767051007,
+        "published_expanded_uncertainty": null
+      },
+      "pressure_drop_pa": {
+        "predicted": 4209.899669561302,
+        "reference": 4048.4707,
+        "error": 161.42896956130244,
+        "published_expanded_uncertainty": 14.784010364806068
+      },
+      "outlet_temperature_change_with_500kpa_inlet_k": 0.0008638660500537299,
+      "pm9_temperature_change_with_500kpa_inlet_k": -0.0002396017482624302,
+      "pressure_drop_change_with_500kpa_inlet_pa": -0.6162084446987137,
+      "pressure_drop_change_with_96_cells_pa": 1.6570993466302752e-05,
+      "energy_residual_w": -9.00399754755199e-11,
+      "momentum_residual_pa": -2.0685497759131977e-10
+    }
+  ],
+  "kit_metrics": {
+    "outlet_temperature_k": {
+      "mean_absolute_error": 0.328313202254595,
+      "mean_error": 0.328313202254595,
+      "inside_measurement_uncertainty": 2
+    },
+    "pm9_inner_wall_temperature_k": {
+      "mean_absolute_error": 0.8093492227069023,
+      "mean_error": 0.7909746140132755,
+      "inside_measurement_uncertainty": null
+    },
+    "pressure_drop_pa": {
+      "mean_absolute_error": 46.87539440350553,
+      "mean_error": 41.595877045110655,
+      "inside_measurement_uncertainty": 26
+    }
+  },
+  "kit_pressure_error_percent": 3.740627852452336,
+  "kit_diagnostics": {
+    "outlet_temperature_change_with_500kpa_inlet_k": 0.005324552618390044,
+    "pm9_temperature_change_with_500kpa_inlet_k": 0.0016498639407132032,
+    "pressure_drop_change_with_500kpa_inlet_pa": 0.8064402570598759,
+    "pressure_drop_change_with_96_cells_pa": 0.00035199144622310996,
+    "energy_residual_w": 1.8280843505635858e-10,
+    "momentum_residual_pa": 5.117279520128193e-07
+  }
+}

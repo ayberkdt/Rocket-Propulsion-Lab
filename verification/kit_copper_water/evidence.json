@@ -1,0 +1,845 @@
+{
+  "source": {
+    "authors": "Tim Laube, Benjamin Dietrich, Luca Marocco and Thomas Wetzel",
+    "paper": "https://doi.org/10.1016/j.ijheatmasstransfer.2022.122734",
+    "pdf": "https://publikationen.bibliothek.kit.edu/1000143757/149630547",
+    "pdf_sha256": "c0853249043e06ca00e3da229a60a0d2d2fafc4fb611566c614b5c6284ee29eb",
+    "geometry": "Section 2.3 and Figs. 2 and 3",
+    "conductivity": "https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=210",
+    "nusselt": "Tables 2 and 3. Column order is Re, U(Re), Pr, U(Pr), Nu, U(Nu).",
+    "profiles": "Figs. 7 and 8, embedded 1025 by 720 px plot images 31 and 32 in the checksummed PDF. Approximate marker center rows, measured from the top, at the five interior angles in each half. Edge points with overlapping markers are omitted."
+  },
+  "property_pressure_pa": 150000.0,
+  "entry_factor": 1.0217492646731603,
+  "angular_mixing_ratio": 0.38,
+  "results": [
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 9995,
+      "reynolds_expanded_uncertainty": 499,
+      "prandtl": 6.98,
+      "prandtl_expanded_uncertainty": 0.24,
+      "property_temperature_k": 293.2974247593822,
+      "reference_nusselt": 83,
+      "nusselt_expanded_uncertainty": 4.7,
+      "nusselt_fully_developed": 82.22995327215338,
+      "nusselt_with_entry": 83.96181352270293
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 20430,
+      "reynolds_expanded_uncertainty": 733,
+      "prandtl": 7.3,
+      "prandtl_expanded_uncertainty": 0.25,
+      "property_temperature_k": 291.68856029907255,
+      "reference_nusselt": 159,
+      "nusselt_expanded_uncertainty": 8.7,
+      "nusselt_fully_developed": 156.71577312456765,
+      "nusselt_with_entry": 160.05889703073106
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 30244,
+      "reynolds_expanded_uncertainty": 994,
+      "prandtl": 7.41,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 291.1654252414292,
+      "reference_nusselt": 225,
+      "nusselt_expanded_uncertainty": 15.1,
+      "nusselt_fully_developed": 221.06518046137668,
+      "nusselt_with_entry": 225.80554439580237
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 37435,
+      "reynolds_expanded_uncertainty": 1211,
+      "prandtl": 7.46,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.93022809873554,
+      "reference_nusselt": 275,
+      "nusselt_expanded_uncertainty": 21.2,
+      "nusselt_fully_developed": 266.22288803256106,
+      "nusselt_with_entry": 271.94323182078386
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 10293,
+      "reynolds_expanded_uncertainty": 515,
+      "prandtl": 6.73,
+      "prandtl_expanded_uncertainty": 0.23,
+      "property_temperature_k": 294.63450671330924,
+      "reference_nusselt": 91,
+      "nusselt_expanded_uncertainty": 5,
+      "nusselt_fully_developed": 84.20694109241012,
+      "nusselt_with_entry": 85.96627427266516
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 20297,
+      "reynolds_expanded_uncertainty": 733,
+      "prandtl": 7.17,
+      "prandtl_expanded_uncertainty": 0.25,
+      "property_temperature_k": 292.32738872187224,
+      "reference_nusselt": 156,
+      "nusselt_expanded_uncertainty": 7.5,
+      "nusselt_fully_developed": 155.84256701007786,
+      "nusselt_with_entry": 159.1466043829974
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 30089,
+      "reynolds_expanded_uncertainty": 991,
+      "prandtl": 7.32,
+      "prandtl_expanded_uncertainty": 0.25,
+      "property_temperature_k": 291.59285429021986,
+      "reference_nusselt": 221,
+      "nusselt_expanded_uncertainty": 11.9,
+      "nusselt_fully_developed": 220.18679030619978,
+      "nusselt_with_entry": 224.8847555984753
+    },
+    {
+      "layout": "all",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 37777,
+      "reynolds_expanded_uncertainty": 1222,
+      "prandtl": 7.39,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 291.2599539151141,
+      "reference_nusselt": 269,
+      "nusselt_expanded_uncertainty": 16.5,
+      "nusselt_fully_developed": 268.48815235175425,
+      "nusselt_with_entry": 274.2336799996293
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 10161,
+      "reynolds_expanded_uncertainty": 491,
+      "prandtl": 7.31,
+      "prandtl_expanded_uncertainty": 0.25,
+      "property_temperature_k": 291.6406741863911,
+      "reference_nusselt": 88,
+      "nusselt_expanded_uncertainty": 10.8,
+      "nusselt_fully_developed": 83.52872187523606,
+      "nusselt_with_entry": 85.31270256011486,
+      "profile": {
+        "figure_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150
+        ],
+        "model_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150,
+          210,
+          240,
+          270,
+          300,
+          330
+        ],
+        "reference_theta": [
+          1.2209944751381214,
+          1.287292817679558,
+          1.3075506445672191,
+          1.278084714548803,
+          1.1620626151012892,
+          0.8033431661750245,
+          0.7120382076134288,
+          0.6933089853443836,
+          0.7214028187479515,
+          0.8548485274148991
+        ],
+        "digitization_tolerance_theta": [
+          0.0055248618784530384,
+          0.007023458350891979
+        ],
+        "predictions_theta": {
+          "uniform_film": [
+            1.2154780763311381,
+            1.3123327740425526,
+            1.3658388840426785,
+            1.3123327740425526,
+            1.2154780763311381,
+            0.792059729245156,
+            0.6782483105479289,
+            0.6416989215336155,
+            0.6782483105479289,
+            0.792059729245156
+          ],
+          "nickel_mixing": [
+            1.192358826068957,
+            1.2818449665014222,
+            1.3289844860046227,
+            1.2818449665014222,
+            1.192358826068957,
+            0.8138661512985707,
+            0.71057668069117,
+            0.677240491362913,
+            0.71057668069117,
+            0.8138661512985707
+          ],
+          "nickel_mixing_continuous_contact": [
+            1.1813789973733664,
+            1.2852700188600783,
+            1.3188010555030028,
+            1.2852700188600783,
+            1.1813789973733664,
+            0.8186210026266336,
+            0.7147299811399217,
+            0.6811989444969974,
+            0.7147299811399217,
+            0.8186210026266336
+          ],
+          "nickel_mixing_virtual_reduction": [
+            1.186192585938355,
+            1.2914189047045816,
+            1.3185597632960442,
+            1.2914189047045816,
+            1.1861925859383236,
+            0.8138074140616921,
+            0.7085810952954027,
+            0.6814402367039244,
+            0.7085810952954655,
+            0.8138074140616607
+          ],
+          "observed_mean_uniform_film": [
+            1.2204625882108948,
+            1.3191139100936093,
+            1.3738502139844335,
+            1.3191139100936093,
+            1.2204625882108948,
+            0.787309282781813,
+            0.6711740597250452,
+            0.6339216570082742,
+            0.6711740597250452,
+            0.787309282781813
+          ],
+          "observed_mean_nickel_mixing": [
+            1.196305012318399,
+            1.287369838482207,
+            1.3354491482396753,
+            1.287369838482207,
+            1.196305012318399,
+            0.8100785852818354,
+            0.7048628741275513,
+            0.6709344493605591,
+            0.7048628741275513,
+            0.8100785852818354
+          ],
+          "unequal_heater_candidate": [
+            1.2196995126754966,
+            1.2981189629107708,
+            1.3289844860046227,
+            1.2655709700920736,
+            1.1650181394624182,
+            0.7995821561588976,
+            0.7037697081401287,
+            0.677240491362913,
+            0.7173836532422112,
+            0.8281501464382437
+          ]
+        },
+        "sector_imbalance_response_theta": [
+          0.3383494687202542,
+          0.20139574833286633,
+          0.0,
+          -0.20139574833286633,
+          -0.3383494687202464,
+          -0.17676886598579766,
+          -0.08423839457225968,
+          0.0,
+          0.08423839457225968,
+          0.17676886598579777
+        ],
+        "mae_theta": {
+          "uniform_film": 0.03791348195449381,
+          "nickel_mixing": 0.016943532480537638,
+          "nickel_mixing_continuous_contact": 0.015237038732515428,
+          "nickel_mixing_virtual_reduction": 0.016705420159730543,
+          "observed_mean_uniform_film": 0.043213508068660145,
+          "observed_mean_nickel_mixing": 0.01937876837753182
+        },
+        "symmetry_mae_floor_theta": 0.012900993554198447,
+        "sector_imbalance_holdout": {
+          "outer_sector_fraction": 0.08080605744690755,
+          "heated_mae_theta": {
+            "equal": 0.01791476092099815,
+            "unequal": 0.009804843589819923
+          },
+          "unheated_mae_theta": {
+            "equal": 0.015972304040077122,
+            "unequal": 0.011763109990658683
+          }
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 20146,
+      "reynolds_expanded_uncertainty": 722,
+      "prandtl": 7.45,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.9771397021975,
+      "reference_nusselt": 161,
+      "nusselt_expanded_uncertainty": 18.2,
+      "nusselt_fully_developed": 154.5356082313212,
+      "nusselt_with_entry": 157.86168711620834,
+      "profile": {
+        "figure_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150
+        ],
+        "model_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150,
+          210,
+          240,
+          270,
+          300,
+          330
+        ],
+        "reference_theta": [
+          1.3333333333333333,
+          1.419889502762431,
+          1.449355432780847,
+          1.4106813996316758,
+          1.2357274401473297,
+          0.7026735964789061,
+          0.5645455822446972,
+          0.5411340544083907,
+          0.5785924989464812,
+          0.7752493327714567
+        ],
+        "digitization_tolerance_theta": [
+          0.0055248618784530384,
+          0.007023458350891979
+        ],
+        "predictions_theta": {
+          "uniform_film": [
+            1.327283301044045,
+            1.4576005664054552,
+            1.5387679238753451,
+            1.4576005664054552,
+            1.327283301044045,
+            0.6864618568864185,
+            0.5251939375897219,
+            0.4749772340551183,
+            0.5251939375897219,
+            0.6864618568864185
+          ],
+          "nickel_mixing": [
+            1.2758088483359098,
+            1.3958195831633842,
+            1.4625140157678271,
+            1.3958195831633842,
+            1.2758088483359098,
+            0.7341102281388298,
+            0.5922456622516608,
+            0.5474050607069123,
+            0.5922456622516608,
+            0.7341102281388298
+          ],
+          "nickel_mixing_continuous_contact": [
+            1.2588048286041438,
+            1.4020331451302646,
+            1.4473069050954916,
+            1.4020331451302646,
+            1.2588048286041438,
+            0.7411951713958562,
+            0.5979668548697354,
+            0.5526930949045085,
+            0.5979668548697354,
+            0.7411951713958562
+          ],
+          "nickel_mixing_virtual_reduction": [
+            1.266084193036973,
+            1.41103744766838,
+            1.4458535501380776,
+            1.41103744766838,
+            1.266084193036944,
+            0.733915806963114,
+            0.5889625523315911,
+            0.5541464498618645,
+            0.5889625523317071,
+            0.7339158069630269
+          ],
+          "observed_mean_uniform_film": [
+            1.3312874449526777,
+            1.4625039304757654,
+            1.5446685879120134,
+            1.4625039304757654,
+            1.3312874449526777,
+            0.6827226701570763,
+            0.5199575889249225,
+            0.4693415271977256,
+            0.5199575889249225,
+            0.6827226701570763
+          ],
+          "observed_mean_nickel_mixing": [
+            1.2786022201368552,
+            1.3995222901579774,
+            1.4668585354257297,
+            1.3995222901579774,
+            1.2786022201368552,
+            0.7314537993874591,
+            0.5883830949350538,
+            0.5431974840985845,
+            0.5883830949350538,
+            0.7314537993874591
+          ],
+          "unequal_heater_candidate": [
+            1.3152455526688058,
+            1.419278538015519,
+            1.4625140157678271,
+            1.3723606283112493,
+            1.2363721440030138,
+            0.7150412420993084,
+            0.583432923980644,
+            0.5474050607069123,
+            0.6010584005226776,
+            0.75317921417835
+          ]
+        },
+        "sector_imbalance_response_theta": [
+          0.4909923227096855,
+          0.29206717260051507,
+          0.0,
+          -0.29206717260051485,
+          -0.4909923227096855,
+          -0.23741146491932646,
+          -0.10971978785533959,
+          0.0,
+          0.10971978785533965,
+          0.23741146491931198
+        ],
+        "mae_theta": {
+          "uniform_film": 0.05355548565398381,
+          "nickel_mixing": 0.026989619814353726,
+          "nickel_mixing_continuous_contact": 0.026308943834189746,
+          "nickel_mixing_virtual_reduction": 0.02306910341777303,
+          "observed_mean_uniform_film": 0.05748490263628027,
+          "observed_mean_nickel_mixing": 0.025490259257071178
+        },
+        "symmetry_mae_floor_theta": 0.01934366493110933,
+        "sector_imbalance_holdout": {
+          "outer_sector_fraction": 0.08032040931974842,
+          "heated_mae_theta": {
+            "equal": 0.029939242448064406,
+            "unequal": 0.014164560714905993
+          },
+          "unheated_mae_theta": {
+            "equal": 0.024039997180643046,
+            "unequal": 0.016412402764834733
+          }
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 30697,
+      "reynolds_expanded_uncertainty": 1004,
+      "prandtl": 7.54,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.5572094643831,
+      "reference_nusselt": 230,
+      "nusselt_expanded_uncertainty": 24.5,
+      "nusselt_fully_developed": 223.88232504828244,
+      "nusselt_with_entry": 228.71544019750135,
+      "profile": {
+        "figure_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150
+        ],
+        "model_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150,
+          210,
+          240,
+          270,
+          300,
+          330
+        ],
+        "reference_theta": [
+          1.4106813996316758,
+          1.5101289134438307,
+          1.5414364640883977,
+          1.4990791896869244,
+          1.285451197053407,
+          0.6300978601863558,
+          0.47089947089947093,
+          0.44280563749590296,
+          0.4802640820339935,
+          0.7190616659643208
+        ],
+        "digitization_tolerance_theta": [
+          0.0055248618784530384,
+          0.007023458350891979
+        ],
+        "predictions_theta": {
+          "uniform_film": [
+            1.4058895234273923,
+            1.5492559223609363,
+            1.6502177617538614,
+            1.5492559223609363,
+            1.4058895234273923,
+            0.6137368026869613,
+            0.4261352830153694,
+            0.36940856436051317,
+            0.4261352830153694,
+            0.6137368026869613
+          ],
+          "nickel_mixing": [
+            1.32816122131827,
+            1.4638384396605628,
+            1.542400448758805,
+            1.4638384396605628,
+            1.32816122131827,
+            0.6844854332977,
+            0.5210622921187819,
+            0.47024620585714405,
+            0.5210622921187819,
+            0.6844854332977
+          ],
+          "nickel_mixing_continuous_contact": [
+            1.3068522655354855,
+            1.4723334328954172,
+            1.5237935678747487,
+            1.4723334328954172,
+            1.3068522655354855,
+            0.6931477344645146,
+            0.5276665671045827,
+            0.47620643212525127,
+            0.5276665671045827,
+            0.6931477344645146
+          ],
+          "nickel_mixing_virtual_reduction": [
+            1.3158703652858317,
+            1.483200203014778,
+            1.521056936563258,
+            1.483200203014736,
+            1.3158703652858317,
+            0.6841296347142524,
+            0.516799796985222,
+            0.47894306343665793,
+            0.5167997969853481,
+            0.6841296347141683
+          ],
+          "observed_mean_uniform_film": [
+            1.4071295427029784,
+            1.5506180305006134,
+            1.6518970641200004,
+            1.5506180305006134,
+            1.4071295427029784,
+            0.6126021335323851,
+            0.4246403245948792,
+            0.36783461211536317,
+            0.4246403245948792,
+            0.6126021335323851
+          ],
+          "observed_mean_nickel_mixing": [
+            1.3289447376560908,
+            1.4648332892740987,
+            1.543570169399372,
+            1.4648332892740987,
+            1.3289447376560908,
+            0.6837454345423594,
+            0.5200172715475591,
+            0.4691200027990781,
+            0.5200172715475591,
+            0.6837454345423594
+          ],
+          "unequal_heater_candidate": [
+            1.3742940618571633,
+            1.4912561079069029,
+            1.542400448758805,
+            1.4364207714142228,
+            1.282028380779375,
+            0.6634113072542211,
+            0.5115525701804183,
+            0.47024620585714405,
+            0.530572014057147,
+            0.7055595593411803
+          ]
+        },
+        "sector_imbalance_response_theta": [
+          0.5888981249537519,
+          0.3499939139290871,
+          0.0,
+          -0.3499939139290873,
+          -0.5888981249537727,
+          -0.26901689050733235,
+          -0.12139415984178242,
+          0.0,
+          0.12139415984180335,
+          0.2690168905073532
+        ],
+        "mae_theta": {
+          "uniform_film": 0.06172912226497194,
+          "nickel_mixing": 0.04150908165016108,
+          "nickel_mixing_continuous_contact": 0.04339485178148528,
+          "nickel_mixing_virtual_reduction": 0.03959546999605593,
+          "observed_mean_uniform_film": 0.06285279486904952,
+          "observed_mean_nickel_mixing": 0.041105459371459444
+        },
+        "symmetry_mae_floor_theta": 0.023460834324766255,
+        "sector_imbalance_holdout": {
+          "outer_sector_fraction": 0.07833755718362363,
+          "heated_mae_theta": {
+            "equal": 0.04154508221166111,
+            "unequal": 0.024461072505716254
+          },
+          "unheated_mae_theta": {
+            "equal": 0.04147308108866106,
+            "unequal": 0.03304343067126956
+          }
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 46000,
+      "reynolds": 36829,
+      "reynolds_expanded_uncertainty": 1192,
+      "prandtl": 7.59,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.3261004554054,
+      "reference_nusselt": 266,
+      "nusselt_expanded_uncertainty": 27.7,
+      "nusselt_fully_developed": 262.74885801110963,
+      "nusselt_with_entry": 268.42722665558085,
+      "profile": {
+        "figure_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150
+        ],
+        "model_angles_deg": [
+          30,
+          60,
+          90,
+          120,
+          150,
+          210,
+          240,
+          270,
+          300,
+          330
+        ],
+        "reference_theta": [
+          1.445672191528545,
+          1.5451197053406998,
+          1.580110497237569,
+          1.5414364640883977,
+          1.3093922651933703,
+          0.5996628739991572,
+          0.42875872079411903,
+          0.40066488739055106,
+          0.43578217914501094,
+          0.6933089853443836
+        ],
+        "digitization_tolerance_theta": [
+          0.0055248618784530384,
+          0.007023458350891979
+        ],
+        "predictions_theta": {
+          "uniform_film": [
+            1.4416721000518582,
+            1.5873986211972266,
+            1.6976048898795535,
+            1.5873986211972266,
+            1.4416721000518582,
+            0.5811735571708601,
+            0.38392911852487693,
+            0.3252407673431648,
+            0.38392911852487693,
+            0.5811735571708601
+          ],
+          "nickel_mixing": [
+            1.350232316230293,
+            1.4915833735572022,
+            1.5750376558894885,
+            1.4915833735572022,
+            1.350232316230293,
+            0.6636725239150085,
+            0.49187056242934685,
+            0.43886718425583743,
+            0.49187056242934685,
+            0.6636725239150085
+          ],
+          "nickel_mixing_continuous_contact": [
+            1.3269686736025215,
+            1.5011801421196584,
+            1.5549323263108625,
+            1.5011801421196584,
+            1.3269686736025215,
+            0.6730313263974786,
+            0.4988198578803416,
+            0.4450676736891375,
+            0.4988198578803416,
+            0.6730313263974786
+          ],
+          "nickel_mixing_virtual_reduction": [
+            1.3367812660230087,
+            1.5128487162305493,
+            1.5514987670846676,
+            1.5128487162305,
+            1.3367812660229594,
+            0.6632187339770899,
+            0.48715128376945066,
+            0.44850123291523386,
+            0.4871512837695985,
+            0.6632187339770406
+          ],
+          "observed_mean_uniform_film": [
+            1.4396100236554428,
+            1.5852678676409668,
+            1.6949356853932207,
+            1.5852678676409668,
+            1.4396100236554428,
+            0.5830396407323701,
+            0.3863074798983559,
+            0.3277139789946165,
+            0.3863074798983559,
+            0.5830396407323701
+          ],
+          "observed_mean_nickel_mixing": [
+            1.3489908812926097,
+            1.490038449497475,
+            1.5732194550138232,
+            1.490038449497475,
+            1.3489908812926097,
+            0.6648413819013008,
+            0.493498736013351,
+            0.44061280818008747,
+            0.493498736013351,
+            0.6648413819013008
+          ],
+          "unequal_heater_candidate": [
+            1.3999942954918316,
+            1.5211424200133423,
+            1.5750376558894885,
+            1.462024327101064,
+            1.3004703369687542,
+            0.641527959006025,
+            0.48199102884267353,
+            0.43886718425583743,
+            0.5017500960160183,
+            0.6858170888239922
+          ]
+        },
+        "sector_imbalance_response_theta": [
+          0.630698267037479,
+          0.3746402303892482,
+          0.0,
+          -0.37464023038922356,
+          -0.6306982670374791,
+          -0.2806668649369763,
+          -0.1252161751747164,
+          0.0,
+          0.1252161751746917,
+          0.28066686493697635
+        ],
+        "mae_theta": {
+          "uniform_film": 0.0644746919881098,
+          "nickel_mixing": 0.049579082312802496,
+          "nickel_mixing_continuous_contact": 0.0516801695917028,
+          "nickel_mixing_virtual_reduction": 0.047699451792595285,
+          "observed_mean_uniform_film": 0.06268541067608159,
+          "observed_mean_nickel_mixing": 0.050570084321540296
+        },
+        "symmetry_mae_floor_theta": 0.024063273728359515,
+        "sector_imbalance_holdout": {
+          "outer_sector_fraction": 0.07889981923571972,
+          "heated_mae_theta": {
+            "equal": 0.0489484379995897,
+            "unequal": 0.03261241758482023
+          },
+          "unheated_mae_theta": {
+            "equal": 0.05020972662601529,
+            "unequal": 0.04135190066242148
+          }
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 10329,
+      "reynolds_expanded_uncertainty": 499,
+      "prandtl": 7.18,
+      "prandtl_expanded_uncertainty": 0.25,
+      "property_temperature_k": 292.2770569189517,
+      "reference_nusselt": 89,
+      "nusselt_expanded_uncertainty": 10.4,
+      "nusselt_fully_developed": 84.77360954728147,
+      "nusselt_with_entry": 86.57456872967278
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 20248,
+      "reynolds_expanded_uncertainty": 726,
+      "prandtl": 7.39,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 291.2599539151141,
+      "reference_nusselt": 166,
+      "nusselt_expanded_uncertainty": 17.4,
+      "nusselt_fully_developed": 155.33971926674707,
+      "nusselt_with_entry": 158.67119614423197
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 30064,
+      "reynolds_expanded_uncertainty": 987,
+      "prandtl": 7.47,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.88338006363307,
+      "reference_nusselt": 237,
+      "nusselt_expanded_uncertainty": 24.5,
+      "nusselt_fully_developed": 219.69003173444816,
+      "nusselt_with_entry": 224.4194680193099
+    },
+    {
+      "layout": "top",
+      "nominal_active_flux_w_m2": 64000,
+      "reynolds": 37123,
+      "reynolds_expanded_uncertainty": 1201,
+      "prandtl": 7.52,
+      "prandtl_expanded_uncertainty": 0.26,
+      "property_temperature_k": 290.650087456776,
+      "reference_nusselt": 299,
+      "nusselt_expanded_uncertainty": 29,
+      "nusselt_fully_developed": 264.2079541077586,
+      "nusselt_with_entry": 269.9040525028847
+    }
+  ]
+}

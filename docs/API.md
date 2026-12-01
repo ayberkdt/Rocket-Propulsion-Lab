@@ -533,24 +533,47 @@ eligibility, score, requirement `checks`, missing metrics, unresolved items),
 
 ## Heat transfer, regenerative cooling and combustion products
 
-Six routes expose the heat-transfer and combustion modules. Every field has a
-default, so `{}` returns a complete worked case; unknown propellant pairs and
-nonpositive durations are refused with `InputError`/`DomainError`.
+An empty request returns a worked model case or the wall-transport catalogue.
 
 | Route | Main inputs (defaults) | Returns |
 |---|---|---|
 | `/api/v1/heat-conduction` | `hot_wall_thickness_m` (1e-3), `hot_wall_conductivity_w_m_k` (305), `hot_wall_heat_capacity_j_m3_k` (3.5e6), gas and coolant `*_heat_transfer_coefficient_w_m2_k` and `*_temperature_k`, `initial_temperature_k`, `duration_s` (0.2) | Crank–Nicolson wall history, four through-wall profiles, stored energy and the energy residual |
 | `/api/v1/heat-convection` | `fluid` (methane), `temperature_k`, `pressure_pa`, `hydraulic_diameter_m` | Real-fluid transport state and h against mass flux for Gnielinski, Dittus–Boelter and Colburn |
+| `/api/v1/wall-transport` | Empty object or `fluid`, `temperature_k`, `pressure_pa` | NIST catalogue and source ranges, or one complete single-phase transport state |
+| `/api/v1/variable-wall-layer` | `fluid`, `pressure_pa`, `distance_along_wall_m`, `edge_velocity_m_s`, `edge_temperature_k`, `wall_temperature_k`, optional `viscous_dissipation` and `samples` | Resolved wall-normal velocity, temperature and transport, wall shear, heat flux and layer thicknesses. Requires the `wall-layers` extra. |
+| `/api/v1/variable-wall-tube` | `fluid`, `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, `inner_diameter_m`, `length_m`, `boundary`, optional `cells` and `sample_positions_m` | Axial bulk and wall states, heat flux, pressure losses, exact-position observations and conservation residuals |
+| `/api/v1/kit-water-rig` | `inlet_temperature_k`, `inlet_pressure_pa`, `mass_flow_kg_s`, heater control, optional ambient loss, `pressure_taps`, `pressure_friction_model`, `nickel_absolute_roughness_m`, `angular_mixing_model` and `angular_fluid_mixing_ratio` | Drawn nickel geometry, physical and virtual reduced pressure spans, heat balance, and the local heat flux, mixing coefficient and sensor temperatures at ten planes. The [KIT rig guide](KIT_WATER_RIG.md) documents the settings. |
+| `/api/v1/kit-water-transient` | `duration_s`, either a `stages` array or a preset heater step. Optional `advection_scheme`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `mass_flow_interpolation` and `pressure_taps`. Electrical input adds `heater_input_mode="electrical"` and one contact setting. | Time histories for the water outlet, pressure spans, heat budget, 70 virtual thermocouples and optional aluminum heater states. Linear flow adds the separate inertial pressure terms. Requires the `wall-layers` extra. See the [transient replay guide](KIT_WATER_RIG.md#transient-replay). |
+| `/api/v1/kit-water-replay` | `duration_s`, one contact setting, either `samples` or `telemetry_csv`, optional `mass_flow_interpolation`, `pressure_observation_model`, `pressure_sensor_response`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `include_diagnostics`, `prehistory_duration_s`, `outlet_hold_up_volume_m3`, `maximum_calorimetry_gap_s`, clock, hold-age, solver, `temperature_sensor_response` and `pressure_taps` settings | Exact-time electrical replay, per-channel residuals, nickel and post-mixer temperatures, and optional aligned diagnostics and calorimetry. See the [telemetry contract](KIT_WATER_REPLAY.md). |
 | `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
 | `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure) and totals with the energy-balance residual |
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
 | `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O along A/A*) and the ODE → delivered Isp chain |
+
+For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
+as a shared value or `heater_contact_resistances_by_sector_m2_k_w` as six
+values in sector order. Resistance units are m²·K/W. In both electrical
+routes, optional `heater_separator_conductance_w_k` is the conductance of
+each neighbor interface over the full heated length. Supply
+`heater_separator_heat_capacity_j_k` and a positive conductance to model
+transient storage in the separator.
 
 Model details and verification: [HEAT_CONDUCTION.md](HEAT_CONDUCTION.md),
 [HEAT_CONVECTION.md](HEAT_CONVECTION.md), [HEAT_RADIATION.md](HEAT_RADIATION.md),
 [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md),
 [COMBUSTION_EFFICIENCY.md](COMBUSTION_EFFICIENCY.md) and
 [FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md).
+
+The `variable-wall-tube` boundary is one object containing
+`heat_flux_into_fluid_w_m2`, `wall_temperature_k`, or both
+`external_temperature_k` and `resistance_k_m2_w`. The `sample_positions_m`
+array gives axial coordinates measured from the inlet. [Wall transport models and verification](WALL_TRANSPORT.md)
+
+The KIT rig accepts either `heater_layout` (`all`, `top` or `bottom`) with
+`heater_flux_w_m2`, six `heater_fluxes_w_m2`, or six `heater_powers_w`. Optional
+`pressure_taps` contains `upstream_adapter` and `downstream_adapter`. Each
+adapter has `tap_bore_diameter_m`, `straight_length_m` and optional
+`absolute_roughness_m` and `local_loss_coefficient`. [KIT geometry and validation](KIT_WATER_RIG.md)
 
 Three more routes cover transpiration cooling, combustion stability and
 propellant vaporization (`api/combustion_dynamics_routes.py`); `{}` again

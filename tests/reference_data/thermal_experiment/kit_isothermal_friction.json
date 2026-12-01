@@ -1,0 +1,134 @@
+{
+  "source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+    "sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 60,
+    "pdf_page": 78,
+    "figure": "3.10, upper panel, blue water series",
+    "bulk_temperature_k": 293.15,
+    "horizontal_axis": "Darcy factor from Eq. (2.22), inverted to infer Reynolds number",
+    "vertical_axis": "Experimental Darcy friction factor",
+    "one_figure_coordinate_step_pt": 0.24
+  },
+  "observations": [
+    {
+      "reynolds": 4213.5187555401035,
+      "experimental_darcy_factor": 0.04177382493000753,
+      "plotted_half_interval": 0.008514417180508682,
+      "figure_x_pt": 206.4,
+      "figure_y_pt": 98.639008
+    },
+    {
+      "reynolds": 6238.176522280812,
+      "experimental_darcy_factor": 0.03778270615003341,
+      "plotted_half_interval": 0.005055427271266293,
+      "figure_x_pt": 195.12,
+      "figure_y_pt": 105.838989
+    },
+    {
+      "reynolds": 8345.526345565338,
+      "experimental_darcy_factor": 0.03485586202813232,
+      "plotted_half_interval": 0.0035920221269253217,
+      "figure_x_pt": 187.44,
+      "figure_y_pt": 111.119019
+    },
+    {
+      "reynolds": 10327.924312836903,
+      "experimental_darcy_factor": 0.0327937865293038,
+      "plotted_half_interval": 0.0028603195547548363,
+      "figure_x_pt": 182.16,
+      "figure_y_pt": 114.839005
+    },
+    {
+      "reynolds": 12404.87669893251,
+      "experimental_darcy_factor": 0.03093125089869488,
+      "plotted_half_interval": 0.0023281568508039616,
+      "figure_x_pt": 177.84,
+      "figure_y_pt": 118.19902
+    },
+    {
+      "reynolds": 14391.648041206174,
+      "experimental_darcy_factor": 0.02940133810381723,
+      "plotted_half_interval": 0.0019955678482918454,
+      "figure_x_pt": 174.48,
+      "figure_y_pt": 120.958984
+    },
+    {
+      "reynolds": 16605.22014206719,
+      "experimental_darcy_factor": 0.028270513503683592,
+      "plotted_half_interval": 0.0017960195217674472,
+      "figure_x_pt": 171.36,
+      "figure_y_pt": 122.998993
+    },
+    {
+      "reynolds": 18603.714475478497,
+      "experimental_darcy_factor": 0.02720622192900099,
+      "plotted_half_interval": 0.0016629703874749423,
+      "figure_x_pt": 168.96,
+      "figure_y_pt": 124.918976
+    },
+    {
+      "reynolds": 20665.733427296156,
+      "experimental_darcy_factor": 0.026075380412257775,
+      "plotted_half_interval": 0.0014634220609505441,
+      "figure_x_pt": 166.8,
+      "figure_y_pt": 126.959015
+    },
+    {
+      "reynolds": 22743.7420026449,
+      "experimental_darcy_factor": 0.025476710057770222,
+      "plotted_half_interval": 0.0011308161418288546,
+      "figure_x_pt": 164.88,
+      "figure_y_pt": 128.039017
+    },
+    {
+      "reynolds": 24780.361709940767,
+      "experimental_darcy_factor": 0.024678499835063056,
+      "plotted_half_interval": 0.0012638483595117866,
+      "figure_x_pt": 163.2,
+      "figure_y_pt": 129.478989
+    },
+    {
+      "reynolds": 26710.4206275708,
+      "experimental_darcy_factor": 0.024079821022270718,
+      "plotted_half_interval": 0.0011973322506703206,
+      "figure_x_pt": 161.76,
+      "figure_y_pt": 130.559006
+    },
+    {
+      "reynolds": 28832.09944057851,
+      "experimental_darcy_factor": 0.023547683693234202,
+      "plotted_half_interval": 0.0011973407089751072,
+      "figure_x_pt": 160.32,
+      "figure_y_pt": 131.518982
+    },
+    {
+      "reynolds": 31168.68751568302,
+      "experimental_darcy_factor": 0.02294900488044186,
+      "plotted_half_interval": 0.0011308246001336412,
+      "figure_x_pt": 158.88,
+      "figure_y_pt": 132.598999
+    },
+    {
+      "reynolds": 33299.130680703995,
+      "experimental_darcy_factor": 0.02248338366024681,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 157.68,
+      "figure_y_pt": 133.43898
+    },
+    {
+      "reynolds": 35135.90185898688,
+      "experimental_darcy_factor": 0.02208425317397887,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.72,
+      "figure_y_pt": 134.159012
+    },
+    {
+      "reynolds": 36597.16929282339,
+      "experimental_darcy_factor": 0.021818188738613006,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.0,
+      "figure_y_pt": 134.638992
+    }
+  ]
+}

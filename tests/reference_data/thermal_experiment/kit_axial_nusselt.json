@@ -1,0 +1,185 @@
+{
+  "source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=89",
+    "pdf_sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 71,
+    "pdf_page": 89,
+    "figure": "4.4, upper panel, nickel water",
+    "nominal_flux_w_m2": 46000.0,
+    "one_coordinate_step_pt": 0.24,
+    "omitted_planes_in_source": [
+      "PM6",
+      "PM8"
+    ]
+  },
+  "observations": [
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1944444562182064,
+      "plotted_half_interval": 0.024444519796521135
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1211111793989306,
+      "plotted_half_interval": 0.023333382783133662
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 0.9983333298012047,
+      "plotted_half_interval": 0.02055550492837903
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0433332132409612,
+      "plotted_half_interval": 0.02222224576974619
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0050000105963859,
+      "plotted_half_interval": 0.021666571299194606
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0033332697550186,
+      "plotted_half_interval": 0.02222224576974619
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0238888453259696,
+      "plotted_half_interval": 0.023888845325969552
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.047222298751675,
+      "plotted_half_interval": 0.024999982339357026
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1783332874156616,
+      "plotted_half_interval": 0.035000074174700496
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1494444314933063,
+      "plotted_half_interval": 0.035000074174700496
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 1.002777736569611,
+      "plotted_half_interval": 0.03166673377710997
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0755555508460508,
+      "plotted_half_interval": 0.034444399704148906
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0105554837356074,
+      "plotted_half_interval": 0.033889007803884916
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0216666419417666,
+      "plotted_half_interval": 0.03611106990294417
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0266665818955805,
+      "plotted_half_interval": 0.0388888771151269
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.0472221574665312,
+      "plotted_half_interval": 0.04055547667135027
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1655556002958511,
+      "plotted_half_interval": 0.048888827665326574
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1711110734350727,
+      "plotted_half_interval": 0.05000003532128595
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 1.0044443361258342,
+      "plotted_half_interval": 0.04444442089692048
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0916666490060236,
+      "plotted_half_interval": 0.04944443149330626
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0050000105963859,
+      "plotted_half_interval": 0.04722222810910321
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0311111299491302,
+      "plotted_half_interval": 0.052222238705489
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0299999222931708,
+      "plotted_half_interval": 0.055555579103079525
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.0522221680629171,
+      "plotted_half_interval": 0.05888899014324194
+    }
+  ]
+}

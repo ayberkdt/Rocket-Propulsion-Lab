@@ -1,0 +1,432 @@
+"""Energy conservation, temporal boundaries and steady limits for the KIT replay."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from importlib.util import find_spec
+from math import exp, pi
+
+from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater, kit_heater_geometry
+from rocket_propulsion.heat_transfer.kit_water_rig import (
+    kit_heater_fluxes,
+    kit_water_geometry,
+    solve_kit_water_rig,
+)
+from rocket_propulsion.heat_transfer.kit_water_transient import (
+    KITTransientStage,
+    _separator_response,
+    _translate_enthalpy,
+    solve_kit_water_transient,
+)
+
+ENDPOINT = "/api/v1/kit-water-transient"
+
+
+@unittest.skipUnless(find_spec("scipy"), "KIT transient requires SciPy")
+class KitWaterTransientTests(unittest.TestCase):
+    def test_remap_translates_an_enthalpy_front_and_conserves_water_energy(self) -> None:
+        import numpy as np
+
+        inventories = np.ones(4)
+        faces = np.arange(5, dtype=float)
+        values = np.array([10.0, 20.0, 30.0, 40.0])
+        shifted, exported = _translate_enthalpy(np, inventories, faces, values, 0.0, 1.0)
+        np.testing.assert_allclose(shifted, [0.0, 10.0, 20.0, 30.0], atol=1e-12)
+        self.assertAlmostEqual(exported, 40.0)
+        front = np.array([0.0, 0.0, 10.0, 10.0])
+        shifted, exported = _translate_enthalpy(np, inventories, faces, front, 0.0, 0.5)
+        np.testing.assert_allclose(shifted, [0.0, 0.0, 5.0, 10.0], atol=1e-12)
+        self.assertAlmostEqual(exported, 5.0)
+
+    def test_remap_preserves_energy_with_heater_storage_on_the_nonuniform_kit_mesh(self) -> None:
+        result = dispatch_calculation(ENDPOINT, {
+            "duration_s": 8.0, "power_on_time_s": 1.0, "time_step_s": 0.2, "sample_interval_s": 1.0,
+            "heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "advection_scheme": "limited_remap", "axial_cells": 14, "harmonics": 12,
+        })
+        self.assertEqual(result["advection_scheme"], "limited_remap")
+        self.assertGreater(result["frames"][-1]["outlet_temperature_k"], result["frames"][0]["outlet_temperature_k"])
+        self.assertLess(result["largest_absolute_energy_residual_j"], 1e-5)
+
+    def test_isolated_electrical_body_matches_analytic_discrete_storage_and_loss(self) -> None:
+        start = KITTransientStage(0, 291.0, 0.12, (65000.0, 0, 0, 0, 0, 0))
+        run = solve_kit_water_transient(
+            [start], duration_s=4, time_step_s=0.25, axial_cells=9, harmonics=8, ambient_temperature_k=291.0,
+            electrical_heater=KITElectricalHeater(1e8, ambient_conductance_per_sector_w_k=5.0, capacity_per_sector_j_k=200),
+        )
+        final = run.frames[-1]
+        heater = final.electrical_heaters
+        assert heater is not None
+        expected = 291 + final.heater_power_w / 5.0 * (1.0 - (1.0 + 5.0 * 0.25 / 200.0) ** -16)
+        self.assertAlmostEqual(heater.sector_temperatures_k[0], expected, places=7)
+        self.assertAlmostEqual(heater.axial_piece_temperatures_k[0][0], expected, places=7)
+        self.assertAlmostEqual(heater.axial_piece_temperatures_k[1][0], expected, places=7)
+        self.assertAlmostEqual(final.outlet_temperature_k, 291.0, places=7)
+        self.assertLess(run.largest_absolute_energy_residual_j, 1e-6)
+
+    def test_separator_conduction_matches_an_isolated_analytic_heater_ring(self) -> None:
+        start = KITTransientStage(0, 291.0, 0.12, (65000.0, 0, 0, 65000.0, 0, 0))
+        capacity, conductance, step = 200.0, 7.5, 0.25
+        run = solve_kit_water_transient(
+            (start,), duration_s=4, time_step_s=step, axial_cells=9, harmonics=8,
+            electrical_heater=KITElectricalHeater(
+                1e8, capacity_per_sector_j_k=capacity, separator_conductance_w_k=conductance,
+            ),
+        )
+        final = run.frames[-1]
+        heater = final.electrical_heaters
+        assert heater is not None and heater.separator_heat_flow_by_interface_w is not None
+        per_heated_sector = final.heater_power_w / 2.0
+        expected = per_heated_sector / (3.0 * conductance) * (1.0 - (1.0 + 3.0 * conductance * step / capacity) ** -16)
+        self.assertAlmostEqual(heater.sector_temperatures_k[0] - heater.sector_temperatures_k[1], expected, delta=1e-7)
+        self.assertAlmostEqual(heater.sector_temperatures_k[1], heater.sector_temperatures_k[-1], delta=1e-8)
+        edge_power = conductance * expected
+        for actual, reference in zip(heater.separator_heat_flow_by_interface_w,
+                                     (edge_power, 0.0, -edge_power, edge_power, 0.0, -edge_power), strict=True):
+            self.assertAlmostEqual(actual, reference, delta=1e-6)
+        self.assertAlmostEqual(heater.stored_heater_energy_j, final.heater_energy_j, delta=1e-6)
+        self.assertLess(run.largest_absolute_energy_residual_j, 1e-6)
+
+    def test_separator_storage_matches_plane_wall_diffusion_and_face_balance(self) -> None:
+        import numpy as np
+
+        conductance, capacity, dt = 7.66, 302.3, 0.1
+        previous = np.zeros(8)
+        for step in range(1, 301):
+            history, response, face = _separator_response(np, previous, conductance, capacity / 8.0, dt)
+            plate = history + response[:, 0]
+            source = face * (1.0 - plate[0])
+            receiver = face * plate[-1]
+            stored = (capacity / 8.0) * float(np.sum(plate - previous))
+            self.assertAlmostEqual(stored, dt * (source - receiver), delta=1e-10)
+            if step in (50, 100, 300):
+                time = step * dt
+                modes = [(n, exp(-(pi * n)**2 * conductance * time / capacity)) for n in range(1, 12)]
+                exact_receiver = 1.0 + 2.0 * sum((-1)**n * decay for n, decay in modes)
+                exact_storage = 0.5 - (2.0 / pi**2) * sum((1.0 - (-1)**n) * decay / n**2 for n, decay in modes)
+                self.assertAlmostEqual(receiver / conductance, exact_receiver, delta=0.025)
+                self.assertAlmostEqual(float(np.mean(plate)), exact_storage, delta=0.015)
+            previous = plate
+
+    def test_electrical_body_releases_heat_after_power_off_and_closes_total_balance(self) -> None:
+        response = dispatch_calculation(ENDPOINT, {
+            "duration_s": 18, "time_step_s": 0.25, "axial_cells": 9, "harmonics": 8,
+            "ambient_temperature_k": 290.0, "heater_input_mode": "electrical",
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_ambient_conductance_per_sector_w_k": 0.4,
+            "stages": [
+                {"time_s": 0, "inlet_temperature_k": 291, "mass_flow_kg_s": 0.12, "heater_powers_w": [0, 800, 0, 0, 0, 0]},
+                {"time_s": 10, "inlet_temperature_k": 291, "mass_flow_kg_s": 0.12, "heater_powers_w": [0] * 6},
+            ],
+        })
+        json.dumps(response, allow_nan=False)
+        final = response["frames"][-1]
+        heater = final["electrical_heaters"]
+        self.assertEqual(final["heater_power_w"], 0.0)
+        self.assertAlmostEqual(final["heater_energy_j"], 8000)
+        self.assertGreater(heater["net_contact_power_w"], 0.0)
+        self.assertGreater(heater["heater_ambient_loss_j"], 0.0)
+        self.assertGreater(heater["stored_heater_energy_j"], 0.0)
+        self.assertAlmostEqual(heater["energy_into_nickel_j"] + heater["heater_ambient_loss_j"] + heater["stored_heater_energy_j"],
+                               final["heater_energy_j"], delta=1e-5)
+        self.assertLess(heater["contact_power_by_sector_w"][4], 0.0)
+        self.assertGreater(heater["axial_piece_temperatures_k"][1][1], heater["axial_piece_temperatures_k"][0][1])
+        self.assertLess(response["largest_absolute_energy_residual_j"], 1e-5)
+
+    def test_small_capacity_for_electrical_path_recovers_direct_nickel_input(self) -> None:
+        stages = [KITTransientStage(0, 291, 0.12, kit_heater_fluxes("top", 65000.0))]
+        controls = {"duration_s": 3, "time_step_s": 0.25, "axial_cells": 9, "harmonics": 8}
+        electrical = solve_kit_water_transient(stages, **controls, electrical_heater=KITElectricalHeater(
+            3.2258e-5, capacity_per_sector_j_k=1e-6,
+        ))
+        direct = solve_kit_water_transient(stages, **controls, use_steady_angular_calibration=False)
+        self.assertAlmostEqual(electrical.frames[-1].outlet_temperature_k, direct.frames[-1].outlet_temperature_k, delta=1e-5)
+        self.assertAlmostEqual(electrical.frames[-1].planes[8].junction_temperature_k[3],
+                               direct.frames[-1].planes[8].junction_temperature_k[3], delta=1e-5)
+
+    def test_sector_contacts_redistribute_heat_and_preserve_the_electrical_balance(self) -> None:
+        base = {
+            "heater_input_mode": "electrical", "heater_layout": "top", "power_on_time_s": 0,
+            "duration_s": 12, "time_step_s": 0.5, "sample_interval_s": 0.5,
+            "axial_cells": 10, "radial_cells": 2, "harmonics": 8,
+        }
+        common = 3.2258e-5
+        field = "heater_contact_resistances_by_sector_m2_k_w"
+        shared = dispatch_calculation(ENDPOINT, base | {"heater_contact_resistance_m2_k_w": common})
+        repeated = dispatch_calculation(ENDPOINT, base | {field: [common] * 6})
+        self.assertEqual(shared, repeated)
+
+        resistances = [1.29032e-5, common, 8.38708e-5, common, common, common]
+        result = dispatch_calculation(ENDPOINT, base | {field: resistances})
+        aligned = dispatch_calculation(ENDPOINT, base | {field: [resistances[2], common, resistances[0], *resistances[3:]]})
+        final = result["frames"][-1]
+        mirrored = aligned["frames"][-1]
+        heater = final["electrical_heaters"]
+        self.assertIsNone(result["heater_contact_conductance_per_sector_w_k"])
+        area = result["electrical_heater_geometry"]["nominal_contact_area_per_sector_m2"]
+        for conductance, resistance in zip(result["heater_contact_conductance_by_sector_w_k"], resistances, strict=True):
+            self.assertAlmostEqual(conductance, area / resistance)
+        self.assertGreater(heater["contact_power_by_sector_w"][0], heater["contact_power_by_sector_w"][2] + 5.0)
+        self.assertLess(heater["sector_temperatures_k"][0], heater["sector_temperatures_k"][2])
+        self.assertAlmostEqual(heater["contact_power_by_sector_w"][0],
+                               mirrored["electrical_heaters"]["contact_power_by_sector_w"][2], delta=1e-6)
+        self.assertAlmostEqual(final["planes"][8]["junction_temperature_k"][1],
+                               mirrored["planes"][8]["junction_temperature_k"][5], delta=1e-7)
+        self.assertAlmostEqual(heater["energy_into_nickel_j"] + heater["stored_heater_energy_j"],
+                               final["heater_energy_j"], delta=1e-5)
+        previous = result["frames"][-2]["electrical_heaters"]["sector_temperatures_k"]
+        capacity = result["heater_capacity_per_sector_j_k"]
+        power = final["heater_power_w"] / 3.0
+        for old, new, contact, command in zip(previous, heater["sector_temperatures_k"], heater["contact_power_by_sector_w"],
+                                               (power, power, power, 0, 0, 0), strict=True):
+            self.assertAlmostEqual(capacity * (new - old) / 0.5 + contact, command, delta=1e-7)
+        self.assertLess(result["largest_absolute_energy_residual_j"], 1e-5)
+
+        coupled = dispatch_calculation(ENDPOINT, base | {field: resistances, "heater_separator_conductance_w_k": "7.66"})
+        prior, latest = (frame["electrical_heaters"] for frame in coupled["frames"][-2:])
+        transfers = latest["separator_heat_flow_by_interface_w"]
+        self.assertEqual(coupled["heater_separator_conductance_w_k"], 7.66)
+        self.assertGreater(transfers[2], 0.0)
+        for i, command in enumerate((power, power, power, 0, 0, 0)):
+            storage_rate = capacity * (latest["sector_temperatures_k"][i] - prior["sector_temperatures_k"][i]) / 0.5
+            net_neighbor_exchange = transfers[i] - transfers[i - 1]
+            self.assertAlmostEqual(storage_rate + latest["contact_power_by_sector_w"][i] + net_neighbor_exchange,
+                                   command, delta=1e-7)
+
+        storage = dispatch_calculation(ENDPOINT, base | {
+            field: resistances, "heater_separator_conductance_w_k": "7.66", "heater_separator_heat_capacity_j_k": "302.3",
+        })
+        prior, latest = (frame["electrical_heaters"] for frame in storage["frames"][-2:])
+        inputs, transfers = latest["separator_heat_input_by_interface_w"], latest["separator_heat_flow_by_interface_w"]
+        stored_rate = (latest["stored_separator_energy_j"] - prior["stored_separator_energy_j"]) / 0.5
+        self.assertEqual(storage["heater_separator_heat_capacity_j_k"], 302.3)
+        self.assertGreater(stored_rate, 0.0)
+        self.assertAlmostEqual(stored_rate, sum(inputs) - sum(transfers), delta=1e-7)
+        for i, command in enumerate((power, power, power, 0, 0, 0)):
+            heater_storage_rate = capacity * (latest["sector_temperatures_k"][i] - prior["sector_temperatures_k"][i]) / 0.5
+            self.assertAlmostEqual(heater_storage_rate + latest["contact_power_by_sector_w"][i] + inputs[i] - transfers[i - 1],
+                                   command, delta=1e-7)
+        self.assertLess(storage["largest_absolute_energy_residual_j"], 1e-5)
+
+    def test_sector_contact_requires_one_complete_positive_resistance_control(self) -> None:
+        field = "heater_contact_resistances_by_sector_m2_k_w"
+        valid = [3e-5] * 6
+        for input_mode, settings in (
+            ("electrical", {field: valid[:5]}),
+            ("electrical", {field: [*valid[:-1], 0]}),
+            ("electrical", {field: valid, "heater_contact_resistance_m2_k_w": 3e-5}),
+            ("nickel_heat", {field: valid}),
+            ("nickel_heat", {"heater_separator_conductance_w_k": 1.0}),
+            ("electrical", {field: valid, "heater_separator_conductance_w_k": -1.0}),
+            ("electrical", {field: valid, "heater_separator_heat_capacity_j_k": 10.0}),
+            ("electrical", {field: valid, "heater_separator_conductance_w_k": 7.66, "heater_separator_heat_capacity_j_k": -1.0}),
+        ):
+            with self.subTest(settings=settings), self.assertRaises(InputError):
+                dispatch_calculation(ENDPOINT, {"heater_input_mode": input_mode, **settings})
+
+    def test_unheated_uniform_equilibrium_and_nickel_thermal_mass(self) -> None:
+        stage = KITTransientStage(0, 291.0, 0.12, (0.0,) * 6)
+        run = solve_kit_water_transient([stage], duration_s=1.0, time_step_s=0.2, sample_interval_s=0.3, axial_cells=8)
+        geometry = run.geometry
+        radius = geometry.inner_diameter_m / 2.0
+        expected = 8890.0 * 456.0 * pi * ((radius + geometry.wall_thickness_m)**2 - radius**2) * geometry.nickel_length_m
+        self.assertAlmostEqual(run.nickel_heat_capacity_j_k, expected)
+        self.assertEqual(len(run.frames), 5)
+        for frame in run.frames:
+            self.assertAlmostEqual(frame.outlet_temperature_k, 291.0, places=9)
+            self.assertAlmostEqual(frame.energy_residual_j, 0.0, delta=1e-6)
+            self.assertEqual(sum(len(plane.junction_temperature_k) for plane in frame.planes), 70)
+            for plane in frame.planes:
+                for value in plane.inner_temperature_k + plane.junction_temperature_k:
+                    self.assertAlmostEqual(value, 291.0, places=9)
+
+    def test_bench_step_has_delayed_outlet_and_recovers_steady_temperature(self) -> None:
+        cold = KITTransientStage(0, 291.0, 0.12, (0.0,) * 6)
+        hot = KITTransientStage(2.0, 291.0, 0.12, kit_heater_fluxes("top", 65000.0))
+        run = solve_kit_water_transient([cold, hot], duration_s=40, axial_cells=20, sample_interval_s=2.0)
+        steady = solve_kit_water_rig(inlet_temperature_k=291.0, inlet_pressure_pa=150000.0, mass_flow_kg_s=0.12,
+                                     heater_fluxes_w_m2=hot.heater_fluxes_w_m2)
+        switch, warming = run.frames[1:3]
+        self.assertEqual(switch.time_s, 2.0)
+        self.assertAlmostEqual(switch.outlet_temperature_k, 291.0, places=9)
+        self.assertGreater(switch.heater_power_w, 0.0)
+        self.assertEqual(switch.heater_energy_j, 0.0)
+        self.assertGreater(warming.planes[8].junction_temperature_k[3], warming.outlet_temperature_k)
+        final = run.frames[-1]
+        self.assertAlmostEqual(final.outlet_temperature_k, steady.downstream_unheated.outlet.temperature_k, delta=0.015)
+        self.assertAlmostEqual(final.heated_span_pressure_drop_pa, steady.heated_span_pressure_drop_pa, delta=1.5)
+        self.assertLess(max(abs(a - b.temperature_k) for a, b in zip(final.planes[8].inner_temperature_k,
+                                                                   steady.planes[8].inner_surface, strict=True)), 0.5)
+        self.assertLess(run.largest_absolute_energy_residual_j, 1e-4)
+
+    def test_explicit_stages_switch_orientation_and_conserve_energy_with_ambient_loss(self) -> None:
+        top = [750, 750, 750, 0, 0, 0]
+        bottom = [0, 0, 0, 750, 750, 750]
+        response = dispatch_calculation(ENDPOINT, {
+            "duration_s": 16, "time_step_s": 0.4, "sample_interval_s": 0.4, "axial_cells": 8,
+            "ambient_temperature_k": 286.15, "ambient_heat_transfer_coefficient_w_m2_k": 25.0,
+            "stages": [
+                {"time_s": 0, "inlet_temperature_k": 291, "mass_flow_kg_s": 0.12, "heater_powers_w": top},
+                {"time_s": 6.0, "inlet_temperature_k": 293, "mass_flow_kg_s": 0.16, "heater_powers_w": bottom},
+            ],
+        })
+        json.dumps(response, allow_nan=False)
+        at_switch = next(frame for frame in response["frames"] if frame["time_s"] == 6.0)
+        final = response["frames"][-1]
+        self.assertGreater(at_switch["planes"][8]["junction_temperature_k"][3], at_switch["planes"][8]["junction_temperature_k"][9])
+        self.assertLess(final["planes"][8]["junction_temperature_k"][3], final["planes"][8]["junction_temperature_k"][9])
+        self.assertGreater(final["ambient_heat_loss_j"], 0)
+        self.assertAlmostEqual(final["heater_energy_j"], 2250.0 * 16, places=7)
+        self.assertGreater(final["heated_span_pressure_drop_pa"], response["frames"][0]["heated_span_pressure_drop_pa"])
+        self.assertLess(response["largest_absolute_energy_residual_j"], 1e-4)
+
+
+    def test_supplied_mixing_remains_active_across_unequal_heating_and_switch_off(self) -> None:
+        payload = {
+            "duration_s": 10, "time_step_s": 0.5, "sample_interval_s": 1,
+            "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+            "stages": [
+                {"time_s": 0, "inlet_temperature_k": 291, "mass_flow_kg_s": 0.12,
+                 "heater_powers_w": [1080, 1000, 920, 0, 0, 0]},
+                {"time_s": 8, "inlet_temperature_k": 291, "mass_flow_kg_s": 0.12,
+                 "heater_powers_w": [0] * 6},
+            ],
+        }
+        specified = {"angular_mixing_model": "specified_ratio", "angular_fluid_mixing_ratio": 0.38}
+        for boundary in (
+            {},
+            {"heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 3.2258e-5},
+        ):
+            with self.subTest(boundary=boundary):
+                baseline = dispatch_calculation(ENDPOINT, payload | boundary)
+                response = dispatch_calculation(ENDPOINT, payload | boundary | specified)
+                self.assertEqual(response["angular_fluid_mixing_ratio"], 0.38)
+                self.assertLess(response["largest_absolute_energy_residual_j"], 1e-4)
+                at_switch, final = response["frames"][8], response["frames"][-1]
+                self.assertAlmostEqual(final["heater_energy_j"], 24000.0)
+                self.assertEqual(at_switch["heater_power_w"], 0.0)
+                self.assertEqual(final["planes"][8]["angular_fluid_mixing_ratio"], 0.38)
+                self.assertIsNone(final["planes"][8]["buoyancy_rayleigh_to_threshold_ratio"])
+                self.assertLess(max(at_switch["planes"][8]["inner_temperature_k"]),
+                                max(baseline["frames"][8]["planes"][8]["inner_temperature_k"]))
+                if not boundary:
+                    self.assertEqual(final["outlet_temperature_k"], baseline["frames"][-1]["outlet_temperature_k"])
+
+    def test_local_bottom_buoyancy_changes_wall_modes_and_preserves_mean_energy(self) -> None:
+        payload = {
+            "heater_layout": "bottom", "heater_flux_w_m2": 92000, "power_on_time_s": 0,
+            "mass_flow_kg_s": 0.04663517405631207, "inlet_temperature_k": 297.9216161986715,
+            "duration_s": 10, "time_step_s": 0.25, "sample_interval_s": 0.5, "axial_cells": 16, "harmonics": 12,
+        }
+        for scheme in ("implicit_upwind", "limited_remap"):
+            with self.subTest(scheme=scheme):
+                options = {**payload, "advection_scheme": scheme}
+                baseline = dispatch_calculation(ENDPOINT, options)
+                directional = dispatch_calculation(ENDPOINT, {**options, "angular_mixing_model": "kit_buoyancy"})
+                self.assertEqual(directional["angular_mixing_model"], "kit_buoyancy")
+                pm9 = [frame["planes"][8] for frame in directional["frames"]]
+                self.assertLess(pm9[1]["buoyancy_rayleigh_to_threshold_ratio"], 1.0)
+                self.assertEqual(pm9[1]["angular_fluid_mixing_ratio"], 0.38)
+                self.assertGreater(pm9[-1]["buoyancy_rayleigh_to_threshold_ratio"], 1.0)
+                self.assertGreater(pm9[-1]["angular_fluid_mixing_ratio"], 0.38)
+                self.assertLess(max(pm9[-1]["inner_temperature_k"]),
+                                max(baseline["frames"][-1]["planes"][8]["inner_temperature_k"]) - 1.0)
+                for name in ("outlet_temperature_k", "stored_wall_energy_j", "flow_enthalpy_gain_j"):
+                    self.assertEqual([frame[name] for frame in baseline["frames"]],
+                                     [frame[name] for frame in directional["frames"]])
+                self.assertLess(directional["largest_absolute_energy_residual_j"], 1e-4)
+
+    def test_directional_model_is_inactive_for_top_heating_and_high_flow(self) -> None:
+        common = {"duration_s": 4, "power_on_time_s": 0, "time_step_s": 0.5, "axial_cells": 8, "harmonics": 8}
+        for layout, flow in (("top", 0.065), ("bottom", 0.30)):
+            options = {**common, "heater_layout": layout, "mass_flow_kg_s": flow}
+            baseline = dispatch_calculation(ENDPOINT, options)
+            directional = dispatch_calculation(ENDPOINT, {**options, "angular_mixing_model": "kit_buoyancy"})
+            self.assertEqual(baseline["frames"], directional["frames"])
+
+    def test_electrical_buoyancy_follows_contact_heat_after_switch_off(self) -> None:
+        inlet, flow = 297.9216161986715, 0.04663517405631207
+        stages = [KITTransientStage(0.0, inlet, flow, kit_heater_fluxes("bottom", 92000)),
+                  KITTransientStage(280.0, inlet, flow, (0.0,) * 6)]
+        controls = {"duration_s": 440.0, "time_step_s": 4.0, "sample_times_s": [0, 40, 270, 280, 300, 440],
+                    "axial_cells": 8, "harmonics": 8, "radial_cells": 2,
+                    "electrical_heater": KITElectricalHeater(3.2258e-5)}
+        for scheme in ("implicit_upwind", "limited_remap"):
+            with self.subTest(scheme=scheme):
+                baseline = solve_kit_water_transient(stages, **controls, advection_scheme=scheme)
+                directional = solve_kit_water_transient(stages, **controls, advection_scheme=scheme, angular_mixing_model="kit_buoyancy")
+                frames = {frame.time_s: frame for frame in directional.frames}
+                self.assertEqual(frames[40], baseline.frames[1])
+                for stamp in (270, 280, 300):
+                    self.assertGreater(frames[stamp].planes[8].buoyancy_rayleigh_to_threshold_ratio, 1.0)
+                self.assertEqual(frames[280].heater_power_w, 0.0)
+                self.assertEqual(frames[300].heater_power_w, 0.0)
+                heaters = frames[300].electrical_heaters
+                assert heaters is not None
+                self.assertGreater(heaters.net_contact_power_w, 1000.0)
+                self.assertIsNone(frames[440].planes[8].buoyancy_rayleigh_to_threshold_ratio)
+                self.assertLess(max(frames[300].planes[8].inner_temperature_k),
+                                max(baseline.frames[-2].planes[8].inner_temperature_k) - 2.0)
+                self.assertLess(directional.largest_absolute_energy_residual_j, 1e-4)
+
+    def test_linear_flow_separates_signed_inertia_from_pressure_loss(self) -> None:
+        geometry = kit_water_geometry()
+        heater_powers = [600.0] * 6
+        stages = [{"time_s": stamp, "inlet_temperature_k": 291.0, "mass_flow_kg_s": flow, "heater_powers_w": heater_powers}
+                  for stamp, flow in ((0.0, 0.12), (2.0, 0.22), (4.0, 0.12))]
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+        settings = {"duration_s": 4.0, "stages": stages, "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+                    "axial_cells": 8, "harmonics": 8, "time_step_s": 0.25}
+        area = pi * geometry.inner_diameter_m**2 / 4.0
+        for scheme in ("implicit_upwind", "limited_remap"):
+            with self.subTest(scheme=scheme):
+                response = dispatch_calculation(ENDPOINT, {**settings, "mass_flow_interpolation": "linear", "advection_scheme": scheme})
+                frames = {frame["time_s"]: frame for frame in response["frames"]}
+                for stamp, flow, rate in ((1, 0.17, 0.05), (2, 0.22, -0.05), (3, 0.17, -0.05), (4, 0.12, 0.0)):
+                    frame = frames[stamp]
+                    pressure = frame["flow_inertia"]
+                    self.assertAlmostEqual(pressure["mass_flow_kg_s"], flow)
+                    self.assertAlmostEqual(pressure["mass_flow_derivative_kg_s2"], rate)
+                    self.assertAlmostEqual(pressure["nickel_span_pa"], rate * geometry.nickel_length_m / area)
+                    self.assertAlmostEqual(pressure["heated_span_pa"], rate * geometry.effective_heated_length_m / area)
+                    self.assertAlmostEqual(pressure["raw_taps_pa"] - pressure["nickel_span_pa"], rate * 0.24 / (pi * 0.011**2))
+                    self.assertGreater(frame["nickel_span_pressure_drop_pa"], 0.0)
+                self.assertGreater(frames[4]["flow_enthalpy_gain_j"], 0.0)
+                self.assertLess(response["largest_absolute_energy_residual_j"], 1e-4)
+
+
+class KitTransientAdmissionTests(unittest.TestCase):
+    def test_heater_geometry_and_electrical_configuration_validation(self) -> None:
+        from rocket_propulsion.heat_transfer.kit_water_rig import kit_water_geometry
+
+        rig = kit_water_geometry()
+        heater = kit_heater_geometry(rig)
+        self.assertEqual(heater.outer_diameter_m, 0.090)
+        self.assertEqual(heater.piece_length_m * heater.pieces_per_sector, rig.effective_heated_length_m)
+        gross_area = pi * (heater.outer_diameter_m**2 - heater.bore_diameter_m**2) / 24
+        self.assertLess(heater.aluminum_body_cross_section_m2, gross_area)
+        self.assertGreater(heater.estimated_heat_capacity_per_sector_j_k, 3000)
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"heater_input_mode": "electrical"})
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"heater_contact_resistance_m2_k_w": 1e-5})
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(ENDPOINT, {"heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 1e-5,
+                                            "angular_mixing_model": "unknown"})
+        self.assertEqual(invalid.exception.field, "angular_mixing_model")
+
+    def test_invalid_stages_and_controls(self) -> None:
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"stages": [], "heater_layout": "all"})
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"stages": [{"time_s": 0}]})
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"duration_s": 1, "power_on_time_s": 2})
+        with self.assertRaises(InputError):
+            dispatch_calculation(ENDPOINT, {"power_on_time_s": True})
+
+
+if __name__ == "__main__":
+    unittest.main()

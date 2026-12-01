@@ -1,0 +1,324 @@
+# KIT telemetry replay
+
+Use **Isı transferi → KIT ölçüm kaydı** to compare a recorded run with the
+electrically driven KIT model. The panel accepts a JSON request with the data
+embedded or a JSON settings file paired with a normalized CSV. The application
+uses the local `POST /api/v1/kit-water-replay` route. Python callers can use
+`replay_kit_water`. Install the `wall-layers` extra before using the solver.
+
+The [synthetic example](../verification/kit_water_replay/synthetic-input.json)
+opens directly in the workbench. It contains known simulated measurement offsets
+and is identified as synthetic in the report. The example exercises the channel
+mapping and statistics. Apparatus validation requires a measured KIT run.
+
+## Input and channel names
+
+Provide `duration_s`, a `source` label and a contact resistance setting.
+Use `heater_contact_resistance_m2_k_w` for a shared value or
+`heater_contact_resistances_by_sector_m2_k_w` for six values in the same
+order as the power channels. Each value applies to both pieces of the sector.
+The replay records the supplied resistance setting under `settings`.
+An optional `heater_separator_conductance_w_k` adds heat exchange between
+adjacent aluminum sectors. Diagnostic frames include signed flows in
+`modeled_separator_heat_flow_by_interface_w`, in order 1→2 through 6→1.
+Set `heater_separator_heat_capacity_j_k` to include separator storage. Its
+energy appears at comparison start and in diagnostic frames and contributes
+to the model energy balance over calorimetry intervals. With storage active,
+diagnostics also separate the input to each plate from the flow received by
+its next sector.
+[Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
+Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
+`heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,
+`ambient_temperature_k`, `ambient_heat_transfer_coefficient_w_m2_k`, and the
+transient mesh and time settings. By default the simulation starts with a
+uniform temperature equal to the first active inlet sample. Use the measured
+uniform initial temperature if it differs. The replay initializes both the
+water inventory and solid temperatures from this uniform value.
+
+Set `angular_mixing_model` to `kit_buoyancy` to use the optional directional
+screen for lower-half electrical heating. The replay follows contact heat
+through switch-off and reports the selected model in `settings`. Its default
+is `uniform_film`.
+[Electrical heater model and calibration conditions](KIT_WATER_RIG.md#electrical-heater-input)
+
+Set `angular_mixing_model="specified_ratio"` and supply
+`angular_fluid_mixing_ratio` between 0 and 1 to apply a fixed coefficient to
+the replay of all six recorded power channels. Choose the coefficient from
+calibration or for a sensitivity comparison. The replay reports it under
+`settings` and reports the applied value by plane when diagnostics are enabled.
+
+### Recorded operating history
+
+Set `prehistory_duration_s` to replay the recorded inlet temperature, mass flow
+and six electrical power channels before the comparison starts. The default of
+zero starts the physical solve at comparison time zero. With a setting of 32 s,
+the solve starts at aligned time −32 s and advances continuously through time zero.
+Each driver requires one aligned sample at or before that earlier start.
+`initial_temperature_k` refers to that earlier state. Its default comes from the
+inlet sample active at that time.
+
+Only measurements at aligned times 0 through `duration_s` contribute to residuals.
+Earlier measurements are counted outside the comparison window. The report records
+the calculated outlet temperature and the stored energies of the water, nickel and
+aluminum at comparison time zero in `comparison_start_state`. Stored energy is
+relative to the uniform state used to start the physical solve. The synthetic
+example demonstrates a heater pulse that ends before the comparison.
+[Replay V&V](../verification/kit_water_replay/summary.md)
+
+The request takes `samples`, an array of objects containing `time_s`, `channel`,
+`value` and optional positive `expanded_uncertainty`. An equivalent `telemetry_csv`
+string or a CSV file uses the header `time_s,channel,value,expanded_uncertainty`.
+Omit the last column or leave individual cells empty if no expanded uncertainty
+is available. Values and uncertainty use the units in the channel name.
+
+| Channel | Unit | Use |
+| --- | --- | --- |
+| `water.inlet_temperature_k` | K | Required input |
+| `water.mass_flow_kg_s` | kg/s | Required input |
+| `heater.1.power_w` through `heater.6.power_w` | W | Six required electrical inputs, including idle channels |
+| `water.outlet_temperature_k` | K | Bulk temperature at the modeled nickel outlet |
+| `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
+| `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
+| `heater.2.piece.1.temperature_k` | K | Sector 2, upstream aluminum piece. Pieces 1 and 2 refer to upstream and downstream halves. |
+| `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
+| `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
+| `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
+
+PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
+PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
+[Rig geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
+Pressure uses positive upstream
+minus downstream sign. A pressure observation must refer to the same span as
+its channel. For raw taps supply `pressure_taps.upstream_adapter` and
+`pressure_taps.downstream_adapter`. Each adapter requires
+`tap_bore_diameter_m` and `straight_length_m` and can also include
+`absolute_roughness_m` and `local_loss_coefficient`. The raw tap model adds these
+losses and area-change static heads to the instantaneous nickel pressure drop.
+This pressure calculation is quasi-steady and has no pressure-sensor dynamics.
+
+## Post-mixer outlet
+
+The KIT apparatus uses a static mixer followed by three outlet thermocouples.
+For an observation made there, use `water.mixed_outlet_temperature_k` and
+specify `outlet_hold_up_volume_m3` in the JSON settings. The volume is the actual
+liquid space from the modeled nickel outlet to the measurement plane, including
+any connecting fittings and the space around the mixer insert. The archive does
+not provide the installed liquid volume. The 250 mL in the synthetic fixture is
+an illustration. [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [NOV mixer documentation](https://www.nov.com/products/km-mixers)
+
+The reduced-order observation model treats that volume as adiabatic plug
+transport of the mixed bulk enthalpy. It uses the initial water density to
+calculate the inventory. Each internal integration step advances the displaced
+mass using the recorded flow, and interpolates the nickel outlet history in
+that mass coordinate. The path begins at the uniform initial run temperature
+and carries through any prehistory. The model omits heat exchange and residence
+time spread within the installed path.
+
+The output `outlet_transport` records the supplied liquid volume, the calculated
+inventory, its residence time at the first recorded flow, and the physical
+post-mixer temperature at comparison time zero. Apply the optional sensor
+response to the new channel to compare the indicated temperature. The original
+nickel outlet channel and its energy balance remain separate.
+
+## Temperature sensor response
+
+Add `temperature_sensor_response` to the JSON settings for any recorded outlet,
+embedded junction or heater body temperature channel. Supply a positive, independently
+characterized time constant for the installed sensor. The synthetic fixture illustrates
+an effective 2 s time constant.
+
+```json
+{
+  "temperature_sensor_response": {
+    "pm.9.90.junction_temperature_k": { "time_constant_s": 2.0 }
+  }
+}
+```
+
+An optional `initial_temperature_k` initializes the indicated temperature for the
+selected sensor at the start of the physical solve, including any prehistory.
+Otherwise the indicated temperature starts at the sensor equilibrium for the
+uniform physical run temperature.
+The first-order model advances on each internal solver step using
+the linear equilibrium temperature trace between the endpoints. A clock offset aligns
+timestamps before comparison. The sensor response models the rise and decay of the
+indicated temperature. Channels without a response setting use the physical output.
+Embedded junctions can show more complex responses, so the first-order approximation
+needs an independent calibration in the installed configuration.
+[Contact sensor experiment, Eq. (1)](https://doi.org/10.3390/s24061741) · [Embedded thermocouple analysis](https://www.andrew.cmu.edu/user/yr25/RabinPublications/Rabin_Pub222.pdf)
+
+For a sensor with a characterized thermal connection to its mount, supply
+`mount_conductance_fraction` in `[0, 1)` and a constant positive
+`mount_temperature_k`. The fraction is the mount conductance divided by the
+sum of the mount and measured-object conductances. The balance sets the
+equilibrium to `(1 - fraction) × physical_temperature + fraction × mount_temperature`.
+The time constant describes the installed sensor with both paths active.
+The fraction defaults to zero. The mount terms affect the indicated
+temperature only. The values inferred in the Liège comparison apply to
+that data analysis and require independent characterization for KIT.
+[Contact thermal-resistance model](https://doi.org/10.1299/transjsme.18-00216) · [Liège holdouts](../verification/water_pipe_ulg/summary.md#pipe-temperature-sensor-response-on-held-out-experiments)
+
+## Differential-pressure sensor response
+
+Set `pressure_sensor_response` on a measured pressure channel to apply an
+independently characterized second-order differential response. For example,
+`{"pressure.nickel_span_pa": {"natural_frequency_hz": 1.25, "damping_ratio": 0.25}}`
+defines the settings used in the synthetic step verification. An optional
+`initial_pressure_pa` supplies the initial indication. The default is the
+physical pressure difference at the simulation start. An optional
+`initial_pressure_rate_pa_s` supplies the initial indicated derivative,
+which defaults to zero. The response carries through the replay prehistory.
+
+An optional `transport_delay_s` uses the independently measured delay of
+the installed pressure line. Its default is zero. The delay acts on the
+physical pressure after the acquisition clocks have been aligned. Until
+the first signal arrives, the instrument sees the initial physical input.
+Pressure steps retain their discontinuity when they arrive between solver
+substeps.
+
+The equilibrium indication follows the physical pressure difference selected
+by `pressure_observation_model`. The indicated value `y` obeys
+`y″ + 2 ζ ω y′ + ω² y = ω² Δp`, with `ω = 2π × natural_frequency_hz`.
+The solver advances the instrument states
+on every integration substep with a linear input between its endpoints.
+At a flow or inertia step the physical pressure can change instantaneously
+and the instrument states remain continuous. The report includes both
+traces and their residual statistics. A differential response assumes a
+single effective instrument transfer from physical pressure difference to
+indication. Differing impulse-line responses to common-mode pressure require
+separate pressure inputs and instrument characterization.
+[Water-filled transducer dynamics experiment](https://doi.org/10.1007/s00348-024-03854-5)
+
+The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
+compares the delay and second-order options to digitized time and frequency
+curves for two published silicone lines. It records the calibration range
+and the phase error outside it.
+
+## Timestamp rules
+
+Set `mass_flow_interpolation="linear"` to interpolate between aligned mass-flow
+measurements through the comparison end. Temperature and power retain their
+zero-order holds. Flow holds after the final included sample. Heater and
+temperature update times do not introduce additional flow knots. The initial
+flow uses the last sample at or before the simulation start and the next
+sample within the interval. The default `hold` uses the most recent sample.
+
+Use `pressure_observation_model="lumped_inertial"` with linear flow to
+match recorded pressure against the quasi-steady loss plus the signed
+inertia term for each channel. The default `quasi_steady` uses the pressure
+loss alone, and the optional diagnostics show the inertia term separately.
+The rate uses adjacent aligned flow readings, so flow and timing errors
+propagate to the pressure term.
+[Pressure model and applicability](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
+
+The comparison uses `recorded time − time_origin_s + clock_offsets_s[channel]`.
+Named clock offsets are user-provided corrections in seconds. Each of the
+eight input streams requires a sample at or before the simulation start. The model
+holds each command until that channel updates. Repeated identical driver
+samples refresh the hold age without creating new thermal stages. Optional
+`maximum_input_hold_s` rejects stale drivers across the whole simulation,
+including prehistory. The report always shows the largest hold age for each input.
+
+Sources can arrive in any row order. A duplicate timestamp within one channel
+is rejected. The solver lands on each included measurement timestamp and uses
+the current command at that time. Measurements outside the requested duration
+are counted. The solver limit is 480 distinct output timestamps including the
+simulation endpoints and comparison start. The entire simulation has a 3,600-step
+limit. The HTTP server applies its 1 MB request limit. The CLI accepts the same
+fields without the HTTP request limit.
+
+## Calorimetry from recorded channels
+
+Set a positive `maximum_calorimetry_gap_s` to request a recorded energy summary.
+The replay integrates only between pairs of in-window outlet samples at most
+that far apart. It reports the included intervals and the durations excluded
+for measurement gaps or outlet temperatures outside the water-property table.
+The existing `maximum_input_hold_s` can limit the age of all driver inputs.
+
+The electrical input is the integral of the six recorded power values, held
+between updates. If those channels contain controller setpoints, this term
+represents commanded electrical energy. The net water energy is the integral of mass flow times the
+difference between outlet and inlet specific enthalpy. The calculation uses
+the configured inlet-pressure isobar for both temperatures, holds inlet
+temperature and flow between updates, and interpolates measured outlet
+enthalpy between accepted samples. It splits the integration at every driver
+timestamp, including updates to the reported uncertainty at the same driver
+value. Measured temperatures retain the response of the installed sensor.
+
+With linear flow the calorimetry uses the product of the interpolated flow
+and the interpolated enthalpy difference. Two-point quadrature integrates
+that product on each subinterval and propagates the input bands.
+[KIT thesis §3.4, integral water energy balance](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+Each recorded outlet channel receives its own energy summary. The electrical
+input minus the water enthalpy gain includes energy stored during the interval
+and heat exchanged with the surroundings. The nickel-outlet summary also
+reports the model's water enthalpy gain, storage change, ambient loss and
+balance residual over the same accepted intervals. The post-mixer summary
+reports the recorded quantities at that measurement plane.
+
+For accepted intervals, `measurement_ranges` returns lower and upper bounds
+in joules for the electrical input, water enthalpy gain and their difference.
+It propagates the reported `expanded_uncertainty` as an interval around each
+reading. The flow and power intervals respect the rig's nonnegative input
+convention. The water calculation converts the temperature endpoints to
+enthalpy, takes the extrema of the flow and enthalpy-difference product on
+each segment, and sums the segment bounds. A missing uncertainty or a
+temperature band outside the property table suppresses the affected energy
+range and identifies the channel. The recorded nominal energies remain
+available. The ranges enclose the input bands under the replay's integration
+assumptions. They carry no assigned coverage probability and do not account
+for clock, interpolation, sensor dynamics or model errors. A probabilistic
+uncertainty calculation requires information about correlations.
+[JCGM 100:2008 §5.2](https://doi.org/10.59161/JCGM100-2008E)
+
+## Reports and reproducibility
+
+Set `include_diagnostics` to `true` to return electrical commands and
+physical diagnostics on the comparison clock. The workbench requests them
+by default and honours `false` in the settings file. The API and Python
+defaults leave the diagnostic payload empty.
+
+`diagnostics.power_commands` gives the held total electrical input at every
+change, including changes between measurements. The value at a change
+belongs to the following interval. `diagnostics.frames` contains the net
+and signed per-sector modelled contact powers, heater storage and the local
+Rayleigh and mixing ratios at the union of aligned measurement times and
+comparison endpoints. A null Rayleigh ratio indicates that the directional
+criterion was unavailable at that plane. The workbench plots modelled
+contact heat as discrete points. Selecting a timestamp highlights the planes
+above the threshold on the pipe drawing and shows the selected channel residual if
+an observation exists at that timestamp. Requesting diagnostics uses the
+same solver event grid and the same measurement comparisons.
+
+Residuals are model minus measured. The report groups bias, mean absolute and
+root-mean-square error, maximum absolute error, and measurement uncertainty-band
+coverage in each channel's own unit. Coverage uses samples with a declared
+positive measurement uncertainty.
+The report records the applied initialization, mesh, heater and pressure settings
+alongside the timestamp corrections.
+For a configured temperature channel, `predicted` is the indicated temperature
+used for the residual. The same rows carry `physical_prediction`, and the channel
+reports `sensor_response` and `physical_rmse` for direct comparison. The workbench
+plots the physical temperature, indicated temperature and measured series together.
+Set `advection_scheme="limited_remap"` to use the conservative water-transport
+option. The report records the selected scheme. [Independent pipe benchmark](../verification/water_pipe_ulg/summary.md)
+
+```sh
+python -m scripts.replay_kit_water verification/kit_water_replay/synthetic-input.json --output replay-report.json
+python -m scripts.replay_kit_water settings.json --csv recorded-run.csv --output replay-report.json
+python -m scripts.kit_water_replay_vv
+```
+
+The numerical verification includes exact-time sampling of two shifted clocks,
+an analytical unheated Darcy pressure check, temperature residuals with known
+biases, an independently integrated synthetic sensor response, and explicit
+rejection of missing raw tap geometry. The Liège sensitivity study compares the
+same illustrative time constants across all four recorded runs.
+[Replay V&V](../verification/kit_water_replay/summary.md) · [Liège response sensitivity](../verification/water_pipe_ulg/summary.md#outlet-sensor-response-sensitivity)
+
+## References
+
+- [Laube, KIT apparatus, instrumentation and data reduction](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+- [Van der Heijde et al., independent transient pipe experiments](https://doi.org/10.1016/j.enconman.2017.08.072)

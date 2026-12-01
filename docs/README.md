@@ -1,5 +1,12 @@
 # Documentation
 
+- [KIT heated-water rig](KIT_WATER_RIG.md) covers the drawn geometry, conjugate wall conduction,
+  sensor readings and the 185-run experimental comparison.
+- [KIT telemetry replay](KIT_WATER_REPLAY.md) defines input files and channel-by-channel error reporting.
+
+- [Variable-property wall transport](WALL_TRANSPORT.md) covers the NIST viscosity catalogue,
+  resolved laminar wall layers and turbulent tube heat-transfer verification.
+
 - [Tabulated relative and epoch clocks](TABULATED_TIME_CONTRACT_REVIEW.md):
   exact ownership, explicit snap windows, canonical event dates and actual clock collisions.
 

@@ -1,0 +1,1212 @@
+{
+  "source": "Synthetic KIT replay validation",
+  "duration_s": 24.0,
+  "time_origin_s": 1200.0,
+  "clock_offsets_s": {
+    "water.outlet_temperature_k": 0.25,
+    "heater.2.piece.2.temperature_k": -0.125,
+    "water.mixed_outlet_temperature_k": 0.375
+  },
+  "observation_count": 27,
+  "observations_outside_window": 1,
+  "driver_stage_count": 6,
+  "maximum_driver_age_s": {
+    "water.inlet_temperature_k": 24.0,
+    "water.mass_flow_kg_s": 24.0,
+    "heater.1.power_w": 24.0,
+    "heater.2.power_w": 24.0,
+    "heater.3.power_w": 24.0,
+    "heater.4.power_w": 24.0,
+    "heater.5.power_w": 24.0,
+    "heater.6.power_w": 24.0
+  },
+  "integration_steps": 224,
+  "largest_energy_residual_j": 1.752050593495369e-08,
+  "settings": {
+    "initial_temperature_k": 291.0,
+    "inlet_pressure_pa": 150000.0,
+    "time_step_s": 0.25,
+    "axial_cells": 16,
+    "radial_cells": 4,
+    "harmonics": 12,
+    "advection_scheme": "implicit_upwind",
+    "heater_contact_resistance_m2_k_w": 3.2258e-05,
+    "effective_heater_capacity_per_sector_j_k": 3276.5625843790954,
+    "heater_ambient_conductance_per_sector_w_k": 0.0,
+    "ambient_temperature_k": 293.15,
+    "ambient_heat_transfer_coefficient_w_m2_k": 0.0,
+    "pressure_taps": {
+      "upstream_adapter": {
+        "tap_bore_diameter_m": 0.022,
+        "straight_length_m": 0.12,
+        "absolute_roughness_m": 4e-05,
+        "local_loss_coefficient": 0.4
+      },
+      "downstream_adapter": {
+        "tap_bore_diameter_m": 0.022,
+        "straight_length_m": 0.05,
+        "absolute_roughness_m": 4e-05,
+        "local_loss_coefficient": 0.25
+      }
+    },
+    "angular_mixing_model": "uniform_film",
+    "mass_flow_interpolation": "hold",
+    "pressure_observation_model": "quasi_steady",
+    "angular_fluid_mixing_ratio": null,
+    "heater_contact_resistances_by_sector_m2_k_w": null,
+    "heater_separator_conductance_w_k": 0.0,
+    "heater_separator_heat_capacity_j_k": 0.0
+  },
+  "channels": [
+    {
+      "channel": "heater.2.piece.2.temperature_k",
+      "unit": "K",
+      "count": 5,
+      "bias": -0.35000000000002274,
+      "mae": 0.35000000000002274,
+      "rmse": 0.35000000000002274,
+      "maximum_absolute_error": 0.35000000000002274,
+      "uncertainty_count": 5,
+      "within_reported_uncertainty": 5,
+      "points": [
+        {
+          "time_s": 0.0,
+          "recorded_time_s": 1200.125,
+          "measured": 295.9958234355594,
+          "predicted": 295.64582343555935,
+          "residual": -0.35000000000002274,
+          "expanded_uncertainty": 0.5,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 5.5,
+          "recorded_time_s": 1205.625,
+          "measured": 296.33899810214797,
+          "predicted": 295.98899810214795,
+          "residual": -0.35000000000002274,
+          "expanded_uncertainty": 0.5,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 9.25,
+          "recorded_time_s": 1209.375,
+          "measured": 297.1096264920785,
+          "predicted": 296.7596264920785,
+          "residual": -0.35000000000002274,
+          "expanded_uncertainty": 0.5,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 14.0,
+          "recorded_time_s": 1214.125,
+          "measured": 298.0424990616226,
+          "predicted": 297.6924990616226,
+          "residual": -0.35000000000002274,
+          "expanded_uncertainty": 0.5,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 24.0,
+          "recorded_time_s": 1224.125,
+          "measured": 298.35396528923906,
+          "predicted": 298.00396528923903,
+          "residual": -0.35000000000002274,
+          "expanded_uncertainty": 0.5,
+          "physical_prediction": null
+        }
+      ],
+      "sensor_response": null,
+      "physical_rmse": null,
+      "pressure_sensor_response": null
+    },
+    {
+      "channel": "pm.9.90.junction_temperature_k",
+      "unit": "K",
+      "count": 5,
+      "bias": 0.22000000447200135,
+      "mae": 0.22000000447200135,
+      "rmse": 0.22000000447200155,
+      "maximum_absolute_error": 0.22000001754474852,
+      "uncertainty_count": 5,
+      "within_reported_uncertainty": 0,
+      "points": [
+        {
+          "time_s": 0.0,
+          "recorded_time_s": 1200.0,
+          "measured": 294.8410909978246,
+          "predicted": 295.06109100712393,
+          "residual": 0.2200000092993264,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": 295.308249367168
+        },
+        {
+          "time_s": 2.0,
+          "recorded_time_s": 1202.0,
+          "measured": 294.789001302752,
+          "predicted": 295.0090013055678,
+          "residual": 0.22000000281576604,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": 295.23106622128114
+        },
+        {
+          "time_s": 9.25,
+          "recorded_time_s": 1209.25,
+          "measured": 295.41278266414355,
+          "predicted": 295.63278265519415,
+          "residual": 0.21999999105059942,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": 296.3006643658777
+        },
+        {
+          "time_s": 14.0,
+          "recorded_time_s": 1214.0,
+          "measured": 296.2238145793412,
+          "predicted": 296.44381459688594,
+          "residual": 0.22000001754474852,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": 297.10675271105026
+        },
+        {
+          "time_s": 19.0,
+          "recorded_time_s": 1219.0,
+          "measured": 296.9993170803425,
+          "predicted": 297.2193170819921,
+          "residual": 0.22000000164956646,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": 297.7828374389227
+        }
+      ],
+      "sensor_response": {
+        "time_constant_s": 2.0,
+        "initial_temperature_k": null,
+        "mount_conductance_fraction": 0.04,
+        "mount_temperature_k": 288.15
+      },
+      "physical_rmse": 0.7204826364669167,
+      "pressure_sensor_response": null
+    },
+    {
+      "channel": "pressure.raw_taps_pa",
+      "unit": "Pa",
+      "count": 5,
+      "bias": -8.0,
+      "mae": 8.0,
+      "rmse": 8.0,
+      "maximum_absolute_error": 8.0,
+      "uncertainty_count": 5,
+      "within_reported_uncertainty": 5,
+      "points": [
+        {
+          "time_s": 2.0,
+          "recorded_time_s": 1202.0,
+          "measured": 639.4443343168859,
+          "predicted": 631.4443343168859,
+          "residual": -8.0,
+          "expanded_uncertainty": 12.0,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 5.5,
+          "recorded_time_s": 1205.5,
+          "measured": 639.1702782331912,
+          "predicted": 631.1702782331912,
+          "residual": -8.0,
+          "expanded_uncertainty": 12.0,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 9.25,
+          "recorded_time_s": 1209.25,
+          "measured": 638.5545460435951,
+          "predicted": 630.5545460435951,
+          "residual": -8.0,
+          "expanded_uncertainty": 12.0,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 19.0,
+          "recorded_time_s": 1219.0,
+          "measured": 828.5198454607184,
+          "predicted": 820.5198454607184,
+          "residual": -8.0,
+          "expanded_uncertainty": 12.0,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 24.0,
+          "recorded_time_s": 1224.0,
+          "measured": 828.6605764504916,
+          "predicted": 820.6605764504916,
+          "residual": -8.0,
+          "expanded_uncertainty": 12.0,
+          "physical_prediction": null
+        }
+      ],
+      "sensor_response": null,
+      "physical_rmse": null,
+      "pressure_sensor_response": null
+    },
+    {
+      "channel": "water.mixed_outlet_temperature_k",
+      "unit": "K",
+      "count": 6,
+      "bias": -0.079999990722276,
+      "mae": 0.079999990722276,
+      "rmse": 0.07999999072227663,
+      "maximum_absolute_error": 0.08000000412050667,
+      "uncertainty_count": 6,
+      "within_reported_uncertainty": 6,
+      "points": [
+        {
+          "time_s": 0.0,
+          "recorded_time_s": 1199.625,
+          "measured": 291.73486319192364,
+          "predicted": 291.6548632070071,
+          "residual": -0.07999998491652605,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 291.6597805361846
+        },
+        {
+          "time_s": 2.0,
+          "recorded_time_s": 1201.625,
+          "measured": 291.737143320163,
+          "predicted": 291.6571433250793,
+          "residual": -0.07999999508371047,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 291.6552631510603
+        },
+        {
+          "time_s": 5.5,
+          "recorded_time_s": 1205.125,
+          "measured": 291.722559195033,
+          "predicted": 291.6425591942383,
+          "residual": -0.08000000079471192,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 291.6391724635365
+        },
+        {
+          "time_s": 14.0,
+          "recorded_time_s": 1213.625,
+          "measured": 291.88802334787067,
+          "predicted": 291.80802334375016,
+          "residual": -0.08000000412050667,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 291.8318714244707
+        },
+        {
+          "time_s": 19.0,
+          "recorded_time_s": 1218.625,
+          "measured": 292.16878854457235,
+          "predicted": 292.0887885693164,
+          "residual": -0.07999997525593017,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 292.17490694057636
+        },
+        {
+          "time_s": 24.0,
+          "recorded_time_s": 1223.625,
+          "measured": 292.4286291847795,
+          "predicted": 292.3486292006172,
+          "residual": -0.07999998416227072,
+          "expanded_uncertainty": 0.1,
+          "physical_prediction": 292.3498859223766
+        }
+      ],
+      "sensor_response": {
+        "time_constant_s": 0.75,
+        "initial_temperature_k": null,
+        "mount_conductance_fraction": 0.0,
+        "mount_temperature_k": null
+      },
+      "physical_rmse": 0.06914488281838672,
+      "pressure_sensor_response": null
+    },
+    {
+      "channel": "water.outlet_temperature_k",
+      "unit": "K",
+      "count": 6,
+      "bias": -0.12000000000000455,
+      "mae": 0.12000000000000455,
+      "rmse": 0.12000000000000455,
+      "maximum_absolute_error": 0.12000000000000455,
+      "uncertainty_count": 6,
+      "within_reported_uncertainty": 6,
+      "points": [
+        {
+          "time_s": 0.0,
+          "recorded_time_s": 1199.75,
+          "measured": 291.77493244068415,
+          "predicted": 291.65493244068415,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 2.0,
+          "recorded_time_s": 1201.75,
+          "measured": 291.76574123938207,
+          "predicted": 291.64574123938206,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 5.5,
+          "recorded_time_s": 1205.25,
+          "measured": 291.77440176267163,
+          "predicted": 291.6544017626716,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 14.0,
+          "recorded_time_s": 1213.75,
+          "measured": 292.0036357614387,
+          "predicted": 291.8836357614387,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 19.0,
+          "recorded_time_s": 1218.75,
+          "measured": 292.43463355774327,
+          "predicted": 292.31463355774326,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        },
+        {
+          "time_s": 24.0,
+          "recorded_time_s": 1223.75,
+          "measured": 292.46109855718146,
+          "predicted": 292.34109855718145,
+          "residual": -0.12000000000000455,
+          "expanded_uncertainty": 0.2,
+          "physical_prediction": null
+        }
+      ],
+      "sensor_response": null,
+      "physical_rmse": null,
+      "pressure_sensor_response": null
+    }
+  ],
+  "prehistory_duration_s": 32.0,
+  "comparison_start_state": {
+    "outlet_temperature_k": 291.65493244068415,
+    "stored_water_energy_j": 590.5042279798572,
+    "stored_nickel_energy_j": 889.2131012379905,
+    "stored_heater_energy_j": 42487.86354283356,
+    "stored_separator_energy_j": 0.0
+  },
+  "outlet_transport": {
+    "liquid_volume_m3": 0.00025,
+    "water_inventory_kg": 0.24966079686016668,
+    "initial_flow_residence_time_s": 2.080506640501389,
+    "temperature_at_comparison_start_k": 291.6597805361846
+  },
+  "recorded_calorimetry": [
+    {
+      "outlet_channel": "water.outlet_temperature_k",
+      "maximum_outlet_gap_s": 6.0,
+      "included_intervals": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          2.0,
+          5.5
+        ],
+        [
+          14.0,
+          19.0
+        ],
+        [
+          19.0,
+          24.0
+        ]
+      ],
+      "integrated_duration_s": 15.5,
+      "skipped_gap_duration_s": 8.5,
+      "skipped_out_of_table_duration_s": 0.0,
+      "recorded_electrical_energy_j": 14312.5,
+      "recorded_water_enthalpy_gain_j": 7010.983451750356,
+      "recorded_energy_remainder_j": 7301.516548249644,
+      "nickel_model": {
+        "modeled_electrical_energy_j": 14312.5,
+        "modeled_water_enthalpy_gain_j": 6020.694633507314,
+        "modeled_storage_change_j": 8291.805366495217,
+        "modeled_ambient_loss_j": 0.0,
+        "modeled_balance_residual_j": -2.5174813345074654e-09
+      },
+      "measurement_ranges": {
+        "electrical_energy": {
+          "lower_j": 14275.0,
+          "upper_j": 14498.5
+        },
+        "water_enthalpy_gain": {
+          "lower_j": 4867.880726065845,
+          "upper_j": 9216.249924382808
+        },
+        "energy_remainder": {
+          "lower_j": 5058.750075617192,
+          "upper_j": 9630.619273934155
+        },
+        "missing_electrical_uncertainty_channels": [],
+        "missing_water_uncertainty_channels": [],
+        "temperature_band_outside_table_channels": []
+      }
+    },
+    {
+      "outlet_channel": "water.mixed_outlet_temperature_k",
+      "maximum_outlet_gap_s": 6.0,
+      "included_intervals": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          2.0,
+          5.5
+        ],
+        [
+          14.0,
+          19.0
+        ],
+        [
+          19.0,
+          24.0
+        ]
+      ],
+      "integrated_duration_s": 15.5,
+      "skipped_gap_duration_s": 8.5,
+      "skipped_out_of_table_duration_s": 0.0,
+      "recorded_electrical_energy_j": 14312.5,
+      "recorded_water_enthalpy_gain_j": 5910.267266585697,
+      "recorded_energy_remainder_j": 8402.232733414303,
+      "nickel_model": null,
+      "measurement_ranges": {
+        "electrical_energy": {
+          "lower_j": 14275.0,
+          "upper_j": 14498.5
+        },
+        "water_enthalpy_gain": {
+          "lower_j": 4632.228373569316,
+          "upper_j": 7224.632218740441
+        },
+        "energy_remainder": {
+          "lower_j": 7050.367781259559,
+          "upper_j": 9866.271626430684
+        },
+        "missing_electrical_uncertainty_channels": [],
+        "missing_water_uncertainty_channels": [],
+        "temperature_band_outside_table_channels": []
+      }
+    }
+  ],
+  "diagnostics": {
+    "geometry": {
+      "nickel_length_m": 2.233,
+      "inner_diameter_m": 0.0171,
+      "wall_thickness_m": 0.00125,
+      "heating_start_m": 0.64,
+      "effective_heated_length_m": 1.51,
+      "mechanical_heater_seat_length_m": 1.513,
+      "nominal_thermocouple_depth_from_inner_m": 0.0008,
+      "heater_azimuth_sectors_deg": [
+        [
+          0,
+          60
+        ],
+        [
+          60,
+          120
+        ],
+        [
+          120,
+          180
+        ],
+        [
+          180,
+          240
+        ],
+        [
+          240,
+          300
+        ],
+        [
+          300,
+          360
+        ]
+      ],
+      "nominal_heater_gap_degrees": 12.0,
+      "heater_separator_thickness_m": 0.002,
+      "wall_planes": [
+        {
+          "number": 1,
+          "nickname": "PM1",
+          "from_nickel_inlet_m": 0.72,
+          "from_heating_start_m": 0.08,
+          "azimuths_deg": [
+            90,
+            270
+          ]
+        },
+        {
+          "number": 2,
+          "nickname": "PM2",
+          "from_nickel_inlet_m": 0.8,
+          "from_heating_start_m": 0.16,
+          "azimuths_deg": [
+            90,
+            270
+          ]
+        },
+        {
+          "number": 3,
+          "nickname": "PM3",
+          "from_nickel_inlet_m": 0.88,
+          "from_heating_start_m": 0.24,
+          "azimuths_deg": [
+            90,
+            270
+          ]
+        },
+        {
+          "number": 4,
+          "nickname": "PM4",
+          "from_nickel_inlet_m": 0.96,
+          "from_heating_start_m": 0.32,
+          "azimuths_deg": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        },
+        {
+          "number": 5,
+          "nickname": "PM5",
+          "from_nickel_inlet_m": 1.12,
+          "from_heating_start_m": 0.48,
+          "azimuths_deg": [
+            90,
+            270
+          ]
+        },
+        {
+          "number": 6,
+          "nickname": "PM6",
+          "from_nickel_inlet_m": 1.28,
+          "from_heating_start_m": 0.64,
+          "azimuths_deg": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        },
+        {
+          "number": 7,
+          "nickname": "PM7",
+          "from_nickel_inlet_m": 1.44,
+          "from_heating_start_m": 0.8,
+          "azimuths_deg": [
+            90,
+            270
+          ]
+        },
+        {
+          "number": 8,
+          "nickname": "PM8",
+          "from_nickel_inlet_m": 1.6,
+          "from_heating_start_m": 0.96,
+          "azimuths_deg": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        },
+        {
+          "number": 9,
+          "nickname": "PM9",
+          "from_nickel_inlet_m": 1.76,
+          "from_heating_start_m": 1.12,
+          "azimuths_deg": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        },
+        {
+          "number": 10,
+          "nickname": "PM10",
+          "from_nickel_inlet_m": 1.92,
+          "from_heating_start_m": 1.28,
+          "azimuths_deg": [
+            0,
+            30,
+            60,
+            90,
+            120,
+            150,
+            180,
+            210,
+            240,
+            270,
+            300,
+            330
+          ]
+        }
+      ],
+      "drawing_source": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+      "dataset_source": "https://doi.org/10.35097/1421"
+    },
+    "power_commands": [
+      {
+        "time_s": 0.0,
+        "commanded_electrical_power_w": 0.0
+      },
+      {
+        "time_s": 3.25,
+        "commanded_electrical_power_w": 2290.0
+      },
+      {
+        "time_s": 18.0,
+        "commanded_electrical_power_w": 0.0
+      },
+      {
+        "time_s": 24.0,
+        "commanded_electrical_power_w": 0.0
+      }
+    ],
+    "frames": [
+      {
+        "time_s": 0.0,
+        "commanded_electrical_power_w": 0.0,
+        "modeled_nickel_contact_power_w": 317.9407959929442,
+        "modeled_contact_power_by_sector_w": [
+          130.57129732588947,
+          142.03425738424167,
+          162.5036844396526,
+          -56.842487684836414,
+          -10.252827501276215,
+          -50.07312797072701
+        ],
+        "modeled_stored_heater_energy_j": 42487.86354283356,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 2.0,
+        "commanded_electrical_power_w": 0.0,
+        "modeled_nickel_contact_power_w": 313.2356128716597,
+        "modeled_contact_power_by_sector_w": [
+          126.63914520606403,
+          140.07601639066243,
+          157.31951717211365,
+          -52.944558505296484,
+          -11.090318028239157,
+          -46.764189363644704
+        ],
+        "modeled_stored_heater_energy_j": 41857.2909230183,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 5.5,
+        "commanded_electrical_power_w": 2290.0,
+        "modeled_nickel_contact_power_w": 388.0308764747663,
+        "modeled_contact_power_by_sector_w": [
+          150.99087507495335,
+          169.59270284994847,
+          181.8289573515145,
+          -53.985587080626274,
+          -12.030651029291242,
+          -48.36542069173257
+        ],
+        "modeled_stored_heater_energy_j": 45791.37520007756,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 9.25,
+        "commanded_electrical_power_w": 2290.0,
+        "modeled_nickel_contact_power_w": 441.738307440197,
+        "modeled_contact_power_by_sector_w": [
+          174.24510413612012,
+          193.95123348173257,
+          205.61257500340844,
+          -62.051873175109485,
+          -13.375304306917624,
+          -56.64342769903702
+        ],
+        "modeled_stored_heater_energy_j": 52815.16538178253,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 14.0,
+        "commanded_electrical_power_w": 2290.0,
+        "modeled_nickel_contact_power_w": 560.2962905112997,
+        "modeled_contact_power_by_sector_w": [
+          217.01769846817925,
+          245.32428429240593,
+          250.62496850627338,
+          -69.57879432245875,
+          -18.20060713431224,
+          -64.89125929878777
+        ],
+        "modeled_stored_heater_energy_j": 61384.28820434876,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 19.0,
+        "commanded_electrical_power_w": 0.0,
+        "modeled_nickel_contact_power_w": 506.8668851111197,
+        "modeled_contact_power_by_sector_w": [
+          214.80849190777002,
+          244.53982411882197,
+          247.74095654437457,
+          -85.83449833023448,
+          -32.7721432733481,
+          -81.61574585626418
+        ],
+        "modeled_stored_heater_energy_j": 67811.66717881561,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      },
+      {
+        "time_s": 24.0,
+        "commanded_electrical_power_w": 0.0,
+        "modeled_nickel_contact_power_w": 478.2871043682706,
+        "modeled_contact_power_by_sector_w": [
+          197.06762854541756,
+          231.76638559831184,
+          226.76678117764925,
+          -72.84806144699732,
+          -34.644793406916975,
+          -69.82083609919387
+        ],
+        "modeled_stored_heater_energy_j": 65363.904050669225,
+        "planes": [
+          {
+            "number": 1,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 2,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 3,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 4,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 5,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 6,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 7,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 8,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 9,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          },
+          {
+            "number": 10,
+            "rayleigh_to_threshold_ratio": null,
+            "angular_mixing_ratio": null
+          }
+        ],
+        "flow_inertia": null,
+        "modeled_separator_heat_flow_by_interface_w": null,
+        "modeled_separator_heat_input_by_interface_w": null,
+        "modeled_stored_separator_energy_j": 0.0
+      }
+    ]
+  }
+}

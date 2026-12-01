@@ -514,6 +514,7 @@ details[open] > summary::before { content: "−"; }
   text-transform: uppercase;
 }
 .result-group dl { display: grid; margin: 0; }
+.result-group dl[hidden] { display: none; }
 .result-group dl div {
   display: flex;
   flex-wrap: wrap;
@@ -525,6 +526,7 @@ details[open] > summary::before { content: "−"; }
   border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 70%, transparent);
 }
 .result-group dl div:last-child { border-bottom: 0; }
+.result-group dl div[hidden] { display: none; }
 .result-group dt { color: var(--color-muted); font-size: var(--fs-md); }
 .result-group dd {
   margin: 0 0 0 auto;
@@ -623,6 +625,7 @@ details[open] > summary::before { content: "−"; }
   font-size: var(--fs-sm);
 }
 .chart-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chart-legend span[hidden] { display: none; }
 .chart-legend span::before {
   content: "";
   width: 24px;
@@ -669,6 +672,17 @@ details[open] > summary::before { content: "−"; }
 .sci-chart .series-line.series-neutral { stroke: var(--color-ink); stroke-width: 1.75; }
 .sci-chart .series-line.series-reference { stroke: var(--chart-reference); stroke-width: 1.75; stroke-dasharray: 10 4 2 4; }
 .sci-chart .series-marker { stroke-width: 1.5; }
+.kit-rig-geometry-figure { margin: var(--space-4) 0; }
+.kit-rig-geometry { display: block; width: 100%; min-height: 98px; }
+.kit-rig-tube { fill: var(--color-rule); }
+.kit-rig-heated { fill: color-mix(in srgb, var(--color-data-2) 65%, var(--color-surface)); }
+.kit-rig-mark { stroke: var(--color-muted); stroke-width: 1; }
+.kit-rig-text { fill: var(--color-muted); font: 600 12px var(--font-body); text-anchor: middle; }
+.kit-rig-selected { fill: var(--color-ink); stroke-width: 2; color: var(--color-ink); }
+.kit-rig-mark.kit-rig-selected { stroke: var(--color-ink); }
+.kit-rig-mark.kit-rig-active { stroke: var(--color-data-2); stroke-width: 3; }
+.kit-rig-text.kit-rig-active { fill: var(--color-data-2); font-weight: 800; }
+.kit-rig-plane-select { display: inline-flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0; }
 
 /* ── tablolar (table-presets.css, uygulama ölçeği) ─────────────────── */
 

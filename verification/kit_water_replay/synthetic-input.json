@@ -1,0 +1,500 @@
+{
+  "source": "Synthetic KIT replay validation",
+  "duration_s": 24.0,
+  "time_origin_s": 1200.0,
+  "prehistory_duration_s": 32.0,
+  "outlet_hold_up_volume_m3": 0.00025,
+  "maximum_calorimetry_gap_s": 6.0,
+  "include_diagnostics": true,
+  "heater_contact_resistance_m2_k_w": 3.2258e-05,
+  "pressure_taps": {
+    "upstream_adapter": {
+      "tap_bore_diameter_m": 0.022,
+      "straight_length_m": 0.12,
+      "absolute_roughness_m": 4e-05,
+      "local_loss_coefficient": 0.4
+    },
+    "downstream_adapter": {
+      "tap_bore_diameter_m": 0.022,
+      "straight_length_m": 0.05,
+      "absolute_roughness_m": 4e-05,
+      "local_loss_coefficient": 0.25
+    }
+  },
+  "clock_offsets_s": {
+    "water.outlet_temperature_k": 0.25,
+    "heater.2.piece.2.temperature_k": -0.125,
+    "water.mixed_outlet_temperature_k": 0.375
+  },
+  "temperature_sensor_response": {
+    "pm.9.90.junction_temperature_k": {
+      "time_constant_s": 2.0,
+      "mount_conductance_fraction": 0.04,
+      "mount_temperature_k": 288.15
+    },
+    "water.mixed_outlet_temperature_k": {
+      "time_constant_s": 0.75
+    }
+  },
+  "samples": [
+    {
+      "time_s": 1168.0,
+      "channel": "heater.1.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "heater.2.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "heater.3.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.0,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1168.0,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.12,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.1.power_w",
+      "value": 600.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.2.power_w",
+      "value": 750.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.3.power_w",
+      "value": 700.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.0,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1171.0,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.12,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.1.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.2.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.3.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.0,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1195.0,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.12,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1199.625,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 291.73486319192364,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1199.75,
+      "channel": "water.outlet_temperature_k",
+      "value": 291.77493244068415,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1200.0,
+      "channel": "pm.9.90.junction_temperature_k",
+      "value": 294.8410909978246,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1200.125,
+      "channel": "heater.2.piece.2.temperature_k",
+      "value": 295.9958234355594,
+      "expanded_uncertainty": 0.5
+    },
+    {
+      "time_s": 1201.625,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 291.737143320163,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1201.75,
+      "channel": "water.outlet_temperature_k",
+      "value": 291.76574123938207,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1202.0,
+      "channel": "pm.9.90.junction_temperature_k",
+      "value": 294.789001302752,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1202.0,
+      "channel": "pressure.raw_taps_pa",
+      "value": 639.4443343168859,
+      "expanded_uncertainty": 12.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.1.power_w",
+      "value": 700.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.2.power_w",
+      "value": 850.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.3.power_w",
+      "value": 740.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.0,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1203.25,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.12,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1205.125,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 291.722559195033,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1205.25,
+      "channel": "water.outlet_temperature_k",
+      "value": 291.77440176267163,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1205.5,
+      "channel": "pressure.raw_taps_pa",
+      "value": 639.1702782331912,
+      "expanded_uncertainty": 12.0
+    },
+    {
+      "time_s": 1205.625,
+      "channel": "heater.2.piece.2.temperature_k",
+      "value": 296.33899810214797,
+      "expanded_uncertainty": 0.5
+    },
+    {
+      "time_s": 1209.25,
+      "channel": "pm.9.90.junction_temperature_k",
+      "value": 295.41278266414355,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1209.25,
+      "channel": "pressure.raw_taps_pa",
+      "value": 638.5545460435951,
+      "expanded_uncertainty": 12.0
+    },
+    {
+      "time_s": 1209.375,
+      "channel": "heater.2.piece.2.temperature_k",
+      "value": 297.1096264920785,
+      "expanded_uncertainty": 0.5
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.1.power_w",
+      "value": 700.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.2.power_w",
+      "value": 850.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.3.power_w",
+      "value": 740.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.5,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1213.0,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.14,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1213.625,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 291.88802334787067,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1213.75,
+      "channel": "water.outlet_temperature_k",
+      "value": 292.0036357614387,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1214.0,
+      "channel": "pm.9.90.junction_temperature_k",
+      "value": 296.2238145793412,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1214.125,
+      "channel": "heater.2.piece.2.temperature_k",
+      "value": 298.0424990616226,
+      "expanded_uncertainty": 0.5
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.1.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.2.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.3.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.4.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.5.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "heater.6.power_w",
+      "value": 0.0,
+      "expanded_uncertainty": 2.0
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "water.inlet_temperature_k",
+      "value": 291.5,
+      "expanded_uncertainty": 0.04
+    },
+    {
+      "time_s": 1218.0,
+      "channel": "water.mass_flow_kg_s",
+      "value": 0.14,
+      "expanded_uncertainty": 0.002
+    },
+    {
+      "time_s": 1218.625,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 292.16878854457235,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1218.75,
+      "channel": "water.outlet_temperature_k",
+      "value": 292.43463355774327,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1219.0,
+      "channel": "pm.9.90.junction_temperature_k",
+      "value": 296.9993170803425,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1219.0,
+      "channel": "pressure.raw_taps_pa",
+      "value": 828.5198454607184,
+      "expanded_uncertainty": 12.0
+    },
+    {
+      "time_s": 1223.625,
+      "channel": "water.mixed_outlet_temperature_k",
+      "value": 292.4286291847795,
+      "expanded_uncertainty": 0.1
+    },
+    {
+      "time_s": 1223.75,
+      "channel": "water.outlet_temperature_k",
+      "value": 292.46109855718146,
+      "expanded_uncertainty": 0.2
+    },
+    {
+      "time_s": 1224.0,
+      "channel": "pressure.raw_taps_pa",
+      "value": 828.6605764504916,
+      "expanded_uncertainty": 12.0
+    },
+    {
+      "time_s": 1224.125,
+      "channel": "heater.2.piece.2.temperature_k",
+      "value": 298.35396528923906,
+      "expanded_uncertainty": 0.5
+    },
+    {
+      "time_s": 1226.0,
+      "channel": "water.outlet_temperature_k",
+      "value": 291.0
+    }
+  ],
+  "axial_cells": 16,
+  "radial_cells": 4,
+  "harmonics": 12,
+  "time_step_s": 0.25
+}

@@ -1,0 +1,384 @@
+{
+  "cells": 24,
+  "isothermal_source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+    "sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 60,
+    "pdf_page": 78,
+    "figure": "3.10, upper panel, blue water series",
+    "bulk_temperature_k": 293.15,
+    "horizontal_axis": "Darcy factor from Eq. (2.22), inverted to infer Reynolds number",
+    "vertical_axis": "Experimental Darcy friction factor",
+    "one_figure_coordinate_step_pt": 0.24
+  },
+  "isothermal_points": [
+    {
+      "reynolds": 31168.68751568302,
+      "experimental_darcy_factor": 0.02294900488044186,
+      "plotted_half_interval": 0.0011308246001336412,
+      "figure_x_pt": 158.88,
+      "figure_y_pt": 132.598999,
+      "filonenko_darcy_factor": 0.023390243924296072
+    },
+    {
+      "reynolds": 33299.130680703995,
+      "experimental_darcy_factor": 0.02248338366024681,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 157.68,
+      "figure_y_pt": 133.43898,
+      "filonenko_darcy_factor": 0.023020781403003954
+    },
+    {
+      "reynolds": 35135.90185898688,
+      "experimental_darcy_factor": 0.02208425317397887,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.72,
+      "figure_y_pt": 134.159012,
+      "filonenko_darcy_factor": 0.022727153280834547
+    },
+    {
+      "reynolds": 36597.16929282339,
+      "experimental_darcy_factor": 0.021818188738613006,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.0,
+      "figure_y_pt": 134.638992,
+      "filonenko_darcy_factor": 0.022508049683064982
+    }
+  ],
+  "isothermal_ratio": 0.9747136160242996,
+  "isothermal_inside_plotted_interval": 4,
+  "groups": {
+    "within_isothermal_range": {
+      "runs": 11,
+      "scores": {
+        "nominal_pressure_pa": {
+          "bias_pa": 119.44115122502639,
+          "mae_pa": 119.44115122502639,
+          "within_pressure_uncertainty": 0
+        },
+        "nickel_only_pressure_pa": {
+          "bias_pa": 119.57167566347458,
+          "mae_pa": 119.57167566347458,
+          "within_pressure_uncertainty": 0
+        },
+        "isothermal_ratio_pressure_pa": {
+          "bias_pa": 32.928328290065565,
+          "mae_pa": 33.73567264226961,
+          "within_pressure_uncertainty": 2
+        }
+      },
+      "mean_flow_shift_percent": -1.9276821779314213,
+      "equivalent_flow_within_expanded_uncertainty": 11,
+      "maximum_flow_verification_residual_pa": 1.7333996534052858,
+      "mean_net_heat_change_w_at_equivalent_flow": -102.8644023628114,
+      "mean_equivalent_bore_change_mm": 0.12447715894098668
+    },
+    "above_isothermal_range": {
+      "runs": 6,
+      "scores": {
+        "nominal_pressure_pa": {
+          "bias_pa": 174.2142380102679,
+          "mae_pa": 174.2142380102679,
+          "within_pressure_uncertainty": 0
+        },
+        "nickel_only_pressure_pa": {
+          "bias_pa": 164.9214834508548,
+          "mae_pa": 164.9214834508548,
+          "within_pressure_uncertainty": 0
+        },
+        "isothermal_ratio_pressure_pa": {
+          "bias_pa": 70.81671959632907,
+          "mae_pa": 70.81671959632907,
+          "within_pressure_uncertainty": 0
+        }
+      },
+      "mean_flow_shift_percent": -2.409937185644828,
+      "equivalent_flow_within_expanded_uncertainty": 4,
+      "maximum_flow_verification_residual_pa": 2.1509176781673887,
+      "mean_net_heat_change_w_at_equivalent_flow": -126.20475375135,
+      "mean_equivalent_bore_change_mm": 0.1569965906744059
+    },
+    "all_high": {
+      "runs": 17,
+      "scores": {
+        "nominal_pressure_pa": {
+          "bias_pa": 138.77282891393517,
+          "mae_pa": 138.77282891393517,
+          "within_pressure_uncertainty": 0
+        },
+        "nickel_only_pressure_pa": {
+          "bias_pa": 135.5774901766676,
+          "mae_pa": 135.5774901766676,
+          "within_pressure_uncertainty": 0
+        },
+        "isothermal_ratio_pressure_pa": {
+          "bias_pa": 46.30070169227621,
+          "mae_pa": 46.82310097899648,
+          "within_pressure_uncertainty": 2
+        }
+      },
+      "mean_flow_shift_percent": -2.0978898277126237,
+      "equivalent_flow_within_expanded_uncertainty": 15,
+      "maximum_flow_verification_residual_pa": 2.1509176781673887,
+      "mean_net_heat_change_w_at_equivalent_flow": -111.10217344111913,
+      "mean_equivalent_bore_change_mm": 0.13595460543513463
+    }
+  },
+  "runs": [
+    {
+      "source_row": 14,
+      "reported_reynolds": 30569.633548013433,
+      "reference_pa": 3452.8536,
+      "pressure_expanded_uncertainty_pa": 14.270509685649303,
+      "nominal_pressure_pa": 3564.772118668654,
+      "nickel_only_pressure_pa": 3564.141880009754,
+      "isothermal_ratio_pressure_pa": 3474.6656949633348,
+      "reported_flow_kg_s": 0.43049012173668666,
+      "flow_expanded_uncertainty_kg_s": 0.010558600323928878,
+      "equivalent_flow_shift_fraction": -0.017893979099535273,
+      "equivalent_flow_verified_pressure_pa": 3453.624715527025,
+      "equivalent_flow_net_heat_change_w": -65.08710155028484,
+      "equivalent_bore_change_mm": 0.11522326118089399
+    },
+    {
+      "source_row": 15,
+      "reported_reynolds": 34875.81412462983,
+      "reference_pa": 4362.9862,
+      "pressure_expanded_uncertainty_pa": 15.060858393417925,
+      "nominal_pressure_pa": 4542.30721388603,
+      "nickel_only_pressure_pa": 4535.404463433892,
+      "isothermal_ratio_pressure_pa": 4427.48689962674,
+      "reported_flow_kg_s": 0.49307344928748864,
+      "flow_expanded_uncertainty_kg_s": 0.012030307993218501,
+      "equivalent_flow_shift_fraction": -0.022447711169802487,
+      "equivalent_flow_verified_pressure_pa": 4364.544783442136,
+      "equivalent_flow_net_heat_change_w": -81.7483167164778,
+      "equivalent_bore_change_mm": 0.1456185801678271
+    },
+    {
+      "source_row": 25,
+      "reported_reynolds": 30543.253196839443,
+      "reference_pa": 3335.82019,
+      "pressure_expanded_uncertainty_pa": 14.171407173281812,
+      "nominal_pressure_pa": 3445.3144718643453,
+      "nickel_only_pressure_pa": 3448.275409303716,
+      "isothermal_ratio_pressure_pa": 3358.243715265939,
+      "reported_flow_kg_s": 0.42534064548044814,
+      "flow_expanded_uncertainty_kg_s": 0.010464073533121152,
+      "equivalent_flow_shift_fraction": -0.018128004616032034,
+      "equivalent_flow_verified_pressure_pa": 3336.582799888216,
+      "equivalent_flow_net_heat_change_w": -93.76671453232666,
+      "equivalent_bore_change_mm": 0.11666392866751737
+    },
+    {
+      "source_row": 26,
+      "reported_reynolds": 35298.304545020146,
+      "reference_pa": 4325.1198,
+      "pressure_expanded_uncertainty_pa": 15.027329734304756,
+      "nominal_pressure_pa": 4503.202780327963,
+      "nickel_only_pressure_pa": 4499.659975100056,
+      "isothermal_ratio_pressure_pa": 4389.389379223836,
+      "reported_flow_kg_s": 0.4938113440483065,
+      "flow_expanded_uncertainty_kg_s": 0.012043554784801328,
+      "equivalent_flow_shift_fraction": -0.02249758005748259,
+      "equivalent_flow_verified_pressure_pa": 4326.668710478698,
+      "equivalent_flow_net_heat_change_w": -116.60709967604362,
+      "equivalent_bore_change_mm": 0.14587521313248406
+    },
+    {
+      "source_row": 34,
+      "reported_reynolds": 30582.286740570635,
+      "reference_pa": 3193.65802,
+      "pressure_expanded_uncertainty_pa": 14.051790510741283,
+      "nominal_pressure_pa": 3300.0972068884003,
+      "nickel_only_pressure_pa": 3307.591647883155,
+      "isothermal_ratio_pressure_pa": 3216.7190347299966,
+      "reported_flow_kg_s": 0.41923510165103745,
+      "flow_expanded_uncertainty_kg_s": 0.010353075109406938,
+      "equivalent_flow_shift_fraction": -0.018417746932386847,
+      "equivalent_flow_verified_pressure_pa": 3194.409004428744,
+      "equivalent_flow_net_heat_change_w": -133.2570318430553,
+      "equivalent_bore_change_mm": 0.11843407183991655
+    },
+    {
+      "source_row": 35,
+      "reported_reynolds": 35665.36575623082,
+      "reference_pa": 4253.3935,
+      "pressure_expanded_uncertainty_pa": 14.963968408827965,
+      "nominal_pressure_pa": 4440.57573483634,
+      "nickel_only_pressure_pa": 4441.73465283173,
+      "isothermal_ratio_pressure_pa": 4328.369602787018,
+      "reported_flow_kg_s": 0.49387377888119294,
+      "flow_expanded_uncertainty_kg_s": 0.012044527796263587,
+      "equivalent_flow_shift_fraction": -0.023999392549457155,
+      "equivalent_flow_verified_pressure_pa": 4255.126899653405,
+      "equivalent_flow_net_heat_change_w": -173.64123684299557,
+      "equivalent_bore_change_mm": 0.15574583600538525
+    },
+    {
+      "source_row": 41,
+      "reported_reynolds": 30080.299306599904,
+      "reference_pa": 2316.0557,
+      "pressure_expanded_uncertainty_pa": 13.335278187172735,
+      "nominal_pressure_pa": 2380.756877844775,
+      "nickel_only_pressure_pa": 2380.960636090691,
+      "isothermal_ratio_pressure_pa": 2320.5956600966733,
+      "reported_flow_kg_s": 0.3506592567811831,
+      "flow_expanded_uncertainty_kg_s": 0.009120541787851313,
+      "equivalent_flow_shift_fraction": -0.01549214970755275,
+      "equivalent_flow_verified_pressure_pa": 2316.441211909725,
+      "equivalent_flow_net_heat_change_w": -56.06068126749324,
+      "equivalent_bore_change_mm": 0.09947847509783614
+    },
+    {
+      "source_row": 42,
+      "reported_reynolds": 35221.11816520233,
+      "reference_pa": 3054.0378,
+      "pressure_expanded_uncertainty_pa": 13.935320408288613,
+      "nominal_pressure_pa": 3174.600053718488,
+      "nickel_only_pressure_pa": 3169.7145716729465,
+      "isothermal_ratio_pressure_pa": 3094.3720632293484,
+      "reported_flow_kg_s": 0.41209011625070663,
+      "flow_expanded_uncertainty_kg_s": 0.01021854542378642,
+      "equivalent_flow_shift_fraction": -0.021588571591362737,
+      "equivalent_flow_verified_pressure_pa": 3055.0458811015997,
+      "equivalent_flow_net_heat_change_w": -78.22668181036624,
+      "equivalent_bore_change_mm": 0.1399510564148755
+    },
+    {
+      "source_row": 43,
+      "reported_reynolds": 39913.35041151299,
+      "reference_pa": 3808.8764,
+      "pressure_expanded_uncertainty_pa": 14.575663214434561,
+      "nominal_pressure_pa": 3988.4234179748455,
+      "nickel_only_pressure_pa": 3977.265808033616,
+      "isothermal_ratio_pressure_pa": 3887.6225620208684,
+      "reported_flow_kg_s": 0.46829891603564905,
+      "flow_expanded_uncertainty_kg_s": 0.011251026205633688,
+      "equivalent_flow_shift_fraction": -0.025535842482645843,
+      "equivalent_flow_verified_pressure_pa": 3810.6608968988876,
+      "equivalent_flow_net_heat_change_w": -92.25931107376255,
+      "equivalent_bore_change_mm": 0.16662902827089057
+    },
+    {
+      "source_row": 44,
+      "reported_reynolds": 41887.900901499,
+      "reference_pa": 4148.1029,
+      "pressure_expanded_uncertainty_pa": 14.871289747386792,
+      "nominal_pressure_pa": 4353.962308967428,
+      "nickel_only_pressure_pa": 4339.687712930327,
+      "isothermal_ratio_pressure_pa": 4243.920809094997,
+      "reported_flow_kg_s": 0.49187311867915956,
+      "flow_expanded_uncertainty_kg_s": 0.01200281104504881,
+      "equivalent_flow_shift_fraction": -0.026798453221450136,
+      "equivalent_flow_verified_pressure_pa": 4150.253817678167,
+      "equivalent_flow_net_heat_change_w": -96.58399055086511,
+      "equivalent_bore_change_mm": 0.17525878051069532
+    },
+    {
+      "source_row": 53,
+      "reported_reynolds": 34840.53580607182,
+      "reference_pa": 2932.5709,
+      "pressure_expanded_uncertainty_pa": 13.834717918196512,
+      "nominal_pressure_pa": 3031.374408578122,
+      "nickel_only_pressure_pa": 3029.774704192995,
+      "isothermal_ratio_pressure_pa": 2954.787305936578,
+      "reported_flow_kg_s": 0.40389729826037196,
+      "flow_expanded_uncertainty_kg_s": 0.01006966604370481,
+      "equivalent_flow_shift_fraction": -0.018544302025401138,
+      "equivalent_flow_verified_pressure_pa": 2933.278616915195,
+      "equivalent_flow_net_heat_change_w": -95.53814660759963,
+      "equivalent_bore_change_mm": 0.11970896527513722
+    },
+    {
+      "source_row": 54,
+      "reported_reynolds": 39695.20808253037,
+      "reference_pa": 3708.67821,
+      "pressure_expanded_uncertainty_pa": 14.489260171471953,
+      "nominal_pressure_pa": 3860.0913065586647,
+      "nickel_only_pressure_pa": 3852.4494264970836,
+      "isothermal_ratio_pressure_pa": 3762.558004280026,
+      "reported_flow_kg_s": 0.46216881252678654,
+      "flow_expanded_uncertainty_kg_s": 0.011137143414260723,
+      "equivalent_flow_shift_fraction": -0.02226616995312458,
+      "equivalent_flow_verified_pressure_pa": 3709.987542428571,
+      "equivalent_flow_net_heat_change_w": -114.72604275806134,
+      "equivalent_bore_change_mm": 0.14466357531659618
+    },
+    {
+      "source_row": 55,
+      "reported_reynolds": 42122.76201359284,
+      "reference_pa": 4124.7878,
+      "pressure_expanded_uncertainty_pa": 14.850846173917294,
+      "nominal_pressure_pa": 4306.7894788473495,
+      "nickel_only_pressure_pa": 4295.470111041386,
+      "isothermal_ratio_pressure_pa": 4197.9651737875265,
+      "reported_flow_kg_s": 0.4912620597489031,
+      "flow_expanded_uncertainty_kg_s": 0.011990417478177287,
+      "equivalent_flow_shift_fraction": -0.023963880566882922,
+      "equivalent_flow_verified_pressure_pa": 4126.485470891901,
+      "equivalent_flow_net_heat_change_w": -123.29345152037968,
+      "equivalent_bore_change_mm": 0.15614997710380538
+    },
+    {
+      "source_row": 60,
+      "reported_reynolds": 30414.076149623073,
+      "reference_pa": 2199.4299,
+      "pressure_expanded_uncertainty_pa": 13.243050266009703,
+      "nominal_pressure_pa": 2251.850348195876,
+      "nickel_only_pressure_pa": 2257.564677833847,
+      "isothermal_ratio_pressure_pa": 2194.989506062878,
+      "reported_flow_kg_s": 0.34526763434000846,
+      "flow_expanded_uncertainty_kg_s": 0.009032286084157588,
+      "equivalent_flow_shift_fraction": -0.013291544221502472,
+      "equivalent_flow_verified_pressure_pa": 2199.696519556397,
+      "equivalent_flow_net_heat_change_w": -95.51349365643637,
+      "equivalent_bore_change_mm": 0.0850052189549852
+    },
+    {
+      "source_row": 61,
+      "reported_reynolds": 35492.05422953097,
+      "reference_pa": 2920.4974,
+      "pressure_expanded_uncertainty_pa": 13.824752295879897,
+      "nominal_pressure_pa": 3025.424458666297,
+      "nickel_only_pressure_pa": 3026.888823945439,
+      "isothermal_ratio_pressure_pa": 2949.0157592683804,
+      "reported_flow_kg_s": 0.4065638723998199,
+      "flow_expanded_uncertainty_kg_s": 0.01012637206296115,
+      "equivalent_flow_shift_fraction": -0.019744057601940868,
+      "equivalent_flow_verified_pressure_pa": 2921.2964333025448,
+      "equivalent_flow_net_heat_change_w": -142.06192148784612,
+      "equivalent_bore_change_mm": 0.1275441416139951
+    },
+    {
+      "source_row": 62,
+      "reported_reynolds": 40140.12844280754,
+      "reference_pa": 3668.9609,
+      "pressure_expanded_uncertainty_pa": 14.455118464428281,
+      "nominal_pressure_pa": 3820.415882501111,
+      "nickel_only_pressure_pa": 3816.3480560882253,
+      "isothermal_ratio_pressure_pa": 3723.916580800076,
+      "reported_flow_kg_s": 0.46263785215753267,
+      "flow_expanded_uncertainty_kg_s": 0.01115752709863456,
+      "equivalent_flow_shift_fraction": -0.02251782557851123,
+      "equivalent_flow_verified_pressure_pa": 3670.28331493921,
+      "equivalent_flow_net_heat_change_w": -161.862698309219,
+      "equivalent_bore_change_mm": 0.1462446957662053
+    },
+    {
+      "source_row": 63,
+      "reported_reynolds": 42343.11881499058,
+      "reference_pa": 4048.4707,
+      "pressure_expanded_uncertainty_pa": 14.784010364806068,
+      "nominal_pressure_pa": 4223.479943212209,
+      "nickel_only_pressure_pa": 4216.184696114491,
+      "isothermal_ratio_pressure_pa": 4116.79409759448,
+      "reported_flow_kg_s": 0.48906493275246515,
+      "flow_expanded_uncertainty_kg_s": 0.011654828905349593,
+      "equivalent_flow_shift_fraction": -0.023514059336074977,
+      "equivalent_flow_verified_pressure_pa": 4050.069718875544,
+      "equivalent_flow_net_heat_change_w": -168.50302829581233,
+      "equivalent_bore_change_mm": 0.15303348707824266
+    }
+  ]
+}

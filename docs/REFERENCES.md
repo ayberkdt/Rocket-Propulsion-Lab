@@ -1,5 +1,51 @@
 # Engineering references
 
+## Laboratory water and wall transport
+
+- JCGM 100:2008, guide to uncertainty in measurement and the role of covariance.
+  <https://doi.org/10.59161/JCGM100-2008E>
+- Laube, KIT heated-tube geometry, sensor reduction and water experiments.
+  <https://publikationen.bibliothek.kit.edu/1000171445/153051136>
+- Laube, Dietrich, Marocco and Wetzel, published measurement archive.
+  <https://doi.org/10.35097/1421>
+- NOV, Kenics KM static mixer product documentation.
+  <https://www.nov.com/products/km-mixers>
+- Creative Commons BY-NC 4.0, licence for the KIT measurement archive.
+  <https://creativecommons.org/licenses/by-nc/4.0/>
+- Schmidt and Sparrow, turbulent water experiments with circumferential
+  nonuniform heating. <https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/>
+- Reid et al., experimental evidence of buoyancy-driven secondary flow in a
+  heated water tube. <https://repository.up.ac.za/items/797429d7-489f-4891-96dc-449734e71acb>
+- Van der Heijde et al., University of Liège transient water-pipe experiments.
+  <https://doi.org/10.1016/j.enconman.2017.08.072>
+  <https://eta-publications.lbl.gov/sites/default/files/wetter_-_dynamic_equation.pdf>
+- Taylor, turbulent tracer dispersion in a straight pipe. Used as an
+  independent scale for the Liège water-pipe sensitivity comparison.
+  <https://doi.org/10.1098/rspa.1954.0130>
+- Pombo et al., first-order contact thermocouple response and separate
+  calibration of installed probes. <https://doi.org/10.3390/s24061741>
+- Rabin and Rittel, conductive response of solid-embedded thermocouples.
+  <https://www.andrew.cmu.edu/user/yr25/RabinPublications/Rabin_Pub222.pdf>
+- Special Metals, Nickel 200 and 201 properties.
+  <https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf>
+- Hydro, EN AW-6082 aluminum properties.
+  <https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf>
+- HALA, TEL-Z-SI thermal interface material.
+  <https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf>
+- NACA TM 1275, variable-property laminar boundary layer.
+  <https://ntrs.nasa.gov/citations/19930093950>
+- NASA, laminar flat plate verification case.
+  <https://www.grc.nasa.gov/www/wind/valid/fplam/fplam.html>
+- SciPy, collocation solver for the laminar wall-layer boundary-value problem.
+  <https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html>
+- NIST ThermoML, CO₂ and argon viscosity measurements for the transport holdouts.
+  <https://trc.nist.gov/ThermoML/10.1016/j.jct.2015.04.015.html>
+  <https://trc.nist.gov/ThermoML/10.1021/je900279z.html>
+- Published water viscosity measurements used in the transport holdout.
+  <https://doi.org/10.1186/s40517-025-00339-4>
+
+## General references
+
 - **SETZMANN-WAGNER-1991-CH4-NIST-MIRROR**: Official NIST-hosted copy of
   Setzmann and Wagner's 1991 methane reference EOS paper; the model's original
   NIST DOI/PDF reference remains registered separately. Accessed 2026-10-29.

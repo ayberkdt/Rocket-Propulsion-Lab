@@ -9,6 +9,23 @@ gas-wall-coolant regenerative cooling) and :mod:`.transpiration`
 (porous-wall cooling).
 """
 
-from . import conduction, convection, radiation, regen_chamber, transpiration
+from . import (
+    annular_wall,
+    conduction,
+    convection,
+    kit_heater,
+    kit_water_replay,
+    kit_water_rig,
+    kit_water_transient,
+    radiation,
+    regen_chamber,
+    transpiration,
+    wall_layer,
+    wall_tube,
+)
 
-__all__ = ["conduction", "convection", "radiation", "regen_chamber", "transpiration"]
+__all__ = [
+    "annular_wall", "conduction", "convection", "kit_heater", "kit_water_replay", "kit_water_rig", "kit_water_transient",
+    "radiation", "regen_chamber",
+    "transpiration", "wall_layer", "wall_tube",
+]

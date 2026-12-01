@@ -133,6 +133,15 @@ class HttpContractTests(unittest.TestCase):
         self.assertEqual(body["error"]["field"], "upstream_mach")
         self.assertIn("message", body["error"])
 
+    def test_wall_transport_and_tube_observation_over_http(self) -> None:
+        status, catalog = self.post("/api/v1/wall-transport", {})
+        self.assertEqual(status, 200, catalog)
+        self.assertEqual(len(catalog["data"]["catalog"]), 5)
+        status, tube = self.post("/api/v1/variable-wall-tube", {"cells": 8, "sample_positions_m": [1.12]})
+        self.assertEqual(status, 200, tube)
+        self.assertEqual(tube["data"]["observations"][0]["x_m"], 1.12)
+        self.assertGreater(tube["data"]["pressure_drop_pa"], 0.0)
+
     def test_duct_inverse_over_http_requires_branch_and_preserves_choking_margin(self) -> None:
         key = "stagnation_temperature_deficit_fraction"
         status, forward = self.post("/api/v1/duct-flow", {"model": "rayleigh", "mach": 2.0})
