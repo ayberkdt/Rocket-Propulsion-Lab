@@ -1,0 +1,5361 @@
+{
+  "numerical_convergence": {
+    "time_0p5_vs_0p25": {
+      "maximum_outlet_delta_k": 0.1096796040056347,
+      "maximum_pm9_junction_delta_k": 0.58850059933377
+    },
+    "time_0p25_vs_0p125": {
+      "maximum_outlet_delta_k": 0.061567057449565255,
+      "maximum_pm9_junction_delta_k": 0.33854407362383654
+    },
+    "time_0p125_vs_0p0625": {
+      "maximum_outlet_delta_k": 0.03261836216182701,
+      "maximum_pm9_junction_delta_k": 0.18368614831541663
+    },
+    "mesh_16x2_vs_32x4": {
+      "maximum_outlet_delta_k": 0.07417585238738411,
+      "maximum_pm9_junction_delta_k": 0.11767892671434765
+    },
+    "mesh_32x4_vs_64x8": {
+      "maximum_outlet_delta_k": 0.03933087257257739,
+      "maximum_pm9_junction_delta_k": 0.05909686553542315
+    },
+    "maximum_energy_balance_error_j": 3.140148692182265e-07
+  },
+  "trace": {
+    "time_coarse": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006218,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 290.99999999999983,
+        "upper_junction_k": 290.9999999999958,
+        "lower_junction_k": 290.9999999999958,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006283,
+        "stored_wall_energy_j": -1.2212729522543602e-09,
+        "stored_fluid_energy_j": -3.6905095305520775e-10,
+        "energy_residual_j": 1.677635396679769e-09
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 290.9999999999997,
+        "upper_junction_k": 290.9999999999907,
+        "lower_junction_k": 290.9999999999907,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.9827879006334,
+        "stored_wall_energy_j": -2.1780391521407614e-09,
+        "stored_fluid_energy_j": -8.778689122267193e-10,
+        "energy_residual_j": 3.2724405629655797e-09
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.3457025154948,
+        "upper_junction_k": 300.1351300115108,
+        "lower_junction_k": 291.4128017724431,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 390.19132169333295,
+        "stored_wall_energy_j": 1991.5460755119987,
+        "stored_fluid_energy_j": 529.7050686397403,
+        "energy_residual_j": 2.770093487924896e-09
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.0688665044418,
+        "upper_junction_k": 305.5803946535512,
+        "lower_junction_k": 292.42170656034153,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 384.4428757231555,
+        "stored_wall_energy_j": 3372.6059997577368,
+        "stored_fluid_energy_j": 1347.1905299755158,
+        "energy_residual_j": 2.5097506295423955e-09
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 292.9378419914565,
+        "upper_junction_k": 308.9972979140041,
+        "lower_junction_k": 293.68928022953685,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 380.3678395904992,
+        "stored_wall_energy_j": 4349.141976130009,
+        "stored_fluid_energy_j": 2144.0802487506544,
+        "energy_residual_j": 2.090928319375962e-09
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.7632124511236,
+        "upper_junction_k": 311.2114202828508,
+        "lower_junction_k": 294.9209021172651,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 377.4898974124157,
+        "stored_wall_energy_j": 5046.662154392205,
+        "stored_fluid_energy_j": 2795.5145765998896,
+        "energy_residual_j": 6.048139766789973e-10
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.44673377846846,
+        "upper_junction_k": 312.6881162871493,
+        "lower_junction_k": 295.97710622893044,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 375.4740972646583,
+        "stored_wall_energy_j": 5546.176779060546,
+        "stored_fluid_energy_j": 3282.3704060966356,
+        "energy_residual_j": -3.055902197957039e-10
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 294.96865888232134,
+        "upper_junction_k": 313.6942994520032,
+        "lower_junction_k": 296.82119464868754,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 374.0659971047452,
+        "stored_wall_energy_j": 5903.270177546741,
+        "stored_fluid_energy_j": 3629.6374836180944,
+        "energy_residual_j": -1.8062564777210355e-09
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.34979269099733,
+        "upper_junction_k": 314.3893868540182,
+        "lower_junction_k": 297.46717857466956,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.08007786220196,
+        "stored_wall_energy_j": 6157.612273222653,
+        "stored_fluid_energy_j": 3871.633092722246,
+        "energy_residual_j": -2.0345396478660405e-09
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.6217553070558,
+        "upper_junction_k": 314.87333385164754,
+        "lower_junction_k": 297.94783973019855,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.39276837595236,
+        "stored_wall_energy_j": 6338.020000318346,
+        "stored_fluid_energy_j": 4038.34839260776,
+        "energy_residual_j": -2.5438566808588803e-09
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.81349319640685,
+        "upper_junction_k": 315.2117360520008,
+        "lower_junction_k": 298.2987316599493,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.9152723915587,
+        "stored_wall_energy_j": 6465.48084794738,
+        "stored_fluid_energy_j": 4152.520504155714,
+        "energy_residual_j": -2.7175701688975096e-09
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 295.94775016966196,
+        "upper_junction_k": 315.44880098178123,
+        "lower_junction_k": 298.55147175579145,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.5836086650293,
+        "stored_wall_energy_j": 6555.208927181046,
+        "stored_fluid_energy_j": 4230.439306526344,
+        "energy_residual_j": -3.221430233679712e-09
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.04134424866646,
+        "upper_junction_k": 315.61487445130507,
+        "lower_junction_k": 298.73173393478163,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.3540313540288,
+        "stored_wall_energy_j": 6618.1718060253825,
+        "stored_fluid_energy_j": 4283.492989512137,
+        "energy_residual_j": -4.540197551250458e-09
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.1063761293763,
+        "upper_junction_k": 315.7311020869814,
+        "lower_junction_k": 298.8593499515858,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.1952299147657,
+        "stored_wall_energy_j": 6662.226234167159,
+        "stored_fluid_energy_j": 4319.555645270299,
+        "energy_residual_j": -4.73664840683341e-09
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.1514367919483,
+        "upper_junction_k": 315.8123198675827,
+        "lower_junction_k": 298.94917279822636,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.085538534693,
+        "stored_wall_energy_j": 6692.970540887387,
+        "stored_fluid_energy_j": 4344.036521226312,
+        "energy_residual_j": -5.294168659020215e-09
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.18258979259195,
+        "upper_junction_k": 315.86896927969195,
+        "lower_junction_k": 299.01210134605117,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.8606854823067,
+        "stored_wall_energy_j": 6714.375649743961,
+        "stored_fluid_energy_j": 4360.637338575932,
+        "energy_residual_j": -6.256414053495973e-09
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.032313190932,
+        "upper_junction_k": 305.99577292972145,
+        "lower_junction_k": 306.5316008479111,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 612.1495329620891,
+        "stored_wall_energy_j": 6248.44045540168,
+        "stored_fluid_energy_j": 4732.401657705439,
+        "energy_residual_j": -6.857590051367879e-09
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.8534940844368,
+        "upper_junction_k": 301.4612710480435,
+        "lower_junction_k": 309.6471372604074,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 613.7707177624627,
+        "stored_wall_energy_j": 6016.945494971526,
+        "stored_fluid_energy_j": 4994.451317720411,
+        "energy_residual_j": -7.226844900287688e-09
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.79592263024887,
+        "upper_junction_k": 299.42529560714104,
+        "lower_junction_k": 310.904372297831,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.5345855632734,
+        "stored_wall_energy_j": 5910.396675425598,
+        "stored_fluid_energy_j": 5192.553862496448,
+        "energy_residual_j": -7.49787432141602e-09
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.83219599094826,
+        "upper_junction_k": 298.54109021089704,
+        "lower_junction_k": 311.41179479361114,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8834318618478,
+        "stored_wall_energy_j": 5866.407046508819,
+        "stored_fluid_energy_j": 5315.950283931026,
+        "energy_residual_j": -7.807102520018816e-09
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.88155660853914,
+        "upper_junction_k": 298.16403630479545,
+        "lower_junction_k": 311.61872752842856,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.0449870557469,
+        "stored_wall_energy_j": 5850.3795737619075,
+        "stored_fluid_energy_j": 5377.921701447732,
+        "energy_residual_j": -7.958988135214895e-09
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.91066190668295,
+        "upper_junction_k": 298.00281779542877,
+        "lower_junction_k": 311.70221900731576,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1214591473174,
+        "stored_wall_energy_j": 5845.5195544843355,
+        "stored_fluid_energy_j": 5405.542321916236,
+        "energy_residual_j": -7.82983988756314e-09
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.9230967593381,
+        "upper_junction_k": 297.93296646727595,
+        "lower_junction_k": 311.73497247308376,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1574468333073,
+        "stored_wall_energy_j": 5844.7759891204005,
+        "stored_fluid_energy_j": 5418.368230982859,
+        "energy_residual_j": -8.779352356214076e-09
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.928219251854,
+        "upper_junction_k": 297.9025177163428,
+        "lower_junction_k": 311.74753412247486,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1733796012043,
+        "stored_wall_energy_j": 5845.447084818068,
+        "stored_fluid_energy_j": 5425.436936996026,
+        "energy_residual_j": -9.23682819120586e-09
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.9309585945327,
+        "upper_junction_k": 297.88945947672937,
+        "lower_junction_k": 311.7524459737574,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1793478535004,
+        "stored_wall_energy_j": 5846.513710228855,
+        "stored_fluid_energy_j": 5429.993804218936,
+        "energy_residual_j": -9.214090823661536e-09
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.93290897497326,
+        "upper_junction_k": 297.8841708400561,
+        "lower_junction_k": 311.754602580768,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1805602052711,
+        "stored_wall_energy_j": 5847.583269176477,
+        "stored_fluid_energy_j": 5433.139839141675,
+        "energy_residual_j": -1.0235453373752534e-08
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.93443859833127,
+        "upper_junction_k": 297.88232940743194,
+        "lower_junction_k": 311.7557939737119,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1797108393752,
+        "stored_wall_energy_j": 5848.511065097999,
+        "stored_fluid_energy_j": 5435.339378877811,
+        "energy_residual_j": -1.1116753739770502e-08
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.9356294331302,
+        "upper_junction_k": 297.88196409323933,
+        "lower_junction_k": 311.7566243512089,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1781521965046,
+        "stored_wall_energy_j": 5849.258886102556,
+        "stored_fluid_energy_j": 5436.867317293537,
+        "energy_residual_j": -1.1318661563564092e-08
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.93653004640794,
+        "upper_junction_k": 297.8821764948986,
+        "lower_junction_k": 311.75727821207823,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.176521862505,
+        "stored_wall_energy_j": 5849.834761799756,
+        "stored_fluid_energy_j": 5437.918030994988,
+        "energy_residual_j": -1.1567863111849874e-08
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.93719314090686,
+        "upper_junction_k": 297.88256555571786,
+        "lower_junction_k": 311.75780736177893,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1750883301312,
+        "stored_wall_energy_j": 5850.264438676263,
+        "stored_fluid_energy_j": 5438.633693615865,
+        "energy_residual_j": -1.1623342288658023e-08
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9376710201763,
+        "upper_junction_k": 297.8829618658246,
+        "lower_junction_k": 311.75822962460717,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1739303310404,
+        "stored_wall_energy_j": 5850.577628210647,
+        "stored_fluid_energy_j": 5439.11712746317,
+        "energy_residual_j": -1.2486452760640532e-08
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.93800965665474,
+        "upper_junction_k": 297.88330281193254,
+        "lower_junction_k": 311.758558096451,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.173041512351,
+        "stored_wall_energy_j": 5850.801819143839,
+        "stored_fluid_energy_j": 5439.441383502698,
+        "energy_residual_j": -1.350144884781912e-08
+      }
+    ],
+    "base": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006218,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 291.00000000000006,
+        "upper_junction_k": 290.9999999999966,
+        "lower_junction_k": 290.9999999999966,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006307,
+        "stored_wall_energy_j": -1.3675319345010146e-09,
+        "stored_fluid_energy_j": -5.035469382935004e-10,
+        "energy_residual_j": 1.857545591632134e-09
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 290.99999999999966,
+        "upper_junction_k": 290.999999999995,
+        "lower_junction_k": 290.999999999995,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.98278790063694,
+        "stored_wall_energy_j": -2.479489696595883e-09,
+        "stored_fluid_energy_j": -1.203447065219477e-09,
+        "energy_residual_j": 3.784654649261644e-09
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.2981124638231,
+        "upper_junction_k": 300.5414757957433,
+        "lower_junction_k": 291.3284019616732,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 389.9216533901252,
+        "stored_wall_energy_j": 2063.8374639459626,
+        "stored_fluid_energy_j": 499.9823579044287,
+        "energy_residual_j": 3.506556822685525e-09
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.037240599979,
+        "upper_junction_k": 306.0425900269254,
+        "lower_junction_k": 292.36597343321955,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 384.059251254959,
+        "stored_wall_energy_j": 3466.982411675644,
+        "stored_fluid_energy_j": 1364.182861029111,
+        "energy_residual_j": 3.185505192959681e-09
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 292.96782638630725,
+        "upper_junction_k": 309.3983874828283,
+        "lower_junction_k": 293.7177245241368,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 379.9565155588294,
+        "stored_wall_energy_j": 4446.431475045878,
+        "stored_fluid_energy_j": 2210.4091422361284,
+        "energy_residual_j": 3.1905074138194323e-09
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.84989549728795,
+        "upper_junction_k": 311.5376077548861,
+        "lower_junction_k": 295.0202295854397,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 377.10087652181954,
+        "stored_wall_energy_j": 5138.793598783021,
+        "stored_fluid_energy_j": 2884.0059179005193,
+        "energy_residual_j": 3.0640876502729952e-09
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.5564133824741,
+        "upper_junction_k": 312.94938896380984,
+        "lower_junction_k": 296.11475571637817,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 375.13086666062975,
+        "stored_wall_energy_j": 5628.965829992805,
+        "stored_fluid_energy_j": 3369.756127433944,
+        "energy_residual_j": 2.2082531359046698e-09
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 295.074985860641,
+        "upper_junction_k": 313.9025986263253,
+        "lower_junction_k": 296.96884139975407,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.77685513370466,
+        "stored_wall_energy_j": 5974.679273987707,
+        "stored_fluid_energy_j": 3705.2286549748396,
+        "energy_residual_j": 2.72393663180992e-09
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.44157771733364,
+        "upper_junction_k": 314.55471193335705,
+        "lower_junction_k": 297.60684173022867,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.843169754183,
+        "stored_wall_energy_j": 6217.209038342768,
+        "stored_fluid_energy_j": 3932.9475346672084,
+        "energy_residual_j": 2.3137545213103294e-09
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.6966965306975,
+        "upper_junction_k": 315.0037562466125,
+        "lower_junction_k": 298.07051796240813,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.20434282470717,
+        "stored_wall_energy_j": 6386.465856133172,
+        "stored_fluid_energy_j": 4086.3617956203725,
+        "energy_residual_j": 2.152773959096521e-09
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.8728234145155,
+        "upper_junction_k": 315.31385847977634,
+        "lower_junction_k": 298.40140860730816,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.7679008642319,
+        "stored_wall_energy_j": 6504.036307938242,
+        "stored_fluid_energy_j": 4189.284681354188,
+        "energy_residual_j": 1.9181243260391057e-09
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 295.9937760142303,
+        "upper_junction_k": 315.5280659741432,
+        "lower_junction_k": 298.6345559377146,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.47018034435837,
+        "stored_wall_energy_j": 6585.367077580995,
+        "stored_fluid_energy_j": 4258.137565429267,
+        "energy_residual_j": 1.91630533663556e-09
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.07651767674713,
+        "upper_junction_k": 315.6758339200932,
+        "lower_junction_k": 298.79731588135337,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.26778173591873,
+        "stored_wall_energy_j": 6641.425764047679,
+        "stored_fluid_energy_j": 4304.099785418728,
+        "energy_residual_j": 1.8426362657919526e-09
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.1329251942372,
+        "upper_junction_k": 315.77755696838756,
+        "lower_junction_k": 298.910142393936,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.1303821014805,
+        "stored_wall_energy_j": 6679.940809916667,
+        "stored_fluid_energy_j": 4334.731138547802,
+        "energy_residual_j": 1.406078808940947e-09
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.1712747532163,
+        "upper_junction_k": 315.84741257489685,
+        "lower_junction_k": 298.98792414204013,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.03717691533916,
+        "stored_wall_energy_j": 6706.326228253867,
+        "stored_fluid_energy_j": 4355.117990016013,
+        "energy_residual_j": 9.931682143360376e-10
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.1972864825911,
+        "upper_junction_k": 315.89526189028595,
+        "lower_junction_k": 299.04130706701557,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.8029664435188,
+        "stored_wall_energy_j": 6724.355239349179,
+        "stored_fluid_energy_j": 4368.671387045752,
+        "energy_residual_j": 4.938556230627e-10
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.0426024081966,
+        "upper_junction_k": 305.4072723303877,
+        "lower_junction_k": 307.0434750111979,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 612.3036127598807,
+        "stored_wall_energy_j": 6227.025279830162,
+        "stored_fluid_energy_j": 4746.164602638341,
+        "energy_residual_j": 8.185452315956354e-11
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.814211154078,
+        "upper_junction_k": 300.9137479316638,
+        "lower_junction_k": 310.05357751052634,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 613.9436984692678,
+        "stored_wall_energy_j": 5991.735246628632,
+        "stored_fluid_energy_j": 5011.685898028742,
+        "energy_residual_j": -7.403286872431636e-10
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.76259013940114,
+        "upper_junction_k": 299.06636961936493,
+        "lower_junction_k": 311.1317822887496,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.6518212261766,
+        "stored_wall_energy_j": 5892.157145916577,
+        "stored_fluid_energy_j": 5227.585082669317,
+        "energy_residual_j": -7.803464541211724e-10
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.8429311932429,
+        "upper_junction_k": 298.34528424329636,
+        "lower_junction_k": 311.5305420958979,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.9494244607688,
+        "stored_wall_energy_j": 5856.908400823765,
+        "stored_fluid_energy_j": 5348.919905718934,
+        "energy_residual_j": -4.120010999031365e-10
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.9026055966682,
+        "upper_junction_k": 298.06651113880946,
+        "lower_junction_k": 311.67858533166736,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.0817363972933,
+        "stored_wall_energy_j": 5846.444032418583,
+        "stored_fluid_energy_j": 5395.882543566503,
+        "energy_residual_j": -6.066329660825431e-10
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.92186388219744,
+        "upper_junction_k": 297.9551607734964,
+        "lower_junction_k": 311.7303432229167,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1425780690627,
+        "stored_wall_energy_j": 5844.107014140163,
+        "stored_fluid_energy_j": 5412.999987716185,
+        "energy_residual_j": -1.0122676030732691e-09
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.92687050060493,
+        "upper_junction_k": 297.90954594530353,
+        "lower_junction_k": 311.74716700235507,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1695297230959,
+        "stored_wall_energy_j": 5844.388634166253,
+        "stored_fluid_energy_j": 5421.642233554343,
+        "energy_residual_j": -1.6134436009451747e-09
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.9294191898052,
+        "upper_junction_k": 297.8910146388444,
+        "lower_junction_k": 311.7524576267194,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.179929286967,
+        "stored_wall_energy_j": 5845.4990947543665,
+        "stored_fluid_energy_j": 5427.384155571618,
+        "energy_residual_j": -1.470652932766825e-09
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.931609262081,
+        "upper_junction_k": 297.88390997514284,
+        "lower_junction_k": 311.75434357734343,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.182521765323,
+        "stored_wall_energy_j": 5846.761396613378,
+        "stored_fluid_energy_j": 5431.438026081422,
+        "energy_residual_j": -1.7671482055447996e-09
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.9334847598202,
+        "upper_junction_k": 297.8816122392985,
+        "lower_junction_k": 311.7553583841372,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1817579561844,
+        "stored_wall_energy_j": 5847.904147939469,
+        "stored_fluid_energy_j": 5434.271867914021,
+        "energy_residual_j": -2.241904439870268e-09
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.9349788109648,
+        "upper_junction_k": 297.88126369219174,
+        "lower_junction_k": 311.7561687484322,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1798315301298,
+        "stored_wall_energy_j": 5848.837805725933,
+        "stored_fluid_energy_j": 5436.218122081161,
+        "energy_residual_j": -2.306478563696146e-09
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.93610762193464,
+        "upper_junction_k": 297.8816266804243,
+        "lower_junction_k": 311.75689060607607,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1777476627236,
+        "stored_wall_energy_j": 5849.556389533829,
+        "stored_fluid_energy_j": 5437.534743588313,
+        "energy_residual_j": -2.6402631192468107e-09
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.93693002648286,
+        "upper_junction_k": 297.8821763027555,
+        "lower_junction_k": 311.7575149739069,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.175918968735,
+        "stored_wall_energy_j": 5850.087992525649,
+        "stored_fluid_energy_j": 5438.414591890984,
+        "energy_residual_j": -3.0004230211488903e-09
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.9375136890816,
+        "upper_junction_k": 297.8827042044681,
+        "lower_junction_k": 311.7580267127992,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1744616282878,
+        "stored_wall_energy_j": 5850.470279910201,
+        "stored_fluid_energy_j": 5438.996682903402,
+        "energy_residual_j": -4.255525709595531e-09
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9379197726185,
+        "upper_junction_k": 297.8831413349212,
+        "lower_junction_k": 311.75842639101654,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1733638817825,
+        "stored_wall_energy_j": 5850.739364304931,
+        "stored_fluid_energy_j": 5439.3785591100095,
+        "energy_residual_j": -4.53474058303982e-09
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.9381979279382,
+        "upper_junction_k": 297.88347746060305,
+        "lower_junction_k": 311.7587267342435,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1725672450203,
+        "stored_wall_energy_j": 5850.9256042455,
+        "stored_fluid_energy_j": 5439.627300775966,
+        "energy_residual_j": -4.6693457989022136e-09
+      }
+    ],
+    "time_fine": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006218,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 290.9999999999998,
+        "upper_junction_k": 290.99999999999403,
+        "lower_junction_k": 290.99999999999403,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006314,
+        "stored_wall_energy_j": -3.2301852581876104e-09,
+        "stored_fluid_energy_j": -4.233127649418722e-10,
+        "energy_residual_j": 3.7220375438550904e-09
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 290.99999999999955,
+        "upper_junction_k": 290.999999999991,
+        "lower_junction_k": 290.999999999991,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.9827879006374,
+        "stored_wall_energy_j": -5.0383025773679834e-09,
+        "stored_fluid_energy_j": -1.4463173999392672e-09,
+        "energy_residual_j": 6.732802891527047e-09
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.270242133877,
+        "upper_junction_k": 300.7670604376879,
+        "lower_junction_k": 291.2761679213565,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 389.77670261528345,
+        "stored_wall_energy_j": 2103.1410218999854,
+        "stored_fluid_energy_j": 480.02965214416946,
+        "energy_residual_j": 8.461483957944438e-09
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.0141600277713,
+        "upper_junction_k": 306.2898758139762,
+        "lower_junction_k": 292.33081207188496,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 383.8563612840526,
+        "stored_wall_energy_j": 3516.769838239081,
+        "stored_fluid_energy_j": 1371.7100905977964,
+        "energy_residual_j": 1.0917119652731344e-08
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 292.98298810298286,
+        "upper_junction_k": 309.60489793467815,
+        "lower_junction_k": 293.73283429116395,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 379.7405100539239,
+        "stored_wall_energy_j": 4497.01250685169,
+        "stored_fluid_energy_j": 2248.162391642217,
+        "energy_residual_j": 1.3197677617426962e-08
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.9012178292518,
+        "upper_junction_k": 311.7025964813964,
+        "lower_junction_k": 295.07591196363626,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 376.8989293305417,
+        "stored_wall_energy_j": 5186.470884864716,
+        "stored_fluid_energy_j": 2933.3015654854066,
+        "energy_residual_j": 1.497664925409481e-08
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.61798043992366,
+        "upper_junction_k": 313.08034433994436,
+        "lower_junction_k": 296.19047606047474,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 374.9545926812025,
+        "stored_wall_energy_j": 5671.59571950713,
+        "stored_fluid_energy_j": 3416.263765359958,
+        "energy_residual_j": 1.6674675862304866e-08
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 295.1313255117386,
+        "upper_junction_k": 314.0063724793753,
+        "lower_junction_k": 297.0481595708448,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.629676354134,
+        "stored_wall_energy_j": 6011.147859790896,
+        "stored_fluid_energy_j": 3744.06050031751,
+        "energy_residual_j": 1.858552423072979e-08
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.48848445875973,
+        "upper_junction_k": 314.63663212350843,
+        "lower_junction_k": 297.68020235140887,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.7241871357653,
+        "stored_wall_energy_j": 6247.326174295278,
+        "stored_fluid_energy_j": 3963.7098315029475,
+        "energy_residual_j": 2.02380761038512e-08
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.73416001300643,
+        "upper_junction_k": 315.06799004375915,
+        "lower_junction_k": 298.1336370188157,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.1107886795945,
+        "stored_wall_energy_j": 6410.660517807195,
+        "stored_fluid_energy_j": 4110.0230773799085,
+        "energy_residual_j": 2.2031599655747414e-08
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.90199711713785,
+        "upper_junction_k": 315.3637786994833,
+        "lower_junction_k": 298.4532302339502,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.69567905288324,
+        "stored_wall_energy_j": 6523.050721171705,
+        "stored_fluid_energy_j": 4207.115288387027,
+        "energy_residual_j": 2.35741026699543e-08
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 296.0160766075512,
+        "upper_junction_k": 315.56646150222815,
+        "lower_junction_k": 298.6757342034133,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.4153903706926,
+        "stored_wall_energy_j": 6600.046167685284,
+        "stored_fluid_energy_j": 4271.365267102252,
+        "energy_residual_j": 2.306751412106678e-08
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.09331100378773,
+        "upper_junction_k": 315.70505117547896,
+        "lower_junction_k": 298.82925896113744,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.2267124106978,
+        "stored_wall_energy_j": 6652.59165611229,
+        "stored_fluid_energy_j": 4313.791127179211,
+        "energy_residual_j": 2.2337189875543118e-08
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.1454176283649,
+        "upper_junction_k": 315.79956002978207,
+        "lower_junction_k": 298.934467963961,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.09989670606444,
+        "stored_wall_energy_j": 6688.329045241892,
+        "stored_fluid_energy_j": 4341.759437114747,
+        "energy_residual_j": 2.133128873538226e-08
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.1804733585987,
+        "upper_junction_k": 315.86382152701646,
+        "lower_junction_k": 299.0061787892761,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.0147723632429,
+        "stored_wall_energy_j": 6712.560953032135,
+        "stored_fluid_energy_j": 4360.17171946952,
+        "energy_residual_j": 1.9941580831073225e-08
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.2040009581527,
+        "upper_junction_k": 315.9073891017176,
+        "lower_junction_k": 299.05484248150555,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.7766145519242,
+        "stored_wall_energy_j": 6728.9468180146705,
+        "stored_fluid_energy_j": 4372.279025870872,
+        "energy_residual_j": 1.9015715224668384e-08
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.0521348290843,
+        "upper_junction_k": 305.06872825676385,
+        "lower_junction_k": 307.3400133463135,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 612.3954167468227,
+        "stored_wall_energy_j": 6214.3540046172,
+        "stored_fluid_energy_j": 4752.724309800684,
+        "energy_residual_j": 2.021079126279801e-08
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.78468567279225,
+        "upper_junction_k": 300.61623679317285,
+        "lower_junction_k": 310.26729833401777,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.0425962328885,
+        "stored_wall_energy_j": 5977.272420250316,
+        "stored_fluid_energy_j": 5017.055755901944,
+        "energy_residual_j": 2.1619598555844277e-08
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.7377605114718,
+        "upper_junction_k": 298.8835263155435,
+        "lower_junction_k": 311.23826554746574,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.7116578999629,
+        "stored_wall_energy_j": 5882.220733975861,
+        "stored_fluid_energy_j": 5250.494301399014,
+        "energy_residual_j": 2.3113898350857198e-08
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.8606045574444,
+        "upper_junction_k": 298.25655664497975,
+        "lower_junction_k": 311.58442478636607,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.9800978019146,
+        "stored_wall_energy_j": 5852.622724678505,
+        "stored_fluid_energy_j": 5368.096812577947,
+        "energy_residual_j": 2.4593646230641752e-08
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.91600504569914,
+        "upper_junction_k": 298.02597377159424,
+        "lower_junction_k": 311.703934495251,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.0987246235567,
+        "stored_wall_energy_j": 5844.991901749051,
+        "stored_fluid_energy_j": 5402.740232403474,
+        "energy_residual_j": 2.587239578133449e-08
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.9249524794582,
+        "upper_junction_k": 297.9361269917443,
+        "lower_junction_k": 311.7407645288457,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.152415909797,
+        "stored_wall_energy_j": 5843.614227245085,
+        "stored_fluid_energy_j": 5415.029706397478,
+        "energy_residual_j": 2.7544956537894905e-08
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.9272601635722,
+        "upper_junction_k": 297.9004932324568,
+        "lower_junction_k": 311.7509655480654,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1750453345404,
+        "stored_wall_energy_j": 5844.267033626147,
+        "stored_fluid_energy_j": 5422.712116071087,
+        "energy_residual_j": 2.889100869651884e-08
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.9296062336855,
+        "upper_junction_k": 297.8867547798925,
+        "lower_junction_k": 311.75368492434353,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1827539133583,
+        "stored_wall_energy_j": 5845.560391929936,
+        "stored_fluid_energy_j": 5428.234484702737,
+        "energy_residual_j": 3.0421688279602677e-08
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.93187684456046,
+        "upper_junction_k": 297.8819751549895,
+        "lower_junction_k": 311.7547010275907,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1837349771561,
+        "stored_wall_energy_j": 5846.9096968996855,
+        "stored_fluid_energy_j": 5432.136213004886,
+        "energy_residual_j": 3.1917807064019144e-08
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.9337838908401,
+        "upper_junction_k": 297.88080457208673,
+        "lower_junction_k": 311.75548237282516,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1820726425155,
+        "stored_wall_energy_j": 5848.081277883803,
+        "stored_fluid_energy_j": 5434.824426729507,
+        "energy_residual_j": 3.3483956940472126e-08
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.93526159991575,
+        "upper_junction_k": 297.8809945467564,
+        "lower_junction_k": 311.7562620240496,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1796929559065,
+        "stored_wall_energy_j": 5849.010588689964,
+        "stored_fluid_energy_j": 5436.640597427989,
+        "energy_residual_j": 3.514378477120772e-08
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.9363510725993,
+        "upper_junction_k": 297.88160405449236,
+        "lower_junction_k": 311.75699735660623,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1774205158166,
+        "stored_wall_energy_j": 5849.708533673577,
+        "stored_fluid_energy_j": 5437.849021994145,
+        "energy_residual_j": 3.660443326225504e-08
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.9371275556819,
+        "upper_junction_k": 297.88225531047345,
+        "lower_junction_k": 311.7576311382765,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1755468224891,
+        "stored_wall_energy_j": 5850.213703902969,
+        "stored_fluid_energy_j": 5438.643291699595,
+        "energy_residual_j": 3.806417225860059e-08
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.9376674647493,
+        "upper_junction_k": 297.8828143107663,
+        "lower_junction_k": 311.7581397801236,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1741148321239,
+        "stored_wall_energy_j": 5850.569661428163,
+        "stored_fluid_energy_j": 5439.160125507282,
+        "energy_residual_j": 3.999502951046452e-08
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9380358497521,
+        "upper_junction_k": 297.8832500099109,
+        "lower_junction_k": 311.7585271356955,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1730708123048,
+        "stored_wall_energy_j": 5850.815390379156,
+        "stored_fluid_energy_j": 5439.49361024905,
+        "energy_residual_j": 4.140838427701965e-08
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.93828346341525,
+        "upper_junction_k": 297.8835715237199,
+        "lower_junction_k": 311.7588108930871,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1723338580159,
+        "stored_wall_energy_j": 5850.982292256014,
+        "stored_fluid_energy_j": 5439.707251808923,
+        "energy_residual_j": 4.269713826943189e-08
+      }
+    ],
+    "time_finer": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006218,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 291.00000000000006,
+        "upper_junction_k": 290.9999999999977,
+        "lower_junction_k": 290.9999999999977,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006229,
+        "stored_wall_energy_j": -7.281457626169804e-10,
+        "stored_fluid_energy_j": 2.369385020376976e-10,
+        "energy_residual_j": 4.737449623052426e-10
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 291.00000000000006,
+        "upper_junction_k": 290.9999999999977,
+        "lower_junction_k": 290.9999999999977,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.9827879006227,
+        "stored_wall_energy_j": -7.812012428077886e-10,
+        "stored_fluid_energy_j": 1.5523176206939798e-10,
+        "energy_residual_j": 5.80567505225886e-10
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.2553736380104,
+        "upper_junction_k": 300.887171632579,
+        "lower_junction_k": 291.2466984349403,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 389.70137561717377,
+        "stored_wall_energy_j": 2123.7079370318693,
+        "stored_fluid_energy_j": 468.4857490295552,
+        "energy_residual_j": 2.136857801815495e-09
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.0000244646108,
+        "upper_junction_k": 306.4178177422616,
+        "lower_junction_k": 292.3110503641226,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 383.7520339906632,
+        "stored_wall_energy_j": 3542.346374456339,
+        "stored_fluid_energy_j": 1374.9951986468984,
+        "energy_residual_j": 2.7977421268587932e-08
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 292.9904428556759,
+        "upper_junction_k": 309.7094341274016,
+        "lower_junction_k": 293.74067877467303,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 379.629700329209,
+        "stored_wall_energy_j": 4522.782420632003,
+        "stored_fluid_energy_j": 2268.581011162085,
+        "energy_residual_j": 4.872345016337931e-08
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.9298613537432,
+        "upper_junction_k": 311.7854677539995,
+        "lower_junction_k": 295.1055956785713,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 376.7959439701612,
+        "stored_wall_energy_j": 5210.738210180129,
+        "stored_fluid_energy_j": 2959.4615537746513,
+        "energy_residual_j": 5.8030309446621686e-08
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.6505988020855,
+        "upper_junction_k": 313.14585042952893,
+        "lower_junction_k": 296.23030172085004,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 374.8651896428303,
+        "stored_wall_energy_j": 5693.244717939553,
+        "stored_fluid_energy_j": 3440.175611718253,
+        "energy_residual_j": 6.713798939017579e-08
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 295.16012370518786,
+        "upper_junction_k": 314.0581383127176,
+        "lower_junction_k": 297.08929483698614,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.5554003574299,
+        "stored_wall_energy_j": 6029.580629332937,
+        "stored_fluid_energy_j": 3763.6647979428258,
+        "energy_residual_j": 7.049493433441967e-08
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.512087879894,
+        "upper_junction_k": 314.67739375474974,
+        "lower_junction_k": 297.7177772793985,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.6646289173317,
+        "stored_wall_energy_j": 6262.459047242059,
+        "stored_fluid_energy_j": 3979.0760861526956,
+        "energy_residual_j": 7.173184712883085e-08
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.7528400144793,
+        "upper_junction_k": 315.0998522605301,
+        "lower_junction_k": 298.1656071802723,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.064247045887,
+        "stored_wall_energy_j": 6422.739076401487,
+        "stored_fluid_energy_j": 4121.740751405584,
+        "energy_residual_j": 7.155085768317804e-08
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.9164295623573,
+        "upper_junction_k": 315.38843996622523,
+        "lower_junction_k": 298.4792095762471,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.6599833614943,
+        "stored_wall_energy_j": 6532.478356193103,
+        "stored_fluid_energy_j": 4215.872787141154,
+        "energy_residual_j": 7.095968612702563e-08
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 296.02702457471196,
+        "upper_junction_k": 315.58533329351576,
+        "lower_junction_k": 298.6961789775702,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.3885106669174,
+        "stored_wall_energy_j": 6607.272536640729,
+        "stored_fluid_energy_j": 4277.808810948956,
+        "energy_residual_j": 6.95263224770315e-08
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.1014910221478,
+        "upper_junction_k": 315.7193266743068,
+        "lower_junction_k": 298.8449722578295,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.2067171615152,
+        "stored_wall_energy_j": 6658.048126865091,
+        "stored_fluid_energy_j": 4318.473301355145,
+        "energy_residual_j": 6.753180059604347e-08
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.1514552167989,
+        "upper_junction_k": 315.8102396110407,
+        "lower_junction_k": 298.94632695454703,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.08516977632763,
+        "stored_wall_energy_j": 6692.397238264226,
+        "stored_fluid_energy_j": 4345.127066078947,
+        "energy_residual_j": 6.523987394757569e-08
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.1848839898932,
+        "upper_junction_k": 315.8717290125439,
+        "lower_junction_k": 299.01499995013415,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.00403471465546,
+        "stored_wall_energy_j": 6715.561431541659,
+        "stored_fluid_energy_j": 4362.5731932546705,
+        "energy_residual_j": 6.235586624825373e-08
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.2071948259843,
+        "upper_junction_k": 315.9131890925945,
+        "lower_junction_k": 299.06132634066915,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.764084659403,
+        "stored_wall_energy_j": 6731.139209062737,
+        "stored_fluid_energy_j": 4373.979074553537,
+        "energy_residual_j": 5.969468475086614e-08
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.0583583325899,
+        "upper_junction_k": 304.88504210844843,
+        "lower_junction_k": 307.502005744794,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 612.4453868253447,
+        "stored_wall_energy_j": 6207.4795814226345,
+        "stored_fluid_energy_j": 4756.248437987183,
+        "energy_residual_j": 5.5532836995553225e-08
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.76725985094185,
+        "upper_junction_k": 300.46107423812816,
+        "lower_junction_k": 310.3763745943368,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.0962106256414,
+        "stored_wall_energy_j": 5969.50725237338,
+        "stored_fluid_energy_j": 5017.65632539579,
+        "energy_residual_j": 5.45223883818835e-08
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.7210049327517,
+        "upper_junction_k": 298.7913826663901,
+        "lower_junction_k": 311.2886406107259,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.7410883957385,
+        "stored_wall_energy_j": 5876.989437418561,
+        "stored_fluid_energy_j": 5264.839618099961,
+        "energy_residual_j": 5.5262717069126666e-08
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.876628329635,
+        "upper_junction_k": 298.2157813475346,
+        "lower_junction_k": 311.6103058439803,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.9946244161132,
+        "stored_wall_energy_j": 5850.737862798327,
+        "stored_fluid_energy_j": 5378.233284214519,
+        "energy_residual_j": 5.425681592896581e-08
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.92177746833846,
+        "upper_junction_k": 298.0078653803708,
+        "lower_junction_k": 311.7152967357165,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1068998893422,
+        "stored_wall_energy_j": 5844.414544529987,
+        "stored_fluid_energy_j": 5405.009376537282,
+        "energy_residual_j": 5.242873157840222e-08
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.9253582519021,
+        "upper_junction_k": 297.9277091034488,
+        "lower_junction_k": 311.7449785013301,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.157170583311,
+        "stored_wall_energy_j": 5843.400603682938,
+        "stored_fluid_energy_j": 5415.675660222633,
+        "energy_residual_j": 5.041238182457164e-08
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.92724283237834,
+        "upper_junction_k": 297.8965721093698,
+        "lower_junction_k": 311.7523167259022,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1776633811328,
+        "stored_wall_energy_j": 5844.217595018082,
+        "stored_fluid_energy_j": 5423.203240429025,
+        "energy_residual_j": 4.883440851699561e-08
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.92969226972843,
+        "upper_junction_k": 297.8849601682356,
+        "lower_junction_k": 311.75403923999676,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1840373488313,
+        "stored_wall_energy_j": 5845.600390702308,
+        "stored_fluid_energy_j": 5428.660538628642,
+        "energy_residual_j": 4.714183887699619e-08
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.9320222549836,
+        "upper_junction_k": 297.88119182332747,
+        "lower_junction_k": 311.7547715117715,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1842361847188,
+        "stored_wall_energy_j": 5846.9913937087185,
+        "stored_fluid_energy_j": 5432.485912785535,
+        "energy_residual_j": 4.528101271716878e-08
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.9339417646803,
+        "upper_junction_k": 297.880501643367,
+        "lower_junction_k": 311.7555065439974,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1821530388058,
+        "stored_wall_energy_j": 5848.1749097186685,
+        "stored_fluid_energy_j": 5435.098128600113,
+        "energy_residual_j": 4.3851287045981735e-08
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.93540706555484,
+        "upper_junction_k": 297.88091528324696,
+        "lower_junction_k": 311.7562999167851,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1795726607045,
+        "stored_wall_energy_j": 5849.099685849049,
+        "stored_fluid_energy_j": 5436.847318826459,
+        "energy_residual_j": 4.242701834300533e-08
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.9364737746226,
+        "upper_junction_k": 297.88162275249704,
+        "lower_junction_k": 311.75705187254755,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.177226539658,
+        "stored_wall_energy_j": 5849.785478095655,
+        "stored_fluid_energy_j": 5438.000898071668,
+        "energy_residual_j": 4.05398168368265e-08
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.9372253696688,
+        "upper_junction_k": 297.88231056548614,
+        "lower_junction_k": 311.7576922970872,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1753448973511,
+        "stored_wall_energy_j": 5850.2762062454785,
+        "stored_fluid_energy_j": 5438.752430738467,
+        "energy_residual_j": 3.8627149478998035e-08
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.9377423900003,
+        "upper_junction_k": 297.88287701395836,
+        "lower_junction_k": 311.75819860551485,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1739350703856,
+        "stored_wall_energy_j": 5850.6182993705725,
+        "stored_fluid_energy_j": 5439.237141166908,
+        "energy_residual_j": 3.718832886079326e-08
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9380915472688,
+        "upper_junction_k": 297.88330743839174,
+        "lower_junction_k": 311.75857848537385,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1729235687171,
+        "stored_wall_energy_j": 5850.852042446551,
+        "stored_fluid_energy_j": 5439.54713689846,
+        "energy_residual_j": 3.53393261320889e-08
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.9383239042182,
+        "upper_junction_k": 297.88361916959684,
+        "lower_junction_k": 311.7588528773491,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1722194507543,
+        "stored_wall_energy_j": 5851.009225628429,
+        "stored_fluid_energy_j": 5439.743974842142,
+        "energy_residual_j": 3.406694304430857e-08
+      }
+    ],
+    "mesh_coarse": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.98278790062176,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 290.9999999999999,
+        "upper_junction_k": 291.00000000000125,
+        "lower_junction_k": 291.00000000000125,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006203,
+        "stored_wall_energy_j": 2.1835856511212793e-10,
+        "stored_fluid_energy_j": 1.2438098325005961e-10,
+        "energy_residual_j": -2.8860642371266284e-10
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 291.0000000000001,
+        "upper_junction_k": 291.0000000000024,
+        "lower_junction_k": 291.0000000000024,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.9827879006194,
+        "stored_wall_energy_j": 3.1534682478900755e-10,
+        "stored_fluid_energy_j": 1.821012863005096e-10,
+        "energy_residual_j": -4.5313752921914006e-10
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.2751844160992,
+        "upper_junction_k": 300.77853022967076,
+        "lower_junction_k": 291.278578716891,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 389.7610146918016,
+        "stored_wall_energy_j": 2102.1104303462175,
+        "stored_fluid_energy_j": 479.26727996306073,
+        "energy_residual_j": -7.617018127348274e-10
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.0112941060029,
+        "upper_junction_k": 306.29016742649077,
+        "lower_junction_k": 292.32996237282697,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 383.8397530750708,
+        "stored_wall_energy_j": 3516.4992589118788,
+        "stored_fluid_energy_j": 1369.1086573455966,
+        "energy_residual_j": -8.326423994731158e-10
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 292.94767451003156,
+        "upper_junction_k": 309.595002608475,
+        "lower_junction_k": 293.7220060127164,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 379.70958314190483,
+        "stored_wall_energy_j": 4498.4368658825515,
+        "stored_fluid_energy_j": 2253.6142455143713,
+        "energy_residual_j": -9.604264050722122e-10
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.83409928581983,
+        "upper_junction_k": 311.68841781923754,
+        "lower_junction_k": 295.0601755562161,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 376.84151286865307,
+        "stored_wall_energy_j": 5191.205877983132,
+        "stored_fluid_energy_j": 2963.0051175582885,
+        "energy_residual_j": -9.486029739491642e-10
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.5438045875363,
+        "upper_junction_k": 313.0711266400156,
+        "lower_junction_k": 296.18120858342564,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 374.8636795706207,
+        "stored_wall_energy_j": 5681.55838538902,
+        "stored_fluid_energy_j": 3477.385105915273,
+        "energy_residual_j": -1.0913936421275139e-09
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 295.065755581924,
+        "upper_junction_k": 314.008541582686,
+        "lower_junction_k": 297.05341844015504,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.50572926351555,
+        "stored_wall_energy_j": 6027.495496000969,
+        "stored_fluid_energy_j": 3833.942222386957,
+        "energy_residual_j": -1.418811734765768e-09
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.4354928319383,
+        "upper_junction_k": 314.65286436951294,
+        "lower_junction_k": 297.7031008002858,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.5703719143437,
+        "stored_wall_energy_j": 6270.213318268738,
+        "stored_fluid_energy_j": 4076.4391626627594,
+        "energy_residual_j": -2.955857780762017e-10
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.6930623148573,
+        "upper_junction_k": 315.0983393022257,
+        "lower_junction_k": 298.17396710222243,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.93181142795487,
+        "stored_wall_energy_j": 6439.55735224147,
+        "stored_fluid_energy_j": 4239.915884360353,
+        "energy_residual_j": -6.702975952066481e-10
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.8708887347713,
+        "upper_junction_k": 315.4068708846991,
+        "lower_junction_k": 298.50909546524656,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.4958680353287,
+        "stored_wall_energy_j": 6557.104956699914,
+        "stored_fluid_energy_j": 4349.573444729133,
+        "energy_residual_j": -8.321876521222293e-10
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 295.992929654798,
+        "upper_junction_k": 315.62034842190207,
+        "lower_junction_k": 298.7446157370852,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.19888378854307,
+        "stored_wall_energy_j": 6638.325749849053,
+        "stored_fluid_energy_j": 4422.883283993977,
+        "energy_residual_j": -8.858478395268321e-10
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.07631696398295,
+        "upper_junction_k": 315.76770061755786,
+        "lower_junction_k": 298.90860792298764,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 370.997538805104,
+        "stored_wall_energy_j": 6694.223253043242,
+        "stored_fluid_energy_j": 4471.767443165389,
+        "energy_residual_j": -8.794813766144216e-10
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.1330760375199,
+        "upper_junction_k": 315.8691062931466,
+        "lower_junction_k": 299.0219904573124,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 370.8609471225096,
+        "stored_wall_energy_j": 6732.555579521189,
+        "stored_fluid_energy_j": 4504.299992864271,
+        "energy_residual_j": -1.1477823136374354e-09
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.1715912786663,
+        "upper_junction_k": 315.9386709687176,
+        "lower_junction_k": 299.09994376039725,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 370.7685744564434,
+        "stored_wall_energy_j": 6758.758241668418,
+        "stored_fluid_energy_j": 4525.914893076216,
+        "energy_residual_j": -1.2887539924122393e-09
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.19765730315976,
+        "upper_junction_k": 315.98624231069743,
+        "lower_junction_k": 299.1532930653658,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.4392830561279,
+        "stored_wall_energy_j": 6776.618191087905,
+        "stored_fluid_energy_j": 4540.255738006115,
+        "energy_residual_j": -1.6943886294029653e-09
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.04876939690416,
+        "upper_junction_k": 305.1520053817748,
+        "lower_junction_k": 307.44394501145433,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 611.9693969222327,
+        "stored_wall_energy_j": 6263.971075413564,
+        "stored_fluid_energy_j": 4922.602632036998,
+        "energy_residual_j": -2.2509993868879974e-09
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.8194382024489,
+        "upper_junction_k": 300.72998372828073,
+        "lower_junction_k": 310.3742641287036,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 613.626648751839,
+        "stored_wall_energy_j": 6027.028565981525,
+        "stored_fluid_energy_j": 5177.424603687052,
+        "energy_residual_j": -2.826709533110261e-09
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.78534472668764,
+        "upper_junction_k": 299.00120524225787,
+        "lower_junction_k": 311.3411284652737,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.3350497392788,
+        "stored_wall_energy_j": 5929.163167684209,
+        "stored_fluid_energy_j": 5380.131202516447,
+        "energy_residual_j": -3.474269760772586e-09
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.8645959742837,
+        "upper_junction_k": 298.3566285125377,
+        "lower_junction_k": 311.6702847727285,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.6304196165935,
+        "stored_wall_energy_j": 5895.508301983136,
+        "stored_fluid_energy_j": 5486.959222182827,
+        "energy_residual_j": -4.0881786844693124e-09
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.91026921010234,
+        "upper_junction_k": 298.1167200956222,
+        "lower_junction_k": 311.7810610056839,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.7598206328616,
+        "stored_wall_energy_j": 5885.79546892759,
+        "stored_fluid_energy_j": 5526.444500673879,
+        "energy_residual_j": -4.853063728660345e-09
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.9227262173122,
+        "upper_junction_k": 298.02389102715654,
+        "lower_junction_k": 311.81492948653715,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8175620620465,
+        "stored_wall_energy_j": 5883.834623791198,
+        "stored_fluid_energy_j": 5541.80774240206,
+        "energy_residual_j": -5.400579539127648e-09
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.9263489742596,
+        "upper_junction_k": 297.9870669511433,
+        "lower_junction_k": 311.8239235987335,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.841788901439,
+        "stored_wall_energy_j": 5884.390613650419,
+        "stored_fluid_energy_j": 5550.465094889628,
+        "energy_residual_j": -6.221853254828602e-09
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.92889582961783,
+        "upper_junction_k": 297.9727524940979,
+        "lower_junction_k": 311.82606835511757,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8500464857202,
+        "stored_wall_energy_j": 5885.719776312619,
+        "stored_fluid_energy_j": 5556.466737587992,
+        "energy_residual_j": -6.765731086488813e-09
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.9312490941585,
+        "upper_junction_k": 297.96772159793585,
+        "lower_junction_k": 311.82683146612413,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.851065927192,
+        "stored_wall_energy_j": 5887.1466803015155,
+        "stored_fluid_energy_j": 5560.735827378994,
+        "energy_residual_j": -7.386915967799723e-09
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.93325902545973,
+        "upper_junction_k": 297.96648370815603,
+        "lower_junction_k": 311.8275359738654,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8492062470066,
+        "stored_wall_energy_j": 5888.405646917947,
+        "stored_fluid_energy_j": 5563.7189799675725,
+        "energy_residual_j": -8.121787686832249e-09
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.9348457913665,
+        "upper_junction_k": 297.96670129125835,
+        "lower_junction_k": 311.8283291293359,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8465474710993,
+        "stored_wall_energy_j": 5889.417156973801,
+        "stored_fluid_energy_j": 5565.762948122985,
+        "energy_residual_j": -8.849383448250592e-09
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.9360344085091,
+        "upper_junction_k": 297.96737904249284,
+        "lower_junction_k": 311.82911767829506,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8439950677478,
+        "stored_wall_energy_j": 5890.1855653552275,
+        "stored_fluid_energy_j": 5567.141054453033,
+        "energy_residual_j": -9.571522241458297e-09
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.93689339934866,
+        "upper_junction_k": 297.96810878015725,
+        "lower_junction_k": 311.8298162267537,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.841871199218,
+        "stored_wall_energy_j": 5890.747686703267,
+        "stored_fluid_energy_j": 5568.058257796974,
+        "energy_residual_j": -1.0199073585681617e-08
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.93749824266564,
+        "upper_junction_k": 297.9687412867121,
+        "lower_junction_k": 311.8303869279077,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8402344676296,
+        "stored_wall_energy_j": 5891.147808895333,
+        "stored_fluid_energy_j": 5568.662257003564,
+        "energy_residual_j": -1.118132786359638e-08
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9379157887072,
+        "upper_junction_k": 297.9692392513235,
+        "lower_junction_k": 311.83082753247965,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8390312479293,
+        "stored_wall_energy_j": 5891.426740573461,
+        "stored_fluid_energy_j": 5569.056488627652,
+        "energy_residual_j": -1.1903466656804085e-08
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.9381995676246,
+        "upper_junction_k": 297.9696103844996,
+        "lower_junction_k": 311.83115408915955,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.8381747913089,
+        "stored_wall_energy_j": 5891.618004778103,
+        "stored_fluid_energy_j": 5569.311869736194,
+        "energy_residual_j": -1.2727468856610358e-08
+      }
+    ],
+    "mesh_fine": [
+      {
+        "time_s": 0.0,
+        "outlet_temperature_k": 291.0,
+        "upper_junction_k": 291.0,
+        "lower_junction_k": 291.0,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.9827879006218,
+        "stored_wall_energy_j": 0.0,
+        "stored_fluid_energy_j": 0.0,
+        "energy_residual_j": 0.0
+      },
+      {
+        "time_s": 1.0,
+        "outlet_temperature_k": 290.9999999999989,
+        "upper_junction_k": 290.99999999998255,
+        "lower_junction_k": 290.99999999998255,
+        "heater_power_w": 0.0,
+        "heated_span_pressure_drop_pa": 397.98278790065945,
+        "stored_wall_energy_j": -7.96931334802649e-09,
+        "stored_fluid_energy_j": -2.1774112309538457e-09,
+        "energy_residual_j": 1.0443801928367443e-08
+      },
+      {
+        "time_s": 2.0,
+        "outlet_temperature_k": 290.99999999999653,
+        "upper_junction_k": 290.9999999999655,
+        "lower_junction_k": 290.9999999999655,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 397.9827879006853,
+        "stored_wall_energy_j": -1.3026401380589022e-08,
+        "stored_fluid_energy_j": -6.022936963705249e-09,
+        "energy_residual_j": 2.0443048025291105e-08
+      },
+      {
+        "time_s": 3.0,
+        "outlet_temperature_k": 291.2686007415371,
+        "upper_junction_k": 300.7681283457691,
+        "lower_junction_k": 291.275908664394,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 389.78331374297613,
+        "stored_wall_energy_j": 2102.965611354361,
+        "stored_fluid_energy_j": 480.83170829378105,
+        "energy_residual_j": 3.378681867616251e-08
+      },
+      {
+        "time_s": 4.0,
+        "outlet_temperature_k": 292.01532128080146,
+        "upper_junction_k": 306.29338495113984,
+        "lower_junction_k": 292.33239612115005,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 383.8681272865859,
+        "stored_wall_energy_j": 3515.7483992549405,
+        "stored_fluid_energy_j": 1373.7316638946359,
+        "energy_residual_j": 4.717003321275115e-08
+      },
+      {
+        "time_s": 5.0,
+        "outlet_temperature_k": 293.0022253273302,
+        "upper_junction_k": 309.61286959896614,
+        "lower_junction_k": 293.74011964294726,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 379.7624674008494,
+        "stored_wall_energy_j": 4494.934868237854,
+        "stored_fluid_energy_j": 2246.233730784245,
+        "energy_residual_j": 5.989295459585264e-08
+      },
+      {
+        "time_s": 6.0,
+        "outlet_temperature_k": 293.9390420246582,
+        "upper_junction_k": 311.7120246258071,
+        "lower_junction_k": 295.0852033093143,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 376.9377203043039,
+        "stored_wall_energy_j": 5182.596274423531,
+        "stored_fluid_energy_j": 2917.628464541669,
+        "energy_residual_j": 7.153903425205499e-08
+      },
+      {
+        "time_s": 7.0,
+        "outlet_temperature_k": 294.65731131249623,
+        "upper_junction_k": 313.0861716380972,
+        "lower_junction_k": 296.19514784159344,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 375.0120809550599,
+        "stored_wall_energy_j": 5664.92290060779,
+        "stored_fluid_energy_j": 3383.398144075564,
+        "energy_residual_j": 8.450024324702099e-08
+      },
+      {
+        "time_s": 8.0,
+        "outlet_temperature_k": 295.16429060826584,
+        "upper_junction_k": 314.00561429065505,
+        "lower_junction_k": 297.04443900096084,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 373.70503676021264,
+        "stored_wall_energy_j": 6001.146438754373,
+        "stored_fluid_energy_j": 3696.463814433503,
+        "energy_residual_j": 9.749328455654904e-08
+      },
+      {
+        "time_s": 9.0,
+        "outlet_temperature_k": 295.51430223071094,
+        "upper_junction_k": 314.62836006906906,
+        "lower_junction_k": 297.6670594574185,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.8153891547004,
+        "stored_wall_energy_j": 6234.018174690122,
+        "stored_fluid_energy_j": 3904.9145764297755,
+        "energy_residual_j": 1.101871021091938e-07
+      },
+      {
+        "time_s": 10.0,
+        "outlet_temperature_k": 295.75376249228526,
+        "upper_junction_k": 315.05250217809936,
+        "lower_junction_k": 298.111587689845,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 372.2150249395595,
+        "stored_wall_energy_j": 6394.390519357371,
+        "stored_fluid_energy_j": 4043.0337991677825,
+        "energy_residual_j": 1.223115759785287e-07
+      },
+      {
+        "time_s": 11.0,
+        "outlet_temperature_k": 295.91657615801995,
+        "upper_junction_k": 315.3419634555261,
+        "lower_junction_k": 298.42347863346487,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.81025857854434,
+        "stored_wall_energy_j": 6504.291441072218,
+        "stored_fluid_energy_j": 4134.243321768165,
+        "energy_residual_j": 1.3496264728019014e-07
+      },
+      {
+        "time_s": 12.0,
+        "outlet_temperature_k": 296.02675471078965,
+        "upper_junction_k": 315.53940706241394,
+        "lower_junction_k": 298.63967650162886,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.5380678760246,
+        "stored_wall_energy_j": 6579.281652812075,
+        "stored_fluid_energy_j": 4194.326076788562,
+        "energy_residual_j": 1.46847014548257e-07
+      },
+      {
+        "time_s": 13.0,
+        "outlet_temperature_k": 296.1010377166739,
+        "upper_junction_k": 315.67382442740944,
+        "lower_junction_k": 298.7882271936162,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.35549477505964,
+        "stored_wall_energy_j": 6630.259375957971,
+        "stored_fluid_energy_j": 4233.829677501445,
+        "energy_residual_j": 1.5975274436641484e-07
+      },
+      {
+        "time_s": 14.0,
+        "outlet_temperature_k": 296.15095305927844,
+        "upper_junction_k": 315.7651036703928,
+        "lower_junction_k": 298.8896171285872,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.2331552782124,
+        "stored_wall_energy_j": 6664.7995627750315,
+        "stored_fluid_energy_j": 4259.764006445371,
+        "energy_residual_j": 1.72144609678071e-07
+      },
+      {
+        "time_s": 15.0,
+        "outlet_temperature_k": 296.18440686861555,
+        "upper_junction_k": 315.8269188021573,
+        "lower_junction_k": 298.95845501296645,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 371.15136855087223,
+        "stored_wall_energy_j": 6688.133963877129,
+        "stored_fluid_energy_j": 4276.769334095702,
+        "energy_residual_j": 1.8447281036060303e-07
+      },
+      {
+        "time_s": 16.0,
+        "outlet_temperature_k": 296.2067772780817,
+        "upper_junction_k": 315.8686646093813,
+        "lower_junction_k": 299.0049918926165,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 608.9661290096491,
+        "stored_wall_energy_j": 6703.856666424601,
+        "stored_fluid_energy_j": 4287.908304219934,
+        "energy_residual_j": 1.9542039808584377e-07
+      },
+      {
+        "time_s": 17.0,
+        "outlet_temperature_k": 296.05389297244886,
+        "upper_junction_k": 305.0228295960637,
+        "lower_junction_k": 307.2917083151334,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 612.6285183132326,
+        "stored_wall_energy_j": 6188.588948628063,
+        "stored_fluid_energy_j": 4667.358874369002,
+        "energy_residual_j": 2.0059269445482641e-07
+      },
+      {
+        "time_s": 18.0,
+        "outlet_temperature_k": 295.7676771938805,
+        "upper_junction_k": 300.5577464737826,
+        "lower_junction_k": 310.2141393084146,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.2670169283626,
+        "stored_wall_energy_j": 5951.52351022269,
+        "stored_fluid_energy_j": 4935.509604939226,
+        "energy_residual_j": 2.068718458758667e-07
+      },
+      {
+        "time_s": 19.0,
+        "outlet_temperature_k": 295.70759796677163,
+        "upper_junction_k": 298.8244294500081,
+        "lower_junction_k": 311.18721190582255,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 614.9115390358795,
+        "stored_wall_energy_j": 5857.984300344317,
+        "stored_fluid_energy_j": 5187.594894178331,
+        "energy_residual_j": 2.132919689756818e-07
+      },
+      {
+        "time_s": 20.0,
+        "outlet_temperature_k": 295.8627380518962,
+        "upper_junction_k": 298.2087891303592,
+        "lower_junction_k": 311.5439587800234,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.1663122126938,
+        "stored_wall_energy_j": 5830.678145533366,
+        "stored_fluid_energy_j": 5310.249385163233,
+        "energy_residual_j": 2.2049334802431986e-07
+      },
+      {
+        "time_s": 21.0,
+        "outlet_temperature_k": 295.92012983057833,
+        "upper_junction_k": 297.9819174880188,
+        "lower_junction_k": 311.6672082739075,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.2808830335964,
+        "stored_wall_energy_j": 5823.963321210991,
+        "stored_fluid_energy_j": 5340.57160364159,
+        "energy_residual_j": 2.2884432837599888e-07
+      },
+      {
+        "time_s": 22.0,
+        "outlet_temperature_k": 295.9258121403229,
+        "upper_junction_k": 297.89292124751574,
+        "lower_junction_k": 311.7050770950891,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3330861834954,
+        "stored_wall_energy_j": 5822.735249958314,
+        "stored_fluid_energy_j": 5351.406843730311,
+        "energy_residual_j": 2.362749000894837e-07
+      },
+      {
+        "time_s": 23.0,
+        "outlet_temperature_k": 295.9276526611546,
+        "upper_junction_k": 297.85766820044057,
+        "lower_junction_k": 311.7157396210862,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3551302830297,
+        "stored_wall_energy_j": 5823.3805079771855,
+        "stored_fluid_energy_j": 5358.760451493372,
+        "energy_residual_j": 2.432761903037317e-07
+      },
+      {
+        "time_s": 24.0,
+        "outlet_temperature_k": 295.92996589302885,
+        "upper_junction_k": 297.844117623261,
+        "lower_junction_k": 311.71867769212054,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3626753517461,
+        "stored_wall_energy_j": 5824.632899337286,
+        "stored_fluid_energy_j": 5364.075129774451,
+        "energy_residual_j": 2.505703378119506e-07
+      },
+      {
+        "time_s": 25.0,
+        "outlet_temperature_k": 295.93219190511945,
+        "upper_junction_k": 297.8394060469481,
+        "lower_junction_k": 311.71977791682394,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3636985319503,
+        "stored_wall_energy_j": 5825.932035204484,
+        "stored_fluid_energy_j": 5367.801807420227,
+        "energy_residual_j": 2.589986252132803e-07
+      },
+      {
+        "time_s": 26.0,
+        "outlet_temperature_k": 295.9340401086182,
+        "upper_junction_k": 297.8382358916152,
+        "lower_junction_k": 311.72057172073477,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.362162560457,
+        "stored_wall_energy_j": 5827.054521228381,
+        "stored_fluid_energy_j": 5370.350135459846,
+        "energy_residual_j": 2.6679208531277254e-07
+      },
+      {
+        "time_s": 27.0,
+        "outlet_temperature_k": 295.9354597286816,
+        "upper_junction_k": 297.8383939841288,
+        "lower_junction_k": 311.72132981776844,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3599315607031,
+        "stored_wall_energy_j": 5827.940751545264,
+        "stored_fluid_energy_j": 5372.060084862839,
+        "energy_residual_j": 2.744973244261928e-07
+      },
+      {
+        "time_s": 28.0,
+        "outlet_temperature_k": 295.93649889995567,
+        "upper_junction_k": 297.838960510215,
+        "lower_junction_k": 311.7220309886774,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3578035817837,
+        "stored_wall_energy_j": 5828.6033564200025,
+        "stored_fluid_energy_j": 5373.190708876448,
+        "energy_residual_j": 2.8142221708549187e-07
+      },
+      {
+        "time_s": 29.0,
+        "outlet_temperature_k": 295.93723492522275,
+        "upper_junction_k": 297.83956902700584,
+        "lower_junction_k": 311.722629253929,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3560520580512,
+        "stored_wall_energy_j": 5829.080856258209,
+        "stored_fluid_energy_j": 5373.9294927225255,
+        "energy_residual_j": 2.8880731406388804e-07
+      },
+      {
+        "time_s": 30.0,
+        "outlet_temperature_k": 295.9377438218344,
+        "upper_junction_k": 297.84009069550837,
+        "lower_junction_k": 311.72310623056654,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3547170137659,
+        "stored_wall_energy_j": 5829.415883455536,
+        "stored_fluid_energy_j": 5374.407560835314,
+        "energy_residual_j": 2.974929884658195e-07
+      },
+      {
+        "time_s": 31.0,
+        "outlet_temperature_k": 295.9380892331215,
+        "upper_junction_k": 297.8404961131719,
+        "lower_junction_k": 311.7234675923187,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3537466814097,
+        "stored_wall_energy_j": 5829.646198414113,
+        "stored_fluid_energy_j": 5374.714402957455,
+        "energy_residual_j": 3.060204107896425e-07
+      },
+      {
+        "time_s": 32.0,
+        "outlet_temperature_k": 295.93832026078104,
+        "upper_junction_k": 297.8407942336109,
+        "lower_junction_k": 311.72373110688983,
+        "heater_power_w": 2636.369577021116,
+        "heated_span_pressure_drop_pa": 615.3530640033425,
+        "stored_wall_energy_j": 5829.801989835764,
+        "stored_fluid_energy_j": 5374.909978906373,
+        "energy_residual_j": 3.140148692182265e-07
+      }
+    ]
+  },
+  "late_time_cases": [
+    {
+      "layout": "all",
+      "flow_edge": "min",
+      "source_row": 36,
+      "mass_flow_kg_s": 0.05084168587845011,
+      "difference_outlet_from_steady_solver_k": -2.6344113223331078e-05,
+      "difference_outlet_from_experiment_k": 1.019228459788735,
+      "difference_pm9_mean_from_experiment_k": -0.12169104241081641,
+      "maximum_pm9_difference_from_steady_solver_k": 0.22282893317486696,
+      "maximum_energy_balance_error_j": 1.590888132341206e-07
+    },
+    {
+      "layout": "all",
+      "flow_edge": "max",
+      "source_row": 35,
+      "mass_flow_kg_s": 0.49387377888119294,
+      "difference_outlet_from_steady_solver_k": -0.0014956177262774872,
+      "difference_outlet_from_experiment_k": 0.10615883067430332,
+      "difference_pm9_mean_from_experiment_k": 0.34893354028372414,
+      "maximum_pm9_difference_from_steady_solver_k": 0.06815344052000682,
+      "maximum_energy_balance_error_j": 1.3114822650095448e-07
+    },
+    {
+      "layout": "top",
+      "flow_edge": "min",
+      "source_row": 60,
+      "mass_flow_kg_s": 0.0467419567232928,
+      "difference_outlet_from_steady_solver_k": -2.771390097677795e-05,
+      "difference_outlet_from_experiment_k": 1.2782606513573,
+      "difference_pm9_mean_from_experiment_k": 3.355013627301389,
+      "maximum_pm9_difference_from_steady_solver_k": 0.2862732449739269,
+      "maximum_energy_balance_error_j": 1.0204530553892255e-07
+    },
+    {
+      "layout": "top",
+      "flow_edge": "max",
+      "source_row": 33,
+      "mass_flow_kg_s": 0.4924606670719938,
+      "difference_outlet_from_steady_solver_k": -0.0015241593922610264,
+      "difference_outlet_from_experiment_k": 0.016731437167152308,
+      "difference_pm9_mean_from_experiment_k": 0.3595487374542472,
+      "maximum_pm9_difference_from_steady_solver_k": 0.035113084013573825,
+      "maximum_energy_balance_error_j": 1.2361988410702907e-07
+    },
+    {
+      "layout": "bottom",
+      "flow_edge": "min",
+      "source_row": 54,
+      "mass_flow_kg_s": 0.04663517405631207,
+      "difference_outlet_from_steady_solver_k": -2.8066422260053514e-05,
+      "difference_outlet_from_experiment_k": 1.1537412233134887,
+      "difference_pm9_mean_from_experiment_k": 0.47326208816843973,
+      "maximum_pm9_difference_from_steady_solver_k": 0.28612762745478904,
+      "maximum_energy_balance_error_j": 2.3581378627568483e-08
+    },
+    {
+      "layout": "bottom",
+      "flow_edge": "max",
+      "source_row": 20,
+      "mass_flow_kg_s": 0.4907967874659153,
+      "difference_outlet_from_steady_solver_k": -0.0015264889674995175,
+      "difference_outlet_from_experiment_k": 0.03488745980695285,
+      "difference_pm9_mean_from_experiment_k": 0.07666922807226229,
+      "maximum_pm9_difference_from_steady_solver_k": 0.024677713036453497,
+      "maximum_energy_balance_error_j": 4.772505235450808e-08
+    }
+  ],
+  "directional_buoyancy": {
+    "source_rows": {
+      "top": 60,
+      "bottom": 54
+    },
+    "published_peak_ratio": 1.2154244998226822,
+    "directional_steady_peak_ratio": 1.0821147280788836,
+    "runs": {
+      "calibrated": {
+        "peak_ratio": 1.0005449874637709,
+        "maximum_energy_balance_error_j": 9.921859600581229e-08,
+        "first_sampled_supercritical_time_s": null,
+        "bottom_heat_up_trace": [
+          {
+            "time_s": 0.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 297.92161619867153
+          },
+          {
+            "time_s": 0.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 305.7401054235147
+          },
+          {
+            "time_s": 1.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 312.5491596549195
+          },
+          {
+            "time_s": 1.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 318.4487121900908
+          },
+          {
+            "time_s": 2.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 323.5680847411056
+          },
+          {
+            "time_s": 2.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 328.00825902846844
+          },
+          {
+            "time_s": 3.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 331.862388431904
+          },
+          {
+            "time_s": 3.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 335.21517833186493
+          },
+          {
+            "time_s": 4.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 338.1400578577892
+          },
+          {
+            "time_s": 4.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 340.6997323338619
+          },
+          {
+            "time_s": 5.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 342.9480256031226
+          },
+          {
+            "time_s": 5.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 344.93032028229305
+          },
+          {
+            "time_s": 6.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 346.68436720790805
+          },
+          {
+            "time_s": 6.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 348.24254600363724
+          },
+          {
+            "time_s": 7.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 349.63216805636927
+          },
+          {
+            "time_s": 7.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 350.87565940295434
+          },
+          {
+            "time_s": 8.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 351.99226651218663
+          },
+          {
+            "time_s": 8.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 352.9978246432087
+          },
+          {
+            "time_s": 9.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 353.90550925887607
+          },
+          {
+            "time_s": 9.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 354.7268360885836
+          },
+          {
+            "time_s": 10.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 355.472128825043
+          },
+          {
+            "time_s": 10.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 356.1499377016662
+          },
+          {
+            "time_s": 11.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 356.7675656696397
+          },
+          {
+            "time_s": 11.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 357.3311564869186
+          },
+          {
+            "time_s": 12.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 357.8460662407487
+          },
+          {
+            "time_s": 12.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 358.31723818198594
+          },
+          {
+            "time_s": 13.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 358.7486848154783
+          },
+          {
+            "time_s": 13.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 359.1439686451868
+          },
+          {
+            "time_s": 14.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 359.50624064043376
+          },
+          {
+            "time_s": 14.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 359.8383445658984
+          },
+          {
+            "time_s": 15.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 360.1428712236036
+          },
+          {
+            "time_s": 15.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 360.42207899217203
+          },
+          {
+            "time_s": 16.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 360.678056515113
+          },
+          {
+            "time_s": 16.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 360.91276204518067
+          },
+          {
+            "time_s": 17.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.1280018218098
+          },
+          {
+            "time_s": 17.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.32531942215036
+          },
+          {
+            "time_s": 18.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.50613368887264
+          },
+          {
+            "time_s": 18.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.6717563308883
+          },
+          {
+            "time_s": 19.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.82339974064945
+          },
+          {
+            "time_s": 19.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 361.96218476350043
+          },
+          {
+            "time_s": 20.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.0891476236237
+          },
+          {
+            "time_s": 20.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.2052513815752
+          },
+          {
+            "time_s": 21.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.3113903966505
+          },
+          {
+            "time_s": 21.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.4083780830284
+          },
+          {
+            "time_s": 22.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.4969667807322
+          },
+          {
+            "time_s": 22.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.5778511231038
+          },
+          {
+            "time_s": 23.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.65167205013853
+          },
+          {
+            "time_s": 23.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.71902057267494
+          },
+          {
+            "time_s": 24.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.7804412960743
+          },
+          {
+            "time_s": 24.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.8364357236593
+          },
+          {
+            "time_s": 25.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.88746535593714
+          },
+          {
+            "time_s": 25.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.93395459825956
+          },
+          {
+            "time_s": 26.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 362.9762934872274
+          },
+          {
+            "time_s": 26.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.01484064909675
+          },
+          {
+            "time_s": 27.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.0499266293137
+          },
+          {
+            "time_s": 27.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.08185233159475
+          },
+          {
+            "time_s": 28.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.110893827577
+          },
+          {
+            "time_s": 28.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.13730412828545
+          },
+          {
+            "time_s": 29.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.1613149821583
+          },
+          {
+            "time_s": 29.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.18313854781957
+          },
+          {
+            "time_s": 30.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.20296894770587
+          },
+          {
+            "time_s": 30.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.2209837104272
+          },
+          {
+            "time_s": 31.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.2373451090481
+          },
+          {
+            "time_s": 31.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.25220140158035
+          },
+          {
+            "time_s": 32.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.26568797971424
+          },
+          {
+            "time_s": 32.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.27792843141356
+          },
+          {
+            "time_s": 33.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.2890355227789
+          },
+          {
+            "time_s": 33.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.29911210438286
+          },
+          {
+            "time_s": 34.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3082519470366
+          },
+          {
+            "time_s": 34.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3165405117834
+          },
+          {
+            "time_s": 35.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3240556586601
+          },
+          {
+            "time_s": 35.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.33086829853215
+          },
+          {
+            "time_s": 36.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3370429921134
+          },
+          {
+            "time_s": 36.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3426385000692
+          },
+          {
+            "time_s": 37.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3477082877645
+          },
+          {
+            "time_s": 37.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.35230098817726
+          },
+          {
+            "time_s": 38.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3564608261107
+          },
+          {
+            "time_s": 38.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.36022800674095
+          },
+          {
+            "time_s": 39.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.36363907129646
+          },
+          {
+            "time_s": 39.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.36672722244333
+          },
+          {
+            "time_s": 40.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3695226218408
+          },
+          {
+            "time_s": 40.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3720526620912
+          },
+          {
+            "time_s": 41.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.37434221517634
+          },
+          {
+            "time_s": 41.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.37641385931687
+          },
+          {
+            "time_s": 42.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.37828808602274
+          },
+          {
+            "time_s": 42.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3799834890109
+          },
+          {
+            "time_s": 43.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3815169365029
+          },
+          {
+            "time_s": 43.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3829037282793
+          },
+          {
+            "time_s": 44.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3841577388266
+          },
+          {
+            "time_s": 44.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3852915477344
+          },
+          {
+            "time_s": 45.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.38631655845995
+          },
+          {
+            "time_s": 45.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3872431064392
+          },
+          {
+            "time_s": 46.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3880805574858
+          },
+          {
+            "time_s": 46.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.38883739732375
+          },
+          {
+            "time_s": 47.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.38952131301033
+          },
+          {
+            "time_s": 47.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3901392669967
+          },
+          {
+            "time_s": 48.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3906975644387
+          },
+          {
+            "time_s": 48.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3912019143747
+          },
+          {
+            "time_s": 49.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3916574853183
+          },
+          {
+            "time_s": 49.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39206895576024
+          },
+          {
+            "time_s": 50.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39244056000865
+          },
+          {
+            "time_s": 50.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3927761298462
+          },
+          {
+            "time_s": 51.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3930791323215
+          },
+          {
+            "time_s": 51.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3933527040461
+          },
+          {
+            "time_s": 52.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3935996823311
+          },
+          {
+            "time_s": 52.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3938226334154
+          },
+          {
+            "time_s": 53.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39402387808207
+          },
+          {
+            "time_s": 53.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3942055148775
+          },
+          {
+            "time_s": 54.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39436944116875
+          },
+          {
+            "time_s": 54.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3945173722417
+          },
+          {
+            "time_s": 55.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39465085858933
+          },
+          {
+            "time_s": 55.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3947713015894
+          },
+          {
+            "time_s": 56.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39487996771294
+          },
+          {
+            "time_s": 56.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3949780013869
+          },
+          {
+            "time_s": 57.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3950664366495
+          },
+          {
+            "time_s": 57.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39514620770365
+          },
+          {
+            "time_s": 58.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39521815846615
+          },
+          {
+            "time_s": 58.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3952830512307
+          },
+          {
+            "time_s": 59.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3953415744822
+          },
+          {
+            "time_s": 59.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3953943499975
+          },
+          {
+            "time_s": 60.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39544193924905
+          },
+          {
+            "time_s": 60.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3954848492113
+          },
+          {
+            "time_s": 61.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3955235376104
+          },
+          {
+            "time_s": 61.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3955584176739
+          },
+          {
+            "time_s": 62.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39558986242355
+          },
+          {
+            "time_s": 62.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3956182085547
+          },
+          {
+            "time_s": 63.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3956437599595
+          },
+          {
+            "time_s": 63.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3956667908895
+          },
+          {
+            "time_s": 64.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39568754883345
+          },
+          {
+            "time_s": 64.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3957062571138
+          },
+          {
+            "time_s": 65.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39572311722526
+          },
+          {
+            "time_s": 65.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3957383109588
+          },
+          {
+            "time_s": 66.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3957520023141
+          },
+          {
+            "time_s": 66.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39576433923526
+          },
+          {
+            "time_s": 67.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3957754551643
+          },
+          {
+            "time_s": 67.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3957854704645
+          },
+          {
+            "time_s": 68.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39579449368296
+          },
+          {
+            "time_s": 68.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958026227201
+          },
+          {
+            "time_s": 69.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39580994585396
+          },
+          {
+            "time_s": 69.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.395816542685
+          },
+          {
+            "time_s": 70.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958224849918
+          },
+          {
+            "time_s": 70.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39582783748443
+          },
+          {
+            "time_s": 71.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958326585042
+          },
+          {
+            "time_s": 71.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39583700064276
+          },
+          {
+            "time_s": 72.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39584091131
+          },
+          {
+            "time_s": 72.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958444332458
+          },
+          {
+            "time_s": 73.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39584760496757
+          },
+          {
+            "time_s": 73.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958504611891
+          },
+          {
+            "time_s": 74.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39585303320126
+          },
+          {
+            "time_s": 74.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958553491985
+          },
+          {
+            "time_s": 75.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39585743459105
+          },
+          {
+            "time_s": 75.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39585931227367
+          },
+          {
+            "time_s": 76.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958610028791
+          },
+          {
+            "time_s": 76.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958625249946
+          },
+          {
+            "time_s": 77.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958638953682
+          },
+          {
+            "time_s": 77.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958651290879
+          },
+          {
+            "time_s": 78.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.395866239747
+          },
+          {
+            "time_s": 78.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.39586723958894
+          },
+          {
+            "time_s": 79.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958681396459
+          },
+          {
+            "time_s": 79.5,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958689498518
+          },
+          {
+            "time_s": 80.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 363.3958696791556
+          }
+        ]
+      },
+      "directional": {
+        "peak_ratio": 1.082504685057362,
+        "maximum_energy_balance_error_j": 9.921859600581229e-08,
+        "first_sampled_supercritical_time_s": 2.0,
+        "bottom_heat_up_trace": [
+          {
+            "time_s": 0.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 297.92161619867153
+          },
+          {
+            "time_s": 0.5,
+            "screen": 0.39168826115302274,
+            "mixing_ratio": 0.38,
+            "peak_pm9_temperature_k": 305.7401054235147
+          },
+          {
+            "time_s": 1.0,
+            "screen": 0.7187492732579341,
+            "mixing_ratio": 0.38,
+            "peak_pm9_temperature_k": 312.5491596549195
+          },
+          {
+            "time_s": 1.5,
+            "screen": 0.96901292159105,
+            "mixing_ratio": 0.38,
+            "peak_pm9_temperature_k": 318.4487121900908
+          },
+          {
+            "time_s": 2.0,
+            "screen": 1.1674128949266036,
+            "mixing_ratio": 0.7349617796336518,
+            "peak_pm9_temperature_k": 323.21174922417964
+          },
+          {
+            "time_s": 2.5,
+            "screen": 1.3262720063506714,
+            "mixing_ratio": 0.8282623549649075,
+            "peak_pm9_temperature_k": 327.25820105682016
+          },
+          {
+            "time_s": 3.0,
+            "screen": 1.489380340208132,
+            "mixing_ratio": 0.8738566293803736,
+            "peak_pm9_temperature_k": 330.6975735897743
+          },
+          {
+            "time_s": 3.5,
+            "screen": 1.673586407479736,
+            "mixing_ratio": 0.902952890999269,
+            "peak_pm9_temperature_k": 333.6423645296956
+          },
+          {
+            "time_s": 4.0,
+            "screen": 1.7630706456646759,
+            "mixing_ratio": 0.9127312780556674,
+            "peak_pm9_temperature_k": 336.1988273219574
+          },
+          {
+            "time_s": 4.5,
+            "screen": 1.8329213202749963,
+            "mixing_ratio": 0.9190943195776429,
+            "peak_pm9_temperature_k": 338.4335908829465
+          },
+          {
+            "time_s": 5.0,
+            "screen": 2.0056722585694917,
+            "mixing_ratio": 0.9314551173788462,
+            "peak_pm9_temperature_k": 340.3902065308051
+          },
+          {
+            "time_s": 5.5,
+            "screen": 2.0501996913839178,
+            "mixing_ratio": 0.9340514028048467,
+            "peak_pm9_temperature_k": 342.12661440487517
+          },
+          {
+            "time_s": 6.0,
+            "screen": 2.084037094516743,
+            "mixing_ratio": 0.9358960114474821,
+            "peak_pm9_temperature_k": 343.67487287866766
+          },
+          {
+            "time_s": 6.5,
+            "screen": 2.218699941637904,
+            "mixing_ratio": 0.9423227030169125,
+            "peak_pm9_temperature_k": 345.0555255701932
+          },
+          {
+            "time_s": 7.0,
+            "screen": 2.2510010862545893,
+            "mixing_ratio": 0.9436721483926369,
+            "peak_pm9_temperature_k": 346.3002009955016
+          },
+          {
+            "time_s": 7.5,
+            "screen": 2.2665875340604513,
+            "mixing_ratio": 0.9443014274454321,
+            "peak_pm9_temperature_k": 347.42657772598807
+          },
+          {
+            "time_s": 8.0,
+            "screen": 2.358673042174796,
+            "mixing_ratio": 0.9477344224993517,
+            "peak_pm9_temperature_k": 348.4452252236214
+          },
+          {
+            "time_s": 8.5,
+            "screen": 2.4069470276646054,
+            "mixing_ratio": 0.9494019065068907,
+            "peak_pm9_temperature_k": 349.37214114217255
+          },
+          {
+            "time_s": 9.0,
+            "screen": 2.4142252185878523,
+            "mixing_ratio": 0.949639379378935,
+            "peak_pm9_temperature_k": 350.218978293019
+          },
+          {
+            "time_s": 9.5,
+            "screen": 2.4393509142297622,
+            "mixing_ratio": 0.95045653075371,
+            "peak_pm9_temperature_k": 350.9929008786739
+          },
+          {
+            "time_s": 10.0,
+            "screen": 2.5005199131457885,
+            "mixing_ratio": 0.9523079016991455,
+            "peak_pm9_temperature_k": 351.70028929636413
+          },
+          {
+            "time_s": 10.5,
+            "screen": 2.5217596184138924,
+            "mixing_ratio": 0.9529377271838338,
+            "peak_pm9_temperature_k": 352.3497930351426
+          },
+          {
+            "time_s": 11.0,
+            "screen": 2.5480748931736774,
+            "mixing_ratio": 0.9536628195957623,
+            "peak_pm9_temperature_k": 352.94643280052054
+          },
+          {
+            "time_s": 11.5,
+            "screen": 2.5509718442506597,
+            "mixing_ratio": 0.9537414702246562,
+            "peak_pm9_temperature_k": 353.49574365144844
+          },
+          {
+            "time_s": 12.0,
+            "screen": 2.582942606774877,
+            "mixing_ratio": 0.954621451505828,
+            "peak_pm9_temperature_k": 354.00033598083064
+          },
+          {
+            "time_s": 12.5,
+            "screen": 2.6298592774442224,
+            "mixing_ratio": 0.9558319073264938,
+            "peak_pm9_temperature_k": 354.46387157234335
+          },
+          {
+            "time_s": 13.0,
+            "screen": 2.631977076364031,
+            "mixing_ratio": 0.9558857604088891,
+            "peak_pm9_temperature_k": 354.891417140555
+          },
+          {
+            "time_s": 13.5,
+            "screen": 2.6340107743139027,
+            "mixing_ratio": 0.9559372761349633,
+            "peak_pm9_temperature_k": 355.28544610137016
+          },
+          {
+            "time_s": 14.0,
+            "screen": 2.6455705297403487,
+            "mixing_ratio": 0.9562287290400465,
+            "peak_pm9_temperature_k": 355.64806221958105
+          },
+          {
+            "time_s": 14.5,
+            "screen": 2.662276251336969,
+            "mixing_ratio": 0.956633030657204,
+            "peak_pm9_temperature_k": 355.98150730924084
+          },
+          {
+            "time_s": 15.0,
+            "screen": 2.677663998322788,
+            "mixing_ratio": 0.9569887802935213,
+            "peak_pm9_temperature_k": 356.2881197054764
+          },
+          {
+            "time_s": 15.5,
+            "screen": 2.6814048185638577,
+            "mixing_ratio": 0.9570746890875795,
+            "peak_pm9_temperature_k": 356.57025899829773
+          },
+          {
+            "time_s": 16.0,
+            "screen": 2.7050606730532283,
+            "mixing_ratio": 0.957642927542921,
+            "peak_pm9_temperature_k": 356.8289810280357
+          },
+          {
+            "time_s": 16.5,
+            "screen": 2.7298407883314275,
+            "mixing_ratio": 0.9582161381304057,
+            "peak_pm9_temperature_k": 357.06624933401247
+          },
+          {
+            "time_s": 17.0,
+            "screen": 2.7525792383040355,
+            "mixing_ratio": 0.958723227660192,
+            "peak_pm9_temperature_k": 357.28391620741814
+          },
+          {
+            "time_s": 17.5,
+            "screen": 2.7612465399966917,
+            "mixing_ratio": 0.9589121789643025,
+            "peak_pm9_temperature_k": 357.48391726623737
+          },
+          {
+            "time_s": 18.0,
+            "screen": 2.7630548413613667,
+            "mixing_ratio": 0.9589515734507952,
+            "peak_pm9_temperature_k": 357.66769970955494
+          },
+          {
+            "time_s": 18.5,
+            "screen": 2.7648045288978293,
+            "mixing_ratio": 0.958989611932383,
+            "peak_pm9_temperature_k": 357.83641026828917
+          },
+          {
+            "time_s": 19.0,
+            "screen": 2.766490277212272,
+            "mixing_ratio": 0.9590261878992025,
+            "peak_pm9_temperature_k": 357.9911583872695
+          },
+          {
+            "time_s": 19.5,
+            "screen": 2.768108086322087,
+            "mixing_ratio": 0.9590612237226207,
+            "peak_pm9_temperature_k": 358.1329904439189
+          },
+          {
+            "time_s": 20.0,
+            "screen": 2.769655186367087,
+            "mixing_ratio": 0.9590946683468052,
+            "peak_pm9_temperature_k": 358.26289143915517
+          },
+          {
+            "time_s": 20.5,
+            "screen": 2.7711279417885137,
+            "mixing_ratio": 0.9591264521316206,
+            "peak_pm9_temperature_k": 358.3817913393765
+          },
+          {
+            "time_s": 21.0,
+            "screen": 2.7725238570883888,
+            "mixing_ratio": 0.9591565298654995,
+            "peak_pm9_temperature_k": 358.4905648908324
+          },
+          {
+            "time_s": 21.5,
+            "screen": 2.773847436300175,
+            "mixing_ratio": 0.9591850057247696,
+            "peak_pm9_temperature_k": 358.59001511157936
+          },
+          {
+            "time_s": 22.0,
+            "screen": 2.7750989621192628,
+            "mixing_ratio": 0.9592118928937239,
+            "peak_pm9_temperature_k": 358.68089117390787
+          },
+          {
+            "time_s": 22.5,
+            "screen": 2.7762793468427174,
+            "mixing_ratio": 0.9592372175553858,
+            "peak_pm9_temperature_k": 358.7638895638866
+          },
+          {
+            "time_s": 23.0,
+            "screen": 2.777390020315665,
+            "mixing_ratio": 0.9592610164386688,
+            "peak_pm9_temperature_k": 358.83965649031757
+          },
+          {
+            "time_s": 23.5,
+            "screen": 2.7784328313179367,
+            "mixing_ratio": 0.9592833346791825,
+            "peak_pm9_temperature_k": 358.9087904581245
+          },
+          {
+            "time_s": 24.0,
+            "screen": 2.779409959303799,
+            "mixing_ratio": 0.9593042239228161,
+            "peak_pm9_temperature_k": 358.97184492146846
+          },
+          {
+            "time_s": 24.5,
+            "screen": 2.780323836111277,
+            "mixing_ratio": 0.9593237406594088,
+            "peak_pm9_temperature_k": 359.0293309590035
+          },
+          {
+            "time_s": 25.0,
+            "screen": 2.7811770774892293,
+            "mixing_ratio": 0.9593419447790992,
+            "peak_pm9_temperature_k": 359.0817199256272
+          },
+          {
+            "time_s": 25.5,
+            "screen": 2.781972424058363,
+            "mixing_ratio": 0.9593588983394643,
+            "peak_pm9_temperature_k": 359.1294460469517
+          },
+          {
+            "time_s": 26.0,
+            "screen": 2.7827126911961395,
+            "mixing_ratio": 0.9593746645294219,
+            "peak_pm9_temperature_k": 359.17290893160964
+          },
+          {
+            "time_s": 26.5,
+            "screen": 2.783400588438538,
+            "mixing_ratio": 0.9593893038232412,
+            "peak_pm9_temperature_k": 359.2124764011694
+          },
+          {
+            "time_s": 27.0,
+            "screen": 2.7840384914944667,
+            "mixing_ratio": 0.9594028691237386,
+            "peak_pm9_temperature_k": 359.2484877534419
+          },
+          {
+            "time_s": 27.5,
+            "screen": 2.784630064681003,
+            "mixing_ratio": 0.9594154407356005,
+            "peak_pm9_temperature_k": 359.28125200628733
+          },
+          {
+            "time_s": 28.0,
+            "screen": 2.785178028488618,
+            "mixing_ratio": 0.959427078330095,
+            "peak_pm9_temperature_k": 359.3110528266579
+          },
+          {
+            "time_s": 28.5,
+            "screen": 2.7856850233139663,
+            "mixing_ratio": 0.9594378396010219,
+            "peak_pm9_temperature_k": 359.3381502830567
+          },
+          {
+            "time_s": 29.0,
+            "screen": 2.7864903798813905,
+            "mixing_ratio": 0.9594550109237374,
+            "peak_pm9_temperature_k": 359.3627722927552
+          },
+          {
+            "time_s": 29.5,
+            "screen": 2.7876252488661706,
+            "mixing_ratio": 0.9594792282426123,
+            "peak_pm9_temperature_k": 359.3851292487165
+          },
+          {
+            "time_s": 30.0,
+            "screen": 2.7886572060564006,
+            "mixing_ratio": 0.9595012054858527,
+            "peak_pm9_temperature_k": 359.40542833267966
+          },
+          {
+            "time_s": 30.5,
+            "screen": 2.789595317031293,
+            "mixing_ratio": 0.9595211482402073,
+            "peak_pm9_temperature_k": 359.4238564835104
+          },
+          {
+            "time_s": 31.0,
+            "screen": 2.7904478820265615,
+            "mixing_ratio": 0.959539243171999,
+            "peak_pm9_temperature_k": 359.44058378956845
+          },
+          {
+            "time_s": 31.5,
+            "screen": 2.7912224966295716,
+            "mixing_ratio": 0.9595556598282882,
+            "peak_pm9_temperature_k": 359.4557649876589
+          },
+          {
+            "time_s": 32.0,
+            "screen": 2.7919261079661983,
+            "mixing_ratio": 0.9595705522463323,
+            "peak_pm9_temperature_k": 359.4695408488871
+          },
+          {
+            "time_s": 32.5,
+            "screen": 2.792565066766498,
+            "mixing_ratio": 0.9595840603974266,
+            "peak_pm9_temperature_k": 359.4820394556961
+          },
+          {
+            "time_s": 33.0,
+            "screen": 2.7931451756318917,
+            "mixing_ratio": 0.9595963114865005,
+            "peak_pm9_temperature_k": 359.4933773603447
+          },
+          {
+            "time_s": 33.5,
+            "screen": 2.793671733743561,
+            "mixing_ratio": 0.959607421124375,
+            "peak_pm9_temperature_k": 359.50366063063734
+          },
+          {
+            "time_s": 34.0,
+            "screen": 2.79414957828759,
+            "mixing_ratio": 0.9596174943881411,
+            "peak_pm9_temperature_k": 359.51298579408575
+          },
+          {
+            "time_s": 34.5,
+            "screen": 2.794583122743984,
+            "mixing_ratio": 0.959626626780621,
+            "peak_pm9_temperature_k": 359.521440692032
+          },
+          {
+            "time_s": 35.0,
+            "screen": 2.794976392295675,
+            "mixing_ratio": 0.9596349051007205,
+            "peak_pm9_temperature_k": 359.52910525398687
+          },
+          {
+            "time_s": 35.5,
+            "screen": 2.7953330564958683,
+            "mixing_ratio": 0.9596424082328247,
+            "peak_pm9_temperature_k": 359.5360522009524
+          },
+          {
+            "time_s": 36.0,
+            "screen": 2.795656459392779,
+            "mixing_ratio": 0.9596492078636979,
+            "peak_pm9_temperature_k": 359.54234768524105
+          },
+          {
+            "time_s": 36.5,
+            "screen": 2.795949647284963,
+            "mixing_ratio": 0.9596553691340244,
+            "peak_pm9_temperature_k": 359.548051873228
+          },
+          {
+            "time_s": 37.0,
+            "screen": 2.796215394242851,
+            "mixing_ratio": 0.9596609512303003,
+            "peak_pm9_temperature_k": 359.5532194765121
+          },
+          {
+            "time_s": 37.5,
+            "screen": 2.7964562255917267,
+            "mixing_ratio": 0.9596660079235103,
+            "peak_pm9_temperature_k": 359.5579002364266
+          },
+          {
+            "time_s": 38.0,
+            "screen": 2.796674439472413,
+            "mixing_ratio": 0.9596705880589437,
+            "peak_pm9_temperature_k": 359.562139366105
+          },
+          {
+            "time_s": 38.5,
+            "screen": 2.7968721266263548,
+            "mixing_ratio": 0.9596747360017912,
+            "peak_pm9_temperature_k": 359.5659779539435
+          },
+          {
+            "time_s": 39.0,
+            "screen": 2.7970511885439477,
+            "mixing_ratio": 0.9596784920427148,
+            "peak_pm9_temperature_k": 359.56945333186826
+          },
+          {
+            "time_s": 39.5,
+            "screen": 2.7972133541088144,
+            "mixing_ratio": 0.95968189276722,
+            "peak_pm9_temperature_k": 359.5725994114395
+          },
+          {
+            "time_s": 40.0,
+            "screen": 2.797360194825098,
+            "mixing_ratio": 0.9596849713915134,
+            "peak_pm9_temperature_k": 359.5754469906197
+          },
+          {
+            "time_s": 40.5,
+            "screen": 2.7974931387622077,
+            "mixing_ratio": 0.959687758068364,
+            "peak_pm9_temperature_k": 359.5780240336963
+          },
+          {
+            "time_s": 41.0,
+            "screen": 2.797613483318759,
+            "mixing_ratio": 0.9596902801656728,
+            "peak_pm9_temperature_k": 359.5803559266686
+          },
+          {
+            "time_s": 41.5,
+            "screen": 2.797722406881433,
+            "mixing_ratio": 0.9596925625198088,
+            "peak_pm9_temperature_k": 359.58246571020226
+          },
+          {
+            "time_s": 42.0,
+            "screen": 2.7978209794929656,
+            "mixing_ratio": 0.9596946276664857,
+            "peak_pm9_temperature_k": 359.5843742920492
+          },
+          {
+            "time_s": 42.5,
+            "screen": 2.797910172580727,
+            "mixing_ratio": 0.959696496050572,
+            "peak_pm9_temperature_k": 359.5861006407192
+          },
+          {
+            "time_s": 43.0,
+            "screen": 2.797990867850535,
+            "mixing_ratio": 0.9596981862172813,
+            "peak_pm9_temperature_k": 359.58766196200025
+          },
+          {
+            "time_s": 43.5,
+            "screen": 2.7980638654026793,
+            "mixing_ratio": 0.9596997149861515,
+            "peak_pm9_temperature_k": 359.58907385977494
+          },
+          {
+            "time_s": 44.0,
+            "screen": 2.7981298911222967,
+            "mixing_ratio": 0.959701097609066,
+            "peak_pm9_temperature_k": 359.5903504825276
+          },
+          {
+            "time_s": 44.5,
+            "screen": 2.79818960344302,
+            "mixing_ratio": 0.9597023479145402,
+            "peak_pm9_temperature_k": 359.59150465674924
+          },
+          {
+            "time_s": 45.0,
+            "screen": 2.798243599483978,
+            "mixing_ratio": 0.9597034784383803,
+            "peak_pm9_temperature_k": 359.59254800839784
+          },
+          {
+            "time_s": 45.5,
+            "screen": 2.798292420664705,
+            "mixing_ratio": 0.9597045005430023,
+            "peak_pm9_temperature_k": 359.5934910734311
+          },
+          {
+            "time_s": 46.0,
+            "screen": 2.7983365577979438,
+            "mixing_ratio": 0.959705424525484,
+            "peak_pm9_temperature_k": 359.59434339837935
+          },
+          {
+            "time_s": 46.5,
+            "screen": 2.7983764557533974,
+            "mixing_ratio": 0.9597062597163644,
+            "peak_pm9_temperature_k": 359.5951136318362
+          },
+          {
+            "time_s": 47.0,
+            "screen": 2.798412517675091,
+            "mixing_ratio": 0.959707014568874,
+            "peak_pm9_temperature_k": 359.59580960764197
+          },
+          {
+            "time_s": 47.5,
+            "screen": 2.7984451088386333,
+            "mixing_ratio": 0.9597076967404476,
+            "peak_pm9_temperature_k": 359.5964384205299
+          },
+          {
+            "time_s": 48.0,
+            "screen": 2.798474560149203,
+            "mixing_ratio": 0.959708313166568,
+            "peak_pm9_temperature_k": 359.5970064948667
+          },
+          {
+            "time_s": 48.5,
+            "screen": 2.798501171330589,
+            "mixing_ratio": 0.9597088701280236,
+            "peak_pm9_temperature_k": 359.59751964711774
+          },
+          {
+            "time_s": 49.0,
+            "screen": 2.798525213817599,
+            "mixing_ratio": 0.9597093733118598,
+            "peak_pm9_temperature_k": 359.5979831426002
+          },
+          {
+            "time_s": 49.5,
+            "screen": 2.798546933392799,
+            "mixing_ratio": 0.9597098278668991,
+            "peak_pm9_temperature_k": 359.598401747031
+          },
+          {
+            "time_s": 50.0,
+            "screen": 2.798566552564756,
+            "mixing_ratio": 0.9597102384537871,
+            "peak_pm9_temperature_k": 359.5987797733124
+          },
+          {
+            "time_s": 50.5,
+            "screen": 2.7985842727614356,
+            "mixing_ratio": 0.959710609291117,
+            "peak_pm9_temperature_k": 359.5991211240383
+          },
+          {
+            "time_s": 51.0,
+            "screen": 2.798600276284358,
+            "mixing_ratio": 0.9597109441965032,
+            "peak_pm9_temperature_k": 359.5994293300534
+          },
+          {
+            "time_s": 51.5,
+            "screen": 2.7986147281101594,
+            "mixing_ratio": 0.9597112466244297,
+            "peak_pm9_temperature_k": 359.59970758544245
+          },
+          {
+            "time_s": 52.0,
+            "screen": 2.798627777517237,
+            "mixing_ratio": 0.9597115197004068,
+            "peak_pm9_temperature_k": 359.59995877929
+          },
+          {
+            "time_s": 52.5,
+            "screen": 2.798639559553638,
+            "mixing_ratio": 0.9597117662517836,
+            "peak_pm9_temperature_k": 359.6001855244726
+          },
+          {
+            "time_s": 53.0,
+            "screen": 2.7986501963903745,
+            "mixing_ratio": 0.9597119888361452,
+            "peak_pm9_temperature_k": 359.60039018378063
+          },
+          {
+            "time_s": 53.5,
+            "screen": 2.798659798523025,
+            "mixing_ratio": 0.959712189766519,
+            "peak_pm9_temperature_k": 359.6005748935976
+          },
+          {
+            "time_s": 54.0,
+            "screen": 2.7986684658812613,
+            "mixing_ratio": 0.9597123711346417,
+            "peak_pm9_temperature_k": 359.60074158536725
+          },
+          {
+            "time_s": 54.5,
+            "screen": 2.7986762888301966,
+            "mixing_ratio": 0.9597125348319545,
+            "peak_pm9_temperature_k": 359.6008920050655
+          },
+          {
+            "time_s": 55.0,
+            "screen": 2.798683349067367,
+            "mixing_ratio": 0.9597126825684038,
+            "peak_pm9_temperature_k": 359.60102773082326
+          },
+          {
+            "time_s": 55.5,
+            "screen": 2.798689720456376,
+            "mixing_ratio": 0.9597128158899125,
+            "peak_pm9_temperature_k": 359.60115018890616
+          },
+          {
+            "time_s": 56.0,
+            "screen": 2.7986954697620163,
+            "mixing_ratio": 0.9597129361937832,
+            "peak_pm9_temperature_k": 359.60126066819635
+          },
+          {
+            "time_s": 56.5,
+            "screen": 2.7987006573337347,
+            "mixing_ratio": 0.959713044743016,
+            "peak_pm9_temperature_k": 359.6013603332997
+          },
+          {
+            "time_s": 57.0,
+            "screen": 2.798705337706944,
+            "mixing_ratio": 0.9597131426789046,
+            "peak_pm9_temperature_k": 359.60145023642343
+          },
+          {
+            "time_s": 57.5,
+            "screen": 2.7987095601637555,
+            "mixing_ratio": 0.9597132310327802,
+            "peak_pm9_temperature_k": 359.60153132812883
+          },
+          {
+            "time_s": 58.0,
+            "screen": 2.798713369236637,
+            "mixing_ratio": 0.9597133107365593,
+            "peak_pm9_temperature_k": 359.6016044670597
+          },
+          {
+            "time_s": 58.5,
+            "screen": 2.798716805153228,
+            "mixing_ratio": 0.9597133826320574,
+            "peak_pm9_temperature_k": 359.6016704287681
+          },
+          {
+            "time_s": 59.0,
+            "screen": 2.7987199042562634,
+            "mixing_ratio": 0.9597134474797818,
+            "peak_pm9_temperature_k": 359.601729913674
+          },
+          {
+            "time_s": 59.5,
+            "screen": 2.7987226993778047,
+            "mixing_ratio": 0.9597135059667664,
+            "peak_pm9_temperature_k": 359.6017835542981
+          },
+          {
+            "time_s": 60.0,
+            "screen": 2.7987252201649526,
+            "mixing_ratio": 0.9597135587133899,
+            "peak_pm9_temperature_k": 359.6018319217838
+          },
+          {
+            "time_s": 60.5,
+            "screen": 2.798727493396854,
+            "mixing_ratio": 0.9597136062800127,
+            "peak_pm9_temperature_k": 359.6018755318104
+          },
+          {
+            "time_s": 61.0,
+            "screen": 2.7987295432524193,
+            "mixing_ratio": 0.9597136491725794,
+            "peak_pm9_temperature_k": 359.60191484993925
+          },
+          {
+            "time_s": 61.5,
+            "screen": 2.798731391567534,
+            "mixing_ratio": 0.9597136878480043,
+            "peak_pm9_temperature_k": 359.6019502964496
+          },
+          {
+            "time_s": 62.0,
+            "screen": 2.798733058053923,
+            "mixing_ratio": 0.9597137227187504,
+            "peak_pm9_temperature_k": 359.6019822507095
+          },
+          {
+            "time_s": 62.5,
+            "screen": 2.798734560509404,
+            "mixing_ratio": 0.9597137541572311,
+            "peak_pm9_temperature_k": 359.60201105512607
+          },
+          {
+            "time_s": 63.0,
+            "screen": 2.798735914998084,
+            "mixing_ratio": 0.9597137824995812,
+            "peak_pm9_temperature_k": 359.6020370187314
+          },
+          {
+            "time_s": 63.5,
+            "screen": 2.798737136023013,
+            "mixing_ratio": 0.9597138080492693,
+            "peak_pm9_temperature_k": 359.60206042040255
+          },
+          {
+            "time_s": 64.0,
+            "screen": 2.7987382366713756,
+            "mixing_ratio": 0.9597138310801376,
+            "peak_pm9_temperature_k": 359.60208151179063
+          },
+          {
+            "time_s": 64.5,
+            "screen": 2.7987392287540476,
+            "mixing_ratio": 0.9597138518393216,
+            "peak_pm9_temperature_k": 359.60210051996347
+          },
+          {
+            "time_s": 65.0,
+            "screen": 2.798740122933696,
+            "mixing_ratio": 0.9597138705499306,
+            "peak_pm9_temperature_k": 359.6021176497861
+          },
+          {
+            "time_s": 65.5,
+            "screen": 2.7987409288253766,
+            "mixing_ratio": 0.9597138874131533,
+            "peak_pm9_temperature_k": 359.6021330860817
+          },
+          {
+            "time_s": 66.0,
+            "screen": 2.7987416551083326,
+            "mixing_ratio": 0.9597139026105971,
+            "peak_pm9_temperature_k": 359.60214699557827
+          },
+          {
+            "time_s": 66.5,
+            "screen": 2.798742309614282,
+            "mixing_ratio": 0.9597139163061353,
+            "peak_pm9_temperature_k": 359.6021595286747
+          },
+          {
+            "time_s": 67.0,
+            "screen": 2.7987428994049726,
+            "mixing_ratio": 0.95971392864753,
+            "peak_pm9_temperature_k": 359.6021708210215
+          },
+          {
+            "time_s": 67.5,
+            "screen": 2.79874343085453,
+            "mixing_ratio": 0.9597139397681558,
+            "peak_pm9_temperature_k": 359.6021809949687
+          },
+          {
+            "time_s": 68.0,
+            "screen": 2.798743909710019,
+            "mixing_ratio": 0.9597139497882661,
+            "peak_pm9_temperature_k": 359.60219016085074
+          },
+          {
+            "time_s": 68.5,
+            "screen": 2.798744341153822,
+            "mixing_ratio": 0.9597139588162987,
+            "peak_pm9_temperature_k": 359.60219841817633
+          },
+          {
+            "time_s": 69.0,
+            "screen": 2.7987447298634605,
+            "mixing_ratio": 0.9597139669501282,
+            "peak_pm9_temperature_k": 359.60220585666997
+          },
+          {
+            "time_s": 69.5,
+            "screen": 2.7987450800546223,
+            "mixing_ratio": 0.9597139742779653,
+            "peak_pm9_temperature_k": 359.60221255723314
+          },
+          {
+            "time_s": 70.0,
+            "screen": 2.798745395530399,
+            "mixing_ratio": 0.9597139808793876,
+            "peak_pm9_temperature_k": 359.60221859281523
+          },
+          {
+            "time_s": 70.5,
+            "screen": 2.7987456797202177,
+            "mixing_ratio": 0.959713986826154,
+            "peak_pm9_temperature_k": 359.60222402917884
+          },
+          {
+            "time_s": 71.0,
+            "screen": 2.7987459357144733,
+            "mixing_ratio": 0.9597139921829296,
+            "peak_pm9_temperature_k": 359.6022289256125
+          },
+          {
+            "time_s": 71.5,
+            "screen": 2.7987461663000466,
+            "mixing_ratio": 0.9597139970080285,
+            "peak_pm9_temperature_k": 359.60223333555973
+          },
+          {
+            "time_s": 72.0,
+            "screen": 2.798746373991461,
+            "mixing_ratio": 0.9597140013540663,
+            "peak_pm9_temperature_k": 359.60223730719645
+          },
+          {
+            "time_s": 72.5,
+            "screen": 2.798746561054278,
+            "mixing_ratio": 0.9597140052684489,
+            "peak_pm9_temperature_k": 359.60224088395177
+          },
+          {
+            "time_s": 73.0,
+            "screen": 2.7987467295300408,
+            "mixing_ratio": 0.959714008793895,
+            "peak_pm9_temperature_k": 359.60224410496255
+          },
+          {
+            "time_s": 73.5,
+            "screen": 2.798746881259762,
+            "mixing_ratio": 0.9597140119689272,
+            "peak_pm9_temperature_k": 359.60224700550015
+          },
+          {
+            "time_s": 74.0,
+            "screen": 2.7987470179035245,
+            "mixing_ratio": 0.9597140148282824,
+            "peak_pm9_temperature_k": 359.6022496173566
+          },
+          {
+            "time_s": 74.5,
+            "screen": 2.7987471409548905,
+            "mixing_ratio": 0.9597140174032132,
+            "peak_pm9_temperature_k": 359.60225196917764
+          },
+          {
+            "time_s": 75.0,
+            "screen": 2.7987472517618817,
+            "mixing_ratio": 0.9597140197219265,
+            "peak_pm9_temperature_k": 359.60225408677843
+          },
+          {
+            "time_s": 75.5,
+            "screen": 2.798747351540543,
+            "mixing_ratio": 0.9597140218098684,
+            "peak_pm9_temperature_k": 359.6022559934184
+          },
+          {
+            "time_s": 76.0,
+            "screen": 2.798747441385711,
+            "mixing_ratio": 0.9597140236899478,
+            "peak_pm9_temperature_k": 359.6022577100582
+          },
+          {
+            "time_s": 76.5,
+            "screen": 2.7987475222824436,
+            "mixing_ratio": 0.9597140253827775,
+            "peak_pm9_temperature_k": 359.6022592555801
+          },
+          {
+            "time_s": 77.0,
+            "screen": 2.7987475951177103,
+            "mixing_ratio": 0.9597140269069169,
+            "peak_pm9_temperature_k": 359.60226064699725
+          },
+          {
+            "time_s": 77.5,
+            "screen": 2.7987476606961867,
+            "mixing_ratio": 0.9597140282792043,
+            "peak_pm9_temperature_k": 359.6022618996359
+          },
+          {
+            "time_s": 78.0,
+            "screen": 2.798747719736741,
+            "mixing_ratio": 0.959714029514682,
+            "peak_pm9_temperature_k": 359.6022630273038
+          },
+          {
+            "time_s": 78.5,
+            "screen": 2.798747772891424,
+            "mixing_ratio": 0.9597140306269942,
+            "peak_pm9_temperature_k": 359.60226404243707
+          },
+          {
+            "time_s": 79.0,
+            "screen": 2.7987478207426477,
+            "mixing_ratio": 0.9597140316283281,
+            "peak_pm9_temperature_k": 359.60226495624136
+          },
+          {
+            "time_s": 79.5,
+            "screen": 2.798747863821309,
+            "mixing_ratio": 0.9597140325297929,
+            "peak_pm9_temperature_k": 359.6022657788063
+          },
+          {
+            "time_s": 80.0,
+            "screen": 2.7987479026007587,
+            "mixing_ratio": 0.9597140333412936,
+            "peak_pm9_temperature_k": 359.60226651922113
+          }
+        ]
+      },
+      "directional_refined": {
+        "peak_ratio": 1.0823376125032667,
+        "maximum_energy_balance_error_j": 4.003304638899863e-07,
+        "first_sampled_supercritical_time_s": 1.5,
+        "bottom_heat_up_trace": [
+          {
+            "time_s": 0.0,
+            "screen": null,
+            "mixing_ratio": null,
+            "peak_pm9_temperature_k": 297.9216161986715
+          },
+          {
+            "time_s": 0.5,
+            "screen": 0.41089529788982765,
+            "mixing_ratio": 0.38,
+            "peak_pm9_temperature_k": 306.0003245867747
+          },
+          {
+            "time_s": 1.0,
+            "screen": 0.7422880358997008,
+            "mixing_ratio": 0.38,
+            "peak_pm9_temperature_k": 312.9758145774733
+          },
+          {
+            "time_s": 1.5,
+            "screen": 1.0019241206226848,
+            "mixing_ratio": 0.38939664228569876,
+            "peak_pm9_temperature_k": 319.0053025481198
+          },
+          {
+            "time_s": 2.0,
+            "screen": 1.2030671510549311,
+            "mixing_ratio": 0.7637677092671771,
+            "peak_pm9_temperature_k": 323.85549330269015
+          },
+          {
+            "time_s": 2.5,
+            "screen": 1.3614291785769268,
+            "mixing_ratio": 0.8406756126017875,
+            "peak_pm9_temperature_k": 327.9281737967671
+          },
+          {
+            "time_s": 3.0,
+            "screen": 1.512335356717656,
+            "mixing_ratio": 0.8783999408026272,
+            "peak_pm9_temperature_k": 331.35721225835647
+          },
+          {
+            "time_s": 3.5,
+            "screen": 1.7080761246460034,
+            "mixing_ratio": 0.9069712533891676,
+            "peak_pm9_temperature_k": 334.26893401592616
+          },
+          {
+            "time_s": 4.0,
+            "screen": 1.793906280948535,
+            "mixing_ratio": 0.9156605532328709,
+            "peak_pm9_temperature_k": 336.78484167339377
+          },
+          {
+            "time_s": 4.5,
+            "screen": 1.8591500561904628,
+            "mixing_ratio": 0.9212517516217278,
+            "peak_pm9_temperature_k": 338.9786154918434
+          },
+          {
+            "time_s": 5.0,
+            "screen": 2.0281691944588003,
+            "mixing_ratio": 0.9327937609923489,
+            "peak_pm9_temperature_k": 340.8974556624919
+          },
+          {
+            "time_s": 5.5,
+            "screen": 2.0672237626903573,
+            "mixing_ratio": 0.9349951635465351,
+            "peak_pm9_temperature_k": 342.5978329717281
+          },
+          {
+            "time_s": 6.0,
+            "screen": 2.1111604753971998,
+            "mixing_ratio": 0.9373052342428232,
+            "peak_pm9_temperature_k": 344.11352123372086
+          },
+          {
+            "time_s": 6.5,
+            "screen": 2.2382058489236614,
+            "mixing_ratio": 0.9431481328503551,
+            "peak_pm9_temperature_k": 345.4664413459084
+          },
+          {
+            "time_s": 7.0,
+            "screen": 2.2551462907553947,
+            "mixing_ratio": 0.9438456632447942,
+            "peak_pm9_temperature_k": 346.68743618223675
+          },
+          {
+            "time_s": 7.5,
+            "screen": 2.2787596526712077,
+            "mixing_ratio": 0.944791065607248,
+            "peak_pm9_temperature_k": 347.7931361222696
+          },
+          {
+            "time_s": 8.0,
+            "screen": 2.3923424875899943,
+            "mixing_ratio": 0.9489238101340572,
+            "peak_pm9_temperature_k": 348.7934561242874
+          },
+          {
+            "time_s": 8.5,
+            "screen": 2.4052368677869875,
+            "mixing_ratio": 0.9493525219500168,
+            "peak_pm9_temperature_k": 349.7055759509692
+          },
+          {
+            "time_s": 9.0,
+            "screen": 2.4120774571230337,
+            "mixing_ratio": 0.9495775400002976,
+            "peak_pm9_temperature_k": 350.5387718915172
+          },
+          {
+            "time_s": 9.5,
+            "screen": 2.4574855879894577,
+            "mixing_ratio": 0.9510252061213709,
+            "peak_pm9_temperature_k": 351.29978973392116
+          },
+          {
+            "time_s": 10.0,
+            "screen": 2.528102191288359,
+            "mixing_ratio": 0.9531158381799665,
+            "peak_pm9_temperature_k": 351.9941009710191
+          },
+          {
+            "time_s": 10.5,
+            "screen": 2.5446857027141085,
+            "mixing_ratio": 0.9535813367327084,
+            "peak_pm9_temperature_k": 352.63099856734965
+          },
+          {
+            "time_s": 11.0,
+            "screen": 2.549373507248132,
+            "mixing_ratio": 0.9537110199648946,
+            "peak_pm9_temperature_k": 353.21581350037945
+          },
+          {
+            "time_s": 11.5,
+            "screen": 2.5537409392771506,
+            "mixing_ratio": 0.953831191111183,
+            "peak_pm9_temperature_k": 353.7527679802063
+          },
+          {
+            "time_s": 12.0,
+            "screen": 2.571274977971259,
+            "mixing_ratio": 0.9543105400732957,
+            "peak_pm9_temperature_k": 354.245284293539
+          },
+          {
+            "time_s": 12.5,
+            "screen": 2.62711665705004,
+            "mixing_ratio": 0.9557642170500529,
+            "peak_pm9_temperature_k": 354.69541345431185
+          },
+          {
+            "time_s": 13.0,
+            "screen": 2.6583163063168853,
+            "mixing_ratio": 0.9565305148027395,
+            "peak_pm9_temperature_k": 355.10761281580653
+          },
+          {
+            "time_s": 13.5,
+            "screen": 2.670600925190065,
+            "mixing_ratio": 0.9568377822711325,
+            "peak_pm9_temperature_k": 355.4858677957354
+          },
+          {
+            "time_s": 14.0,
+            "screen": 2.6819467438558453,
+            "mixing_ratio": 0.9571092025530304,
+            "peak_pm9_temperature_k": 355.83268395297256
+          },
+          {
+            "time_s": 14.5,
+            "screen": 2.689759690599441,
+            "mixing_ratio": 0.957290750071035,
+            "peak_pm9_temperature_k": 356.1505037939569
+          },
+          {
+            "time_s": 15.0,
+            "screen": 2.6929693236099372,
+            "mixing_ratio": 0.9573660699872826,
+            "peak_pm9_temperature_k": 356.4416553909832
+          },
+          {
+            "time_s": 15.5,
+            "screen": 2.696046653643549,
+            "mixing_ratio": 0.9574380456198708,
+            "peak_pm9_temperature_k": 356.70812044992925
+          },
+          {
+            "time_s": 16.0,
+            "screen": 2.6989773647830675,
+            "mixing_ratio": 0.9575063723184694,
+            "peak_pm9_temperature_k": 356.9517927789799
+          },
+          {
+            "time_s": 16.5,
+            "screen": 2.7017650287354527,
+            "mixing_ratio": 0.9575711678475478,
+            "peak_pm9_temperature_k": 357.1744581177597
+          },
+          {
+            "time_s": 17.0,
+            "screen": 2.7044131969626606,
+            "mixing_ratio": 0.957632546700014,
+            "peak_pm9_temperature_k": 357.3777699560237
+          },
+          {
+            "time_s": 17.5,
+            "screen": 2.7149856872853144,
+            "mixing_ratio": 0.9578775149916609,
+            "peak_pm9_temperature_k": 357.5631062122389
+          },
+          {
+            "time_s": 18.0,
+            "screen": 2.7342883434937506,
+            "mixing_ratio": 0.9583168601541592,
+            "peak_pm9_temperature_k": 357.7315615257235
+          },
+          {
+            "time_s": 18.5,
+            "screen": 2.7518078322681174,
+            "mixing_ratio": 0.9587064776532179,
+            "peak_pm9_temperature_k": 357.8846893588938
+          },
+          {
+            "time_s": 19.0,
+            "screen": 2.7677285057449215,
+            "mixing_ratio": 0.9590532582246307,
+            "peak_pm9_temperature_k": 358.0239204827649
+          },
+          {
+            "time_s": 19.5,
+            "screen": 2.7821844016235175,
+            "mixing_ratio": 0.9593623174457454,
+            "peak_pm9_temperature_k": 358.1505601560537
+          },
+          {
+            "time_s": 20.0,
+            "screen": 2.7952903921742642,
+            "mixing_ratio": 0.9596378692851434,
+            "peak_pm9_temperature_k": 358.2657146643206
+          },
+          {
+            "time_s": 20.5,
+            "screen": 2.8071671348253195,
+            "mixing_ratio": 0.959883858370859,
+            "peak_pm9_temperature_k": 358.3703946313547
+          },
+          {
+            "time_s": 21.0,
+            "screen": 2.8127403409027085,
+            "mixing_ratio": 0.9599983030891506,
+            "peak_pm9_temperature_k": 358.4656250712958
+          },
+          {
+            "time_s": 21.5,
+            "screen": 2.8143266940960783,
+            "mixing_ratio": 0.9600310207215164,
+            "peak_pm9_temperature_k": 358.552357639418
+          },
+          {
+            "time_s": 22.0,
+            "screen": 2.8157959004154356,
+            "mixing_ratio": 0.960061273940852,
+            "peak_pm9_temperature_k": 358.6312848168594
+          },
+          {
+            "time_s": 22.5,
+            "screen": 2.8171597273582996,
+            "mixing_ratio": 0.9600893145046433,
+            "peak_pm9_temperature_k": 358.70305463804874
+          },
+          {
+            "time_s": 23.0,
+            "screen": 2.818423676787485,
+            "mixing_ratio": 0.9601152649307132,
+            "peak_pm9_temperature_k": 358.7682683539982
+          },
+          {
+            "time_s": 23.5,
+            "screen": 2.81959327617993,
+            "mixing_ratio": 0.9601392469171586,
+            "peak_pm9_temperature_k": 358.8274859694566
+          },
+          {
+            "time_s": 24.0,
+            "screen": 2.8206740436387308,
+            "mixing_ratio": 0.960161380747106,
+            "peak_pm9_temperature_k": 358.88122731598065
+          },
+          {
+            "time_s": 24.5,
+            "screen": 2.8216714195129153,
+            "mixing_ratio": 0.9601817840171812,
+            "peak_pm9_temperature_k": 358.92997322501765
+          },
+          {
+            "time_s": 25.0,
+            "screen": 2.822590716317129,
+            "mixing_ratio": 0.9602005707368287,
+            "peak_pm9_temperature_k": 358.9741670740374
+          },
+          {
+            "time_s": 25.5,
+            "screen": 2.823436872113528,
+            "mixing_ratio": 0.9602178461597557,
+            "peak_pm9_temperature_k": 359.0142169846533
+          },
+          {
+            "time_s": 26.0,
+            "screen": 2.8242148649832144,
+            "mixing_ratio": 0.960233715854604,
+            "peak_pm9_temperature_k": 359.0504980801452
+          },
+          {
+            "time_s": 26.5,
+            "screen": 2.8249297783617613,
+            "mixing_ratio": 0.9602482872560644,
+            "peak_pm9_temperature_k": 359.0833528266273
+          },
+          {
+            "time_s": 27.0,
+            "screen": 2.8255860996920483,
+            "mixing_ratio": 0.9602616546620697,
+            "peak_pm9_temperature_k": 359.11309453580276
+          },
+          {
+            "time_s": 27.5,
+            "screen": 2.826242501283988,
+            "mixing_ratio": 0.9602750776227454,
+            "peak_pm9_temperature_k": 359.1400084447004
+          },
+          {
+            "time_s": 28.0,
+            "screen": 2.8271964197398174,
+            "mixing_ratio": 0.9602949344370372,
+            "peak_pm9_temperature_k": 359.16434614871633
+          },
+          {
+            "time_s": 28.5,
+            "screen": 2.8280625172967166,
+            "mixing_ratio": 0.9603129275233692,
+            "peak_pm9_temperature_k": 359.1863487023405
+          },
+          {
+            "time_s": 29.0,
+            "screen": 2.828848564082507,
+            "mixing_ratio": 0.9603292284599529,
+            "peak_pm9_temperature_k": 359.2062362399063
+          },
+          {
+            "time_s": 29.5,
+            "screen": 2.8295616870791336,
+            "mixing_ratio": 0.9603439933323199,
+            "peak_pm9_temperature_k": 359.2242086635702
+          },
+          {
+            "time_s": 30.0,
+            "screen": 2.8302084166426855,
+            "mixing_ratio": 0.9603573641158774,
+            "peak_pm9_temperature_k": 359.24044734673424
+          },
+          {
+            "time_s": 30.5,
+            "screen": 2.8307947306298242,
+            "mixing_ratio": 0.9603694699296436,
+            "peak_pm9_temperature_k": 359.25511678561713
+          },
+          {
+            "time_s": 31.0,
+            "screen": 2.8313260963252214,
+            "mixing_ratio": 0.960380428180013,
+            "peak_pm9_temperature_k": 359.26836614533556
+          },
+          {
+            "time_s": 31.5,
+            "screen": 2.8318075100594733,
+            "mixing_ratio": 0.9603903456045709,
+            "peak_pm9_temperature_k": 359.2803306710098
+          },
+          {
+            "time_s": 32.0,
+            "screen": 2.832243534375918,
+            "mixing_ratio": 0.960399319222955,
+            "peak_pm9_temperature_k": 359.29113296816473
+          },
+          {
+            "time_s": 32.5,
+            "screen": 2.8326383326868454,
+            "mixing_ratio": 0.9604074372014041,
+            "peak_pm9_temperature_k": 359.30088416419414
+          },
+          {
+            "time_s": 33.0,
+            "screen": 2.8329957015989127,
+            "mixing_ratio": 0.960414779640986,
+            "peak_pm9_temperature_k": 359.30968496284214
+          },
+          {
+            "time_s": 33.5,
+            "screen": 2.8333191010696814,
+            "mixing_ratio": 0.9604214192980235,
+            "peak_pm9_temperature_k": 359.31762660223063
+          },
+          {
+            "time_s": 34.0,
+            "screen": 2.8336116824947206,
+            "mixing_ratio": 0.9604274222431005,
+            "peak_pm9_temperature_k": 359.3247917257529
+          },
+          {
+            "time_s": 34.5,
+            "screen": 2.8338763147571338,
+            "mixing_ratio": 0.9604328484628755,
+            "peak_pm9_temperature_k": 359.3312551739602
+          },
+          {
+            "time_s": 35.0,
+            "screen": 2.8341156083379486,
+            "mixing_ratio": 0.9604377524095881,
+            "peak_pm9_temperature_k": 359.3370847048943
+          },
+          {
+            "time_s": 35.5,
+            "screen": 2.834331937496035,
+            "mixing_ratio": 0.9604421835008119,
+            "peak_pm9_temperature_k": 359.34234164933156
+          },
+          {
+            "time_s": 36.0,
+            "screen": 2.834527460691271,
+            "mixing_ratio": 0.9604461865748465,
+            "peak_pm9_temperature_k": 359.34708150680655
+          },
+          {
+            "time_s": 36.5,
+            "screen": 2.8347041393413814,
+            "mixing_ratio": 0.9604498023051485,
+            "peak_pm9_temperature_k": 359.35135448785013
+          },
+          {
+            "time_s": 37.0,
+            "screen": 2.834863755038612,
+            "mixing_ratio": 0.9604530675776316,
+            "peak_pm9_temperature_k": 359.355206007126
+          },
+          {
+            "time_s": 37.5,
+            "screen": 2.8350079253744913,
+            "mixing_ratio": 0.9604560158348651,
+            "peak_pm9_temperature_k": 359.3586771318083
+          },
+          {
+            "time_s": 38.0,
+            "screen": 2.8351381184526088,
+            "mixing_ratio": 0.9604586773896697,
+            "peak_pm9_temperature_k": 359.36180498919555
+          },
+          {
+            "time_s": 38.5,
+            "screen": 2.8352556661820043,
+            "mixing_ratio": 0.9604610797106867,
+            "peak_pm9_temperature_k": 359.3646231371159
+          },
+          {
+            "time_s": 39.0,
+            "screen": 2.8353617764917107,
+            "mixing_ratio": 0.9604632476833413,
+            "peak_pm9_temperature_k": 359.3671619004524
+          },
+          {
+            "time_s": 39.5,
+            "screen": 2.835457544468513,
+            "mixing_ratio": 0.9604652038467396,
+            "peak_pm9_temperature_k": 359.3694486767133
+          },
+          {
+            "time_s": 40.0,
+            "screen": 2.8355439625875696,
+            "mixing_ratio": 0.9604669686103063,
+            "peak_pm9_temperature_k": 359.3715082134899
+          },
+          {
+            "time_s": 40.5,
+            "screen": 2.835621930028245,
+            "mixing_ratio": 0.9604685604503546,
+            "peak_pm9_temperature_k": 359.3733628601952
+          },
+          {
+            "time_s": 41.0,
+            "screen": 2.8356922611968276,
+            "mixing_ratio": 0.9604699960893025,
+            "peak_pm9_temperature_k": 359.3750327964954
+          },
+          {
+            "time_s": 41.5,
+            "screen": 2.835755693506308,
+            "mixing_ratio": 0.9604712906587748,
+            "peak_pm9_temperature_k": 359.37653623946505
+          },
+          {
+            "time_s": 42.0,
+            "screen": 2.8358128944638183,
+            "mixing_ratio": 0.9604724578478017,
+            "peak_pm9_temperature_k": 359.37788963137996
+          },
+          {
+            "time_s": 42.5,
+            "screen": 2.8358644681325766,
+            "mixing_ratio": 0.9604735100376114,
+            "peak_pm9_temperature_k": 359.37910780993826
+          },
+          {
+            "time_s": 43.0,
+            "screen": 2.8359109610175257,
+            "mixing_ratio": 0.9604744584241363,
+            "peak_pm9_temperature_k": 359.3802041624787
+          },
+          {
+            "time_s": 43.5,
+            "screen": 2.8359528674241936,
+            "mixing_ratio": 0.9604753131293399,
+            "peak_pm9_temperature_k": 359.381190765688
+          },
+          {
+            "time_s": 44.0,
+            "screen": 2.835990634341336,
+            "mixing_ratio": 0.9604760833024687,
+            "peak_pm9_temperature_k": 359.3820785120982
+          },
+          {
+            "time_s": 44.5,
+            "screen": 2.8360246658588095,
+            "mixing_ratio": 0.9604767772115382,
+            "peak_pm9_temperature_k": 359.38287722458773
+          },
+          {
+            "time_s": 45.0,
+            "screen": 2.836055327219844,
+            "mixing_ratio": 0.9604774023271057,
+            "peak_pm9_temperature_k": 359.38359576003415
+          },
+          {
+            "time_s": 45.5,
+            "screen": 2.8360829484676353,
+            "mixing_ratio": 0.9604779653975813,
+            "peak_pm9_temperature_k": 359.3842421030696
+          },
+          {
+            "time_s": 46.0,
+            "screen": 2.8361078277767002,
+            "mixing_ratio": 0.9604784725179417,
+            "peak_pm9_temperature_k": 359.384823450909
+          },
+          {
+            "time_s": 46.5,
+            "screen": 2.8361302344777024,
+            "mixing_ratio": 0.9604789291920501,
+            "peak_pm9_temperature_k": 359.3853462900538
+          },
+          {
+            "time_s": 47.0,
+            "screen": 2.836150411796718,
+            "mixing_ratio": 0.9604793403890494,
+            "peak_pm9_temperature_k": 359.3858164656511
+          },
+          {
+            "time_s": 47.5,
+            "screen": 2.8361685793391946,
+            "mixing_ratio": 0.9604797105944505,
+            "peak_pm9_temperature_k": 359.38623924414946
+          },
+          {
+            "time_s": 48.0,
+            "screen": 2.8361849353473474,
+            "mixing_ratio": 0.9604800438565255,
+            "peak_pm9_temperature_k": 359.3866193699827
+          },
+          {
+            "time_s": 48.5,
+            "screen": 2.8361996587509832,
+            "mixing_ratio": 0.9604803438284237,
+            "peak_pm9_temperature_k": 359.3869611167344
+          },
+          {
+            "time_s": 49.0,
+            "screen": 2.836212911007183,
+            "mixing_ratio": 0.9604806138059361,
+            "peak_pm9_temperature_k": 359.38726833336455
+          },
+          {
+            "time_s": 49.5,
+            "screen": 2.836224837791717,
+            "mixing_ratio": 0.960480856762182,
+            "peak_pm9_temperature_k": 359.38754448598047
+          },
+          {
+            "time_s": 50.0,
+            "screen": 2.8362355705193574,
+            "mixing_ratio": 0.9604810753787791,
+            "peak_pm9_temperature_k": 359.38779269551674
+          },
+          {
+            "time_s": 50.5,
+            "screen": 2.8362452277088406,
+            "mixing_ratio": 0.9604812720738175,
+            "peak_pm9_temperature_k": 359.3880157718098
+          },
+          {
+            "time_s": 51.0,
+            "screen": 2.8362539162471094,
+            "mixing_ratio": 0.9604814490277461,
+            "peak_pm9_temperature_k": 359.3882162442676
+          },
+          {
+            "time_s": 51.5,
+            "screen": 2.8362617325031008,
+            "mixing_ratio": 0.9604816082061816,
+            "peak_pm9_temperature_k": 359.3883963896312
+          },
+          {
+            "time_s": 52.0,
+            "screen": 2.836268763354271,
+            "mixing_ratio": 0.9604817513809144,
+            "peak_pm9_temperature_k": 359.3885582569608
+          },
+          {
+            "time_s": 52.5,
+            "screen": 2.836275087110412,
+            "mixing_ratio": 0.9604818801488089,
+            "peak_pm9_temperature_k": 359.38870369022777
+          },
+          {
+            "time_s": 53.0,
+            "screen": 2.8362807743484684,
+            "mixing_ratio": 0.9604819959488758,
+            "peak_pm9_temperature_k": 359.38883434865596
+          },
+          {
+            "time_s": 53.5,
+            "screen": 2.836285888661115,
+            "mixing_ratio": 0.9604821000775813,
+            "peak_pm9_temperature_k": 359.3889517250669
+          },
+          {
+            "time_s": 54.0,
+            "screen": 2.8362904873488843,
+            "mixing_ratio": 0.96048219370299,
+            "peak_pm9_temperature_k": 359.38905716245085
+          },
+          {
+            "time_s": 54.5,
+            "screen": 2.8362946220347913,
+            "mixing_ratio": 0.9604822778773248,
+            "peak_pm9_temperature_k": 359.389151868872
+          },
+          {
+            "time_s": 55.0,
+            "screen": 2.836298339209433,
+            "mixing_ratio": 0.9604823535481094,
+            "peak_pm9_temperature_k": 359.38923693091743
+          },
+          {
+            "time_s": 55.5,
+            "screen": 2.8363016807534067,
+            "mixing_ratio": 0.9604824215688297,
+            "peak_pm9_temperature_k": 359.38931332582155
+          },
+          {
+            "time_s": 56.0,
+            "screen": 2.836304684372232,
+            "mixing_ratio": 0.960482482707825,
+            "peak_pm9_temperature_k": 359.38938193239846
+          },
+          {
+            "time_s": 56.5,
+            "screen": 2.836307384020728,
+            "mixing_ratio": 0.9604825376569464,
+            "peak_pm9_temperature_k": 359.38944354087346
+          },
+          {
+            "time_s": 57.0,
+            "screen": 2.8363098102701327,
+            "mixing_ratio": 0.9604825870390516,
+            "peak_pm9_temperature_k": 359.389498861753
+          },
+          {
+            "time_s": 57.5,
+            "screen": 2.8363119906374905,
+            "mixing_ratio": 0.9604826314147321,
+            "peak_pm9_temperature_k": 359.38954853380443
+          },
+          {
+            "time_s": 58.0,
+            "screen": 2.8363139498930376,
+            "mixing_ratio": 0.9604826712885809,
+            "peak_pm9_temperature_k": 359.3895931312701
+          },
+          {
+            "time_s": 58.5,
+            "screen": 2.8363157103257213,
+            "mixing_ratio": 0.9604827071146153,
+            "peak_pm9_temperature_k": 359.3896331703134
+          },
+          {
+            "time_s": 59.0,
+            "screen": 2.836317291996618,
+            "mixing_ratio": 0.9604827393014431,
+            "peak_pm9_temperature_k": 359.3896691148808
+          },
+          {
+            "time_s": 59.5,
+            "screen": 2.8363187129584158,
+            "mixing_ratio": 0.9604827682167385,
+            "peak_pm9_temperature_k": 359.38970138193383
+          },
+          {
+            "time_s": 60.0,
+            "screen": 2.8363199894473086,
+            "mixing_ratio": 0.9604827941911633,
+            "peak_pm9_temperature_k": 359.38973034619164
+          },
+          {
+            "time_s": 60.5,
+            "screen": 2.836321136077931,
+            "mixing_ratio": 0.9604828175223324,
+            "peak_pm9_temperature_k": 359.3897563443772
+          },
+          {
+            "time_s": 61.0,
+            "screen": 2.8363221659865103,
+            "mixing_ratio": 0.9604828384777426,
+            "peak_pm9_temperature_k": 359.3897796790489
+          },
+          {
+            "time_s": 61.5,
+            "screen": 2.8363230909991883,
+            "mixing_ratio": 0.9604828572981952,
+            "peak_pm9_temperature_k": 359.3898006220424
+          },
+          {
+            "time_s": 62.0,
+            "screen": 2.8363239217418266,
+            "mixing_ratio": 0.9604828742000432,
+            "peak_pm9_temperature_k": 359.3898194175817
+          },
+          {
+            "time_s": 62.5,
+            "screen": 2.836324667774572,
+            "mixing_ratio": 0.9604828893779288,
+            "peak_pm9_temperature_k": 359.38983628506156
+          },
+          {
+            "time_s": 63.0,
+            "screen": 2.836325337696149,
+            "mixing_ratio": 0.9604829030069099,
+            "peak_pm9_temperature_k": 359.38985142156196
+          },
+          {
+            "time_s": 63.5,
+            "screen": 2.8363259392352864,
+            "mixing_ratio": 0.9604829152443253,
+            "peak_pm9_temperature_k": 359.3898650041039
+          },
+          {
+            "time_s": 64.0,
+            "screen": 2.8363264793377945,
+            "mixing_ratio": 0.9604829262315697,
+            "peak_pm9_temperature_k": 359.3898771916811
+          },
+          {
+            "time_s": 64.5,
+            "screen": 2.8363269642493623,
+            "mixing_ratio": 0.9604829360957782,
+            "peak_pm9_temperature_k": 359.3898881270878
+          },
+          {
+            "time_s": 65.0,
+            "screen": 2.8363273995879936,
+            "mixing_ratio": 0.9604829449513033,
+            "peak_pm9_temperature_k": 359.38989793855524
+          },
+          {
+            "time_s": 65.5,
+            "screen": 2.8363277903980757,
+            "mixing_ratio": 0.9604829529008181,
+            "peak_pm9_temperature_k": 359.38990674123687
+          },
+          {
+            "time_s": 66.0,
+            "screen": 2.836328141216622,
+            "mixing_ratio": 0.9604829600366638,
+            "peak_pm9_temperature_k": 359.3899146385315
+          },
+          {
+            "time_s": 66.5,
+            "screen": 2.836328456115444,
+            "mixing_ratio": 0.9604829664417116,
+            "peak_pm9_temperature_k": 359.389921723284
+          },
+          {
+            "time_s": 67.0,
+            "screen": 2.8363287387622,
+            "mixing_ratio": 0.9604829721906009,
+            "peak_pm9_temperature_k": 359.3899280788509
+          },
+          {
+            "time_s": 67.5,
+            "screen": 2.8363289924420387,
+            "mixing_ratio": 0.9604829773501881,
+            "peak_pm9_temperature_k": 359.38993378006364
+          },
+          {
+            "time_s": 68.0,
+            "screen": 2.8363292201171046,
+            "mixing_ratio": 0.9604829819807493,
+            "peak_pm9_temperature_k": 359.38993889410835
+          },
+          {
+            "time_s": 68.5,
+            "screen": 2.8363294244385373,
+            "mixing_ratio": 0.9604829861362347,
+            "peak_pm9_temperature_k": 359.389943481291
+          },
+          {
+            "time_s": 69.0,
+            "screen": 2.836329607796796,
+            "mixing_ratio": 0.9604829898652838,
+            "peak_pm9_temperature_k": 359.3899475957523
+          },
+          {
+            "time_s": 69.5,
+            "screen": 2.8363297723343406,
+            "mixing_ratio": 0.9604829932114897,
+            "peak_pm9_temperature_k": 359.3899512860739
+          },
+          {
+            "time_s": 70.0,
+            "screen": 2.8363299199733216,
+            "mixing_ratio": 0.9604829962139632,
+            "peak_pm9_temperature_k": 359.3899545958751
+          },
+          {
+            "time_s": 70.5,
+            "screen": 2.8363300524474258,
+            "mixing_ratio": 0.960482998907976,
+            "peak_pm9_temperature_k": 359.3899575642919
+          },
+          {
+            "time_s": 71.0,
+            "screen": 2.8363301713049913,
+            "mixing_ratio": 0.9604830013250312,
+            "peak_pm9_temperature_k": 359.3899602264576
+          },
+          {
+            "time_s": 71.5,
+            "screen": 2.836330277944963,
+            "mixing_ratio": 0.9604830034935877,
+            "peak_pm9_temperature_k": 359.3899626138866
+          },
+          {
+            "time_s": 72.0,
+            "screen": 2.836330373616508,
+            "mixing_ratio": 0.96048300543906,
+            "peak_pm9_temperature_k": 359.3899647548751
+          },
+          {
+            "time_s": 72.5,
+            "screen": 2.836330459443058,
+            "mixing_ratio": 0.9604830071843021,
+            "peak_pm9_temperature_k": 359.3899666748025
+          },
+          {
+            "time_s": 73.0,
+            "screen": 2.8363305364377207,
+            "mixing_ratio": 0.9604830087499225,
+            "peak_pm9_temperature_k": 359.38996839644676
+          },
+          {
+            "time_s": 73.5,
+            "screen": 2.83633060550552,
+            "mixing_ratio": 0.9604830101543316,
+            "peak_pm9_temperature_k": 359.3899699402443
+          },
+          {
+            "time_s": 74.0,
+            "screen": 2.8363306674601643,
+            "mixing_ratio": 0.9604830114140817,
+            "peak_pm9_temperature_k": 359.38997132452874
+          },
+          {
+            "time_s": 74.5,
+            "screen": 2.836330723033208,
+            "mixing_ratio": 0.9604830125440524,
+            "peak_pm9_temperature_k": 359.389972565751
+          },
+          {
+            "time_s": 75.0,
+            "screen": 2.8363307728773353,
+            "mixing_ratio": 0.9604830135575204,
+            "peak_pm9_temperature_k": 359.38997367866574
+          },
+          {
+            "time_s": 75.5,
+            "screen": 2.8363308175833732,
+            "mixing_ratio": 0.9604830144665025,
+            "peak_pm9_temperature_k": 359.38997467651586
+          },
+          {
+            "time_s": 76.0,
+            "screen": 2.836330857679438,
+            "mixing_ratio": 0.9604830152817405,
+            "peak_pm9_temperature_k": 359.38997557117756
+          },
+          {
+            "time_s": 76.5,
+            "screen": 2.836330893639709,
+            "mixing_ratio": 0.9604830160128782,
+            "peak_pm9_temperature_k": 359.38997637330397
+          },
+          {
+            "time_s": 77.0,
+            "screen": 2.8363309258879386,
+            "mixing_ratio": 0.9604830166685344,
+            "peak_pm9_temperature_k": 359.3899770924481
+          },
+          {
+            "time_s": 77.5,
+            "screen": 2.836330954810638,
+            "mixing_ratio": 0.9604830172565687,
+            "peak_pm9_temperature_k": 359.389977737182
+          },
+          {
+            "time_s": 78.0,
+            "screen": 2.836330980745039,
+            "mixing_ratio": 0.9604830177838413,
+            "peak_pm9_temperature_k": 359.3899783151942
+          },
+          {
+            "time_s": 78.5,
+            "screen": 2.8363310040018557,
+            "mixing_ratio": 0.9604830182566694,
+            "peak_pm9_temperature_k": 359.3899788333759
+          },
+          {
+            "time_s": 79.0,
+            "screen": 2.8363310248582234,
+            "mixing_ratio": 0.9604830186806891,
+            "peak_pm9_temperature_k": 359.38997929791566
+          },
+          {
+            "time_s": 79.5,
+            "screen": 2.836331043556749,
+            "mixing_ratio": 0.9604830190608353,
+            "peak_pm9_temperature_k": 359.3899797143556
+          },
+          {
+            "time_s": 80.0,
+            "screen": 2.836331060324498,
+            "mixing_ratio": 0.9604830194017245,
+            "peak_pm9_temperature_k": 359.3899800876705
+          }
+        ]
+      }
+    }
+  },
+  "flow_ramp": {
+    "implicit_upwind": {
+      "trace": [
+        {
+          "time_s": 0.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.05,
+          "raw_quasi_steady_pa": 607.379020920253,
+          "raw_inertia_pa": 517.7250142477807,
+          "raw_with_inertia_pa": 1125.1040351680335,
+          "energy_residual_j": 0.0
+        },
+        {
+          "time_s": 1.0,
+          "mass_flow_kg_s": 0.16999999999999998,
+          "mass_flow_derivative_kg_s2": 0.05,
+          "raw_quasi_steady_pa": 1083.3520100815124,
+          "raw_inertia_pa": 517.7250142477807,
+          "raw_with_inertia_pa": 1601.0770243292932,
+          "energy_residual_j": 4.815774445887655e-10
+        },
+        {
+          "time_s": 2.0,
+          "mass_flow_kg_s": 0.22,
+          "mass_flow_derivative_kg_s2": -0.05,
+          "raw_quasi_steady_pa": 1674.614679838132,
+          "raw_inertia_pa": -517.7250142477807,
+          "raw_with_inertia_pa": 1156.8896655903513,
+          "energy_residual_j": 7.257767720147967e-10
+        },
+        {
+          "time_s": 3.0,
+          "mass_flow_kg_s": 0.16999999999999998,
+          "mass_flow_derivative_kg_s2": -0.05,
+          "raw_quasi_steady_pa": 1063.5578480436156,
+          "raw_inertia_pa": -517.7250142477807,
+          "raw_with_inertia_pa": 545.832833795835,
+          "energy_residual_j": 9.731593308970332e-10
+        },
+        {
+          "time_s": 4.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.0,
+          "raw_quasi_steady_pa": 578.7684691386784,
+          "raw_inertia_pa": 0.0,
+          "raw_with_inertia_pa": 578.7684691386784,
+          "energy_residual_j": 6.884874892421067e-10
+        },
+        {
+          "time_s": 5.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.0,
+          "raw_quasi_steady_pa": 573.9955204083552,
+          "raw_inertia_pa": 0.0,
+          "raw_with_inertia_pa": 573.9955204083552,
+          "energy_residual_j": 4.3019099393859506e-10
+        }
+      ],
+      "largest_energy_residual_j": 1.1887095752172172e-09
+    },
+    "limited_remap": {
+      "trace": [
+        {
+          "time_s": 0.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.05,
+          "raw_quasi_steady_pa": 607.379020920253,
+          "raw_inertia_pa": 517.7250142477807,
+          "raw_with_inertia_pa": 1125.1040351680335,
+          "energy_residual_j": 0.0
+        },
+        {
+          "time_s": 1.0,
+          "mass_flow_kg_s": 0.16999999999999998,
+          "mass_flow_derivative_kg_s2": 0.05,
+          "raw_quasi_steady_pa": 1083.2588390116491,
+          "raw_inertia_pa": 517.7250142477807,
+          "raw_with_inertia_pa": 1600.98385325943,
+          "energy_residual_j": 3.310560714453459e-10
+        },
+        {
+          "time_s": 2.0,
+          "mass_flow_kg_s": 0.22,
+          "mass_flow_derivative_kg_s2": -0.05,
+          "raw_quasi_steady_pa": 1674.0655678543044,
+          "raw_inertia_pa": -517.7250142477807,
+          "raw_with_inertia_pa": 1156.3405536065238,
+          "energy_residual_j": 1.519765646662563e-09
+        },
+        {
+          "time_s": 3.0,
+          "mass_flow_kg_s": 0.16999999999999998,
+          "mass_flow_derivative_kg_s2": -0.05,
+          "raw_quasi_steady_pa": 1063.128450087946,
+          "raw_inertia_pa": -517.7250142477807,
+          "raw_with_inertia_pa": 545.4034358401653,
+          "energy_residual_j": 6.439222488552332e-10
+        },
+        {
+          "time_s": 4.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.0,
+          "raw_quasi_steady_pa": 578.569528112146,
+          "raw_inertia_pa": 0.0,
+          "raw_with_inertia_pa": 578.569528112146,
+          "energy_residual_j": 6.539266905747354e-10
+        },
+        {
+          "time_s": 5.0,
+          "mass_flow_kg_s": 0.12,
+          "mass_flow_derivative_kg_s2": 0.0,
+          "raw_quasi_steady_pa": 573.8155067204715,
+          "raw_inertia_pa": 0.0,
+          "raw_with_inertia_pa": 573.8155067204715,
+          "energy_residual_j": 1.0495568858459592e-09
+        }
+      ],
+      "largest_energy_residual_j": 1.9927028915844858e-09
+    }
+  },
+  "unequal_sector_steady_limit": {
+    "sector_powers_w": [
+      1080,
+      1000,
+      920,
+      0,
+      0,
+      0
+    ],
+    "angular_mixing_model": "specified_ratio",
+    "angular_fluid_mixing_ratio": 0.38,
+    "steady_pm9_30_minus_150_deg_k": 1.2379659349870167,
+    "results": [
+      {
+        "axial_cells": 24,
+        "outlet_difference_k": -0.00030708022734415863,
+        "maximum_pm9_difference_k": 0.10018915775970072,
+        "maximum_energy_residual_j": 1.1783049558289349e-07
+      },
+      {
+        "axial_cells": 48,
+        "outlet_difference_k": -0.00030708022626413367,
+        "maximum_pm9_difference_k": 0.05153171495248898,
+        "maximum_energy_residual_j": 2.2488711692858487e-07
+      }
+    ]
+  }
+}

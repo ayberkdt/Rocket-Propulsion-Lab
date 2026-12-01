@@ -119,6 +119,33 @@ NUMBER_FIELDS = MappingProxyType(
         "/api/v1/heat-convection": frozenset(
             {"hydraulic_diameter_m", "mass_flux_kg_m2_s", "pressure_pa", "temperature_k"}
         ),
+        "/api/v1/wall-transport": frozenset({"pressure_pa", "temperature_k"}),
+        "/api/v1/variable-wall-layer": frozenset({
+            "distance_along_wall_m", "edge_temperature_k", "edge_velocity_m_s", "pressure_pa",
+            "samples", "similarity_extent", "tolerance", "wall_temperature_k",
+        }),
+        "/api/v1/variable-wall-tube": frozenset({
+            "cells", "inner_diameter_m", "inlet_pressure_pa", "inlet_temperature_k", "length_m", "mass_flow_kg_s",
+        }),
+        "/api/v1/kit-water-rig": frozenset({
+            "ambient_heat_transfer_coefficient_w_m2_k", "ambient_temperature_k", "angular_fluid_mixing_ratio", "cells", "harmonics",
+            "heater_flux_w_m2", "inlet_pressure_pa", "inlet_temperature_k", "mass_flow_kg_s",
+            "nickel_absolute_roughness_m", "wall_conductivity_w_m_k",
+        }),
+        "/api/v1/kit-water-transient": frozenset({
+            "ambient_heat_transfer_coefficient_w_m2_k", "ambient_temperature_k", "angular_fluid_mixing_ratio", "axial_cells", "duration_s",
+            "harmonics", "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
+            "heater_contact_resistance_m2_k_w", "heater_flux_w_m2", "initial_temperature_k", "inlet_pressure_pa", "inlet_temperature_k",
+            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
+            "mass_flow_kg_s", "power_on_time_s", "radial_cells", "sample_interval_s", "time_step_s",
+        }),
+        "/api/v1/kit-water-replay": frozenset({
+            "ambient_heat_transfer_coefficient_w_m2_k", "ambient_temperature_k", "angular_fluid_mixing_ratio", "axial_cells",
+            "duration_s", "harmonics",
+            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k", "heater_contact_resistance_m2_k_w",
+            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
+            "initial_temperature_k", "inlet_pressure_pa", "maximum_input_hold_s", "radial_cells", "time_origin_s", "time_step_s",
+        }),
         "/api/v1/heat-radiation": frozenset(
             {
                 "emissivity",
@@ -575,6 +602,12 @@ EXACT_INTEGER_FIELDS = MappingProxyType(
         "/api/v1/flat-plate": frozenset(),
         "/api/v1/heat-conduction": frozenset(),
         "/api/v1/heat-convection": frozenset(),
+        "/api/v1/wall-transport": frozenset(),
+        "/api/v1/variable-wall-layer": frozenset(),
+        "/api/v1/variable-wall-tube": frozenset(),
+        "/api/v1/kit-water-rig": frozenset(),
+        "/api/v1/kit-water-transient": frozenset(),
+        "/api/v1/kit-water-replay": frozenset(),
         "/api/v1/heat-radiation": frozenset(),
         "/api/v1/ideal-gas": frozenset(),
         "/api/v1/integrations/sidera/capabilities": frozenset(),

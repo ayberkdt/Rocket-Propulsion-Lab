@@ -957,7 +957,7 @@ function renderNozzleChemistry(data) {
   );
 }
 
-async function calculate(form, endpoint, onSuccess = null) {
+async function calculate(form, endpoint, onSuccess = null, readPayload = formPayload) {
   const module = form.closest("[data-module]");
   const message = form.querySelector(".form-message");
   const button = form.querySelector("button[type='submit']");
@@ -969,7 +969,7 @@ async function calculate(form, endpoint, onSuccess = null) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formPayload(form)),
+      body: JSON.stringify(await readPayload(form)),
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Hesaplama tamamlanamadı."));

@@ -1,0 +1,475 @@
+# KIT instrumented heated-water rig
+
+The model reconstructs the KIT Alloy 201 nickel test section from the drawing
+and compares its outputs with published steady water experiments. It is
+available from the workbench under **Isı transferi → KIT su düzeneği**, the
+Python function `solve_kit_water_rig`, and `POST /api/v1/kit-water-rig`.
+[Drawings, Figs. 3.1 and E.2–E.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Experiment and workbook](https://doi.org/10.35097/1421)
+
+## Geometry and observations
+
+The drawing specifies a 2.233 m nickel tube with 17.1 mm inner diameter and a
+1.25 mm nominal wall in the instrumented sections. The fluid traverses 0.640 m
+of unheated nickel, 1.510 m of effective heating, and 0.083 m of unheated
+outlet. The mechanical heater seat is 1.513 m in Fig. E.2. The effective length
+is used in the heat and pressure comparisons. The ten axial measurement planes
+contain 70 nominal thermocouple positions. PM9 is at 1.760 m from the nickel
+inlet, 1.120 m from the heating start. The embedded junction depth is nominally
+0.8 mm from the inner surface. Angles 90° and 270° are the upper and lower crowns.
+[Test geometry, Figs. 3.1–3.2 and E.2–E.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The model reports the embedded temperatures and the temperatures at the same
+angles on the inner surface. The archived PM9 wall reference has already been
+reduced to the inner surface by the experimenters. The published pressure
+reference also undergoes a reduction. The physical taps span a longer assembly,
+and the authors subtract losses attributed to unheated nickel and stainless
+parts using an assumed length-normalized loss and Colebrook roughness values.
+The simulator exposes heated-span and full nickel-span pressure separately.
+It predicts the raw differential when the caller supplies both external adapter
+geometries and effective loss coefficients. Adapter pressure changes use the
+adjacent nickel-face density and viscosity, Darcy and local losses, and the
+static velocity-head change. The static mixer downstream of the taps lies
+outside these pressure balances. [Thesis §3.4, p. 47](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The API also applies the documented straight-length reduction to the virtual
+pressure measurement. It uses the mean heated-span bulk state, 1.5 µm roughness
+in nickel, and 40 µm in the stainless lengths. The input adapter roughness and
+local-loss coefficients control the forward raw prediction. The published-style
+subtraction uses the thesis roughness values and straight friction only. The
+result always reports the nickel-only reduction. The virtual full tap reduction
+is available when both external adapters are provided. [Thesis Eqs. (2.20)–(2.24) and §3.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The forward nickel momentum equation supports `pressure_friction_model` values
+`filonenko`, `blasius`, and `colebrook`. `nickel_absolute_roughness_m` is measured
+in metres and is used with Colebrook. Filonenko remains the default based on
+the isothermal comparison. The underlying smooth-pipe heat-transfer correlation
+is held fixed across these hydraulic options. The pressure-law controls and
+nickel-only reduction are available in the workbench.
+
+## Coupled calculation
+
+Six independently driven 60° sectors apply heat at the wall. Their powers may
+be supplied in watts, as six inner-area-reference fluxes, or through the full,
+upper-half and lower-half presets. Each 2 mm PEEK separator is represented as a
+12° inactive seam, using the 6° edge offsets in Appendix B.4. Sector flux rises
+over the remaining contact arc to preserve commanded power. The seams and
+effective heat flux are a prescribed boundary approximation. A periodic annulus
+solution resolves radial and angular conduction. Its mean heat transfer feeds the axial energy and
+momentum calculation and includes a user-supplied ambient loss coefficient.
+The coolant solver evaluates local temperature- and pressure-dependent properties,
+wall-temperature viscosity corrections, and the thermal entrance correction
+in Eq. (2.10). The Alloy 201 conductivity uses the measured linear relation in
+Eq. (B.12) at the mean solid temperature of each cross section. Outside its
+measured 283.15–333.15 K range, the nearest measured-boundary value is used and
+flagged. Absolute and signed energy and pressure diagnostics remain available
+for the individual sections. [Thesis thermal and material methods](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The solid temperature field is resolved over radius and angle at each station.
+The fluid calculation is steady and one-dimensional in the axial direction.
+Its thermal boundary adds effective angular diffusion to the mean film in the
+half-heated calibration range. For harmonic number `n`, the wall-fluid flux
+amplitude is the temperature amplitude times `h (1 + β n²)`. This corresponds to
+subtracting `h β` times the second angular derivative of the excess wall temperature
+from the local flux. The integrated heat flux is unchanged because the derivative term
+integrates to zero around the circumference. The fitted `β = 0.38` uses the
+126 KIT half-heated experiments at PM9. Hold-outs by inlet temperature, nominal
+Reynolds number, heat input and heater orientation each select the coefficient
+without their evaluation group. All groups use the same apparatus.
+
+The solver selects this calibration for upper- or lower-half heating at
+46–92 kW/m² active-sector flux, 290.0–298.3 K inlet temperature, 0.046–0.493 kg/s,
+the measured conductivity curve and zero prescribed ambient loss. Outside those
+conditions the mean film is used alone. `angular_mixing_model="uniform_film"`
+explicitly selects that baseline. `angular_fluid_mixing_ratio` in the result shows
+the baseline coefficient. Each plane reports its applied coefficient. Published angular profiles in the workbook cover PM9.
+The accuracy of the same boundary closure at the other planes remains unverified.
+The API reports a nominal buoyancy-to-inertia ratio for each observation plane.
+The steady equations resolve the nickel cross section. The transient solver adds
+axial nickel conduction, heater body heat storage and an effective contact resistance.
+[Laboratory evidence for secondary circulation](https://repository.up.ac.za/items/797429d7-489f-4891-96dc-449734e71acb)
+
+An out-of-calibration check on the earlier 16 mm copper water tube applies the
+nickel coefficient unchanged to four upper-half heating profiles. The
+normalized temperature MAE falls from 0.054 to 0.034 over 40 points. The
+published profiles are asymmetric even within each half. Equal sector heating
+and a symmetric film have a mean error floor of 0.020 for those points. The
+experiment reports heater inequalities. A net power redistribution between the
+two outer active sectors, inferred from the other three heated profiles,
+improves each held-out unheated profile. Individual power and contact
+measurements are needed to identify what produces this imbalance.
+[Copper comparison](../verification/kit_copper_water/summary.md) ·
+[Source experiment](https://doi.org/10.1016/j.ijheatmasstransfer.2022.122734)
+
+Use **Sektör güçleri** in the steady workbench to enter six net powers
+delivered to the nickel. The values follow the listed 60° sectors, starting at
+0°. The same inputs are available as `heater_powers_w` in the API. To apply an
+independently chosen angular mixing coefficient to those powers, select
+**Özel β** or set `angular_mixing_model="specified_ratio"` and
+`angular_fluid_mixing_ratio` between 0 and 1. The coefficient acts on the
+nonzero angular modes. Zero reproduces the uniform film. The default
+automatic calibration still applies to the published equal half-heating
+settings. The four copper profiles support testing an asymmetric net heat
+input. The nickel rig requires its own sector and contact measurements.
+
+Select **Kaldırma kuvveti düzeltmesi** or set
+`angular_mixing_model="kit_buoyancy"` to enable a reduced-order directional
+correction for bottom-half heating in the existing calibrated water envelope.
+The local flux Rayleigh number uses the mean inner heat flux over the heated
+half from the baseline annular field and the local bulk water properties.
+The onset curve is linearly interpolated from the Schmidt and Sparrow curve
+shown in Fig. 4.17 over local Reynolds numbers 3,100–11,700. The correction
+increases the local angular mixing coefficient continuously above the onset.
+It preserves the circumferential mean heat transfer by acting on the nonzero
+Fourier modes. The per-plane `buoyancy_rayleigh_to_threshold_ratio` is null
+when the applicable orientation or the plotted Reynolds range excludes a
+screening calculation.
+[Thesis Eq. (4.2) and Fig. 4.17](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+## Experimental comparison and residuals
+
+The replay covers all 185 available water runs in the uniform, upper-half and
+lower-half fixture sheets. At PM9 it compares 2,220 inner-surface temperatures
+reconstructed from the workbook's angular distributions. The forward angular
+variants share the same bulk and mean wall temperatures. The report also passes
+the virtual embedded-junction readings through the fifth-order Fourier reduction
+described in Appendix B.4. It applies the author's nominal half-heated boundary
+with two edge gaps for that reduction. This shows the effect of the observation
+procedure separately from the six-seam forward geometry. [Thesis Appendix B.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The nominal replay assumes 150 kPa inlet absolute pressure and zero effective
+ambient heat loss because independent per-run measurements of those boundaries
+are absent from the archive. [Run-by-run results](../verification/kit_water_rig/evidence.json) · [Summary](../verification/kit_water_rig/summary.md)
+
+The workbook's reduced film coefficient at the directly heated crown is
+typically higher than its circumferential mean. The median crown-to-mean ratio
+is 1.09 for upper heating and 1.12 for lower heating. These coefficients share
+temperature and wall heat-flux inputs with the reduced wall reference. They
+motivate an angular thermal boundary model. The PM9 comparison quantifies the
+remaining temperature error with the calibrated boundary.
+[Paired PM9 profiles](../verification/kit_water_rig/pm9-profiles.png)
+
+The high-flow pressure discrepancy persists when the worksheet PM9 heat flux
+is applied over the heated length. For the 17 uniform cases at published
+Re ≥ 30,000, apparent pressure bias is +135 Pa. The known unheated nickel span
+alone carries approximately 1,815 Pa of modeled loss in these same runs. That
+scale establishes sensitivity to pressure-reduction assumptions. It does not
+identify the bias as a particular adapter or instrumentation error. Perturbing
+the measured mass flow by its published expanded uncertainty spans the corrected
+pressure observation in 15 of those 17 cases. This is an input-sensitivity
+interval and does not combine potentially correlated model and measurement
+uncertainties. [Pressure diagnostics](../verification/kit_water_rig/summary.md)
+
+The joint sensitivity replay varies inlet temperature and mass flow within
+their published expanded uncertainties at nominal heater power. It checks
+whether the same input pair can explain both outlet temperature and pressure.
+A candidate from local interpolation counts only after a fresh nonlinear
+solve meets both measurement bands. The report also shows the remaining
+distance to the sampled PM9 mean-wall range, for which the workbook gives no
+absolute expanded band. The worksheet sensitivity extrapolates the local
+circumferential mean PM9 heat flux over the heated length.
+[Joint sensitivity results](../verification/kit_water_rig/summary.md#published-input-ranges-and-joint-output-agreement) · [JCGM covariance guidance](https://doi.org/10.59161/JCGM100-2008E)
+
+The pressure report also imposes the archived water outlet temperature through
+the steady total-enthalpy balance. It infers net water heating with variable
+properties and the modeled outlet absolute pressure. Neither the reported
+pressure drop nor PM9 is a fitting target. For the high-flow uniform cases the
+replay tests the three-point expanded bands of inlet temperature, outlet
+temperature and mass flow together. The published PM9 reduction shares
+information with the experimental heat balance.
+[Outlet-conditioned prediction](../verification/kit_water_pressure/summary.md#pressure-and-pm9-after-matching-the-measured-outlet) · [KIT thesis, §3.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+The heat-boundary V&V fits a common heater setting multiplier and a
+nonnegative exterior loss coefficient using the inlet-to-outlet water
+enthalpy change. Each comparison holds out an entire nominal inlet
+temperature, heating level or heater layout. With heating levels held
+out, the outlet MAE falls from 0.229 K to 0.046 K and the PM9 mean-wall MAE
+falls from 0.402 K to 0.350 K. The high-flow uniform pressure bias changes
+from 134.9 Pa to 138.8 Pa. Doubling the nominal axial cells from 24 to
+48 changes the corrected high-flow pressure bias by 0.12 Pa or less.
+The fitted loss coefficient depends on the assumed room temperature.
+Apply a measured power calibration through
+the existing heater inputs and set the corresponding exterior boundary
+with `ambient_temperature_k` and `ambient_heat_transfer_coefficient_w_m2_k`.
+[Grouped experimental checks and coefficients](../verification/kit_water_heat_budget/summary.md)
+
+The pressure comparison also uses 17 isothermal water points recovered from the
+vector markers and error bars in thesis Fig. 3.10. The Reynolds numbers come
+from the plotted Blasius abscissa. The 185 heated points provide a complementary
+check at finite heat flux. The verification report carries the relative errors
+for four candidate momentum closures and the effect of applying the virtual
+nickel-only reduction. [Hydraulic V&V](../verification/kit_water_pressure/summary.md)
+
+The isothermal-to-heated pressure comparison estimates a high-flow friction
+ratio of 0.9747 using four isothermal observations. Applied to the 11 uniform
+heated runs in the same Reynolds range, it reduces mean pressure bias from
++119.4 Pa to +32.9 Pa. Two runs fall within their reported pressure uncertainty.
+Across all 17 high-flow uniform runs, matching the pressure at measured
+thermal endpoints takes a mean equivalent flow shift of −2.10% and a mean
+change of −111 W in inferred net water heat. The archive lacks direct flow
+calibration, raw tap pressure and as-built bore measurements. The transfer
+check does not set a runtime friction calibration.
+[Pressure transfer V&V](../verification/kit_water_pressure_transfer/summary.md)
+
+The axial validation adds 24 water Nusselt ratios from eight nickel measurement
+planes in thesis Fig. 4.4. The current entrance correction reduces normalized
+MAE from 0.0565 to 0.0349. Inside ten bore diameters, MAE falls from 0.1545
+to 0.0563 and the two published planes still show underprediction across all
+three tested flows. Doubling the nominal axial cells from 24 to 48 changes
+the largest normalized prediction by less than 2 × 10⁻¹¹.
+The authors report soldering defects at two omitted
+planes, PM6 and PM8. No new entrance coefficients are inferred from the
+coarsely spaced profiles.
+[Axial Nusselt V&V](../verification/kit_water_axial_nusselt/summary.md)
+
+The published dataset supports steady offline validation. Configuration-specific
+validation of the raw pressure, absolute junction temperatures and heater
+losses requires the synchronized raw tap differential, temperature and electrical
+power records, and the adapter dimensions or calibrated loss coefficients. The
+published 59 uniform runs and the 126 asymmetric runs provide evidence for the
+test-section model at the conditions in the workbook.
+
+### What the residuals identify
+
+For each nominal top/bottom pair, the steady report measures the ratio of the
+maximum sampled normalized wall temperature in the top-heated run to that in
+the bottom-heated run. Laube §4.2.1 uses a nickel-specific screening threshold
+of 1.03. Six of the 58 measured pairs exceed it. All six are at mean Reynolds
+numbers below 6,000. The simulation's orientation-independent angular
+diffusion gives zero exceedances. The selectable correction detects four of the
+six pairs. The ratio MAE falls from 0.0332 to 0.0191 across 19 pairs below
+mean Reynolds 10,000, with 0.0225 MAE when the directional gain is refitted
+with one nominal Reynolds group held out at a time. The most pronounced pair
+has a measured ratio of 1.215 and a corrected prediction of 1.082, compared
+with the baseline prediction of 1.0005. These checks share the KIT apparatus
+and PM9. Resolving the fluid cross-sectional velocity and validating transient
+buoyancy require separate evidence. The thesis identifies a small systematic offset between
+the upper and lower nickel thermocouples at higher flow. A comparison of raw
+junction readings with separate calibrations would help distinguish that
+offset from local heat redistribution.
+[Thesis §4.2.1, Figs. 4.15–4.17](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Independent water experiment](https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/) · [KIT V&V](../verification/kit_water_rig/summary.md#directional-buoyancy-sensitivity)
+
+In the independent Liège pipe benchmark the report measures both the arrival
+of the rising front and its 10%–90% width. This distinguishes an early
+temperature arrival from a transition that is too sharp. Both appear at the
+highest flow for limited remapping. A published-range flow perturbation tests
+one source of timing uncertainty. The independent benchmark now also compares
+the last cell average with a reconstructed pipe-outlet value and tests a
+Taylor-based axial mixing scale. At the highest flow, the reconstructed outlet
+reduces early arrival by about 0.37 s on the nominal mesh. Axial mixing reduces
+the remaining error by about 0.03 s. The published KIT outlet measurements are
+taken downstream of a static mixer. Its installed liquid hold-up and the
+actual transient probe histories are needed to validate that measurement
+location. Telemetry replay includes a post-mixer temperature channel that uses
+the measured liquid hold-up and recorded flow.
+[Liège measurement and comparison, §3](https://doi.org/10.1016/j.enconman.2017.08.072) · [Outlet and dispersion evidence](../verification/water_pipe_ulg/summary.md#outlet-location-and-axial-thermal-dispersion) · [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Post-mixer replay](KIT_WATER_REPLAY.md#post-mixer-outlet)
+
+## Reproduce
+
+```sh
+python -m unittest discover -s tests -p 'test_kit_water*.py'
+python -m scripts.kit_water_rig_vv
+python -m scripts.kit_water_pressure_vv
+python -m scripts.kit_water_pressure_transfer_vv
+python -m scripts.kit_water_axial_nusselt_vv
+python -m scripts.kit_water_transient_vv
+python -m scripts.kit_water_heater_vv
+python -m scripts.water_pipe_ulg_vv
+```
+
+`scripts.sync_kit_water_rig_reference` regenerates the half-heated comparison
+fixture from the SHA-256-verified original workbook using `openpyxl`. Units of
+heat flux were converted from kW/m² to W/m². The fixture is derived from Laube,
+Dietrich, Marocco and Wetzel's dataset under CC BY-NC 4.0.
+[Dataset](https://doi.org/10.35097/1421) · [Data licence](https://creativecommons.org/licenses/by-nc/4.0/)
+
+`scripts.sync_kit_isothermal_friction` regenerates the plotted isothermal fixture
+from the SHA-256-verified thesis PDF using PyMuPDF. [Thesis Fig. 3.10](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+`scripts.sync_kit_axial_nusselt` regenerates the nickel water vector markers
+and error bars from the same thesis PDF using PyMuPDF.
+[Thesis Fig. 4.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=89)
+
+## Transient replay
+
+**Isı transferi → KIT geçici rejim** runs a heater step and displays the predicted
+water outlet and the two PM9 crown thermocouples over time. The Python function
+`solve_kit_water_transient` and `POST /api/v1/kit-water-transient` additionally
+accept a stage array. Each stage starts at `time_s` and supplies an inlet water
+temperature, mass flow, and the six heater powers. Select the boundary as direct
+nickel heat or electrical power. A stage is held until the next stage. The run
+starts with an initially uniform fluid and wall temperature. The API returns predictions at all 70
+nominal junction locations with inner-surface temperatures, pressure spans and
+the integrated heat budget. Install the `wall-layers` extra for the banded solver.
+
+The thermal model integrates axial water enthalpy advection and coupled nickel
+heat storage. Axial and radial wall transport use conservative finite volumes.
+Angular heat transport uses the same heater seam geometry as the steady
+solution. The calibrated steady fluid-side correction is available for direct
+nickel flux. The electrical model uses a uniform mean fluid film because the
+evolving contact powers differ from the calibrated flux profiles. The water
+inventory is set from the initial density, with temperature-dependent water enthalpy and transport properties at
+the specified inlet pressure. Nickel storage uses 8,890 kg/m³ and 456 J/(kg·K),
+with the measured conductivity curve for heat conduction. Pressure is a
+quasi-steady diagnostic at the evolving temperature and applied flow. The
+default maximum integration step is 0.125 s. [Nickel 201 properties, Table 29](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf)
+
+The water transport selector offers implicit upwind and conservative limited
+remapping. The default `implicit_upwind` stays available as the KIT baseline.
+`limited_remap` translates a piecewise-linear enthalpy reconstruction in water
+mass coordinates before and after the implicit wall heat step. The limiter
+bounds reconstructed slopes near steep fronts. The mass integral determines
+the translated energy and net energy leaving the pipe for each half step.
+The shared transport and wall kernel was compared with 2,471 measured outlet
+water temperatures and 4,763 pipe temperatures from four University of Liège
+steel-pipe tests. The report includes separate error results for each flow
+regime, a mesh check and sensitivity to the measured initial steel temperature
+and the published external heat transfer coefficient. The pipe-temperature
+measurements also test the observation response with whole-experiment holdouts.
+The high-flow sensitivity runs vary the published steel heat capacities,
+water-side heat transfer and bore implied by the wall-thickness scenarios.
+The report separates the shift in midpoint from the change in front width.
+[ULg verification](../verification/water_pipe_ulg/summary.md) · [Experimental study](https://doi.org/10.1016/j.enconman.2017.08.072)
+
+The V&V compares time and mesh refinement, energy balance at every integration
+step and six archived steady limits. A synchronized KIT run is required to
+validate the predicted transient time histories. [Transient V&V](../verification/kit_water_transient/summary.md)
+
+### Flow ramps and inertial pressure
+
+With `mass_flow_interpolation="linear"` the flow interpolates between the
+declared stage values and holds after the final knot. The thermal update
+uses the substep-average flow. Limited remapping uses the exact transported
+mass over each half step. Heater commands and inlet temperature keep their
+held semantics.
+
+The `flow_inertia` frame field contains the mass-flow derivative and its
+pressure contribution. For a straight segment of area `A` and length `L`,
+the lumped momentum term is `(L / A) × d(mass_flow)/dt`. The raw tap term sums
+the nickel tube and the explicit straight adapter spans when both taps are
+supplied. The derivative at a knot uses the following segment and becomes
+zero after the final knot. Add the signed contribution to the pressure loss
+for the corresponding span. The lumped model assumes nearly simultaneous
+flow through those spans. Rapid pressure waves and transducer dynamics
+require their own model and measurements.
+[Modelica lumped momentum balance](https://doc.modelica.org/Modelica%204.1.0/Resources/helpDymola/Modelica_Fluid_Interfaces.html#Modelica.Fluid.Interfaces.PartialLumpedFlow)
+
+### Directional buoyancy during nickel heating
+
+For prescribed nickel-side heat flux, `angular_mixing_model` selects the
+default `kit_calibrated` closure, `uniform_film` or the optional
+`kit_buoyancy` model. The latter reuses the bottom-heating Rayleigh screen
+from the steady reconstruction. An angular reference solve estimates the
+bottom-half heat flux into the water as the wall warms. Each heated axial
+cell applies additional angular mixing when its reference Rayleigh number
+exceeds the experimental threshold. This is a quasi-steady closure for
+secondary circulation during wall heat-up. The mean energy equation stays coupled
+to the original film coefficient. Only the nonzero circumferential modes
+receive the directional correction.
+
+The same `specified_ratio` mode accepts a caller-supplied coefficient with
+either prescribed nickel heat or electrical heating. It stays active during
+switch-off as the stored temperature gradients relax. The report records the
+configured ratio and the ratio applied at the individual planes.
+[Late-time solver comparison](../verification/kit_water_transient/summary.md#unequal-sector-power-with-a-supplied-mixing-ratio)
+
+The screen uses the existing calibration envelope for specified equal
+lower-half fluxes and the published Reynolds threshold range. Output planes
+report the Rayleigh-to-threshold ratio and the applied mixing ratio when the
+screen was evaluated for that plane. A change to another heating layout
+leaves the stored wall modes to evolve under that layout. The late-time comparisons use
+published steady data. The evolution during heat-up is a model prediction.
+[KIT thesis, §4.2.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Transient V&V](../verification/kit_water_transient/summary.md)
+
+### Electrical heater input
+
+Choose **Isıtıcının elektrik gücü** in the same workbench panel or set
+`heater_input_mode="electrical"` and supply the area-specific contact resistance
+`heater_contact_resistance_m2_k_w`. With a stage array, `heater_powers_w` then
+contains electrical watts. The preset still accepts `heater_flux_w_m2` and
+converts it to watts over the nominal inner area of each energized sector.
+`heater_ambient_conductance_per_sector_w_k` and `heater_capacity_per_sector_j_k`
+can carry separately measured values. The ambient conductance defaults to zero.
+
+Select **Sektöre göre** under **Temas direnci girişi** when contact resistance
+has been measured by sector. The API accepts six values in
+`heater_contact_resistances_by_sector_m2_k_w` in place of the shared
+`heater_contact_resistance_m2_k_w`. Values use m²·K/W, starting at 0–60°.
+Each value applies to both axial pieces in that sector. Use
+`heater_contact_conductance_by_sector_w_k` for the geometry-based
+conductances and `contact_power_by_sector_w` for the signed heat rates into
+the nickel at a given output time. The shared conductance result is available
+when all six values agree. [Equal-power contact sensitivity](../verification/kit_water_heater/summary.md#unequal-sector-contact-at-equal-electrical-power)
+
+Set **Komşu sektör iletkenliği** or `heater_separator_conductance_w_k` to
+include heat crossing the 2 mm PEEK separators. The value in W/K applies to
+one interface over both axial pieces. Each piece exchanges heat with the two
+neighbors in its own ring. Positive `separator_heat_flow_by_interface_w`
+means heat leaves the listed sector for the next one, including 6→1. This
+exchange redistributes energy within the aluminum assembly. The default
+conductance is zero. Using the full side face of each aluminum sector,
+perfect separator contact and 0.29 W/(m·K) gives 7.66 W/K per interface as
+a sensitivity case. Use a measured effective value to represent the installed
+overlap, material and contact. [KIT thesis, Figs. 3.2 and E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=57) ·
+[PEEK material data](https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g)
+
+For transient storage, enter **PEEK ısı kapasitesi** or set
+`heater_separator_heat_capacity_j_k` with positive separator conductance.
+The input is J/K per interface over both axial pieces. Each piece solves
+eight finite volumes through the plate thickness. At positive capacity,
+`separator_heat_input_by_interface_w` reports heat entering at the
+originating sector, and `separator_heat_flow_by_interface_w` reports heat
+received by the next sector. Their difference adds to the PEEK heat inventory.
+`stored_separator_energy_j` reports that inventory relative to the initial
+temperature. For the same full-face geometry, 1,300 kg/m³ and 2,200 J/(kg·K)
+give 302.3 J/K per interface as a sensitivity case.
+[PEEK heat capacity source](https://www.victrex.com/-/media/downloads/literature/en/victrex-aerospace-brochure_final2014_lowres.pdf?rev=097772fede27417bbadbe6a9003686ce#page=8)
+
+The model gives each sector two 755 mm aluminum bodies, using Fig. E.7 and the
+1.510 m effective heated length. It computes the cross section from the 60°
+annular profile, 20 mm bore, 90 mm outer diameter and six rounded longitudinal
+slots. Applying 2,710 kg/m³ and 897 J/(kg·K) gives an estimated capacity of about
+3,277 J/K per two-piece sector. Small machining details, resistive elements,
+and their covers are omitted from this estimate. A sector's electrical command
+is split evenly between its two axial pieces. [Dimensions, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Alloy data](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf)
+
+Each aluminum body has one temperature. Its bidirectional heat exchange uses
+the circumferential and axial average of the corresponding nickel contact
+surface. The implicit step solves all twelve contact powers together. The
+result includes individual body temperatures, signed contact power by sector
+and separate stored and lost energy for the aluminum. The total energy residual
+includes water enthalpy, nickel storage, aluminum storage and both ambient losses.
+
+Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
+transient workbench or the telemetry replay settings to apply the directional
+experiment to a lower-half electrical pulse. The last nonzero layout must
+heat the lower three sectors equally. The local lower-half contact heat,
+less any positive upper-half contact heat, is mapped from the two axial
+heater pieces to the nickel mesh. Cells with contrast equivalent to 46–92
+kW/m² on the lower half and within the published fluid conditions can enter
+the Rayleigh screen. The uniform-film reference estimates the water-side
+heat flux. The coupled electrical solve then applies the supercritical
+angular increment and recomputes contact powers with the corrected nickel
+temperatures. During zero command the retained lower-half layout can
+continue to meet the screen as the aluminum releases stored heat. These
+conditions transfer the steady calibration envelope to modelled contact
+heat. The electrical onset and cooling history require independent
+experimental validation. [Electrical heater V&V](../verification/kit_water_heater/summary.md)
+
+The workbench pre-fills 0.000032258 m²·K/W from the HALA TEL-Z-SI value of 0.050
+°C·in²/W for a 0.2 mm sheet at 10 psi. Installed filler thickness and clamp
+pressure are unavailable, so this value defines a sensitivity scenario. The
+aluminum temperatures represent effective body temperatures. Contact-layer
+thermal storage, individual electrical element lag and rapid hydraulic transients
+need additional measurements and modeling. Telemetry replay supports an effective
+sensor response with an independently measured time constant.
+[Contact material data](https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf) · [Electrical heater V&V](../verification/kit_water_heater/summary.md)
+
+Use the [telemetry replay](KIT_WATER_REPLAY.md) to run the electrical model with
+recorded inputs and compare the predicted channel values at measured timestamps.
+
+## References
+
+- [Laube, apparatus, measurement reduction and water experiments](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+- [Laube, Dietrich, Marocco and Wetzel, published measurement archive](https://doi.org/10.35097/1421)
+- [Schmidt and Sparrow, water experiments with circumferential heating](https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/)
+- [Van der Heijde et al., Liège transient water-pipe experiment](https://doi.org/10.1016/j.enconman.2017.08.072)

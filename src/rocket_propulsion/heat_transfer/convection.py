@@ -68,7 +68,7 @@ from math import atan, exp, isfinite, log, log10, pi, sqrt, tanh
 from typing import Literal, TypeVar
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import numeric_range_guard, real
 from rocket_propulsion.thermochemistry.transport import prandtl_number
@@ -82,10 +82,12 @@ __all__ = [
     "CoolantHeatTransfer",
     "CorrelationResult",
     "NearCriticalScreen",
+    "blasius_pipe_friction_factor",
     "burnout_margin_screen",
     "chen_friction_factor",
     "churchill_bernstein_cylinder_nusselt",
     "churchill_chu_vertical_plate_nusselt",
+    "colebrook_friction_factor",
     "corrected_latent_heat",
     "curvature_heat_transfer_factor",
     "ethanol_burnout_heat_flux",
@@ -765,6 +767,35 @@ def haaland_friction_factor(reynolds: float, relative_roughness: float, *,
     value = (1.8 * log10(6.9 / re + (rel / 3.7) ** 1.11)) ** -2
     return _result(value, "darcy_friction_factor", "Haaland", f"{_LIENHARD}, Eq. (7.50)",
                    warnings)
+
+
+def blasius_pipe_friction_factor(reynolds: float, *, extrapolate: bool = False) -> CorrelationResult:
+    """Smooth-pipe Darcy factor used by Laube, Eq. (2.22), for Re 3000–100,000."""
+    re = _positive(reynolds, "reynolds")
+    warnings: list[WarningMessage] = []
+    _check_range(re, 3000.0, 1.0e5, "reynolds", "Blasius smooth pipe", extrapolate, warnings)
+    return _result(0.3164 / re**0.25, "darcy_friction_factor", "Blasius smooth pipe",
+                   "https://publikationen.bibliothek.kit.edu/1000171445/153051136, Eq. (2.22)", warnings)
+
+
+def colebrook_friction_factor(reynolds: float, relative_roughness: float, *,
+                              extrapolate: bool = False) -> CorrelationResult:
+    """Implicit Colebrook Darcy factor, as printed in Laube's Eq. (2.24)."""
+    re = _positive(reynolds, "reynolds")
+    rel = _nonnegative(relative_roughness, "relative_roughness")
+    warnings: list[WarningMessage] = []
+    _check_range(re, 3000.0, 1.0e8, "reynolds", "Colebrook", extrapolate, warnings)
+    _check_range(rel, 0.0, 0.05, "relative_roughness", "Colebrook", extrapolate, warnings)
+    inverse_root = 6.0
+    for _ in range(24):
+        updated = -2.0 * log10(rel / 3.71 + 2.51 * inverse_root / re)
+        if updated <= 0.0:
+            break
+        if abs(updated - inverse_root) <= 1e-12:
+            return _result(updated**-2, "darcy_friction_factor", "Colebrook",
+                           "https://doi.org/10.1680/ijoti.1939.13150", warnings)
+        inverse_root = updated
+    raise ConvergenceError("Colebrook friction factor did not converge.", field="reynolds")
 
 
 @numeric_range_guard("reynolds")

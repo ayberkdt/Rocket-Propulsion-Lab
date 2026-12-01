@@ -2077,7 +2077,7 @@
             <div>
               <p class="eyebrow">Termodinamik · ısı transferi</p>
               <h2 id="h-heat-transfer">Isı transferi</h2>
-              <p class="module-lede">Yanma odası duvarının geçici ısınmasını, soğutucu tarafı taşınım bağıntılarını ve radyasyonla soğutulan nozul uzantısının denge sıcaklığını çöz.</p>
+              <p class="module-lede">Geçici duvar ısınmasını, taşınımı, ışınımı ve KIT ısıtılmış su deney düzeneğini çöz.</p>
             </div>
           </header>
           <div class="panes">
@@ -2130,6 +2130,245 @@
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>h – kütle akısı</figcaption><div class="chart-legend"><span class="legend-1">Gnielinski</span><span class="legend-2">Dittus–Boelter</span><span class="legend-reference">Colburn</span></div><svg class="sci-chart engineering-chart" id="convection-h-chart" role="img" aria-label="Kütle akısına göre ısı taşınım katsayısı"></svg></figure>
               </div>
+            </div>
+            <div class="pane submodule" data-module="kit-water-rig" data-pane="KIT su düzeneği">
+              <div class="workbench">
+                <form class="control-panel" id="kit-water-rig-form">
+                  <div class="field-row two-columns">
+                    <label><span>Isıtılan sektörler</span><select name="heater_layout"><option value="all">Tam çevre</option><option value="top" selected>Üst yarı</option><option value="bottom">Alt yarı</option><option value="individual">Sektör güçleri</option></select></label>
+                    <label><span>Etkin sektör akısı (W/m²)</span><input name="heater_flux_w_m2" type="number" value="46000" min="0" step="any" required /></label>
+                  </div>
+                  <div id="kit-water-sector-powers" hidden>
+                    <p class="form-note">Nikel boruya aktarılan net ısıtma gücü</p>
+                    <div class="field-row two-columns">
+                      <label><span>0–60° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                      <label><span>60–120° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                    </div>
+                    <div class="field-row two-columns">
+                      <label><span>120–180° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                      <label><span>180–240° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                    </div>
+                    <div class="field-row two-columns">
+                      <label><span>240–300° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                      <label><span>300–360° (W)</span><input name="sector_power_w" type="number" min="0" step="any" required disabled /></label>
+                    </div>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Giriş sıcaklığı (K)</span><input name="inlet_temperature_k" type="number" value="290" min="280" max="370" step="any" required /></label>
+                    <label><span>Giriş basıncı (Pa)</span><input name="inlet_pressure_pa" type="number" value="150000" min="100000" max="2000000" step="any" required /></label>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Kütle debisi (kg/s)</span><input name="mass_flow_kg_s" type="number" value="0.2" min="0.001" step="any" required /></label>
+                    <label><span>Ortama ısı kaybı katsayısı (W/m²·K)</span><input name="ambient_heat_transfer_coefficient_w_m2_k" type="number" value="0" min="0" step="any" required /></label>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Ortam sıcaklığı (K)</span><input name="ambient_temperature_k" type="number" value="293.15" min="1" step="any" required /></label>
+                    <label><span>Çevresel ısı taşınımı</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT kalibrasyonu</option><option value="kit_buoyancy">Kaldırma kuvveti düzeltmesi</option><option value="uniform_film">Sabit film katsayısı</option><option value="specified_ratio">Özel β</option></select></label>
+                  </div>
+                  <div hidden><label><span>Çevresel karışım katsayısı β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
+                  <details class="form-note">
+                    <summary>Basınç modeli ayarları</summary>
+                    <div class="field-row two-columns">
+                      <label><span>Sürtünme bağıntısı</span><select name="pressure_friction_model"><option value="filonenko">Filonenko</option><option value="blasius">Blasius</option><option value="colebrook">Colebrook</option></select></label>
+                      <label><span>Nikel pürüzlülüğü (m, Colebrook)</span><input name="nickel_absolute_roughness_m" type="number" value="0" min="0" step="any" required disabled /></label>
+                    </div>
+                  </details>
+                  <button class="btn-primary" type="submit">Düzeneği çöz</button>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Su çıkış sıcaklığı (K)</span><strong class="result-text" data-key="kit_outlet_temperature_k">—</strong></div>
+                  <div class="result-group"><h3>Basınç ve ısı dengesi</h3><dl>
+                    <div><dt>Isıtılan bölüm Δp (Pa)</dt><dd data-key="heated_span_pressure_drop_pa">—</dd></div>
+                    <div><dt>Tüm nikel boru Δp (Pa)</dt><dd data-key="nickel_span_pressure_drop_pa">—</dd></div>
+                    <div><dt>KIT yöntemiyle indirgenmiş nikel Δp (Pa)</dt><dd data-key="nickel_only_reduced_differential_pa">—</dd></div>
+                    <div><dt>Suya geçen ısı (W)</dt><dd data-key="heat_to_water_w">—</dd></div>
+                    <div><dt>Ortama ısı kaybı (W)</dt><dd data-key="ambient_heat_loss_w">—</dd></div>
+                  </dl></div>
+                  <p class="form-note" id="kit-water-mixing-result" aria-live="polite"></p>
+                </div>
+              </div>
+              <p class="model-warning" id="kit-water-warning" role="status"></p>
+              <figure class="chart-figure kit-rig-geometry-figure">
+                <figcaption>Nikel boru ve termokupl düzlemleri · eksen boyunca ölçekli</figcaption>
+                <svg class="kit-rig-geometry" id="kit-water-geometry" role="img" aria-label="Nikel borunun ısıtılan bölümü ve on termokupl düzlemi"></svg>
+              </figure>
+              <div class="chart-grid">
+                <figure class="chart-figure">
+                  <figcaption>Duvar sıcaklığı – çevresel açı</figcaption>
+                  <label class="kit-rig-plane-select"><span>Sensör düzlemi</span><select id="kit-water-plane" aria-label="Sensör düzlemi"></select></label>
+                  <div class="chart-legend"><span class="legend-1">iç yüzey</span><span class="legend-2">termokupl konumu</span></div>
+                  <svg class="sci-chart engineering-chart" id="kit-water-angle-chart" role="img" aria-label="İç yüzey ve gömülü termokupl sıcaklığı"></svg>
+                </figure>
+                <figure class="chart-figure">
+                  <figcaption>Basınç – nikel boru ekseni</figcaption>
+                  <div class="chart-legend"><span class="legend-1">ısıtılan bölüm</span><span class="legend-reference">ısıtılmayan bölümler</span></div>
+                  <svg class="sci-chart engineering-chart" id="kit-water-pressure-chart" role="img" aria-label="Nikel boru boyunca statik basınç"></svg>
+                </figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="kit-water-transient" data-pane="KIT geçici rejim">
+              <div class="workbench">
+                <form class="control-panel" id="kit-water-transient-form">
+                  <div class="field-row two-columns">
+                    <label><span>Isı kaynağı</span><select name="heater_input_mode"><option value="nickel_heat">Nikele verilen ısı</option><option value="electrical">Isıtıcının elektrik gücü</option></select></label>
+                    <label><span>Temas direnci (m²·K/W)</span><input name="heater_contact_resistance_m2_k_w" type="number" value="0.000032258" min="0.000000001" step="any" disabled required /></label>
+                  </div>
+                  <div id="kit-contact-sector-option" hidden>
+                    <label><span>Temas direnci girişi</span><select id="kit-contact-mode"><option value="shared">Ortak direnç</option><option value="sector">Sektöre göre</option></select></label>
+                  </div>
+                  <div id="kit-contact-sector-values" hidden>
+                    <p class="form-note">Sektör başına temas direnci (m²·K/W)</p>
+                    <div class="field-row two-columns">
+                      <label><span>0–60°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                      <label><span>60–120°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                    </div>
+                    <div class="field-row two-columns">
+                      <label><span>120–180°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                      <label><span>180–240°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                    </div>
+                    <div class="field-row two-columns">
+                      <label><span>240–300°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                      <label><span>300–360°</span><input name="sector_contact_resistance" type="number" min="0.000000001" step="any" required disabled /></label>
+                    </div>
+                  </div>
+                  <div id="kit-heater-separator-control" hidden>
+                    <div class="field-row two-columns">
+                      <label><span>Komşu sektör iletkenliği (W/K)</span><input name="heater_separator_conductance_w_k" type="number" min="0" step="any" value="0" required disabled /></label>
+                      <label><span>PEEK ısı kapasitesi (J/K)</span><input name="heater_separator_heat_capacity_j_k" type="number" min="0" step="any" value="0" required disabled /></label>
+                    </div>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Isıtılan sektörler</span><select name="heater_layout"><option value="top">Üst yarı</option><option value="bottom">Alt yarı</option><option value="all">Tam çevre</option></select></label>
+                    <label><span>Sektör girişi (W/m², iç boru alanı)</span><input name="heater_flux_w_m2" type="number" value="65000" min="0" step="any" required /></label>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Giriş sıcaklığı (K)</span><input name="inlet_temperature_k" type="number" value="291" min="280" max="370" step="any" required /></label>
+                    <label><span>Kütle debisi (kg/s)</span><input name="mass_flow_kg_s" type="number" value="0.12" min="0.001" step="any" required /></label>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Isıtmanın başladığı an (s)</span><input name="power_on_time_s" type="number" value="2" min="0" step="any" required /></label>
+                    <label><span>Toplam süre (s)</span><input name="duration_s" type="number" value="30" min="0.25" max="450" step="any" required /></label>
+                  </div>
+                  <div class="field-row two-columns">
+                    <label><span>Su taşıma yöntemi</span><select name="advection_scheme"><option value="implicit_upwind">Örtük yukarı akış</option><option value="limited_remap">Korunumlu yeniden eşleme</option></select></label>
+                    <label><span>Çevresel karışım</span><select name="angular_mixing_model"><option value="kit_calibrated">KIT kalibrasyonu</option><option value="kit_buoyancy">KIT doğal taşınım</option><option value="uniform_film">Sabit film katsayısı</option><option value="specified_ratio">Özel β</option></select></label>
+                  </div>
+                  <div hidden><label><span>Çevresel karışım katsayısı β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
+                  <p class="form-note" id="kit-heater-contact-note" hidden>Örnek temas direnci TEL-Z-SI veri sayfasından alınmıştır. KIT arşivinde montaj ölçümü yoktur.</p>
+                  <button class="btn-primary" type="submit">Zaman serisini hesapla</button>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Son andaki su çıkış sıcaklığı (K)</span><strong class="result-text" data-key="outlet_temperature_k">—</strong></div>
+                  <div class="result-group"><h3>Geçici rejim ve enerji dengesi</h3><dl>
+                    <div><dt>Suyun ilk geçiş süresi (s)</dt><dd data-key="initial_fluid_residence_time_s">—</dd></div>
+                    <div><dt>Nikel ısı kapasitesi (J/K)</dt><dd data-key="nickel_heat_capacity_j_k">—</dd></div>
+                    <div><dt>Duvarın depoladığı enerji (J)</dt><dd data-key="stored_wall_energy_j">—</dd></div>
+                    <div><dt>En büyük enerji dengesi artığı (J)</dt><dd data-key="largest_absolute_energy_residual_j">—</dd></div>
+                    <div id="kit-transient-rayleigh-result" hidden><dt>PM9 Rayleigh sayısı / deneysel eşik</dt><dd data-key="buoyancy_rayleigh_to_threshold_ratio">—</dd></div>
+                    <div id="kit-transient-specified-mixing" hidden><dt>Çevresel karışım katsayısı β</dt><dd data-key="angular_fluid_mixing_ratio">—</dd></div>
+                    <div id="kit-heater-stored-result" hidden><dt>Alüminyumda depolanan enerji (J)</dt><dd data-key="stored_heater_energy_j">—</dd></div>
+                    <div id="kit-heater-sector-contact-result" hidden><dt>Nikele aktarılan son güç, sektör 1–6 (W)</dt><dd data-key="contact_power_by_sector_text">—</dd></div>
+                    <div id="kit-heater-separator-result" hidden><dt>Komşuya geçen güç, 1→2 … 6→1 (W)</dt><dd data-key="separator_heat_flow_text">—</dd></div>
+                    <div id="kit-heater-separator-energy" hidden><dt>PEEK’te depolanan enerji (J)</dt><dd data-key="stored_separator_energy_j">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <figure class="chart-figure">
+                <figcaption>Su çıkışı ve PM9 termokupl sıcaklığı</figcaption>
+                <div class="chart-legend"><span class="legend-1">su çıkışı</span><span class="legend-2">üst termokupl</span><span class="legend-3">alt termokupl</span></div>
+                <svg class="sci-chart engineering-chart" id="kit-water-transient-chart" role="img" aria-label="Su çıkışının ve PM9 termokupllarının zamana göre sıcaklığı"></svg>
+              </figure>
+              <figure class="chart-figure" id="kit-water-heater-power-figure" hidden>
+                <figcaption>Isıtıcı girişi ve nikele aktarılan güç</figcaption>
+                <div class="chart-legend"><span class="legend-1">elektrik</span><span class="legend-2">nikel teması</span></div>
+                <svg class="sci-chart engineering-chart" id="kit-water-heater-power-chart" role="img" aria-label="Elektrik gücünün ve nikele aktarılan ısı gücünün zaman serisi"></svg>
+              </figure>
+            </div>
+            <div class="pane submodule" data-module="kit-water-replay" data-pane="KIT ölçüm kaydı">
+              <div class="workbench">
+                <form class="control-panel" id="kit-water-replay-form">
+                  <label><span>Tekrar oynatma ayarları (JSON)</span><input name="replay_file" type="file" accept=".json,application/json" required /></label>
+                  <label><span>Ölçüm dosyası (CSV, isteğe bağlı)</span><input name="telemetry_file" type="file" accept=".csv,text/csv" /></label>
+                  <p class="form-note">Debi, giriş sıcaklığı, altı güç kanalı ve sensör ölçümleri JSON içinde veya ayrı CSV dosyasında bulunmalıdır.</p>
+                  <button class="btn-primary" type="submit">Ölçümü modelle karşılaştır</button>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Kayıt kaynağı</span><strong class="result-text" data-key="source">—</strong></div>
+                  <div class="result-group"><h3>Ölçüm kapsamı</h3><dl>
+                    <div><dt>Karşılaştırılan ölçümler</dt><dd data-key="observation_count">—</dd></div>
+                    <div><dt>Zaman aralığı dışında kalanlar</dt><dd data-key="observations_outside_window">—</dd></div>
+                    <div><dt>Kayıt öncesi işletim süresi (s)</dt><dd data-key="prehistory_duration_s">—</dd></div>
+                    <div><dt>Çevresel karışım</dt><dd data-key="angular_mixing_model_label">—</dd></div>
+                    <div><dt>Basınç karşılaştırması</dt><dd data-key="pressure_observation_model_label">—</dd></div>
+                    <div><dt>Kayıt başında alüminyumda depolanan enerji (J)</dt><dd data-key="stored_heater_energy_j">—</dd></div>
+                    <div id="kit-water-replay-start-separator" hidden><dt>Kayıt başında PEEK’te depolanan enerji (J)</dt><dd data-key="stored_separator_energy_j">—</dd></div>
+                    <div><dt>Girdi değişimleri dahil aşamalar</dt><dd data-key="driver_stage_count">—</dd></div>
+                  </dl></div>
+                  <div class="result-group" id="kit-water-replay-outlet-transport" hidden>
+                    <h3>Karıştırıcı sonrası ölçüm noktası</h3><dl>
+                      <div><dt>Ölçüm yolundaki su hacmi (m³)</dt><dd data-key="liquid_volume_m3">—</dd></div>
+                      <div><dt>İlk debide taşıma süresi (s)</dt><dd data-key="initial_flow_residence_time_s">—</dd></div>
+                      <div><dt>Kayıt başında su sıcaklığı (K)</dt><dd data-key="temperature_at_comparison_start_k">—</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+              <figure class="chart-figure" id="kit-water-replay-figure" hidden>
+                <figcaption>Ölçüm ve model karşılaştırması</figcaption>
+                <label class="kit-rig-plane-select"><span>Sensör kanalı</span><select id="kit-water-replay-channel" aria-label="Sensör kanalı"></select></label>
+                <div class="result-group"><dl>
+                  <div><dt>Ortalama mutlak hata</dt><dd data-key="mae">—</dd></div>
+                  <div><dt>Ortalama işaretli hata</dt><dd data-key="bias">—</dd></div>
+                  <div><dt>Ölçüm bandında kalan</dt><dd id="kit-water-replay-coverage">—</dd></div>
+                </dl></div>
+                <p class="form-note" id="kit-water-replay-response-result" hidden></p>
+                <div class="result-group" id="kit-water-replay-calorimetry" hidden>
+                  <h3>Kayıttan hesaplanan enerji</h3><dl>
+                    <div><dt>Hesaba katılan süre (s)</dt><dd data-key="integrated_duration_s">—</dd></div>
+                    <div><dt>Ölçüm boşluğu nedeniyle çıkarılan süre (s)</dt><dd data-key="skipped_gap_duration_s">—</dd></div>
+                    <div><dt>Özellik tablosu dışında kalan süre (s)</dt><dd data-key="skipped_out_of_table_duration_s">—</dd></div>
+                    <div><dt>Elektrik girdisi (J)</dt><dd data-key="recorded_electrical_energy_j">—</dd></div>
+                    <div><dt>Suyun taşıdığı net enerji (J)</dt><dd data-key="recorded_water_enthalpy_gain_j">—</dd></div>
+                    <div><dt>Aradaki fark (J)</dt><dd data-key="recorded_energy_remainder_j">—</dd></div>
+                  </dl>
+                  <dl id="kit-water-replay-energy-ranges" hidden>
+                    <div><dt>Elektrik girdisi aralığı (J)</dt><dd data-key="electrical_energy_range">—</dd></div>
+                    <div><dt>Su enerjisi aralığı (J)</dt><dd data-key="water_enthalpy_gain_range">—</dd></div>
+                    <div><dt>Enerji farkı aralığı (J)</dt><dd data-key="energy_remainder_range">—</dd></div>
+                  </dl>
+                  <p class="form-note" id="kit-water-replay-energy-unavailable" hidden></p>
+                  <dl id="kit-water-replay-nickel-energy" hidden>
+                    <div><dt>Modelde suyun taşıdığı net enerji (J)</dt><dd data-key="modeled_water_enthalpy_gain_j">—</dd></div>
+                    <div><dt>Modelde depolanan enerji değişimi (J)</dt><dd data-key="modeled_storage_change_j">—</dd></div>
+                    <div><dt>Modelde ortama geçen enerji (J)</dt><dd data-key="modeled_ambient_loss_j">—</dd></div>
+                  </dl>
+                </div>
+                <div class="chart-legend"><span class="legend-1" id="kit-water-replay-model-legend">model</span><span class="legend-2">ölçüm</span><span class="legend-3" id="kit-water-replay-physical-legend" hidden>fiziksel sıcaklık</span></div>
+                <svg class="sci-chart engineering-chart" id="kit-water-replay-chart" role="img" aria-label="Seçilen kanalda ölçüm ve model sonuçlarının zaman serisi"></svg>
+              </figure>
+              <figure class="chart-figure" id="kit-water-replay-diagnostics" hidden>
+                <figcaption>Isıtıcı teması ve taşınım</figcaption>
+                <div class="chart-legend"><span class="legend-1">kayıttaki elektrik gücü</span><span class="legend-2">modelde nikele geçen güç</span></div>
+                <svg class="sci-chart engineering-chart" id="kit-water-replay-contact-chart" role="img" aria-label="Elektrik komutu ve örneklenen anlarda hesaplanan temas gücü"></svg>
+                <label class="kit-rig-plane-select"><span>Karşılaştırma anı</span><select id="kit-water-replay-diagnostic-time"></select></label>
+                <div class="result-group"><dl>
+                  <div><dt>Elektrik gücü (W)</dt><dd id="kit-water-replay-frame-command">—</dd></div>
+                  <div><dt>Nikele geçen güç (W)</dt><dd id="kit-water-replay-frame-contact">—</dd></div>
+                  <div><dt>Alüminyumda depolanan enerji (J)</dt><dd id="kit-water-replay-frame-storage">—</dd></div>
+                  <div id="kit-water-replay-separator" hidden><dt>PEEK’te depolanan enerji (J)</dt><dd id="kit-water-replay-frame-separator">—</dd></div>
+                  <div><dt>Seçilen kanalda model − ölçüm</dt><dd id="kit-water-replay-frame-residual">—</dd></div>
+                  <div><dt>Taşınım eşiğini aşan düzlemler</dt><dd id="kit-water-replay-active-planes">—</dd></div>
+                </dl>
+                <dl id="kit-water-replay-frame-inertia" hidden>
+                  <div><dt>Su debisi (kg/s)</dt><dd id="kit-water-replay-frame-flow">—</dd></div>
+                  <div><dt>Debi değişim hızı (kg/s²)</dt><dd id="kit-water-replay-frame-flow-rate">—</dd></div>
+                  <div><dt>Nikel boyunca atalet basıncı (Pa)</dt><dd id="kit-water-replay-frame-inertial-pressure">—</dd></div>
+                </dl></div>
+                <svg class="kit-rig-geometry" id="kit-water-replay-geometry" role="img" aria-label="Nikel boru geometrisi ve taşınım eşiğini aşan ölçüm düzlemleri"></svg>
+              </figure>
             </div>
             <div class="pane submodule" data-module="heat-radiation" data-pane="Işınım">
               <div class="workbench">

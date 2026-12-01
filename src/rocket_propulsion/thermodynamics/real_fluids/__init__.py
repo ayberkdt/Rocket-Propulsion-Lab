@@ -70,6 +70,14 @@ from .transport import (
     transport_validity,
     viscosity_rho_t,
 )
+from .wall_transport import (
+    TransportTableInfo,
+    WallFluidIsobar,
+    WallFluidProperties,
+    wall_fluid_isobar,
+    wall_transport_catalog,
+    wall_transport_tp,
+)
 
 __all__ = [
     "REFERENCE_FLUID_KEYS",
@@ -87,8 +95,11 @@ __all__ = [
     "ResidualTerm",
     "SaturationState",
     "TransportProperties",
+    "TransportTableInfo",
     "TransportValidity",
     "VaporPressureAncillary",
+    "WallFluidIsobar",
+    "WallFluidProperties",
     "constant_cp_ideal",
     "cubic_counterpart",
     "cubic_model",
@@ -102,5 +113,8 @@ __all__ = [
     "transport_tp",
     "transport_validity",
     "viscosity_rho_t",
+    "wall_fluid_isobar",
+    "wall_transport_catalog",
+    "wall_transport_tp",
     "with_reference_state",
 ]

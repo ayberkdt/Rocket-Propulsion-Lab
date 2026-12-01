@@ -1,0 +1,407 @@
+{
+  "source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=89",
+    "pdf_sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 71,
+    "pdf_page": 89,
+    "figure": "4.4, upper panel, nickel water",
+    "nominal_flux_w_m2": 46000.0,
+    "one_coordinate_step_pt": 0.24,
+    "omitted_planes_in_source": [
+      "PM6",
+      "PM8"
+    ]
+  },
+  "cells": 24,
+  "results": [
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1944444562182064,
+      "plotted_half_interval": 0.024444519796521135,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0091941227670846,
+        "kit_steady": 1.1299422513970279,
+        "thesis_entry_shape": 1.1191652131684637
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1211111793989306,
+      "plotted_half_interval": 0.023333382783133662,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0092390955367971,
+        "kit_steady": 1.085302518984191,
+        "thesis_entry_shape": 1.0750693802430786
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 0.9983333298012047,
+      "plotted_half_interval": 0.02055550492837903,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.009283928368446,
+        "kit_steady": 1.0673299060718058,
+        "thesis_entry_shape": 1.0572886591626025
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0433332132409612,
+      "plotted_half_interval": 0.02222224576974619,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0093286227718028,
+        "kit_steady": 1.0572455467420034,
+        "thesis_entry_shape": 1.0472907461854084
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0050000105963859,
+      "plotted_half_interval": 0.021666571299194606,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0094133063626094,
+        "kit_steady": 1.0459822485872694,
+        "thesis_entry_shape": 1.0360895937996077
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0033332697550186,
+      "plotted_half_interval": 0.02222224576974619,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0095767258878516,
+        "kit_steady": 1.0355898687764316,
+        "thesis_entry_shape": 1.0256733669095182
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0238888453259696,
+      "plotted_half_interval": 0.023888845325969552,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.0097265257036327,
+        "kit_steady": 1.030514225206069,
+        "thesis_entry_shape": 1.0205146511911976
+      }
+    },
+    {
+      "nominal_reynolds": 10000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.047222298751675,
+      "plotted_half_interval": 0.024999982339357026,
+      "workbook_row": 10,
+      "workbook_reynolds": 10172.540163868101,
+      "predictions": {
+        "fully_developed": 1.009801913017872,
+        "kit_steady": 1.0288175216623918,
+        "thesis_entry_shape": 1.0187673450607697
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1783332874156616,
+      "plotted_half_interval": 0.035000074174700496,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.0088289942586297,
+        "kit_steady": 1.1293442357844379,
+        "thesis_entry_shape": 1.1191652131684637
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1494444314933063,
+      "plotted_half_interval": 0.035000074174700496,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.0088396389002716,
+        "kit_steady": 1.0847591585657415,
+        "thesis_entry_shape": 1.0750693802430786
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 1.002777736569611,
+      "plotted_half_interval": 0.03166673377710997,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.008850269435471,
+        "kit_steady": 1.0667878878264656,
+        "thesis_entry_shape": 1.0572886591626025
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0755555508460508,
+      "plotted_half_interval": 0.034444399704148906,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.008860885912928,
+        "kit_steady": 1.056687511249924,
+        "thesis_entry_shape": 1.0472907461854084
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0105554837356074,
+      "plotted_half_interval": 0.033889007803884916,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.0088820768863378,
+        "kit_steady": 1.0453809133673795,
+        "thesis_entry_shape": 1.0360895937996077
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0216666419417666,
+      "plotted_half_interval": 0.03611106990294417,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.0089254625474648,
+        "kit_steady": 1.0348892231280817,
+        "thesis_entry_shape": 1.0256733669095182
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0266665818955805,
+      "plotted_half_interval": 0.0388888771151269,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.008965209207087,
+        "kit_steady": 1.0297114052027456,
+        "thesis_entry_shape": 1.0205146511911976
+      }
+    },
+    {
+      "nominal_reynolds": 20000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.0472221574665312,
+      "plotted_half_interval": 0.04055547667135027,
+      "workbook_row": 12,
+      "workbook_reynolds": 20455.542963509488,
+      "predictions": {
+        "fully_developed": 1.0089845842782874,
+        "kit_steady": 1.0279639039684187,
+        "thesis_entry_shape": 1.0187673450607697
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM1",
+      "x_over_d": 4.654086991277023,
+      "nusselt_ratio": 1.1655556002958511,
+      "plotted_half_interval": 0.048888827665326574,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0083676513879036,
+        "kit_steady": 1.128754587604743,
+        "thesis_entry_shape": 1.1191652131684637
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM2",
+      "x_over_d": 9.308173982554045,
+      "nusselt_ratio": 1.1711110734350727,
+      "plotted_half_interval": 0.05000003532128595,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0083723662241142,
+        "kit_steady": 1.0842088266339198,
+        "thesis_entry_shape": 1.0750693802430786
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM3",
+      "x_over_d": 14.088050026653121,
+      "nusselt_ratio": 1.0044443361258342,
+      "plotted_half_interval": 0.04444442089692048,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0083770771032365,
+        "kit_steady": 1.0662507770527505,
+        "thesis_entry_shape": 1.0572886591626025
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM4",
+      "x_over_d": 18.742137017930144,
+      "nusselt_ratio": 1.0916666490060236,
+      "plotted_half_interval": 0.04944443149330626,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0083817840308615,
+        "kit_steady": 1.0561555322955731,
+        "thesis_entry_shape": 1.0472907461854084
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM5",
+      "x_over_d": 28.050314999118967,
+      "nusselt_ratio": 1.0050000105963859,
+      "plotted_half_interval": 0.04722222810910321,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0083911860535644,
+        "kit_steady": 1.0448494856714208,
+        "thesis_entry_shape": 1.0360895937996077
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM7",
+      "x_over_d": 46.79245601568389,
+      "nusselt_ratio": 1.0311111299491302,
+      "plotted_half_interval": 0.052222238705489,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0084099429178646,
+        "kit_steady": 1.0343457632557589,
+        "thesis_entry_shape": 1.0256733669095182
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM9",
+      "x_over_d": 65.5346010308836,
+      "nusselt_ratio": 1.0299999222931708,
+      "plotted_half_interval": 0.055555579103079525,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.0084286371461118,
+        "kit_steady": 1.0291531415174469,
+        "thesis_entry_shape": 1.0205146511911976
+      }
+    },
+    {
+      "nominal_reynolds": 30000,
+      "plane": "PM10",
+      "x_over_d": 74.77987648839184,
+      "nusselt_ratio": 1.0522221680629171,
+      "plotted_half_interval": 0.05888899014324194,
+      "workbook_row": 14,
+      "workbook_reynolds": 30569.633548013433,
+      "predictions": {
+        "fully_developed": 1.008437813628815,
+        "kit_steady": 1.027397198487593,
+        "thesis_entry_shape": 1.0187673450607697
+      }
+    }
+  ],
+  "scores": {
+    "all": {
+      "fully_developed": {
+        "mae": 0.05650579764230356,
+        "bias": -0.053588814328408646,
+        "inside_plotted_interval": 14
+      },
+      "kit_steady": {
+        "mae": 0.03492371032861313,
+        "bias": -0.003026488549052612,
+        "inside_plotted_interval": 13
+      },
+      "thesis_entry_shape": {
+        "mae": 0.036211621254646414,
+        "bias": -0.012517604043954736,
+        "inside_plotted_interval": 13
+      }
+    },
+    "x_over_d_below_10": {
+      "fully_developed": {
+        "mae": 0.15452635986370464,
+        "bias": -0.15452635986370464,
+        "inside_plotted_interval": 0
+      },
+      "kit_steady": {
+        "mae": 0.05628140821449464,
+        "bias": -0.05628140821449464,
+        "inside_plotted_interval": 1
+      },
+      "thesis_entry_shape": {
+        "mae": 0.06621604133706693,
+        "bias": -0.06621604133706693,
+        "inside_plotted_interval": 1
+      }
+    },
+    "x_over_d_at_least_10": {
+      "fully_developed": {
+        "mae": 0.023832276901836535,
+        "bias": -0.01994296581664332,
+        "inside_plotted_interval": 14
+      },
+      "kit_steady": {
+        "mae": 0.027804477699985966,
+        "bias": 0.014725151339428064,
+        "inside_plotted_interval": 12
+      },
+      "thesis_entry_shape": {
+        "mae": 0.026210147893839575,
+        "bias": 0.005381875053749331,
+        "inside_plotted_interval": 12
+      }
+    }
+  }
+}

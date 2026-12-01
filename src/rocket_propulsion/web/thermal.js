@@ -31,6 +31,180 @@
     })), { unit, xLabel });
   }
 
+  let kitRun;
+  let kitReplay;
+
+  function renderKitReplayChannel() {
+    const name = byId("kit-water-replay-channel").value;
+    const channel = kitReplay?.channels.find((candidate) => candidate.channel === name);
+    if (!channel) return;
+    const calorimetry = kitReplay.recorded_calorimetry?.find((record) => record.outlet_channel === name);
+    const ranges = calorimetry?.measurement_ranges;
+    const showRange = (range) => range == null ? null
+      : `${formatValue(range.lower_j, "energy_j")} – ${formatValue(range.upper_j, "energy_j")}`;
+    const mixing = kitReplay.settings?.angular_fluid_mixing_ratio;
+    scoped("kit-water-replay", {
+      ...kitReplay, ...kitReplay.comparison_start_state, ...kitReplay.outlet_transport,
+      ...channel, ...calorimetry, ...calorimetry?.nickel_model,
+      angular_mixing_model_label: mixing != null
+        ? `β = ${formatValue(mixing, "angular_fluid_mixing_ratio")}`
+        : (kitReplay.settings?.angular_mixing_model === "kit_buoyancy" ? "KIT doğal taşınım" : "Sabit film katsayısı"),
+      pressure_observation_model_label: kitReplay.settings?.pressure_observation_model === "lumped_inertial"
+        ? "Debi ataletini içeriyor" : "Anlık kararlı basınç",
+      electrical_energy_range: showRange(ranges?.electrical_energy),
+      water_enthalpy_gain_range: showRange(ranges?.water_enthalpy_gain),
+      energy_remainder_range: showRange(ranges?.energy_remainder),
+    });
+    byId("kit-water-replay-start-separator").hidden = !(kitReplay.settings?.heater_separator_heat_capacity_j_k > 0);
+    byId("kit-water-replay-outlet-transport").hidden = kitReplay.outlet_transport == null;
+    byId("kit-water-replay-calorimetry").hidden = calorimetry == null;
+    byId("kit-water-replay-energy-ranges").hidden = ranges == null;
+    const missing = [...(ranges?.missing_electrical_uncertainty_channels ?? []),
+      ...(ranges?.missing_water_uncertainty_channels ?? [])];
+    const outside = ranges?.temperature_band_outside_table_channels ?? [];
+    const unavailable = byId("kit-water-replay-energy-unavailable");
+    unavailable.hidden = !missing.length && !outside.length;
+    unavailable.textContent = [
+      missing.length ? `Belirsizlik bilgisi eksik olan kanallar (${missing.join(", ")}).` : "",
+      outside.length ? `Sıcaklık bandı özellik tablosunu aşan kanallar (${outside.join(", ")}).` : "",
+    ].filter(Boolean).join(" ");
+    byId("kit-water-replay-nickel-energy").hidden = calorimetry?.nickel_model == null;
+    byId("kit-water-replay-coverage").textContent = channel.uncertainty_count
+      ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "Belirsizlik girilmedi";
+    const pressureResponse = channel.pressure_sensor_response;
+    const hasResponse = channel.sensor_response != null || pressureResponse != null;
+    byId("kit-water-replay-model-legend").textContent = hasResponse ? "sensör tahmini" : "model";
+    byId("kit-water-replay-physical-legend").hidden = !hasResponse;
+    byId("kit-water-replay-physical-legend").textContent = pressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
+    byId("kit-water-replay-response-result").hidden = !hasResponse;
+    if (pressureResponse) {
+      const delay = pressureResponse.transport_delay_s > 0
+        ? ` İletim gecikmesi ${formatValue(pressureResponse.transport_delay_s, "time_s")} s.` : "";
+      byId("kit-water-replay-response-result").textContent =
+        `Doğal frekans ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, sönüm oranı ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} Fiziksel basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, sensör tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+    } else if (hasResponse) {
+      const response = channel.sensor_response;
+      const mount = response.mount_conductance_fraction > 0
+        ? ` Sensör bağlantısı ${formatValue(response.mount_temperature_k, "temperature_k")} K, toplam iletkenlikteki payı %${formatValue(100 * response.mount_conductance_fraction, "percent")}.` : "";
+      byId("kit-water-replay-response-result").textContent =
+        `Sensör zaman sabiti ${formatValue(response.time_constant_s, "time_s")} s. Fiziksel sıcaklık için RMSE ${channel.physical_rmse.toFixed(3)} K, sensör tepkisiyle ${channel.rmse.toFixed(3)} K.${mount}`;
+    }
+    const traces = [
+      [channel.points, "time_s", "predicted", 1, { points: channel.count === 1 }],
+      [channel.points, "time_s", "measured", 2, { points: true }],
+    ];
+    if (hasResponse) traces.push([channel.points, "time_s", "physical_prediction", 3, { points: channel.count === 1 }]);
+    line("kit-water-replay-chart", traces, { xLabel: "t (s)", yLabel: channel.unit });
+  }
+
+  function renderKitReplayDiagnosticFrame() {
+    const details = kitReplay?.diagnostics;
+    if (!details) return;
+    const frame = details.frames[Number(byId("kit-water-replay-diagnostic-time").value)];
+    if (!frame) return;
+    const active = new Set(frame.planes.filter((plane) => plane.rayleigh_to_threshold_ratio > 1).map((plane) => plane.number));
+    drawKitGeometry(byId("kit-water-replay-geometry"), details.geometry, null, active);
+    byId("kit-water-replay-frame-command").textContent = formatValue(frame.commanded_electrical_power_w, "power_w");
+    byId("kit-water-replay-frame-contact").textContent = formatValue(frame.modeled_nickel_contact_power_w, "power_w");
+    byId("kit-water-replay-frame-storage").textContent = formatValue(frame.modeled_stored_heater_energy_j, "energy_j");
+    byId("kit-water-replay-separator").hidden = !(kitReplay.settings?.heater_separator_heat_capacity_j_k > 0);
+    byId("kit-water-replay-frame-separator").textContent = formatValue(frame.modeled_stored_separator_energy_j, "energy_j");
+    const inertia = frame.flow_inertia;
+    byId("kit-water-replay-frame-inertia").hidden = inertia == null;
+    if (inertia) {
+      byId("kit-water-replay-frame-flow").textContent = formatValue(inertia.mass_flow_kg_s, "mass_flow_kg_s");
+      byId("kit-water-replay-frame-flow-rate").textContent = formatValue(inertia.mass_flow_derivative_kg_s2, "mass_flow_derivative");
+      byId("kit-water-replay-frame-inertial-pressure").textContent = formatValue(inertia.nickel_span_pa, "pressure_pa");
+    }
+    const currentChannel = kitReplay.channels.find((channel) => channel.channel === byId("kit-water-replay-channel").value);
+    const point = currentChannel?.points.find((sample) => sample.time_s === frame.time_s);
+    byId("kit-water-replay-frame-residual").textContent = point
+      ? `${formatValue(point.residual, "residual")} ${currentChannel.unit}` : "Bu anda ölçüm yok";
+    const screened = frame.planes.some((plane) => plane.rayleigh_to_threshold_ratio != null);
+    const activeNames = details.geometry.wall_planes.filter((plane) => active.has(plane.number)).map((plane) => plane.nickname);
+    byId("kit-water-replay-active-planes").textContent = activeNames.length
+      ? activeNames.join(", ") : screened ? "Hiçbiri" : "Bu anda eşik hesabı yok";
+  }
+
+  function renderKitReplayDiagnostics() {
+    const details = kitReplay.diagnostics;
+    byId("kit-water-replay-diagnostics").hidden = details == null;
+    if (!details) return;
+    const select = byId("kit-water-replay-diagnostic-time");
+    select.replaceChildren(...details.frames.map((frame, index) => new Option(
+      `${formatValue(frame.time_s, "time_s")} s`, index,
+    )));
+    const commandSteps = [];
+    for (const command of details.power_commands) {
+      const last = commandSteps.at(-1);
+      if (last && last.power_kw !== command.commanded_electrical_power_w / 1000) {
+        commandSteps.push({ time_s: command.time_s, power_kw: last.power_kw });
+      }
+      commandSteps.push({ time_s: command.time_s, power_kw: command.commanded_electrical_power_w / 1000 });
+    }
+    const contacts = details.frames.map((frame) => ({ time_s: frame.time_s, power_kw: frame.modeled_nickel_contact_power_w / 1000 }));
+    line("kit-water-replay-contact-chart", [
+      [commandSteps, "time_s", "power_kw", 1],
+      [contacts, "time_s", "power_kw", 2, { points: true }],
+    ], { xLabel: "t (s)", yLabel: "Güç (kW)" });
+    renderKitReplayDiagnosticFrame();
+  }
+
+  function drawKitGeometry(svg, geometry, selected, active = new Set()) {
+    const x = (position) => 28 + (position / geometry.nickel_length_m) * 644;
+    const add = (tag, attrs, label) => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      if (label) node.textContent = label;
+      svg.appendChild(node);
+    };
+    const start = x(geometry.heating_start_m);
+    const end = x(geometry.heating_start_m + geometry.effective_heated_length_m);
+    svg.setAttribute("viewBox", "0 0 700 106");
+    svg.replaceChildren();
+    add("rect", { class: "kit-rig-tube", x: 28, y: 39, width: 644, height: 17, rx: 3 });
+    add("rect", { class: "kit-rig-heated", x: start, y: 39, width: end - start, height: 17 });
+    for (const plane of geometry.wall_planes) {
+      const position = x(plane.from_nickel_inlet_m);
+      const labelY = plane.number % 2 ? 23 : 13;
+      const selectedClass = plane.number === selected ? " kit-rig-selected" : "";
+      const activeClass = active.has(plane.number) ? " kit-rig-active" : "";
+      add("line", { class: `kit-rig-mark${selectedClass}${activeClass}`, x1: position, x2: position, y1: labelY + 4, y2: 48 });
+      add("text", { class: `kit-rig-text${selectedClass}${activeClass}`, x: position, y: labelY }, plane.nickname);
+    }
+    add("text", { class: "kit-rig-text", x: (28 + start) / 2, y: 75 }, "Isıtılmayan giriş");
+    add("text", { class: "kit-rig-text", x: (start + end) / 2, y: 75 }, "Isıtılan bölüm");
+    add("text", { class: "kit-rig-text", x: 28, y: 98 }, "0 m");
+    add("text", { class: "kit-rig-text", x: 664, y: 98 }, `${geometry.nickel_length_m.toFixed(3)} m`);
+  }
+
+  function renderKitPlane() {
+    if (!kitRun) return;
+    const index = Number(byId("kit-water-plane").value) || 9;
+    const plane = kitRun.planes[index - 1];
+    const mixingRatio = plane.angular_fluid_mixing_ratio;
+    const rayleighRatio = plane.buoyancy_rayleigh_to_threshold_ratio;
+    let mixingStatus = "Sabit film katsayısı kullanıldı.";
+    if (mixingRatio > 0 || kitRun.angular_mixing_model === "specified_ratio") {
+      mixingStatus = `${plane.geometry.nickname} için çevresel ısı yayılım katsayısı β = ${mixingRatio.toFixed(3)}.`;
+      if (rayleighRatio != null) {
+        mixingStatus += ` Rayleigh sayısı, deneysel eşiğin ${rayleighRatio.toFixed(2)} katı.`;
+      }
+    } else if (kitRun.angular_mixing_model !== "uniform_film") {
+      mixingStatus = "Bu koşul KIT kalibrasyon aralığının dışında. Sabit film katsayısı kullanıldı.";
+    }
+    byId("kit-water-mixing-result").textContent = mixingStatus;
+    drawKitGeometry(byId("kit-water-geometry"), kitRun.geometry, index);
+    line("kit-water-angle-chart", [
+      [plane.inner_surface, "angle_deg", "temperature_k", 1, { points: true }],
+      [plane.embedded_thermocouples, "angle_deg", "temperature_k", 2, { points: true }],
+    ], { xLabel: "φ (°)", yLabel: "T (K)" });
+    warn("kit-water-warning", [
+      !plane.inner_wall_within_catalogue_temperature_range && "Bu düzlemde iç yüzey, akışkan özellikleri tablosunun sıcaklık aralığını aşıyor.",
+      plane.conductivity_temperature_in_measured_range === false && "Bu düzlemde nikel iletkenliği ölçüm aralığının sınır değerinde tutuldu.",
+    ]);
+  }
+
   const renderers = {
     "heat-conduction-form": ["/api/v1/heat-conduction", (data) => {
       scoped("heat-conduction", data);
@@ -57,6 +231,85 @@
       scoped("heat-radiation", data);
       line("radiation-emissivity-chart", [[data.sweep, "emissivity", "wall_temperature_k", 1, { points: true }]],
         { xLabel: "ε", yLabel: "T_w (K)" });
+    }],
+
+    "kit-water-rig-form": ["/api/v1/kit-water-rig", (data) => {
+      kitRun = data;
+      scoped("kit-water-rig", { ...data, ...data.pressure_reduction,
+        kit_outlet_temperature_k: data.downstream_unheated.outlet.temperature_k });
+      const selection = byId("kit-water-plane");
+      const previous = Number(selection.value) || 9;
+      selection.replaceChildren(...data.planes.map(({ geometry }) =>
+        new Option(`${geometry.nickname} · ${geometry.from_nickel_inlet_m.toFixed(2)} m`, geometry.number)));
+      selection.value = previous;
+      renderKitPlane();
+      const pressure = (segment, offset) => [
+        { x: offset, p: segment.inlet.pressure_pa / 1000 },
+        ...segment.stations.map(({ x_m, bulk }) => ({ x: offset + x_m, p: bulk.pressure_pa / 1000 })),
+      ];
+      const { geometry } = data;
+      const start = geometry.heating_start_m;
+      const end = start + geometry.effective_heated_length_m;
+      line("kit-water-pressure-chart", [
+        [[...pressure(data.upstream_unheated, 0), { x: start, p: data.heated_section.inlet.pressure_pa / 1000 }], "x", "p", "reference"],
+        [[...pressure(data.heated_section, start), { x: end, p: data.heated_section.outlet.pressure_pa / 1000 }], "x", "p", 1],
+        [[...pressure(data.downstream_unheated, end), { x: geometry.nickel_length_m, p: data.downstream_unheated.outlet.pressure_pa / 1000 }], "x", "p", "reference"],
+      ], { xLabel: "x (m, nikel boru girişi)", yLabel: "p (kPa)" });
+    }, (form) => {
+      const payload = formPayload(form);
+      if (payload.heater_layout === "individual") {
+        payload.heater_powers_w = new FormData(form).getAll("sector_power_w").map(Number);
+        delete payload.sector_power_w;
+        delete payload.heater_layout;
+      }
+      return payload;
+    }],
+
+    "kit-water-transient-form": ["/api/v1/kit-water-transient", (data) => {
+      const last = data.frames.at(-1);
+      const rayleighRatio = last.planes[8].buoyancy_rayleigh_to_threshold_ratio;
+      const heater = last.electrical_heaters;
+      const formatPowers = (powers) => powers?.map((power) => formatValue(Number(power.toFixed(2)) || 0, "power_w")).join(" · ");
+      scoped("kit-water-transient", { ...data, ...last, ...heater, buoyancy_rayleigh_to_threshold_ratio: rayleighRatio,
+        contact_power_by_sector_text: formatPowers(heater?.contact_power_by_sector_w),
+        separator_heat_flow_text: formatPowers(heater?.separator_heat_flow_by_interface_w) });
+      byId("kit-transient-rayleigh-result").hidden = rayleighRatio == null;
+      byId("kit-transient-specified-mixing").hidden = data.angular_fluid_mixing_ratio == null;
+      const electrical = Boolean(last.electrical_heaters);
+      byId("kit-heater-stored-result").hidden = !electrical;
+      byId("kit-heater-sector-contact-result").hidden = !electrical;
+      byId("kit-heater-separator-result").hidden = heater?.separator_heat_flow_by_interface_w == null;
+      byId("kit-heater-separator-energy").hidden = !(data.heater_separator_heat_capacity_j_k > 0);
+      byId("kit-water-heater-power-figure").hidden = !electrical;
+      const timeline = data.frames.map((frame) => {
+        const pm9 = frame.planes[8];
+        return { time_s: frame.time_s, outlet_k: frame.outlet_temperature_k,
+          top_k: pm9.junction_temperature_k[3], bottom_k: pm9.junction_temperature_k[9],
+          electrical_kw: frame.heater_power_w / 1000, contact_kw: frame.electrical_heaters?.net_contact_power_w / 1000 };
+      });
+      line("kit-water-transient-chart", [
+        [timeline, "time_s", "outlet_k", 1], [timeline, "time_s", "top_k", 2], [timeline, "time_s", "bottom_k", 3],
+      ], { xLabel: "t (s)", yLabel: "T (K)" });
+      if (electrical) {
+        const commanded = [];
+        for (const sample of timeline) {
+          const prior = commanded.at(-1);
+          if (prior && prior.electrical_kw !== sample.electrical_kw) {
+            commanded.push({ time_s: sample.time_s, electrical_kw: prior.electrical_kw });
+          }
+          commanded.push(sample);
+        }
+        line("kit-water-heater-power-chart", [
+          [commanded, "time_s", "electrical_kw", 1], [timeline, "time_s", "contact_kw", 2],
+        ], { xLabel: "t (s)", yLabel: "Güç (kW)" });
+      }
+    }, (form) => {
+      const payload = formPayload(form);
+      if ("sector_contact_resistance" in payload) {
+        payload.heater_contact_resistances_by_sector_m2_k_w = new FormData(form).getAll("sector_contact_resistance").map(Number);
+        delete payload.sector_contact_resistance;
+      }
+      return payload;
     }],
 
     "regen-form": ["/api/v1/regen-chamber", (data) => {
@@ -146,13 +399,96 @@
     warn("vaporization-warning", data.properties.fuel ? [] : ["Hidrojen gaz olarak enjekte edilir; tamamen buharlaşmış sayılır."]);
   }];
 
-  for (const [formId, [endpoint, render]] of Object.entries(renderers)) {
+  byId("kit-water-plane")?.addEventListener("change", renderKitPlane);
+  byId("kit-water-replay-channel")?.addEventListener("change", () => {
+    renderKitReplayChannel();
+    renderKitReplayDiagnosticFrame();
+  });
+  byId("kit-water-replay-diagnostic-time")?.addEventListener("change", renderKitReplayDiagnosticFrame);
+  byId("kit-water-replay-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    calculate(form, "/api/v1/kit-water-replay", (data) => {
+      kitReplay = data;
+      const channels = byId("kit-water-replay-channel");
+      channels.replaceChildren(...data.channels.map((channel) =>
+        new Option(`${channel.channel} · ${channel.unit}`, channel.channel)));
+      byId("kit-water-replay-figure").hidden = false;
+      renderKitReplayChannel();
+      renderKitReplayDiagnostics();
+    }, async () => {
+      const input = form.elements.namedItem("replay_file");
+      const [file] = input.files;
+      const [csvFile] = form.elements.namedItem("telemetry_file").files;
+      if (!file) throw new Error("Bir JSON ayar dosyası seçin.");
+      if (file.size + (csvFile?.size || 0) >= 1024 * 1024) throw new Error("Toplam dosya boyutu 1 MB’dan küçük olmalıdır.");
+      let payload;
+      try {
+        payload = JSON.parse(await file.text());
+      } catch {
+        throw new Error("Dosya geçerli JSON içermiyor.");
+      }
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("JSON bir ayar nesnesi içermelidir.");
+      if (!("include_diagnostics" in payload)) payload.include_diagnostics = true;
+      if (csvFile) {
+        if ("samples" in payload || "telemetry_csv" in payload) throw new Error("Ölçümleri bir dosyada verin.");
+        payload.telemetry_csv = await csvFile.text();
+      }
+      return payload;
+    });
+  });
+  const kitFrictionModel = byId("kit-water-rig-form")?.elements.namedItem("pressure_friction_model");
+  kitFrictionModel?.addEventListener("change", () => {
+    kitFrictionModel.form.elements.namedItem("nickel_absolute_roughness_m").disabled = kitFrictionModel.value !== "colebrook";
+  });
+  const kitLayout = byId("kit-water-rig-form")?.elements.namedItem("heater_layout");
+  kitLayout?.addEventListener("change", () => {
+    const individual = kitLayout.value === "individual";
+    kitLayout.form.elements.namedItem("heater_flux_w_m2").disabled = individual;
+    const sectorPowers = byId("kit-water-sector-powers");
+    sectorPowers.hidden = !individual;
+    sectorPowers.querySelectorAll("input").forEach((input) => { input.disabled = !individual; });
+  });
+  const kitHeaterMode = byId("kit-water-transient-form")?.elements.namedItem("heater_input_mode");
+  const kitContactMode = byId("kit-contact-mode");
+  function syncKitContact() {
+    const electrical = kitHeaterMode.value === "electrical";
+    const individual = electrical && kitContactMode.value === "sector";
+    byId("kit-contact-sector-option").hidden = !electrical;
+    const sectorValues = byId("kit-contact-sector-values");
+    sectorValues.hidden = !individual;
+    sectorValues.querySelectorAll("input").forEach((input) => { input.disabled = !individual; });
+    kitHeaterMode.form.elements.namedItem("heater_contact_resistance_m2_k_w").disabled = !electrical || individual;
+    kitHeaterMode.form.elements.namedItem("heater_separator_conductance_w_k").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_separator_heat_capacity_j_k").disabled = !electrical;
+    byId("kit-heater-separator-control").hidden = !electrical;
+    byId("kit-heater-contact-note").hidden = !electrical || individual;
+  }
+  kitContactMode?.addEventListener("change", syncKitContact);
+  kitHeaterMode?.addEventListener("change", () => {
+    const electrical = kitHeaterMode.value === "electrical";
+    const angularMixing = kitHeaterMode.form.elements.namedItem("angular_mixing_model");
+    angularMixing.querySelector('option[value="kit_calibrated"]').disabled = electrical;
+    if (electrical && angularMixing.value === "kit_calibrated") angularMixing.value = "uniform_film";
+    syncKitContact();
+  });
+  for (const id of ["kit-water-rig-form", "kit-water-transient-form"]) {
+    const form = byId(id);
+    const model = form?.elements.namedItem("angular_mixing_model");
+    model?.addEventListener("change", () => {
+      const ratio = form.elements.namedItem("angular_fluid_mixing_ratio");
+      ratio.disabled = model.value !== "specified_ratio";
+      ratio.closest("div").hidden = ratio.disabled;
+    });
+  }
+
+  for (const [formId, [endpoint, render, readPayload]] of Object.entries(renderers)) {
     const form = byId(formId);
     if (!form) continue;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      calculate(form, endpoint, render);
+      calculate(form, endpoint, render, readPayload);
     });
-    form.requestSubmit();
+    if (formId !== "kit-water-transient-form") form.requestSubmit();
   }
 })();

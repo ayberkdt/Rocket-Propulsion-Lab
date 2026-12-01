@@ -31,6 +31,7 @@ Issues = "https://github.com/ayberkdt/Rocket-Propulsion-Lab/issues"
 [project.optional-dependencies]
 cea = ["cea==3.3.4"]
 kinetics = ["cantera>=3.2,<3.3"]
+wall-layers = ["scipy>=1.14,<2"]
 dev = [
     "pytest>=8",
     "ruff==0.17.2",
@@ -51,6 +52,7 @@ rocket_propulsion = [
     "web/*.html", "web/*.css", "web/*.js", "web/*.mjs",
     "web/vendor/sunumatik/*", "web/vendor/sunumatik/typefaces/*",
     "thermochemistry/data/*.json",
+    "thermodynamics/real_fluids/data/*.json",
 ]
 
 [tool.pytest.ini_options]
