@@ -83,6 +83,8 @@ is available. Values and uncertainty use the units in the channel name.
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
+| `pressure.reduced_nickel_span_pa` | Pa | Virtual nickel differential with the reference unheated nickel straight loss removed. |
+| `pressure.reduced_taps_pa` | Pa | Virtual workbook-style tap differential with the reference nickel and stainless straight losses removed. Requires both pressure adapters. |
 
 PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
 PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
@@ -90,12 +92,20 @@ PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
 
 Pressure uses positive upstream
 minus downstream sign. A pressure observation must refer to the same span as
-its channel. For raw taps supply `pressure_taps.upstream_adapter` and
+its channel. For either tap channel supply `pressure_taps.upstream_adapter` and
 `pressure_taps.downstream_adapter`. Each adapter requires
 `tap_bore_diameter_m` and `straight_length_m` and can also include
 `absolute_roughness_m` and `local_loss_coefficient`. The raw tap model adds these
 losses and area-change static heads to the instantaneous nickel pressure drop.
 This pressure calculation is quasi-steady and has no pressure-sensor dynamics.
+
+Set `pressure_friction_model` and, for Colebrook, `nickel_absolute_roughness_m`
+to choose the nickel friction closure. Replay records both settings. For
+a reduced pressure channel with a configured sensor response, replay filters
+the underlying differential first, then removes the reference straight
+losses at the observation time. The inertia option uses the physical span
+that feeds the channel.
+[Pressure calculation and reduction](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
 
 ## Post-mixer outlet
 
@@ -203,6 +213,11 @@ zero-order holds. Flow holds after the final included sample. Heater and
 temperature update times do not introduce additional flow knots. The initial
 flow uses the last sample at or before the simulation start and the next
 sample within the interval. The default `hold` uses the most recent sample.
+
+A positive `film_flow_time_constant_s` adds lag to the water-side convection
+response. It uses the aligned flow driver throughout prehistory and comparison,
+and the report records the setting under `settings`. The default is zero.
+[Film response and independent V&V](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
 
 Use `pressure_observation_model="lumped_inertial"` with linear flow to
 match recorded pressure against the quasi-steady loss plus the signed

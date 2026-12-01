@@ -379,6 +379,9 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         angular_fluid_mixing_ratio=_required_number(payload, "angular_fluid_mixing_ratio")
         if "angular_fluid_mixing_ratio" in payload else None,
         mass_flow_interpolation=_text(payload, "mass_flow_interpolation", "hold"),
+        film_flow_time_constant_s=_number(payload, "film_flow_time_constant_s", 0.0),
+        pressure_friction_model=_text(payload, "pressure_friction_model", "filonenko"),
+        nickel_absolute_roughness_m=_number(payload, "nickel_absolute_roughness_m", 0.0),
         pressure_taps=_kit_pressure_taps(payload["pressure_taps"]) if "pressure_taps" in payload else None,
     )
     return _clean(asdict(result))
@@ -450,6 +453,9 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         angular_fluid_mixing_ratio=_required_number(payload, "angular_fluid_mixing_ratio")
         if "angular_fluid_mixing_ratio" in payload else None,
         mass_flow_interpolation=_text(payload, "mass_flow_interpolation", "hold"),
+        film_flow_time_constant_s=_number(payload, "film_flow_time_constant_s", 0.0),
+        pressure_friction_model=_text(payload, "pressure_friction_model", "filonenko"),
+        nickel_absolute_roughness_m=_number(payload, "nickel_absolute_roughness_m", 0.0),
         pressure_observation_model=_text(payload, "pressure_observation_model", "quasi_steady"),
         include_diagnostics=payload.get("include_diagnostics", False),
     )

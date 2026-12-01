@@ -41,6 +41,7 @@ DRIVER_CHANNELS = ("water.inlet_temperature_k", "water.mass_flow_kg_s", *(f"heat
 MIXED_OUTLET_CHANNEL = f"water.{_MIXED_OUTLET_FIELD}"
 _NICKEL_OUTLET_CHANNEL = "water.outlet_temperature_k"
 _RAW_PRESSURE = "pressure.raw_taps_pa"
+_REDUCED_TAP_PRESSURE = "pressure.reduced_taps_pa"
 _CSV_HEADER = ("time_s", "channel", "value", "expanded_uncertainty")
 
 
@@ -141,6 +142,9 @@ class KITReplaySettings:
     heater_contact_resistances_by_sector_m2_k_w: Sequence[float] | None = None
     heater_separator_conductance_w_k: float = 0.0
     heater_separator_heat_capacity_j_k: float = 0.0
+    film_flow_time_constant_s: float = 0.0
+    pressure_friction_model: str = "filonenko"
+    nickel_absolute_roughness_m: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +265,18 @@ class _Observation:
     unit: str
     row: int = 0
     column: int = 0
+    reduce_pressure: bool = False
+
+    def pressure_subtraction(self, frame: KITTransientFrame) -> float:
+        if not self.reduce_pressure:
+            return 0.0
+        reduction = frame.pressure_reduction
+        assert reduction is not None
+        stainless = 0.0
+        if self.field == "raw_taps":
+            assert reduction.stainless_straight_subtraction_pa is not None
+            stainless = reduction.stainless_straight_subtraction_pa
+        return reduction.nickel_straight_subtraction_pa + stainless
 
     def read(self, frame: KITTransientFrame, *, use_flow_inertia: bool = False) -> float:
         if self.field == "junction":
@@ -272,7 +288,7 @@ class _Observation:
             return _pressure_observation_value(
                 self.field, frame.heated_span_pressure_drop_pa, frame.nickel_span_pressure_drop_pa,
                 frame.pressure_taps, frame.flow_inertia if use_flow_inertia else None,
-            )
+            ) - self.pressure_subtraction(frame)
         return float(getattr(frame, self.field))
 
 
@@ -283,6 +299,8 @@ def _observation_channels() -> dict[str, _Observation]:
         "pressure.heated_span_pa": _Observation("heated_span_pressure_drop_pa", "Pa"),
         "pressure.nickel_span_pa": _Observation("nickel_span_pressure_drop_pa", "Pa"),
         _RAW_PRESSURE: _Observation("raw_taps", "Pa"),
+        "pressure.reduced_nickel_span_pa": _Observation("nickel_span_pressure_drop_pa", "Pa", reduce_pressure=True),
+        _REDUCED_TAP_PRESSURE: _Observation("raw_taps", "Pa", reduce_pressure=True),
     }
     for i, plane in enumerate(kit_water_geometry().wall_planes):
         for j, angle in enumerate(plane.azimuths_deg):
@@ -548,6 +566,9 @@ def replay_kit_water(
     angular_mixing_model: str = "uniform_film",
     angular_fluid_mixing_ratio: float | None = None,
     mass_flow_interpolation: str = "hold",
+    film_flow_time_constant_s: float = 0.0,
+    pressure_friction_model: str = "filonenko",
+    nickel_absolute_roughness_m: float = 0.0,
     pressure_observation_model: str = "quasi_steady",
     temperature_sensor_response: Mapping[str, KITTemperatureSensorResponse] | None = None,
     pressure_sensor_response: Mapping[str, KITPressureSensorResponse] | None = None,
@@ -634,8 +655,8 @@ def replay_kit_water(
         values = tuple(sample.value for sample in flow_samples)
         aligned_ramp = _LinearMassFlow(times, values)
         solver_ramp = _LinearMassFlow(tuple(solver_times.get(time, time + prehistory) for time in times), values)
-    if targets.get(_RAW_PRESSURE) and pressure_taps is None:
-        raise InputError("Raw tap observations require both pressure adapter geometries.", field="pressure_taps")
+    if pressure_taps is None and (targets.get(_RAW_PRESSURE) or targets.get(_REDUCED_TAP_PRESSURE)):
+        raise InputError("Tap observations require both pressure adapter geometries.", field="pressure_taps")
     outlet_volume = (None if outlet_hold_up_volume_m3 is None
                      else real(outlet_hold_up_volume_m3, "outlet_hold_up_volume_m3"))
     if outlet_volume is not None and outlet_volume <= 0.0:
@@ -677,6 +698,8 @@ def replay_kit_water(
         advection_scheme=advection_scheme, angular_mixing_model=angular_mixing_model,
         angular_fluid_mixing_ratio=angular_fluid_mixing_ratio,
         mass_flow_interpolation=mass_flow_interpolation, _mass_flow_trace=solver_ramp,
+        film_flow_time_constant_s=film_flow_time_constant_s,
+        pressure_friction_model=pressure_friction_model, nickel_absolute_roughness_m=nickel_absolute_roughness_m,
         ambient_temperature_k=ambient_temperature_k, ambient_heat_transfer_coefficient_w_m2_k=ambient_heat_transfer_coefficient_w_m2_k,
         _sensor_run=sensor_run, _pressure_run=pressure_run,
     )
@@ -701,7 +724,7 @@ def replay_kit_water(
             if sensor_run is not None and response is not None:
                 prediction = sensor_run.output[solver_time][channel]
             if pressure_run is not None and pressure_response is not None:
-                prediction = pressure_run.output[solver_time][channel]
+                prediction = pressure_run.output[solver_time][channel] - definition.pressure_subtraction(frames[solver_time])
             has_response = response is not None or pressure_response is not None
             if has_response:
                 physical_errors.append(physical - sample.value)
@@ -727,6 +750,9 @@ def replay_kit_water(
         electrical_heater.contact_resistances_by_sector_m2_k_w,
         electrical_heater.separator_conductance_w_k,
         electrical_heater.separator_heat_capacity_j_k,
+        run.film_flow_time_constant_s,
+        run.pressure_friction_model,
+        run.nickel_absolute_roughness_m,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

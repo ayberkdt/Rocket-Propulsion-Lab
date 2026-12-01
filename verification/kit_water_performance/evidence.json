@@ -1,0 +1,118 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.1",
+  "numpy": "2.2.6",
+  "scipy": "1.14.1",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1
+  },
+  "repeats": 5,
+  "cases": {
+    "direct_upwind": {
+      "samples_s": {
+        "before": [
+          1.2410050999897067,
+          1.2260422999970615,
+          1.2677284000092186,
+          1.3132863999926485,
+          1.290642400010256
+        ],
+        "after": [
+          1.0743336000014096,
+          0.9100666999875102,
+          1.0147580999764614,
+          1.0406921000103466,
+          0.9291182000015397
+        ]
+      },
+      "median_s": {
+        "before": 1.2677284000092186,
+        "after": 1.0147580999764614
+      },
+      "runtime_reduction_percent": 19.954613309200752,
+      "result_sha256_before": "94c7395a37936ee5456815b7f3139694c41f90e8d6cc4173873d7a4f5c808e99",
+      "result_sha256_after": "94c7395a37936ee5456815b7f3139694c41f90e8d6cc4173873d7a4f5c808e99",
+      "integration_steps": 112
+    },
+    "electrical_replay_remap": {
+      "samples_s": {
+        "before": [
+          4.646739499992691,
+          5.553661799989641,
+          4.871525299997302,
+          4.483387400017818,
+          4.755216899997322
+        ],
+        "after": [
+          3.5911846000235528,
+          4.025467300001765,
+          3.688884200004395,
+          3.532033700001193,
+          4.002860299980966
+        ]
+      },
+      "median_s": {
+        "before": 4.755216899997322,
+        "after": 3.688884200004395
+      },
+      "runtime_reduction_percent": 22.424480784326107,
+      "result_sha256_before": "518feb38e36c89e2fef42b40263f8888e0ef73d98af827836abf69d70b4fcd8e",
+      "result_sha256_after": "518feb38e36c89e2fef42b40263f8888e0ef73d98af827836abf69d70b4fcd8e",
+      "integration_steps": 224
+    },
+    "electrical_separator_storage": {
+      "samples_s": {
+        "before": [
+          1.3518142999964766,
+          1.358498799992958,
+          1.238339100003941,
+          1.2489543999836314,
+          1.2907396999944467
+        ],
+        "after": [
+          0.962979899981292,
+          1.0844619999988936,
+          0.9925277000002097,
+          0.9197778000088874,
+          0.9177229000197258
+        ]
+      },
+      "median_s": {
+        "before": 1.2907396999944467,
+        "after": 0.962979899981292
+      },
+      "runtime_reduction_percent": 25.39317571269908,
+      "result_sha256_before": "325aad99659b6a2756a3c6eea34680bd23de1a6b193dc7395dffc3a9c4ccd356",
+      "result_sha256_after": "325aad99659b6a2756a3c6eea34680bd23de1a6b193dc7395dffc3a9c4ccd356",
+      "integration_steps": 64
+    }
+  },
+  "protocol": {
+    "warmups_per_variant": 1,
+    "timing_scope": "API dispatch, including parsing and building the returned dict",
+    "paired_order": "alternate which variant runs first for each repeat",
+    "comparison": "full output sorted-key JSON SHA-256",
+    "wall_matrix_exact_comparisons": 45
+  },
+  "solver_sources_sha256": {
+    "before": {
+      "transient": "c0c194c4e4db5a753b669a67303263baaa0a1eaf86baab13c2bf3a744af701de",
+      "wall_transport": "52625a64c0d66a2384288a6140f378883875683961307c1b2f54ac682407a5b7"
+    },
+    "after": {
+      "transient": "fb2f1e037d03a9826a20eab76d840be268b3fe3e5ecc917a5f0b3027eb8bf488",
+      "wall_transport": "a747c706fae12949c9d7990856bb0d66add23d3ba9f4d0b632c157fb1aba7543"
+    }
+  },
+  "experimental_verification_recomputed": {
+    "jackson_water_ramp": {
+      "archived_sha256": "6e9d64013fbe0af5c77a577ecca7e3624e687c982b7fd66f467f9e4f8c19d74e",
+      "recomputed_sha256": "6e9d64013fbe0af5c77a577ecca7e3624e687c982b7fd66f467f9e4f8c19d74e"
+    },
+    "kit_water_pressure_transient": {
+      "archived_sha256": "553a7d3cb881522448e847c4c7d02586f6e1cf2b2d9a23738f23f9d12c678749",
+      "recomputed_sha256": "553a7d3cb881522448e847c4c7d02586f6e1cf2b2d9a23738f23f9d12c678749"
+    }
+  }
+}

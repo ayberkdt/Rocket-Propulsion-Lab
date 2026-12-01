@@ -264,12 +264,10 @@ def _adapter_pressure(adapter: KITPressureAdapter, anchor: TubeBulkState, mass_f
     )
 
 
-def _pressure_reduction(heated: WallTubeResult, geometry: KITGeometry, nickel_drop: float, mass_flow: float,
+def _pressure_reduction(geometry: KITGeometry, properties: WallFluidProperties, bulk_temperature: float,
+                        nickel_drop: float, mass_flow: float,
                         taps: KITPressureTaps | None, tap_reading: KITPressureTapReading | None) -> KITPressureReduction:
     """Apply the documented uniform straight-length subtraction to virtual taps."""
-    bulk_temperature = (heated.inlet.temperature_k + heated.outlet.temperature_k) / 2.0
-    bulk_pressure = (heated.inlet.pressure_pa + heated.outlet.pressure_pa) / 2.0
-    properties = wall_fluid_isobar("water", bulk_pressure).at_temperature(bulk_temperature)
     diameter = geometry.inner_diameter_m
     mass_flux = 4.0 * mass_flow / (pi * diameter**2)
     nickel_subtraction = _straight_pipe_loss(
@@ -449,13 +447,18 @@ def solve_kit_water_rig(
         downstream = _adapter_pressure(pressure_taps.downstream_adapter, after.outlet, flow, entering_nickel=False)
         tap_reading = KITPressureTapReading(upstream, downstream, nickel_drop + upstream.static_pressure_difference_pa
                                           + downstream.static_pressure_difference_pa)
+    reduction_temperature = (heated.inlet.temperature_k + heated.outlet.temperature_k) / 2.0
+    reduction_pressure = (heated.inlet.pressure_pa + heated.outlet.pressure_pa) / 2.0
+    reduction_properties = wall_fluid_isobar("water", reduction_pressure).at_temperature(reduction_temperature)
     return KITWaterRigResult(
         geometry=geometry, heater_fluxes_w_m2=fluxes, upstream_unheated=before, heated_section=heated,
         downstream_unheated=after, planes=tuple(readings), heater_input_w=heater_power,
         heat_to_water_w=heated.heat_input_w, ambient_heat_loss_w=ambient_loss,
         heater_wall_energy_residual_w=wall_energy_residual, heated_span_pressure_drop_pa=heated.pressure_drop_pa,
         nickel_span_pressure_drop_pa=nickel_drop, pressure_taps=tap_reading,
-        pressure_reduction=_pressure_reduction(heated, geometry, nickel_drop, flow, pressure_taps, tap_reading),
+        pressure_reduction=_pressure_reduction(
+            geometry, reduction_properties, reduction_temperature, nickel_drop, flow, pressure_taps, tap_reading,
+        ),
         pressure_friction_model=pressure_friction_model, nickel_absolute_roughness_m=nickel_absolute_roughness_m,
         angular_mixing_model=angular_mixing_model, angular_fluid_mixing_ratio=mixing_ratio,
     )

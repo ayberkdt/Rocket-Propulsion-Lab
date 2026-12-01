@@ -19,8 +19,8 @@ from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
     _advect_water,
+    _first_order_response_step,
     _grid,
-    _sensor_response_step,
     _step_mean,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
@@ -231,7 +231,7 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
         inlet_wall_trace.append(inlet_wall)
         outlet_wall_trace.append(outlet_wall)
     return _OutletTrace(cell_trace, face_trace, inlet_wall_trace, outlet_wall_trace, residual,
-                        float(np.sum(grid.mass)) / initial.mass_flow_kg_s,
+                        initial_density * area * spec["length_m"] / initial.mass_flow_kg_s,
                         (min_diffusivity, max_diffusivity) if use_taylor_dispersion else None)
 
 
@@ -362,7 +362,7 @@ def _sensor_sensitivity(case: dict) -> dict:
     for tau in (2.0, 4.0):
         indicated = [trace[0]]
         for (start, first), (end, last) in pairwise(zip(times, trace, strict=True)):
-            indicated.append(_sensor_response_step(indicated[-1], first, last, end - start, tau))
+            indicated.append(_first_order_response_step(indicated[-1], first, last, end - start, tau))
         crossing = _crossing(times, indicated, target)
         rows.append({
             "time_constant_s": tau,
@@ -382,7 +382,7 @@ def _wall_sensor_residual(
     errors = []
     mount_differences = []
     for ((a, first), (b, last)), measured in zip(pairwise(zip(times, surface, strict=True)), observed[1:], strict=True):
-        lagged = _sensor_response_step(lagged, first, last, b - a, tau) if tau else last
+        lagged = _first_order_response_step(lagged, first, last, b - a, tau) if tau else last
         mounted = mount_k + (observed[0] - mount_k) * exp(-(b - times[0]) / tau) if tau else mount_k
         errors.append(lagged - measured)
         mount_differences.append(mounted - lagged)

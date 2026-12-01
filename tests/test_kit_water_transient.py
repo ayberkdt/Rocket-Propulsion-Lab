@@ -17,16 +17,101 @@ from rocket_propulsion.heat_transfer.kit_water_rig import (
 )
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
+    _film,
+    _grid,
     _separator_response,
     _translate_enthalpy,
     solve_kit_water_transient,
 )
+from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 
 ENDPOINT = "/api/v1/kit-water-transient"
 
 
 @unittest.skipUnless(find_spec("scipy"), "KIT transient requires SciPy")
 class KitWaterTransientTests(unittest.TestCase):
+    def test_entrance_film_preserves_analytic_axial_integral_on_each_mesh(self) -> None:
+        import numpy as np
+
+        rig = kit_water_geometry()
+        diameter = rig.inner_diameter_m
+        length = rig.effective_heated_length_m
+        isobar = wall_fluid_isobar("water", 150000.0)
+        density = isobar.at_temperature(293.15).density_kg_m3
+        for axial_cells in (12, 36, 144):
+            with self.subTest(axial_cells=axial_cells):
+                grid = _grid(
+                    np, axial_cells, 4, density, diameter=diameter, thickness=rig.wall_thickness_m,
+                    span=rig.nickel_length_m, heated_start=rig.heating_start_m, heated_length=length,
+                    wall_volumetric_capacity=4e6,
+                )
+                temperatures = np.full(len(grid.dx), 293.15)
+                coefficients, _, _ = _film(np, grid, isobar, temperatures, temperatures, 0.15)
+                fully_developed = coefficients[0]
+                factors = coefficients / fully_developed
+                self.assertAlmostEqual(float(grid.dx[grid.heated] @ factors[grid.heated]),
+                                       length * (1.0 + (diameter / length) ** (2.0 / 3.0)), places=12)
+                np.testing.assert_allclose(factors[~grid.heated], 1.0, rtol=0.0, atol=1e-14)
+                onset = np.flatnonzero(grid.heated)[0]
+                self.assertLessEqual(grid.dx[onset], diameter + 1e-12)
+                self.assertAlmostEqual(float(factors[onset]),
+                                       1.0 + (diameter / grid.dx[onset]) ** (2.0 / 3.0), places=12)
+
+    def test_film_flow_response_preserves_instantaneous_hydraulic_driver(self) -> None:
+        stages = [
+            {"time_s": t, "inlet_temperature_k": 291.0, "mass_flow_kg_s": flow, "heater_powers_w": [0.0] * 6}
+            for t, flow in ((0.0, 0.12), (0.5, 0.22))
+        ]
+        controls = {"duration_s": 1.5, "sample_interval_s": 0.5, "time_step_s": 0.125,
+                    "axial_cells": 8, "radial_cells": 2, "harmonics": 8, "stages": stages}
+        tau = 0.65
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(ENDPOINT, {**controls, "film_flow_time_constant_s": -tau})
+        self.assertEqual(invalid.exception.field, "film_flow_time_constant_s")
+        for interpolation in ("hold", "linear"):
+            with self.subTest(interpolation=interpolation):
+                payload = {**controls, "mass_flow_interpolation": interpolation}
+                baseline = dispatch_calculation(ENDPOINT, payload)
+                response = dispatch_calculation(ENDPOINT, {**payload, "film_flow_time_constant_s": tau})
+                stage_end = response["frames"][1]
+                expected_end = 0.12 if interpolation == "hold" else 0.22 - 0.2 * tau * (1.0 - exp(-0.5 / tau))
+                self.assertAlmostEqual(stage_end["film_equivalent_flow_kg_s"], expected_end, places=12)
+                for reference, frame in zip(baseline["frames"], response["frames"], strict=True):
+                    self.assertAlmostEqual(frame["nickel_span_pressure_drop_pa"],
+                                           reference["nickel_span_pressure_drop_pa"], places=7)
+                self.assertAlmostEqual(response["frames"][-1]["film_equivalent_flow_kg_s"],
+                                       0.22 + (expected_end - 0.22) * exp(-1.0 / tau), places=12)
+
+    def test_pressure_laws_and_tap_reduction_match_the_steady_isothermal_limit(self) -> None:
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12, "absolute_roughness_m": 4e-5}
+        taps = {"upstream_adapter": adapter, "downstream_adapter": adapter}
+        common = {"inlet_temperature_k": 293.15, "mass_flow_kg_s": 0.32, "pressure_taps": taps}
+        pressure = {}
+        for law, roughness in (("filonenko", 0.0), ("blasius", 0.0), ("colebrook", 0.0), ("colebrook", 1.5e-6)):
+            with self.subTest(law=law, roughness=roughness):
+                controls = {**common, "pressure_friction_model": law, "nickel_absolute_roughness_m": roughness}
+                steady = dispatch_calculation("/api/v1/kit-water-rig", {**controls, "heater_flux_w_m2": 0.0})
+                transient = dispatch_calculation(ENDPOINT, {
+                    **controls, "duration_s": 0.5, "time_step_s": 0.25, "power_on_time_s": 0.0,
+                    "heater_flux_w_m2": 0.0, "axial_cells": 8, "harmonics": 8,
+                })
+                point = transient["frames"][0]
+                for field in ("heated_span_pressure_drop_pa", "nickel_span_pressure_drop_pa"):
+                    self.assertAlmostEqual(point[field], steady[field], delta=0.10)
+                reduction = point["pressure_reduction"]
+                self.assertAlmostEqual(reduction["predicted_reduced_tap_differential_pa"],
+                                       steady["pressure_reduction"]["predicted_reduced_tap_differential_pa"], delta=0.10)
+                raw = point["pressure_taps"]["predicted_raw_differential_pa"]
+                self.assertAlmostEqual(
+                    raw - reduction["nickel_straight_subtraction_pa"] - reduction["stainless_straight_subtraction_pa"],
+                    reduction["predicted_reduced_tap_differential_pa"], places=11,
+                )
+                pressure[(law, roughness)] = point["heated_span_pressure_drop_pa"]
+        self.assertGreater(pressure[("colebrook", 1.5e-6)], pressure[("colebrook", 0.0)])
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(ENDPOINT, {**common, "nickel_absolute_roughness_m": 1.5e-6})
+        self.assertEqual(invalid.exception.field, "nickel_absolute_roughness_m")
+
     def test_remap_translates_an_enthalpy_front_and_conserves_water_energy(self) -> None:
         import numpy as np
 

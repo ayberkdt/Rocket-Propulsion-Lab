@@ -32,8 +32,8 @@ from rocket_propulsion.heat_transfer.kit_water_rig import (
 )
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
+    _first_order_response_step,
     _OutletTransport,
-    _sensor_response_step,
     solve_kit_water_transient,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
@@ -89,11 +89,11 @@ class ReplayAdmissionTests(unittest.TestCase):
     def test_sensor_response_matches_constant_and_ramp_solutions(self) -> None:
         duration, tau = 3.25, 2.0
         decay = exp(-duration / tau)
-        self.assertAlmostEqual(_sensor_response_step(290.0, 300.0, 300.0, duration, tau), 300.0 - 10.0 * decay)
+        self.assertAlmostEqual(_first_order_response_step(290.0, 300.0, 300.0, duration, tau), 300.0 - 10.0 * decay)
         ramp = 2.0
         expected = 290.0 + ramp * (duration - tau * (1.0 - decay))
-        self.assertAlmostEqual(_sensor_response_step(290.0, 290.0, 290.0 + ramp * duration, duration, tau), expected)
-        self.assertEqual(_sensor_response_step(290.0, 290.0, 300.0, 1.0, 1e308), 290.0)
+        self.assertAlmostEqual(_first_order_response_step(290.0, 290.0, 290.0 + ramp * duration, duration, tau), expected)
+        self.assertEqual(_first_order_response_step(290.0, 290.0, 300.0, 1.0, 1e308), 290.0)
 
     def test_pressure_sensor_tracks_analytic_ramp_across_damping_regimes(self) -> None:
         import numpy as np
@@ -145,6 +145,50 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertAlmostEqual(comparison["points"][1]["physical_prediction"], changed)
         self.assertEqual(filtered["integration_steps"], baseline["integration_steps"])
         self.assertEqual(filtered["largest_energy_residual_j"], baseline["largest_energy_residual_j"])
+
+    def test_replay_film_flow_relaxation_updates_electrical_wall_temperature(self) -> None:
+        channel = "pm.9.90.junction_temperature_k"
+        prehistory = 12.0
+        inputs = [replace(row, value=600.0) if row.channel in DRIVER_CHANNELS[2:] else row for row in _inputs(-prehistory)]
+        inputs.append(KITTelemetrySample(0.0, DRIVER_CHANNELS[1], 0.22))
+        observations = [KITTelemetrySample(t, channel, 291.0) for t in (0.0, 0.5, 1.0, 2.0)]
+        controls = {"duration_s": 2.0, "prehistory_duration_s": prehistory, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                    "time_step_s": 0.25, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+                    "samples": [asdict(row) for row in inputs + observations]}
+        baseline = dispatch_calculation(_ENDPOINT, controls)
+        lagged = dispatch_calculation(_ENDPOINT, {**controls, "film_flow_time_constant_s": 0.8})
+        self.assertEqual(lagged["settings"]["film_flow_time_constant_s"], 0.8)
+        original, delayed = [report["channels"][0]["points"] for report in (baseline, lagged)]
+        self.assertAlmostEqual(original[0]["predicted"], delayed[0]["predicted"], places=8)
+        self.assertGreater(delayed[2]["predicted"], original[2]["predicted"] + 0.01)
+        self.assertLess(lagged["largest_energy_residual_j"], 1e-5)
+
+    def test_reduced_tap_channel_subtracts_current_losses_after_raw_sensor_response(self) -> None:
+        reduced = "pressure.reduced_taps_pa"
+        inputs = _inputs() + [KITTelemetrySample(0.5, DRIVER_CHANNELS[1], 0.22)]
+        observations = [KITTelemetrySample(t, channel, 0.0) for t in (0.0, 0.5, 1.0) for channel in (_RAW, reduced)]
+        values = {"duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                  "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+                  "pressure_friction_model": "colebrook", "nickel_absolute_roughness_m": 1.5e-6,
+                  "samples": [asdict(sample) for sample in inputs + observations]}
+        response = {channel: {"natural_frequency_hz": 1.25, "damping_ratio": 0.4} for channel in (_RAW, reduced)}
+        with self.assertRaises(InputError) as invalid:
+            dispatch_calculation(_ENDPOINT, values)
+        self.assertEqual(invalid.exception.field, "pressure_taps")
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+        result = dispatch_calculation(_ENDPOINT, {
+            **values, "pressure_sensor_response": response,
+            "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+        })
+        self.assertEqual(result["settings"]["pressure_friction_model"], "colebrook")
+        self.assertEqual(result["settings"]["nickel_absolute_roughness_m"], 1.5e-6)
+        channels = {item["channel"]: item["points"] for item in result["channels"]}
+        raw, corrected = channels[_RAW], channels[reduced]
+        self.assertAlmostEqual(raw[0]["predicted"], raw[1]["predicted"], places=8)
+        losses = [r["predicted"] - c["predicted"] for r, c in zip(raw, corrected, strict=True)]
+        self.assertGreater(losses[1], losses[0])
+        for pressure, reduction, loss in zip(raw, corrected, losses, strict=True):
+            self.assertAlmostEqual(pressure["physical_prediction"] - reduction["physical_prediction"], loss, places=9)
 
     def test_pressure_transport_delay_preserves_the_step_between_solver_nodes(self) -> None:
         channel, step_time, delay, frequency = "pressure.nickel_span_pa", 0.25, 0.17, 1.25

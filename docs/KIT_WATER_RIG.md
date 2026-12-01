@@ -270,8 +270,10 @@ python -m unittest discover -s tests -p 'test_kit_water*.py'
 python -m scripts.kit_water_rig_vv
 python -m scripts.kit_water_pressure_vv
 python -m scripts.kit_water_pressure_transfer_vv
+python -m scripts.kit_water_pressure_transient_vv
 python -m scripts.kit_water_axial_nusselt_vv
 python -m scripts.kit_water_transient_vv
+python -m scripts.jackson_water_ramp_vv --refine --plot
 python -m scripts.kit_water_heater_vv
 python -m scripts.water_pipe_ulg_vv
 ```
@@ -289,6 +291,12 @@ from the SHA-256-verified thesis PDF using PyMuPDF. [Thesis Fig. 3.10](https://p
 and error bars from the same thesis PDF using PyMuPDF.
 [Thesis Fig. 4.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=89)
 
+The KIT performance benchmark exercises the direct transient route, an electrical
+replay with a pressure sensor, and an electrical transient with PEEK heat
+storage. It measures warmed calls and checks the complete serialized response
+for repeatability.
+[Benchmark commands and comparison](../verification/kit_water_performance/summary.md)
+
 ## Transient replay
 
 **Isı transferi → KIT geçici rejim** runs a heater step and displays the predicted
@@ -303,6 +311,15 @@ the integrated heat budget. Install the `wall-layers` extra for the banded solve
 
 The thermal model integrates axial water enthalpy advection and coupled nickel
 heat storage. Axial and radial wall transport use conservative finite volumes.
+At heating onset the solver integrates the local Gnielinski multiplier over
+each heated cell. On nominal meshes coarser than the bore, it uses cells at
+most one bore diameter wide from two diameters upstream to ten downstream,
+within the available pipe and heated lengths. The sensor planes retain their
+drawn positions. The added cells increase local resolution for both direct and
+electrical heating and are also used for telemetry replay.
+[KIT thesis, Eq. (2.10) and Fig. 4.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+· [Entrance mesh study](../verification/kit_water_transient/summary.md#axial-resolution-at-the-heating-entrance)
+
 Angular heat transport uses the same heater seam geometry as the steady
 solution. The calibrated steady fluid-side correction is available for direct
 nickel flux. The electrical model uses a uniform mean fluid film because the
@@ -311,7 +328,10 @@ inventory is set from the initial density, with temperature-dependent water enth
 the specified inlet pressure. Nickel storage uses 8,890 kg/m³ and 456 J/(kg·K),
 with the measured conductivity curve for heat conduction. Pressure is a
 quasi-steady diagnostic at the evolving temperature and applied flow. The
-default maximum integration step is 0.125 s. [Nickel 201 properties, Table 29](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf)
+water-side film responds to the current flow and temperatures by default.
+The default maximum integration step is 0.125 s.
+[Nickel 201 properties, Table 29](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf)
+· [Jackson, Büyükalaca and He, measured water-flow ramps](https://doi.org/10.1016/S0142-727X(98)10056-5)
 
 The water transport selector offers implicit upwind and conservative limited
 remapping. The default `implicit_upwind` stays available as the KIT baseline.
@@ -336,11 +356,43 @@ validate the predicted transient time histories. [Transient V&V](../verification
 
 ### Flow ramps and inertial pressure
 
+The transient solver and telemetry replay accept the steady model's
+`pressure_friction_model` and `nickel_absolute_roughness_m` settings.
+Select `filonenko` (default), `blasius` or `colebrook`. Colebrook uses
+the supplied absolute nickel roughness in metres. The choice alters the
+nickel friction term. The water-side convection closure continues to use
+the smooth-pipe thermal correlation. The frame's `pressure_reduction`
+reports the virtual workbook-style subtractands and reduced differentials,
+using the mean of the predicted heated-span end temperatures on the
+transient water isobar. With both tap adapters it also accounts for the
+stainless straight lengths. The thesis reduction uses 1.5 µm for the
+nickel and 40 µm for the stainless lengths.
+[Transient pressure V&V](../verification/kit_water_pressure_transient/summary.md)
+· [KIT thesis, §3.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
 With `mass_flow_interpolation="linear"` the flow interpolates between the
 declared stage values and holds after the final knot. The thermal update
 uses the substep-average flow. Limited remapping uses the exact transported
 mass over each half step. Heater commands and inlet temperature keep their
 held semantics.
+
+Set `film_flow_time_constant_s` to a positive value to give the water-side
+film a first-order response to changes in the prescribed flow. The
+equivalent flow starts at the initial flow and relaxes toward the current
+flow. Its response is integrated exactly over held or linear commands and
+sets the Reynolds number used by the convection closure. Advection, pressure
+loss and inertia use the prescribed flow. When enabled, every transient
+frame reports `film_equivalent_flow_kg_s`. Zero seconds applies the
+instantaneous film. The option covers direct heat flux, electrical heating
+and telemetry replay.
+
+The independent stainless water-pipe comparison tests the thermal response
+with a separately measured wall-temperature curve. It uses an interpreted
+flow scale from the printed source and a representative steel grade. The
+tested relaxation times express a sensitivity to turbulence propagation.
+The KIT apparatus needs its own synchronized thermal and flow histories
+to identify the time constant.
+[Flow-ramp V&V](../verification/jackson_water_ramp/summary.md)
 
 The `flow_inertia` frame field contains the mass-flow derivative and its
 pressure contribution. For a straight segment of area `A` and length `L`,

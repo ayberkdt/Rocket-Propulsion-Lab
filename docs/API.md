@@ -558,6 +558,18 @@ each neighbor interface over the full heated length. Supply
 `heater_separator_heat_capacity_j_k` and a positive conductance to model
 transient storage in the separator.
 
+The KIT transient and replay accept `film_flow_time_constant_s` in seconds.
+Positive values relax the Reynolds driver of the convection film toward the
+prescribed flow. Zero selects the instantaneous model. Transient frames
+expose the equivalent film flow when the relaxation is enabled.
+[Flow-ramp physics and experiment](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
+
+Both routes accept `pressure_friction_model` and `nickel_absolute_roughness_m`
+as in the steady KIT route. Transient frames include the pressure reduction
+breakdown. Replay accepts `pressure.reduced_nickel_span_pa` and
+`pressure.reduced_taps_pa` as measurement channels.
+[Replay pressure channels](KIT_WATER_REPLAY.md#input-and-channel-names)
+
 Model details and verification: [HEAT_CONDUCTION.md](HEAT_CONDUCTION.md),
 [HEAT_CONVECTION.md](HEAT_CONVECTION.md), [HEAT_RADIATION.md](HEAT_RADIATION.md),
 [REGENERATIVE_COOLING.md](REGENERATIVE_COOLING.md),

@@ -6,13 +6,13 @@ All runs use the same commands, water inlet and flow. Upper-half heating starts 
 
 | Run | Water outlet at 30 s | Upper PM9 at 30 s | Nickel contact power at 30 s | Contact power 8 s after shutoff |
 | --- | ---: | ---: | ---: | ---: |
-| direct | 296.251 K | 318.071 K | 2636.4 W | 0.0 W |
-| low contact resistance | 291.980 K | 297.405 K | 566.6 W | 509.7 W |
-| reference contact | 291.943 K | 297.144 K | 545.7 W | 494.4 W |
-| high contact resistance | 291.856 K | 296.535 K | 496.7 W | 457.4 W |
-| fine time step | 291.943 K | 297.147 K | 545.9 W | 494.6 W |
+| direct | 296.251 K | 318.069 K | 2636.4 W | 0.0 W |
+| low contact resistance | 291.983 K | 297.398 K | 568.3 W | 511.2 W |
+| reference contact | 291.946 K | 297.138 K | 547.3 W | 495.8 W |
+| high contact resistance | 291.859 K | 296.531 K | 498.0 W | 458.7 W |
+| fine time step | 291.947 K | 297.141 K | 547.5 W | 496.0 W |
 
-Halving the timestep in the reference-contact case changed the predicted upper PM9 junction by at most 0.0038 K at the sampled seconds. The maximum total energy residual among the runs was 9.88e-08 J at the integration steps.
+Halving the timestep in the reference-contact case changed the predicted upper PM9 junction by at most 0.0037 K at the sampled seconds. The maximum total energy residual among the runs was 2.04e-08 J at the integration steps.
 
 ## Directional buoyancy during an electrical pulse
 
@@ -20,10 +20,10 @@ The inlet temperature and flow use bottom-heated archive row 54. Turning on the 
 
 | Run | First sampled supercritical PM9 time | Last sampled supercritical time | Lower junction at 270 s | Nickel contact power at 300 s | Maximum energy residual |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| uniform film | — | — | 351.387 K | 2210.8 W | 1.64e-07 J |
-| directional | 115 s | 335 s | 346.345 K | 2211.8 W | 1.43e-07 J |
-| directional remap | 115 s | 335 s | 346.695 K | 2196.1 W | 1.46e-07 J |
-| directional refined | 115 s | 335 s | 346.374 K | 2213.2 W | 2.59e-07 J |
+| uniform film | — | — | 351.401 K | 2218.2 W | 5.62e-08 J |
+| directional | 115 s | 335 s | 346.362 K | 2219.1 W | 5.58e-08 J |
+| directional remap | 115 s | 335 s | 346.702 K | 2201.7 W | 2.6e-07 J |
+| directional refined | 115 s | 335 s | 346.391 K | 2220.5 W | 8.92e-08 J |
 
 The reported start and end times are sampled model results. The electrical heating and cooling phases need synchronized measurements from the installed assembly.
 
@@ -35,14 +35,14 @@ Each upper sector receives 850 W. Contact resistance varies between the 0–60°
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | shared no loss | 30 s | 0.000 W | 0.000 K | 0.0000 K | 0.00 W | 0.0 J |
 | shared no loss | 750 s | 0.000 W | 0.000 K | 0.0000 K | 0.00 W | 0.0 J |
-| individual no loss | 30 s | 110.070 W | -0.718 K | 0.8856 K | 0.00 W | 0.0 J |
-| individual no loss | 750 s | 0.033 W | -4.865 K | 0.0004 K | 0.00 W | 0.0 J |
-| individual with loss | 30 s | 109.738 W | -0.714 K | 0.8828 K | 0.00 W | 0.0 J |
-| individual with loss | 750 s | 4.741 W | -4.714 K | 0.0410 K | 0.00 W | 0.0 J |
-| individual with separator conduction | 30 s | 108.458 W | -0.661 K | 0.8655 K | 40.75 W | 0.0 J |
-| individual with separator conduction | 750 s | 58.561 W | -3.882 K | 0.4256 K | 86.29 W | 0.0 J |
-| individual with separator storage | 30 s | 105.573 W | -0.610 K | 0.8427 K | 48.53 W | 4918.3 J |
-| individual with separator storage | 750 s | 58.576 W | -3.882 K | 0.4258 K | 86.28 W | 20244.3 J |
+| individual no loss | 30 s | 110.553 W | -0.722 K | 0.8848 K | 0.00 W | 0.0 J |
+| individual no loss | 750 s | 0.032 W | -4.865 K | 0.0004 K | 0.00 W | 0.0 J |
+| individual with loss | 30 s | 110.220 W | -0.717 K | 0.8821 K | 0.00 W | 0.0 J |
+| individual with loss | 750 s | 4.740 W | -4.715 K | 0.0410 K | 0.00 W | 0.0 J |
+| individual with separator conduction | 30 s | 108.951 W | -0.664 K | 0.8647 K | 40.73 W | 0.0 J |
+| individual with separator conduction | 750 s | 58.590 W | -3.884 K | 0.4256 K | 86.10 W | 0.0 J |
+| individual with separator storage | 30 s | 106.060 W | -0.613 K | 0.8419 K | 48.45 W | 4914.3 J |
+| individual with separator storage | 750 s | 58.605 W | -3.884 K | 0.4258 K | 86.09 W | 20132.8 J |
 
 With zero ambient heat loss, the aluminum energy balance approaches equality between electrical input and net heat delivered by each isolated sector as storage stops changing. The contact resistance can still maintain a temperature difference in the aluminum. With a trial 1 W/K loss per sector, unequal temperatures produce unequal ambient losses and a small remaining difference in contact power.
 

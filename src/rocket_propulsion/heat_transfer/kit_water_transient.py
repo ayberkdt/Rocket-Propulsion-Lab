@@ -12,10 +12,16 @@ from typing import Any
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
-from rocket_propulsion.thermodynamics.real_fluids import WallFluidIsobar, wall_fluid_isobar
+from rocket_propulsion.thermodynamics.real_fluids import (
+    WallFluidIsobar,
+    WallFluidProperties,
+    wall_fluid_isobar,
+)
 
 from .annular_wall import SectorHeatedWall
 from .convection import (
+    _LIQUID_FRICTION_RATIO_BOUNDS,
+    CorrelationResult,
     filonenko_friction_factor,
     gnielinski_nusselt,
     property_ratio_friction_factor,
@@ -28,6 +34,7 @@ from .kit_water_rig import (
     _KIT_CONDUCTIVITY,
     KIT_BUOYANCY_GAIN,
     KITGeometry,
+    KITPressureReduction,
     KITPressureTapReading,
     KITPressureTaps,
     _adapter_pressure,
@@ -36,11 +43,12 @@ from .kit_water_rig import (
     _kit_buoyancy_ratio,
     _kit_buoyancy_threshold,
     _kit_flux_rayleigh,
+    _pressure_reduction,
     _specified_angular_mixing_ratio,
     kit_heater_fluxes,
     kit_water_geometry,
 )
-from .wall_tube import TubeBulkState
+from .wall_tube import TubeBulkState, _mean_thermal_entry_factor, _select_pressure_friction
 
 _NICKEL_VOLUMETRIC_HEAT_CAPACITY = 8890.0 * 456.0  # Special Metals Nickel 201, Table 29.
 _SEPARATOR_CELLS = 8
@@ -115,6 +123,8 @@ class KITTransientFrame:
     electrical_heaters: KITTransientHeaters | None = None
     pressure_taps: KITPressureTapReading | None = None
     flow_inertia: KITFlowInertia | None = None
+    film_equivalent_flow_kg_s: float | None = None
+    pressure_reduction: KITPressureReduction | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +145,9 @@ class KITTransientRun:
     heater_contact_conductance_by_sector_w_k: tuple[float, ...] | None = None
     heater_separator_conductance_w_k: float | None = None
     heater_separator_heat_capacity_j_k: float | None = None
+    film_flow_time_constant_s: float = 0.0
+    pressure_friction_model: str = "filonenko"
+    nickel_absolute_roughness_m: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,8 +167,7 @@ class _LinearMassFlow:
 @dataclass(slots=True)
 class _Grid:
     diameter: float
-    heat_start: float
-    thermal_entry: bool
+    film_entry_factors: Any
     x: Any
     dx: Any
     heated: Any
@@ -181,10 +193,29 @@ def _grid(np: Any, axial_cells: int, radial_cells: int, density: float, *, diame
     ri = diameter / 2.0
     ro = ri + thickness
     heated_end = heated_start + heated_length
-    faces = np.concatenate([np.linspace(a, b, max(1, ceil(axial_cells * (b - a) / span)), endpoint=False)
-                            for a, b in ((0.0, heated_start), (heated_start, heated_end), (heated_end, span)) if a < b] + [[span]])
+    nominal_width = span / axial_cells
+    spans = [(0.0, heated_start, nominal_width), (heated_start, heated_end, nominal_width),
+             (heated_end, span, nominal_width)]
+    if thermal_entry and nominal_width > diameter:
+        # Resolve the entrance and the upstream wall conducting heat away from it.
+        entrance_end = min(heated_start + 10.0 * diameter, heated_end)
+        upstream_start = max(heated_start - 2.0 * diameter, 0.0)
+        spans = [(0.0, upstream_start, nominal_width), (upstream_start, heated_start, diameter),
+                 (heated_start, entrance_end, diameter), (entrance_end, heated_end, nominal_width),
+                 (heated_end, span, nominal_width)]
+    faces = np.concatenate([
+        np.linspace(left, right, max(1, ceil((right - left) / width)), endpoint=False)
+        for left, right, width in spans if left < right
+    ] + [[span]])
     dx = np.diff(faces)
     x = (faces[:-1] + faces[1:]) / 2.0
+    heated = (x >= heated_start) & (x < heated_end)
+    film_entry_factors = np.ones_like(x)
+    if thermal_entry:
+        film_entry_factors[heated] = [
+            _mean_thermal_entry_factor(diameter, float(left), float(right))
+            for left, right in zip(faces[:-1][heated] - heated_start, faces[1:][heated] - heated_start, strict=True)
+        ]
     r = np.linspace(ri, ro, radial_cells + 1)
     centers = (r[:-1] + r[1:]) / 2.0
     ring_area = pi * np.diff(r**2)
@@ -192,8 +223,8 @@ def _grid(np: Any, axial_cells: int, radial_cells: int, density: float, *, diame
     wall = bulk[:, None] + np.arange(1, radial_cells + 1)[None, :]
     mass = density * pi * ri**2 * dx
     return _Grid(
-        diameter=diameter, heat_start=heated_start, thermal_entry=thermal_entry,
-        x=x, dx=dx, heated=(x >= heated_start) & (x < heated_end), radial_centers=centers,
+        diameter=diameter, film_entry_factors=film_entry_factors,
+        x=x, dx=dx, heated=heated, radial_centers=centers,
         radial_volumes=ring_area, angular_conduction=2.0 * pi * dx[:, None] * np.log(r[1:] / r[:-1])[None, :],
         radial_conduction=2.0 * pi * dx[:, None] / np.log(centers[1:] / centers[:-1])[None, :],
         ri_conduction=2.0 * pi * dx / log(float(centers[0]) / ri),
@@ -228,63 +259,84 @@ def _translate_enthalpy(np: Any, mass: Any, faces: Any, values: Any, inlet: floa
 def _advect_water(np: Any, grid: _Grid, isobar: WallFluidIsobar, state: Any, inlet_h: float,
                    moved_mass: float, enthalpies: Any | None = None) -> tuple[Any, float]:
     if enthalpies is None:
-        enthalpies = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in state[grid.bulk_nodes]])
+        enthalpies = np.array([isobar.enthalpy_at_temperature(float(t)) for t in state[grid.bulk_nodes]])
     shifted, transported = _translate_enthalpy(np, grid.mass, grid.mass_faces, enthalpies, inlet_h, moved_mass)
     state[grid.bulk_nodes] = [isobar.temperature_at_enthalpy(float(value)) for value in shifted]
     return shifted, transported
 
 
+def _water_reynolds(fluid: WallFluidProperties, mass_flux: float, diameter: float) -> float:
+    reynolds = mass_flux * diameter / fluid.viscosity_pa_s
+    if reynolds < 3000.0 or mass_flux / (fluid.density_kg_m3 * fluid.sound_speed_m_s) > 0.2:
+        raise DomainError("KIT transient water flow requires local Re >= 3000 and Mach <= 0.2.", field="stages")
+    return reynolds
+
+
 def _film(np: Any, grid: _Grid, isobar: WallFluidIsobar,
-          bulk_temperatures: Any, inner_temperatures: Any, mass_flow: float) -> tuple[Any, Any, Any, Any]:
+          bulk_temperatures: Any, inner_temperatures: Any, mass_flow: float, *,
+          film_mass_flow_kg_s: float | None = None) -> tuple[Any, Any, Any]:
     diameter = grid.diameter
     mass_flux = mass_flow / (pi * diameter**2 / 4.0)
+    film_scale = 1.0 if film_mass_flow_kg_s is None else film_mass_flow_kg_s / mass_flow
     props = [isobar.at_temperature(float(t)) for t in bulk_temperatures]
-    walls = [isobar.at_temperature(float(t)) for t in inner_temperatures]
+    wall_viscosities = [isobar.viscosity_at_temperature(float(t)) for t in inner_temperatures]
     film = []
-    gradient = []
-    for fluid, wall in zip(props, walls, strict=True):
-        reynolds = mass_flux * diameter / fluid.viscosity_pa_s
-        if reynolds < 3000.0 or mass_flux / (fluid.density_kg_m3 * fluid.sound_speed_m_s) > 0.2:
-            raise DomainError("KIT transient water flow requires local Re >= 3000 and Mach <= 0.2.", field="stages")
+    min_ratio, max_ratio = _LIQUID_FRICTION_RATIO_BOUNDS
+    for fluid, wall_viscosity in zip(props, wall_viscosities, strict=True):
+        reynolds = _water_reynolds(fluid, mass_flux, diameter)
         f = filonenko_friction_factor(reynolds).value
-        nu = gnielinski_nusselt(reynolds, fluid.prandtl_number, darcy_friction_factor=f).value
-        ratio = fluid.viscosity_pa_s / wall.viscosity_pa_s
+        film_reynolds = film_scale * reynolds
+        film_friction = f if film_scale == 1.0 else filonenko_friction_factor(film_reynolds).value
+        nu = gnielinski_nusselt(film_reynolds, fluid.prandtl_number, darcy_friction_factor=film_friction).value
+        ratio = fluid.viscosity_pa_s / wall_viscosity
         heating = ratio >= 1.0
         film.append(fluid.conductivity_w_m_k * nu / diameter * property_ratio_nusselt_factor("liquid", ratio, heating=heating).value)
-        correction = property_ratio_friction_factor("liquid", ratio, heating=heating).value
-        gradient.append(f * correction * mass_flux**2 / (2.0 * fluid.density_kg_m3 * diameter))
-    coefficients = np.asarray(film)
-    if grid.thermal_entry:
-        origin = grid.x[grid.heated] - grid.heat_start
-        coefficients[grid.heated] *= 1.0 + (diameter / origin)**(2.0 / 3.0) / 3.0
-    return (coefficients, np.asarray([p.cp_j_kg_k for p in props]), np.asarray([p.enthalpy_j_kg for p in props]),
-            np.asarray(gradient))
+        # Preserve the coupled solver's pressure-correlation domain check.
+        if not min_ratio <= ratio <= max_ratio:
+            property_ratio_friction_factor("liquid", ratio, heating=heating)
+    coefficients = np.asarray(film) * grid.film_entry_factors
+    return coefficients, np.asarray([p.cp_j_kg_k for p in props]), np.asarray([p.enthalpy_j_kg for p in props])
 
 
-def _wall_matrix(np: Any, grid: _Grid, conductivity: Any, dt: float, outside: Any,
-                 mode: int) -> tuple[Any, Any, Any]:
+@dataclass(slots=True)
+class _WallBands:
+    matrix: Callable[[int], Any]
+    inner_conductance: Any
+    outer_conductance: Any
+    source_fraction: Any
+
+
+def _wall_bands(np: Any, grid: _Grid, conductivity: Any, dt: float, outside: Any) -> _WallBands:
+    """Share the axial and radial bands across modes within one property iterate."""
     band = grid.order
     count = len(grid.dx) * band
-    matrix = np.zeros((2 * band + 1, count))
+    template = np.zeros((2 * band + 1, count))
     nodes = grid.wall_nodes
-    matrix[band, nodes] = grid.capacity / dt + mode**2 * conductivity[:, None] * grid.angular_conduction
-
-    def link(left: Any, right: Any, conductance: Any) -> None:
-        matrix[band, left] += conductance
-        matrix[band, right] += conductance
-        matrix[band + left - right, right] -= conductance
-        matrix[band + right - left, left] -= conductance
-
-    link(nodes[:, :-1], nodes[:, 1:], conductivity[:, None] * grid.radial_conduction)
-    # The overlapping slices in link have independent indexed additions.
+    capacity_rate = grid.capacity / dt
+    radial_links = conductivity[:, None] * grid.radial_conduction
     axial_half_resistance = grid.dx / (2.0 * conductivity)
-    link(nodes[:-1], nodes[1:], grid.radial_volumes[None, :] /
-         (axial_half_resistance[:-1, None] + axial_half_resistance[1:, None]))
+    axial_links = grid.radial_volumes[None, :] / (axial_half_resistance[:-1, None] + axial_half_resistance[1:, None])
+    template[band - 1, nodes[:, 1:]] = -radial_links
+    template[band + 1, nodes[:, :-1]] = -radial_links
+    template[0, nodes[1:]] = -axial_links
+    template[2 * band, nodes[:-1]] = -axial_links
     radial_in = conductivity * grid.ri_conduction
     radial_out = conductivity * grid.ro_conduction
     source_fraction = radial_out / (radial_out + outside)
-    matrix[band, nodes[:, -1]] += outside * source_fraction
-    return matrix, radial_in, source_fraction
+    exterior_link = outside * source_fraction
+
+    def matrix(mode: int) -> Any:
+        assembled = template.copy()
+        assembled[band, nodes] = capacity_rate + mode**2 * conductivity[:, None] * grid.angular_conduction
+        # The successive indexed additions retain the original balance and summation order.
+        assembled[band, nodes[:, :-1]] += radial_links
+        assembled[band, nodes[:, 1:]] += radial_links
+        assembled[band, nodes[:-1]] += axial_links
+        assembled[band, nodes[1:]] += axial_links
+        assembled[band, nodes[:, -1]] += exterior_link
+        return assembled
+
+    return _WallBands(matrix, radial_in, radial_out, source_fraction)
 
 
 def _conductivity(np: Any, wall_mean: Any) -> Any:
@@ -293,10 +345,11 @@ def _conductivity(np: Any, wall_mean: Any) -> Any:
 
 
 def _mean_system(np: Any, grid: _Grid, previous: Any, previous_h: Any, bulk_guess: Any, enthalpy: Any, cp: Any,
-                 h: Any, conductivity: Any, dt: float, flow: float, inlet_h: float, outside: Any,
-                 ambient_temperature: float) -> tuple[Any, Any, Any, Any]:
+                 h: Any, bands: _WallBands, dt: float, flow: float, inlet_h: float, outside: Any,
+                 ambient_temperature: float) -> tuple[Any, Any]:
     band, bulk, wall = grid.order, grid.bulk_nodes, grid.wall_nodes
-    matrix, radial, source_fraction = _wall_matrix(np, grid, conductivity, dt, outside, 0)
+    matrix = bands.matrix(0)
+    radial = bands.inner_conductance
     film = h * grid.inner_area
     coupling = radial * film / (radial + film)
     matrix[band, bulk] = (grid.mass / dt + flow) * cp + coupling
@@ -308,44 +361,51 @@ def _mean_system(np: Any, grid: _Grid, previous: Any, previous_h: Any, bulk_gues
     rhs = np.empty_like(previous)
     rhs[bulk] = grid.mass / dt * (previous_h - offset) + flow * (np.r_[inlet_h, offset[:-1]] - offset)
     rhs[wall] = grid.capacity / dt * previous[wall]
-    rhs[wall[:, -1]] += source_fraction * outside * ambient_temperature
-    return matrix, rhs, radial, source_fraction
+    rhs[wall[:, -1]] += bands.source_fraction * outside * ambient_temperature
+    return matrix, rhs
 
 
-def _mode_system(np: Any, grid: _Grid, previous: Any, conductivity: Any, h: Any, dt: float, outside: Any,
-                 mix: Any, mode: int) -> tuple[Any, Any, Any]:
-    matrix, radial, source_fraction = _wall_matrix(np, grid, conductivity, dt, outside, mode)
+def _mode_system(np: Any, grid: _Grid, previous: Any, bands: _WallBands, h: Any, dt: float,
+                 mix: Any, mode: int) -> tuple[Any, Any]:
+    matrix = bands.matrix(mode)
+    radial = bands.inner_conductance
     film = h * grid.inner_area * (1.0 + mix * mode**2 * grid.heated)
     matrix[grid.order, grid.wall_nodes[:, 0]] += radial * film / (radial + film)
     matrix[grid.order, grid.bulk_nodes] = 1.0
     rhs = np.zeros_like(previous)
     rhs[grid.wall_nodes] = grid.capacity / dt * previous[grid.wall_nodes]
-    return matrix, rhs, source_fraction
+    return matrix, rhs
 
 
 def _step_mean(np: Any, solve_banded: Any, grid: _Grid, isobar: WallFluidIsobar,
                previous: Any, stage: KITTransientStage, dt: float, heating: Any, outside: Any,
                ambient_temperature: float, *, conductivity_override: float | None = None,
                implicit_advection: bool = True,
-               film_coefficient_multiplier: float = 1.0) -> tuple[Any, Any, Any, float, float, Any]:
+               film_coefficient_multiplier: float = 1.0, film_mass_flow_kg_s: float | None = None,
+               volumetric_wall_heating_w: Any = None) -> tuple[Any, Any, Any, float, float, Any]:
     band, bulk, wall = grid.order, grid.bulk_nodes, grid.wall_nodes
     flow = stage.mass_flow_kg_s
     transported_flow = flow if implicit_advection else 0.0
-    inlet_h = isobar.at_temperature(stage.inlet_temperature_k).enthalpy_j_kg
-    previous_h = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in previous[bulk]])
+    inlet_h = isobar.enthalpy_at_temperature(stage.inlet_temperature_k)
+    previous_h = np.array([isobar.enthalpy_at_temperature(float(t)) for t in previous[bulk]])
     guess = previous.copy()
     surface = guess[wall[:, 0]].copy()
     for _ in range(24):
-        h, cp, enthalpy, _ = _film(np, grid, isobar, guess[bulk], surface, flow)
+        h, cp, enthalpy = _film(np, grid, isobar, guess[bulk], surface, flow,
+                               film_mass_flow_kg_s=film_mass_flow_kg_s)
         if film_coefficient_multiplier != 1.0:
             h *= film_coefficient_multiplier
         conductivity = (_conductivity(np, np.mean(guess[wall], axis=1)) if conductivity_override is None
                         else np.full(len(grid.dx), conductivity_override))
-        matrix, rhs, radial, source_fraction = _mean_system(
-            np, grid, previous, previous_h, guess[bulk], enthalpy, cp, h, conductivity, dt, transported_flow, inlet_h, outside, ambient_temperature,
+        bands = _wall_bands(np, grid, conductivity, dt, outside)
+        radial, source_fraction = bands.inner_conductance, bands.source_fraction
+        matrix, rhs = _mean_system(
+            np, grid, previous, previous_h, guess[bulk], enthalpy, cp, h, bands, dt, transported_flow, inlet_h, outside, ambient_temperature,
         )
         film = h * grid.inner_area
         rhs[wall[:, -1]] += source_fraction * heating
+        if volumetric_wall_heating_w is not None:
+            rhs[wall] += volumetric_wall_heating_w
         updated = solve_banded((band, band), matrix, rhs, check_finite=True)
         updated_surface = (radial * updated[wall[:, 0]] + film * updated[bulk]) / (radial + film)
         largest_change = max(float(np.max(np.abs(updated - guess))), float(np.max(np.abs(updated_surface - surface))))
@@ -356,7 +416,7 @@ def _step_mean(np: Any, solve_banded: Any, grid: _Grid, isobar: WallFluidIsobar,
         raise ConvergenceError("The implicit KIT temperature step did not converge.", field="time_step_s")
     ambient_loss_w = float(np.sum(outside * source_fraction * (guess[wall[:, -1]] - ambient_temperature)
                                  + (1.0 - source_fraction) * heating))
-    final_enthalpy = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in guess[bulk]])
+    final_enthalpy = np.array([isobar.enthalpy_at_temperature(float(t)) for t in guess[bulk]])
     outlet_gain_w = transported_flow * (float(final_enthalpy[-1]) - inlet_h)
     return guess, h, conductivity, outlet_gain_w, ambient_loss_w, final_enthalpy
 
@@ -365,12 +425,15 @@ def _step_modes(np: Any, solve_banded: Any, grid: _Grid, previous: Any, h: Any, 
                 outside: Any, mix: Any, modes: tuple[tuple[float, float], ...]) -> Any:
     band, wall = grid.order, grid.wall_nodes
     updated = np.zeros_like(previous)
+    bands = None
     for i, (a, b) in enumerate(modes):
         if abs(complex(a, b)) < 1e-8 and not np.any(previous[i]):
             continue
+        if bands is None:
+            bands = _wall_bands(np, grid, conductivity, dt, outside)
         order = i + 1
-        matrix, rhs, source_fraction = _mode_system(np, grid, previous[i], conductivity, h, dt, outside, mix, order)
-        rhs[wall[:, -1]] += complex(a, -b) * grid.heated * grid.inner_area * source_fraction
+        matrix, rhs = _mode_system(np, grid, previous[i], bands, h, dt, mix, order)
+        rhs[wall[:, -1]] += complex(a, -b) * grid.heated * grid.inner_area * bands.source_fraction
         updated[i] = solve_banded((band, band), matrix, rhs, check_finite=True)
     return updated
 
@@ -490,7 +553,8 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
                      previous: Any, previous_modes: Any, previous_heaters: Any, stage: KITTransientStage, dt: float,
                      outside: Any, ambient_temperature: float, mix: Any, assembly: _HeaterCoupling,
                      electrical_powers: Any, *, previous_separators: Any = None,
-                     implicit_advection: bool = True) -> tuple[Any, Any, Any, Any, Any, Any, float, float, float, Any, Any]:
+                     implicit_advection: bool = True,
+                     film_mass_flow_kg_s: float | None = None) -> tuple[Any, Any, Any, Any, Any, Any, float, float, float, Any, Any]:
     band, bulk, wall = grid.order, grid.bulk_nodes, grid.wall_nodes
     outer_nodes = wall[:, -1]
     area = assembly.inner_reference_areas
@@ -498,8 +562,8 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     count_pieces = len(area)
     flow = stage.mass_flow_kg_s
     transported_flow = flow if implicit_advection else 0.0
-    inlet_h = isobar.at_temperature(stage.inlet_temperature_k).enthalpy_j_kg
-    previous_h = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in previous[bulk]])
+    inlet_h = isobar.enthalpy_at_temperature(stage.inlet_temperature_k)
+    previous_h = np.array([isobar.enthalpy_at_temperature(float(t)) for t in previous[bulk]])
     thermal_rate = assembly.heat_capacity / dt + assembly.ambient_conductance
     if thermal_rate <= 0.0 or not (isfinite(thermal_rate) and isfinite(1.0 / thermal_rate)):
         raise DomainError("Heater storage rate must be representable for the selected time step.", field="time_step_s")
@@ -541,28 +605,31 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     responses = np.empty((count + 1, len(previous), count_pieces + 1), dtype=complex)
     offsets = np.empty((count + 1, count_pieces), dtype=complex)
     slopes = np.empty((count + 1, count_pieces, count_pieces))
+    unit_loads = np.zeros((len(previous), count_pieces))
 
-    def response(matrix: Any, rhs: Any, source_fraction: Any, radial_out: Any, mode: int) -> None:
-        unit = np.zeros((len(rhs), count_pieces), dtype=rhs.dtype)
-        unit[outer_nodes] = (source_fraction * area).T
-        solved = solve_banded((band, band), matrix, np.column_stack((rhs, unit)), check_finite=True)
+    def response(matrix: Any, rhs: Any, source_fraction: Any, outer_compliance: Any, mode: int) -> None:
+        solved = solve_banded((band, band), matrix, np.column_stack((rhs, unit_loads)), check_finite=True)
         responses[mode] = solved
         offsets[mode] = heated_weights @ (source_fraction * solved[outer_nodes, 0])
         slopes[mode] = np.real(heated_weights @ (source_fraction[:, None] * solved[outer_nodes, 1:]
-                                                 + (area / (radial_out + outside)).T))
+                                                 + outer_compliance))
 
     for _ in range(24):
-        h, cp, enthalpy, _ = _film(np, grid, isobar, guess[bulk], surface, flow)
+        h, cp, enthalpy = _film(np, grid, isobar, guess[bulk], surface, flow,
+                               film_mass_flow_kg_s=film_mass_flow_kg_s)
         conductivity = _conductivity(np, np.mean(guess[wall], axis=1))
-        matrix, rhs, radial, fraction = _mean_system(
-            np, grid, previous, previous_h, guess[bulk], enthalpy, cp, h, conductivity, dt, transported_flow, inlet_h, outside, ambient_temperature,
+        bands = _wall_bands(np, grid, conductivity, dt, outside)
+        radial, fraction, radial_out = bands.inner_conductance, bands.source_fraction, bands.outer_conductance
+        unit_loads[outer_nodes] = (fraction * area).T
+        outer_compliance = (area / (radial_out + outside)).T
+        matrix, rhs = _mean_system(
+            np, grid, previous, previous_h, guess[bulk], enthalpy, cp, h, bands, dt, transported_flow, inlet_h, outside, ambient_temperature,
         )
-        radial_out = conductivity * grid.ro_conduction
-        response(matrix, rhs, fraction, radial_out, 0)
+        response(matrix, rhs, fraction, outer_compliance, 0)
         offsets[0] += heated_weights @ (outside * ambient_temperature / (radial_out + outside))
         for mode in range(1, count + 1):
-            matrix, rhs, mode_fraction = _mode_system(np, grid, previous_modes[mode - 1], conductivity, h, dt, outside, mix, mode)
-            response(matrix, rhs, mode_fraction, radial_out, mode)
+            matrix, rhs = _mode_system(np, grid, previous_modes[mode - 1], bands, h, dt, mix, mode)
+            response(matrix, rhs, fraction, outer_compliance, mode)
 
         # Eliminate the wall and storage equations to solve the twelve contact powers together.
         projector = assembly.contact_projection
@@ -594,7 +661,7 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     heater_loss_w = assembly.ambient_conductance * float(np.sum(heater_temperatures - ambient_temperature))
     wall_loss_w = float(np.sum(outside * fraction * (temperature[outer_nodes] - ambient_temperature)
                               + (1.0 - fraction) * (fluxes[0].real @ area)))
-    final_enthalpy = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in temperature[bulk]])
+    final_enthalpy = np.array([isobar.enthalpy_at_temperature(float(t)) for t in temperature[bulk]])
     flow_gain = transported_flow * (float(final_enthalpy[-1]) - inlet_h)
     return (temperature, updated[1:], h, conductivity, heater_temperatures, contact_power,
             flow_gain, wall_loss_w, heater_loss_w, final_enthalpy, separators)
@@ -692,11 +759,11 @@ def _temperature_reader(np: Any, grid: _Grid, geometry: KITGeometry, harmonics: 
     return junction
 
 
-def _sensor_response_step(reading: float, initial_signal: float, final_signal: float,
-                          time_step_s: float, time_constant_s: float) -> float:
+def _first_order_response_step(reading: float, initial_signal: float, final_signal: float,
+                               time_step_s: float, time_constant_s: float) -> float:
     ratio = time_step_s / time_constant_s
     response_weight = -expm1(-ratio)
-    # Exact response to a linear temperature trace over this integration step.
+    # Exact response to a linear driver over this integration step.
     ramp_weight = (ratio * (0.5 + ratio * (-1.0 / 6.0 + ratio / 24.0)) if ratio < 1e-3
                    else 1.0 - response_weight / ratio)
     return reading + response_weight * (initial_signal - reading) + ramp_weight * (final_signal - initial_signal)
@@ -711,27 +778,41 @@ class _FilteredTemperature:
 
     def advance(self, dt: float, signal: float) -> None:
         equilibrium = self.probe.equilibrium_temperature(signal)
-        self.value = _sensor_response_step(self.value, self.last_signal, equilibrium, dt, self.probe.time_constant_s)
+        self.value = _first_order_response_step(self.value, self.last_signal, equilibrium, dt, self.probe.time_constant_s)
         self.last_signal = equilibrium
 
 
 def _hydraulic_prediction(
     np: Any, grid: _Grid, geometry: KITGeometry, isobar: WallFluidIsobar, stage: KITTransientStage,
     bulk: Any, surface: Any, taps: KITPressureTaps | None, flow_derivative: float | None,
-) -> tuple[Any, float, float, KITPressureTapReading | None, KITFlowInertia | None]:
-    _, _, enthalpies, gradient = _film(np, grid, isobar, bulk, surface, stage.mass_flow_kg_s)
+    pressure_friction: Callable[[float], CorrelationResult] | None, *,
+    include_reduction: bool = False,
+) -> tuple[Any, float, float, KITPressureTapReading | None, KITFlowInertia | None, KITPressureReduction | None]:
     heated_indices = np.flatnonzero(grid.heated)
-    area = pi * geometry.inner_diameter_m**2 / 4.0
+    diameter = grid.diameter
+    area = pi * diameter**2 / 4.0
     mass_flux = stage.mass_flow_kg_s / area
+    friction_law = filonenko_friction_factor if pressure_friction is None else pressure_friction
+    properties = [isobar.at_temperature(float(t)) for t in bulk]
+    walls = [isobar.viscosity_at_temperature(float(t)) for t in surface]
+    friction_gradients = []
+    for fluid, viscosity in zip(properties, walls, strict=True):
+        reynolds = _water_reynolds(fluid, mass_flux, diameter)
+        ratio = fluid.viscosity_pa_s / viscosity
+        correction = property_ratio_friction_factor("liquid", ratio, heating=ratio >= 1.0).value
+        factor = friction_law(reynolds).value
+        friction_gradients.append(factor * correction * mass_flux**2 / (2.0 * fluid.density_kg_m3 * diameter))
+    gradient = np.asarray(friction_gradients)
+    enthalpies = np.asarray([fluid.enthalpy_j_kg for fluid in properties])
 
     def acceleration(before: float, after: float) -> float:
         rho_before = isobar.at_temperature(before).density_kg_m3
         rho_after = isobar.at_temperature(after).density_kg_m3
         return mass_flux**2 * (1.0 / rho_after - 1.0 / rho_before)
 
-    heated_dp = float(grid.dx[grid.heated] @ gradient[grid.heated]) + acceleration(
-        float(bulk[heated_indices[0] - 1]), float(bulk[heated_indices[-1]]),
-    )
+    heated_inlet = float(bulk[heated_indices[0] - 1])
+    heated_outlet = float(bulk[heated_indices[-1]])
+    heated_dp = float(grid.dx[grid.heated] @ gradient[grid.heated]) + acceleration(heated_inlet, heated_outlet)
     nickel_dp = float(grid.dx @ gradient) + acceleration(stage.inlet_temperature_k, float(bulk[-1]))
     tap_reading = None
     if taps is not None:
@@ -753,7 +834,14 @@ def _hydraulic_prediction(
             for adapter in (taps.upstream_adapter, taps.downstream_adapter)
         )
         inertia = KITFlowInertia(stage.mass_flow_kg_s, flow_derivative, heated, nickel, raw)
-    return enthalpies, heated_dp, nickel_dp, tap_reading, inertia
+    reduction = None
+    if include_reduction:
+        reference_temperature = (heated_inlet + heated_outlet) / 2.0
+        reduction = _pressure_reduction(
+            geometry, isobar.at_temperature(reference_temperature), reference_temperature, nickel_dp,
+            stage.mass_flow_kg_s, taps, tap_reading,
+        )
+    return enthalpies, heated_dp, nickel_dp, tap_reading, inertia, reduction
 
 
 def _pressure_observation_value(
@@ -771,7 +859,9 @@ def _frame(np: Any, grid: _Grid, geometry: KITGeometry, isobar: WallFluidIsobar,
            temperature: Any, modes: Any, h: Any, conductivity: Any, mixing: Any, initial_temperature: float,
            initial_h: float, elapsed: float, power: float, heater_j: float, flow_j: float, ambient_j: float,
            electrical: KITTransientHeaters | None, taps: KITPressureTaps | None, screen: Any = None,
-           flow_derivative: float | None = None, *, report_scalar_mixing: bool = False) -> KITTransientFrame:
+           flow_derivative: float | None = None, *, report_scalar_mixing: bool = False,
+           film_equivalent_flow_kg_s: float | None = None,
+           pressure_friction: Callable[[float], CorrelationResult] | None = None) -> KITTransientFrame:
     bulk = temperature[grid.bulk_nodes]
     wall = temperature[grid.wall_nodes]
     radial = conductivity * grid.ri_conduction
@@ -806,15 +896,17 @@ def _frame(np: Any, grid: _Grid, geometry: KITGeometry, isobar: WallFluidIsobar,
         planes.append(KITTransientPlane(plane.number, float(np.interp(x, grid.x, bulk)),
                                         tuple(inner), tuple(embedded), ratio, mix_at_plane))
 
-    enthalpies, heated_dp, nickel_dp, tap_reading, inertia = _hydraulic_prediction(
-        np, grid, geometry, isobar, stage, bulk, surface, taps, flow_derivative,
+    enthalpies, heated_dp, nickel_dp, tap_reading, inertia, reduction = _hydraulic_prediction(
+        np, grid, geometry, isobar, stage, bulk, surface, taps, flow_derivative, pressure_friction,
+        include_reduction=True,
     )
     stored_fluid = float(grid.mass @ (enthalpies - initial_h))
     stored_wall = float(np.sum(grid.capacity * (wall - initial_temperature)))
     stored_heater = (electrical.stored_heater_energy_j + electrical.stored_separator_energy_j) if electrical is not None else 0.0
     return KITTransientFrame(
         elapsed, power, float(bulk[-1]), heated_dp, nickel_dp, heater_j, flow_j, ambient_j, stored_fluid, stored_wall,
-        heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater, tuple(planes), electrical, tap_reading, inertia,
+        heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater, tuple(planes), electrical,
+        tap_reading, inertia, film_equivalent_flow_kg_s, reduction,
     )
 
 
@@ -831,6 +923,9 @@ def solve_kit_water_transient(
     pressure_taps: KITPressureTaps | None = None,
     advection_scheme: str = "implicit_upwind",
     mass_flow_interpolation: str = "hold",
+    film_flow_time_constant_s: float = 0.0,
+    pressure_friction_model: str = "filonenko",
+    nickel_absolute_roughness_m: float = 0.0,
     _sensor_run: _TemperatureProbeRun | None = None,
     _mass_flow_trace: _LinearMassFlow | None = None,
     _pressure_run: _PressureProbeRun | None = None,
@@ -848,6 +943,9 @@ def solve_kit_water_transient(
     cadence = real(sample_interval_s, "sample_interval_s")
     ambient = real(ambient_temperature_k, "ambient_temperature_k")
     ambient_h = real(ambient_heat_transfer_coefficient_w_m2_k, "ambient_heat_transfer_coefficient_w_m2_k")
+    film_time = real(film_flow_time_constant_s, "film_flow_time_constant_s")
+    if film_time < 0.0:
+        raise InputError("Use a nonnegative film flow response time.", field="film_flow_time_constant_s")
     nx, nr, n = (integer(value, name) for value, name in (
         (axial_cells, "axial_cells"), (radial_cells, "radial_cells"), (harmonics, "harmonics"),
     ))
@@ -883,6 +981,8 @@ def solve_kit_water_transient(
         ramp = _mass_flow_trace or _LinearMassFlow(
             tuple(stage.time_s for stage in phases), tuple(stage.mass_flow_kg_s for stage in phases),
         )
+    initial_flow = phases[0].mass_flow_kg_s if ramp is None else ramp.at(0.0)[0]
+    film_flow_state = initial_flow if film_time > 0.0 else None
     try:
         np = import_module("numpy")
         linalg = import_module("scipy.linalg")
@@ -891,6 +991,10 @@ def solve_kit_water_transient(
         raise InputError("The KIT transient requires the wall-layers extra.", field="dependency") from exc
 
     geometry = kit_water_geometry()
+    pressure_friction = _select_pressure_friction(
+        pressure_friction_model, nickel_absolute_roughness_m, geometry.inner_diameter_m,
+        roughness_field="nickel_absolute_roughness_m",
+    )
     heater_geometry = None if electrical_heater is None else kit_heater_geometry(geometry)
     isobar = wall_fluid_isobar("water", inlet_pressure_pa)
     initial = phases[0].inlet_temperature_k if initial_temperature_k is None else real(initial_temperature_k, "initial_temperature_k")
@@ -973,14 +1077,15 @@ def solve_kit_water_transient(
         bulk = temperature[grid.bulk_nodes]
         wall = temperature[grid.wall_nodes[:, 0]]
         coefficient = h
-        if not implicit_advection or ramp is not None:
-            coefficient, _, _, _ = _film(np, grid, isobar, bulk, wall, state.mass_flow_kg_s)
+        if not implicit_advection or ramp is not None or film_flow_state is not None:
+            coefficient, _, _ = _film(np, grid, isobar, bulk, wall, state.mass_flow_kg_s,
+                                      film_mass_flow_kg_s=film_flow_state)
         radial = conductivity * grid.ri_conduction
         film = grid.inner_area * coefficient
         surface = (radial * wall + film * bulk) / (radial + film)
-        _, heated, nickel, tap_reading, inertia = _hydraulic_prediction(
+        _, heated, nickel, tap_reading, inertia, _ = _hydraulic_prediction(
             np, grid, geometry, isobar, state, bulk, surface, pressure_taps,
-            rate if _pressure_run.use_flow_inertia else None,
+            rate if _pressure_run.use_flow_inertia else None, pressure_friction,
         )
         return {name: _pressure_observation_value(span, heated, nickel, tap_reading, inertia)
                 for name, (span, _) in _pressure_run.probes.items()}
@@ -1022,14 +1127,14 @@ def solve_kit_water_transient(
                 electrical_reference = None
             heating = source.mean_applied_flux_w_m2 * grid.inner_area * grid.heated
             command_powers = power_area * np.asarray(stage.heater_fluxes_w_m2)
-            h, _, _, _ = _film(np, grid, isobar, temperature[grid.bulk_nodes], temperature[grid.wall_nodes[:, 0]],
-                               conditions.mass_flow_kg_s)
+            h, _, _ = _film(np, grid, isobar, temperature[grid.bulk_nodes], temperature[grid.wall_nodes[:, 0]],
+                               conditions.mass_flow_kg_s, film_mass_flow_kg_s=film_flow_state)
         applied_power = float(np.sum(command_powers))
         sampled_stage = stage if sampled_flow is None else replace(stage, mass_flow_kg_s=sampled_flow)
         if time in output_times:
-            if not implicit_advection or ramp is not None:
-                h, _, _, _ = _film(np, grid, isobar, temperature[grid.bulk_nodes], temperature[grid.wall_nodes[:, 0]],
-                                   sampled_stage.mass_flow_kg_s)
+            if not implicit_advection or ramp is not None or film_flow_state is not None:
+                h, _, _ = _film(np, grid, isobar, temperature[grid.bulk_nodes], temperature[grid.wall_nodes[:, 0]],
+                                   sampled_stage.mass_flow_kg_s, film_mass_flow_kg_s=film_flow_state)
             electrical = None
             if assembly is not None:
                 separator_flows = None
@@ -1052,7 +1157,8 @@ def solve_kit_water_transient(
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial,
                            initial_properties.enthalpy_j_kg, time, applied_power, heater_j, flow_j, ambient_j, electrical,
-                           pressure_taps, screen, flow_derivative, report_scalar_mixing=specified_mixing is not None)
+                           pressure_taps, screen, flow_derivative, report_scalar_mixing=specified_mixing is not None,
+                           film_equivalent_flow_kg_s=film_flow_state, pressure_friction=pressure_friction)
             frames.append(frame)
             if _sensor_run is not None:
                 _sensor_run.output[time] = {name: probe.value for name, probe in temperature_probes.items()}
@@ -1073,13 +1179,13 @@ def solve_kit_water_transient(
         steps = step_counts[i]
         dt = (events[i + 1] - time) / steps
         flux_modes = source.applied_flux_modes(n)
-        inlet_enthalpy = isobar.at_temperature(stage.inlet_temperature_k).enthalpy_j_kg
+        inlet_enthalpy = isobar.enthalpy_at_temperature(stage.inlet_temperature_k)
         half_advected_mass = stage.mass_flow_kg_s * dt / 2.0
         first_mass = second_mass = half_advected_mass
         step_stage = stage
         for j in range(steps):
+            left = time + j * dt
             if ramp is not None:
-                left = time + j * dt
                 center_flow = ramp.at(left + dt / 2.0)[0]
                 step_stage = replace(stage, mass_flow_kg_s=center_flow)
                 new_base, new_directional = mixing_controls(step_stage)
@@ -1090,6 +1196,13 @@ def solve_kit_water_transient(
                 if not implicit_advection:
                     first_mass = ramp.at(left + dt / 4.0)[0] * dt / 2.0
                     second_mass = ramp.at(left + 3.0 * dt / 4.0)[0] * dt / 2.0
+            step_film_flow = None
+            if film_flow_state is not None:
+                center = step_stage.mass_flow_kg_s
+                first = center if ramp is None else ramp.at(left)[0]
+                last = center if ramp is None else ramp.at(left + dt)[0]
+                step_film_flow = _first_order_response_step(film_flow_state, first, center, dt / 2.0, film_time)
+                film_flow_state = _first_order_response_step(film_flow_state, first, last, dt, film_time)
             remap_energy = 0.0
             if not implicit_advection:
                 _, remap_energy = _advect_water(np, grid, isobar, temperature, inlet_enthalpy, first_mass)
@@ -1098,7 +1211,7 @@ def solve_kit_water_transient(
             if assembly is None:
                 temperature, h, conductivity, flowing, ambient_loss, enthalpies = _step_mean(
                     np, solve_banded, grid, isobar, temperature, step_stage, dt, heating, outside, ambient,
-                    implicit_advection=implicit_advection,
+                    implicit_advection=implicit_advection, film_mass_flow_kg_s=step_film_flow,
                 )
                 if directional:
                     # Carry an independent baseline while the bottom is heated. The
@@ -1128,7 +1241,7 @@ def solve_kit_water_transient(
                     candidate = _step_electrical(
                         np, solve_banded, grid, geometry, isobar, ref_water, ref_modes, ref_heaters, step_stage,
                         dt, outside, ambient, 0.0, assembly, command_powers, previous_separators=ref_separators,
-                        implicit_advection=implicit_advection,
+                        implicit_advection=implicit_advection, film_mass_flow_kg_s=step_film_flow,
                     )
                     ref_water, ref_modes, ref_h, ref_conductivity, ref_heaters, ref_contact, *_, ref_enthalpies, ref_separators = candidate
                     mask = _electrical_bottom_flux_mask(np, grid, assembly, ref_contact)
@@ -1145,7 +1258,7 @@ def solve_kit_water_transient(
                     electrical_step = _step_electrical(
                         np, solve_banded, grid, geometry, isobar, temperature, modes, heater_temperatures, step_stage,
                         dt, outside, ambient, mix, assembly, command_powers, previous_separators=separator_temperatures,
-                        implicit_advection=implicit_advection,
+                        implicit_advection=implicit_advection, film_mass_flow_kg_s=step_film_flow,
                     )
                 (temperature, modes, h, conductivity, heater_temperatures, contact_powers,
                  flowing, ambient_loss, heater_loss, enthalpies, separator_temperatures) = electrical_step
@@ -1179,12 +1292,13 @@ def solve_kit_water_transient(
             stored_wall = float(np.sum(grid.capacity * (temperature[grid.wall_nodes] - initial)))
             residual = heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater - stored_separator
             maximum_residual = max(maximum_residual, abs(residual))
-    initial_flow = phases[0].mass_flow_kg_s if ramp is None else ramp.at(0.0)[0]
+    initial_fluid_mass = initial_properties.density_kg_m3 * pi * (grid.diameter / 2.0)**2 * geometry.nickel_length_m
     conductances = None if assembly is None else tuple(value * piece_count for value in assembly.contact_conductances)
     shared_conductance = None if conductances is None or len(set(conductances)) != 1 else conductances[0]
     return KITTransientRun(geometry, tuple(frames), sum(step_counts), maximum_residual,
-                           float(np.sum(grid.mass)) / initial_flow, float(np.sum(grid.capacity)),
+                           initial_fluid_mass / initial_flow, float(np.sum(grid.capacity)),
                            heater_geometry, assembly.heat_capacity * piece_count if assembly is not None else None,
                            shared_conductance, advection_scheme, mixing_model, mass_flow_interpolation, specified_mixing,
                            conductances, electrical_heater.separator_conductance_w_k if electrical_heater is not None else None,
-                           electrical_heater.separator_heat_capacity_j_k if electrical_heater is not None else None)
+                           electrical_heater.separator_heat_capacity_j_k if electrical_heater is not None else None,
+                           film_time, pressure_friction_model, nickel_absolute_roughness_m)
