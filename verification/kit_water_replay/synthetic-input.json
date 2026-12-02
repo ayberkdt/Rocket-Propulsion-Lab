@@ -184,49 +184,49 @@
     {
       "time_s": 1199.625,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 291.73486319192364,
+      "value": 291.7383847429512,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1199.75,
       "channel": "water.outlet_temperature_k",
-      "value": 291.77493244068415,
+      "value": 291.7782008897067,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1200.0,
       "channel": "pm.9.90.junction_temperature_k",
-      "value": 294.8410909978246,
+      "value": 294.8421947353461,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1200.125,
       "channel": "heater.2.piece.2.temperature_k",
-      "value": 295.9958234355594,
+      "value": 295.99622869746634,
       "expanded_uncertainty": 0.5
     },
     {
       "time_s": 1201.625,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 291.737143320163,
+      "value": 291.74049743892635,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1201.75,
       "channel": "water.outlet_temperature_k",
-      "value": 291.76574123938207,
+      "value": 291.76892748601875,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1202.0,
       "channel": "pm.9.90.junction_temperature_k",
-      "value": 294.789001302752,
+      "value": 294.79015719565564,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1202.0,
       "channel": "pressure.raw_taps_pa",
-      "value": 639.4443343168859,
+      "value": 639.4481900983233,
       "expanded_uncertainty": 12.0
     },
     {
@@ -280,43 +280,43 @@
     {
       "time_s": 1205.125,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 291.722559195033,
+      "value": 291.7257371180372,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1205.25,
       "channel": "water.outlet_temperature_k",
-      "value": 291.77440176267163,
+      "value": 291.7775333244023,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1205.5,
       "channel": "pressure.raw_taps_pa",
-      "value": 639.1702782331912,
+      "value": 639.1741262389977,
       "expanded_uncertainty": 12.0
     },
     {
       "time_s": 1205.625,
       "channel": "heater.2.piece.2.temperature_k",
-      "value": 296.33899810214797,
+      "value": 296.3394753086335,
       "expanded_uncertainty": 0.5
     },
     {
       "time_s": 1209.25,
       "channel": "pm.9.90.junction_temperature_k",
-      "value": 295.41278266414355,
+      "value": 295.41405402933617,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1209.25,
       "channel": "pressure.raw_taps_pa",
-      "value": 638.5545460435951,
+      "value": 638.5595477153727,
       "expanded_uncertainty": 12.0
     },
     {
       "time_s": 1209.375,
       "channel": "heater.2.piece.2.temperature_k",
-      "value": 297.1096264920785,
+      "value": 297.1101682707524,
       "expanded_uncertainty": 0.5
     },
     {
@@ -370,25 +370,25 @@
     {
       "time_s": 1213.625,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 291.88802334787067,
+      "value": 291.89216482112096,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1213.75,
       "channel": "water.outlet_temperature_k",
-      "value": 292.0036357614387,
+      "value": 292.00781998763773,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1214.0,
       "channel": "pm.9.90.junction_temperature_k",
-      "value": 296.2238145793412,
+      "value": 296.2252661469291,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1214.125,
       "channel": "heater.2.piece.2.temperature_k",
-      "value": 298.0424990616226,
+      "value": 298.0431390312943,
       "expanded_uncertainty": 0.5
     },
     {
@@ -442,49 +442,49 @@
     {
       "time_s": 1218.625,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 292.16878854457235,
+      "value": 292.1688134938947,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1218.75,
       "channel": "water.outlet_temperature_k",
-      "value": 292.43463355774327,
+      "value": 292.4312404372586,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1219.0,
       "channel": "pm.9.90.junction_temperature_k",
-      "value": 296.9993170803425,
+      "value": 297.00012852229327,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1219.0,
       "channel": "pressure.raw_taps_pa",
-      "value": 828.5198454607184,
+      "value": 828.6488452685803,
       "expanded_uncertainty": 12.0
     },
     {
       "time_s": 1223.625,
       "channel": "water.mixed_outlet_temperature_k",
-      "value": 292.4286291847795,
+      "value": 292.42395160287674,
       "expanded_uncertainty": 0.1
     },
     {
       "time_s": 1223.75,
       "channel": "water.outlet_temperature_k",
-      "value": 292.46109855718146,
+      "value": 292.4583373957739,
       "expanded_uncertainty": 0.2
     },
     {
       "time_s": 1224.0,
       "channel": "pressure.raw_taps_pa",
-      "value": 828.6605764504916,
+      "value": 828.7235905518413,
       "expanded_uncertainty": 12.0
     },
     {
       "time_s": 1224.125,
       "channel": "heater.2.piece.2.temperature_k",
-      "value": 298.35396528923906,
+      "value": 298.3542183171274,
       "expanded_uncertainty": 0.5
     },
     {

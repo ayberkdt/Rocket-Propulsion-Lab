@@ -9,7 +9,7 @@ from importlib.util import find_spec
 from itertools import pairwise
 from math import log10, pi, sqrt
 
-from rocket_propulsion.heat_transfer.kit_water_transient import _sensor_response_step
+from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
 from scripts.kit_water_pressure_vv import _condition_on_outlet, _rig
 from scripts.kit_water_rig_vv import _intersection_of_output_bands, _orientation_pairs
 from scripts.thermal_experiment import (
@@ -135,7 +135,7 @@ class TestThermalResidualDiagnostics(unittest.TestCase):
             equilibrium = [ambient + (value - ambient) * (1 - fraction) for value in surface]
             indicated = [ambient]
             for (a, first), (b, last) in pairwise(zip(times, equilibrium, strict=True)):
-                indicated.append(_sensor_response_step(indicated[-1], first, last, b - a, tau))
+                indicated.append(_first_order_response_step(indicated[-1], first, last, b - a, tau))
             comparison = {
                 "measured_pipe_inlet_k": indicated, "measured_pipe_outlet_k": indicated.copy(),
                 "baseline": {f"pipe_{end}": {"predicted_pipe_temperature_k": surface} for end in ("inlet", "outlet")},

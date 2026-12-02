@@ -86,6 +86,31 @@ def _steady_limits() -> list[dict]:
     return output
 
 
+def _entrance_grid() -> dict:
+    cases = json.loads((FIXTURES / "kit_water.json").read_text(encoding="utf-8"))["runs"]
+    case = next(row for row in cases if row["row"] == 10)
+    inlet, flow = case["inlet_temperature_k"], case["mass_flow_kg_s"]
+    fluxes = kit_heater_fluxes("all", case["calorimetric_flux_w_m2"])
+    stage = KITTransientStage(0.0, inlet, flow, fluxes)
+    steady = solve_kit_water_rig(inlet_temperature_k=inlet, inlet_pressure_pa=150000.0,
+                                 mass_flow_kg_s=flow, heater_fluxes_w_m2=fluxes, harmonics=8)
+    steady_wall = [mean(point.temperature_k for point in plane.inner_surface) for plane in steady.planes[:2]]
+    results = []
+    for cells in (12, 36, 96, 144):
+        run = solve_kit_water_transient((stage,), duration_s=44.0, time_step_s=0.5, sample_interval_s=22,
+                                        axial_cells=cells, radial_cells=4, harmonics=8)
+        final = run.frames[-1]
+        wall = [mean(plane.inner_temperature_k) for plane in final.planes[:2]]
+        results.append({
+            "nominal_axial_cells": cells, "mean_sampled_inner_wall_k": wall,
+            "inner_wall_difference_from_steady_k": [a - b for a, b in zip(wall, steady_wall, strict=True)],
+            "outlet_temperature_k": final.outlet_temperature_k,
+            "maximum_energy_residual_j": run.largest_absolute_energy_residual_j,
+        })
+    return {"source_row": case["row"], "reference_reynolds": case["reference_reynolds"],
+            "steady_mean_sampled_inner_wall_k": steady_wall, "results": results}
+
+
 def _directional_buoyancy() -> dict:
     rows = json.loads((FIXTURES / "kit_sector_water.json").read_text(encoding="utf-8"))["runs"]
     keyed = {(row["design_reynolds"], row["nominal_inlet_c"], row["nominal_flux_w_m2"], row["layout"]): row for row in rows}
@@ -195,11 +220,12 @@ def main() -> None:
     directional = _directional_buoyancy()
     unequal = _unequal_sector_steady_limit()
     report = {"numerical_convergence": convergence, "trace": traces, "late_time_cases": limits,
-              "directional_buoyancy": directional, "flow_ramp": _flow_ramp(), "unequal_sector_steady_limit": unequal}
+              "entrance_grid": _entrance_grid(), "directional_buoyancy": directional,
+              "flow_ramp": _flow_ramp(), "unequal_sector_steady_limit": unequal}
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "evidence.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     lines = ["# KIT water transient verification", "",
-             ("The numerical test starts from an unheated uniform tube, turns on upper-half heating at 2 s, "
+             ("The numerical test starts from an unheated isothermal tube, turns on upper-half heating at 2 s, "
               "then switches heating direction and changes inlet flow and temperature at 16 s. The temperature "
               "deltas compare predictions at identical timestamps."), "",
              "| Refinement | Maximum outlet delta | Maximum PM9 junction delta |", "| --- | ---: | ---: |"]
@@ -216,6 +242,24 @@ def main() -> None:
         lines.append(f"| {case['layout']} | {case['flow_edge']} | "
                      f"{case['difference_outlet_from_steady_solver_k']:+.4f} K | "
                      f"{case['difference_outlet_from_experiment_k']:+.3f} K | {case['difference_pm9_mean_from_experiment_k']:+.3f} K |")
+    lines += ["", "## Axial resolution at the heating entrance", "",
+              ("For uniform water run 10, both models use the archived inlet temperature and flow and apply the "
+               "reported calorimetric flux uniformly as the comparison boundary. The transient wall predictions "
+               "at the first two sensor planes are averaged over the same sampled angles as "
+               "the steady baseline. The axial cell count is nominal. The entry region is resolved in cells no wider than "
+               "one bore diameter when the nominal mesh would be coarser. The finite volumes integrate the local "
+               "Gnielinski multiplier across their full length."),
+              "",
+              "| Nominal axial cells | PM1 inner wall | PM2 inner wall | PM1 delta to steady | PM2 delta to steady | Maximum energy residual |",
+              "| ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for row in report["entrance_grid"]["results"]:
+        pm1, pm2 = row["mean_sampled_inner_wall_k"]
+        delta1, delta2 = row["inner_wall_difference_from_steady_k"]
+        lines.append(f"| {row['nominal_axial_cells']} | {pm1:.4f} K | {pm2:.4f} K | "
+                     f"{delta1:+.4f} K | {delta2:+.4f} K | {row['maximum_energy_residual_j']:.3g} J |")
+    lines += ["", ("This is a model-to-model comparison. The published axial "
+                    "Nusselt reference retains the entrance discrepancy in the steady closure."), "",
+              "[Axial experiment comparison](../kit_water_axial_nusselt/summary.md)"]
     lines += ["", "## Directional buoyancy", "",
               ("The strongest observed top-to-bottom PM9 normalized peak ratio identifies the archived pair "
                f"(top row {directional['source_rows']['top']}, bottom row {directional['source_rows']['bottom']}). "

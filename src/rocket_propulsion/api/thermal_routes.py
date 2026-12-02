@@ -247,6 +247,7 @@ def variable_wall_tube_route(payload: dict[str, Any]) -> dict[str, Any]:
 
 def kit_water_rig_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Simulate the KIT nickel tube with resolved through-wall and angular temperatures."""
+    nickel_dimensions = _kit_nickel_dimensions(payload)
     channels = {"heater_fluxes_w_m2", "heater_powers_w"} & payload.keys()
     if len(channels) > 1 or (channels and ({"heater_layout", "heater_flux_w_m2"} & payload.keys())):
         raise InputError("Choose individual heater powers, individual fluxes or a heater layout.", field="heater_layout")
@@ -255,7 +256,9 @@ def kit_water_rig_route(payload: dict[str, Any]) -> dict[str, Any]:
         values = payload[key]
         if not isinstance(values, list):
             raise InputError(f"{key} must be an array.", field=key)
-        fluxes = kit_water_rig.kit_heater_fluxes_from_power(values) if key == "heater_powers_w" else values
+        fluxes = (kit_water_rig.kit_heater_fluxes_from_power(
+            values, geometry=kit_water_rig.kit_water_geometry(nickel_dimensions),
+        ) if key == "heater_powers_w" else values)
     else:
         layout = _text(payload, "heater_layout", "all")
         if layout not in ("all", "top", "bottom"):
@@ -266,11 +269,17 @@ def kit_water_rig_route(payload: dict[str, Any]) -> dict[str, Any]:
         inlet_temperature_k=_positive(payload, "inlet_temperature_k", 290.0),
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         mass_flow_kg_s=_positive(payload, "mass_flow_kg_s", 0.2), heater_fluxes_w_m2=fluxes,
+        outlet_calorimetry_temperature_k=_positive(payload, "outlet_calorimetry_temperature_k", 0.0)
+        if "outlet_calorimetry_temperature_k" in payload else None,
+        heater_input_gain=_required_number(payload, "heater_input_gain") if "heater_input_gain" in payload else None,
         ambient_temperature_k=_positive(payload, "ambient_temperature_k", 293.15),
         ambient_heat_transfer_coefficient_w_m2_k=_number(payload, "ambient_heat_transfer_coefficient_w_m2_k", 0.0),
+        unheated_ambient_heat_transfer_coefficients_w_m2_k=payload.get(
+            "unheated_ambient_heat_transfer_coefficients_w_m2_k", (0.0, 0.0),
+        ),
         wall_conductivity_w_m_k=_positive(payload, "wall_conductivity_w_m_k", 75.6)
         if "wall_conductivity_w_m_k" in payload else None,
-        pressure_taps=taps,
+        pressure_taps=taps, nickel_dimensions=nickel_dimensions,
         angular_mixing_model=_text(payload, "angular_mixing_model", "kit_calibrated"),
         angular_fluid_mixing_ratio=_required_number(payload, "angular_fluid_mixing_ratio")
         if "angular_fluid_mixing_ratio" in payload else None,
@@ -279,6 +288,17 @@ def kit_water_rig_route(payload: dict[str, Any]) -> dict[str, Any]:
         cells=_integer(payload, "cells", 48, 4, 1000), harmonics=_integer(payload, "harmonics", 72, 8, 256),
     )
     return _clean(asdict(report))
+
+
+def _kit_nickel_dimensions(payload: dict[str, Any]) -> kit_water_rig.KITNickelDimensions | None:
+    if "nickel_dimensions" not in payload:
+        return None
+    raw = payload["nickel_dimensions"]
+    if (not isinstance(raw, dict) or "inner_diameter_m" not in raw
+            or raw.keys() - {"inner_diameter_m", "outer_diameter_m"}):
+        raise InputError("Provide the nickel inner diameter and optional instrumented outer diameter.",
+                         field="nickel_dimensions")
+    return kit_water_rig.KITNickelDimensions(**{key: _required_number(raw, key) for key in raw})
 
 
 def _kit_pressure_adapter(raw: Any) -> kit_water_rig.KITPressureAdapter:
@@ -322,11 +342,13 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         contact_resistances_by_sector_m2_k_w=by_sector,
         separator_conductance_w_k=_number(payload, "heater_separator_conductance_w_k", 0.0),
         separator_heat_capacity_j_k=_number(payload, "heater_separator_heat_capacity_j_k", 0.0),
+        axial_conductance_w_k=_number(payload, "heater_axial_conductance_w_k", 0.0),
     )
 
 
 def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Replay timed coolant and six-heater boundary changes on the drawn KIT rig."""
+    nickel_dimensions = _kit_nickel_dimensions(payload)
     input_mode = _text(payload, "heater_input_mode", "nickel_heat")
     if input_mode not in ("nickel_heat", "electrical"):
         raise InputError("Choose nickel_heat or electrical.", field="heater_input_mode")
@@ -335,7 +357,7 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         assembly = _kit_heater_controls(payload)
     elif ({"heater_contact_resistance_m2_k_w", "heater_contact_resistances_by_sector_m2_k_w",
            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
-           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k"}
+           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k"}
           & payload.keys()):
         raise InputError("Heater assembly parameters require the electrical input mode.", field="heater_input_mode")
     stage_controls = {"heater_layout", "heater_flux_w_m2", "power_on_time_s", "mass_flow_kg_s", "inlet_temperature_k"}
@@ -344,16 +366,26 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(raw, list) or stage_controls & payload.keys():
             raise InputError("Supply a stage array or a single preset heater step.", field="stages")
         stages = []
+        geometry = kit_water_rig.kit_water_geometry(nickel_dimensions)
+        required_stage = {"time_s", "inlet_temperature_k", "mass_flow_kg_s"}
+        stage_fields = (required_stage | {"heater_powers_w"}, required_stage | {"heater_powers_by_piece_w"})
         for row in raw:
-            if (not isinstance(row, dict)
-                    or row.keys() != {"time_s", "inlet_temperature_k", "mass_flow_kg_s", "heater_powers_w"}
-                    or not isinstance(row["heater_powers_w"], list)):
-                raise InputError("Each stage needs time_s, inlet_temperature_k, mass_flow_kg_s and six heater_powers_w.",
+            if not isinstance(row, dict) or row.keys() not in stage_fields:
+                raise InputError("Each stage needs time, inlet temperature, mass flow and one heater power allocation.",
                                  field="stages")
-            stages.append(kit_water_transient.KITTransientStage(
-                row["time_s"], row["inlet_temperature_k"], row["mass_flow_kg_s"],
-                kit_water_rig.kit_heater_fluxes_from_power(row["heater_powers_w"]),
-            ))
+            stage_inputs = (row["time_s"], row["inlet_temperature_k"], row["mass_flow_kg_s"])
+            if "heater_powers_by_piece_w" in row:
+                pieces = row["heater_powers_by_piece_w"]
+                if not isinstance(pieces, list) or any(not isinstance(piece, list) for piece in pieces):
+                    raise InputError("Heater piece powers must contain two rows.", field="heater_powers_by_piece_w")
+                stages.append(kit_water_transient.KITTransientStage(
+                    *stage_inputs, heater_powers_by_piece_w=tuple(tuple(piece) for piece in pieces),
+                ))
+            else:
+                if not isinstance(row["heater_powers_w"], list):
+                    raise InputError("Specify six heater powers.", field="heater_powers_w")
+                fluxes = kit_water_rig.kit_heater_fluxes_from_power(row["heater_powers_w"], geometry=geometry)
+                stages.append(kit_water_transient.KITTransientStage(*stage_inputs, fluxes))
     else:
         inlet = _positive(payload, "inlet_temperature_k", 291.0)
         flow = _positive(payload, "mass_flow_kg_s", 0.12)
@@ -374,11 +406,22 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         ambient_temperature_k=_positive(payload, "ambient_temperature_k", 293.15),
         ambient_heat_transfer_coefficient_w_m2_k=_number(payload, "ambient_heat_transfer_coefficient_w_m2_k", 0.0),
         electrical_heater=assembly,
+        nickel_dimensions=nickel_dimensions,
+        nickel_wall_profile=_text(payload, "nickel_wall_profile", "drawn"),
+        outlet_temperature_model=_text(payload, "outlet_temperature_model", "cell_average"),
+        axial_dispersion_model=_text(payload, "axial_dispersion_model", "constant"),
+        axial_thermal_diffusivity_m2_s=_number(payload, "axial_thermal_diffusivity_m2_s", 0.0),
+        unheated_ambient_heat_transfer_coefficients_w_m2_k=payload.get(
+            "unheated_ambient_heat_transfer_coefficients_w_m2_k", (0.0, 0.0),
+        ),
         advection_scheme=_text(payload, "advection_scheme", "implicit_upwind"),
         angular_mixing_model=_text(payload, "angular_mixing_model", "kit_calibrated"),
         angular_fluid_mixing_ratio=_required_number(payload, "angular_fluid_mixing_ratio")
         if "angular_fluid_mixing_ratio" in payload else None,
         mass_flow_interpolation=_text(payload, "mass_flow_interpolation", "hold"),
+        film_flow_time_constant_s=_number(payload, "film_flow_time_constant_s", 0.0),
+        pressure_friction_model=_text(payload, "pressure_friction_model", "filonenko"),
+        nickel_absolute_roughness_m=_number(payload, "nickel_absolute_roughness_m", 0.0),
         pressure_taps=_kit_pressure_taps(payload["pressure_taps"]) if "pressure_taps" in payload else None,
     )
     return _clean(asdict(result))
@@ -437,6 +480,14 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         temperature_sensor_response=responses,
         pressure_sensor_response=pressure_responses,
         maximum_input_hold_s=_positive(payload, "maximum_input_hold_s", 0.0) if "maximum_input_hold_s" in payload else None,
+        nickel_dimensions=_kit_nickel_dimensions(payload),
+        nickel_wall_profile=_text(payload, "nickel_wall_profile", "drawn"),
+        outlet_temperature_model=_text(payload, "outlet_temperature_model", "cell_average"),
+        axial_dispersion_model=_text(payload, "axial_dispersion_model", "constant"),
+        axial_thermal_diffusivity_m2_s=_number(payload, "axial_thermal_diffusivity_m2_s", 0.0),
+        unheated_ambient_heat_transfer_coefficients_w_m2_k=payload.get(
+            "unheated_ambient_heat_transfer_coefficients_w_m2_k", (0.0, 0.0),
+        ),
         pressure_taps=_kit_pressure_taps(payload["pressure_taps"]) if "pressure_taps" in payload else None,
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         initial_temperature_k=_positive(payload, "initial_temperature_k", 0.0) if "initial_temperature_k" in payload else None,
@@ -450,6 +501,9 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         angular_fluid_mixing_ratio=_required_number(payload, "angular_fluid_mixing_ratio")
         if "angular_fluid_mixing_ratio" in payload else None,
         mass_flow_interpolation=_text(payload, "mass_flow_interpolation", "hold"),
+        film_flow_time_constant_s=_number(payload, "film_flow_time_constant_s", 0.0),
+        pressure_friction_model=_text(payload, "pressure_friction_model", "filonenko"),
+        nickel_absolute_roughness_m=_number(payload, "nickel_absolute_roughness_m", 0.0),
         pressure_observation_model=_text(payload, "pressure_observation_model", "quasi_steady"),
         include_diagnostics=payload.get("include_diagnostics", False),
     )

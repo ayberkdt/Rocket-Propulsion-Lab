@@ -182,6 +182,27 @@ def _film_station(
     )
 
 
+def _mean_thermal_entry_factor(diameter: float, left: float, right: float) -> float:
+    """Average the local Gnielinski factor across a cell measured from the heating start."""
+    left_root, right_root = left ** (1.0 / 3.0), right ** (1.0 / 3.0)
+    # Cancel the difference of cubes to avoid subtracting nearby cube roots.
+    return 1.0 + diameter ** (2.0 / 3.0) / (left_root**2 + left_root * right_root + right_root**2)
+
+
+def _select_pressure_friction(model: str, absolute_roughness_m: float, diameter_m: float, *,
+                              roughness_field: str = "absolute_roughness_m") -> Callable[[float], CorrelationResult] | None:
+    if model not in ("filonenko", "blasius", "colebrook"):
+        raise InputError("Choose filonenko, blasius or colebrook.", field="pressure_friction_model")
+    roughness = real(absolute_roughness_m, roughness_field)
+    if roughness < 0.0 or (roughness > 0.0 and model != "colebrook"):
+        raise InputError("Use nonnegative roughness with the Colebrook pressure law.", field=roughness_field)
+    if model == "blasius":
+        return blasius_pipe_friction_factor
+    if model == "colebrook":
+        return partial(colebrook_friction_factor, relative_roughness=roughness / diameter_m)
+    return None
+
+
 def solve_wall_tube(
     fluid: str,
     *,
@@ -217,16 +238,7 @@ def solve_wall_tube(
         raise InputError("Use positive tube dimensions and flow, and 4 to 2000 cells.")
     if not isinstance(thermal_development, bool):
         raise InputError("thermal_development must be boolean.", field="thermal_development")
-    if pressure_friction_model not in ("filonenko", "blasius", "colebrook"):
-        raise InputError("Choose filonenko, blasius or colebrook.", field="pressure_friction_model")
-    roughness = real(absolute_roughness_m, "absolute_roughness_m")
-    if roughness < 0 or (roughness > 0 and pressure_friction_model != "colebrook"):
-        raise InputError("Use nonnegative roughness with the Colebrook pressure law.", field="absolute_roughness_m")
-    pressure_friction: Callable[[float], CorrelationResult] | None = None
-    if pressure_friction_model == "blasius":
-        pressure_friction = blasius_pipe_friction_factor
-    elif pressure_friction_model == "colebrook":
-        pressure_friction = partial(colebrook_friction_factor, relative_roughness=roughness / diameter)
+    pressure_friction = _select_pressure_friction(pressure_friction_model, absolute_roughness_m, diameter)
     samples = tuple(real(value, "sample_positions_m") for value in sample_positions_m)
     if len(samples) > 200 or not all(0.0 <= value <= length for value in samples):
         raise InputError("Use at most 200 sample positions on the tube.", field="sample_positions_m")
@@ -268,7 +280,7 @@ def solve_wall_tube(
             return 1.0
         if x == 0.0:
             # The first finite interval uses the integral average of the local x^(-2/3) factor.
-            return 1.0 + (diameter / mesh[1]) ** (2.0 / 3.0)
+            return _mean_thermal_entry_factor(diameter, 0.0, mesh[1])
         return 1.0 + (diameter / x) ** (2.0 / 3.0) / 3.0
 
     for left, right in pairwise(mesh):

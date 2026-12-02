@@ -63,6 +63,14 @@ def _linear(low: float, high: float, weight: float) -> float:
     return low + weight * (high - low)
 
 
+def _log_linear(low: float, high: float, weight: float) -> float:
+    if weight == 0.0:
+        return low
+    if weight == 1.0:
+        return high
+    return exp(_linear(log(low), log(high), weight))
+
+
 @dataclass(frozen=True, slots=True)
 class WallFluidIsobar:
     """Prepared temperature interpolator at a fixed pressure in one phase."""
@@ -85,10 +93,23 @@ class WallFluidIsobar:
             density_kg_m3=_linear(low[0], high[0], weight),
             enthalpy_j_kg=_linear(low[1], high[1], weight),
             cp_j_kg_k=_linear(low[2], high[2], weight),
-            viscosity_pa_s=exp(_linear(log(low[3]), log(high[3]), weight)),
+            viscosity_pa_s=_log_linear(low[3], high[3], weight),
             conductivity_w_m_k=_linear(low[4], high[4], weight),
             sound_speed_m_s=_linear(low[5], high[5], weight),
         )
+
+    def enthalpy_at_temperature(self, temperature_k: float) -> float:
+        """Evaluate only enthalpy using the same table interpolation as a full state."""
+        temperature = real(temperature_k, "temperature_k")
+        lo, weight = _interval(self._temperature_k, temperature, "temperature_k")
+        low = self._enthalpy_j_kg[lo]
+        return low if weight == 0.0 else _linear(low, self._enthalpy_j_kg[lo + 1], weight)
+
+    def viscosity_at_temperature(self, temperature_k: float) -> float:
+        """Evaluate only dynamic viscosity at the isobar pressure."""
+        temperature = real(temperature_k, "temperature_k")
+        lo, weight = _interval(self._temperature_k, temperature, "temperature_k")
+        return _log_linear(self._values[lo][3], self._values[lo + 1][3], weight)
 
     def temperature_at_enthalpy(self, enthalpy_j_kg: float) -> float:
         enthalpy = real(enthalpy_j_kg, "enthalpy_j_kg")

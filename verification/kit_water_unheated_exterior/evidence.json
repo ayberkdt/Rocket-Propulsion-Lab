@@ -1,0 +1,2087 @@
+{
+  "source": {
+    "title": "Heat transfer and pressure drop data of a turbulent tube flow of water and GaInSn with azimuthally inhomogeneous heat flux",
+    "authors": "Tim Laube, Benjamin Dietrich, Luca Marocco, Thomas Wetzel",
+    "doi": "10.35097/1421",
+    "url": "https://doi.org/10.35097/1421",
+    "licence": "CC BY-NC 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "workbook_sha256": "c773da623ca97d6dc7d934d9f167891ef36a3f2af2718fa5afe40313e40286a7",
+    "article_sha256": "eaf64d4324b82fca68579be5c20f6658648e4ee22e30a9b921d3268ce2d9b553",
+    "thesis_url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
+  },
+  "ambient_temperature_k": 293.15,
+  "trial_unheated_coefficients_w_m2_k": [
+    40.0,
+    40.0
+  ],
+  "reynolds_limit": 10000,
+  "counts": {
+    "top": 29,
+    "bottom": 19
+  },
+  "scores": {
+    "top": {
+      "nominal": {
+        "outlet_error_k": 0.35969616533624904,
+        "mean_error_k": 0.6844155825290547,
+        "angular_shape_rmse_k": 0.7462331345281188
+      },
+      "end_exchange": {
+        "outlet_error_k": 0.342167505083786,
+        "mean_error_k": 0.6736344643772003,
+        "angular_shape_rmse_k": 0.7467971208039142
+      },
+      "outlet_conditioned": {
+        "outlet_error_k": 4.943613334787721e-11,
+        "mean_error_k": 0.4606945785318888,
+        "angular_shape_rmse_k": 0.9612269202286524
+      },
+      "conditioned_fixed_mixing": {
+        "outlet_error_k": 6.342862112934858e-08,
+        "mean_error_k": 0.4606947368697183,
+        "angular_shape_rmse_k": 0.569792242636464
+      }
+    },
+    "bottom": {
+      "nominal": {
+        "outlet_error_k": 0.37919160445201033,
+        "mean_error_k": 0.49680773414896745,
+        "angular_shape_rmse_k": 1.1487678453914494
+      },
+      "end_exchange": {
+        "outlet_error_k": 0.3567906946263047,
+        "mean_error_k": 0.48376079608797223,
+        "angular_shape_rmse_k": 1.1493469042360998
+      },
+      "outlet_conditioned": {
+        "outlet_error_k": 4.033190156118699e-11,
+        "mean_error_k": 0.4797306996606813,
+        "angular_shape_rmse_k": 1.3414187725881086
+      },
+      "conditioned_fixed_mixing": {
+        "outlet_error_k": 9.521969140654332e-08,
+        "mean_error_k": 0.4797309363600544,
+        "angular_shape_rmse_k": 0.9920596917585145
+      }
+    }
+  },
+  "runs": [
+    {
+      "layout": "top",
+      "source_row": 5,
+      "reynolds": 5034.674326880121,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.16599621570856016,
+          "mean_error_k": -0.12571949629211568,
+          "angular_shape_rmse_k": 0.7407821614931694,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.1799789030619081,
+          "mean_error_k": -0.11315140463900282,
+          "angular_shape_rmse_k": 0.7397975501669002,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.8815171642927453e-11,
+          "mean_error_k": -0.5788591023279631,
+          "angular_shape_rmse_k": 1.884178376170342,
+          "heater_input_w": 1819.1198168018086,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.578859102379127,
+          "angular_shape_rmse_k": 0.6146482947409713,
+          "heater_input_w": 1819.1198167965542,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.7077963827383,
+        0.7808744414311665
+      ],
+      "outlet_change_from_end_exchange_k": 0.013982687353347956,
+      "power_change_from_conditioning_w": -46.61865309005884,
+      "nickel_span_balance_residual_w": -7.425023795804009e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 6,
+      "reynolds": 6220.780147047847,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2153929487426467,
+          "mean_error_k": 0.2787304590567364,
+          "angular_shape_rmse_k": 0.6205315424613238,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.22720873456751178,
+          "mean_error_k": 0.2894662709902273,
+          "angular_shape_rmse_k": 0.6198829125192182,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 4.274625098332763e-11,
+          "mean_error_k": -0.3310881901966572,
+          "angular_shape_rmse_k": 1.6051015448424475,
+          "heater_input_w": 1789.7661749091797,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.3310881903175063,
+          "angular_shape_rmse_k": 0.45780041209129796,
+          "heater_input_w": 1789.7661748941584,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.679806005174599,
+        0.5122015606111698
+      ],
+      "outlet_change_from_end_exchange_k": 0.011815785824865088,
+      "power_change_from_conditioning_w": -75.9722949826878,
+      "nickel_span_balance_residual_w": -2.666251930349972e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 7,
+      "reynolds": 7147.90904740643,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.17438611564006123,
+          "mean_error_k": 0.27181115616753004,
+          "angular_shape_rmse_k": 0.5098231191312791,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.18503327636426548,
+          "mean_error_k": 0.28142647211040145,
+          "angular_shape_rmse_k": 0.5093375645832936,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 7.253220246639103e-11,
+          "mean_error_k": -0.23214150722859017,
+          "angular_shape_rmse_k": 1.4603794501890817,
+          "heater_input_w": 1794.452424249428,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -0.23214150743794448,
+          "angular_shape_rmse_k": 0.3878387773142432,
+          "heater_input_w": 1794.4524242198731,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.712963123276043,
+        0.3605854249062889
+      ],
+      "outlet_change_from_end_exchange_k": 0.010647160724204241,
+      "power_change_from_conditioning_w": -71.28604564243938,
+      "nickel_span_balance_residual_w": -1.2089003575965762e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 8,
+      "reynolds": 8236.198414259037,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.14031498556721544,
+          "mean_error_k": 0.24498365421422363,
+          "angular_shape_rmse_k": 0.4170354493268186,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.14979934302158426,
+          "mean_error_k": 0.2535435293619675,
+          "angular_shape_rmse_k": 0.416709819706399,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.23463905765675e-10,
+          "mean_error_k": -0.16932192232187523,
+          "angular_shape_rmse_k": 1.3178451130238922,
+          "heater_input_w": 1799.1594624509312,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -0.16932192268646892,
+          "angular_shape_rmse_k": 0.3368199019248622,
+          "heater_input_w": 1799.1594623924536,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.729538888965844,
+        0.22924001998411708
+      ],
+      "outlet_change_from_end_exchange_k": 0.00948435745436882,
+      "power_change_from_conditioning_w": -66.57900744093627,
+      "nickel_span_balance_residual_w": -3.1086528906598687e-09
+    },
+    {
+      "layout": "top",
+      "source_row": 9,
+      "reynolds": 9292.84483832221,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.10889795882076214,
+          "mean_error_k": 0.20786055918488935,
+          "angular_shape_rmse_k": 0.35541304531540957,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.11744647845006284,
+          "mean_error_k": 0.21556976983844342,
+          "angular_shape_rmse_k": 0.3552040942906933,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.943476490851026e-10,
+          "mean_error_k": -0.11939729843715934,
+          "angular_shape_rmse_k": 1.2137057040565233,
+          "heater_input_w": 1807.1126124880961,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 3.410605131648481e-13,
+          "mean_error_k": -0.1193972990208844,
+          "angular_shape_rmse_k": 0.3101121126600727,
+          "heater_input_w": 1807.1126123836607,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.735064838801159,
+        0.1329166280862211
+      ],
+      "outlet_change_from_end_exchange_k": 0.0085485196293007,
+      "power_change_from_conditioning_w": -58.625857403771306,
+      "nickel_span_balance_residual_w": 1.3533917808672413e-07
+    },
+    {
+      "layout": "top",
+      "source_row": 16,
+      "reynolds": 4980.497298586815,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.1425798736098045,
+          "mean_error_k": -0.7968490743399647,
+          "angular_shape_rmse_k": 0.7682548875971635,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.15471733031313306,
+          "mean_error_k": -0.7851723133488898,
+          "angular_shape_rmse_k": 0.7670097791534782,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.3869794202037156e-11,
+          "mean_error_k": -1.1589830518569926,
+          "angular_shape_rmse_k": 0.679157151330542,
+          "heater_input_w": 2598.2823795849577,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -1.1589830518917807,
+          "angular_shape_rmse_k": 0.6791571513223951,
+          "heater_input_w": 2598.2823795813056,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.6899439288851585,
+        1.447680014446239
+      ],
+      "outlet_change_from_end_exchange_k": 0.012137456703328553,
+      "power_change_from_conditioning_w": -38.08719743615893,
+      "nickel_span_balance_residual_w": 3.504101186990738e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 17,
+      "reynolds": 6156.93219415179,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2632778491459362,
+          "mean_error_k": 0.4362181537085614,
+          "angular_shape_rmse_k": 0.9795942415837466,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2740223238277508,
+          "mean_error_k": 0.44646336033842243,
+          "angular_shape_rmse_k": 0.9786545175132314,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 3.382183422218077e-11,
+          "mean_error_k": -0.2676995231682516,
+          "angular_shape_rmse_k": 0.7791100919530186,
+          "heater_input_w": 2547.1671438677718,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.8421709430404007e-13,
+          "mean_error_k": -0.2676995232580026,
+          "angular_shape_rmse_k": 0.779110091929005,
+          "heater_input_w": 2547.167143856422,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.669858064466836,
+        1.0299358878098581
+      ],
+      "outlet_change_from_end_exchange_k": 0.010744474681814609,
+      "power_change_from_conditioning_w": -89.20243315334483,
+      "nickel_span_balance_residual_w": -3.7443896871991456e-09
+    },
+    {
+      "layout": "top",
+      "source_row": 18,
+      "reynolds": 7113.86127459975,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.20642859107113054,
+          "mean_error_k": 0.20745405340065778,
+          "angular_shape_rmse_k": 0.6798582527617013,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.21628041742144433,
+          "mean_error_k": 0.21667669943317946,
+          "angular_shape_rmse_k": 0.6792227492171015,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 6.002665031701326e-11,
+          "mean_error_k": -0.3610529658929238,
+          "angular_shape_rmse_k": 0.5495932197705803,
+          "heater_input_w": 2554.4850850078033,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 3.979039320256561e-13,
+          "mean_error_k": -0.3610529660575992,
+          "angular_shape_rmse_k": 0.5495932197393566,
+          "heater_input_w": 2554.4850849841337,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.702995413747598,
+        0.7950480430942006
+      ],
+      "outlet_change_from_end_exchange_k": 0.009851826350313786,
+      "power_change_from_conditioning_w": -81.88449201331332,
+      "nickel_span_balance_residual_w": -1.263229023606982e-07
+    },
+    {
+      "layout": "top",
+      "source_row": 19,
+      "reynolds": 8144.946872225825,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.16337927765965787,
+          "mean_error_k": 0.1719147050834806,
+          "angular_shape_rmse_k": 0.5429386380004788,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.1723404708394014,
+          "mean_error_k": 0.18023392549108527,
+          "angular_shape_rmse_k": 0.5425408417806918,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.0254552762489766e-10,
+          "mean_error_k": -0.2901834572947071,
+          "angular_shape_rmse_k": 0.4667188014628015,
+          "heater_input_w": 2561.3779009723016,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 4.547473508864641e-13,
+          "mean_error_k": -0.2901834575839928,
+          "angular_shape_rmse_k": 0.4667188014309899,
+          "heater_input_w": 2561.3779009254354,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.720874145595128,
+        0.6083573205062778
+      ],
+      "outlet_change_from_end_exchange_k": 0.008961193179743532,
+      "power_change_from_conditioning_w": -74.99167604881495,
+      "nickel_span_balance_residual_w": -6.081745596020482e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 20,
+      "reynolds": 9304.075639307093,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.1209271355263013,
+          "mean_error_k": 0.14227700256758644,
+          "angular_shape_rmse_k": 0.4703834381614512,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.12901109573118674,
+          "mean_error_k": 0.14973634639414493,
+          "angular_shape_rmse_k": 0.4701596269018098,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.716671249596402e-10,
+          "mean_error_k": -0.20788134300374375,
+          "angular_shape_rmse_k": 0.43400709865372317,
+          "heater_input_w": 2572.406221001603,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 5.115907697472721e-13,
+          "mean_error_k": -0.2078813435000626,
+          "angular_shape_rmse_k": 0.4340070986295558,
+          "heater_input_w": 2572.4062209110652,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.727432962364668,
+        0.4514903997445035
+      ],
+      "outlet_change_from_end_exchange_k": 0.008083960204885443,
+      "power_change_from_conditioning_w": -63.96335601951341,
+      "nickel_span_balance_residual_w": -2.973320079036057e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 27,
+      "reynolds": 4979.012115177681,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.38459655000661996,
+          "mean_error_k": -1.1142945353607274,
+          "angular_shape_rmse_k": 0.8077983232477888,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.3933225591460996,
+          "mean_error_k": -1.103696714386274,
+          "angular_shape_rmse_k": 0.8064806342125768,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 9.549694368615746e-12,
+          "mean_error_k": -2.006282300686062,
+          "angular_shape_rmse_k": 0.668475710194908,
+          "heater_input_w": 3634.1554120193005,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.8421709430404007e-13,
+          "mean_error_k": -2.0062823007075914,
+          "angular_shape_rmse_k": 0.6684757101926844,
+          "heater_input_w": 3634.1554120169544,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.665672723227075,
+        2.4575697777392
+      ],
+      "outlet_change_from_end_exchange_k": 0.008726009139479629,
+      "power_change_from_conditioning_w": -97.32152776443445,
+      "nickel_span_balance_residual_w": -1.1503743735374883e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 34,
+      "reynolds": 5105.430441638682,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.47317809036331937,
+          "mean_error_k": 0.44185597468620114,
+          "angular_shape_rmse_k": 0.6800578181327511,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.4286395310465423,
+          "mean_error_k": 0.4159753423510087,
+          "angular_shape_rmse_k": 0.6817585152235734,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 7.16227077646181e-12,
+          "mean_error_k": -0.7326038471232247,
+          "angular_shape_rmse_k": 1.577236178144817,
+          "heater_input_w": 1753.7879368333806,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": -1.8394240441921283e-06,
+          "mean_error_k": -0.732608435086353,
+          "angular_shape_rmse_k": 0.4090722483516138,
+          "heater_input_w": 1753.7875016371909,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.918279701084342,
+        2.619224654358807
+      ],
+      "outlet_change_from_end_exchange_k": -0.04453855931677708,
+      "power_change_from_conditioning_w": -111.95053305848683,
+      "nickel_span_balance_residual_w": -6.370123628585134e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 35,
+      "reynolds": 5921.929240217496,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.37364895451162283,
+          "mean_error_k": 0.40090038858475907,
+          "angular_shape_rmse_k": 0.6071550658694995,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.33624153206841356,
+          "mean_error_k": 0.3775146845060628,
+          "angular_shape_rmse_k": 0.6084385891048243,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.2732925824820995e-11,
+          "mean_error_k": -0.5498715257224612,
+          "angular_shape_rmse_k": 1.5150295173871446,
+          "heater_input_w": 1762.0591110875503,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.5498715257547957,
+          "angular_shape_rmse_k": 0.3907489702597939,
+          "heater_input_w": 1762.0591110840382,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.98659257335059,
+        2.3931456375935545
+      ],
+      "outlet_change_from_end_exchange_k": -0.03740742244320927,
+      "power_change_from_conditioning_w": -103.67935880431719,
+      "nickel_span_balance_residual_w": -2.8873955670860596e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 36,
+      "reynolds": 6948.170360542169,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.28970188300030486,
+          "mean_error_k": 0.35096489111689283,
+          "angular_shape_rmse_k": 0.5100735980779856,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.25855947830336845,
+          "mean_error_k": 0.3302674996099739,
+          "angular_shape_rmse_k": 0.5109810620103215,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 2.3419488570652902e-11,
+          "mean_error_k": -0.40508545526378253,
+          "angular_shape_rmse_k": 1.4050598220046178,
+          "heater_input_w": 1770.4644532784582,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 5.684341886080802e-14,
+          "mean_error_k": -0.40508545532501233,
+          "angular_shape_rmse_k": 0.3564233288122243,
+          "heater_input_w": 1770.464453270762,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.053756023152593,
+        2.188023371435238
+      ],
+      "outlet_change_from_end_exchange_k": -0.03114240469693641,
+      "power_change_from_conditioning_w": -95.27401661340923,
+      "nickel_span_balance_residual_w": -1.7670117813395336e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 37,
+      "reynolds": 8021.718760563634,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.23165783867227674,
+          "mean_error_k": 0.3023012911022865,
+          "angular_shape_rmse_k": 0.42451408353886544,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2051665566238512,
+          "mean_error_k": 0.2839635770999725,
+          "angular_shape_rmse_k": 0.4251445920961064,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 4.030198397231288e-11,
+          "mean_error_k": -0.3150841831793609,
+          "angular_shape_rmse_k": 1.2870378392604622,
+          "heater_input_w": 1777.1016449306017,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.31508418328680915,
+          "angular_shape_rmse_k": 0.32710073532691764,
+          "heater_input_w": 1777.101644915217,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.10467883707397,
+        2.031407938546949
+      ],
+      "outlet_change_from_end_exchange_k": -0.026491282048425546,
+      "power_change_from_conditioning_w": -88.6368249612658,
+      "nickel_span_balance_residual_w": 3.905529410985764e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 38,
+      "reynolds": 8997.70129102178,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.19514633193983855,
+          "mean_error_k": 0.2724649164952713,
+          "angular_shape_rmse_k": 0.3667959492257236,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.17181414926119487,
+          "mean_error_k": 0.25581454217173416,
+          "angular_shape_rmse_k": 0.36721755735987976,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 6.195932655828074e-11,
+          "mean_error_k": -0.25661734741509673,
+          "angular_shape_rmse_k": 1.189271982519096,
+          "heater_input_w": 1781.539627520162,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 5.684341886080802e-14,
+          "mean_error_k": -0.2566173475831259,
+          "angular_shape_rmse_k": 0.3115890892123921,
+          "heater_input_w": 1781.5396274934646,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.144076129554056,
+        1.922952046344945
+      ],
+      "outlet_change_from_end_exchange_k": -0.023332182678643676,
+      "power_change_from_conditioning_w": -84.1988423717055,
+      "nickel_span_balance_residual_w": 1.101386715163244e-07
+    },
+    {
+      "layout": "top",
+      "source_row": 39,
+      "reynolds": 9990.021635024525,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.16499966371850405,
+          "mean_error_k": 0.24346409584533055,
+          "angular_shape_rmse_k": 0.32902954185126404,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.14418068148785324,
+          "mean_error_k": 0.22825051174798242,
+          "angular_shape_rmse_k": 0.32928648273660527,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 9.157474778476171e-11,
+          "mean_error_k": -0.21077266438603695,
+          "angular_shape_rmse_k": 1.1063677100550748,
+          "heater_input_w": 1786.3498655380588,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.21077266463819436,
+          "angular_shape_rmse_k": 0.3074537169110411,
+          "heater_input_w": 1786.349865494056,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.181245141845867,
+        1.835689310631292
+      ],
+      "outlet_change_from_end_exchange_k": -0.020818982230650818,
+      "power_change_from_conditioning_w": -79.38860435380866,
+      "nickel_span_balance_residual_w": 6.640834726567846e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 47,
+      "reynolds": 4991.437385933594,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.6854261076622379,
+          "mean_error_k": 1.4125968975266876,
+          "angular_shape_rmse_k": 1.131538024180133,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.6342903698843543,
+          "mean_error_k": 1.3876492464730983,
+          "angular_shape_rmse_k": 1.1340903002808316,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 5.059064278611913e-12,
+          "mean_error_k": -0.17394773645904613,
+          "angular_shape_rmse_k": 0.7121064961584821,
+          "heater_input_w": 2484.0016310984793,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 5.684341886080802e-14,
+          "mean_error_k": -0.1739477364706469,
+          "angular_shape_rmse_k": 0.7121064961557435,
+          "heater_input_w": 2484.001631097375,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.925989038827485,
+        3.441316850252817
+      ],
+      "outlet_change_from_end_exchange_k": -0.051135737777883605,
+      "power_change_from_conditioning_w": -152.36794592263732,
+      "nickel_span_balance_residual_w": 1.386024450766854e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 48,
+      "reynolds": 5950.620437018025,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.5105722447389098,
+          "mean_error_k": 0.7256262227632911,
+          "angular_shape_rmse_k": 0.8451887081635698,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.4697825269230407,
+          "mean_error_k": 0.703346666459917,
+          "angular_shape_rmse_k": 0.8469694952469083,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.0459189070388675e-11,
+          "mean_error_k": -0.5042340978769934,
+          "angular_shape_rmse_k": 0.5572516656239805,
+          "heater_input_w": 2498.3380412275665,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.504234097902066,
+          "angular_shape_rmse_k": 0.5572516656195178,
+          "heater_input_w": 2498.3380412247693,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.00288961786606,
+        3.0244789924225155
+      ],
+      "outlet_change_from_end_exchange_k": -0.04078971781586915,
+      "power_change_from_conditioning_w": -138.03153579355012,
+      "nickel_span_balance_residual_w": -2.5857389118755236e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 49,
+      "reynolds": 6853.757820931545,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3983113814754802,
+          "mean_error_k": 0.467341569982698,
+          "angular_shape_rmse_k": 0.6656397987144352,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.36406390569555924,
+          "mean_error_k": 0.4471434038815687,
+          "angular_shape_rmse_k": 0.666856722629484,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.8474111129762605e-11,
+          "mean_error_k": -0.5212389933632124,
+          "angular_shape_rmse_k": 0.483793013348794,
+          "heater_input_w": 2510.6857730950705,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.5212389934088151,
+          "angular_shape_rmse_k": 0.4837930133441629,
+          "heater_input_w": 2510.685773089292,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.059400156237384,
+        2.7470880982330987
+      ],
+      "outlet_change_from_end_exchange_k": -0.03424747577992093,
+      "power_change_from_conditioning_w": -125.68380392604604,
+      "nickel_span_balance_residual_w": -1.0880239642574452e-07
+    },
+    {
+      "layout": "top",
+      "source_row": 50,
+      "reynolds": 7907.448847150783,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3123693739360647,
+          "mean_error_k": 0.3174496494217796,
+          "angular_shape_rmse_k": 0.5294494067506906,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2835135165311726,
+          "mean_error_k": 0.2994270561871086,
+          "angular_shape_rmse_k": 0.5302101906876747,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 3.2514435588382185e-11,
+          "mean_error_k": -0.4794278243736301,
+          "angular_shape_rmse_k": 0.4400996140818899,
+          "heater_input_w": 2521.3389459306923,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.4794278244563846,
+          "angular_shape_rmse_k": 0.44009961408095266,
+          "heater_input_w": 2521.3389459187792,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.116711049576805,
+        2.509517934411928
+      ],
+      "outlet_change_from_end_exchange_k": -0.02885585740489205,
+      "power_change_from_conditioning_w": -115.03063109042432,
+      "nickel_span_balance_residual_w": -5.6795670388964936e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 51,
+      "reynolds": 8925.53308424629,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.25174437855827136,
+          "mean_error_k": 0.28924039038191535,
+          "angular_shape_rmse_k": 0.47122232351542664,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.22669337956364188,
+          "mean_error_k": 0.2728747860718528,
+          "angular_shape_rmse_k": 0.47168293320997895,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 5.212541509536095e-11,
+          "mean_error_k": -0.367743477364949,
+          "angular_shape_rmse_k": 0.43184535148383263,
+          "heater_input_w": 2530.8511596624458,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.36774347750086633,
+          "angular_shape_rmse_k": 0.43184535148894343,
+          "heater_input_w": 2530.8511596406756,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.16345363776041,
+        2.336652842312383
+      ],
+      "outlet_change_from_end_exchange_k": -0.02505099899462948,
+      "power_change_from_conditioning_w": -105.51841735867083,
+      "nickel_span_balance_residual_w": -3.010245563928038e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 52,
+      "reynolds": 9899.34540709886,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2130202790994531,
+          "mean_error_k": 0.27068812066835807,
+          "angular_shape_rmse_k": 0.428302201269141,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.19079641789937796,
+          "mean_error_k": 0.25568224884893215,
+          "angular_shape_rmse_k": 0.42853588571783724,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 7.787548383930698e-11,
+          "mean_error_k": -0.295692163444528,
+          "angular_shape_rmse_k": 0.42789141980942497,
+          "heater_input_w": 2536.691609638809,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.29569216365149487,
+          "angular_shape_rmse_k": 0.4278914198282642,
+          "heater_input_w": 2536.6916096024606,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.193832433286921,
+        2.2053200243070306
+      ],
+      "outlet_change_from_end_exchange_k": -0.022223861200075135,
+      "power_change_from_conditioning_w": -99.67796738230754,
+      "nickel_span_balance_residual_w": -1.7727870726957917e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 60,
+      "reynolds": 4698.132838846067,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 1.2782883625774275,
+          "mean_error_k": 3.1638189611538885,
+          "angular_shape_rmse_k": 1.1967023911737482,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 1.2118758701548131,
+          "mean_error_k": 3.1392516375815993,
+          "angular_shape_rmse_k": 1.2002252492127485,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 2.5579538487363607e-12,
+          "mean_error_k": 0.5136626424098836,
+          "angular_shape_rmse_k": 0.7082436048844203,
+          "heater_input_w": 3481.7351005245937,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": 0.5136626424047629,
+          "angular_shape_rmse_k": 0.7082436048839722,
+          "heater_input_w": 3481.735100524114,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.02777675825773,
+        4.947421902540229
+      ],
+      "outlet_change_from_end_exchange_k": -0.06641249242261438,
+      "power_change_from_conditioning_w": -249.74183925914122,
+      "nickel_span_balance_residual_w": -1.3943463272880763e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 61,
+      "reynolds": 5887.295230981584,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.887695729467282,
+          "mean_error_k": 3.0609234918947315,
+          "angular_shape_rmse_k": 2.3636122527292818,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.8406744191742064,
+          "mean_error_k": 3.0396923181780977,
+          "angular_shape_rmse_k": 2.3665201759156345,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 7.332801033044234e-12,
+          "mean_error_k": 1.0778703555081581,
+          "angular_shape_rmse_k": 1.764975992183419,
+          "heater_input_w": 3504.6956933565903,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": 1.0778703554920146,
+          "angular_shape_rmse_k": 1.764975992178658,
+          "heater_input_w": 3504.695693354762,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.982217067643797,
+        4.030517312421285
+      ],
+      "outlet_change_from_end_exchange_k": -0.04702131029307566,
+      "power_change_from_conditioning_w": -226.78124642714465,
+      "nickel_span_balance_residual_w": 4.990943125449121e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 62,
+      "reynolds": 6779.695605184875,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.7022605311998404,
+          "mean_error_k": 1.796294711338258,
+          "angular_shape_rmse_k": 1.7141420741722209,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.6634808186097416,
+          "mean_error_k": 1.7769660364452922,
+          "angular_shape_rmse_k": 1.7163401849470103,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.3528733688872308e-11,
+          "mean_error_k": 0.16546232910804312,
+          "angular_shape_rmse_k": 1.2289735629371552,
+          "heater_input_w": 3520.694148577691,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": 0.16546232907689293,
+          "angular_shape_rmse_k": 1.228973562928381,
+          "heater_input_w": 3520.6941485736884,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.045022811966692,
+        3.594702711897924
+      ],
+      "outlet_change_from_end_exchange_k": -0.038779712590098825,
+      "power_change_from_conditioning_w": -210.78279120604384,
+      "nickel_span_balance_residual_w": 3.717968866112642e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 63,
+      "reynolds": 7837.390295400411,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.5520457491809907,
+          "mean_error_k": 1.0119932953658595,
+          "angular_shape_rmse_k": 1.0912308084507867,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.5199936030900858,
+          "mean_error_k": 0.9946484943761789,
+          "angular_shape_rmse_k": 1.0927792534689171,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 2.5011104298755527e-11,
+          "mean_error_k": -0.31735390534179925,
+          "angular_shape_rmse_k": 0.7676248836352808,
+          "heater_input_w": 3536.5562431713147,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -0.3173539054017122,
+          "angular_shape_rmse_k": 0.7676248836239166,
+          "heater_input_w": 3536.5562431625694,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.098017246977832,
+        3.219211842593505
+      ],
+      "outlet_change_from_end_exchange_k": -0.0320521460909049,
+      "power_change_from_conditioning_w": -194.92069661242022,
+      "nickel_span_balance_residual_w": 1.573926056153141e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 64,
+      "reynolds": 8977.092815574939,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.4455127641812169,
+          "mean_error_k": 0.7654665286372003,
+          "angular_shape_rmse_k": 0.8016641555556095,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.41854941839011417,
+          "mean_error_k": 0.7498059550609829,
+          "angular_shape_rmse_k": 0.8026302068177972,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 4.3996806198265404e-11,
+          "mean_error_k": -0.34334275929212293,
+          "angular_shape_rmse_k": 0.62975278126117,
+          "heater_input_w": 3548.7308928906878,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 3.410605131648481e-13,
+          "mean_error_k": -0.34334275940115333,
+          "angular_shape_rmse_k": 0.6297527812544912,
+          "heater_input_w": 3548.7308928727803,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.138691556525186,
+        2.9214775745890273
+      ],
+      "outlet_change_from_end_exchange_k": -0.02696334579110271,
+      "power_change_from_conditioning_w": -182.74604689304715,
+      "nickel_span_balance_residual_w": -6.505706551251933e-08
+    },
+    {
+      "layout": "top",
+      "source_row": 65,
+      "reynolds": 9851.28016904944,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3794316289694848,
+          "mean_error_k": 0.5565476470007032,
+          "angular_shape_rmse_k": 0.5920296008639829,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.35538053997811403,
+          "mean_error_k": 0.541988653555407,
+          "angular_shape_rmse_k": 0.5924490166019852,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 6.417621989385225e-11,
+          "mean_error_k": -0.40724080737751933,
+          "angular_shape_rmse_k": 0.5847469902039987,
+          "heater_input_w": 3559.249303842741,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 3.979039320256561e-13,
+          "mean_error_k": -0.4072408075397694,
+          "angular_shape_rmse_k": 0.5847469902210348,
+          "heater_input_w": 3559.249303813817,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.172110788241739,
+        2.7447702780670884
+      ],
+      "outlet_change_from_end_exchange_k": -0.02405108899137076,
+      "power_change_from_conditioning_w": -172.22763594099388,
+      "nickel_span_balance_residual_w": -1.5860769053688273e-07
+    },
+    {
+      "layout": "bottom",
+      "source_row": 5,
+      "reynolds": 4928.310710545263,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.1444193998744936,
+          "mean_error_k": 0.030296499927861948,
+          "angular_shape_rmse_k": 0.9318080562301795,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.1583020385897953,
+          "mean_error_k": 0.04283393501780116,
+          "angular_shape_rmse_k": 0.9307721485726264,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.716671249596402e-11,
+          "mean_error_k": -0.3621932134572745,
+          "angular_shape_rmse_k": 2.1010469375587735,
+          "heater_input_w": 1826.175912595237,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.36219321350366823,
+          "angular_shape_rmse_k": 0.8192643936912392,
+          "heater_input_w": 1826.1759125905699,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.62747919879298,
+        0.8244389048215894
+      ],
+      "outlet_change_from_end_exchange_k": 0.01388263871530171,
+      "power_change_from_conditioning_w": -39.56255729663053,
+      "nickel_span_balance_residual_w": -6.233995009097271e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 12,
+      "reynolds": 4964.987278921849,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.160970414241433,
+          "mean_error_k": -0.44424452962188826,
+          "angular_shape_rmse_k": 1.4630855885083116,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.17276054496130655,
+          "mean_error_k": -0.43275428124118775,
+          "angular_shape_rmse_k": 1.4616344900263856,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.3642420526593924e-11,
+          "mean_error_k": -0.8524858075994928,
+          "angular_shape_rmse_k": 1.3416474656875672,
+          "heater_input_w": 2593.574536689735,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.8524858076336557,
+          "angular_shape_rmse_k": 1.341647465677503,
+          "heater_input_w": 2593.5745366861624,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.602666170580692,
+        1.468181916486537
+      ],
+      "outlet_change_from_end_exchange_k": 0.01179013071987356,
+      "power_change_from_conditioning_w": -42.79504033138164,
+      "nickel_span_balance_residual_w": 3.554123395588249e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 13,
+      "reynolds": 8076.935546711735,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2051893913902063,
+          "mean_error_k": 0.49238989530263666,
+          "angular_shape_rmse_k": 0.510050622880247,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2142842159781253,
+          "mean_error_k": 0.500817506518184,
+          "angular_shape_rmse_k": 0.5098626876639687,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 9.981704351957887e-11,
+          "mean_error_k": -0.08748370424066347,
+          "angular_shape_rmse_k": 0.5000285241095348,
+          "heater_input_w": 2542.9474187194173,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 4.547473508864641e-13,
+          "mean_error_k": -0.08748370452227523,
+          "angular_shape_rmse_k": 0.5000285241271192,
+          "heater_input_w": 2542.947418674161,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.753977993520975,
+        0.6137718173395278
+      ],
+      "outlet_change_from_end_exchange_k": 0.009094824587918993,
+      "power_change_from_conditioning_w": -93.42215830169926,
+      "nickel_span_balance_residual_w": -6.35900505585596e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 14,
+      "reynolds": 8764.872768076875,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.1798973649445088,
+          "mean_error_k": 0.4461252900665424,
+          "angular_shape_rmse_k": 0.48155276129708785,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.1884301674482458,
+          "mean_error_k": 0.4540099939126681,
+          "angular_shape_rmse_k": 0.48151981107062414,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.369357960356865e-10,
+          "mean_error_k": -0.07030994246755522,
+          "angular_shape_rmse_k": 0.5110750039590957,
+          "heater_input_w": 2546.9917692333984,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 4.547473508864641e-13,
+          "mean_error_k": -0.07030994285987428,
+          "angular_shape_rmse_k": 0.5110750040093107,
+          "heater_input_w": 2546.9917691655933,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.753825863318059,
+        0.5145001111187202
+      ],
+      "outlet_change_from_end_exchange_k": 0.008532802503737003,
+      "power_change_from_conditioning_w": -89.37780778771821,
+      "nickel_span_balance_residual_w": -4.104094841750339e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 21,
+      "reynolds": 5094.92225417977,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.6839392699146174,
+          "mean_error_k": 0.10725064979834542,
+          "angular_shape_rmse_k": 2.597861289048904,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.6924329420273807,
+          "mean_error_k": 0.11760913546458578,
+          "angular_shape_rmse_k": 2.595918496772302,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.0913936421275139e-11,
+          "mean_error_k": -1.4979757731159111,
+          "angular_shape_rmse_k": 2.1039960962177555,
+          "heater_input_w": 3553.071867351154,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.8421709430404007e-13,
+          "mean_error_k": -1.4979757731409695,
+          "angular_shape_rmse_k": 2.1039960962101727,
+          "heater_input_w": 3553.071867348384,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        -4.593607385489724,
+        2.3780518020001074
+      ],
+      "outlet_change_from_end_exchange_k": 0.008493672112763306,
+      "power_change_from_conditioning_w": -178.4050724325807,
+      "nickel_span_balance_residual_w": 7.208655006252229e-09
+    },
+    {
+      "layout": "bottom",
+      "source_row": 28,
+      "reynolds": 5000.9474421373925,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.48392440814222937,
+          "mean_error_k": 0.7568654868411357,
+          "angular_shape_rmse_k": 1.214285939311665,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.438194029098554,
+          "mean_error_k": 0.7306021102778999,
+          "angular_shape_rmse_k": 1.216230553765867,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 6.59383658785373e-12,
+          "mean_error_k": -0.4395127510544796,
+          "angular_shape_rmse_k": 2.128733246574012,
+          "heater_input_w": 1753.8107425503708,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": -1.8091706692757725e-06,
+          "mean_error_k": -0.4395172462996773,
+          "angular_shape_rmse_k": 0.873516845607954,
+          "heater_input_w": 1753.8103240998107,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.920751705726394,
+        2.6558807878898048
+      ],
+      "outlet_change_from_end_exchange_k": -0.045730379043675384,
+      "power_change_from_conditioning_w": -111.92772734149662,
+      "nickel_span_balance_residual_w": -7.180506145232357e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 29,
+      "reynolds": 5992.9894388111825,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3676896572217174,
+          "mean_error_k": 0.6651572162540068,
+          "angular_shape_rmse_k": 0.746746350590922,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.33076838869203584,
+          "mean_error_k": 0.6419541114819651,
+          "angular_shape_rmse_k": 0.7480650540424433,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.3301360013429075e-11,
+          "mean_error_k": -0.2721635398782733,
+          "angular_shape_rmse_k": 1.6494883644908904,
+          "heater_input_w": 1762.4189184964741,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 0.0,
+          "mean_error_k": -0.2721635399123225,
+          "angular_shape_rmse_k": 0.507335402023549,
+          "heater_input_w": 1762.4189184927363,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.997328493529413,
+        2.3774252903169892
+      ],
+      "outlet_change_from_end_exchange_k": -0.03692126852968158,
+      "power_change_from_conditioning_w": -103.31955139539332,
+      "nickel_span_balance_residual_w": -2.718024916248396e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 30,
+      "reynolds": 6850.338465620306,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3003460660538053,
+          "mean_error_k": 0.5833119448218724,
+          "angular_shape_rmse_k": 0.5359243664880506,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2686777032175769,
+          "mean_error_k": 0.562367769163321,
+          "angular_shape_rmse_k": 0.536821798534535,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 2.2225776774575934e-11,
+          "mean_error_k": -0.19875649998513722,
+          "angular_shape_rmse_k": 1.4003339409129052,
+          "heater_input_w": 1768.4453039729924,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.19875650004289488,
+          "angular_shape_rmse_k": 0.3890692997517088,
+          "heater_input_w": 1768.4453039658283,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.053006138900688,
+        2.2055470096141376
+      ],
+      "outlet_change_from_end_exchange_k": -0.031668362836228425,
+      "power_change_from_conditioning_w": -97.29316591887505,
+      "nickel_span_balance_residual_w": -1.8961600289912894e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 31,
+      "reynolds": 8032.428780249716,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.24250903947375946,
+          "mean_error_k": 0.5021818559800787,
+          "angular_shape_rmse_k": 0.39209921263298186,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.21602463718704712,
+          "mean_error_k": 0.4838398513053714,
+          "angular_shape_rmse_k": 0.3925102556681824,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 4.0529357647756115e-11,
+          "mean_error_k": -0.14428433904699509,
+          "angular_shape_rmse_k": 1.1630584961437251,
+          "heater_input_w": 1772.8303492609618,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.14428433915505914,
+          "angular_shape_rmse_k": 0.36247329689746194,
+          "heater_input_w": 1772.8303492454747,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.115070544984764,
+        2.031425075604295
+      ],
+      "outlet_change_from_end_exchange_k": -0.02648440228671234,
+      "power_change_from_conditioning_w": -92.90812063090561,
+      "nickel_span_balance_residual_w": 3.875970833178144e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 32,
+      "reynolds": 8908.145131451969,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2146359855416904,
+          "mean_error_k": 0.44398611695474227,
+          "angular_shape_rmse_k": 0.3503727035180334,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.19102894543243565,
+          "mean_error_k": 0.4271798326170047,
+          "angular_shape_rmse_k": 0.35048561151234964,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 5.968558980384842e-11,
+          "mean_error_k": -0.13718710689358696,
+          "angular_shape_rmse_k": 1.0293857385121707,
+          "heater_input_w": 1774.0928463388732,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.1371871070551265,
+          "angular_shape_rmse_k": 0.38489904674458936,
+          "heater_input_w": 1774.0928463134403,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.147103328232966,
+        1.9326734773399468
+      ],
+      "outlet_change_from_end_exchange_k": -0.02360704010925474,
+      "power_change_from_conditioning_w": -91.64562355299427,
+      "nickel_span_balance_residual_w": 1.1530755728017539e-07
+    },
+    {
+      "layout": "bottom",
+      "source_row": 33,
+      "reynolds": 9858.496832750541,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.1882783982047158,
+          "mean_error_k": 0.38335297475462937,
+          "angular_shape_rmse_k": 0.34035334879321777,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.16717026239086863,
+          "mean_error_k": 0.36797239897878836,
+          "angular_shape_rmse_k": 0.34025558681210716,
+          "heater_input_w": 1865.7384698918675,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 8.736833478906192e-11,
+          "mean_error_k": -0.13409476845277388,
+          "angular_shape_rmse_k": 0.9178287600504685,
+          "heater_input_w": 1776.372526416245,
+          "applied_mixing_ratio": 0.0
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.13409476869309836,
+          "angular_shape_rmse_k": 0.41549466364784343,
+          "heater_input_w": 1776.372526374816,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.173292172503416,
+        1.845645013418014
+      ],
+      "outlet_change_from_end_exchange_k": -0.021108135813847184,
+      "power_change_from_conditioning_w": -89.36594347562254,
+      "nickel_span_balance_residual_w": 7.087123776727822e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 41,
+      "reynolds": 4947.282954667442,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.6776969857684776,
+          "mean_error_k": 0.6046259236774887,
+          "angular_shape_rmse_k": 2.191270525420018,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.6263513840355017,
+          "mean_error_k": 0.5797972670478752,
+          "angular_shape_rmse_k": 2.1939924759998224,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 4.888534022029489e-12,
+          "mean_error_k": -0.9610919155651819,
+          "angular_shape_rmse_k": 1.7313257472076446,
+          "heater_input_w": 2487.09180260216,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -0.9610919155763232,
+          "angular_shape_rmse_k": 1.731325747204393,
+          "heater_input_w": 2487.091802601103,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.855601637521463,
+        3.4544059142795653
+      ],
+      "outlet_change_from_end_exchange_k": -0.051345601732975865,
+      "power_change_from_conditioning_w": -149.2777744189566,
+      "nickel_span_balance_residual_w": 1.5368186723208055e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 42,
+      "reynolds": 5847.275318860116,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.52015153273436,
+          "mean_error_k": 0.6903359154158153,
+          "angular_shape_rmse_k": 1.2851364013257283,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.4787263430177404,
+          "mean_error_k": 0.6679645201414388,
+          "angular_shape_rmse_k": 1.2871289278352362,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 9.777068044058979e-12,
+          "mean_error_k": -0.5581004073660267,
+          "angular_shape_rmse_k": 0.9332890656570425,
+          "heater_input_w": 2498.344273027052,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 5.684341886080802e-14,
+          "mean_error_k": -0.5581004073894036,
+          "angular_shape_rmse_k": 0.9332890656508495,
+          "heater_input_w": 2498.344273024483,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.9387651778531705,
+        3.0536571838295603
+      ],
+      "outlet_change_from_end_exchange_k": -0.04142518971661957,
+      "power_change_from_conditioning_w": -138.02530399406442,
+      "nickel_span_balance_residual_w": -7.883954822318628e-09
+    },
+    {
+      "layout": "bottom",
+      "source_row": 43,
+      "reynolds": 6812.002016462449,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.4148676112730527,
+          "mean_error_k": 0.6648836490404051,
+          "angular_shape_rmse_k": 0.8227675195696773,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.3805612356953816,
+          "mean_error_k": 0.6447272778392422,
+          "angular_shape_rmse_k": 0.824103863202397,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 1.807620719773695e-11,
+          "mean_error_k": -0.36400745857633393,
+          "angular_shape_rmse_k": 0.5924246470962454,
+          "heater_input_w": 2506.232524346794,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.36400745862084705,
+          "angular_shape_rmse_k": 0.5924246470887493,
+          "heater_input_w": 2506.232524341177,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.01030201806126,
+        2.7510272992858207
+      ],
+      "outlet_change_from_end_exchange_k": -0.03430637557767113,
+      "power_change_from_conditioning_w": -130.1370526743226,
+      "nickel_span_balance_residual_w": -1.1231850294279866e-07
+    },
+    {
+      "layout": "bottom",
+      "source_row": 44,
+      "reynolds": 7982.912764377048,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.3270420897936219,
+          "mean_error_k": 0.5849187014327034,
+          "angular_shape_rmse_k": 0.5686418890201145,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2986843125258929,
+          "mean_error_k": 0.5671507115181053,
+          "angular_shape_rmse_k": 0.569289932059425,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 3.387867764104158e-11,
+          "mean_error_k": -0.25146164475574057,
+          "angular_shape_rmse_k": 0.5006942707802766,
+          "heater_input_w": 2514.5965252353617,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.7053025658242404e-13,
+          "mean_error_k": -0.25146164484225625,
+          "angular_shape_rmse_k": 0.5006942707817711,
+          "heater_input_w": 2514.596525222808,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.071271583846439,
+        2.4876572708562894
+      ],
+      "outlet_change_from_end_exchange_k": -0.028357777267729034,
+      "power_change_from_conditioning_w": -121.77305178575489,
+      "nickel_span_balance_residual_w": -5.3842995839659125e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 45,
+      "reynolds": 8845.390169856411,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.2898248661737739,
+          "mean_error_k": 0.5398105001438248,
+          "angular_shape_rmse_k": 0.49318318604762723,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.26465826006636917,
+          "mean_error_k": 0.5234291445606516,
+          "angular_shape_rmse_k": 0.493393456163707,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 5.064748620497994e-11,
+          "mean_error_k": -0.2158151997104293,
+          "angular_shape_rmse_k": 0.5197591084961886,
+          "heater_input_w": 2515.9394521395216,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -0.21581519984224448,
+          "angular_shape_rmse_k": 0.5197591085132812,
+          "heater_input_w": 2515.9394521185727,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.115485512934587,
+        2.3419286888863606
+      ],
+      "outlet_change_from_end_exchange_k": -0.025166606107404732,
+      "power_change_from_conditioning_w": -120.43012488159502,
+      "nickel_span_balance_residual_w": -3.162540451739915e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 46,
+      "reynolds": 9792.31403797051,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.25071699061237496,
+          "mean_error_k": 0.47237949194722734,
+          "angular_shape_rmse_k": 0.4738840779711175,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.2283667298646037,
+          "mean_error_k": 0.45734305107391054,
+          "angular_shape_rmse_k": 0.4737753650975357,
+          "heater_input_w": 2636.3695770211166,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 7.51469997339882e-11,
+          "mean_error_k": -0.19343068964171076,
+          "angular_shape_rmse_k": 0.5602883197855789,
+          "heater_input_w": 2520.2765247131024,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 2.2737367544323206e-13,
+          "mean_error_k": -0.19343068984119802,
+          "angular_shape_rmse_k": 0.5602883198258044,
+          "heater_input_w": 2520.2765246784156,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.138507232779691,
+        2.2106565901397697
+      ],
+      "outlet_change_from_end_exchange_k": -0.022350260747771244,
+      "power_change_from_conditioning_w": -116.0930523080142,
+      "nickel_span_balance_residual_w": -1.8781520338961855e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 54,
+      "reynolds": 4676.970618846108,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 1.1537692870455771,
+          "mean_error_k": 0.2826050576933265,
+          "angular_shape_rmse_k": 5.7810463279401425,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 1.0889241576247741,
+          "mean_error_k": 0.2590230941843193,
+          "angular_shape_rmse_k": 5.785177720870214,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 2.5579538487363607e-12,
+          "mean_error_k": -2.106927363394329,
+          "angular_shape_rmse_k": 5.087049603762692,
+          "heater_input_w": 3506.577981297167,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 1.1368683772161603e-13,
+          "mean_error_k": -2.106927363399464,
+          "angular_shape_rmse_k": 5.087049603761219,
+          "heater_input_w": 3506.577981296694,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        7.722530613721853,
+        4.917505394177041
+      ],
+      "outlet_change_from_end_exchange_k": -0.064845129420803,
+      "power_change_from_conditioning_w": -224.89895848656806,
+      "nickel_span_balance_residual_w": -1.7485035641584545e-08
+    },
+    {
+      "layout": "bottom",
+      "source_row": 55,
+      "reynolds": 9802.953291628355,
+      "results": {
+        "nominal": {
+          "outlet_error_k": 0.39877172618378154,
+          "mean_error_k": 0.7446252491558502,
+          "angular_shape_rmse_k": 0.6465188958435129,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "end_exchange": {
+          "outlet_error_k": 0.37467690004615406,
+          "mean_error_k": 0.7300791333271519,
+          "angular_shape_rmse_k": 0.6466529448161673,
+          "heater_input_w": 3731.476939783735,
+          "applied_mixing_ratio": 0.38
+        },
+        "outlet_conditioned": {
+          "outlet_error_k": 6.31530383543577e-11,
+          "mean_error_k": -0.2676011683510495,
+          "angular_shape_rmse_k": 0.7155033421714985,
+          "heater_input_w": 3551.3506083963534,
+          "applied_mixing_ratio": 0.38
+        },
+        "conditioned_fixed_mixing": {
+          "outlet_error_k": 3.979039320256561e-13,
+          "mean_error_k": -0.26760116851067534,
+          "angular_shape_rmse_k": 0.7155033421972558,
+          "heater_input_w": 3551.3506083680086,
+          "applied_mixing_ratio": 0.38
+        }
+      },
+      "unheated_exchange_w": [
+        8.135137174025477,
+        2.7484333430419534
+      ],
+      "outlet_change_from_end_exchange_k": -0.02409482613762748,
+      "power_change_from_conditioning_w": -180.12633138738147,
+      "nickel_span_balance_residual_w": -1.6248668543994427e-07
+    }
+  ]
+}

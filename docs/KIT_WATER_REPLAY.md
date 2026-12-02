@@ -26,6 +26,10 @@ energy appears at comparison start and in diagnostic frames and contributes
 to the model energy balance over calorimetry intervals. With storage active,
 diagnostics also separate the input to each plate from the flow received by
 its next sector.
+Set `heater_axial_conductance_w_k` to model direct heat exchange between the
+two bodies in each sector. It defaults to zero. Diagnostic frames then include
+`modeled_axial_heat_flow_by_sector_w` in sector order, with positive values
+indicating heat transfer downstream.
 [Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
 Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
 `heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,
@@ -35,6 +39,17 @@ uniform temperature equal to the first active inlet sample. Use the measured
 uniform initial temperature if it differs. The replay initializes both the
 water inventory and solid temperatures from this uniform value.
 
+The optional `unheated_ambient_heat_transfer_coefficients_w_m2_k` pair gives
+the effective upstream and downstream exterior coefficients. Replay applies
+both against the shared ambient temperature and includes the resulting exchange
+in the modeled energy loss. [Unheated exterior boundary](KIT_WATER_RIG.md#unheated-exterior-heat-exchange)
+
+Use optional `nickel_dimensions` to replay the instrumented tube with measured
+diameters. The telemetry power channels retain their recorded values in watts.
+The default `nickel_wall_profile="drawn"` uses the end stubs and shoulders for
+the nickel energy balance. Use `"uniform"` to replay with a constant wall thickness.
+[Dimensions and thermocouple geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
 Set `angular_mixing_model` to `kit_buoyancy` to use the optional directional
 screen for lower-half electrical heating. The replay follows contact heat
 through switch-off and reports the selected model in `settings`. Its default
@@ -43,14 +58,14 @@ is `uniform_film`.
 
 Set `angular_mixing_model="specified_ratio"` and supply
 `angular_fluid_mixing_ratio` between 0 and 1 to apply a fixed coefficient to
-the replay of all six recorded power channels. Choose the coefficient from
+the replay of the recorded power channels. Choose the coefficient from
 calibration or for a sensitivity comparison. The replay reports it under
 `settings` and reports the applied value by plane when diagnostics are enabled.
 
 ### Recorded operating history
 
 Set `prehistory_duration_s` to replay the recorded inlet temperature, mass flow
-and six electrical power channels before the comparison starts. The default of
+and electrical power channels before the comparison starts. The default of
 zero starts the physical solve at comparison time zero. With a setting of 32 s,
 the solve starts at aligned time −32 s and advances continuously through time zero.
 Each driver requires one aligned sample at or before that earlier start.
@@ -75,7 +90,8 @@ is available. Values and uncertainty use the units in the channel name.
 | --- | --- | --- |
 | `water.inlet_temperature_k` | K | Required input |
 | `water.mass_flow_kg_s` | kg/s | Required input |
-| `heater.1.power_w` through `heater.6.power_w` | W | Six required electrical inputs, including idle channels |
+| `heater.1.power_w` through `heater.6.power_w` | W | Six sector totals, including idle channels |
+| `heater.2.piece.1.power_w` | W | One of twelve axial piece inputs. Use all six sectors and both pieces, including idle channels. |
 | `water.outlet_temperature_k` | K | Bulk temperature at the modeled nickel outlet |
 | `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
@@ -83,19 +99,36 @@ is available. Values and uncertainty use the units in the channel name.
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
+| `pressure.reduced_nickel_span_pa` | Pa | Virtual nickel differential with the reference unheated nickel straight loss removed. |
+| `pressure.reduced_taps_pa` | Pa | Virtual workbook-style tap differential with the reference nickel and stainless straight losses removed. Requires both pressure adapters. |
 
 PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
 PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
 [Rig geometry](KIT_WATER_RIG.md#geometry-and-observations)
 
+Use one heater power format for each recording. Sector totals split evenly.
+Piece channels drive the corresponding aluminum body. Each required power
+channel needs a value at or before replay start, including prehistory. The
+settings report the selected format. Replay diagnostics preserve a change
+in allocation at constant total watts and include piece command and contact
+powers at each sampled time. [Axial power-allocation V&V](../verification/kit_water_heater_pieces/summary.md)
+
 Pressure uses positive upstream
 minus downstream sign. A pressure observation must refer to the same span as
-its channel. For raw taps supply `pressure_taps.upstream_adapter` and
+its channel. For either tap channel supply `pressure_taps.upstream_adapter` and
 `pressure_taps.downstream_adapter`. Each adapter requires
 `tap_bore_diameter_m` and `straight_length_m` and can also include
 `absolute_roughness_m` and `local_loss_coefficient`. The raw tap model adds these
 losses and area-change static heads to the instantaneous nickel pressure drop.
 This pressure calculation is quasi-steady and has no pressure-sensor dynamics.
+
+Set `pressure_friction_model` and, for Colebrook, `nickel_absolute_roughness_m`
+to choose the nickel friction closure. Replay records both settings. For
+a reduced pressure channel with a configured sensor response, replay filters
+the underlying differential first, then removes the reference straight
+losses at the observation time. The inertia option uses the physical span
+that feeds the channel.
+[Pressure calculation and reduction](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
 
 ## Post-mixer outlet
 
@@ -114,6 +147,21 @@ mass using the recorded flow, and interpolates the nickel outlet history in
 that mass coordinate. The path begins at the uniform initial run temperature
 and carries through any prehistory. The model omits heat exchange and residence
 time spread within the installed path.
+
+With `limited_remap` or `superbee_remap` as the `advection_scheme` and
+`outlet_temperature_model="advected_face"`, both remap half-steps deliver
+the same ordered enthalpy parcels used by the nickel energy balance. The
+post-mixer path displaces those parcels by their mass, preserving each parcel's
+enthalpy integral and any jumps across parcel boundaries. At sample times, the
+nickel channel reports the trailing parcel at the exit. The sensor response
+still integrates the indicated temperature using the internal time steps.
+[Outlet transport V&V](../verification/kit_water_outlet_observation/summary.md)
+
+The optional axial dispersion model applies inside the nickel tube. Set
+`axial_thermal_diffusivity_m2_s` for a constant coefficient or
+`axial_dispersion_model="taylor"` for the long-pipe tracer sensitivity.
+Diagnostic frames report the diffusivity used for the preceding solver step,
+with the initial value at the start. [Water heat dispersion](KIT_WATER_RIG.md#axial-water-heat-dispersion)
 
 The output `outlet_transport` records the supplied liquid volume, the calculated
 inventory, its residence time at the first recorded flow, and the physical
@@ -204,6 +252,11 @@ temperature update times do not introduce additional flow knots. The initial
 flow uses the last sample at or before the simulation start and the next
 sample within the interval. The default `hold` uses the most recent sample.
 
+A positive `film_flow_time_constant_s` adds lag to the water-side convection
+response. It uses the aligned flow driver throughout prehistory and comparison,
+and the report records the setting under `settings`. The default is zero.
+[Film response and independent V&V](KIT_WATER_RIG.md#flow-ramps-and-inertial-pressure)
+
 Use `pressure_observation_model="lumped_inertial"` with linear flow to
 match recorded pressure against the quasi-steady loss plus the signed
 inertia term for each channel. The default `quasi_steady` uses the pressure
@@ -236,7 +289,7 @@ that far apart. It reports the included intervals and the durations excluded
 for measurement gaps or outlet temperatures outside the water-property table.
 The existing `maximum_input_hold_s` can limit the age of all driver inputs.
 
-The electrical input is the integral of the six recorded power values, held
+The electrical input is the integral of the recorded power values, held
 between updates. If those channels contain controller setpoints, this term
 represents commanded electrical energy. The net water energy is the integral of mass flow times the
 difference between outlet and inlet specific enthalpy. The calculation uses

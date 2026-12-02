@@ -34,6 +34,26 @@
   let kitRun;
   let kitReplay;
 
+  function kitRigPayload(form) {
+    const payload = formPayload(form);
+    const { nickel_inner_diameter_mm: inner, nickel_outer_diameter_mm: outer } = payload;
+    delete payload.nickel_inner_diameter_mm;
+    delete payload.nickel_outer_diameter_mm;
+    if (inner || outer) {
+      payload.nickel_dimensions = { inner_diameter_m: inner ? Number(inner) / 1000 : 0.0171 };
+      if (outer) payload.nickel_dimensions.outer_diameter_m = Number(outer) / 1000;
+    }
+    const { upstream_ambient_coefficient: upstream, downstream_ambient_coefficient: downstream } = payload;
+    delete payload.upstream_ambient_coefficient;
+    delete payload.downstream_ambient_coefficient;
+    if (upstream || downstream) {
+      payload.unheated_ambient_heat_transfer_coefficients_w_m2_k = [Number(upstream || 0), Number(downstream || 0)];
+    }
+    if (payload.outlet_calorimetry_temperature_k === "") delete payload.outlet_calorimetry_temperature_k;
+    if (payload.heater_input_gain === "") delete payload.heater_input_gain;
+    return payload;
+  }
+
   function renderKitReplayChannel() {
     const name = byId("kit-water-replay-channel").value;
     const channel = kitReplay?.channels.find((candidate) => candidate.channel === name);
@@ -106,9 +126,20 @@
     drawKitGeometry(byId("kit-water-replay-geometry"), details.geometry, null, active);
     byId("kit-water-replay-frame-command").textContent = formatValue(frame.commanded_electrical_power_w, "power_w");
     byId("kit-water-replay-frame-contact").textContent = formatValue(frame.modeled_nickel_contact_power_w, "power_w");
+    const pieceTelemetry = kitReplay.settings?.heater_command_layout === "axial_pieces";
+    byId("kit-water-replay-piece-power").hidden = !pieceTelemetry;
+    byId("kit-water-replay-piece-contact").hidden = !pieceTelemetry;
+    if (pieceTelemetry) {
+      const pieceTotals = (pieces) => pieces.map((row) => formatValue(row.reduce((sum, power) => sum + power, 0), "power_w")).join(" · ");
+      byId("kit-water-replay-frame-piece-power").textContent = pieceTotals(frame.commanded_power_by_piece_w);
+      byId("kit-water-replay-frame-piece-contact").textContent = pieceTotals(frame.modeled_contact_power_by_piece_w);
+    }
     byId("kit-water-replay-frame-storage").textContent = formatValue(frame.modeled_stored_heater_energy_j, "energy_j");
     byId("kit-water-replay-separator").hidden = !(kitReplay.settings?.heater_separator_heat_capacity_j_k > 0);
     byId("kit-water-replay-frame-separator").textContent = formatValue(frame.modeled_stored_separator_energy_j, "energy_j");
+    const axialFlows = frame.modeled_axial_heat_flow_by_sector_w;
+    byId("kit-water-replay-axial").hidden = axialFlows == null;
+    byId("kit-water-replay-frame-axial").textContent = axialFlows?.map((power) => formatValue(power, "power_w")).join(" · ") ?? "—";
     const inertia = frame.flow_inertia;
     byId("kit-water-replay-frame-inertia").hidden = inertia == null;
     if (inertia) {
@@ -162,7 +193,10 @@
     const end = x(geometry.heating_start_m + geometry.effective_heated_length_m);
     svg.setAttribute("viewBox", "0 0 700 106");
     svg.replaceChildren();
-    add("rect", { class: "kit-rig-tube", x: 28, y: 39, width: 644, height: 17, rx: 3 });
+    for (const [from, to, diameter] of geometry.drawn_outer_diameter_spans_m ?? [[0, geometry.nickel_length_m, 0.0196]]) {
+      const height = 17 * diameter / 0.0196;
+      add("rect", { class: "kit-rig-tube", x: x(from), y: 47.5 - height / 2, width: x(to) - x(from), height });
+    }
     add("rect", { class: "kit-rig-heated", x: start, y: 39, width: end - start, height: 17 });
     for (const plane of geometry.wall_planes) {
       const position = x(plane.from_nickel_inlet_m);
@@ -235,7 +269,8 @@
 
     "kit-water-rig-form": ["/api/v1/kit-water-rig", (data) => {
       kitRun = data;
-      scoped("kit-water-rig", { ...data, ...data.pressure_reduction,
+      byId("kit-outlet-calorimetry-result").hidden = data.outlet_calorimetry == null;
+      scoped("kit-water-rig", { ...data, ...data.pressure_reduction, ...data.outlet_calorimetry,
         kit_outlet_temperature_k: data.downstream_unheated.outlet.temperature_k });
       const selection = byId("kit-water-plane");
       const previous = Number(selection.value) || 9;
@@ -256,7 +291,7 @@
         [[...pressure(data.downstream_unheated, end), { x: geometry.nickel_length_m, p: data.downstream_unheated.outlet.pressure_pa / 1000 }], "x", "p", "reference"],
       ], { xLabel: "x (m, nikel boru girişi)", yLabel: "p (kPa)" });
     }, (form) => {
-      const payload = formPayload(form);
+      const payload = kitRigPayload(form);
       if (payload.heater_layout === "individual") {
         payload.heater_powers_w = new FormData(form).getAll("sector_power_w").map(Number);
         delete payload.sector_power_w;
@@ -272,13 +307,16 @@
       const formatPowers = (powers) => powers?.map((power) => formatValue(Number(power.toFixed(2)) || 0, "power_w")).join(" · ");
       scoped("kit-water-transient", { ...data, ...last, ...heater, buoyancy_rayleigh_to_threshold_ratio: rayleighRatio,
         contact_power_by_sector_text: formatPowers(heater?.contact_power_by_sector_w),
-        separator_heat_flow_text: formatPowers(heater?.separator_heat_flow_by_interface_w) });
+        separator_heat_flow_text: formatPowers(heater?.separator_heat_flow_by_interface_w),
+        axial_heat_flow_text: formatPowers(heater?.axial_heat_flow_by_sector_w) });
       byId("kit-transient-rayleigh-result").hidden = rayleighRatio == null;
       byId("kit-transient-specified-mixing").hidden = data.angular_fluid_mixing_ratio == null;
+      byId("kit-transient-dispersion-result").hidden = !(last.applied_axial_diffusivity_m2_s > 0);
       const electrical = Boolean(last.electrical_heaters);
       byId("kit-heater-stored-result").hidden = !electrical;
       byId("kit-heater-sector-contact-result").hidden = !electrical;
       byId("kit-heater-separator-result").hidden = heater?.separator_heat_flow_by_interface_w == null;
+      byId("kit-heater-axial-result").hidden = heater?.axial_heat_flow_by_sector_w == null;
       byId("kit-heater-separator-energy").hidden = !(data.heater_separator_heat_capacity_j_k > 0);
       byId("kit-water-heater-power-figure").hidden = !electrical;
       const timeline = data.frames.map((frame) => {
@@ -304,7 +342,7 @@
         ], { xLabel: "t (s)", yLabel: "Güç (kW)" });
       }
     }, (form) => {
-      const payload = formPayload(form);
+      const payload = kitRigPayload(form);
       if ("sector_contact_resistance" in payload) {
         payload.heater_contact_resistances_by_sector_m2_k_w = new FormData(form).getAll("sector_contact_resistance").map(Number);
         delete payload.sector_contact_resistance;
@@ -450,6 +488,14 @@
     sectorPowers.querySelectorAll("input").forEach((input) => { input.disabled = !individual; });
   });
   const kitHeaterMode = byId("kit-water-transient-form")?.elements.namedItem("heater_input_mode");
+  const kitAdvection = byId("kit-water-transient-form")?.elements.namedItem("advection_scheme");
+  kitAdvection?.addEventListener("change", () => {
+    kitAdvection.form.elements.namedItem("outlet_temperature_model").disabled = kitAdvection.value === "implicit_upwind";
+  });
+  const kitDispersionModel = byId("kit-water-transient-form")?.elements.namedItem("axial_dispersion_model");
+  kitDispersionModel?.addEventListener("change", () => {
+    kitDispersionModel.form.elements.namedItem("axial_thermal_diffusivity_m2_s").disabled = kitDispersionModel.value === "taylor";
+  });
   const kitContactMode = byId("kit-contact-mode");
   function syncKitContact() {
     const electrical = kitHeaterMode.value === "electrical";
@@ -461,6 +507,7 @@
     kitHeaterMode.form.elements.namedItem("heater_contact_resistance_m2_k_w").disabled = !electrical || individual;
     kitHeaterMode.form.elements.namedItem("heater_separator_conductance_w_k").disabled = !electrical;
     kitHeaterMode.form.elements.namedItem("heater_separator_heat_capacity_j_k").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_axial_conductance_w_k").disabled = !electrical;
     byId("kit-heater-separator-control").hidden = !electrical;
     byId("kit-heater-contact-note").hidden = !electrical || individual;
   }

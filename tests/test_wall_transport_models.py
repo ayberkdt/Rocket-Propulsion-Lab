@@ -44,6 +44,8 @@ class WallTransportTableTests(unittest.TestCase):
             with self.subTest(fluid=case["fluid"], temperature=case["temperature_k"], pressure=case["pressure_pa"]):
                 isobar = wall_fluid_isobar(case["fluid"], case["pressure_pa"])
                 actual = isobar.at_temperature(case["temperature_k"])
+                self.assertEqual(isobar.enthalpy_at_temperature(case["temperature_k"]), actual.enthalpy_j_kg)
+                self.assertEqual(isobar.viscosity_at_temperature(case["temperature_k"]), actual.viscosity_pa_s)
                 for value, reference, tolerance in zip(astuple(actual), case["values"], tolerances, strict=True):
                     self.assertAlmostEqual(value / reference, 1, delta=tolerance)
                 self.assertAlmostEqual(isobar.temperature_at_enthalpy(actual.enthalpy_j_kg), case["temperature_k"])
@@ -58,6 +60,11 @@ class WallTransportTableTests(unittest.TestCase):
                            wall_transport_tp("carbon_dioxide", 300.0, 1e5).viscosity_pa_s)
         with self.assertRaises(DomainError):
             wall_transport_tp("water", 370.1, 1e5)
+        isobar = wall_fluid_isobar("water", 1e5)
+        for temperature in isobar.info.temperature_bounds_k:
+            state = isobar.at_temperature(temperature)
+            self.assertEqual(isobar.enthalpy_at_temperature(temperature), state.enthalpy_j_kg)
+            self.assertEqual(isobar.viscosity_at_temperature(temperature), state.viscosity_pa_s)
         with self.assertRaises(DomainError):
             wall_transport_tp("water", 300.0, 99999.0)
         with self.assertRaises(InputError):

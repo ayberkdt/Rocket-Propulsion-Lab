@@ -132,7 +132,7 @@ The outlet wall RMSE uses the sensor time constant and mount fraction from the p
 | B | 64 | 3.744 | 80% | -4.08 s | 44.54 s | 0.654 K | 0.320 K |
 | B | 64 | 3.744 | 100% | -3.87 s | 42.72 s | 0.639 K | 0.394 K |
 | B | 64 | 3.744 | 120% | -3.76 s | 41.54 s | 0.635 K | 0.456 K |
-| B | 64 | 4.000 | thermal entry | -3.15 s | 44.05 s | 0.530 K | 0.331 K |
+| B | 64 | 4.000 | thermal entry | -3.15 s | 44.04 s | 0.530 K | 0.331 K |
 | B | 128 | 4.000 | 80% | -3.29 s | 45.33 s | 0.543 K | 0.301 K |
 | B | 128 | 4.000 | 100% | -3.08 s | 43.37 s | 0.525 K | 0.355 K |
 | B | 128 | 4.000 | 120% | -2.97 s | 41.87 s | 0.523 K | 0.410 K |
@@ -146,13 +146,13 @@ The outlet wall RMSE uses the sensor time constant and mount fraction from the p
 | C | 64 | 3.744 | 80% | -2.81 s | 68.40 s | 0.663 K | 0.543 K |
 | C | 64 | 3.744 | 100% | -2.35 s | 65.78 s | 0.638 K | 0.624 K |
 | C | 64 | 3.744 | 120% | -2.06 s | 63.67 s | 0.637 K | 0.698 K |
-| C | 64 | 4.000 | thermal entry | -1.19 s | 67.99 s | 0.485 K | 0.559 K |
+| C | 64 | 4.000 | thermal entry | -1.20 s | 67.96 s | 0.486 K | 0.559 K |
 | C | 128 | 4.000 | 80% | -1.57 s | 70.05 s | 0.518 K | 0.529 K |
 | C | 128 | 4.000 | 100% | -1.07 s | 67.07 s | 0.492 K | 0.582 K |
 | C | 128 | 4.000 | 120% | -0.76 s | 64.82 s | 0.499 K | 0.645 K |
 | C | 128 | 3.744 | 80% | -2.70 s | 67.47 s | 0.664 K | 0.574 K |
 | C | 128 | 3.744 | 100% | -2.23 s | 64.63 s | 0.647 K | 0.670 K |
 | C | 128 | 3.744 | 120% | -1.95 s | 62.31 s | 0.653 K | 0.751 K |
-| C | 128 | 4.000 | thermal entry | -1.05 s | 66.93 s | 0.492 K | 0.585 K |
+| C | 128 | 4.000 | thermal entry | -1.05 s | 66.92 s | 0.492 K | 0.585 K |
 
 [Run-level measurements and predictions](evidence.json) · [Experiment, §3](https://eta-publications.lbl.gov/sites/default/files/wetter_-_dynamic_equation.pdf) · [Published data](https://simulationresearch.lbl.gov/modelica/releases/v12.1.0/help/Buildings_Fluid_FixedResistances_Validation_PlugFlowPipes_Data.html)

@@ -1,0 +1,1166 @@
+{
+  "isothermal_source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+    "sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 60,
+    "pdf_page": 78,
+    "figure": "3.10, upper panel, blue water series",
+    "bulk_temperature_k": 293.15,
+    "horizontal_axis": "Darcy factor from Eq. (2.22), inverted to infer Reynolds number",
+    "vertical_axis": "Experimental Darcy friction factor",
+    "one_figure_coordinate_step_pt": 0.24
+  },
+  "heated_source": {
+    "title": "Heat transfer and pressure drop data of a turbulent tube flow of water and GaInSn with azimuthally inhomogeneous heat flux",
+    "authors": "Tim Laube, Benjamin Dietrich, Luca Marocco, Thomas Wetzel",
+    "doi": "10.35097/1421",
+    "url": "https://doi.org/10.35097/1421",
+    "licence": "CC BY-NC 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "workbook_sha256": "c773da623ca97d6dc7d934d9f167891ef36a3f2af2718fa5afe40313e40286a7",
+    "sheet": "water_hom. heat flux",
+    "article_sha256": "eaf64d4324b82fca68579be5c20f6658648e4ee22e30a9b921d3268ce2d9b553",
+    "thesis_url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
+  },
+  "isothermal": [
+    {
+      "reynolds": 4213.5187555401035,
+      "experimental_darcy_factor": 0.04177382493000753,
+      "plotted_half_interval": 0.008514417180508682,
+      "figure_x_pt": 206.4,
+      "figure_y_pt": 98.639008,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.040699379192373306,
+          "heated_pressure_difference_from_steady_pa": 9.627588781313534e-06
+        },
+        "blasius": {
+          "darcy_factor": 0.03927129674346187,
+          "heated_pressure_difference_from_steady_pa": 5.135734525651969e-06
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.03929997012798549,
+          "heated_pressure_difference_from_steady_pa": 7.511712112773239e-06
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.03939071731861338,
+          "heated_pressure_difference_from_steady_pa": 7.462866506102728e-06
+        }
+      }
+    },
+    {
+      "reynolds": 6238.176522280812,
+      "experimental_darcy_factor": 0.03778270615003341,
+      "plotted_half_interval": 0.005055427271266293,
+      "figure_x_pt": 195.12,
+      "figure_y_pt": 105.838989,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.036047284025185415,
+          "heated_pressure_difference_from_steady_pa": 3.0008827621941236e-05
+        },
+        "blasius": {
+          "darcy_factor": 0.035601808503487396,
+          "heated_pressure_difference_from_steady_pa": 1.8414516546272353e-05
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.0351173138738439,
+          "heated_pressure_difference_from_steady_pa": 2.3938145830015856e-05
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.03522539149575844,
+          "heated_pressure_difference_from_steady_pa": 2.365692387229501e-05
+        }
+      }
+    },
+    {
+      "reynolds": 8345.526345565338,
+      "experimental_darcy_factor": 0.03485586202813232,
+      "plotted_half_interval": 0.0035920221269253217,
+      "figure_x_pt": 187.44,
+      "figure_y_pt": 111.119019,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.033093392502201904,
+          "heated_pressure_difference_from_steady_pa": 7.014280470230005e-05
+        },
+        "blasius": {
+          "darcy_factor": 0.03310343353158988,
+          "heated_pressure_difference_from_steady_pa": 4.8027337186340446e-05
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.032414636084435955,
+          "heated_pressure_difference_from_steady_pa": 5.676493742612365e-05
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.032538424196324724,
+          "heated_pressure_difference_from_steady_pa": 5.574221370352461e-05
+        }
+      }
+    },
+    {
+      "reynolds": 10327.924312836903,
+      "experimental_darcy_factor": 0.0327937865293038,
+      "plotted_half_interval": 0.0028603195547548363,
+      "figure_x_pt": 182.16,
+      "figure_y_pt": 114.839005,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.03115465441033559,
+          "heated_pressure_difference_from_steady_pa": 0.00012985481640725993
+        },
+        "blasius": {
+          "darcy_factor": 0.031385800738410345,
+          "heated_pressure_difference_from_steady_pa": 9.637836080855777e-05
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.03062063635101616,
+          "heated_pressure_difference_from_steady_pa": 0.00010592884797233637
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.030757777231099268,
+          "heated_pressure_difference_from_steady_pa": 0.00010329622784865933
+        }
+      }
+    },
+    {
+      "reynolds": 12404.87669893251,
+      "experimental_darcy_factor": 0.03093125089869488,
+      "plotted_half_interval": 0.0023281568508039616,
+      "figure_x_pt": 177.84,
+      "figure_y_pt": 118.19902,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.029620826124058985,
+          "heated_pressure_difference_from_steady_pa": 0.00021916051650805457
+        },
+        "blasius": {
+          "darcy_factor": 0.029980464816718004,
+          "heated_pressure_difference_from_steady_pa": 0.0001746458224261005
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.029189896871286782,
+          "heated_pressure_difference_from_steady_pa": 0.00017966346217690443
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.029339954506832727,
+          "heated_pressure_difference_from_steady_pa": 0.0001737277826805439
+        }
+      }
+    },
+    {
+      "reynolds": 14391.648041206174,
+      "experimental_darcy_factor": 0.02940133810381723,
+      "plotted_half_interval": 0.0019955678482918454,
+      "figure_x_pt": 174.48,
+      "figure_y_pt": 120.958984,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.028458932514764054,
+          "heated_pressure_difference_from_steady_pa": 0.00033309827983885043
+        },
+        "blasius": {
+          "darcy_factor": 0.028887425766512827,
+          "heated_pressure_difference_from_steady_pa": 0.000281837922784689
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02809934153105521,
+          "heated_pressure_difference_from_steady_pa": 0.000273755886496474
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.028260961027957377,
+          "heated_pressure_difference_from_steady_pa": 0.0002622787362724921
+        }
+      }
+    },
+    {
+      "reynolds": 16605.22014206719,
+      "experimental_darcy_factor": 0.028270513503683592,
+      "plotted_half_interval": 0.0017960195217674472,
+      "figure_x_pt": 171.36,
+      "figure_y_pt": 122.998993,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.027403408233411964,
+          "heated_pressure_difference_from_steady_pa": 0.0004953679199388716
+        },
+        "blasius": {
+          "darcy_factor": 0.02787246093417948,
+          "heated_pressure_difference_from_steady_pa": 0.0004453932908745628
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.027103562087120794,
+          "heated_pressure_difference_from_steady_pa": 0.00040750472180661745
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.0272773328977858,
+          "heated_pressure_difference_from_steady_pa": 0.0003858418144773168
+        }
+      }
+    },
+    {
+      "reynolds": 18603.714475478497,
+      "experimental_darcy_factor": 0.02720622192900099,
+      "plotted_half_interval": 0.0016629703874749423,
+      "figure_x_pt": 168.96,
+      "figure_y_pt": 124.918976,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.02660626568553642,
+          "heated_pressure_difference_from_steady_pa": 0.0006751901278221339
+        },
+        "blasius": {
+          "darcy_factor": 0.0270917187554615,
+          "heated_pressure_difference_from_steady_pa": 0.0006390005949015176
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02634833959282917,
+          "heated_pressure_difference_from_steady_pa": 0.0005551685608224943
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.026532534989045054,
+          "heated_pressure_difference_from_steady_pa": 0.0005192804976559273
+        }
+      }
+    },
+    {
+      "reynolds": 20665.733427296156,
+      "experimental_darcy_factor": 0.026075380412257775,
+      "plotted_half_interval": 0.0014634220609505441,
+      "figure_x_pt": 166.8,
+      "figure_y_pt": 126.959015,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.025899509509722498,
+          "heated_pressure_difference_from_steady_pa": 0.0008943043571889575
+        },
+        "blasius": {
+          "darcy_factor": 0.026389050794615326,
+          "heated_pressure_difference_from_steady_pa": 0.0008902650715754135
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.025676445616600915,
+          "heated_pressure_difference_from_steady_pa": 0.0007341429941334354
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.025870938889657906,
+          "heated_pressure_difference_from_steady_pa": 0.0006768890725652454
+        }
+      }
+    },
+    {
+      "reynolds": 22743.7420026449,
+      "experimental_darcy_factor": 0.025476710057770222,
+      "plotted_half_interval": 0.0011308161418288546,
+      "figure_x_pt": 164.88,
+      "figure_y_pt": 128.039017,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.025279548808028046,
+          "heated_pressure_difference_from_steady_pa": 0.0011491149184621463
+        },
+        "blasius": {
+          "darcy_factor": 0.025764457051640943,
+          "heated_pressure_difference_from_steady_pa": 0.0012019624614367785
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.025085282291206813,
+          "heated_pressure_difference_from_steady_pa": 0.0009407885952441575
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.025289747429823133,
+          "heated_pressure_difference_from_steady_pa": 0.000853134898989083
+        }
+      }
+    },
+    {
+      "reynolds": 24780.361709940767,
+      "experimental_darcy_factor": 0.024678499835063056,
+      "plotted_half_interval": 0.0012638483595117866,
+      "figure_x_pt": 163.2,
+      "figure_y_pt": 129.478989,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.024743314733192932,
+          "heated_pressure_difference_from_steady_pa": 0.0014305649547168287
+        },
+        "blasius": {
+          "darcy_factor": 0.02521793752653836,
+          "heated_pressure_difference_from_steady_pa": 0.0015695851766395208
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02457261275313822,
+          "heated_pressure_difference_from_steady_pa": 0.0011669882051137392
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.02478650558967675,
+          "heated_pressure_difference_from_steady_pa": 0.0010386420444774558
+        }
+      }
+    },
+    {
+      "reynolds": 26710.4206275708,
+      "experimental_darcy_factor": 0.024079821022270718,
+      "plotted_half_interval": 0.0011973322506703206,
+      "figure_x_pt": 161.76,
+      "figure_y_pt": 130.559006,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.024288216557555316,
+          "heated_pressure_difference_from_steady_pa": 0.0017241984992324433
+        },
+        "blasius": {
+          "darcy_factor": 0.024749492219307584,
+          "heated_pressure_difference_from_steady_pa": 0.0019790779610957543
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.024136536627525098,
+          "heated_pressure_difference_from_steady_pa": 0.0014004562535774312
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.02435908392070204,
+          "heated_pressure_difference_from_steady_pa": 0.001221288457600167
+        }
+      }
+    },
+    {
+      "reynolds": 28832.09944057851,
+      "experimental_darcy_factor": 0.023547683693234202,
+      "plotted_half_interval": 0.0011973407089751072,
+      "figure_x_pt": 160.32,
+      "figure_y_pt": 131.518982,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.023837218888965596,
+          "heated_pressure_difference_from_steady_pa": 0.002073934118016041
+        },
+        "blasius": {
+          "darcy_factor": 0.024281046912076797,
+          "heated_pressure_difference_from_steady_pa": 0.002502408593954897
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02370350559210059,
+          "heated_pressure_difference_from_steady_pa": 0.0016747911117818148
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.023935285227983306,
+          "heated_pressure_difference_from_steady_pa": 0.0014230556107577286
+        }
+      }
+    },
+    {
+      "reynolds": 31168.68751568302,
+      "experimental_darcy_factor": 0.02294900488044186,
+      "plotted_half_interval": 0.0011308246001336412,
+      "figure_x_pt": 158.88,
+      "figure_y_pt": 132.598999,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.023390243924296072,
+          "heated_pressure_difference_from_steady_pa": 0.002486373335159442
+        },
+        "blasius": {
+          "darcy_factor": 0.023812601604846013,
+          "heated_pressure_difference_from_steady_pa": 0.0031727738860354293
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02327346985841463,
+          "heated_pressure_difference_from_steady_pa": 0.0019923609670513542
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.023515110720813113,
+          "heated_pressure_difference_from_steady_pa": 0.0016362824289899436
+        }
+      }
+    },
+    {
+      "reynolds": 33299.130680703995,
+      "experimental_darcy_factor": 0.02248338366024681,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 157.68,
+      "figure_y_pt": 133.43898,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.023020781403003954,
+          "heated_pressure_difference_from_steady_pa": 0.002881103881463787
+        },
+        "blasius": {
+          "darcy_factor": 0.023422230515487034,
+          "heated_pressure_difference_from_steady_pa": 0.0038744654716538207
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.022917358343899758,
+          "heated_pressure_difference_from_steady_pa": 0.002289233977535332
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.023167737903123025,
+          "heated_pressure_difference_from_steady_pa": 0.001811310538869293
+        }
+      }
+    },
+    {
+      "reynolds": 35135.90185898688,
+      "experimental_darcy_factor": 0.02208425317397887,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.72,
+      "figure_y_pt": 134.159012,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.022727153280834543,
+          "heated_pressure_difference_from_steady_pa": 0.0032303000107276603
+        },
+        "blasius": {
+          "darcy_factor": 0.023109933643999842,
+          "heated_pressure_difference_from_steady_pa": 0.004551702422759263
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.022633921512455128,
+          "heated_pressure_difference_from_steady_pa": 0.0025449778677284485
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.022891658748863872,
+          "heated_pressure_difference_from_steady_pa": 0.0019380014473426854
+        }
+      }
+    },
+    {
+      "reynolds": 36597.16929282339,
+      "experimental_darcy_factor": 0.021818188738613006,
+      "plotted_half_interval": 0.0010643000329873887,
+      "figure_x_pt": 156.0,
+      "figure_y_pt": 134.638992,
+      "models": {
+        "filonenko": {
+          "darcy_factor": 0.022508049683064985,
+          "heated_pressure_difference_from_steady_pa": 0.0035104409216728527
+        },
+        "blasius": {
+          "darcy_factor": 0.02287571099038445,
+          "heated_pressure_difference_from_steady_pa": 0.005139804305144935
+        },
+        "colebrook_smooth": {
+          "darcy_factor": 0.02242218098776508,
+          "heated_pressure_difference_from_steady_pa": 0.0027445509786048206
+        },
+        "colebrook_1p5_um": {
+          "darcy_factor": 0.02268566338103279,
+          "heated_pressure_difference_from_steady_pa": 0.002016823983467475
+        }
+      }
+    }
+  ],
+  "heated": [
+    {
+      "row": 14,
+      "reynolds": 30569.633548013433,
+      "pressure_pa": 3452.8536,
+      "pressure_expanded_uncertainty_pa": 14.270509685649303,
+      "outlet_temperature_k": 292.31830111009725,
+      "outer_applied_heat_w": 3641.0738876863297,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3564.1084051927082,
+          "nickel_only_reduction_pa": 3563.4255119026448,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.672497304156423e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3628.9570979088803,
+          "nickel_only_reduction_pa": 3660.518388258254,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.895778253441676e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3545.814149190442,
+          "nickel_only_reduction_pa": 3535.8218600202044,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.553353498224169e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3582.104045159429,
+          "nickel_only_reduction_pa": 3589.7100973928964,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.555172487627715e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
+        }
+      }
+    },
+    {
+      "row": 15,
+      "reynolds": 34875.81412462983,
+      "pressure_pa": 4362.9862,
+      "pressure_expanded_uncertainty_pa": 15.060858393417925,
+      "outlet_temperature_k": 292.0346349535865,
+      "outer_applied_heat_w": 3647.098012968986,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4541.569786028532,
+          "nickel_only_reduction_pa": 4534.609518209413,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5397745301015675e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4618.369292928451,
+          "nickel_only_reduction_pa": 4649.611302060673,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5907062334008515e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4522.734085722001,
+          "nickel_only_reduction_pa": 4506.222497282661,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5161276678554714e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4573.965647043723,
+          "nickel_only_reduction_pa": 4582.267008176975,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5133991837501526e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
+        }
+      }
+    },
+    {
+      "row": 25,
+      "reynolds": 30543.253196839443,
+      "pressure_pa": 3335.82019,
+      "pressure_expanded_uncertainty_pa": 14.171407173281812,
+      "outlet_temperature_k": 293.20935731215326,
+      "outer_applied_heat_w": 5176.011523062032,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3444.4964934354557,
+          "nickel_only_reduction_pa": 3447.386182235311,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -1.0145868145627901e-08,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3507.1549062482363,
+          "nickel_only_reduction_pa": 3541.7031803423115,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -1.0451003618072718e-08,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3426.808026479904,
+          "nickel_only_reduction_pa": 3420.4578970327375,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -9.978975867852569e-09,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3461.866398603559,
+          "nickel_only_reduction_pa": 3472.6106758896394,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -9.968061931431293e-09,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
+        }
+      }
+    },
+    {
+      "row": 26,
+      "reynolds": 35298.304545020146,
+      "pressure_pa": 4325.1198,
+      "pressure_expanded_uncertainty_pa": 15.027329734304756,
+      "outlet_temperature_k": 292.82796090788895,
+      "outer_applied_heat_w": 5188.435058083368,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4502.265283423141,
+          "nickel_only_reduction_pa": 4498.645296006749,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.8035279936157167e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4577.708755651276,
+          "nickel_only_reduction_pa": 4612.235182255825,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.8690116121433675e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4483.995945224479,
+          "nickel_only_reduction_pa": 4470.883699575665,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.775333657860756e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4535.2755002035865,
+          "nickel_only_reduction_pa": 4547.11702501933,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.7707861843518913e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
+        }
+      }
+    },
+    {
+      "row": 34,
+      "reynolds": 30582.286740570635,
+      "pressure_pa": 3193.65802,
+      "pressure_expanded_uncertainty_pa": 14.051790510741283,
+      "outlet_temperature_k": 294.4547317511032,
+      "outer_applied_heat_w": 7238.587397671189,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3299.183307052651,
+          "nickel_only_reduction_pa": 3306.5833008052687,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.2829332263208926e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3359.1097754057605,
+          "nickel_only_reduction_pa": 3397.451012032995,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.3243607099866495e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3282.292289289372,
+          "nickel_only_reduction_pa": 3280.550076206372,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.2598320608958602e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3315.9181205950645,
+          "nickel_only_reduction_pa": 3330.6930283483207,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.256512405234389e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
+        }
+      }
+    },
+    {
+      "row": 35,
+      "reynolds": 35665.36575623082,
+      "pressure_pa": 4253.3935,
+      "pressure_expanded_uncertainty_pa": 14.963968408827965,
+      "outlet_temperature_k": 293.7335997333336,
+      "outer_applied_heat_w": 7240.495039230934,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4439.477534639144,
+          "nickel_only_reduction_pa": 4440.533770225147,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.053639036603272e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4513.245558824796,
+          "nickel_only_reduction_pa": 4552.423635873665,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.1345840650610626e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4421.804782319354,
+          "nickel_only_reduction_pa": 4413.376408058675,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.0190782379359007e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4472.791830206024,
+          "nickel_only_reduction_pa": 4489.3348099551185,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.0108927856199443e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
+        }
+      }
+    },
+    {
+      "row": 41,
+      "reynolds": 30080.299306599904,
+      "pressure_pa": 2316.0557,
+      "pressure_expanded_uncertainty_pa": 13.335278187172735,
+      "outlet_temperature_k": 300.6111375868916,
+      "outer_applied_heat_w": 3620.6159179237256,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 2380.256306660599,
+          "nickel_only_reduction_pa": 2380.4264080648436,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9818344298982993e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
+        },
+        "blasius": {
+          "physical_heated_span_pa": 2423.7949203344315,
+          "nickel_only_reduction_pa": 2445.5997474332435,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -2.038450475083664e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 2367.791400601361,
+          "nickel_only_reduction_pa": 2361.6086715960337,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9518211047397926e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 2391.7691806424555,
+          "nickel_only_reduction_pa": 2397.188602008334,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9532308215275407e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
+        }
+      }
+    },
+    {
+      "row": 42,
+      "reynolds": 35221.11816520233,
+      "pressure_pa": 3054.0378,
+      "pressure_expanded_uncertainty_pa": 13.935320408288613,
+      "outlet_temperature_k": 300.26196377111336,
+      "outer_applied_heat_w": 3626.5837564354383,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3174.0320324678737,
+          "nickel_only_reduction_pa": 3169.110003056816,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -3.0258888727985322e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3227.222675296098,
+          "nickel_only_reduction_pa": 3248.757948819344,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -3.1309355108533055e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3161.153581163931,
+          "nickel_only_reduction_pa": 3149.694345208568,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -2.984506863867864e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3197.2991304439693,
+          "nickel_only_reduction_pa": 3203.308647294204,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -2.983597369166091e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
+        }
+      }
+    },
+    {
+      "row": 43,
+      "reynolds": 39913.35041151299,
+      "pressure_pa": 3808.8764,
+      "pressure_expanded_uncertainty_pa": 14.575663214434561,
+      "outlet_temperature_k": 300.00533689064554,
+      "outer_applied_heat_w": 3617.2884585538814,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3987.7991527291074,
+          "nickel_only_reduction_pa": 3976.601798954078,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.484697223640978e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4047.7560759158764,
+          "nickel_only_reduction_pa": 4066.411197760749,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.730260793119669e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3975.016138888687,
+          "nickel_only_reduction_pa": 3957.343027338752,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.39829522697255e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4025.0699615297317,
+          "nickel_only_reduction_pa": 4031.5663720559005,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.366462912410498e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
+        }
+      }
+    },
+    {
+      "row": 44,
+      "reynolds": 41887.900901499,
+      "pressure_pa": 4148.1029,
+      "pressure_expanded_uncertainty_pa": 14.871289747386792,
+      "outlet_temperature_k": 299.92035111568816,
+      "outer_applied_heat_w": 3609.075928027521,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4353.31704545269,
+          "nickel_only_reduction_pa": 4339.001065112405,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.483364707790315e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4415.367687006853,
+          "nickel_only_reduction_pa": 4431.963621358695,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.637978807091713e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4340.712587337571,
+          "nickel_only_reduction_pa": 4320.013825438758,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.446984919719398e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4397.446509287418,
+          "nickel_only_reduction_pa": 4404.134006641403,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.4287950256839395e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
+        }
+      }
+    },
+    {
+      "row": 53,
+      "reynolds": 34840.53580607182,
+      "pressure_pa": 2932.5709,
+      "pressure_expanded_uncertainty_pa": 13.834717918196512,
+      "outlet_temperature_k": 301.1562339027393,
+      "outer_applied_heat_w": 5154.763597435801,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3030.659029066981,
+          "nickel_only_reduction_pa": 3029.0100478739164,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.543380782706663e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3081.79271560963,
+          "nickel_only_reduction_pa": 3105.9890108784307,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.704361344920471e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3018.1430744324202,
+          "nickel_only_reduction_pa": 3009.9783904415976,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.476987669477239e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3052.374665176959,
+          "nickel_only_reduction_pa": 3060.821600399731,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.468802217161283e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
+        }
+      }
+    },
+    {
+      "row": 54,
+      "reynolds": 39695.20808253037,
+      "pressure_pa": 3708.67821,
+      "pressure_expanded_uncertainty_pa": 14.489260171471953,
+      "outlet_temperature_k": 300.7674500989797,
+      "outer_applied_heat_w": 5156.660840913622,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3859.2911195026795,
+          "nickel_only_reduction_pa": 3851.596186408066,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.281393431592733e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3917.585142373807,
+          "nickel_only_reduction_pa": 3939.4016939497374,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.658833732828498e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3846.7982452666006,
+          "nickel_only_reduction_pa": 3832.6185240105565,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.140421752817929e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3895.045386704169,
+          "nickel_only_reduction_pa": 3904.248650805784,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.1313268058002e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
+        }
+      }
+    },
+    {
+      "row": 55,
+      "reynolds": 42122.76201359284,
+      "pressure_pa": 4124.7878,
+      "pressure_expanded_uncertainty_pa": 14.850846173917294,
+      "outlet_temperature_k": 300.6089537137303,
+      "outer_applied_heat_w": 5149.918728752969,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4305.9473449723,
+          "nickel_only_reduction_pa": 4294.57281851118,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.5565684558823705e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4366.8508942061235,
+          "nickel_only_reduction_pa": 4386.341112877903,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.756657290272415e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4293.64908747433,
+          "nickel_only_reduction_pa": 4275.894632111229,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.4929038267582655e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4350.02504864221,
+          "nickel_only_reduction_pa": 4359.5780181421815,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.474713932722807e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
+        }
+      }
+    },
+    {
+      "row": 60,
+      "reynolds": 30414.076149623073,
+      "pressure_pa": 2199.4299,
+      "pressure_expanded_uncertainty_pa": 13.243050266009703,
+      "outlet_temperature_k": 303.0893129016553,
+      "outer_applied_heat_w": 7187.869829329218,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 2251.126863704408,
+          "nickel_only_reduction_pa": 2256.779298477804,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.9039256332907826e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 2292.0286872471565,
+          "nickel_only_reduction_pa": 2318.7696865593975,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.9958755476400256e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 2239.567231394272,
+          "nickel_only_reduction_pa": 2238.9496273231443,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.854085323633626e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 2262.4577901850516,
+          "nickel_only_reduction_pa": 2273.030840582482,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.8494469006545842e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
+        }
+      }
+    },
+    {
+      "row": 61,
+      "reynolds": 35492.05422953097,
+      "pressure_pa": 2920.4974,
+      "pressure_expanded_uncertainty_pa": 13.824752295879897,
+      "outlet_temperature_k": 302.2977534725596,
+      "outer_applied_heat_w": 7198.0594702577855,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3024.5638182518546,
+          "nickel_only_reduction_pa": 3025.962168258215,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.7280082071665674e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3074.8577883019025,
+          "nickel_only_reduction_pa": 3102.2384803162445,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.9103618948720396e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3012.490816798886,
+          "nickel_only_reduction_pa": 3007.3932795487285,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.652520146919414e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3047.1627775932816,
+          "nickel_only_reduction_pa": 3058.976885512548,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.6379682316910475e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
+        }
+      }
+    },
+    {
+      "row": 62,
+      "reynolds": 40140.12844280754,
+      "pressure_pa": 3668.9609,
+      "pressure_expanded_uncertainty_pa": 14.455118464428281,
+      "outlet_temperature_k": 301.75725920063945,
+      "outer_applied_heat_w": 7192.342406090779,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 3819.442167434485,
+          "nickel_only_reduction_pa": 3815.3037209785816,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0554686014074832e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 3876.3953745877734,
+          "nickel_only_reduction_pa": 3901.7412954320034,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.103217073250562e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 3807.3757703803153,
+          "nickel_only_reduction_pa": 3796.7698150963633,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0400071914773434e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 3855.5561754463283,
+          "nickel_only_reduction_pa": 3868.4116460356054,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0345502232667059e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
+        }
+      }
+    },
+    {
+      "row": 63,
+      "reynolds": 42343.11881499058,
+      "pressure_pa": 4048.4707,
+      "pressure_expanded_uncertainty_pa": 14.784010364806068,
+      "outlet_temperature_k": 301.55453524738164,
+      "outer_applied_heat_w": 7170.889355197869,
+      "models": {
+        "filonenko": {
+          "physical_heated_span_pa": 4222.452076106678,
+          "nickel_only_reduction_pa": 4215.083998857294,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.493347998708487e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
+        },
+        "blasius": {
+          "physical_heated_span_pa": 4281.713490889258,
+          "nickel_only_reduction_pa": 4305.061723322401,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.757101462222636e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
+        },
+        "colebrook_smooth": {
+          "physical_heated_span_pa": 4210.550971920524,
+          "nickel_only_reduction_pa": 4196.80983785723,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.411493475548923e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
+        },
+        "colebrook_1p5_um": {
+          "physical_heated_span_pa": 4266.076323365148,
+          "nickel_only_reduction_pa": 4279.353565472925,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.384208634495735e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
+        }
+      }
+    }
+  ],
+  "scores": {
+    "filonenko": {
+      "isothermal_darcy_mape_pct": 2.595654723646248,
+      "max_isothermal_difference_from_steady_pa": 0.0035104409216728527,
+      "max_hot_pressure_drift_last_30_s_pa": 2.9039256332907826e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
+      "physical_heated_span_pa": {
+        "bias_pa": 137.98163800713453,
+        "mae_pa": 137.98163800713453,
+        "inside_pressure_interval": 0
+      },
+      "nickel_only_reduction_pa": {
+        "bias_pa": 134.72536317280782,
+        "mae_pa": 134.72536317280782,
+        "inside_pressure_interval": 0
+      }
+    },
+    "blasius": {
+      "isothermal_darcy_mape_pct": 3.269325660936136,
+      "max_isothermal_difference_from_steady_pa": 0.005139804305144935,
+      "max_hot_pressure_drift_last_30_s_pa": 2.9958755476400256e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
+      "physical_heated_span_pa": {
+        "bias_pa": 197.38887757272397,
+        "mae_pa": 197.38887757272397,
+        "inside_pressure_interval": 0
+      },
+      "nickel_only_reduction_pa": {
+        "bias_pa": 224.23048820775713,
+        "mae_pa": 224.23048820775713,
+        "inside_pressure_interval": 0
+      }
+    },
+    "colebrook_smooth": {
+      "isothermal_darcy_mape_pct": 3.34942332525876,
+      "max_isothermal_difference_from_steady_pa": 0.0027445509786048206,
+      "max_hot_pressure_drift_last_30_s_pa": 2.854085323633626e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
+      "physical_heated_span_pa": {
+        "bias_pa": 123.67048611084995,
+        "mae_pa": 123.67048611084995,
+        "inside_pressure_interval": 0
+      },
+      "nickel_only_reduction_pa": {
+        "bias_pa": 112.94626436160445,
+        "mae_pa": 112.94626436160445,
+        "inside_pressure_interval": 0
+      }
+    },
+    "colebrook_1p5_um": {
+      "isothermal_darcy_mape_pct": 3.4262906239467115,
+      "max_isothermal_difference_from_steady_pa": 0.002016823983467475,
+      "max_hot_pressure_drift_last_30_s_pa": 2.8494469006545842e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
+      "physical_heated_span_pa": {
+        "bias_pa": 166.34732769577099,
+        "mae_pa": 166.34732769577099,
+        "inside_pressure_interval": 0
+      },
+      "nickel_only_reduction_pa": {
+        "bias_pa": 176.35597410196337,
+        "mae_pa": 176.35597410196337,
+        "inside_pressure_interval": 0
+      }
+    }
+  }
+}

@@ -35,12 +35,15 @@ def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
     """Estimate grooved aluminum volume from the machined profile in Fig. E.7."""
     length, pieces = 0.755, 2
     bore, outside, span = 0.020, 0.090, 60.0
+    nickel_outer_radius = rig.inner_diameter_m / 2.0 + rig.wall_thickness_m
+    if nickel_outer_radius > bore / 2.0 + 1e-15:
+        raise InputError("The measured nickel outer diameter exceeds the drawn heater bore.",
+                         field="outer_diameter_m")
     slots, width, depth = 6, 0.004175, 0.00505
     gross = radians(span) * (outside**2 - bore**2) / 8.0
     slot_area = width * (depth - width / 2.0) + pi * width**2 / 8.0
     cross_section = gross - slots * slot_area
     mass = 2710.0 * cross_section * length * pieces
-    nickel_outer_radius = rig.inner_diameter_m / 2.0 + rig.wall_thickness_m
     contact = nickel_outer_radius * radians(span - rig.nominal_heater_gap_degrees) * rig.effective_heated_length_m
     return KITHeaterGeometry(length, pieces, bore, outside, span, slots, width, depth, cross_section, mass,
                              mass * 897.0, contact)
@@ -48,7 +51,7 @@ def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
 
 @dataclass(frozen=True, slots=True)
 class KITElectricalHeater:
-    """Contact, exterior loss and neighbor conductance for the drawn heaters."""
+    """Contact, exterior loss and thermal links for the drawn heaters."""
 
     contact_resistance_m2_k_w: float | None = None
     ambient_conductance_per_sector_w_k: float = 0.0
@@ -56,6 +59,7 @@ class KITElectricalHeater:
     contact_resistances_by_sector_m2_k_w: Sequence[float] | None = None
     separator_conductance_w_k: float = 0.0
     separator_heat_capacity_j_k: float = 0.0
+    axial_conductance_w_k: float = 0.0
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -77,6 +81,7 @@ class KITElectricalHeater:
         ambient = real(self.ambient_conductance_per_sector_w_k, "ambient_conductance_per_sector_w_k")
         separator = real(self.separator_conductance_w_k, "separator_conductance_w_k")
         separator_capacity = real(self.separator_heat_capacity_j_k, "separator_heat_capacity_j_k")
+        axial = real(self.axial_conductance_w_k, "axial_conductance_w_k")
         capacity = self.capacity_per_sector_j_k
         if capacity is not None:
             capacity = real(capacity, "capacity_per_sector_j_k")
@@ -88,12 +93,15 @@ class KITElectricalHeater:
         if separator_capacity < 0.0 or (separator_capacity > 0.0 and separator == 0.0):
             raise InputError("Use nonnegative separator capacity and positive conductance when storing heat.",
                              field="separator_heat_capacity_j_k")
+        if axial < 0.0:
+            raise InputError("Heater axial conductance must be nonnegative.", field="axial_conductance_w_k")
         object.__setattr__(self, "contact_resistance_m2_k_w", resistance)
         object.__setattr__(self, "contact_resistances_by_sector_m2_k_w", by_sector)
         object.__setattr__(self, "ambient_conductance_per_sector_w_k", ambient)
         object.__setattr__(self, "capacity_per_sector_j_k", capacity)
         object.__setattr__(self, "separator_conductance_w_k", separator)
         object.__setattr__(self, "separator_heat_capacity_j_k", separator_capacity)
+        object.__setattr__(self, "axial_conductance_w_k", axial)
 
     @property
     def sector_contact_resistances_m2_k_w(self) -> tuple[float, ...]:

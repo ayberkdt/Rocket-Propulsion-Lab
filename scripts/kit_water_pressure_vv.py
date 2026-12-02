@@ -11,6 +11,7 @@ from pathlib import Path
 from statistics import mean
 
 from rocket_propulsion.heat_transfer.kit_water_rig import (
+    KITNickelDimensions,
     KITWaterRigResult,
     kit_heater_fluxes,
     kit_water_geometry,
@@ -27,13 +28,18 @@ MODELS = {
 INLET_PRESSURE_PA = 150000.0
 
 
-def _rig(inlet: float, flow: float, layout: str, flux: float, cells: int, model: str) -> KITWaterRigResult:
+def _rig(
+    inlet: float, flow: float, layout: str, flux: float, cells: int, model: str, *,
+    nickel_dimensions: KITNickelDimensions | None = None, angular_mixing_ratio: float | None = None,
+) -> KITWaterRigResult:
     law, roughness = MODELS[model]
     return solve_kit_water_rig(
         inlet_temperature_k=inlet, inlet_pressure_pa=INLET_PRESSURE_PA,
         mass_flow_kg_s=flow, heater_fluxes_w_m2=kit_heater_fluxes(layout, flux),
         pressure_friction_model=law, nickel_absolute_roughness_m=roughness,
-        cells=cells, harmonics=8,
+        cells=cells, harmonics=8, nickel_dimensions=nickel_dimensions,
+        angular_mixing_model="kit_calibrated" if angular_mixing_ratio is None else "specified_ratio",
+        angular_fluid_mixing_ratio=angular_mixing_ratio,
     )
 
 
@@ -74,16 +80,21 @@ def _heated(cases: list[dict], cells: int) -> list[dict]:
     return rows
 
 
-def _condition_on_outlet(inlet: float, flow: float, outlet: float, layout: str, cells: int) -> KITWaterRigResult:
+def _condition_on_outlet(
+    inlet: float, flow: float, outlet: float, layout: str, cells: int, *,
+    nickel_dimensions: KITNickelDimensions | None = None, model: str = "filonenko",
+    angular_mixing_ratio: float | None = None,
+) -> KITWaterRigResult:
     """Infer net water heating at the measured outlet temperature, without pressure residuals."""
-    geometry = kit_water_geometry()
+    geometry = kit_water_geometry(nickel_dimensions)
     active_fraction = mean(kit_heater_fluxes(layout, 1.0))
     active_area = pi * geometry.inner_diameter_m * geometry.effective_heated_length_m * active_fraction
     isobar = wall_fluid_isobar("water", INLET_PRESSURE_PA)
     power = flow * (isobar.at_temperature(outlet).enthalpy_j_kg - isobar.at_temperature(inlet).enthalpy_j_kg)
     mass_flux = flow / (pi * geometry.inner_diameter_m**2 / 4.0)
     for _ in range(5):
-        result = _rig(inlet, flow, layout, power / active_area, cells, "filonenko")
+        result = _rig(inlet, flow, layout, power / active_area, cells, model,
+                      nickel_dimensions=nickel_dimensions, angular_mixing_ratio=angular_mixing_ratio)
         simulated = result.downstream_unheated.outlet
         if abs(simulated.temperature_k - outlet) <= 2e-6:
             return result

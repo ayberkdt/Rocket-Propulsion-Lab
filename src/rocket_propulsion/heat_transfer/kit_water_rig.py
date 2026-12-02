@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from math import pi
+from math import fsum, inf, isfinite, pi
 from statistics import mean
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.thermodynamics.real_fluids import (
     WallFluidIsobar,
@@ -32,6 +32,35 @@ _REGIME_RAYLEIGH = (0.125e7, 0.450e7, 0.735e7, 1.025e7, 1.323e7, 1.625e7, 1.965e
 _BOTTOM_SCREEN_ANGLES_DEG = tuple(range(185, 360, 10))
 _REFERENCE_NICKEL_ROUGHNESS_M = 1.5e-6
 _REFERENCE_STAINLESS_ROUGHNESS_M = 40e-6
+_DRAWING_NICKEL_BORE_M = 0.0171
+_DRAWING_NICKEL_OUTER_DIAMETER_M = 0.0196
+_DRAWING_NICKEL_WALL_M = 0.00125
+_DRAWING_THERMOCOUPLE_DEPTH_M = 0.0008
+
+
+@dataclass(frozen=True, slots=True)
+class KITNickelDimensions:
+    """Measured diameters of the instrumented nickel span."""
+
+    inner_diameter_m: float
+    outer_diameter_m: float = _DRAWING_NICKEL_OUTER_DIAMETER_M
+
+    def __post_init__(self) -> None:
+        inner = real(self.inner_diameter_m, "inner_diameter_m")
+        outer = real(self.outer_diameter_m, "outer_diameter_m")
+        if inner <= 0.0 or inner >= outer:
+            raise InputError("The nickel bore must be positive and smaller than the outer diameter.",
+                             field="inner_diameter_m")
+        object.__setattr__(self, "inner_diameter_m", inner)
+        object.__setattr__(self, "outer_diameter_m", outer)
+        if self.wall_change_m <= -_DRAWING_THERMOCOUPLE_DEPTH_M:
+            raise InputError("The measured wall must enclose the thermocouple junction.",
+                             field="nickel_dimensions")
+
+    @property
+    def wall_change_m(self) -> float:
+        return ((self.outer_diameter_m - _DRAWING_NICKEL_OUTER_DIAMETER_M)
+                - (self.inner_diameter_m - _DRAWING_NICKEL_BORE_M)) / 2.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,29 +87,42 @@ class KITGeometry:
     wall_planes: tuple[KITWallPlane, ...]
     drawing_source: str
     dataset_source: str
+    drawn_outer_diameter_spans_m: tuple[tuple[float, float, float], ...] = ()
 
     @property
     def nickel_outlet_unheated_length_m(self) -> float:
         return self.nickel_length_m - self.heating_start_m - self.effective_heated_length_m
 
+    @property
+    def sector_reference_area_m2(self) -> float:
+        return pi * self.inner_diameter_m * self.effective_heated_length_m / 6.0
 
-def kit_water_geometry() -> KITGeometry:
-    """Return dimensions from Fig. 3.1, Appendix E.2 and dataset Fig. 4."""
+def kit_water_geometry(nickel_dimensions: KITNickelDimensions | None = None) -> KITGeometry:
+    """Return the drawn rig, optionally replacing diameters at a fixed outer drilling depth."""
     # Integer millimetres preserve the dimensional chain from the drawing.
-    heating_start_mm = 640
+    nickel_length_mm, heating_start_mm, seat_length_mm, stub_mm = 2233, 640, 1513, 50
     full_azimuth_planes = {4, 6, 8, 9, 10}
     axial_mm = (720, 800, 880, 960, 1120, 1280, 1440, 1600, 1760, 1920)
     planes = tuple(KITWallPlane(
         index, f"PM{index}", millimetres / 1000.0, (millimetres - heating_start_mm) / 1000.0,
         tuple(range(0, 360, 30)) if index in full_azimuth_planes else (90, 270),
     ) for index, millimetres in enumerate(axial_mm, start=1))
+    bore = _DRAWING_NICKEL_BORE_M if nickel_dimensions is None else nickel_dimensions.inner_diameter_m
+    wall_change = 0.0 if nickel_dimensions is None else nickel_dimensions.wall_change_m
+    outer = _DRAWING_NICKEL_OUTER_DIAMETER_M if nickel_dimensions is None else nickel_dimensions.outer_diameter_m
+    length, start, seat = (value / 1000.0 for value in (nickel_length_mm, heating_start_mm, seat_length_mm))
+    stub, seat_end, outlet_stub = (value / 1000.0 for value in
+                                  (stub_mm, heating_start_mm + seat_length_mm, nickel_length_mm - stub_mm))
     return KITGeometry(
-        nickel_length_m=2.233, inner_diameter_m=0.0171, wall_thickness_m=0.00125,
-        heating_start_m=heating_start_mm / 1000.0, effective_heated_length_m=1.510,
-        mechanical_heater_seat_length_m=1.513, nominal_thermocouple_depth_from_inner_m=0.0008,
+        nickel_length_m=length, inner_diameter_m=bore, wall_thickness_m=_DRAWING_NICKEL_WALL_M + wall_change,
+        heating_start_m=start, effective_heated_length_m=1.510,
+        mechanical_heater_seat_length_m=seat,
+        nominal_thermocouple_depth_from_inner_m=_DRAWING_THERMOCOUPLE_DEPTH_M + wall_change,
         heater_azimuth_sectors_deg=tuple((angle, angle + 60) for angle in range(0, 360, 60)),
         nominal_heater_gap_degrees=12.0, heater_separator_thickness_m=0.002,
         wall_planes=planes, drawing_source=KIT_SOURCE, dataset_source=KIT_DATA,
+        drawn_outer_diameter_spans_m=((0.0, stub, 0.0200), (stub, start, 0.0213), (start, seat_end, outer),
+                                     (seat_end, outlet_stub, 0.0213), (outlet_stub, length, 0.0200)),
     )
 
 
@@ -98,14 +140,25 @@ def kit_heater_fluxes(layout: str, heat_flux_w_m2: float) -> tuple[float, ...]:
     raise InputError("Select all, top or bottom heater sectors.", field="heater_layout")
 
 
-def kit_heater_fluxes_from_power(heater_powers_w: Sequence[float]) -> tuple[float, ...]:
+def kit_heater_fluxes_from_power(
+    heater_powers_w: Sequence[float], *, geometry: KITGeometry | None = None,
+) -> tuple[float, ...]:
     """Convert the six electrical power channels into inner-reference fluxes."""
-    geometry = kit_water_geometry()
-    area = pi * geometry.inner_diameter_m * geometry.effective_heated_length_m / 6
+    area = (geometry or kit_water_geometry()).sector_reference_area_m2
     powers = tuple(real(value, "heater_powers_w") for value in heater_powers_w)
     if len(powers) != 6 or any(value < 0.0 for value in powers):
         raise InputError("Specify six nonnegative heater powers.", field="heater_powers_w")
     return tuple(value / area for value in powers)
+
+
+def _unheated_ambient_coefficients(values: Sequence[float]) -> tuple[float, float]:
+    field = "unheated_ambient_heat_transfer_coefficients_w_m2_k"
+    if not isinstance(values, Sequence) or isinstance(values, (str, bytes)) or len(values) != 2:
+        raise InputError("Supply upstream and downstream exterior heat-transfer coefficients.", field=field)
+    upstream, downstream = (real(value, field) for value in values)
+    if min(upstream, downstream) < 0.0:
+        raise InputError("Exterior heat-transfer coefficients must be nonnegative.", field=field)
+    return upstream, downstream
 
 
 def _kit_angular_calibration_conditions(inlet_temperature_k: float, mass_flow_kg_s: float, ambient_coefficient: float) -> bool:
@@ -264,13 +317,11 @@ def _adapter_pressure(adapter: KITPressureAdapter, anchor: TubeBulkState, mass_f
     )
 
 
-def _pressure_reduction(heated: WallTubeResult, geometry: KITGeometry, nickel_drop: float, mass_flow: float,
+def _pressure_reduction(geometry: KITGeometry, properties: WallFluidProperties, bulk_temperature: float,
+                        nickel_drop: float, mass_flow: float,
                         taps: KITPressureTaps | None, tap_reading: KITPressureTapReading | None) -> KITPressureReduction:
-    """Apply the documented uniform straight-length subtraction to virtual taps."""
-    bulk_temperature = (heated.inlet.temperature_k + heated.outlet.temperature_k) / 2.0
-    bulk_pressure = (heated.inlet.pressure_pa + heated.outlet.pressure_pa) / 2.0
-    properties = wall_fluid_isobar("water", bulk_pressure).at_temperature(bulk_temperature)
-    diameter = geometry.inner_diameter_m
+    """Apply the published straight-length subtraction with the drawing's nickel bore."""
+    diameter = _DRAWING_NICKEL_BORE_M
     mass_flux = 4.0 * mass_flow / (pi * diameter**2)
     nickel_subtraction = _straight_pipe_loss(
         properties, diameter, geometry.nickel_length_m - geometry.effective_heated_length_m,
@@ -308,6 +359,15 @@ class KITPlaneReading:
 
 
 @dataclass(frozen=True, slots=True)
+class KITOutletCalorimetry:
+    target_temperature_k: float
+    residual_k: float
+    nominal_heater_input_w: float
+    applied_heater_gain: float
+    forward_evaluations: int
+
+
+@dataclass(frozen=True, slots=True)
 class KITWaterRigResult:
     geometry: KITGeometry
     heater_fluxes_w_m2: tuple[float, ...]
@@ -327,6 +387,77 @@ class KITWaterRigResult:
     nickel_absolute_roughness_m: float
     angular_mixing_model: str
     angular_fluid_mixing_ratio: float
+    unheated_ambient_heat_loss_w: tuple[float, float]
+    nickel_span_heat_to_water_w: float
+    outlet_calorimetry: KITOutletCalorimetry | None = None
+    heater_input_gain: float = 1.0
+
+
+def _fit_outlet_heater_gain(
+    solve: Callable[[float], tuple[WallTubeResult, WallTubeResult]],
+    target: float, nominal_power_w: float, mass_flow: float, diameter: float,
+) -> tuple[WallTubeResult, WallTubeResult, KITOutletCalorimetry]:
+    """Infer a nonnegative common heater gain from measured outlet enthalpy."""
+    field = "outlet_calorimetry_temperature_k"
+    tolerance_k = 2e-6
+    if nominal_power_w <= 0.0:
+        raise InputError("Outlet calorimetry needs a positive nominal heater allocation.", field=field)
+    evaluations = 1
+    mass_flux = 4.0 * mass_flow / (pi * diameter**2)
+    heated, after = solve(0.0)
+    outlet = after.outlet
+    try:
+        wall_fluid_isobar("water", outlet.pressure_pa).at_temperature(target)
+    except DomainError as exc:
+        raise DomainError("The measured outlet temperature is outside the water-property range.", field=field) from exc
+    residual = outlet.temperature_k - target
+    if abs(residual) <= tolerance_k:
+        return heated, after, KITOutletCalorimetry(target, residual, nominal_power_w, 0.0, evaluations)
+    if residual > 0.0:
+        raise InputError("The measured outlet cannot be reached by nonnegative heating with the supplied sector pattern.",
+                         field=field)
+
+    def required_power(outlet_state: TubeBulkState) -> float:
+        target_state = wall_fluid_isobar("water", outlet_state.pressure_pa).at_temperature(target)
+        target_velocity = mass_flux / target_state.density_kg_m3
+        return mass_flow * (target_state.enthalpy_j_kg - outlet_state.properties.enthalpy_j_kg
+                            + (target_velocity**2 - outlet_state.velocity_m_s**2) / 2.0)
+
+    previous_power, previous_error = 0.0, required_power(outlet)
+    power, lower, upper = previous_error, 0.0, inf
+    domain_failure: DomainError | ConvergenceError | None = None
+    for _ in range(40):
+        if not isfinite(power) or not lower < power < upper:
+            break
+        gain = power / nominal_power_w
+        evaluations += 1
+        try:
+            heated, after = solve(gain)
+        except (DomainError, ConvergenceError) as exc:
+            # Excess trial heating can leave the water-property catalogue.
+            domain_failure = exc
+            upper = power
+            power = (lower + upper) / 2.0
+            continue
+        outlet = after.outlet
+        residual = outlet.temperature_k - target
+        if abs(residual) <= tolerance_k:
+            return heated, after, KITOutletCalorimetry(target, residual, nominal_power_w, gain, evaluations)
+        error = required_power(outlet)
+        if residual < 0.0:
+            lower = power
+        else:
+            upper = power
+        slope = ((previous_error - error) / (power - previous_power)) if power != previous_power else 0.0
+        estimate = power + error / slope if slope > 0.0 else power + error
+        previous_power, previous_error = power, error
+        if not lower < estimate < upper:
+            estimate = (lower + upper) / 2.0 if isfinite(upper) else 2.0 * lower
+        power = estimate
+    if domain_failure is not None:
+        raise DomainError("The measured outlet is outside the feasible heater and water-property range.",
+                          field=field) from domain_failure
+    raise ConvergenceError("The heater gain did not converge to the measured outlet temperature.", field=field)
 
 
 def solve_kit_water_rig(
@@ -335,8 +466,12 @@ def solve_kit_water_rig(
     inlet_pressure_pa: float,
     mass_flow_kg_s: float,
     heater_fluxes_w_m2: Sequence[float],
+    outlet_calorimetry_temperature_k: float | None = None,
+    heater_input_gain: float | None = None,
+    nickel_dimensions: KITNickelDimensions | None = None,
     ambient_temperature_k: float = 293.15,
     ambient_heat_transfer_coefficient_w_m2_k: float = 0.0,
+    unheated_ambient_heat_transfer_coefficients_w_m2_k: Sequence[float] = (0.0, 0.0),
     wall_conductivity_w_m_k: float | None = None,
     pressure_taps: KITPressureTaps | None = None,
     angular_mixing_model: str = "kit_calibrated",
@@ -355,7 +490,13 @@ def solve_kit_water_rig(
     half-heated water regimes. A supplied ratio can be used with any measured
     sector heat flux distribution.
     """
-    geometry = kit_water_geometry()
+    geometry = kit_water_geometry(nickel_dimensions)
+    gain = 1.0 if heater_input_gain is None else real(heater_input_gain, "heater_input_gain")
+    if gain < 0.0 or (heater_input_gain is not None and outlet_calorimetry_temperature_k is not None):
+        raise InputError("Supply a nonnegative heater gain or a measured outlet target.", field="heater_input_gain")
+    unheated_upstream, unheated_downstream = _unheated_ambient_coefficients(
+        unheated_ambient_heat_transfer_coefficients_w_m2_k,
+    )
     fluxes = tuple(real(value, "heater_fluxes_w_m2") for value in heater_fluxes_w_m2)
     if len(fluxes) != len(geometry.heater_azimuth_sectors_deg) or any(value < 0.0 for value in fluxes):
         raise InputError("Specify six nonnegative heater fluxes.", field="heater_fluxes_w_m2")
@@ -378,27 +519,65 @@ def solve_kit_water_rig(
         angular_fluid_mixing_ratio=mixing_ratio,
     )
     diameter = geometry.inner_diameter_m
+
+    def unheated_boundary(start: float, end: float, coefficient: float) -> TubeHeatFlux | SectorHeatedWall:
+        if coefficient == 0.0:
+            return TubeHeatFlux(0.0)
+        circumference_integral = fsum(
+            max(0.0, min(end, right) - max(start, left)) * outer
+            for left, right, outer in geometry.drawn_outer_diameter_spans_m
+        )
+        equivalent_outer_diameter = circumference_integral / (end - start)
+        return replace(
+            wall, thickness_m=(equivalent_outer_diameter - diameter) / 2.0,
+            sector_heat_flux_inner_reference_w_m2=(0.0,) * 6,
+            ambient_heat_transfer_coefficient_w_m2_k=coefficient, angular_fluid_mixing_ratio=0.0,
+        )
+
     before = solve_wall_tube(
         "water", inlet_temperature_k=inlet_temperature_k, inlet_pressure_pa=inlet_pressure_pa,
         mass_flow_kg_s=mass_flow_kg_s, inner_diameter_m=diameter, length_m=geometry.heating_start_m,
-        boundary=TubeHeatFlux(0.0), cells=max(4, round(count * geometry.heating_start_m / geometry.effective_heated_length_m)),
+        boundary=unheated_boundary(0.0, geometry.heating_start_m, unheated_upstream),
+        cells=max(4, round(count * geometry.heating_start_m / geometry.effective_heated_length_m)),
         pressure_friction_model=pressure_friction_model, absolute_roughness_m=nickel_absolute_roughness_m,
     )
-    heated = solve_wall_tube(
-        "water", inlet_temperature_k=before.outlet.temperature_k, inlet_pressure_pa=before.outlet.pressure_pa,
-        mass_flow_kg_s=mass_flow_kg_s, inner_diameter_m=diameter, length_m=geometry.effective_heated_length_m,
-        boundary=wall, cells=count, sample_positions_m=tuple(plane.from_heating_start_m for plane in geometry.wall_planes),
-        thermal_development=True,
-        pressure_friction_model=pressure_friction_model, absolute_roughness_m=nickel_absolute_roughness_m,
-    )
-    after = solve_wall_tube(
-        "water", inlet_temperature_k=heated.outlet.temperature_k, inlet_pressure_pa=heated.outlet.pressure_pa,
-        mass_flow_kg_s=mass_flow_kg_s, inner_diameter_m=diameter, length_m=geometry.nickel_outlet_unheated_length_m,
-        boundary=TubeHeatFlux(0.0), cells=4,
-        pressure_friction_model=pressure_friction_model, absolute_roughness_m=nickel_absolute_roughness_m,
-    )
+    outlet_boundary = unheated_boundary(geometry.heating_start_m + geometry.effective_heated_length_m,
+                                           geometry.nickel_length_m, unheated_downstream)
+    positions = tuple(plane.from_heating_start_m for plane in geometry.wall_planes)
 
-    screen_buoyancy = (angular_mixing_model == "kit_buoyancy" and mixing_ratio > 0.0
+    def solve_sections(gain: float) -> tuple[WallTubeResult, WallTubeResult]:
+        boundary = wall if gain == 1.0 else replace(
+            wall, sector_heat_flux_inner_reference_w_m2=tuple(gain * flux for flux in fluxes),
+        )
+        heated_span = solve_wall_tube(
+            "water", inlet_temperature_k=before.outlet.temperature_k, inlet_pressure_pa=before.outlet.pressure_pa,
+            mass_flow_kg_s=mass_flow_kg_s, inner_diameter_m=diameter, length_m=geometry.effective_heated_length_m,
+            boundary=boundary, cells=count, sample_positions_m=positions, thermal_development=True,
+            pressure_friction_model=pressure_friction_model, absolute_roughness_m=nickel_absolute_roughness_m,
+        )
+        outlet_span = solve_wall_tube(
+            "water", inlet_temperature_k=heated_span.outlet.temperature_k, inlet_pressure_pa=heated_span.outlet.pressure_pa,
+            mass_flow_kg_s=mass_flow_kg_s, inner_diameter_m=diameter, length_m=geometry.nickel_outlet_unheated_length_m,
+            boundary=outlet_boundary, cells=4,
+            pressure_friction_model=pressure_friction_model, absolute_roughness_m=nickel_absolute_roughness_m,
+        )
+        return heated_span, outlet_span
+
+    calorimetry = None
+    if outlet_calorimetry_temperature_k is None:
+        heated, after = solve_sections(gain)
+    else:
+        target = real(outlet_calorimetry_temperature_k, "outlet_calorimetry_temperature_k")
+        nominal_power = wall.mean_applied_flux_w_m2 * pi * diameter * geometry.effective_heated_length_m
+        heated, after, calorimetry = _fit_outlet_heater_gain(
+            solve_sections, target, nominal_power, real(mass_flow_kg_s, "mass_flow_kg_s"), diameter,
+        )
+        gain = calorimetry.applied_heater_gain
+    if gain != 1.0:
+        fluxes = tuple(gain * flux for flux in fluxes)
+        wall = replace(wall, sector_heat_flux_inner_reference_w_m2=fluxes)
+
+    screen_buoyancy = (angular_mixing_model == "kit_buoyancy" and mixing_ratio > 0.0 and any(fluxes)
                        and fluxes == kit_heater_fluxes("bottom", max(fluxes)))
     readings = []
     for plane, station in zip(geometry.wall_planes, heated.observations, strict=True):
@@ -449,13 +628,22 @@ def solve_kit_water_rig(
         downstream = _adapter_pressure(pressure_taps.downstream_adapter, after.outlet, flow, entering_nickel=False)
         tap_reading = KITPressureTapReading(upstream, downstream, nickel_drop + upstream.static_pressure_difference_pa
                                           + downstream.static_pressure_difference_pa)
+    reduction_temperature = (heated.inlet.temperature_k + heated.outlet.temperature_k) / 2.0
+    reduction_pressure = (heated.inlet.pressure_pa + heated.outlet.pressure_pa) / 2.0
+    reduction_properties = wall_fluid_isobar("water", reduction_pressure).at_temperature(reduction_temperature)
     return KITWaterRigResult(
         geometry=geometry, heater_fluxes_w_m2=fluxes, upstream_unheated=before, heated_section=heated,
         downstream_unheated=after, planes=tuple(readings), heater_input_w=heater_power,
         heat_to_water_w=heated.heat_input_w, ambient_heat_loss_w=ambient_loss,
         heater_wall_energy_residual_w=wall_energy_residual, heated_span_pressure_drop_pa=heated.pressure_drop_pa,
         nickel_span_pressure_drop_pa=nickel_drop, pressure_taps=tap_reading,
-        pressure_reduction=_pressure_reduction(heated, geometry, nickel_drop, flow, pressure_taps, tap_reading),
+        pressure_reduction=_pressure_reduction(
+            geometry, reduction_properties, reduction_temperature, nickel_drop, flow, pressure_taps, tap_reading,
+        ),
         pressure_friction_model=pressure_friction_model, nickel_absolute_roughness_m=nickel_absolute_roughness_m,
         angular_mixing_model=angular_mixing_model, angular_fluid_mixing_ratio=mixing_ratio,
+        unheated_ambient_heat_loss_w=(before.annular_ambient_heat_loss_w or 0.0, after.annular_ambient_heat_loss_w or 0.0),
+        nickel_span_heat_to_water_w=fsum((before.heat_input_w, heated.heat_input_w, after.heat_input_w)),
+        outlet_calorimetry=calorimetry,
+        heater_input_gain=gain,
     )
