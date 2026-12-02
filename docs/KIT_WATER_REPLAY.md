@@ -393,6 +393,13 @@ measurement chain at the taps. The process flow and heat transfer keep
 their specified inlet reference pressure. Trapped gas compliance is
 linearized at each leg's initial absolute pressure.
 
+The pressure pair advances at every change in the held absolute input.
+These input timestamps subdivide the instrument evolution. Thermal
+steps and requested output timestamps still follow the replay settings.
+Within each thermal step, the modeled tap differential is interpolated
+linearly between the two physical predictions. Use `time_step_s` to
+refine that prediction when flow or temperature changes rapidly.
+
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
 compares the delay and second-order options to digitized time and frequency
 curves for two published silicone lines. It records the calibration range

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from bisect import bisect_right
-from collections.abc import Callable, Sequence
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from importlib import import_module
 from itertools import pairwise
@@ -1103,6 +1103,25 @@ class _PressureProbeRun:
     )
 
 
+def _tap_pressure_substeps(
+    times: Sequence[float], samples: dict[float, float], begin: float, end: float, dt: float,
+) -> Iterator[tuple[float, float, float, float]]:
+    """Yield start/end fractions, duration and held pressure for each probe interval."""
+    first = bisect_right(times, begin)
+    last = bisect_left(times, end, lo=first)
+    pressure = samples[times[first - 1]]
+    if first == last:
+        yield 0.0, 1.0, dt, pressure
+        return
+    left = begin
+    start_fraction = 0.0
+    for right in times[first:last]:
+        end_fraction = (right - begin) / (end - begin)
+        yield start_fraction, end_fraction, right - left, pressure
+        left, start_fraction, pressure = right, end_fraction, samples[right]
+    yield start_fraction, 1.0, end - left, pressure
+
+
 @dataclass(slots=True)
 class _OutletTransport:
     hold_up_mass_kg: float
@@ -1579,8 +1598,8 @@ def solve_kit_water_transient(
         output_times = {0.0, duration, *requested}
     flow_events = set() if ramp is None else {time for time in ramp.times if 0.0 < time < duration}
     upstream_tap_trace = {} if _pressure_run is None else _pressure_run.upstream_tap_trace
-    upstream_tap = upstream_tap_trace.get(0.0, inlet_pressure_pa)
-    events = sorted(output_times | stage_times.keys() | flow_events | upstream_tap_trace.keys())
+    upstream_tap_times = tuple(sorted(upstream_tap_trace))
+    events = sorted(output_times | stage_times.keys() | flow_events)
     step_counts = [max(1, ceil((end - start) / maximum_step - 1e-12)) for start, end in pairwise(events)]
     if sum(step_counts) > 3600 or len(output_times) > 480:
         raise InputError("Stage and output alignment exceeds 3600 time steps or 480 output samples.", field="time_step_s")
@@ -1759,7 +1778,6 @@ def solve_kit_water_transient(
             maximum_residual = max(maximum_residual, abs(frame.energy_residual_j))
         prev_pressure = {}
         if _pressure_run is not None:
-            upstream_tap = upstream_tap_trace.get(time, upstream_tap)
             if i < len(step_counts) or not pressure_filters:
                 prev_pressure = pressure_inputs(sampled_stage, flow_derivative)
             if not pressure_filters:
@@ -1772,6 +1790,7 @@ def solve_kit_water_transient(
                         _pressure_run.impulse_line_properties[name] = instrument.properties
                     elif isinstance(config, KITPressureImpulseLinePair):
                         initial_dp = prev_pressure[name]
+                        upstream_tap = upstream_tap_trace[0.0]
                         downstream_tap = upstream_tap - initial_dp
                         if min(upstream_tap, downstream_tap) <= 0.0:
                             raise DomainError("Impulse-line tap pressures must stay positive in absolute units.", field="pressure_impulse_line")
@@ -1931,11 +1950,23 @@ def solve_kit_water_transient(
                 # The pressure derivative belongs to this interval. At an
                 # event the next interval starts with its right-hand input.
                 end_pressure = pressure_inputs(end_stage, flow_derivative)
+                probe_steps: tuple[tuple[float, float, float, float], ...] = ()
+                if upstream_tap_times:
+                    right = events[i + 1] if j + 1 == steps else time + (j + 1) * dt
+                    probe_steps = tuple(_tap_pressure_substeps(upstream_tap_times, upstream_tap_trace, left, right, dt))
                 for name, pressure_filter in pressure_filters.items():
+                    initial_dp, final_dp = prev_pressure[name], end_pressure[name]
                     if isinstance(pressure_filter, _ImpulseLinePairPressure):
-                        pressure_filter.advance(prev_pressure[name], end_pressure[name], dt, upstream_tap)
+                        # Tap timestamps refine only the instrument. The modeled
+                        # differential still interpolates across the thermal step.
+                        for start_fraction, end_fraction, probe_dt, upstream_tap in probe_steps:
+                            pressure_filter.advance(
+                                (1.0 - start_fraction) * initial_dp + start_fraction * final_dp,
+                                (1.0 - end_fraction) * initial_dp + end_fraction * final_dp,
+                                probe_dt, upstream_tap,
+                            )
                     else:
-                        pressure_filter.advance(prev_pressure[name], end_pressure[name], dt)
+                        pressure_filter.advance(initial_dp, final_dp, dt)
                 prev_pressure = end_pressure
             heater_j += dt * applied_power
             flow_j += dt * flowing + remap_energy

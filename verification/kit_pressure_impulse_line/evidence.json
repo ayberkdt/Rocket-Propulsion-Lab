@@ -7488,5 +7488,18 @@
       -111.67658011483496,
       -118.78614662725505
     ]
+  },
+  "dense_tap_replay": {
+    "sample_rate_hz": 100000,
+    "pressure_samples": 4001,
+    "thermal_steps": 11,
+    "observation_times_s": [
+      0.0,
+      0.006437,
+      0.02,
+      0.04
+    ],
+    "maximum_pressure_disagreement_pa": 1.3642420526593924e-12,
+    "maximum_physical_dp_drift_pa": 6.821210263296962e-13
   }
 }

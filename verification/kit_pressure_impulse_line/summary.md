@@ -49,4 +49,8 @@ A synthetic 500 Pa step is applied to both taps with zero tap differential. The 
 | 16 | 0.0532 |
 | 32 | 0.0133 |
 
+## High-rate upstream tap replay
+
+A synthetic isothermal replay with constant flow supplies 4,001 upstream pressure samples at 100 kHz. The instrument uses every change, and the physical solver takes 11 thermal steps. Against a direct instrument reference stepped at every pressure sample and observation timestamp, the largest indicated pressure difference is 1.36e-12 Pa. The comparison uses the same physical tap differential throughout the isothermal run.
+
 [Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)

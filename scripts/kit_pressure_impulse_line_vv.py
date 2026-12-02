@@ -5,12 +5,14 @@ from __future__ import annotations
 import cmath
 import json
 from dataclasses import replace
-from math import pi
+from itertools import pairwise
+from math import pi, sin
 
 import numpy as np
 from scipy.linalg import expm
 from scipy.special import ive
 
+from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
@@ -18,6 +20,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
+from rocket_propulsion.heat_transfer.kit_water_replay import DRIVER_CHANNELS
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from scripts.kit_pressure_sensor_vv import FIXTURE, ROOT
 
@@ -132,6 +135,47 @@ def _paired_line_benchmark() -> dict:
             **signals}
 
 
+def _dense_tap_fixture(sample_rate_hz: int = 100000) -> tuple[dict, tuple[float, ...], dict[float, float]]:
+    observations = (0.0, 0.006437, 0.02, 0.04)
+    pressure = {i / sample_rate_hz: REFERENCE_PRESSURE_PA + 130.0 * sin(2.0 * pi * 37.0 * i / sample_rate_hz)
+                + 30.0 * sin(2.0 * pi * 1173.0 * i / sample_rate_hz) for i in range(int(observations[-1] * sample_rate_hz) + 1)}
+    samples = [{"time_s": 0.0, "channel": channel, "value": value}
+               for channel, value in zip(DRIVER_CHANNELS, (291.0, 0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), strict=True)]
+    samples.extend({"time_s": t, "channel": "pressure.raw_taps_pa", "value": 0.0} for t in observations)
+    samples.extend({"time_s": t, "channel": "pressure.upstream_tap_absolute_pa", "value": value} for t, value in pressure.items())
+    high = {"length_m": 0.05, "inner_diameter_m": 0.001, "effective_wave_speed_m_s": 40.0, "axial_cells": 4}
+    adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+    payload = {"duration_s": observations[-1], "time_step_s": 0.004, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+               "heater_contact_resistance_m2_k_w": 3.2258e-5, "inlet_pressure_pa": REFERENCE_PRESSURE_PA,
+               "ambient_temperature_k": TEMPERATURE_K, "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+               "samples": samples, "pressure_impulse_line": {"pressure.raw_taps_pa": {
+                   "upstream": high, "downstream": {**high, "length_m": 0.25}, "diaphragm_compliance_m3_pa": 1e-14,
+               }}}
+    return payload, observations, pressure
+
+
+def _dense_tap_benchmark() -> dict:
+    payload, observations, pressure = _dense_tap_fixture()
+    report = dispatch_calculation("/api/v1/kit-water-replay", payload)
+    points = report["channels"][0]["points"]
+    raw_dp = points[0]["physical_prediction"]
+    line = payload["pressure_impulse_line"]["pressure.raw_taps_pa"]
+    upstream = _instrument(KITPressureImpulseLine(**line["upstream"]))
+    downstream = _instrument(KITPressureImpulseLine(**line["downstream"]))
+    pair = _ImpulseLinePairPressure(upstream, downstream, line["diaphragm_compliance_m3_pa"], REFERENCE_PRESSURE_PA, raw_dp, np, expm)
+    independently_aligned = {0.0: pair.value}
+    held = REFERENCE_PRESSURE_PA
+    for begin, end in pairwise(sorted(pressure.keys() | set(observations))):
+        held = pressure.get(begin, held)
+        pair.advance(raw_dp, raw_dp, end - begin, held)
+        if end in observations:
+            independently_aligned[end] = pair.value
+    disagreement = max(abs(p["predicted"] - independently_aligned[p["time_s"]]) for p in points)
+    return {"sample_rate_hz": 100000, "pressure_samples": len(pressure), "thermal_steps": report["integration_steps"],
+            "observation_times_s": observations, "maximum_pressure_disagreement_pa": disagreement,
+            "maximum_physical_dp_drift_pa": max(abs(p["physical_prediction"] - raw_dp) for p in points)}
+
+
 def verify() -> dict:
     analytical_trials = []
     for modes, needle in ((0, ()), (16, ()), (16, (INLET_NEEDLE,))):
@@ -182,7 +226,8 @@ def verify() -> dict:
     return {"source": fixture["source"], "inlet_needle_length_m": INLET_NEEDLE.length_m,
             "inlet_needle_inner_diameter_m": INLET_NEEDLE.inner_diameter_m,
             "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times,
-            "wall_creep": _wall_creep_benchmark(), "unequal_pair": _paired_line_benchmark()}
+            "wall_creep": _wall_creep_benchmark(), "unequal_pair": _paired_line_benchmark(),
+            "dense_tap_replay": _dense_tap_benchmark()}
 
 
 def _summary(evidence: dict) -> str:
@@ -249,6 +294,15 @@ def _summary(evidence: dict) -> str:
     ])
     for result in pair["axial_convergence"]:
         lines.append(f"| {result['axial_cells_per_leg']} | {result['maximum_complex_gain_error']:.3g} |")
+    dense = evidence["dense_tap_replay"]
+    lines.extend([
+        "", "## High-rate upstream tap replay", "",
+        (f"A synthetic isothermal replay with constant flow supplies {dense['pressure_samples']:,} upstream pressure samples "
+         f"at {dense['sample_rate_hz'] / 1000:g} kHz. The instrument uses every change, and the physical solver takes "
+         f"{dense['thermal_steps']} thermal steps. Against a direct instrument reference stepped at every pressure sample "
+         f"and observation timestamp, the largest indicated pressure difference is {dense['maximum_pressure_disagreement_pa']:.3g} Pa. "
+         "The comparison uses the same physical tap differential throughout the isothermal run."),
+    ])
     lines.extend([
         "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "
