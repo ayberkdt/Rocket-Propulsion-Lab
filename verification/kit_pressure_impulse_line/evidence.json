@@ -7518,5 +7518,29 @@
         }
       ]
     }
+  },
+  "hydrostatic_head": {
+    "cold_temperature_k": 293.15,
+    "warm_temperature_k": 323.15,
+    "trials": [
+      {
+        "geometry": "Two equal drops",
+        "analytical_head_pa": 0.0,
+        "initial_indication_pa": 0.0,
+        "settled_indication_pa": 0.0
+      },
+      {
+        "geometry": "Upstream port 50 mm lower",
+        "analytical_head_pa": 489.4618081120714,
+        "initial_indication_pa": 489.4618081120714,
+        "settled_indication_pa": 489.4618081120714
+      },
+      {
+        "geometry": "Cold ascent and warm descent to the same elevation",
+        "analytical_head_pa": -24.936362068214237,
+        "initial_indication_pa": -24.936362068214294,
+        "settled_indication_pa": -24.936362068214294
+      }
+    ]
   }
 }

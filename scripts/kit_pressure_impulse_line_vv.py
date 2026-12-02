@@ -13,6 +13,7 @@ from scipy.linalg import expm
 from scipy.special import ive
 
 from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
@@ -27,30 +28,34 @@ from scripts.kit_pressure_sensor_vv import FIXTURE, ROOT
 OUTPUT = ROOT / "verification/kit_pressure_impulse_line"
 TEMPERATURE_K = 293.15
 REFERENCE_PRESSURE_PA = 150000.0
-WATER = wall_fluid_isobar("water", REFERENCE_PRESSURE_PA).at_temperature(TEMPERATURE_K)
+WATER_ISOBAR = wall_fluid_isobar("water", REFERENCE_PRESSURE_PA)
+WATER = WATER_ISOBAR.at_temperature(TEMPERATURE_K)
 INLET_NEEDLE = KITPressureLineSection(0.013, 0.0007)
 WALL_TEST_SOURCE = "https://doi.org/10.1299/jfst.4.234"
 
 
 def _instrument(config: KITPressureImpulseLine, initial: float = 0.0) -> _ImpulseLinePressure:
-    return _ImpulseLinePressure(config, WATER, TEMPERATURE_K, REFERENCE_PRESSURE_PA, initial, np, expm)
+    temperature = config.liquid_temperature_k or TEMPERATURE_K
+    return _ImpulseLinePressure(config, WATER_ISOBAR.at_temperature(temperature), temperature, REFERENCE_PRESSURE_PA, initial,
+                                np, expm, fluid_at_temperature=WATER_ISOBAR.at_temperature)
 
 
 def _continuous_chain(config: KITPressureImpulseLine, frequency_hz: float) -> np.ndarray:
     frequency = 2j * pi * frequency_hz
     chain = np.eye(2, dtype=complex)
     for section in (*config.upstream_sections, config, *config.downstream_sections):
+        water = WATER_ISOBAR.at_temperature(section.liquid_temperature_k or config.liquid_temperature_k or TEMPERATURE_K)
         radius = section.inner_diameter_m / 2.0
         area = pi * radius**2
-        speed = section.effective_wave_speed_m_s or WATER.sound_speed_m_s
-        inertia = frequency * WATER.density_kg_m3 * section.length_m / area
+        speed = section.effective_wave_speed_m_s or water.sound_speed_m_s
+        inertia = frequency * water.density_kg_m3 * section.length_m / area
         if config.viscous_radial_modes:
-            diffusion_rate = WATER.viscosity_pa_s / WATER.density_kg_m3 / radius**2
+            diffusion_rate = water.viscosity_pa_s / water.density_kg_m3 / radius**2
             argument = cmath.sqrt(frequency / diffusion_rate)
             series = inertia * ive(0, argument) / ive(2, argument)
         else:
-            series = 8.0 * pi * WATER.viscosity_pa_s * section.length_m / area**2 + inertia
-        instantaneous = area / (WATER.density_kg_m3 * speed**2) + (section.instantaneous_wall_area_compliance_m2_pa or 0.0)
+            series = 8.0 * pi * water.viscosity_pa_s * section.length_m / area**2 + inertia
+        instantaneous = area / (water.density_kg_m3 * speed**2) + (section.instantaneous_wall_area_compliance_m2_pa or 0.0)
         if section.wall_youngs_modulus_pa is not None:
             instantaneous += area * section.inner_diameter_m / (section.wall_youngs_modulus_pa * section.wall_thickness_m)
         retarded = sum(term.area_compliance_m2_pa / (1.0 + frequency * term.retardation_time_s)
@@ -155,6 +160,30 @@ def _dense_tap_fixture(sample_rate_hz: int = 100000) -> tuple[dict, tuple[float,
     return payload, observations, pressure
 
 
+def _hydrostatic_benchmark() -> dict:
+    level = KITPressureImpulseLine(0.75, 0.001)
+    down = replace(level, elevation_change_m=-0.05)
+    warm_temperature = 323.15
+    warm = WATER_ISOBAR.at_temperature(warm_temperature)
+    returning = KITPressureLineSection(0.4, 0.001, elevation_change_m=-0.25, liquid_temperature_k=warm_temperature)
+    rising = KITPressureImpulseLine(0.35, 0.001, elevation_change_m=0.25, downstream_sections=(returning,))
+    cases = (
+        ("Two equal drops", down, down, 0.0),
+        ("Upstream port 50 mm lower", down, level, 0.05 * STANDARD_GRAVITY_M_S2 * WATER.density_kg_m3),
+        ("Cold ascent and warm descent to the same elevation", rising, level,
+         STANDARD_GRAVITY_M_S2 * 0.25 * (warm.density_kg_m3 - WATER.density_kg_m3)),
+    )
+    results = []
+    for name, high, low, expected in cases:
+        probe = _ImpulseLinePairPressure(_instrument(high), _instrument(low), 1e-14, REFERENCE_PRESSURE_PA, 0.0, np, expm)
+        initial = probe.value
+        probe.advance(0.0, 0.0, 3.0, REFERENCE_PRESSURE_PA + 500.0)
+        results.append({"geometry": name, "analytical_head_pa": expected, "initial_indication_pa": initial,
+                        "settled_indication_pa": probe.value})
+    return {"cold_temperature_k": TEMPERATURE_K, "warm_temperature_k": warm_temperature,
+            "trials": results}
+
+
 def _dense_tap_benchmark() -> dict:
     payload, observations, pressure = _dense_tap_fixture()
     report = dispatch_calculation("/api/v1/kit-water-replay", payload)
@@ -247,7 +276,7 @@ def verify() -> dict:
             "inlet_needle_inner_diameter_m": INLET_NEEDLE.inner_diameter_m,
             "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times,
             "wall_creep": _wall_creep_benchmark(), "unequal_pair": _paired_line_benchmark(),
-            "dense_tap_replay": _dense_tap_benchmark()}
+            "dense_tap_replay": _dense_tap_benchmark(), "hydrostatic_head": _hydrostatic_benchmark()}
 
 
 def _summary(evidence: dict) -> str:
@@ -334,9 +363,26 @@ def _summary(evidence: dict) -> str:
     for trial in flow["trials"]:
         lines.append(f"| {trial['maximum_thermal_step_s'] * 1000:g} ms | {trial['thermal_steps']} | "
                      f"{trial['maximum_indicated_difference_pa']:.3g} Pa |")
+    head = evidence["hydrostatic_head"]
+    lines.extend([
+        "", "## Hydrostatic pressure head", "",
+        (f"The water columns use {head['cold_temperature_k'] - 273.15:g} °C water. The warm descent uses "
+         f"{head['warm_temperature_k'] - 273.15:g} °C water on a 250 mm vertical return. The tap pressures start equal "
+         "and receive the same 500 Pa step. The analytical indication sums the signed density-weighted heights."), "",
+        "| Geometry | Analytical head | Initial indication | Indication after 3 s |", "| :--- | ---: | ---: | ---: |",
+    ])
+    for trial in head["trials"]:
+        lines.append(f"| {trial['geometry']} | {trial['analytical_head_pa']:.3f} Pa | "
+                     f"{trial['initial_indication_pa']:.3f} Pa | {trial['settled_indication_pa']:.3f} Pa |")
+    lines.extend([
+        "", ("KIT Fig. 3.1 documents the pressure chambers. The installed impulse-line elevations and fill-liquid "
+             "temperatures are required to apply this calculation on the rig."),
+    ])
     lines.extend([
         "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "
+         "· [KIT pressure chamber drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=54) "
+         "· [Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35) "
          "· [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) "
          f"· [Silicone material measurements]({wall['source']}) "
          "· [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) "

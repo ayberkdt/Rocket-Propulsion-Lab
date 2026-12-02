@@ -1815,7 +1815,8 @@ def solve_kit_water_transient(
                     if isinstance(config, KITPressureImpulseLine):
                         liquid_temperature = config.liquid_temperature_k or ambient
                         instrument = _ImpulseLinePressure(config, isobar.at_temperature(liquid_temperature), liquid_temperature,
-                                                          inlet_pressure_pa, prev_pressure[name], np, linalg.expm)
+                                                          inlet_pressure_pa, prev_pressure[name], np, linalg.expm,
+                                                          fluid_at_temperature=isobar.at_temperature)
                         pressure_filters[name] = instrument
                         _pressure_run.impulse_line_properties[name] = instrument.properties
                     elif isinstance(config, KITPressureImpulseLinePair):
@@ -1828,7 +1829,8 @@ def solve_kit_water_transient(
                         for leg, pressure in ((config.upstream, upstream_tap), (config.downstream, downstream_tap)):
                             liquid_temperature = leg.liquid_temperature_k or ambient
                             legs.append(_ImpulseLinePressure(leg, isobar.at_temperature(liquid_temperature), liquid_temperature,
-                                                             pressure, 0.0, np, linalg.expm))
+                                                             pressure, 0.0, np, linalg.expm,
+                                                             fluid_at_temperature=isobar.at_temperature))
                         pair = _ImpulseLinePairPressure(legs[0], legs[1], config.diaphragm_compliance_m3_pa,
                                                         upstream_tap, initial_dp, np, linalg.expm)
                         pressure_filters[name] = pair

@@ -61,4 +61,16 @@ A second replay uses the same absolute pressure input and adds a piecewise-linea
 | 2 ms | 21 | 0.565 Pa |
 | 1 ms | 40 | 0.152 Pa |
 
-[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)
+## Hydrostatic pressure head
+
+The water columns use 20 °C water. The warm descent uses 50 °C water on a 250 mm vertical return. The tap pressures start equal and receive the same 500 Pa step. The analytical indication sums the signed density-weighted heights.
+
+| Geometry | Analytical head | Initial indication | Indication after 3 s |
+| :--- | ---: | ---: | ---: |
+| Two equal drops | 0.000 Pa | 0.000 Pa | 0.000 Pa |
+| Upstream port 50 mm lower | 489.462 Pa | 489.462 Pa | 489.462 Pa |
+| Cold ascent and warm descent to the same elevation | -24.936 Pa | -24.936 Pa | -24.936 Pa |
+
+KIT Fig. 3.1 documents the pressure chambers. The installed impulse-line elevations and fill-liquid temperatures are required to apply this calculation on the rig.
+
+[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [KIT pressure chamber drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=54) · [Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35) · [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)

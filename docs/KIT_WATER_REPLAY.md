@@ -391,7 +391,23 @@ samples. The downstream absolute boundary is the upstream sample minus
 the modeled raw tap differential. This pressure input drives the
 measurement chain at the taps. The process flow and heat transfer keep
 their specified inlet reference pressure. Trapped gas compliance is
-linearized at each leg's initial absolute pressure.
+linearized at each sensor port's initial absolute pressure.
+
+Set `elevation_change_m` on the main tube or an added section to describe
+its signed vertical change from tap toward sensor. Positive elevation
+raises the conduit and decreases the pressure. Each section may have an
+independent constant `liquid_temperature_k`. By default, sections use
+the main tube's liquid temperature. Replay sums `-rho * g * elevation`
+over each leg and reports both the per-leg pressure change and the pair's
+`hydrostatic_differential_pa`. This contribution enters the virtual
+indication. The physical comparison continues to use the process tap
+differential, with the published pipe-friction subtraction on reduced
+channels. Matching water columns cancel in the differential. The shared
+matched-line configuration uses `inlet_pressure_pa` as its nominal tap
+pressure for the terminal load. The
+linearized model assumes liquid-filled pipes with fixed fill temperatures
+and treats any specified trapped gas as a terminal load.
+[Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35)
 
 The pressure pair advances at each change in the held absolute input and
 reports at every paired pressure observation timestamp. The instrument

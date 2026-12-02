@@ -11,7 +11,8 @@ from itertools import pairwise
 from math import cos, exp, log, log10, pi, sin, sqrt
 
 from rocket_propulsion.api.routes import dispatch_calculation
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
+from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
 from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer, _ThermalOutletMixer
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
@@ -559,6 +560,64 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertGreater(abs(points[2]["predicted"] - points[2]["physical_prediction"]), 100.0)
         with self.assertRaisesRegex(InputError, "upstream_tap_absolute_pa needs a sample"):
             dispatch_calculation(_ENDPOINT, {**controls, "samples": [asdict(row) for row in _inputs() + observations]})
+
+    def test_routed_water_column_head_includes_section_temperature_and_gas_reference(self) -> None:
+        import numpy as np
+        from scipy.linalg import expm
+
+        reference, cold_temperature, warm_temperature = 150000.0, 293.15, 323.15
+        isobar = wall_fluid_isobar("water", reference)
+        cold, warm = isobar.at_temperature(cold_temperature), isobar.at_temperature(warm_temperature)
+        gas, liquid = 8e-9, 2e-7
+        returning = KITPressureLineSection(0.4, 0.001, elevation_change_m=-0.25, liquid_temperature_k=warm_temperature)
+        config = KITPressureImpulseLine(0.35, 0.001, elevation_change_m=0.25, downstream_sections=(returning,),
+                                         trapped_gas_volume_m3=gas, terminal_liquid_volume_m3=liquid)
+        high = _ImpulseLinePressure(config, cold, cold_temperature, reference, 0.0, np, expm,
+                                    fluid_at_temperature=isobar.at_temperature)
+        low = _ImpulseLinePressure(KITPressureImpulseLine(0.75, 0.001), cold, cold_temperature, reference, 0.0, np, expm)
+        expected_head = STANDARD_GRAVITY_M_S2 * 0.25 * (warm.density_kg_m3 - cold.density_kg_m3)
+        area = pi * 0.001**2 / 4.0
+        self.assertAlmostEqual(high.properties.hydrostatic_pressure_change_pa, expected_head, places=10)
+        self.assertAlmostEqual(high.properties.initial_terminal_absolute_pressure_pa, reference + expected_head, places=10)
+        self.assertAlmostEqual(high.properties.line_inertance_pa_s2_m3 * area,
+                               0.35 * cold.density_kg_m3 + 0.4 * warm.density_kg_m3, places=10)
+        compression = gas / (reference + expected_head) + liquid / (warm.density_kg_m3 * warm.sound_speed_m_s**2)
+        self.assertAlmostEqual(high.properties.added_terminal_compliance_m3_pa / compression, 1.0, places=12)
+        pair = _ImpulseLinePairPressure(high, low, 3e-14, reference, 0.0, np, expm)
+        self.assertAlmostEqual(pair.value, expected_head, places=10)
+        pair.advance(0.0, 0.0, 0.02, reference)
+        self.assertAlmostEqual(pair.value, expected_head, places=10)
+        with self.assertRaisesRegex(DomainError, "hydrostatic pressures must stay positive"):
+            pair.advance(0.0, 0.0, 0.02, 2000.0)
+        with self.assertRaisesRegex(InputError, "elevation change must not exceed"):
+            KITPressureLineSection(0.1, 0.001, elevation_change_m=0.2)
+
+    def test_paired_replay_applies_head_to_raw_and_reduced_indication_only(self) -> None:
+        reference, temperature, warm_temperature = 150000.0, 293.15, 323.15
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+        high = {"length_m": 0.15, "inner_diameter_m": 0.001, "elevation_change_m": 0.07,
+                "downstream_sections": [{"length_m": 0.20, "inner_diameter_m": 0.001, "elevation_change_m": -0.15,
+                                         "liquid_temperature_k": warm_temperature}]}
+        low = {"length_m": 0.35, "inner_diameter_m": 0.001, "elevation_change_m": -0.10}
+        reduced = "pressure.reduced_taps_pa"
+        samples = _inputs() + [KITTelemetrySample(0.0, "pressure.upstream_tap_absolute_pa", reference)]
+        samples.extend(KITTelemetrySample(t, channel, 0.0) for channel in (_RAW, reduced) for t in (0.0, 0.006, 0.02))
+        result = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 0.02, "time_step_s": 0.01, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "axial_cells": 8, "radial_cells": 2, "harmonics": 8, "inlet_pressure_pa": reference,
+            "ambient_temperature_k": temperature, "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+            "samples": [asdict(row) for row in samples],
+            "pressure_impulse_line": {channel: {"upstream": high, "downstream": low} for channel in (_RAW, reduced)},
+        })
+        isobar = wall_fluid_isobar("water", reference)
+        cold_density = isobar.at_temperature(temperature).density_kg_m3
+        hot_density = isobar.at_temperature(warm_temperature).density_kg_m3
+        expected_head = STANDARD_GRAVITY_M_S2 * (0.15 * hot_density - 0.17 * cold_density)
+        self.assertEqual(result["integration_steps"], 2)
+        for channel in result["channels"]:
+            self.assertAlmostEqual(channel["pressure_impulse_line_properties"]["hydrostatic_differential_pa"], expected_head, places=9)
+            for point in channel["points"]:
+                self.assertAlmostEqual(point["predicted"] - point["physical_prediction"], expected_head, places=9)
 
     def test_dense_tap_input_and_outputs_preserve_probe_timing_without_refining_thermal_steps(self) -> None:
         import numpy as np

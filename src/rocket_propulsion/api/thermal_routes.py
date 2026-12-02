@@ -482,10 +482,10 @@ def _kit_pressure_section_options(options: dict[str, Any], field: str) -> dict[s
 def _kit_pressure_impulse_leg(options: object, field: str) -> kit_pressure_sensor.KITPressureImpulseLine:
     required = {"length_m", "inner_diameter_m"}
     section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells",
-                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms"}
+                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms", "liquid_temperature_k", "elevation_change_m"}
     section_fields = ("upstream_sections", "downstream_sections")
     optional = {
-        *section_optional, *section_fields, "liquid_temperature_k", "terminal_liquid_volume_m3",
+        *section_optional, *section_fields, "terminal_liquid_volume_m3",
         "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3", "gas_compression_exponent", "viscous_radial_modes",
     }
     if not isinstance(options, dict) or not required <= options.keys() or options.keys() - required - optional:

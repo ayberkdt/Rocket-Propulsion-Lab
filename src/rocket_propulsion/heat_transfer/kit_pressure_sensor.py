@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from importlib import import_module
+from itertools import accumulate
 from math import isfinite, pi, sqrt
 from typing import Any
 
+from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidProperties
@@ -50,7 +53,7 @@ class KITPressureWallCreepTerm:
 
 @dataclass(frozen=True, slots=True)
 class KITPressureLineSection:
-    """A straight circular section common to both impulse lines."""
+    """A straight circular section between the process tap and detector."""
 
     length_m: float
     inner_diameter_m: float
@@ -60,6 +63,8 @@ class KITPressureLineSection:
     wall_youngs_modulus_pa: float | None = None
     instantaneous_wall_area_compliance_m2_pa: float | None = None
     wall_creep_terms: tuple[KITPressureWallCreepTerm, ...] = ()
+    elevation_change_m: float = 0.0
+    liquid_temperature_k: float | None = None
 
     def __post_init__(self) -> None:
         _validate_section(self, "pressure_impulse_line.section")
@@ -67,7 +72,7 @@ class KITPressureLineSection:
 
 @dataclass(frozen=True, slots=True)
 class KITPressureImpulseLine:
-    """Geometry and compliance for two matched water-filled impulse lines."""
+    """Geometry and compliance of a water-filled leg or two matched legs."""
 
     length_m: float
     inner_diameter_m: float
@@ -85,6 +90,7 @@ class KITPressureImpulseLine:
     downstream_sections: tuple[KITPressureLineSection, ...] = ()
     instantaneous_wall_area_compliance_m2_pa: float | None = None
     wall_creep_terms: tuple[KITPressureWallCreepTerm, ...] = ()
+    elevation_change_m: float = 0.0
 
     def __post_init__(self) -> None:
         _validate_section(self, "pressure_impulse_line")
@@ -93,13 +99,10 @@ class KITPressureImpulseLine:
             raise InputError("Use 0 to 16 impulse-line viscous radial modes.", field="pressure_impulse_line.viscous_radial_modes")
         object.__setattr__(self, "viscous_radial_modes", modes)
         nonnegative = ("terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3")
-        for name in ("gas_compression_exponent", "liquid_temperature_k", *nonnegative):
-            value = getattr(self, name)
-            if value is None and name == "liquid_temperature_k":
-                continue
-            value = real(value, f"pressure_impulse_line.{name}")
+        for name in ("gas_compression_exponent", *nonnegative):
+            value = real(getattr(self, name), f"pressure_impulse_line.{name}")
             if value < 0.0 or (value == 0.0 and name not in nonnegative):
-                raise InputError("Use positive liquid temperature and gas exponent with nonnegative terminal loads.",
+                raise InputError("Use a positive gas exponent with nonnegative terminal loads.",
                                  field=f"pressure_impulse_line.{name}")
             object.__setattr__(self, name, value)
         for name in ("upstream_sections", "downstream_sections"):
@@ -116,7 +119,7 @@ def _validate_section(section: KITPressureLineSection | KITPressureImpulseLine, 
     if not 1 <= cells <= 32:
         raise InputError("Use 1 to 32 axial cells per impulse-line section.", field=f"{field}.axial_cells")
     object.__setattr__(section, "axial_cells", cells)
-    optional = ("effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa")
+    optional = ("effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "liquid_temperature_k")
     for name in ("length_m", "inner_diameter_m", *optional):
         value = getattr(section, name)
         if value is None and name in optional:
@@ -125,6 +128,10 @@ def _validate_section(section: KITPressureLineSection | KITPressureImpulseLine, 
         if value <= 0.0:
             raise InputError("Impulse-line geometry and wall properties must be positive.", field=f"{field}.{name}")
         object.__setattr__(section, name, value)
+    elevation = real(section.elevation_change_m, f"{field}.elevation_change_m")
+    if abs(elevation) > section.length_m:
+        raise InputError("The absolute elevation change must not exceed the section length.", field=f"{field}.elevation_change_m")
+    object.__setattr__(section, "elevation_change_m", elevation)
     if (section.wall_thickness_m is None) != (section.wall_youngs_modulus_pa is None):
         raise InputError("Supply both tube wall thickness and Young's modulus for elastic-wave calculations.", field=field)
     area_compliance = section.instantaneous_wall_area_compliance_m2_pa
@@ -153,6 +160,8 @@ class KITPressureImpulseLineProperties:
     line_compliance_m3_pa: float
     added_terminal_compliance_m3_pa: float
     retarded_wall_compliance_m3_pa: float = 0.0
+    hydrostatic_pressure_change_pa: float = 0.0
+    initial_terminal_absolute_pressure_pa: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +187,7 @@ class KITPressureImpulseLinePair:
 class KITPressureImpulseLinePairProperties:
     upstream: KITPressureImpulseLineProperties
     downstream: KITPressureImpulseLineProperties
+    hydrostatic_differential_pa: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +198,7 @@ class _HydraulicSection:
     resistance: float
     compliance: float
     creep: tuple[tuple[float, float], ...]
+    hydrostatic_pressure_change_pa: float
 
 
 def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine, fluid: WallFluidProperties) -> _HydraulicSection:
@@ -216,7 +227,8 @@ def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine,
     creep = tuple((term.retardation_time_s, term.area_compliance_m2_pa * length) for term in section.wall_creep_terms)
     if any(not isfinite(value) or value <= 0.0 for _, value in creep):
         raise DomainError("The impulse-line creep compliance must be representable.", field="pressure_impulse_line")
-    return _HydraulicSection(section.axial_cells, transit, inertance, resistance, compliance, creep)
+    head = -STANDARD_GRAVITY_M_S2 * (density * section.elevation_change_m)
+    return _HydraulicSection(section.axial_cells, transit, inertance, resistance, compliance, creep, head)
 
 
 def _wall_creep_rates(sections: list[_HydraulicSection], node_compliances: Any) -> list[tuple[int, float, float]]:
@@ -251,26 +263,42 @@ def _impulse_transition(np: Any, expm: Any, matrix: Any, inputs: Any, dt: float)
 
 
 class _ImpulseLinePressure:
-    """Advance the differential mode of the two identical pressure lines."""
+    """Advance pressure perturbations in one hydraulic leg."""
 
     def __init__(self, configuration: KITPressureImpulseLine, fluid: WallFluidProperties, liquid_temperature_k: float,
-                 reference_pressure_pa: float, physical_pressure_pa: float, np: Any, expm: Any) -> None:
+                 reference_pressure_pa: float, physical_pressure_pa: float, np: Any, expm: Any, *,
+                 fluid_at_temperature: Callable[[float], WallFluidProperties] | None = None) -> None:
         self._np = np
         self._expm = expm
         self._steps: dict[float, Any] = {}
         geometry: tuple[KITPressureLineSection | KITPressureImpulseLine, ...] = (
             *configuration.upstream_sections, configuration, *configuration.downstream_sections,
         )
-        sections = [_hydraulic_section(section, fluid) for section in geometry]
+        fluids = []
+        for section in geometry:
+            temperature = section.liquid_temperature_k
+            if temperature is None or temperature == liquid_temperature_k:
+                fluids.append(fluid)
+            elif fluid_at_temperature is not None:
+                fluids.append(fluid_at_temperature(temperature))
+            else:
+                raise InputError("Section temperatures require a water property lookup.", field="pressure_impulse_line")
+        sections = [_hydraulic_section(section, water) for section, water in zip(geometry, fluids, strict=True)]
+        heads = tuple(accumulate((section.hydrostatic_pressure_change_pa for section in sections), initial=0.0))
+        self._minimum_hydrostatic_head_pa = min(heads)
+        terminal_absolute_pa = reference_pressure_pa + heads[-1]
+        if not all(isfinite(reference_pressure_pa + head) and reference_pressure_pa + head > 0.0 for head in heads):
+            raise DomainError("Impulse-line hydrostatic pressures must stay positive in absolute units.", field="pressure_impulse_line")
         main_section = sections[len(configuration.upstream_sections)]
         impedance = sqrt(main_section.inertance) / sqrt(main_section.compliance)
         counts = [section.cells for section in sections]
         n = sum(counts)
-        bulk_modulus = fluid.density_kg_m3 * fluid.sound_speed_m_s**2
+        terminal_fluid = fluids[-1]
+        bulk_modulus = terminal_fluid.density_kg_m3 * terminal_fluid.sound_speed_m_s**2
         terminal_compliance = (
             configuration.terminal_liquid_volume_m3 / bulk_modulus
             + 2.0 * configuration.diaphragm_compliance_m3_pa
-            + configuration.trapped_gas_volume_m3 / reference_pressure_pa / configuration.gas_compression_exponent
+            + configuration.trapped_gas_volume_m3 / terminal_absolute_pa / configuration.gas_compression_exponent
         )
         inertances = np.repeat([section.inertance / section.cells for section in sections], counts)
         resistances = np.repeat([section.resistance / section.cells for section in sections], counts)
@@ -354,7 +382,7 @@ class _ImpulseLinePressure:
         if not isfinite(totals[-1] + wall_compliance):
             raise DomainError("The relaxed impulse-line compliance must be representable.", field="pressure_impulse_line")
         self.properties = KITPressureImpulseLineProperties(
-            liquid_temperature_k, wave_speed, transit, *totals, terminal_compliance, wall_compliance,
+            liquid_temperature_k, wave_speed, transit, *totals, terminal_compliance, wall_compliance, heads[-1], terminal_absolute_pa,
         )
 
     def advance(self, initial: float, final: float, dt: float) -> None:
@@ -403,15 +431,21 @@ class _ImpulseLinePairPressure:
         self._matrix[self._terminals] = coupling @ self._matrix[self._terminals]
         self._state = np.zeros(size)
         self._reference_pa = upstream_pa
+        self._minimum_upstream_boundary_pa = -upstream._minimum_hydrostatic_head_pa
+        self._minimum_downstream_boundary_pa = -downstream._minimum_hydrostatic_head_pa
         self._state[self._downstream_storage] = -differential_pa
         self._steps: dict[float, Any] = {}
         self._cached_steps = min(16, max(1, (32 * 1024**2) // (8 * (size + 4)**2)))
-        self.value = differential_pa
-        self.properties = KITPressureImpulseLinePairProperties(upstream.properties, downstream.properties)
+        # Each leg state stores pressure after removing its fixed hydrostatic
+        # profile. The diaphragm responds to changes in terminal pressure.
+        hydrostatic_dp = upstream.properties.hydrostatic_pressure_change_pa - downstream.properties.hydrostatic_pressure_change_pa
+        self.properties = KITPressureImpulseLinePairProperties(upstream.properties, downstream.properties, hydrostatic_dp)
+        self.value = real(differential_pa + hydrostatic_dp, "pressure_impulse_line")
 
     def advance(self, initial_dp: float, final_dp: float, dt: float, upstream_pa: float) -> None:
-        if upstream_pa <= max(0.0, initial_dp, final_dp):
-            raise DomainError("Impulse-line tap pressures must stay positive in absolute units.", field="pressure_impulse_line")
+        if (upstream_pa <= self._minimum_upstream_boundary_pa
+                or upstream_pa - max(initial_dp, final_dp) <= self._minimum_downstream_boundary_pa):
+            raise DomainError("Impulse-line hydrostatic pressures must stay positive in absolute units.", field="pressure_impulse_line")
         if dt not in self._steps:
             if len(self._steps) >= self._cached_steps:
                 self._steps.pop(next(iter(self._steps)))
@@ -425,7 +459,7 @@ class _ImpulseLinePairPressure:
         next_state[self._upstream_storage] += upstream
         next_state[self._downstream_storage] += downstream
         high, low = next_state[self._terminals]
-        self.value = real(float(high - low), "pressure_impulse_line")
+        self.value = real(float(high - low) + self.properties.hydrostatic_differential_pa, "pressure_impulse_line")
         self._state = next_state
 
     def transfer(self, frequency_hz: float) -> tuple[complex, complex]:
