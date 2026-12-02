@@ -41,6 +41,7 @@ class KITHeaterThermocouplePosition:
     piece: int
     bore: str
     from_nickel_inlet_m: float
+    radius_from_axis_m: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -245,6 +246,7 @@ class KITElectricalHeater:
     exterior: KITHeaterExterior | None = None
     thermocouple_datum_edges: Sequence[str] | None = None
     radial_model: str = "lumped"
+    thermocouple_radii_m: Sequence[Sequence[float]] | None = None
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -296,6 +298,18 @@ class KITElectricalHeater:
                 raise InputError("Supply the upstream or downstream drawing datum for each of the two heater pieces.",
                                  field="heater_thermocouple_datum_edges")
             object.__setattr__(self, "thermocouple_datum_edges", tuple(datum))
+        radii = self.thermocouple_radii_m
+        if radii is not None:
+            name = "heater_thermocouple_radii_m"
+            if datum is None or self.radial_model != "two_layer":
+                raise InputError("Heater thermocouple radii require both drawing datum edges and the two-layer heater.", field=name)
+            if (not isinstance(radii, Sequence) or len(radii) != 2
+                    or any(not isinstance(row, Sequence) or isinstance(row, (str, bytes)) or len(row) != 2 for row in radii)):
+                raise InputError("Supply two rows of heater thermocouple radii, in piece order and B–B then E–E.", field=name)
+            normalized = tuple(tuple(real(value, name) for value in row) for row in radii)
+            if any(value <= 0.0 for row in normalized for value in row):
+                raise InputError("Heater thermocouple radii must be positive.", field=name)
+            object.__setattr__(self, "thermocouple_radii_m", normalized)
         object.__setattr__(self, "contact_resistance_m2_k_w", resistance)
         object.__setattr__(self, "contact_resistances_by_sector_m2_k_w", by_sector)
         object.__setattr__(self, "ambient_conductance_per_sector_w_k", ambient)

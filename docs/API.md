@@ -589,6 +589,9 @@ drawing's B–B and E–E heater bores. Supply two values, each `upstream` or
 `downstream`, in physical piece order. Direct results report the positions
 and six predicted sector temperatures for each bore. Replay also compares
 `heater.<sector>.piece.<1|2>.bore.<b|e>.temperature_k` channels.
+With the two-layer heater, supply `heater_thermocouple_radii_m` as two rows
+of measured radial tip positions from the pipe axis, in B–B and E–E order
+within each piece.
 [Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
 
 Both electrical routes accept `heater_exterior` with a film coefficient

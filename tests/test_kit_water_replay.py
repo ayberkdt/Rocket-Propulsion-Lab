@@ -7,7 +7,7 @@ from csv import DictWriter
 from dataclasses import asdict, replace
 from importlib.util import find_spec
 from io import StringIO
-from math import cos, exp, log10, pi, sin, sqrt
+from math import cos, exp, log, log10, pi, sin, sqrt
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import InputError
@@ -785,6 +785,53 @@ class ReplayMeasurementTests(unittest.TestCase):
             self.assertAlmostEqual(channel["rmse"], 0.0, places=10)
         self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_thermocouple_temperatures_k"],
                          direct["frames"][-1]["electrical_heaters"]["thermocouple_temperatures_k"])
+
+    def test_heater_bore_uses_the_measured_radius_in_the_two_layer_temperature_field(self) -> None:
+        dt, duration, tau = 0.25, 2.0, 0.5
+        powers = [700.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        radii = [[0.010, 0.035], [0.0415, 0.045]]
+        settings = {
+            "duration_s": duration, "time_step_s": dt, "axial_cells": 8, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_radial_model": "two_layer",
+            "heater_thermocouple_datum_edges": ["upstream", "downstream"], "heater_thermocouple_radii_m": radii,
+        }
+        transient_payload = settings | {
+            "heater_input_mode": "electrical", "sample_interval_s": dt,
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12, "heater_powers_w": powers}],
+        }
+        endpoint = "/api/v1/kit-water-transient"
+        result = dispatch_calculation(endpoint, transient_payload)
+        with self.assertRaisesRegex(InputError, "inside the drawn aluminum annulus"):
+            dispatch_calculation(endpoint, transient_payload | {"heater_thermocouple_radii_m": [[0.009, 0.03], radii[-1]]})
+        storage = result["heater_radial_storage"]
+        center = storage["inner_center_radius_m"]
+        weight = storage["between_layers_w_k"] * log(0.035 / center) / (pi / 3.0 * 0.755 * 172.0)
+        self.assertEqual([position["radius_from_axis_m"] for position in result["heater_thermocouples"]],
+                         [radius for piece in radii for radius in piece])
+        name = "heater.1.piece.1.bore.e.temperature_k"
+        samples = _inputs()[:2] + [KITTelemetrySample(0.0, channel, power)
+                                   for channel, power in zip(DRIVER_CHANNELS[2:], powers, strict=True)]
+        indicated = previous_signal = 291.0
+        decay = exp(-dt / tau)
+        for frame in result["frames"]:
+            heaters = frame["electrical_heaters"]
+            inner, outer = heaters["radial_layer_temperatures_k"]
+            self.assertAlmostEqual(heaters["thermocouple_temperatures_k"][0][0], inner[0][0], places=11)
+            sensor = inner[0][0] + weight * (outer[0][0] - inner[0][0])
+            self.assertAlmostEqual(heaters["thermocouple_temperatures_k"][1][0], sensor, places=11)
+            self.assertAlmostEqual(heaters["thermocouple_temperatures_k"][3][0], outer[1][0], places=11)
+            if frame["time_s"] > 0.0:
+                indicated = decay * indicated + (1.0 - decay) * previous_signal + (1.0 - (1.0 - decay) * tau / dt) * (
+                    sensor - previous_signal
+                )
+            previous_signal = sensor
+            samples.append(KITTelemetrySample(frame["time_s"], name, indicated))
+        self.assertGreater(outer[0][0] - inner[0][0], 1.0)
+        replay = dispatch_calculation(_ENDPOINT, settings | {
+            "samples": [asdict(sample) for sample in samples], "temperature_sensor_response": {name: {"time_constant_s": tau}},
+        })
+        self.assertAlmostEqual(replay["channels"][0]["rmse"], 0.0, places=10)
+        self.assertAlmostEqual(replay["channels"][0]["points"][-1]["physical_prediction"], previous_signal, places=10)
 
     def test_sensor_mount_shifts_the_indication_without_changing_the_physical_energy_ledger(self) -> None:
         equilibrium = 289.8

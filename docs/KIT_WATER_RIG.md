@@ -657,16 +657,24 @@ piece, in upstream-then-downstream piece order. The response lists
 nickel inlet. `thermocouple_temperatures_k` uses the same row order and
 contains six sectors per row. A position is interpolated between adjacent
 heater cell centers inside its own piece. The closest cell supplies
-positions beyond the outer cell centers. With one cell, both bores
-return the piece mean.
+positions beyond the outer cell centers. With one axial cell, both bores
+use that cell's axial temperature.
 
-The heater model reports the axially resolved aluminum temperature at
-the bore station. Each cell still represents its section by a single
-temperature. The optional replay sensor response acts on the predicted
-bore temperature. The published drawing describes the hole geometry.
+With the two-layer model, measured tip radii can be supplied through
+`heater_thermocouple_radii_m`. Use two rows of radius in metres from the
+pipe axis, each ordered B–B, E–E and shared by the sectors of that piece.
+For radii between the two represented
+layer centers, the model interpolates their temperatures by cumulative
+cylindrical conduction resistance, including the lower metal fraction
+in the grooved band. Beyond a represented center it uses the nearest
+layer temperature. Frame predictions and replay sensor response use
+the same interpolation.
+
+The optional replay sensor response acts on the predicted bore
+temperature. The published drawing describes the hole geometry.
 The datum orientations and actual logged bore channels come from the
 installation record.
-[Heater drawing, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250)
+[Heater drawing, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Measurement sensitivity V&V](../verification/kit_water_measurement_sensitivity/summary.md)
 
 #### Heater radial conduction
 
@@ -705,8 +713,8 @@ The run reports `heater_radial_storage` with the division radius and
 conductance. Each frame's `radial_layer_temperatures_k` contains the
 inner and outer arrays in that order, with axial cells followed by
 sectors. Supplied initial heater-piece temperatures apply to both layers.
-Existing piece-temperature averages and axial thermocouple projections
-use the outer source-layer temperature when this mode is selected.
+Piece-temperature averages use the outer source-layer temperature.
+Axial thermocouple projections also use that layer by default.
 [Short-pulse V&V](../verification/kit_water_heater_radial_storage/summary.md)
 
 #### Heater exterior heat transfer

@@ -681,6 +681,7 @@ def _electrical_bottom_flux_mask(np: Any, grid: _Grid, assembly: _HeaterCoupling
 
 def _heater_thermocouple_projection(
     np: Any, rig: KITGeometry, drawn: KITHeaterGeometry, cells_per_piece: int, datum_edges: Sequence[str],
+    radii: Sequence[Sequence[float]] | None,
 ) -> tuple[tuple[KITHeaterThermocouplePosition, ...], Any]:
     length = drawn.piece_length_m
     dx = length / cells_per_piece
@@ -688,7 +689,9 @@ def _heater_thermocouple_projection(
     rows = 2 * len(KIT_HEATER_THERMOCOUPLE_BORES)
     projection = np.zeros((rows, 2 * cells_per_piece))
     for piece, edge in enumerate(datum_edges):
-        for bore, offset in zip(KIT_HEATER_THERMOCOUPLE_BORES, drawn.thermocouple_offsets_from_datum_m, strict=True):
+        for bore_index, (bore, offset) in enumerate(zip(
+            KIT_HEATER_THERMOCOUPLE_BORES, drawn.thermocouple_offsets_from_datum_m, strict=True,
+        )):
             distance = offset if edge == "upstream" else length - offset
             x = rig.heating_start_m + piece * length + distance
             index = min(max(distance / dx - 0.5, 0.0), cells_per_piece - 1)
@@ -698,8 +701,38 @@ def _heater_thermocouple_projection(
             start = piece * cells_per_piece
             projection[len(positions), start + lower] = 1.0 - weight
             projection[len(positions), start + upper] += weight
-            positions.append(KITHeaterThermocouplePosition(piece + 1, bore, x))
+            radius = None if radii is None else radii[piece][bore_index]
+            positions.append(KITHeaterThermocouplePosition(piece + 1, bore, x, radius))
     return tuple(positions), projection
+
+
+def _heater_thermocouple_source_weights(
+    drawn: KITHeaterGeometry, thermal: KITHeaterRadialStorage, radial: KITHeaterRadialResistance,
+    positions: tuple[KITHeaterThermocouplePosition, ...],
+) -> tuple[float, ...]:
+    bore = drawn.bore_diameter_m / 2.0
+    outer = drawn.outer_diameter_m / 2.0
+    inner_center = thermal.inner_center_radius_m
+    groove_root = thermal.interface_radius_m
+    source = radial.source_radius_m
+    bulk_log_to_resistance = thermal.inner_to_bore_k_w / log(inner_center / bore)
+    bulk_resistance = bulk_log_to_resistance * log(groove_root / inner_center)
+    total_resistance = 1.0 / thermal.between_layers_w_k
+    groove_resistance = total_resistance - bulk_resistance
+    weights = []
+    for position in positions:
+        radius = position.radius_from_axis_m
+        assert radius is not None
+        if not bore <= radius <= outer:
+            raise InputError("Heater thermocouple radii must be inside the drawn aluminum annulus.",
+                             field="heater_thermocouple_radii_m")
+        radius = min(max(inner_center, radius), source)
+        if radius <= groove_root:
+            resistance = bulk_log_to_resistance * log(radius / inner_center)
+        else:
+            resistance = bulk_resistance + groove_resistance * log(radius / groove_root) / log(source / groove_root)
+        weights.append(min(1.0, resistance / total_resistance))
+    return tuple(weights)
 
 
 def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeaterGeometry,
@@ -1102,15 +1135,24 @@ class _OutletTransport:
 
 def _temperature_reader(np: Any, grid: _Grid, geometry: KITGeometry, harmonics: int,
                         probe: _TemperatureProbe, heater_cells_per_piece: int,
-                        heater_probe_projection: Any) -> Callable[[Any, Any, Any], float]:
+                        heater_probe_projection: Any, heater_probe_source_weights: tuple[float, ...] | None,
+) -> Callable[[Any, Any, Any], float]:
     if probe.field == "heater_body":
         start = probe.row * heater_cells_per_piece
         end = start + heater_cells_per_piece
-        return lambda temperatures, modes, heaters: float(heaters[start:end, probe.column].mean())
+        return lambda temperatures, modes, heaters: float(heaters[-1, start:end, probe.column].mean())
     if probe.field == "heater_thermocouple":
         assert heater_probe_projection is not None
         weights = heater_probe_projection[probe.row]
-        return lambda temperatures, modes, heaters: float(weights @ heaters[:, probe.column])
+        if heater_probe_source_weights is None:
+            return lambda temperatures, modes, heaters: float(weights @ heaters[-1, :, probe.column])
+        source_weight = heater_probe_source_weights[probe.row]
+
+        def measured_radius(temperatures: Any, modes: Any, heaters: Any) -> float:
+            inner, source = heaters[:, :, probe.column] @ weights
+            return float(inner + source_weight * (source - inner))
+
+        return measured_radius
     plane = geometry.wall_planes[probe.row]
     x = plane.from_nickel_inlet_m
     i = int(np.searchsorted(grid.x, x))
@@ -1445,10 +1487,17 @@ def solve_kit_water_transient(
     cells_per_piece = electrical_heater.axial_cells_per_piece if electrical_heater is not None else 1
     heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
     heater_probe_projection = None
+    heater_probe_source_weights: tuple[float, ...] | None = None
     if electrical_heater is not None and heater_geometry is not None and electrical_heater.thermocouple_datum_edges is not None:
         heater_thermocouples, heater_probe_projection = _heater_thermocouple_projection(
             np, geometry, heater_geometry, cells_per_piece, electrical_heater.thermocouple_datum_edges,
+            electrical_heater.thermocouple_radii_m,
         )
+        if electrical_heater.thermocouple_radii_m is not None:
+            assert assembly is not None and assembly.radial_storage is not None and assembly.radial_resistance is not None
+            heater_probe_source_weights = _heater_thermocouple_source_weights(
+                heater_geometry, assembly.radial_storage, assembly.radial_resistance, heater_thermocouples,
+            )
     heater_cell_count = piece_count * cells_per_piece
     initial_heater = (initial if profiles.heater_by_piece_k is None
                       else np.repeat(profiles.heater_by_piece_k, cells_per_piece, axis=0))
@@ -1483,12 +1532,13 @@ def solve_kit_water_transient(
     if _sensor_run is not None:
         for name, configured in _sensor_run.probes.items():
             read = (None if configured.field in (_MIXED_OUTLET_FIELD, "outlet_temperature_k")
-                    else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece, heater_probe_projection))
+                    else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece,
+                                             heater_probe_projection, heater_probe_source_weights))
             signal = initial
             if configured.field == _MIXED_OUTLET_FIELD:
                 signal = mixed_outlet
             elif initial_temperature_profiles is not None:
-                signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures[-1])
+                signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures)
             equilibrium = configured.equilibrium_temperature(signal)
             temperature_probes[name] = _FilteredTemperature(
                 configured, read,
@@ -1646,9 +1696,13 @@ def solve_kit_water_transient(
                     loss, _, surface = np.asarray([assembly.exterior.evaluate(t) for t in source_temperatures.ravel().tolist()]).T
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())
                     exterior_surface = tuple(tuple(row) for row in surface.reshape(heater_cell_count, 6).tolist())
-                thermocouple_t = None if heater_probe_projection is None else tuple(
-                    tuple(row) for row in (heater_probe_projection @ source_temperatures).tolist()
-                )
+                thermocouple_t = None
+                if heater_probe_projection is not None:
+                    probe_temperatures = heater_probe_projection @ source_temperatures
+                    if heater_probe_source_weights is not None:
+                        inner = heater_probe_projection @ heater_temperatures[0]
+                        probe_temperatures = inner + np.asarray(heater_probe_source_weights)[:, None] * (probe_temperatures - inner)
+                    thermocouple_t = tuple(tuple(row) for row in probe_temperatures.tolist())
                 bore_temperatures = None
                 if assembly.radial_resistance is not None:
                     inner_resistance = (assembly.radial_resistance.to_bore_k_w if assembly.radial_storage is None
@@ -1831,7 +1885,7 @@ def solve_kit_water_transient(
                 _sensor_run.mixer_largest_energy_residual_j = outlet_mixer.largest_residual_j
             for probe in temperature_probes.values():
                 if probe.read is not None:
-                    signal = probe.read(temperature, modes, heater_temperatures[-1])
+                    signal = probe.read(temperature, modes, heater_temperatures)
                 else:
                     signal = mixed_outlet if probe.probe.field == _MIXED_OUTLET_FIELD else outlet_temperature
                 probe.advance(dt, signal)

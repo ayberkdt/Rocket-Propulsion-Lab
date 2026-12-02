@@ -46,6 +46,10 @@ For the bores shown in Fig. E.7, enter both piece orientations, for example
 `modeled_heater_thermocouple_temperatures_k` reports their temperatures in
 diagnostic frames. The configured first-order response works with bore
 channels as well as piece-average channels.
+In two-layer runs `heater_thermocouple_radii_m` optionally supplies each
+installed bore tip radius. The reported bore locations then include
+`radius_from_axis_m` and replay predicts the radial and axial observation
+before applying the sensor response.
 [Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
 
 Use `heater_exterior` to account for geometry-based convection, radiation
