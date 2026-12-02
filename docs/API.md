@@ -570,6 +570,14 @@ each heater piece. One cell is the default. The optional
 `axial_cell_temperatures_k` and `contact_power_by_axial_cell_w` when resolved.
 [Heater geometry and conduction](KIT_WATER_RIG.md#electrical-heater-input)
 
+Both electrical routes accept `heater_exterior` with a film coefficient
+`heat_transfer_coefficient_w_m2_k`, surface `emissivity`, optional
+`surroundings_temperature_k`, and optional
+`insulation_thickness_m` paired with `insulation_conductivity_w_m_k`.
+The exterior closure replaces the lumped
+`heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
+for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
 An electrical transient stage accepts six `heater_powers_w` or
 `heater_powers_by_piece_w`, which contains two rows of six watt values.
 The first row addresses the upstream half. Replay accepts the corresponding

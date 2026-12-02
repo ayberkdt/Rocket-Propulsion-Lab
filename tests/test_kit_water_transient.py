@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 from importlib.util import find_spec
-from math import exp, pi
+from math import exp, log1p, pi
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import InputError
@@ -379,6 +379,65 @@ class KitWaterTransientTests(unittest.TestCase):
         for settings, message in invalid:
             with self.subTest(settings=settings), self.assertRaisesRegex(InputError, message):
                 dispatch_calculation(ENDPOINT, payload | {"initial_temperature_profiles": settings})
+
+    def test_bare_heater_geometry_recovers_linear_convection(self) -> None:
+        h = 12.0
+        area_per_sector = pi * 0.090 * 1.510 / 6.0
+        props = {
+            "duration_s": 2.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+            "ambient_temperature_k": 285.0, "heater_input_mode": "electrical", "heater_axial_cells_per_piece": 2,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_separator_conductance_w_k": 7.0,
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12,
+                        "heater_powers_w": [500.0, 0.0, 0.0, 0.0, 0.0, 0.0]}],
+        }
+        convection = dispatch_calculation(ENDPOINT, props | {"heater_exterior": {"heat_transfer_coefficient_w_m2_k": h}})
+        lumped = dispatch_calculation(ENDPOINT, props | {"heater_ambient_conductance_per_sector_w_k": area_per_sector * h})
+        for actual, expected in zip(convection["frames"], lumped["frames"], strict=True):
+            self.assertAlmostEqual(actual["outlet_temperature_k"], expected["outlet_temperature_k"], places=9)
+            self.assertAlmostEqual(actual["ambient_heat_loss_j"], expected["ambient_heat_loss_j"], places=8)
+            heater = actual["electrical_heaters"]
+            self.assertEqual(heater["exterior_surface_temperatures_k"], heater["axial_cell_temperatures_k"])
+        self.assertLess(convection["largest_absolute_energy_residual_j"], 1e-6)
+        with self.assertRaisesRegex(InputError, "lumped heater ambient conductance"):
+            dispatch_calculation(ENDPOINT, props | {
+                "heater_exterior": {"heat_transfer_coefficient_w_m2_k": h}, "heater_ambient_conductance_per_sector_w_k": 1.0,
+            })
+
+    def test_insulated_heater_exterior_balances_signed_convection_and_radiation_each_step(self) -> None:
+        from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
+
+        thickness, conductivity, emissivity, h = 0.020, 0.04, 0.75, 6.0
+        air, radiant, step = 291.0, 300.0, 0.25
+        exterior = {
+            "heat_transfer_coefficient_w_m2_k": h, "emissivity": emissivity, "surroundings_temperature_k": radiant,
+            "insulation_thickness_m": thickness, "insulation_conductivity_w_m_k": conductivity,
+        }
+        result = dispatch_calculation(ENDPOINT, {
+            "duration_s": 1.0, "time_step_s": step, "sample_interval_s": step, "axial_cells": 8, "harmonics": 8,
+            "ambient_temperature_k": air, "heater_input_mode": "electrical",
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_exterior": exterior,
+            "initial_temperature_profiles": {"heater_by_piece_k": [[327.0] * 6, [283.0] * 6]},
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": air, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
+        })
+        angle, radius, length = pi / 3.0, 0.045, 0.755
+        area = angle * length * (radius + thickness)
+        conductance = angle * length * conductivity / log1p(thickness / radius)
+        energy = 0.0
+        for index, frame in enumerate(result["frames"]):
+            heater = frame["electrical_heaters"]
+            rates = heater["exterior_heat_loss_by_axial_cell_w"]
+            surfaces = heater["exterior_surface_temperatures_k"]
+            for row, (bodies, jacket) in enumerate(zip(heater["axial_piece_temperatures_k"], surfaces, strict=True)):
+                for sector, (body, surface) in enumerate(zip(bodies, jacket, strict=True)):
+                    outward = area * (h * (surface - air) + emissivity * STEFAN_BOLTZMANN_W_M2_K4 * (surface**4 - radiant**4))
+                    self.assertAlmostEqual(outward, conductance * (body - surface), places=9)
+                    self.assertAlmostEqual(outward, rates[row][sector], places=9)
+            self.assertGreater(min(rates[0]), 0.0)
+            self.assertLess(max(rates[1]), 0.0)
+            if index > 0:
+                energy += step * sum(map(sum, rates))
+            self.assertAlmostEqual(frame["ambient_heat_loss_j"], energy, places=9)
+        self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
 
     def test_electrical_body_releases_heat_after_power_off_and_closes_total_balance(self) -> None:
         response = dispatch_calculation(ENDPOINT, {

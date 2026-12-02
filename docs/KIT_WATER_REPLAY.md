@@ -39,6 +39,13 @@ inlet. Diagnostic frames provide `modeled_heater_axial_cell_temperatures_k` and
 cell. A heater piece temperature channel continues to compare against the
 mean over that piece.
 [Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
+
+Use `heater_exterior` to account for geometry-based convection, radiation
+and optional radial insulation. Diagnostic frames then report
+`modeled_heater_exterior_surface_temperatures_k` and
+`modeled_heater_exterior_heat_loss_by_axial_cell_w` from inlet to outlet,
+with six sectors per cell. The modeled ambient energy includes this
+exchange. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
 `heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,
 `ambient_temperature_k`, `ambient_heat_transfer_coefficient_w_m2_k`, and the

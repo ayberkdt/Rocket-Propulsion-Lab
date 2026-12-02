@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import pi, radians
+from math import isfinite, log1p, pi, radians
 
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
 
+from .conduction import SurfaceConvection
 from .kit_water_rig import KITGeometry
 
 KIT_ALUMINUM_SOURCE = "https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf"
@@ -52,6 +53,100 @@ def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
 
 
 @dataclass(frozen=True, slots=True)
+class KITHeaterExterior:
+    """Geometry-based convection, radiation and optional radial insulation."""
+
+    heat_transfer_coefficient_w_m2_k: float = 0.0
+    emissivity: float = 0.0
+    surroundings_temperature_k: float | None = None
+    insulation_thickness_m: float = 0.0
+    insulation_conductivity_w_m_k: float | None = None
+
+    def __post_init__(self) -> None:
+        h = real(self.heat_transfer_coefficient_w_m2_k, "heater_exterior.heat_transfer_coefficient_w_m2_k")
+        emissivity = real(self.emissivity, "heater_exterior.emissivity")
+        surroundings = self.surroundings_temperature_k
+        if surroundings is not None:
+            surroundings = real(surroundings, "heater_exterior.surroundings_temperature_k")
+        thickness = real(self.insulation_thickness_m, "heater_exterior.insulation_thickness_m")
+        conductivity = self.insulation_conductivity_w_m_k
+        if conductivity is not None:
+            conductivity = real(conductivity, "heater_exterior.insulation_conductivity_w_m_k")
+        if h < 0.0 or not 0.0 <= emissivity <= 1.0 or h == emissivity == 0.0:
+            raise InputError("Supply nonnegative convection and emissivity in [0, 1], with at least one active.",
+                             field="heater_exterior")
+        if surroundings is not None and surroundings <= 0.0:
+            raise InputError("Radiating surroundings temperature must be positive.", field="heater_exterior.surroundings_temperature_k")
+        if thickness < 0.0 or ((thickness > 0.0) != (conductivity is not None)) or (conductivity is not None and conductivity <= 0.0):
+            raise InputError("Supply positive insulation thickness and conductivity together, or omit both.",
+                             field="heater_exterior")
+        object.__setattr__(self, "heat_transfer_coefficient_w_m2_k", h)
+        object.__setattr__(self, "emissivity", emissivity)
+        object.__setattr__(self, "surroundings_temperature_k", surroundings)
+        object.__setattr__(self, "insulation_thickness_m", thickness)
+        object.__setattr__(self, "insulation_conductivity_w_m_k", conductivity)
+
+
+@dataclass(frozen=True, slots=True)
+class _HeaterExteriorBoundary:
+    surface_area_m2: float
+    insulation_conductance_w_k: float | None
+    boundary: SurfaceConvection
+    root: Callable[..., float]
+
+    def evaluate(self, heater_temperature_k: float) -> tuple[float, float, float]:
+        """Return the outward watts, derivative with body temperature and outside surface temperature."""
+        surface = heater_temperature_k
+        boundary = self.boundary
+        area = self.surface_area_m2
+        insulation = self.insulation_conductance_w_k
+        if insulation is not None:
+            air = boundary.fluid_temperature_k
+            radiant = boundary.radiating_temperature_k
+            if boundary.emissivity == 0.0:
+                convection = area * boundary.heat_transfer_coefficient_w_m2_k
+                surface += (air - surface) * (convection / (insulation + convection))
+            else:
+                def balance(temperature: float) -> float:
+                    return insulation * (heater_temperature_k - temperature) + area * boundary.flux_into_wall(temperature)
+
+                low, high = min(surface, air, radiant), max(surface, air, radiant)
+                surface = self.root(balance, low, high, xtol=1e-12) if low < high else low
+        loss = -area * boundary.flux_into_wall(surface)
+        slope = -area * boundary.flux_derivative(surface)
+        if insulation is not None:
+            slope /= 1.0 + slope / insulation
+        return loss, slope, surface
+
+
+def _heater_exterior_boundary(
+    exterior: KITHeaterExterior, drawn: KITHeaterGeometry, cells_per_piece: int,
+    ambient_temperature_k: float, root: Callable[..., float],
+) -> _HeaterExteriorBoundary:
+    radius = drawn.outer_diameter_m / 2.0
+    angle = radians(drawn.sector_span_degrees)
+    length = drawn.piece_length_m / cells_per_piece
+    thickness = exterior.insulation_thickness_m
+    area = angle * (radius + thickness) * length
+    conductivity = exterior.insulation_conductivity_w_m_k
+    conductance = None
+    if conductivity is not None:
+        radial_span = log1p(thickness / radius)
+        if radial_span > 0.0:
+            conductance = angle * length * conductivity / radial_span
+        if conductance is None or not isfinite(conductance) or conductance <= 0.0:
+            raise InputError("Insulation conductance must be representable.", field="heater_exterior")
+    if not isfinite(area) or not isfinite(area * exterior.heat_transfer_coefficient_w_m2_k):
+        raise InputError("Exterior heat exchange area and conductance must be representable.", field="heater_exterior")
+    return _HeaterExteriorBoundary(
+        area, conductance,
+        SurfaceConvection(exterior.heat_transfer_coefficient_w_m2_k, ambient_temperature_k,
+                          exterior.emissivity, exterior.surroundings_temperature_k),
+        root,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class KITElectricalHeater:
     """Contact, exterior loss and thermal links for the drawn heaters."""
 
@@ -64,6 +159,7 @@ class KITElectricalHeater:
     axial_conductance_w_k: float = 0.0
     axial_cells_per_piece: int = 1
     aluminum_conductivity_w_m_k: float = KIT_ALUMINUM_CONDUCTIVITY_W_M_K
+    exterior: KITHeaterExterior | None = None
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -105,6 +201,8 @@ class KITElectricalHeater:
             raise InputError(f"Use 1 to {KIT_MAX_HEATER_CELLS_PER_PIECE} axial cells per heater piece.", field="axial_cells_per_piece")
         if aluminum_k <= 0.0:
             raise InputError("Aluminum thermal conductivity must be positive.", field="aluminum_conductivity_w_m_k")
+        if self.exterior is not None and (not isinstance(self.exterior, KITHeaterExterior) or ambient != 0.0):
+            raise InputError("Choose a KITHeaterExterior or a lumped heater ambient conductance.", field="heater_exterior")
         object.__setattr__(self, "contact_resistance_m2_k_w", resistance)
         object.__setattr__(self, "contact_resistances_by_sector_m2_k_w", by_sector)
         object.__setattr__(self, "ambient_conductance_per_sector_w_k", ambient)

@@ -164,7 +164,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         controls = {"duration_s": 2.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
                     "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_conductance_w_k": 4.0,
                     "heater_separator_conductance_w_k": 7.0, "heater_separator_heat_capacity_j_k": 300.0,
-                    "heater_axial_cells_per_piece": 3, "heater_aluminum_conductivity_w_m_k": 160.0}
+                    "heater_axial_cells_per_piece": 3, "heater_aluminum_conductivity_w_m_k": 160.0,
+                    "heater_exterior": {"heat_transfer_coefficient_w_m2_k": 6.0, "emissivity": 0.2}}
         replay = dispatch_calculation(_ENDPOINT, controls | {
             "samples": [asdict(row) for row in rows], "include_diagnostics": True,
             "maximum_calorimetry_gap_s": 1.01,
@@ -179,6 +180,7 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertEqual(replay["settings"]["heater_axial_cells_per_piece"], 3)
         self.assertEqual(replay["settings"]["heater_aluminum_conductivity_w_m_k"], 160.0)
         self.assertEqual(replay["settings"]["heater_axial_cell_centers_m"], direct["heater_axial_cell_centers_m"])
+        self.assertEqual(replay["settings"]["heater_exterior"]["emissivity"], 0.2)
         commands = replay["diagnostics"]["power_commands"]
         self.assertEqual([item["time_s"] for item in commands], [0.0, 1.0, 2.0])
         self.assertEqual([item["commanded_electrical_power_w"] for item in commands], [300.0] * 3)
@@ -194,6 +196,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertNotEqual(axial_flow[0], 0.0)
         self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_axial_cell_temperatures_k"],
                          direct["frames"][-1]["electrical_heaters"]["axial_cell_temperatures_k"])
+        self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_exterior_heat_loss_by_axial_cell_w"],
+                         direct["frames"][-1]["electrical_heaters"]["exterior_heat_loss_by_axial_cell_w"])
         self.assertLess(replay["largest_energy_residual_j"], 1e-6)
         for bad_rows, message in ((rows + [_inputs()[2]], "either six sector total"),
                                   ([row for row in rows if row.channel != PIECE_POWER_CHANNELS[1][5]], "needs a sample")):

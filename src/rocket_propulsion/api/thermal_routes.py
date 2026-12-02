@@ -334,6 +334,15 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
             raise InputError("Sector contact resistances must be an array of six values.", field=sectors)
     else:
         resistance = _positive(payload, common, 0.0)
+    exterior = None
+    if "heater_exterior" in payload:
+        raw = payload["heater_exterior"]
+        if not isinstance(raw, dict) or raw.keys() - {
+            "heat_transfer_coefficient_w_m2_k", "emissivity", "surroundings_temperature_k",
+            "insulation_thickness_m", "insulation_conductivity_w_m_k",
+        }:
+            raise InputError("Supply heater exterior convection, radiation and optional insulation as an object.", field="heater_exterior")
+        exterior = kit_heater.KITHeaterExterior(**raw)
     return kit_heater.KITElectricalHeater(
         contact_resistance_m2_k_w=resistance,
         ambient_conductance_per_sector_w_k=_number(payload, "heater_ambient_conductance_per_sector_w_k", 0.0),
@@ -349,6 +358,7 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         aluminum_conductivity_w_m_k=_positive(
             payload, "heater_aluminum_conductivity_w_m_k", kit_heater.KIT_ALUMINUM_CONDUCTIVITY_W_M_K,
         ),
+        exterior=exterior,
     )
 
 
@@ -374,7 +384,7 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
     elif ({"heater_contact_resistance_m2_k_w", "heater_contact_resistances_by_sector_m2_k_w",
            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k",
-           "heater_axial_cells_per_piece", "heater_aluminum_conductivity_w_m_k"}
+           "heater_axial_cells_per_piece", "heater_aluminum_conductivity_w_m_k", "heater_exterior"}
           & payload.keys()):
         raise InputError("Heater assembly parameters require the electrical input mode.", field="heater_input_mode")
     stage_controls = {"heater_layout", "heater_flux_w_m2", "power_on_time_s", "mass_flow_kg_s", "inlet_temperature_k"}

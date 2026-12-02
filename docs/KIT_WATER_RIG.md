@@ -647,6 +647,32 @@ summed contact powers by piece. Commands and initial body temperatures remain
 on the two-piece layout and are distributed uniformly within each piece.
 [Alloy conductivity](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2) · [Axial mesh V&V](../verification/kit_water_heater_resolution/summary.md)
 
+#### Heater exterior heat transfer
+
+Supply `heater_exterior` in an electrical run to compute exchange across
+the curved aluminum exterior or a cylindrical insulation layer. The model
+uses the drawn 90 mm heater diameter and the length and angle of each cell.
+The specified external convection coefficient acts toward `ambient_temperature_k`.
+Gray-surface radiation acts toward `surroundings_temperature_k`, which
+defaults to the air temperature. Use a measured or independently estimated
+film coefficient and the emissivity of the actual exterior surface.
+
+Positive insulation thickness and conductivity define a radial conduction
+resistance for each sector. The outer surface temperature follows from
+conduction balancing convection and radiation. The implicit time step
+couples that loss with aluminum storage and the other heat paths. The model
+treats the insulation as quasi-steady and neglects end faces, heat bridges
+and insulation storage. The published calibration procedure documents
+insulation during sensor calibration. The installed thermal insulation and
+emissivity for the water heat-transfer series require separate measurements.
+
+Direct responses give `exterior_surface_temperatures_k` and
+`exterior_heat_loss_by_axial_cell_w`, with positive watts leaving the
+heater. The integrated heat passes into `heater_ambient_loss_j` and the
+overall energy balance. This exterior formulation is exclusive with the
+lumped heater ambient conductance.
+[Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Thermocouple calibration](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221) · [Exterior sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
+
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional
 experiment to a lower-half electrical pulse. The last nonzero layout must

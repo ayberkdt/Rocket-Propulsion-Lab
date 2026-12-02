@@ -16,7 +16,7 @@ from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidIsobar, wall_fluid_isobar
 
-from .kit_heater import KITElectricalHeater
+from .kit_heater import KITElectricalHeater, KITHeaterExterior
 from .kit_pressure_sensor import KITPressureSensorResponse
 from .kit_water_rig import (
     KITGeometry,
@@ -161,6 +161,7 @@ class KITReplaySettings:
     heater_axial_cells_per_piece: int | None = None
     heater_aluminum_conductivity_w_m_k: float | None = None
     heater_axial_cell_centers_m: tuple[float, ...] | None = None
+    heater_exterior: KITHeaterExterior | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,6 +253,8 @@ class KITReplayDiagnosticFrame:
     modeled_axial_heat_flow_by_sector_w: tuple[float, ...] | None = None
     modeled_heater_axial_cell_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_contact_power_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
+    modeled_heater_exterior_surface_temperatures_k: tuple[tuple[float, ...], ...] | None = None
+    modeled_heater_exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -593,6 +596,7 @@ def _replay_diagnostics(
             heaters.commanded_power_by_piece_w, heaters.contact_power_by_piece_w,
             heaters.axial_heat_flow_by_sector_w,
             heaters.axial_cell_temperatures_k, heaters.contact_power_by_axial_cell_w,
+            heaters.exterior_surface_temperatures_k, heaters.exterior_heat_loss_by_axial_cell_w,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -821,6 +825,7 @@ def replay_kit_water(
         run.heater_axial_conductance_w_k,
         run.initial_temperature_profiles,
         run.heater_axial_cells_per_piece, run.heater_aluminum_conductivity_w_m_k, run.heater_axial_cell_centers_m,
+        run.heater_exterior,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

@@ -72,7 +72,8 @@
     "initial_temperature_profiles": null,
     "heater_axial_cells_per_piece": 1,
     "heater_aluminum_conductivity_w_m_k": null,
-    "heater_axial_cell_centers_m": null
+    "heater_axial_cell_centers_m": null,
+    "heater_exterior": null
   },
   "channels": [
     {
@@ -873,7 +874,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 2.0,
@@ -983,7 +986,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 5.5,
@@ -1093,7 +1098,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 9.25,
@@ -1203,7 +1210,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 14.0,
@@ -1313,7 +1322,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 19.0,
@@ -1423,7 +1434,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       },
       {
         "time_s": 24.0,
@@ -1533,7 +1546,9 @@
         ],
         "modeled_axial_heat_flow_by_sector_w": null,
         "modeled_heater_axial_cell_temperatures_k": null,
-        "modeled_contact_power_by_axial_cell_w": null
+        "modeled_contact_power_by_axial_cell_w": null,
+        "modeled_heater_exterior_surface_temperatures_k": null,
+        "modeled_heater_exterior_heat_loss_by_axial_cell_w": null
       }
     ]
   }

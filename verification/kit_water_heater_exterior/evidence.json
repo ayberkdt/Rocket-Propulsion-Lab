@@ -1,0 +1,74 @@
+{
+  "worksheet": "water_inhom. heat flux top",
+  "worksheet_row": 60,
+  "room_temperature_k": 293.15,
+  "nominal_heat_flux_w_m2": 92000,
+  "trials": [
+    {
+      "case": "Adiabatic",
+      "exterior": null,
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 0.0,
+      "exterior_energy_j": 0.0,
+      "outlet_error_k": 1.272245004499041,
+      "outlet_enthalpy_rate_difference_w": 248.5610861087004,
+      "pm9_error_k": 3.378921416310959,
+      "pm9_drift_k": 0.002171049052037688,
+      "largest_absolute_energy_residual_j": 7.846392691135406e-07
+    },
+    {
+      "case": "Bare, low emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.15,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.0,
+        "insulation_conductivity_w_m_k": null
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 130.01091002590144,
+      "exterior_energy_j": 207303.22939043955,
+      "outlet_error_k": 0.6078462841066994,
+      "outlet_enthalpy_rate_difference_w": 118.7556403263172,
+      "pm9_error_k": 1.9419561213217662,
+      "pm9_drift_k": 0.0018008636907325126,
+      "largest_absolute_energy_residual_j": 6.564659997820854e-07
+    },
+    {
+      "case": "Bare, high emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.8,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.0,
+        "insulation_conductivity_w_m_k": null
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 229.03208711891216,
+      "exterior_energy_j": 364375.33505510126,
+      "outlet_error_k": 0.10181947839345185,
+      "outlet_enthalpy_rate_difference_w": 19.89176073507553,
+      "pm9_error_k": 0.8334152183216474,
+      "pm9_drift_k": 0.0015146286389722263,
+      "largest_absolute_energy_residual_j": 5.8033037930727e-07
+    },
+    {
+      "case": "Insulated, high emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.8,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.02,
+        "insulation_conductivity_w_m_k": 0.04
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 44.4938796450274,
+      "exterior_energy_j": 70971.26855853455,
+      "outlet_error_k": 1.0448691402456802,
+      "outlet_enthalpy_rate_difference_w": 204.13802430308294,
+      "pm9_error_k": 2.888809635119628,
+      "pm9_drift_k": 0.002043210629665282,
+      "largest_absolute_energy_residual_j": 7.62520357966423e-07
+    }
+  ]
+}
