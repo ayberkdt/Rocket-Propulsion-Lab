@@ -550,6 +550,17 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
 | `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O along A/A*) and the ODE → delivered Isp chain |
 
+KIT replay accepts an optional `outlet_mixer` object with metal heat
+capacity and water-side conductance. Use it with `outlet_hold_up_volume_m3`
+to predict the temperature and energy balance at the post-mixer probes.
+[Mixer thermal storage](KIT_WATER_REPLAY.md#mixer-thermal-storage)
+
+KIT replay accepts `pressure_impulse_line` keyed by raw or reduced tap
+channel. The shared length and inner diameter configure the matched
+water-filled lines. Optional wall and terminal properties characterize
+pressure transmission to the detector.
+[Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
+
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
 as a shared value or `heater_contact_resistances_by_sector_m2_k_w` as six
 values in sector order. Resistance units are m²·K/W. In both electrical
@@ -563,11 +574,51 @@ Transient frames report `axial_heat_flow_by_sector_w` when the link is active.
 Replay diagnostics report the corresponding `modeled_axial_heat_flow_by_sector_w`.
 Positive values are heat transfer toward the downstream piece.
 
+Set `heater_axial_cells_per_piece` to 2–8 to resolve axial conduction within
+each heater piece. One cell is the default. The optional
+`heater_aluminum_conductivity_w_m_k` is used in resolved runs and defaults to
+172 W/(m·K). Transient responses add `heater_axial_cell_centers_m`,
+`axial_cell_temperatures_k` and `contact_power_by_axial_cell_w` when resolved.
+[Heater geometry and conduction](KIT_WATER_RIG.md#electrical-heater-input)
+
+Use `heater_radial_model: "quasi_steady"` to include the aluminum radial
+resistances from the electrical groove region to the heater bore and outer
+surface. The run reports `heater_radial_resistance` and
+`aluminum_bore_temperatures_k`. Use `"two_layer"` to add independent
+inner and outer aluminum heat storage. This mode also reports
+`heater_radial_storage` and `radial_layer_temperatures_k`, in inner-then-outer order.
+The default is `"lumped"`.
+[Radial heater conduction](KIT_WATER_RIG.md#heater-radial-conduction)
+
+Pass `heater_thermocouple_datum_edges` in electrical mode to locate the
+drawing's B–B and E–E heater bores. Supply two values, each `upstream` or
+`downstream`, in physical piece order. Direct results report the positions
+and six predicted sector temperatures for each bore. Replay also compares
+`heater.<sector>.piece.<1|2>.bore.<b|e>.temperature_k` channels.
+With the two-layer heater, supply `heater_thermocouple_radii_m` as two rows
+of measured radial tip positions from the pipe axis, in B–B and E–E order
+within each piece.
+[Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
+
+Both electrical routes accept `heater_exterior` with a film coefficient
+`heat_transfer_coefficient_w_m2_k`, surface `emissivity`, optional
+`surroundings_temperature_k`, and optional
+`insulation_thickness_m` paired with `insulation_conductivity_w_m_k`.
+The exterior closure replaces the lumped
+`heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
+for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
 An electrical transient stage accepts six `heater_powers_w` or
 `heater_powers_by_piece_w`, which contains two rows of six watt values.
 The first row addresses the upstream half. Replay accepts the corresponding
 twelve `heater.<sector>.piece.<1|2>.power_w` channels.
 [Axial heater geometry and allocation](KIT_WATER_RIG.md#electrical-heater-input) · [Replay channel contract](KIT_WATER_REPLAY.md#input-and-channel-names)
+
+The transient and replay routes accept `initial_temperature_profiles` with
+optional `water_axial`, `nickel_axial`, and `heater_by_piece_k` entries.
+Axial profiles contain increasing `[metres_from_nickel_inlet, kelvin]` pairs.
+Heater temperatures use two rows of six in electrical mode. See the
+[initial temperatures and energy reference](KIT_WATER_RIG.md#initial-temperatures).
 
 The three KIT routes accept optional `nickel_dimensions` with `inner_diameter_m`
 and optional `outer_diameter_m`. The nominal diameters are 0.0171 m and 0.0196 m.

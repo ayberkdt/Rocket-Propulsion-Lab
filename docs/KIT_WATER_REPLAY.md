@@ -30,7 +30,42 @@ Set `heater_axial_conductance_w_k` to model direct heat exchange between the
 two bodies in each sector. It defaults to zero. Diagnostic frames then include
 `modeled_axial_heat_flow_by_sector_w` in sector order, with positive values
 indicating heat transfer downstream.
+
+`heater_axial_cells_per_piece` and `heater_aluminum_conductivity_w_m_k`
+enable the same axial aluminum mesh as in direct runs. When resolved,
+`settings.heater_axial_cell_centers_m` gives axial positions from the nickel
+inlet. Diagnostic frames provide `modeled_heater_axial_cell_temperatures_k` and
+`modeled_contact_power_by_axial_cell_w` in that order, with six sectors per
+cell. A heater piece temperature channel continues to compare against the
+mean over that piece.
 [Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
+
+For the bores shown in Fig. E.7, enter both piece orientations, for example
+`"heater_thermocouple_datum_edges": ["upstream", "downstream"]`.
+`settings.heater_thermocouples` reports the four axial positions and
+`modeled_heater_thermocouple_temperatures_k` reports their temperatures in
+diagnostic frames. The configured first-order response works with bore
+channels as well as piece-average channels.
+In two-layer runs `heater_thermocouple_radii_m` optionally supplies each
+installed bore tip radius. The reported bore locations then include
+`radius_from_axis_m` and replay predicts the radial and axial observation
+before applying the sensor response.
+[Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
+
+Use `heater_exterior` to account for geometry-based convection, radiation
+and optional radial insulation. Diagnostic frames then report
+`modeled_heater_exterior_surface_temperatures_k` and
+`modeled_heater_exterior_heat_loss_by_axial_cell_w` from inlet to outlet,
+with six sectors per cell. The modeled ambient energy includes this
+exchange. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
+With a resolved heater radial model, replay settings include
+`heater_radial_resistance`. Diagnostics report
+`modeled_aluminum_bore_temperatures_k` on the aluminum side of the nickel
+contact pad, in axial cell and sector order. `heater_radial_model: "two_layer"`
+additionally reports `heater_radial_storage` and
+`modeled_heater_radial_layer_temperatures_k`.
+[Radial heater conduction](KIT_WATER_RIG.md#heater-radial-conduction)
 Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
 `heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,
 `ambient_temperature_k`, `ambient_heat_transfer_coefficient_w_m2_k`, and the
@@ -38,6 +73,13 @@ transient mesh and time settings. By default the simulation starts with a
 uniform temperature equal to the first active inlet sample. Use the measured
 uniform initial temperature if it differs. The replay initializes both the
 water inventory and solid temperatures from this uniform value.
+
+Send `initial_temperature_profiles` to initialize the bulk water, nickel or
+heater bodies from supplied temperatures. With prehistory, the profiles apply
+at the beginning of that prehistory. Temperature-indication models default to
+their corresponding initialized physical temperature, including any configured
+mount contribution. The sensor indication can still be initialized separately.
+[Temperature profile format](KIT_WATER_RIG.md#initial-temperatures)
 
 The optional `unheated_ambient_heat_transfer_coefficients_w_m2_k` pair gives
 the effective upstream and downstream exterior coefficients. Replay applies
@@ -96,6 +138,7 @@ is available. Values and uncertainty use the units in the channel name.
 | `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
 | `heater.2.piece.1.temperature_k` | K | Sector 2, upstream aluminum piece. Pieces 1 and 2 refer to upstream and downstream halves. |
+| `heater.2.piece.1.bore.b.temperature_k` | K | Sector 2, upstream piece, drawn heater bore B–B. Bores `b` and `e` require `heater_thermocouple_datum_edges`. |
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
@@ -141,10 +184,10 @@ not provide the installed liquid volume. The 250 mL in the synthetic fixture is
 an illustration. [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [NOV mixer documentation](https://www.nov.com/products/km-mixers)
 
 The reduced-order observation model treats that volume as adiabatic plug
-transport of the mixed bulk enthalpy. It uses the initial water density to
+transport of the mixed bulk enthalpy. It uses the reference water density to
 calculate the inventory. Each internal integration step advances the displaced
 mass using the recorded flow, and interpolates the nickel outlet history in
-that mass coordinate. The path begins at the uniform initial run temperature
+that mass coordinate. The path begins at the initialized nickel outlet temperature
 and carries through any prehistory. The model omits heat exchange and residence
 time spread within the installed path.
 
@@ -168,6 +211,34 @@ inventory, its residence time at the first recorded flow, and the physical
 post-mixer temperature at comparison time zero. Apply the optional sensor
 response to the new channel to compare the indicated temperature. The original
 nickel outlet channel and its energy balance remain separate.
+
+#### Mixer thermal storage
+
+Supply `outlet_mixer` together with the installed liquid volume to model
+heat storage and exchange between the nickel outlet and the measurement
+plane. Required entries are `metal_heat_capacity_j_k` and
+`water_to_metal_conductance_w_k`, both for the whole path. Optional entries
+are `metal_to_ambient_conductance_w_k`, `axial_cells` (1–24, default 6),
+`initial_water_temperature_k`, and `initial_metal_temperature_k`. The
+initial water defaults to the nickel outlet at simulation start and the
+initial metal defaults to the mixer water. Prehistory advances both states.
+The room uses `ambient_temperature_k`.
+
+Each axial cell stores water enthalpy and metal sensible heat. The solver
+uses the actual mass and enthalpy transferred by the nickel time step and
+solves advection, water–metal exchange and metal–ambient exchange together.
+The cell count controls the amount of residence-time spread represented by
+the model. The installed liquid volume, thermal capacity and exchange
+conductances require independent measurements or estimates. The catalogue's
+mixer identifier gives the hardware family and element count, while the
+model cells represent a reduced axial balance.
+
+`outlet_transport` reports mixer states at comparison start and finish.
+Mixing-path enthalpy terms are relative to its initial water enthalpy.
+`include_diagnostics` adds `outlet_mixer_state` at aligned observations.
+With calorimetry enabled, a matched `post_mixer_model` balance includes
+the tube and mixer over the accepted post-mixer observation intervals.
+[Outlet pulse V&V](../verification/kit_water_outlet_mixer/summary.md)
 
 ## Temperature sensor response
 
@@ -237,6 +308,36 @@ single effective instrument transfer from physical pressure difference to
 indication. Differing impulse-line responses to common-mode pressure require
 separate pressure inputs and instrument characterization.
 [Water-filled transducer dynamics experiment](https://doi.org/10.1007/s00348-024-03854-5)
+
+### Matched impulse-line geometry
+
+Set `pressure_impulse_line` on a measured `pressure.raw_taps_pa` or
+`pressure.reduced_taps_pa` channel to model two matching water-filled
+lines between the taps and detector. Supply `length_m` and
+`inner_diameter_m` for each matching leg through one shared configuration.
+Optional inputs include `liquid_temperature_k`, `axial_cells` (1–32),
+`terminal_liquid_volume_m3` and `trapped_gas_volume_m3` per leg, and the
+shared differential `diaphragm_compliance_m3_pa`. The trapped gas uses
+`gas_compression_exponent` (default 1) and the run's absolute reference
+pressure to compute small-signal compliance.
+
+The finite volumes carry water inertia, laminar flow resistance and
+compressibility. Use a measured `effective_wave_speed_m_s` or provide both
+`wall_thickness_m` and `wall_youngs_modulus_pa` to apply the elastic-tube
+wave-speed approximation. The rigid default uses the water sound speed.
+With matching lines, common-mode pressure cancels and the differential
+terminal load includes both sides of the diaphragm. The dynamic solver
+advances the pressure and flow states during every replay substep. For
+a reduced tap channel the current adapter reduction is applied after
+the predicted transmission.
+
+Use one response description per channel. The geometric model represents
+uniform, matched lines with linearized compliance and Poiseuille
+resistance. Separate line geometries, frequency-dependent viscous and
+wall losses and the transmitter electronics need independent data.
+The comparison reports the derived line rates and both the tap and
+indicated pressures.
+[Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
 
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
 compares the delay and second-order options to digitized time and frequency

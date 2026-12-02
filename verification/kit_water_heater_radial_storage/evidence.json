@@ -1,0 +1,420 @@
+{
+  "worksheet": "water_inhom. heat flux top",
+  "worksheet_row": 60,
+  "pulse_end_s": 8.0,
+  "cases": [
+    {
+      "radial_model": "quasi_steady",
+      "time_step_s": 0.125,
+      "frames": [
+        {
+          "time_s": 0.0,
+          "nickel_contact_power_w": 0.0,
+          "nickel_contact_energy_j": 0.0,
+          "aluminum_energy_j": 0.0,
+          "electrical_input_j": 0.0,
+          "outlet_rise_k": 0.0,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 0.5,
+          "nickel_contact_power_w": 42.7849933891617,
+          "nickel_contact_energy_j": 14.510544140848069,
+          "aluminum_energy_j": 1851.2279257494447,
+          "electrical_input_j": 1865.7384698918672,
+          "outlet_rise_k": 0.00012539441854642064,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 1.0,
+          "nickel_contact_power_w": 65.69202284852338,
+          "nickel_contact_energy_j": 43.5549599806602,
+          "aluminum_energy_j": 3687.921979800307,
+          "electrical_input_j": 3731.476939783734,
+          "outlet_rise_k": 0.0010088049792216225,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 2.0,
+          "nickel_contact_power_w": 89.82157636119305,
+          "nickel_contact_energy_j": 124.15855793936116,
+          "aluminum_energy_j": 7338.795321621556,
+          "electrical_input_j": 7462.953879567471,
+          "outlet_rise_k": 0.007537929550039735,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 4.0,
+          "nickel_contact_power_w": 118.36459372952763,
+          "nickel_contact_energy_j": 335.6174110898058,
+          "aluminum_energy_j": 14590.290348030287,
+          "electrical_input_j": 14925.907759134945,
+          "outlet_rise_k": 0.045022052265835555,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 8.0,
+          "nickel_contact_power_w": 166.21872724535072,
+          "nickel_contact_energy_j": 909.1939181338727,
+          "aluminum_energy_j": 28942.621600105704,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.21076534446535788,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 8.5,
+          "nickel_contact_power_w": 129.19829609427234,
+          "nickel_contact_energy_j": 979.5956519617324,
+          "aluminum_energy_j": 28872.219866276697,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.2376054893785522,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 10.0,
+          "nickel_contact_power_w": 99.25436163162009,
+          "nickel_contact_energy_j": 1141.8414281269577,
+          "aluminum_energy_j": 28709.974090107255,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.31499361072479815,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 16.0,
+          "nickel_contact_power_w": 90.19137773779144,
+          "nickel_contact_energy_j": 1697.919213075532,
+          "aluminum_energy_j": 28153.896305142116,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.464077657210737,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        },
+        {
+          "time_s": 32.0,
+          "nickel_contact_power_w": 85.55584444906867,
+          "nickel_contact_energy_j": 3102.264721020908,
+          "aluminum_energy_j": 26749.550797154567,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.45341478812241576,
+          "largest_source_to_inner_layer_temperature_difference_k": null
+        }
+      ],
+      "geometry": null,
+      "maximum_energy_residual_j": 1.0688745533116162e-07
+    },
+    {
+      "radial_model": "two_layer",
+      "time_step_s": 0.25,
+      "frames": [
+        {
+          "time_s": 0.0,
+          "nickel_contact_power_w": 0.0,
+          "nickel_contact_energy_j": 0.0,
+          "aluminum_energy_j": 0.0,
+          "electrical_input_j": 0.0,
+          "outlet_rise_k": 0.0,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.0
+        },
+        {
+          "time_s": 0.5,
+          "nickel_contact_power_w": 17.85370038436824,
+          "nickel_contact_energy_j": 6.30976607395187,
+          "aluminum_energy_j": 1859.4287038189598,
+          "electrical_input_j": 1865.7384698918672,
+          "outlet_rise_k": 8.758480203141517e-05,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.993708778047619
+        },
+        {
+          "time_s": 1.0,
+          "nickel_contact_power_w": 40.04105260608118,
+          "nickel_contact_energy_j": 23.600488581823576,
+          "aluminum_energy_j": 3707.8764512040593,
+          "electrical_input_j": 3731.4769397837345,
+          "outlet_rise_k": 0.0006231997402323941,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.5353917954403755
+        },
+        {
+          "time_s": 2.0,
+          "nickel_contact_power_w": 74.2593565485484,
+          "nickel_contact_energy_j": 86.26107945392269,
+          "aluminum_energy_j": 7376.692800117508,
+          "electrical_input_j": 7462.953879567468,
+          "outlet_rise_k": 0.004990504662259809,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.9927926328056174
+        },
+        {
+          "time_s": 4.0,
+          "nickel_contact_power_w": 112.11260198590789,
+          "nickel_contact_energy_j": 281.21411299502563,
+          "aluminum_energy_j": 14644.693646148155,
+          "electrical_input_j": 14925.907759134941,
+          "outlet_rise_k": 0.03522024460642115,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.1731997332898914
+        },
+        {
+          "time_s": 8.0,
+          "nickel_contact_power_w": 162.73905709222726,
+          "nickel_contact_energy_j": 840.2494819321872,
+          "aluminum_energy_j": 29011.566036354252,
+          "electrical_input_j": 29851.81551826989,
+          "outlet_rise_k": 0.18799217491800846,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.1998991127347267
+        },
+        {
+          "time_s": 8.5,
+          "nickel_contact_power_w": 150.8112927915788,
+          "nickel_contact_energy_j": 917.5327293530461,
+          "aluminum_energy_j": 28934.282788934004,
+          "electrical_input_j": 29851.81551826989,
+          "outlet_rise_k": 0.21383275399495005,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.2074420930325118
+        },
+        {
+          "time_s": 10.0,
+          "nickel_contact_power_w": 111.95576086096895,
+          "nickel_contact_energy_j": 1105.9731934538097,
+          "aluminum_energy_j": 28745.842324835827,
+          "electrical_input_j": 29851.81551826989,
+          "outlet_rise_k": 0.29192543467456744,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.21194538478300728
+        },
+        {
+          "time_s": 16.0,
+          "nickel_contact_power_w": 92.23753379292376,
+          "nickel_contact_energy_j": 1684.7428732688966,
+          "aluminum_energy_j": 28167.07264503231,
+          "electrical_input_j": 29851.81551826989,
+          "outlet_rise_k": 0.4656806943924039,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.018291953257232763
+        },
+        {
+          "time_s": 32.0,
+          "nickel_contact_power_w": 87.25817907233227,
+          "nickel_contact_energy_j": 3117.6869975465843,
+          "aluminum_energy_j": 26734.12852078686,
+          "electrical_input_j": 29851.81551826989,
+          "outlet_rise_k": 0.46274524482959123,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.014950966574417635
+        }
+      ],
+      "geometry": {
+        "interface_radius_m": 0.03995,
+        "inner_center_radius_m": 0.026581397909864184,
+        "inner_capacity_fraction": 0.8775081427392912,
+        "inner_side_area_fraction": 0.8557142857142858,
+        "inner_to_bore_k_w": 0.02875603231081249,
+        "between_layers_w_k": 62.61128535699923
+      },
+      "maximum_energy_residual_j": 1.8269929569214582e-08
+    },
+    {
+      "radial_model": "two_layer",
+      "time_step_s": 0.125,
+      "frames": [
+        {
+          "time_s": 0.0,
+          "nickel_contact_power_w": 0.0,
+          "nickel_contact_energy_j": 0.0,
+          "aluminum_energy_j": 0.0,
+          "electrical_input_j": 0.0,
+          "outlet_rise_k": 0.0,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.0
+        },
+        {
+          "time_s": 0.5,
+          "nickel_contact_power_w": 17.645990931191918,
+          "nickel_contact_energy_j": 4.854494816593912,
+          "aluminum_energy_j": 1860.8839750733202,
+          "electrical_input_j": 1865.7384698918672,
+          "outlet_rise_k": 3.417053835619299e-05,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.047042887488999
+        },
+        {
+          "time_s": 1.0,
+          "nickel_contact_power_w": 41.085354072695736,
+          "nickel_contact_energy_j": 21.07179216580567,
+          "aluminum_energy_j": 3710.405147613987,
+          "electrical_input_j": 3731.476939783734,
+          "outlet_rise_k": 0.0003813083312707022,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.592144906771182
+        },
+        {
+          "time_s": 2.0,
+          "nickel_contact_power_w": 75.81389728537201,
+          "nickel_contact_energy_j": 83.17878192899737,
+          "aluminum_energy_j": 7379.775097630655,
+          "electrical_input_j": 7462.953879567471,
+          "outlet_rise_k": 0.004109435029988617,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.0249995684555984
+        },
+        {
+          "time_s": 4.0,
+          "nickel_contact_power_w": 112.59897659401216,
+          "nickel_contact_energy_j": 277.70614359996995,
+          "aluminum_energy_j": 14648.201615520202,
+          "electrical_input_j": 14925.907759134945,
+          "outlet_rise_k": 0.03315815679627576,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.1784225356298634
+        },
+        {
+          "time_s": 8.0,
+          "nickel_contact_power_w": 162.81818504076605,
+          "nickel_contact_energy_j": 834.349203355966,
+          "aluminum_energy_j": 29017.466314883837,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.18567984064179655,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.1999842223490873
+        },
+        {
+          "time_s": 8.5,
+          "nickel_contact_power_w": 151.0883011637273,
+          "nickel_contact_energy_j": 912.7540003886363,
+          "aluminum_energy_j": 28939.061517849444,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.2118280050091812,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.1541639494761853
+        },
+        {
+          "time_s": 10.0,
+          "nickel_contact_power_w": 110.45071210391765,
+          "nickel_contact_energy_j": 1101.8125799205068,
+          "aluminum_energy_j": 28750.002938311954,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.29162734973135684,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.1797645061927824
+        },
+        {
+          "time_s": 16.0,
+          "nickel_contact_power_w": 92.19497517866111,
+          "nickel_contact_energy_j": 1679.3196360035686,
+          "aluminum_energy_j": 28172.495882206156,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.468127761026949,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.01823348960971316
+        },
+        {
+          "time_s": 32.0,
+          "nickel_contact_power_w": 87.2741397692732,
+          "nickel_contact_energy_j": 3112.7379109409208,
+          "aluminum_energy_j": 26739.077607208,
+          "electrical_input_j": 29851.815518269843,
+          "outlet_rise_k": 0.46284454915758033,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.014956827380331106
+        }
+      ],
+      "geometry": {
+        "interface_radius_m": 0.03995,
+        "inner_center_radius_m": 0.026581397909864184,
+        "inner_capacity_fraction": 0.8775081427392912,
+        "inner_side_area_fraction": 0.8557142857142858,
+        "inner_to_bore_k_w": 0.02875603231081249,
+        "between_layers_w_k": 62.61128535699923
+      },
+      "maximum_energy_residual_j": 1.4289980754256248e-07
+    },
+    {
+      "radial_model": "two_layer",
+      "time_step_s": 0.0625,
+      "frames": [
+        {
+          "time_s": 0.0,
+          "nickel_contact_power_w": 0.0,
+          "nickel_contact_energy_j": 0.0,
+          "aluminum_energy_j": 0.0,
+          "electrical_input_j": 0.0,
+          "outlet_rise_k": 0.0,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.0
+        },
+        {
+          "time_s": 0.5,
+          "nickel_contact_power_w": 17.472007651496877,
+          "nickel_contact_energy_j": 4.092966343518563,
+          "aluminum_energy_j": 1861.6455035458434,
+          "electrical_input_j": 1865.738469891867,
+          "outlet_rise_k": 1.670896551786427e-05,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.0768772373445472
+        },
+        {
+          "time_s": 1.0,
+          "nickel_contact_power_w": 41.68483346799462,
+          "nickel_contact_energy_j": 19.724806680613497,
+          "aluminum_energy_j": 3711.7521330984014,
+          "electrical_input_j": 3731.4769397837354,
+          "outlet_rise_k": 0.00027540432375872115,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.622749466998357
+        },
+        {
+          "time_s": 2.0,
+          "nickel_contact_power_w": 76.64905807295828,
+          "nickel_contact_energy_j": 81.60608359304727,
+          "aluminum_energy_j": 7381.347795966359,
+          "electrical_input_j": 7462.9538795674725,
+          "outlet_rise_k": 0.0036708769479218972,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.041141835742792
+        },
+        {
+          "time_s": 4.0,
+          "nickel_contact_power_w": 112.82530255658033,
+          "nickel_contact_energy_j": 275.9625865339469,
+          "aluminum_energy_j": 14649.945172587453,
+          "electrical_input_j": 14925.907759134921,
+          "outlet_rise_k": 0.032115231851776116,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.1806826376010235
+        },
+        {
+          "time_s": 8.0,
+          "nickel_contact_power_w": 162.85667808577426,
+          "nickel_contact_energy_j": 831.4005910196092,
+          "aluminum_energy_j": 29020.414927226568,
+          "electrical_input_j": 29851.815518269814,
+          "outlet_rise_k": 0.18446911791295406,
+          "largest_source_to_inner_layer_temperature_difference_k": 2.2000143751919836
+        },
+        {
+          "time_s": 8.5,
+          "nickel_contact_power_w": 151.2958474957314,
+          "nickel_contact_energy_j": 910.3998762953397,
+          "aluminum_energy_j": 28941.41564194926,
+          "electrical_input_j": 29851.815518269814,
+          "outlet_rise_k": 0.21077707183331995,
+          "largest_source_to_inner_layer_temperature_difference_k": 1.1243500676280291
+        },
+        {
+          "time_s": 10.0,
+          "nickel_contact_power_w": 109.63933503443883,
+          "nickel_contact_energy_j": 1099.764440830605,
+          "aluminum_energy_j": 28752.051077410015,
+          "electrical_input_j": 29851.815518269814,
+          "outlet_rise_k": 0.2914926126239834,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.163633697291516
+        },
+        {
+          "time_s": 16.0,
+          "nickel_contact_power_w": 92.17472123725526,
+          "nickel_contact_energy_j": 1676.604502810296,
+          "aluminum_energy_j": 28175.2110154115,
+          "electrical_input_j": 29851.815518269814,
+          "outlet_rise_k": 0.4694100940999988,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.018216680778039063
+        },
+        {
+          "time_s": 32.0,
+          "nickel_contact_power_w": 87.28212224356044,
+          "nickel_contact_energy_j": 3110.262551976118,
+          "aluminum_energy_j": 26741.55296619415,
+          "electrical_input_j": 29851.815518269814,
+          "outlet_rise_k": 0.4628942383711774,
+          "largest_source_to_inner_layer_temperature_difference_k": 0.014959759711643983
+        }
+      ],
+      "geometry": {
+        "interface_radius_m": 0.03995,
+        "inner_center_radius_m": 0.026581397909864184,
+        "inner_capacity_fraction": 0.8775081427392912,
+        "inner_side_area_fraction": 0.8557142857142858,
+        "inner_to_bore_k_w": 0.02875603231081249,
+        "between_layers_w_k": 62.61128535699923
+      },
+      "maximum_energy_residual_j": 1.6354533727280796e-07
+    }
+  ]
+}

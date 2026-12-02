@@ -1,0 +1,473 @@
+{
+  "worksheet": "water_inhom. heat flux top",
+  "worksheet_row": 60,
+  "room_temperature_k": 293.15,
+  "nominal_heat_flux_w_m2": 92000,
+  "heater_thermocouple_datum_edges": [
+    "upstream",
+    "downstream"
+  ],
+  "heater_axial_cells_per_piece": 4,
+  "trials": [
+    {
+      "case": "Adiabatic",
+      "exterior": null,
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 0.0,
+      "exterior_energy_j": 0.0,
+      "outlet_error_k": 1.2722566181132038,
+      "outlet_enthalpy_rate_difference_w": 248.56335509314832,
+      "pm9_error_k": 3.3406182472510864,
+      "pm9_drift_k": 0.0021764187404187396,
+      "largest_absolute_energy_residual_j": 6.371410563588142e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          356.27723744401055,
+          365.33768821872735,
+          356.27723744401055,
+          325.26093235690956,
+          316.2004815821928,
+          325.26093235690956
+        ],
+        [
+          358.6749132580348,
+          367.57062601946205,
+          358.6749132580348,
+          328.0207722523466,
+          319.12505949091934,
+          328.0207722523466
+        ],
+        [
+          362.6812517160099,
+          371.0846275574855,
+          362.6812517160099,
+          333.0930846549473,
+          324.6897088134718,
+          333.0930846549473
+        ],
+        [
+          360.8176861606917,
+          369.4683345678293,
+          360.8176861606917,
+          330.6901038254094,
+          322.039455418272,
+          330.6901038254094
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.616053936260812,
+      "radial_resistance": null,
+      "max_source_to_aluminum_inner_face_difference_k": null
+    },
+    {
+      "case": "Bare, low emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.15,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.0,
+        "insulation_conductivity_w_m_k": null
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 130.01139598869577,
+      "exterior_energy_j": 207303.7669922245,
+      "outlet_error_k": 0.6078522462110527,
+      "outlet_enthalpy_rate_difference_w": 118.75680515940617,
+      "pm9_error_k": 1.901865543226279,
+      "pm9_drift_k": 0.0018058383923289512,
+      "largest_absolute_energy_residual_j": 4.119938239455223e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          354.8615756642191,
+          363.7714140938089,
+          354.8615756642191,
+          324.19860877115343,
+          315.284602219348,
+          324.19860877115343
+        ],
+        [
+          357.1658366743453,
+          365.92324656702436,
+          357.1658366743453,
+          326.83877664669177,
+          318.07725127170295,
+          326.8387766466917
+        ],
+        [
+          360.98790269140846,
+          369.2801846707613,
+          360.98790269140846,
+          331.6696054422675,
+          323.3735244705784,
+          331.6696054422675
+        ],
+        [
+          359.20934198343184,
+          367.7359040247845,
+          359.2093419834318,
+          329.3791595532919,
+          320.8486381925349,
+          329.37915955329197
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.4974570095590707,
+      "radial_resistance": null,
+      "max_source_to_aluminum_inner_face_difference_k": null
+    },
+    {
+      "case": "Bare, high emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.8,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.0,
+        "insulation_conductivity_w_m_k": null
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 229.03970444294373,
+      "exterior_energy_j": 364385.35569369316,
+      "outlet_error_k": 0.1017886319047534,
+      "outlet_enthalpy_rate_difference_w": 19.88573416986258,
+      "pm9_error_k": 0.7917881513918132,
+      "pm9_drift_k": 0.001518493664491416,
+      "largest_absolute_energy_residual_j": 3.346940502524376e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          353.7636399718524,
+          362.53078188449433,
+          353.7636399718524,
+          323.41927485228445,
+          314.63072152906693,
+          323.41927485228445
+        ],
+        [
+          355.9876679649766,
+          364.6095317393437,
+          355.9876679649766,
+          325.96476786836087,
+          317.32175262352496,
+          325.96476786836087
+        ],
+        [
+          359.65418611589905,
+          367.8296060731346,
+          359.65418611589905,
+          330.60310360387325,
+          322.40812561580384,
+          330.60310360387325
+        ],
+        [
+          357.9462959468921,
+          366.34668561664193,
+          357.94629594689223,
+          328.4019174071085,
+          319.98116242398424,
+          328.4019174071085
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.4066559286045504,
+      "radial_resistance": null,
+      "max_source_to_aluminum_inner_face_difference_k": null
+    },
+    {
+      "case": "Insulated, high emittance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.8,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.02,
+        "insulation_conductivity_w_m_k": 0.04
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 44.493303729069865,
+      "exterior_energy_j": 70970.50863962171,
+      "outlet_error_k": 1.0448837747354673,
+      "outlet_enthalpy_rate_difference_w": 204.14088348449312,
+      "pm9_error_k": 2.8499103920731272,
+      "pm9_drift_k": 0.0020485662450937525,
+      "largest_absolute_energy_residual_j": 6.922055035829544e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          355.7953684491707,
+          364.8072198090877,
+          355.7953684491707,
+          324.89460505467224,
+          315.88267612424454,
+          324.89460505467224
+        ],
+        [
+          358.1620557421687,
+          367.0136143971483,
+          358.1620557421687,
+          327.61390022168234,
+          318.76226640715817,
+          327.61390022168234
+        ],
+        [
+          362.1069388268032,
+          370.47569657462765,
+          362.1069388268032,
+          332.60447641958893,
+          324.2356514513773,
+          332.6044764195889
+        ],
+        [
+          360.27188856720306,
+          368.8834125638143,
+          360.27188856720306,
+          330.2396714548814,
+          321.6280763901575,
+          330.2396714548814
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.5755613960365054,
+      "radial_resistance": null,
+      "max_source_to_aluminum_inner_face_difference_k": null
+    },
+    {
+      "case": "Adiabatic, radial resistance",
+      "exterior": null,
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 0.0,
+      "exterior_energy_j": 0.0,
+      "outlet_error_k": 1.2669093688874682,
+      "outlet_enthalpy_rate_difference_w": 247.5186479795541,
+      "pm9_error_k": 3.32912649750466,
+      "pm9_drift_k": 0.0037151846167944313,
+      "largest_absolute_energy_residual_j": 7.549533620476723e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          363.1921941580187,
+          372.2454055856445,
+          363.1921941580187,
+          325.23884148338954,
+          316.18563005576385,
+          325.23884148338954
+        ],
+        [
+          365.5827914715831,
+          374.48165866380253,
+          365.5827914715831,
+          327.96752291809526,
+          319.06865572587606,
+          327.96752291809526
+        ],
+        [
+          369.61279753022666,
+          378.0171303851955,
+          369.61279753022666,
+          333.0685781840719,
+          324.6642453291031,
+          333.068578184072
+        ],
+        [
+          367.78511979852334,
+          376.4324983589925,
+          367.78511979852334,
+          330.71062102074745,
+          322.0632424602783,
+          330.71062102074745
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.5702826981477642,
+      "radial_resistance": {
+        "source_radius_m": 0.0426754050705067,
+        "to_bore_k_w": 0.04472759389588721,
+        "to_outer_surface_k_w": 0.003204967648541977,
+        "conductivity_w_m_k": 172.0
+      },
+      "max_source_to_aluminum_inner_face_difference_k": 7.095573410709562
+    },
+    {
+      "case": "Bare, high emittance, radial resistance",
+      "exterior": {
+        "heat_transfer_coefficient_w_m2_k": 5.0,
+        "emissivity": 0.8,
+        "surroundings_temperature_k": null,
+        "insulation_thickness_m": 0.0,
+        "insulation_conductivity_w_m_k": null
+      },
+      "nominal_power_w": 3731.4769397837345,
+      "exterior_loss_w": 246.8043652745814,
+      "exterior_energy_j": 388351.3469460229,
+      "outlet_error_k": 0.0072993931638052345,
+      "outlet_enthalpy_rate_difference_w": 1.4259979098641367,
+      "pm9_error_k": 0.5924415890892192,
+      "pm9_drift_k": 0.0025486565094752223,
+      "largest_absolute_energy_residual_j": 2.1292362362146378e-07,
+      "heater_thermocouples": [
+        {
+          "piece": 1,
+          "bore": "b",
+          "from_nickel_inlet_m": 0.96
+        },
+        {
+          "piece": 1,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.28
+        },
+        {
+          "piece": 2,
+          "bore": "b",
+          "from_nickel_inlet_m": 1.83
+        },
+        {
+          "piece": 2,
+          "bore": "e",
+          "from_nickel_inlet_m": 1.51
+        }
+      ],
+      "heater_thermocouple_temperatures_k": [
+        [
+          360.1245412196487,
+          368.79283481451716,
+          360.1245412196487,
+          323.1703204136267,
+          314.467224391645,
+          323.1703204136267
+        ],
+        [
+          362.32611605365236,
+          370.8599732384813,
+          362.32611605365236,
+          325.6699257359379,
+          317.10152195786003,
+          325.6699257359379
+        ],
+        [
+          365.9809498673379,
+          374.07143894110027,
+          365.9809498673379,
+          330.2942002069253,
+          322.171511257212,
+          330.2942002069253
+        ],
+        [
+          364.3185660402588,
+          372.6277874120104,
+          364.3185660402588,
+          328.1503813661693,
+          319.80781726852143,
+          328.1503813661693
+        ]
+      ],
+      "max_bore_to_piece_mean_difference_k": 2.3488427255309716,
+      "radial_resistance": {
+        "source_radius_m": 0.0426754050705067,
+        "to_bore_k_w": 0.04472759389588721,
+        "to_outer_surface_k_w": 0.003204967648541977,
+        "conductivity_w_m_k": 172.0
+      },
+      "max_source_to_aluminum_inner_face_difference_k": 6.7918029125781345
+    }
+  ]
+}

@@ -533,6 +533,28 @@ leaves the stored wall modes to evolve under that layout. The late-time comparis
 published steady data. The evolution during heat-up is a model prediction.
 [KIT thesis, §4.2.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Transient V&V](../verification/kit_water_transient/summary.md)
 
+### Initial temperatures
+
+Both transient endpoints accept `initial_temperature_profiles`. Set
+`water_axial` or `nickel_axial` to a list of `[x_m, temperature_k]` pairs
+with strictly increasing positions measured from the nickel inlet. The
+solver interpolates linearly at cell centres and extends the nearest
+temperature to each end. Water values initialize the bulk. Nickel values
+initialize all radial cells at the same temperature at each axial position.
+In electrical mode, `heater_by_piece_k` supplies two rows of six aluminum
+temperatures in sector order, upstream first. When the model includes PEEK
+storage, the plates start with a linear temperature profile between their
+adjacent initialized aluminum bodies.
+
+Components omitted from the profiles start at `initial_temperature_k`
+or the first inlet temperature. The scalar also sets the reference water
+density for the fixed-mass mesh and optional outlet transport. At the start,
+the nickel outlet and downstream transport use the last water-cell temperature.
+Storage diagnostics report energy changes from each component's own initial
+state. Heater-to-nickel contact power is reported over the integration steps
+and the first frame has no preceding step. Replay profiles apply at the
+start of any prehistory.
+
 ### Electrical heater input
 
 Choose **Isıtıcının elektrik gücü** in the same workbench panel or set
@@ -590,9 +612,9 @@ sector-level control. Use piece commands when suitable measurements are
 available or to test axial power sensitivity.
 [Dimensions, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Alloy data](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf) · [Power-allocation V&V](../verification/kit_water_heater_pieces/summary.md)
 
-Each aluminum body has one temperature. Its bidirectional heat exchange uses
-the circumferential and axial average of the corresponding nickel contact
-surface. The implicit step solves all twelve contact powers together. The
+Each aluminum body has one temperature by default. Its bidirectional heat
+exchange uses the circumferential and axial average of the corresponding
+nickel contact surface. The implicit step solves all contact powers together. The
 result includes individual body temperatures, commanded and signed contact
 power by axial piece, contact power by sector, and separate stored and lost
 energy for the aluminum. The total energy residual
@@ -605,6 +627,121 @@ Positive `axial_heat_flow_by_sector_w` means heat moves from the upstream
 body to the downstream body. The link redistributes heat inside the assembly.
 It defaults to zero because the archived drawing does not quantify the
 installed joint conductance.
+
+Set **Isıtıcı parçası başına eksenel hücre** or
+`heater_axial_cells_per_piece` to 2–8 to resolve aluminum temperature along
+each piece. Finite volumes divide the power, heat capacity, nickel contact
+area and PEEK interfaces by their axial length. Adjacent cells in one piece
+exchange heat with conductance `k A / Δx`, using the machined aluminum cross
+section and the center spacing. The conductivity setting uses
+`heater_aluminum_conductivity_w_m_k` and defaults to 172 W/(m·K), the
+room-temperature EN AW-6082 T6 reference. In resolved runs, heat crossing the
+joint sees the specified joint resistance in series with the two adjacent
+aluminum half-cell resistances. A zero joint conductance leaves the two
+end faces thermally separate. Nickel and water still exchange energy with
+both bodies.
+
+Resolved frames include each axial cell's six temperatures and signed powers
+into the nickel. The two-piece output still reports mean temperatures and
+summed contact powers by piece. Commands and initial body temperatures remain
+on the two-piece layout and are distributed uniformly within each piece.
+[Alloy conductivity](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2) · [Axial mesh V&V](../verification/kit_water_heater_resolution/summary.md)
+
+#### Heater thermocouples
+
+Figure E.7 places the B–B and E–E bore sections 320 mm and 640 mm from
+the same datum end of the 755 mm heater. Set
+`heater_thermocouple_datum_edges` to identify that end of each installed
+piece, in upstream-then-downstream piece order. The response lists
+`heater_thermocouples` in order 1-B, 1-E, 2-B, 2-E with distances from the
+nickel inlet. `thermocouple_temperatures_k` uses the same row order and
+contains six sectors per row. A position is interpolated between adjacent
+heater cell centers inside its own piece. The closest cell supplies
+positions beyond the outer cell centers. With one axial cell, both bores
+use that cell's axial temperature.
+
+With the two-layer model, measured tip radii can be supplied through
+`heater_thermocouple_radii_m`. Use two rows of radius in metres from the
+pipe axis, each ordered B–B, E–E and shared by the sectors of that piece.
+For radii between the two represented
+layer centers, the model interpolates their temperatures by cumulative
+cylindrical conduction resistance, including the lower metal fraction
+in the grooved band. Beyond a represented center it uses the nearest
+layer temperature. Frame predictions and replay sensor response use
+the same interpolation.
+
+The optional replay sensor response acts on the predicted bore
+temperature. The published drawing describes the hole geometry.
+The datum orientations and actual logged bore channels come from the
+installation record.
+[Heater drawing, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Measurement sensitivity V&V](../verification/kit_water_measurement_sensitivity/summary.md)
+
+#### Heater radial conduction
+
+The optional `heater_radial_model="quasi_steady"` locates the electrical
+source at the radial centroid of the rounded heater grooves in Fig. E.7.
+It computes cylindrical aluminum resistances to the 20 mm bore and the
+90 mm outer diameter. The slotted outer band uses the mean fraction of
+its area occupied by metal. Use `heater_aluminum_conductivity_w_m_k` to
+specify the alloy conductivity. The reported resistances apply to one
+axial cell and one sector.
+
+The inner path passes through the aluminum and the contact pad in series.
+Specify a pad-only contact resistance with this option.
+`aluminum_bore_temperatures_k` reports the aluminum side of that pad.
+In the explicit `heater_exterior` model, the outer aluminum resistance
+acts in series with any insulation. The electrical source temperature
+holds the section's thermal storage. The radial resistances have no
+independent storage, and the axial thermocouple channels still report
+the section's representative temperature at their bore station.
+The diffusion scale `L² / α` across the 35 mm radial span is about 17 s
+at the reference alloy properties. The quasi-steady closure represents
+the radial temperature drop without resolving transients on that scale.
+[Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Radial sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
+
+`heater_radial_model="two_layer"` splits each axial sector cell at the
+groove roots. The solid inner aluminum and the slotted outer region
+store heat in proportion to their drawn metal volumes. Electrical power
+enters the outer layer. The inner layer delivers heat to the nickel
+through the remaining aluminum and the pad. The solver couples the two
+layers with a cylindrical resistance. Axial conductance is split by
+metal cross-sectional area. The two radial portions of each PEEK
+interface conduct and store heat in proportion to their side-face areas.
+The physical exterior boundary acts on the outer layer.
+
+The run reports `heater_radial_storage` with the division radius and
+conductance. Each frame's `radial_layer_temperatures_k` contains the
+inner and outer arrays in that order, with axial cells followed by
+sectors. Supplied initial heater-piece temperatures apply to both layers.
+Piece-temperature averages use the outer source-layer temperature.
+Axial thermocouple projections also use that layer by default.
+[Short-pulse V&V](../verification/kit_water_heater_radial_storage/summary.md)
+
+#### Heater exterior heat transfer
+
+Supply `heater_exterior` in an electrical run to compute exchange across
+the curved aluminum exterior or a cylindrical insulation layer. The model
+uses the drawn 90 mm heater diameter and the length and angle of each cell.
+The specified external convection coefficient acts toward `ambient_temperature_k`.
+Gray-surface radiation acts toward `surroundings_temperature_k`, which
+defaults to the air temperature. Use a measured or independently estimated
+film coefficient and the emissivity of the actual exterior surface.
+
+Positive insulation thickness and conductivity define a radial conduction
+resistance for each sector. The outer surface temperature follows from
+conduction balancing convection and radiation. The implicit time step
+couples that loss with aluminum storage and the other heat paths. The model
+treats the insulation as quasi-steady and neglects end faces, heat bridges
+and insulation storage. The published calibration procedure documents
+insulation during sensor calibration. The installed thermal insulation and
+emissivity for the water heat-transfer series require separate measurements.
+
+Direct responses give `exterior_surface_temperatures_k` and
+`exterior_heat_loss_by_axial_cell_w`, with positive watts leaving the
+heater. The integrated heat passes into `heater_ambient_loss_j` and the
+overall energy balance. This exterior formulation is exclusive with the
+lumped heater ambient conductance.
+[Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Thermocouple calibration](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221) · [Exterior sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional

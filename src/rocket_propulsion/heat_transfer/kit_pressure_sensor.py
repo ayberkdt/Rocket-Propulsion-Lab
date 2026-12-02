@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from math import isfinite, pi
+from math import isfinite, pi, sqrt
 from typing import Any
 
-from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.validation import real
+from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.validation import integer, real
+from rocket_propulsion.thermodynamics.real_fluids import WallFluidProperties
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,143 @@ class KITPressureSensorResponse:
             raise InputError("Pressure response requires positive frequency and damping.", field="pressure_sensor_response")
         if self.transport_delay_s < 0.0:
             raise InputError("Pressure response delay must be nonnegative.", field="pressure_sensor_response")
+
+
+@dataclass(frozen=True, slots=True)
+class KITPressureImpulseLine:
+    """Geometry and compliance for two matched water-filled impulse lines."""
+
+    length_m: float
+    inner_diameter_m: float
+    liquid_temperature_k: float | None = None
+    effective_wave_speed_m_s: float | None = None
+    terminal_liquid_volume_m3: float = 0.0
+    diaphragm_compliance_m3_pa: float = 0.0
+    trapped_gas_volume_m3: float = 0.0
+    gas_compression_exponent: float = 1.0
+    axial_cells: int = 8
+    wall_thickness_m: float | None = None
+    wall_youngs_modulus_pa: float | None = None
+
+    def __post_init__(self) -> None:
+        cells = integer(self.axial_cells, "pressure_impulse_line.axial_cells")
+        if not 1 <= cells <= 32:
+            raise InputError("Use 1 to 32 impulse-line axial cells.", field="pressure_impulse_line.axial_cells")
+        object.__setattr__(self, "axial_cells", cells)
+        positive = ("length_m", "inner_diameter_m", "gas_compression_exponent")
+        nonnegative = ("terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3")
+        optional_positive = ("liquid_temperature_k", "effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa")
+        for name in (*positive, *nonnegative, *optional_positive):
+            value = getattr(self, name)
+            if value is None and name in optional_positive:
+                continue
+            value = real(value, f"pressure_impulse_line.{name}")
+            if value < 0.0 or (value == 0.0 and name not in nonnegative):
+                raise InputError("Use positive line length, diameter, temperature and wave speed with nonnegative terminal loads.",
+                                 field=f"pressure_impulse_line.{name}")
+            object.__setattr__(self, name, value)
+        if (self.wall_thickness_m is None) != (self.wall_youngs_modulus_pa is None):
+            raise InputError("Supply both tube wall thickness and Young's modulus for elastic-wave calculations.",
+                             field="pressure_impulse_line")
+        if self.wall_thickness_m is not None and self.effective_wave_speed_m_s is not None:
+            raise InputError("Choose measured wave speed or tube wall properties.", field="pressure_impulse_line")
+
+
+@dataclass(frozen=True, slots=True)
+class KITPressureImpulseLineProperties:
+    liquid_temperature_k: float
+    effective_wave_speed_m_s: float
+    transit_time_s: float
+    line_inertance_pa_s2_m3: float
+    line_flow_resistance_pa_s_m3: float
+    line_compliance_m3_pa: float
+    added_terminal_compliance_m3_pa: float
+
+
+class _ImpulseLinePressure:
+    """Advance the differential mode of the two identical pressure lines."""
+
+    def __init__(self, configuration: KITPressureImpulseLine, fluid: WallFluidProperties, liquid_temperature_k: float,
+                 reference_pressure_pa: float, physical_pressure_pa: float, np: Any, expm: Any) -> None:
+        self._np = np
+        self._expm = expm
+        self._steps: dict[float, Any] = {}
+        n = configuration.axial_cells
+        radius = configuration.inner_diameter_m / 2.0
+        area = pi * radius * radius
+        length = configuration.length_m
+        density = fluid.density_kg_m3
+        wave_speed = configuration.effective_wave_speed_m_s or fluid.sound_speed_m_s
+        if configuration.wall_thickness_m is not None and configuration.wall_youngs_modulus_pa is not None:
+            reciprocal_speed_squared = (1.0 / fluid.sound_speed_m_s**2
+                                        + density * configuration.inner_diameter_m
+                                        / configuration.wall_youngs_modulus_pa / configuration.wall_thickness_m)
+            wave_speed = 1.0 / sqrt(reciprocal_speed_squared)
+        if area <= 0.0 or not isfinite(area):
+            raise DomainError("The impulse-line flow area must be representable.", field="pressure_impulse_line")
+        if wave_speed <= 0.0 or not isfinite(wave_speed):
+            raise DomainError("The impulse-line wave speed must be representable.", field="pressure_impulse_line")
+        impedance = density * wave_speed / area
+        bulk_modulus = density * fluid.sound_speed_m_s**2
+        inertance = density * length / area
+        resistance = 8.0 * pi * fluid.viscosity_pa_s * length / area / area
+        line_compliance = area * length / density / wave_speed / wave_speed
+        terminal_compliance = (
+            configuration.terminal_liquid_volume_m3 / bulk_modulus
+            + 2.0 * configuration.diaphragm_compliance_m3_pa
+            + configuration.trapped_gas_volume_m3 / reference_pressure_pa / configuration.gas_compression_exponent
+        )
+        terminal_cell = 0.5 * line_compliance / n + terminal_compliance
+        rates = (
+            impedance, inertance / n, resistance / n, line_compliance / n, terminal_cell,
+        )
+        if any(not isfinite(value) or value <= 0.0 for value in rates):
+            raise DomainError("The impulse-line inertance, resistance and compliance must be representable.",
+                              field="pressure_impulse_line")
+        q_to_pressure = 1.0 / impedance / (line_compliance / n)
+        q_to_terminal = 1.0 / impedance / terminal_cell
+        p_to_flow = impedance / (inertance / n)
+        damping = (resistance / n) / (inertance / n)
+        if not all(isfinite(value) for value in (q_to_pressure, q_to_terminal, p_to_flow, damping)):
+            raise DomainError("The impulse-line state rates must be representable.", field="pressure_impulse_line")
+        self._matrix = np.zeros((2 * n, 2 * n))
+        self._tap_input = np.zeros(2 * n)
+        self._tap_input[0] = p_to_flow
+        for i in range(n):
+            self._matrix[i, i] = -damping
+            self._matrix[i, n + i] = -p_to_flow
+            self._matrix[n + i, i] = q_to_terminal if i == n - 1 else q_to_pressure
+            if i > 0:
+                self._matrix[i, n + i - 1] = p_to_flow
+                self._matrix[n + i - 1, i] = -q_to_pressure
+        self._n = n
+        self._state = np.r_[np.zeros(n), np.full(n, physical_pressure_pa)]
+        self.value = physical_pressure_pa
+        self.properties = KITPressureImpulseLineProperties(
+            liquid_temperature_k, wave_speed, length / wave_speed, inertance, resistance, line_compliance, terminal_compliance,
+        )
+
+    def advance(self, initial: float, final: float, dt: float) -> None:
+        n = self._n
+        size = 2 * n
+        if dt not in self._steps:
+            generator = self._np.zeros((size + 2, size + 2))
+            with self._np.errstate(over="ignore", invalid="ignore"):
+                generator[:size, :size] = dt * self._matrix
+                generator[:size, size] = dt * self._tap_input
+            if not self._np.all(self._np.isfinite(generator)):
+                raise DomainError("The impulse-line time-step rates must be representable.", field="pressure_impulse_line")
+            generator[size, size + 1] = 1.0
+            self._steps[dt] = self._expm(generator)[:size]
+        relative = self._np.r_[self._state[:n], self._state[n:] - initial, 0.0, final - initial]
+        self._state = self._steps[dt] @ relative
+        self._state[n:] += initial
+        self.value = real(float(self._state[-1]), "pressure_impulse_line")
+
+    def transfer(self, frequency_hz: float) -> complex:
+        """Return harmonic differential pressure gain for independent line checks."""
+        operator = 2j * pi * frequency_hz * self._np.eye(2 * self._n) - self._matrix
+        return complex(self._np.linalg.solve(operator, self._tap_input)[-1])
 
 
 @dataclass(frozen=True, slots=True)

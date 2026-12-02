@@ -59,13 +59,15 @@
     const channel = kitReplay?.channels.find((candidate) => candidate.channel === name);
     if (!channel) return;
     const calorimetry = kitReplay.recorded_calorimetry?.find((record) => record.outlet_channel === name);
+    const modeledEnergy = calorimetry?.post_mixer_model ?? calorimetry?.nickel_model;
     const ranges = calorimetry?.measurement_ranges;
     const showRange = (range) => range == null ? null
       : `${formatValue(range.lower_j, "energy_j")} – ${formatValue(range.upper_j, "energy_j")}`;
     const mixing = kitReplay.settings?.angular_fluid_mixing_ratio;
     scoped("kit-water-replay", {
       ...kitReplay, ...kitReplay.comparison_start_state, ...kitReplay.outlet_transport,
-      ...channel, ...calorimetry, ...calorimetry?.nickel_model,
+      ...channel, ...calorimetry, ...modeledEnergy,
+      modeled_energy_boundary: calorimetry?.post_mixer_model != null ? "Karıştırıcı sonrası ölçüm noktası" : "Nikel boru çıkışı",
       angular_mixing_model_label: mixing != null
         ? `β = ${formatValue(mixing, "angular_fluid_mixing_ratio")}`
         : (kitReplay.settings?.angular_mixing_model === "kit_buoyancy" ? "KIT doğal taşınım" : "Sabit film katsayısı"),
@@ -88,20 +90,25 @@
       missing.length ? `Belirsizlik bilgisi eksik olan kanallar (${missing.join(", ")}).` : "",
       outside.length ? `Sıcaklık bandı özellik tablosunu aşan kanallar (${outside.join(", ")}).` : "",
     ].filter(Boolean).join(" ");
-    byId("kit-water-replay-nickel-energy").hidden = calorimetry?.nickel_model == null;
+    byId("kit-water-replay-nickel-energy").hidden = modeledEnergy == null;
     byId("kit-water-replay-coverage").textContent = channel.uncertainty_count
       ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "Belirsizlik girilmedi";
     const pressureResponse = channel.pressure_sensor_response;
-    const hasResponse = channel.sensor_response != null || pressureResponse != null;
+    const impulseLine = channel.pressure_impulse_line_properties;
+    const hasPressureResponse = pressureResponse != null || impulseLine != null;
+    const hasResponse = channel.sensor_response != null || hasPressureResponse;
     byId("kit-water-replay-model-legend").textContent = hasResponse ? "sensör tahmini" : "model";
     byId("kit-water-replay-physical-legend").hidden = !hasResponse;
-    byId("kit-water-replay-physical-legend").textContent = pressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
+    byId("kit-water-replay-physical-legend").textContent = hasPressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
     byId("kit-water-replay-response-result").hidden = !hasResponse;
     if (pressureResponse) {
       const delay = pressureResponse.transport_delay_s > 0
         ? ` İletim gecikmesi ${formatValue(pressureResponse.transport_delay_s, "time_s")} s.` : "";
       byId("kit-water-replay-response-result").textContent =
         `Doğal frekans ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, sönüm oranı ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} Fiziksel basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, sensör tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+    } else if (impulseLine) {
+      byId("kit-water-replay-response-result").textContent =
+        `Ölçüm hattında dalga hızı ${formatValue(impulseLine.effective_wave_speed_m_s, "velocity_m_s")} m/s. Tapadaki basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, hat tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
     } else if (hasResponse) {
       const response = channel.sensor_response;
       const mount = response.mount_conductance_fraction > 0
@@ -508,6 +515,9 @@
     kitHeaterMode.form.elements.namedItem("heater_separator_conductance_w_k").disabled = !electrical;
     kitHeaterMode.form.elements.namedItem("heater_separator_heat_capacity_j_k").disabled = !electrical;
     kitHeaterMode.form.elements.namedItem("heater_axial_conductance_w_k").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_axial_cells_per_piece").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_aluminum_conductivity_w_m_k").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_radial_model").disabled = !electrical;
     byId("kit-heater-separator-control").hidden = !electrical;
     byId("kit-heater-contact-note").hidden = !electrical || individual;
   }

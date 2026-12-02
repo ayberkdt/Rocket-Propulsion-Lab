@@ -27,6 +27,8 @@ from rocket_propulsion.heat_transfer import (
     conduction,
     convection,
     kit_heater,
+    kit_outlet_mixer,
+    kit_pressure_sensor,
     kit_water_replay,
     kit_water_rig,
     kit_water_transient,
@@ -334,6 +336,15 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
             raise InputError("Sector contact resistances must be an array of six values.", field=sectors)
     else:
         resistance = _positive(payload, common, 0.0)
+    exterior = None
+    if "heater_exterior" in payload:
+        raw = payload["heater_exterior"]
+        if not isinstance(raw, dict) or raw.keys() - {
+            "heat_transfer_coefficient_w_m2_k", "emissivity", "surroundings_temperature_k",
+            "insulation_thickness_m", "insulation_conductivity_w_m_k",
+        }:
+            raise InputError("Supply heater exterior convection, radiation and optional insulation as an object.", field="heater_exterior")
+        exterior = kit_heater.KITHeaterExterior(**raw)
     return kit_heater.KITElectricalHeater(
         contact_resistance_m2_k_w=resistance,
         ambient_conductance_per_sector_w_k=_number(payload, "heater_ambient_conductance_per_sector_w_k", 0.0),
@@ -343,7 +354,27 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         separator_conductance_w_k=_number(payload, "heater_separator_conductance_w_k", 0.0),
         separator_heat_capacity_j_k=_number(payload, "heater_separator_heat_capacity_j_k", 0.0),
         axial_conductance_w_k=_number(payload, "heater_axial_conductance_w_k", 0.0),
+        axial_cells_per_piece=_integer(
+            payload, "heater_axial_cells_per_piece", 1, 1, kit_heater.KIT_MAX_HEATER_CELLS_PER_PIECE,
+        ),
+        aluminum_conductivity_w_m_k=_positive(
+            payload, "heater_aluminum_conductivity_w_m_k", kit_heater.KIT_ALUMINUM_CONDUCTIVITY_W_M_K,
+        ),
+        exterior=exterior,
+        thermocouple_datum_edges=payload.get("heater_thermocouple_datum_edges"),
+        radial_model=_text(payload, "heater_radial_model", "lumped"),
+        thermocouple_radii_m=payload.get("heater_thermocouple_radii_m"),
     )
+
+
+def _kit_initial_temperature_profiles(payload: dict[str, Any]) -> kit_water_transient.KITInitialTemperatureProfiles | None:
+    field = "initial_temperature_profiles"
+    if field not in payload:
+        return None
+    raw = payload[field]
+    if not isinstance(raw, dict) or raw.keys() - {"water_axial", "nickel_axial", "heater_by_piece_k"}:
+        raise InputError("Use water_axial, nickel_axial or heater_by_piece_k to initialize temperatures.", field=field)
+    return kit_water_transient.KITInitialTemperatureProfiles(**raw)
 
 
 def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -357,7 +388,9 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         assembly = _kit_heater_controls(payload)
     elif ({"heater_contact_resistance_m2_k_w", "heater_contact_resistances_by_sector_m2_k_w",
            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
-           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k"}
+           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k",
+           "heater_axial_cells_per_piece", "heater_aluminum_conductivity_w_m_k", "heater_exterior",
+           "heater_thermocouple_datum_edges", "heater_radial_model", "heater_thermocouple_radii_m"}
           & payload.keys()):
         raise InputError("Heater assembly parameters require the electrical input mode.", field="heater_input_mode")
     stage_controls = {"heater_layout", "heater_flux_w_m2", "power_on_time_s", "mass_flow_kg_s", "inlet_temperature_k"}
@@ -400,6 +433,7 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         duration_s=_positive(payload, "duration_s", 30.0),
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         initial_temperature_k=_positive(payload, "initial_temperature_k", 0.0) if "initial_temperature_k" in payload else None,
+        initial_temperature_profiles=_kit_initial_temperature_profiles(payload),
         time_step_s=_positive(payload, "time_step_s", 0.125), sample_interval_s=_positive(payload, "sample_interval_s", 1.0),
         axial_cells=_integer(payload, "axial_cells", 32, 8, 144), radial_cells=_integer(payload, "radial_cells", 4, 2, 12),
         harmonics=_integer(payload, "harmonics", 18, 8, 72),
@@ -470,15 +504,41 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Supply pressure frequency and damping, with optional initial pressure, rate and transport delay.",
                              field="pressure_sensor_response")
         pressure_responses[channel] = kit_water_replay.KITPressureSensorResponse(**response)
+    line_options = payload.get("pressure_impulse_line")
+    if line_options is not None and not isinstance(line_options, dict):
+        raise InputError("pressure_impulse_line must be an object keyed by channel.", field="pressure_impulse_line")
+    pressure_lines = {}
+    line_required = {"length_m", "inner_diameter_m"}
+    line_optional = {
+        "liquid_temperature_k", "effective_wave_speed_m_s", "terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa",
+        "trapped_gas_volume_m3", "gas_compression_exponent", "axial_cells",
+        "wall_thickness_m", "wall_youngs_modulus_pa",
+    }
+    for channel, options in (line_options or {}).items():
+        if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:
+            raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.",
+                             field="pressure_impulse_line")
+        pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLine(**options)
+    mixer = None
+    if "outlet_mixer" in payload:
+        raw = payload["outlet_mixer"]
+        required = {"metal_heat_capacity_j_k", "water_to_metal_conductance_w_k"}
+        optional = {"axial_cells", "metal_to_ambient_conductance_w_k", "initial_water_temperature_k", "initial_metal_temperature_k"}
+        if not isinstance(raw, dict) or not required <= raw.keys() or raw.keys() - required - optional:
+            raise InputError("Supply outlet mixer metal capacity and water-side conductance, with optional cells, ambient conductance "
+                             "and initial temperatures.", field="outlet_mixer")
+        mixer = kit_outlet_mixer.KITOutletMixer(**raw)
     report = kit_water_replay.replay_kit_water(
         samples, duration_s=_positive(payload, "duration_s", 0.0), electrical_heater=_kit_heater_controls(payload),
         source=_text(payload, "source", "Unspecified"), time_origin_s=_number(payload, "time_origin_s", 0.0),
         prehistory_duration_s=_number(payload, "prehistory_duration_s", 0.0),
         outlet_hold_up_volume_m3=_positive(payload, "outlet_hold_up_volume_m3", 0.0) if "outlet_hold_up_volume_m3" in payload else None,
+        outlet_mixer=mixer,
         maximum_calorimetry_gap_s=_positive(payload, "maximum_calorimetry_gap_s", 0.0) if "maximum_calorimetry_gap_s" in payload else None,
         clock_offsets_s=clock_offsets,
         temperature_sensor_response=responses,
         pressure_sensor_response=pressure_responses,
+        pressure_impulse_line=pressure_lines,
         maximum_input_hold_s=_positive(payload, "maximum_input_hold_s", 0.0) if "maximum_input_hold_s" in payload else None,
         nickel_dimensions=_kit_nickel_dimensions(payload),
         nickel_wall_profile=_text(payload, "nickel_wall_profile", "drawn"),
@@ -491,6 +551,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         pressure_taps=_kit_pressure_taps(payload["pressure_taps"]) if "pressure_taps" in payload else None,
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         initial_temperature_k=_positive(payload, "initial_temperature_k", 0.0) if "initial_temperature_k" in payload else None,
+        initial_temperature_profiles=_kit_initial_temperature_profiles(payload),
         time_step_s=_positive(payload, "time_step_s", 0.125),
         axial_cells=_integer(payload, "axial_cells", 32, 8, 144), radial_cells=_integer(payload, "radial_cells", 4, 2, 12),
         harmonics=_integer(payload, "harmonics", 18, 8, 72),
