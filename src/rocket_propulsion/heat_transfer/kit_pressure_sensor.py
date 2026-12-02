@@ -33,6 +33,21 @@ class KITPressureSensorResponse:
 
 
 @dataclass(frozen=True, slots=True)
+class KITPressureLineSection:
+    """A straight circular section common to both impulse lines."""
+
+    length_m: float
+    inner_diameter_m: float
+    axial_cells: int = 2
+    effective_wave_speed_m_s: float | None = None
+    wall_thickness_m: float | None = None
+    wall_youngs_modulus_pa: float | None = None
+
+    def __post_init__(self) -> None:
+        _validate_section(self, "pressure_impulse_line.section")
+
+
+@dataclass(frozen=True, slots=True)
 class KITPressureImpulseLine:
     """Geometry and compliance for two matched water-filled impulse lines."""
 
@@ -48,33 +63,52 @@ class KITPressureImpulseLine:
     wall_thickness_m: float | None = None
     wall_youngs_modulus_pa: float | None = None
     viscous_radial_modes: int = 0
+    upstream_sections: tuple[KITPressureLineSection, ...] = ()
+    downstream_sections: tuple[KITPressureLineSection, ...] = ()
 
     def __post_init__(self) -> None:
-        cells = integer(self.axial_cells, "pressure_impulse_line.axial_cells")
-        if not 1 <= cells <= 32:
-            raise InputError("Use 1 to 32 impulse-line axial cells.", field="pressure_impulse_line.axial_cells")
-        object.__setattr__(self, "axial_cells", cells)
+        _validate_section(self, "pressure_impulse_line")
         modes = integer(self.viscous_radial_modes, "pressure_impulse_line.viscous_radial_modes")
         if not 0 <= modes <= 16:
             raise InputError("Use 0 to 16 impulse-line viscous radial modes.", field="pressure_impulse_line.viscous_radial_modes")
         object.__setattr__(self, "viscous_radial_modes", modes)
-        positive = ("length_m", "inner_diameter_m", "gas_compression_exponent")
         nonnegative = ("terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3")
-        optional_positive = ("liquid_temperature_k", "effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa")
-        for name in (*positive, *nonnegative, *optional_positive):
+        for name in ("gas_compression_exponent", "liquid_temperature_k", *nonnegative):
             value = getattr(self, name)
-            if value is None and name in optional_positive:
+            if value is None and name == "liquid_temperature_k":
                 continue
             value = real(value, f"pressure_impulse_line.{name}")
             if value < 0.0 or (value == 0.0 and name not in nonnegative):
-                raise InputError("Use positive line length, diameter, temperature and wave speed with nonnegative terminal loads.",
+                raise InputError("Use positive liquid temperature and gas exponent with nonnegative terminal loads.",
                                  field=f"pressure_impulse_line.{name}")
             object.__setattr__(self, name, value)
-        if (self.wall_thickness_m is None) != (self.wall_youngs_modulus_pa is None):
-            raise InputError("Supply both tube wall thickness and Young's modulus for elastic-wave calculations.",
-                             field="pressure_impulse_line")
-        if self.wall_thickness_m is not None and self.effective_wave_speed_m_s is not None:
-            raise InputError("Choose measured wave speed or tube wall properties.", field="pressure_impulse_line")
+        for name in ("upstream_sections", "downstream_sections"):
+            sections = getattr(self, name)
+            if not isinstance(sections, (tuple, list)) or not all(isinstance(s, KITPressureLineSection) for s in sections):
+                raise InputError("Supply an ordered sequence of impulse-line sections.", field=f"pressure_impulse_line.{name}")
+            object.__setattr__(self, name, tuple(sections))
+        if self.axial_cells + sum(s.axial_cells for s in (*self.upstream_sections, *self.downstream_sections)) > 40:
+            raise InputError("Use no more than 40 axial cells across the whole impulse line.", field="pressure_impulse_line")
+
+
+def _validate_section(section: KITPressureLineSection | KITPressureImpulseLine, field: str) -> None:
+    cells = integer(section.axial_cells, f"{field}.axial_cells")
+    if not 1 <= cells <= 32:
+        raise InputError("Use 1 to 32 axial cells per impulse-line section.", field=f"{field}.axial_cells")
+    object.__setattr__(section, "axial_cells", cells)
+    optional = ("effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa")
+    for name in ("length_m", "inner_diameter_m", *optional):
+        value = getattr(section, name)
+        if value is None and name in optional:
+            continue
+        value = real(value, f"{field}.{name}")
+        if value <= 0.0:
+            raise InputError("Impulse-line geometry and wall properties must be positive.", field=f"{field}.{name}")
+        object.__setattr__(section, name, value)
+    if (section.wall_thickness_m is None) != (section.wall_youngs_modulus_pa is None):
+        raise InputError("Supply both tube wall thickness and Young's modulus for elastic-wave calculations.", field=field)
+    if section.wall_thickness_m is not None and section.effective_wave_speed_m_s is not None:
+        raise InputError("Choose measured wave speed or tube wall properties.", field=field)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +122,38 @@ class KITPressureImpulseLineProperties:
     added_terminal_compliance_m3_pa: float
 
 
+@dataclass(frozen=True, slots=True)
+class _HydraulicSection:
+    cells: int
+    transit_time: float
+    inertance: float
+    resistance: float
+    compliance: float
+
+
+def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine, fluid: WallFluidProperties) -> _HydraulicSection:
+    radius = section.inner_diameter_m / 2.0
+    area = pi * radius * radius
+    length = section.length_m
+    density = fluid.density_kg_m3
+    wave_speed = section.effective_wave_speed_m_s or fluid.sound_speed_m_s
+    if section.wall_thickness_m is not None and section.wall_youngs_modulus_pa is not None:
+        reciprocal_speed_squared = (1.0 / fluid.sound_speed_m_s**2
+                                    + density * section.inner_diameter_m / section.wall_youngs_modulus_pa / section.wall_thickness_m)
+        wave_speed = 1.0 / sqrt(reciprocal_speed_squared)
+    if area <= 0.0 or not isfinite(area):
+        raise DomainError("The impulse-line flow area must be representable.", field="pressure_impulse_line")
+    if wave_speed <= 0.0 or not isfinite(wave_speed):
+        raise DomainError("The impulse-line wave speed must be representable.", field="pressure_impulse_line")
+    transit = length / wave_speed
+    inertance = density * length / area
+    resistance = 8.0 * pi * fluid.viscosity_pa_s * length / area / area
+    compliance = area * length / density / wave_speed / wave_speed
+    if any(not isfinite(value) or value <= 0.0 for value in (transit, inertance, resistance, compliance)):
+        raise DomainError("The impulse-line section hydraulic properties must be representable.", field="pressure_impulse_line")
+    return _HydraulicSection(section.axial_cells, transit, inertance, resistance, compliance)
+
+
 class _ImpulseLinePressure:
     """Advance the differential mode of the two identical pressure lines."""
 
@@ -96,43 +162,31 @@ class _ImpulseLinePressure:
         self._np = np
         self._expm = expm
         self._steps: dict[float, Any] = {}
-        n = configuration.axial_cells
-        radius = configuration.inner_diameter_m / 2.0
-        area = pi * radius * radius
-        length = configuration.length_m
-        density = fluid.density_kg_m3
-        wave_speed = configuration.effective_wave_speed_m_s or fluid.sound_speed_m_s
-        if configuration.wall_thickness_m is not None and configuration.wall_youngs_modulus_pa is not None:
-            reciprocal_speed_squared = (1.0 / fluid.sound_speed_m_s**2
-                                        + density * configuration.inner_diameter_m
-                                        / configuration.wall_youngs_modulus_pa / configuration.wall_thickness_m)
-            wave_speed = 1.0 / sqrt(reciprocal_speed_squared)
-        if area <= 0.0 or not isfinite(area):
-            raise DomainError("The impulse-line flow area must be representable.", field="pressure_impulse_line")
-        if wave_speed <= 0.0 or not isfinite(wave_speed):
-            raise DomainError("The impulse-line wave speed must be representable.", field="pressure_impulse_line")
-        impedance = density * wave_speed / area
-        bulk_modulus = density * fluid.sound_speed_m_s**2
-        inertance = density * length / area
-        resistance = 8.0 * pi * fluid.viscosity_pa_s * length / area / area
-        line_compliance = area * length / density / wave_speed / wave_speed
+        geometry: tuple[KITPressureLineSection | KITPressureImpulseLine, ...] = (
+            *configuration.upstream_sections, configuration, *configuration.downstream_sections,
+        )
+        sections = [_hydraulic_section(section, fluid) for section in geometry]
+        main_section = sections[len(configuration.upstream_sections)]
+        impedance = sqrt(main_section.inertance) / sqrt(main_section.compliance)
+        counts = [section.cells for section in sections]
+        n = sum(counts)
+        bulk_modulus = fluid.density_kg_m3 * fluid.sound_speed_m_s**2
         terminal_compliance = (
             configuration.terminal_liquid_volume_m3 / bulk_modulus
             + 2.0 * configuration.diaphragm_compliance_m3_pa
             + configuration.trapped_gas_volume_m3 / reference_pressure_pa / configuration.gas_compression_exponent
         )
-        terminal_cell = 0.5 * line_compliance / n + terminal_compliance
-        rates = (
-            impedance, inertance / n, resistance / n, line_compliance / n, terminal_cell,
-        )
-        if any(not isfinite(value) or value <= 0.0 for value in rates):
-            raise DomainError("The impulse-line inertance, resistance and compliance must be representable.",
-                              field="pressure_impulse_line")
-        q_to_pressure = 1.0 / impedance / (line_compliance / n)
-        q_to_terminal = 1.0 / impedance / terminal_cell
-        p_to_flow = impedance / (inertance / n)
-        damping = (resistance / n) / (inertance / n)
-        if not all(isfinite(value) for value in (q_to_pressure, q_to_terminal, p_to_flow, damping)):
+        inertances = np.repeat([section.inertance / section.cells for section in sections], counts)
+        resistances = np.repeat([section.resistance / section.cells for section in sections], counts)
+        half_compliances = np.repeat([0.5 * section.compliance / section.cells for section in sections], counts)
+        # Each pressure node receives storage from its adjacent half-cells.
+        # A section boundary shares one pressure and carries the same flow.
+        node_compliances = half_compliances + np.r_[half_compliances[1:], terminal_compliance]
+        with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
+            q_to_pressure = 1.0 / impedance / node_compliances
+            p_to_flow = impedance / inertances
+            damping = resistances / inertances
+        if not all(np.all(np.isfinite(rate) & (rate > 0.0)) for rate in (q_to_pressure, p_to_flow, damping)):
             raise DomainError("The impulse-line state rates must be representable.", field="pressure_impulse_line")
         modes = configuration.viscous_radial_modes
         if modes:
@@ -145,10 +199,10 @@ class _ImpulseLinePressure:
             tail_first = 1.0 / 12.0 - float(np.sum(inverse_squares))
             tail_second = 1.0 / 576.0 - float(np.sum(inverse_squares**2))
             with np.errstate(over="ignore", invalid="ignore"):
-                decay_rates = diffusion_rate * np.r_[roots_squared, tail_first / tail_second]
-                viscous_rates = 4.0 * diffusion_rate * np.r_[np.ones(modes), tail_first**2 / tail_second]
-            damping += float(np.sum(viscous_rates))
-            if not np.all(np.isfinite(decay_rates)) or not isfinite(damping):
+                decay_rates = np.r_[roots_squared, tail_first / tail_second][:, None] * diffusion_rate
+                viscous_rates = 4.0 * np.r_[np.ones(modes), tail_first**2 / tail_second][:, None] * diffusion_rate
+                damping += np.sum(viscous_rates, axis=0)
+            if not np.all(np.isfinite(decay_rates)) or not np.all(np.isfinite(damping)):
                 raise DomainError("The impulse-line viscous mode rates must be representable.", field="pressure_impulse_line")
         else:
             decay_rates = ()
@@ -158,7 +212,7 @@ class _ImpulseLinePressure:
         size = flow_size + n
         self._matrix = np.zeros((size, size))
         self._tap_input = np.zeros(size)
-        self._tap_input[0] = p_to_flow
+        self._tap_input[0] = p_to_flow[0]
         flow_indices = np.arange(n)
         # Each memory state follows the local flow with its diffusion rate.
         # The lag between the flow and memory state contributes to wall drag.
@@ -169,17 +223,23 @@ class _ImpulseLinePressure:
             self._matrix[mode_indices, mode_indices] = -decay_rate
         for i in range(n):
             pressure = flow_size + i
-            self._matrix[i, i] = -damping
-            self._matrix[i, pressure] = -p_to_flow
-            self._matrix[pressure, i] = q_to_terminal if i == n - 1 else q_to_pressure
+            self._matrix[i, i] = -damping[i]
+            self._matrix[i, pressure] = -p_to_flow[i]
+            self._matrix[pressure, i] = q_to_pressure[i]
             if i > 0:
-                self._matrix[i, pressure - 1] = p_to_flow
-                self._matrix[pressure - 1, i] = -q_to_pressure
+                self._matrix[i, pressure - 1] = p_to_flow[i]
+                self._matrix[pressure - 1, i] = -q_to_pressure[i - 1]
         self._flow_size = flow_size
         self._state = np.r_[np.zeros(flow_size), np.full(n, physical_pressure_pa)]
         self.value = physical_pressure_pa
+        transit = sum(section.transit_time for section in sections)
+        wave_speed = sum(section.length_m for section in geometry) / transit
+        totals = (sum(section.inertance for section in sections), sum(section.resistance for section in sections),
+                  sum(section.compliance for section in sections))
+        if any(not isfinite(value) or value <= 0.0 for value in (transit, wave_speed, *totals)):
+            raise DomainError("The total impulse-line properties must be representable.", field="pressure_impulse_line")
         self.properties = KITPressureImpulseLineProperties(
-            liquid_temperature_k, wave_speed, length / wave_speed, inertance, resistance, line_compliance, terminal_compliance,
+            liquid_temperature_k, wave_speed, transit, *totals, terminal_compliance,
         )
 
     def advance(self, initial: float, final: float, dt: float) -> None:

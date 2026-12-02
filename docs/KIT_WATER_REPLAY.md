@@ -332,6 +332,16 @@ advances the pressure and flow states during every replay substep. For
 a reduced tap channel the current adapter reduction is applied after
 the predicted transmission.
 
+`upstream_sections` and `downstream_sections` are ordered from the tap
+toward the detector and describe the straight round segments before and
+after the main tube. Each object requires `length_m` and
+`inner_diameter_m`. It accepts `axial_cells` (default 2) and the same wave
+speed or wall-property options as the main tube. Use up to 40 axial cells
+across the full path. Each interface shares one pressure node and
+conserves volume flow. The reported travel time is the sum of each
+segment's length divided by its wave speed. The effective speed is the
+total length divided by this travel time.
+
 Use one response description per channel. With `viscous_radial_modes`
 equal to zero (default), the model applies steady Poiseuille resistance.
 With a positive value, the model resolves transient laminar wall shear
@@ -342,10 +352,11 @@ impedance moments. The zero-frequency resistance remains Poiseuille.
 Increase axial resolution and the modal count to check convergence over
 the measurement bandwidth.
 
-The geometric model assumes uniform, matched lines and linearized
-compliance. Unequal legs, viscoelastic wall losses and transmitter
-electronics need independent data. Replay reports the derived line
-properties and both the tap and indicated pressures.
+The geometric model assumes matched lines, uniform sections and
+linearized compliance. Abrupt transitions impose pressure and volume-flow
+continuity. Local three-dimensional losses, unequal legs, viscoelastic
+walls and transmitter electronics need independent data. Replay reports
+the derived line properties and both the tap and indicated pressures.
 [Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
 
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)

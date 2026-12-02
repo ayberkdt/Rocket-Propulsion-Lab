@@ -16,6 +16,7 @@ from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
 from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer, _ThermalOutletMixer
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
+    KITPressureLineSection,
     KITPressureSensorResponse,
     _FilteredPressure,
     _ImpulseLinePressure,
@@ -425,6 +426,50 @@ class ReplayAdmissionTests(unittest.TestCase):
         expected_gain = analytical[1] * np.sinc(1.0 / samples_per_cycle)**2
         self.assertLess(abs(gain - expected_gain), 1e-5)
 
+    def test_impulse_line_sections_match_cascaded_continuous_tubes(self) -> None:
+        import numpy as np
+        from scipy.linalg import expm
+        from scipy.special import ive
+
+        reference, temperature = 150000.0, 293.15
+        water = wall_fluid_isobar("water", reference).at_temperature(temperature)
+        geometry = ((0.035, 0.0008, 1000.0), (0.2, 0.0018, 80.0), (0.055, 0.0012, 240.0))
+        frequencies = (5.0, 15.0, 30.0, 50.0, 65.0)
+        gas_volume = 3e-8
+        scale = 1e11
+        analytical = []
+        for frequency in frequencies:
+            s = 2j * pi * frequency
+            matrix = np.eye(2, dtype=complex)
+            for length, diameter, speed in geometry:
+                area = pi * diameter**2 / 4.0
+                inertia = water.density_kg_m3 * length / area
+                compliance = length**2 / (inertia * speed**2)
+                diffusion = 4.0 * water.viscosity_pa_s / (water.density_kg_m3 * diameter**2)
+                root = np.sqrt(s / diffusion)
+                series = s * inertia * ive(0, root) / ive(2, root)
+                matrix = matrix @ expm(np.array([[0j, series / scale], [s * compliance * scale, 0j]]))
+            analytical.append(1.0 / (matrix[0, 0] + matrix[0, 1] * s * gas_volume / reference * scale))
+
+        errors = []
+        for refinement in (1, 2, 4):
+            upstream, main, downstream = [KITPressureLineSection(
+                length, diameter, axial_cells=cells * refinement, effective_wave_speed_m_s=speed,
+            ) for (length, diameter, speed), cells in zip(geometry, (2, 6, 2), strict=True)]
+            config = KITPressureImpulseLine(
+                main.length_m, main.inner_diameter_m, effective_wave_speed_m_s=main.effective_wave_speed_m_s,
+                axial_cells=main.axial_cells, upstream_sections=(upstream,), downstream_sections=(downstream,),
+                trapped_gas_volume_m3=gas_volume, viscous_radial_modes=16,
+            )
+            line = _ImpulseLinePressure(config, water, temperature, reference, 100.0, np, expm)
+            self.assertAlmostEqual(line.properties.transit_time_s, sum(length / speed for length, _, speed in geometry))
+            self.assertAlmostEqual(abs(line.transfer(0.0)), 1.0, places=12)
+            errors.append(max(abs(line.transfer(frequency) - expected)
+                              for frequency, expected in zip(frequencies, analytical, strict=True)))
+        for coarser, finer in pairwise(errors):
+            self.assertLess(finer, 0.3 * coarser)
+        self.assertLess(errors[-1], 0.01)
+
     def test_impulse_line_keeps_raw_indication_continuous_and_reduces_at_the_current_state(self) -> None:
         reduced = "pressure.reduced_taps_pa"
         times = (0.0, 0.5, 0.525, 0.75, 1.0)
@@ -432,7 +477,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         observations = [KITTelemetrySample(time, channel, 0.0) for time in times for channel in (_RAW, reduced)]
         adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
         options = {"length_m": 0.4, "inner_diameter_m": 0.002, "trapped_gas_volume_m3": 2.5e-7,
-                   "effective_wave_speed_m_s": 35.0, "axial_cells": 6, "viscous_radial_modes": 8}
+                   "effective_wave_speed_m_s": 35.0, "axial_cells": 6, "viscous_radial_modes": 8,
+                   "upstream_sections": [{"length_m": 0.013, "inner_diameter_m": 0.0007, "effective_wave_speed_m_s": 1440.0}]}
         result = dispatch_calculation(_ENDPOINT, {
             "duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5, "time_step_s": 0.025,
             "axial_cells": 8, "radial_cells": 2, "harmonics": 8, "samples": [asdict(row) for row in inputs + observations],
@@ -443,7 +489,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         raw, corrected = channels[_RAW]["points"], channels[reduced]["points"]
         line = channels[_RAW]["pressure_impulse_line_properties"]
         self.assertEqual(channels[_RAW]["pressure_impulse_line"]["viscous_radial_modes"], 8)
-        self.assertAlmostEqual(line["transit_time_s"], 0.4 / 35.0)
+        self.assertEqual(channels[_RAW]["pressure_impulse_line"]["upstream_sections"][0]["length_m"], 0.013)
+        self.assertAlmostEqual(line["transit_time_s"], 0.4 / 35.0 + 0.013 / 1440.0)
         self.assertAlmostEqual(raw[0]["predicted"], raw[1]["predicted"], places=9)
         self.assertGreater(raw[1]["physical_prediction"], raw[1]["predicted"])
         self.assertGreater(raw[2]["predicted"], raw[1]["predicted"])

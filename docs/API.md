@@ -559,7 +559,8 @@ KIT replay accepts `pressure_impulse_line` keyed by raw or reduced tap
 channel. The shared length and inner diameter configure the matched
 water-filled lines. Optional wall and terminal properties characterize
 pressure transmission to the detector. `viscous_radial_modes` resolves
-frequency-dependent laminar wall shear.
+frequency-dependent laminar wall shear. Optional `upstream_sections` and
+`downstream_sections` describe serial changes in bore and wall stiffness.
 [Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
 
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
