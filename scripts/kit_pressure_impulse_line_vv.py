@@ -184,6 +184,29 @@ def _hydrostatic_benchmark() -> dict:
             "trials": results}
 
 
+def _terminal_gas_benchmark() -> dict:
+    geometry = KITPressureImpulseLine(0.15, 0.001, axial_cells=4, effective_wave_speed_m_s=45.0)
+    volume, exponent, diaphragm = 5e-9, 1.2, 1e-14
+    high = _instrument(replace(geometry, trapped_gas_volume_m3=volume, gas_compression_exponent=exponent))
+    low = _instrument(geometry)
+    trials = []
+    for step in (5.0, 40000.0):
+        linear = _ImpulseLinePairPressure(high, low, diaphragm, REFERENCE_PRESSURE_PA, 0.0, np, expm)
+        gas = _ImpulseLinePairPressure(high, low, diaphragm, REFERENCE_PRESSURE_PA, 0.0, np, expm, terminal_gas_model="polytropic")
+        linear_readings, gas_readings = [], []
+        for _ in range(120):
+            linear.advance(0.0, 0.0, 0.00025, REFERENCE_PRESSURE_PA + step)
+            gas.advance(0.0, 0.0, 0.00025, REFERENCE_PRESSURE_PA + step)
+            linear_readings.append(linear.value)
+            gas_readings.append(gas.value)
+        trials.append({"common_step_pa": step, "linear_peak_pa": max(map(abs, linear_readings)),
+                       "polytropic_peak_pa": max(map(abs, gas_readings)),
+                       "maximum_trace_difference_pa": max(abs(a - b) for a, b in zip(linear_readings, gas_readings, strict=True)),
+                       "equilibrium_gas_volume_fraction": (REFERENCE_PRESSURE_PA / (REFERENCE_PRESSURE_PA + step))**(1.0 / exponent)})
+    return {"reference_absolute_pa": REFERENCE_PRESSURE_PA, "initial_volume_m3": volume, "exponent": exponent,
+            "duration_s": 0.03, "trials": trials}
+
+
 def _dense_tap_benchmark() -> dict:
     payload, observations, pressure = _dense_tap_fixture()
     report = dispatch_calculation("/api/v1/kit-water-replay", payload)
@@ -276,7 +299,8 @@ def verify() -> dict:
             "inlet_needle_inner_diameter_m": INLET_NEEDLE.inner_diameter_m,
             "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times,
             "wall_creep": _wall_creep_benchmark(), "unequal_pair": _paired_line_benchmark(),
-            "dense_tap_replay": _dense_tap_benchmark(), "hydrostatic_head": _hydrostatic_benchmark()}
+            "dense_tap_replay": _dense_tap_benchmark(), "hydrostatic_head": _hydrostatic_benchmark(),
+            "terminal_gas": _terminal_gas_benchmark()}
 
 
 def _summary(evidence: dict) -> str:
@@ -378,10 +402,25 @@ def _summary(evidence: dict) -> str:
         "", ("KIT Fig. 3.1 documents the pressure chambers. The installed impulse-line elevations and fill-liquid "
              "temperatures are required to apply this calculation on the rig."),
     ])
+    gas = evidence["terminal_gas"]
+    lines.extend([
+        "", "## Pressure-dependent terminal gas", "",
+        (f"The upstream port starts with {gas['initial_volume_m3'] * 1e9:g} µL of trapped gas at "
+         f"{gas['reference_absolute_pa'] / 1000:g} kPa absolute and uses a polytropic exponent of {gas['exponent']:g}. "
+         f"The synthetic runs share the same tap input on both sides and compare the peak absolute indication "
+         f"over {gas['duration_s'] * 1000:g} ms. An independent regression solves the same cavity using stored "
+         "liquid volume and a scalar volume balance. Actual pocket volume and compression behaviour are needed for rig validation."), "",
+        "| Common tap step | Linearized peak | Polytropic peak | Maximum trace difference | Equilibrium gas volume |",
+        "| ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for trial in gas["trials"]:
+        lines.append(f"| {trial['common_step_pa']:g} Pa | {trial['linear_peak_pa']:.5g} Pa | {trial['polytropic_peak_pa']:.5g} Pa | "
+                     f"{trial['maximum_trace_difference_pa']:.5g} Pa | {100 * trial['equilibrium_gas_volume_fraction']:.3f}% |")
     lines.extend([
         "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "
          "· [KIT pressure chamber drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=54) "
+         "· [Polytropic air pocket in a water pipe](https://www.mdpi.com/2073-4441/10/11/1698) "
          "· [Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35) "
          "· [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) "
          f"· [Silicone material measurements]({wall['source']}) "

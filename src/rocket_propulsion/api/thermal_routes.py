@@ -557,13 +557,14 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     pair_fields = {"upstream", "downstream"}
     for channel, options in (line_options or {}).items():
         if isinstance(options, dict) and pair_fields & options.keys():
-            if not pair_fields <= options.keys() or options.keys() - pair_fields - {"diaphragm_compliance_m3_pa"}:
-                raise InputError("Supply upstream and downstream line geometries and optional shared diaphragm compliance.",
+            if not pair_fields <= options.keys() or options.keys() - pair_fields - {"diaphragm_compliance_m3_pa", "terminal_gas_model"}:
+                raise InputError("Supply upstream and downstream line geometries with optional shared diaphragm and gas settings.",
                                  field="pressure_impulse_line")
             pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLinePair(
                 _kit_pressure_impulse_leg(options["upstream"], "pressure_impulse_line.upstream"),
                 _kit_pressure_impulse_leg(options["downstream"], "pressure_impulse_line.downstream"),
                 options.get("diaphragm_compliance_m3_pa", 0.0),
+                options.get("terminal_gas_model", "linearized"),
             )
         else:
             pressure_lines[channel] = _kit_pressure_impulse_leg(options, "pressure_impulse_line")

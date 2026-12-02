@@ -11,7 +11,7 @@ from math import isfinite, pi, sqrt
 from typing import Any
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidProperties
 
@@ -171,6 +171,7 @@ class KITPressureImpulseLinePair:
     upstream: KITPressureImpulseLine
     downstream: KITPressureImpulseLine
     diaphragm_compliance_m3_pa: float = 0.0
+    terminal_gas_model: str = "linearized"
 
     def __post_init__(self) -> None:
         field = "pressure_impulse_line"
@@ -181,6 +182,8 @@ class KITPressureImpulseLinePair:
         if compliance < 0.0:
             raise InputError("Diaphragm compliance must be nonnegative.", field=f"{field}.diaphragm_compliance_m3_pa")
         object.__setattr__(self, "diaphragm_compliance_m3_pa", compliance)
+        if self.terminal_gas_model not in ("linearized", "polytropic"):
+            raise InputError("Use linearized or polytropic terminal gas.", field=f"{field}.terminal_gas_model")
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +191,31 @@ class KITPressureImpulseLinePairProperties:
     upstream: KITPressureImpulseLineProperties
     downstream: KITPressureImpulseLineProperties
     hydrostatic_differential_pa: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class _TerminalGasPocket:
+    volume_m3: float
+    reference_pa: float
+    exponent: float
+
+    @property
+    def reference_compliance(self) -> float:
+        return self.volume_m3 / self.reference_pa / self.exponent
+
+    def compliance(self, pressure_pa: float) -> tuple[float, float]:
+        if not isfinite(pressure_pa) or pressure_pa <= 0.0:
+            raise DomainError("Terminal gas requires positive absolute pressure.", field="pressure_impulse_line")
+        # The storage coefficient is -dV/dp for p * V**k = constant.
+        power = 1.0 + 1.0 / self.exponent
+        try:
+            storage = self.reference_compliance * (self.reference_pa / pressure_pa)**power
+        except OverflowError as exc:
+            raise DomainError("Terminal gas compliance must be representable.", field="pressure_impulse_line") from exc
+        derivative = -power * storage / pressure_pa
+        if not isfinite(storage) or not isfinite(derivative):
+            raise DomainError("Terminal gas compliance must be representable.", field="pressure_impulse_line")
+        return storage, derivative
 
 
 @dataclass(frozen=True, slots=True)
@@ -295,11 +323,10 @@ class _ImpulseLinePressure:
         n = sum(counts)
         terminal_fluid = fluids[-1]
         bulk_modulus = terminal_fluid.density_kg_m3 * terminal_fluid.sound_speed_m_s**2
-        terminal_compliance = (
-            configuration.terminal_liquid_volume_m3 / bulk_modulus
-            + 2.0 * configuration.diaphragm_compliance_m3_pa
-            + configuration.trapped_gas_volume_m3 / terminal_absolute_pa / configuration.gas_compression_exponent
-        )
+        self._gas_pocket = (_TerminalGasPocket(configuration.trapped_gas_volume_m3, terminal_absolute_pa,
+                                              configuration.gas_compression_exponent) if configuration.trapped_gas_volume_m3 else None)
+        terminal_liquid_compliance = configuration.terminal_liquid_volume_m3 / bulk_modulus + 2.0 * configuration.diaphragm_compliance_m3_pa
+        terminal_compliance = terminal_liquid_compliance + (0.0 if self._gas_pocket is None else self._gas_pocket.reference_compliance)
         inertances = np.repeat([section.inertance / section.cells for section in sections], counts)
         resistances = np.repeat([section.resistance / section.cells for section in sections], counts)
         half_compliances = np.repeat([0.5 * section.compliance / section.cells for section in sections], counts)
@@ -307,6 +334,7 @@ class _ImpulseLinePressure:
         # A section boundary shares one pressure and carries the same flow.
         node_compliances = half_compliances + np.r_[half_compliances[1:], terminal_compliance]
         self._terminal_storage = float(node_compliances[-1])
+        self._terminal_storage_without_gas = float(half_compliances[-1]) + terminal_liquid_compliance
         with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
             q_to_pressure = 1.0 / impedance / node_compliances
             p_to_flow = impedance / inertances
@@ -406,7 +434,7 @@ class _ImpulseLinePairPressure:
     """Advance two pressure lines with a volume-conserving diaphragm coupling."""
 
     def __init__(self, upstream: _ImpulseLinePressure, downstream: _ImpulseLinePressure, diaphragm_compliance: float,
-                 upstream_pa: float, differential_pa: float, np: Any, expm: Any) -> None:
+                 upstream_pa: float, differential_pa: float, np: Any, expm: Any, *, terminal_gas_model: str = "linearized") -> None:
         self._np = np
         self._expm = expm
         split = len(upstream._state)
@@ -427,6 +455,13 @@ class _ImpulseLinePairPressure:
         denominator = 1.0 + a + b
         if not isfinite(denominator):
             raise DomainError("The impulse-line diaphragm coupling must be representable.", field="pressure_impulse_line")
+        self._diaphragm_ratios = a, b
+        self._terminal_rows = self._matrix[self._terminals].copy()
+        self._terminal_reference_storage = upstream._terminal_storage, downstream._terminal_storage
+        self._terminal_base_storage = upstream._terminal_storage_without_gas, downstream._terminal_storage_without_gas
+        self._gas_pockets = upstream._gas_pocket, downstream._gas_pocket
+        self._solve_ivp = (import_module("scipy.integrate").solve_ivp
+                           if terminal_gas_model == "polytropic" and any(self._gas_pockets) else None)
         coupling = np.array([[1.0 + b, a], [b, 1.0 + a]]) / denominator
         self._matrix[self._terminals] = coupling @ self._matrix[self._terminals]
         self._state = np.zeros(size)
@@ -446,21 +481,71 @@ class _ImpulseLinePairPressure:
         if (upstream_pa <= self._minimum_upstream_boundary_pa
                 or upstream_pa - max(initial_dp, final_dp) <= self._minimum_downstream_boundary_pa):
             raise DomainError("Impulse-line hydrostatic pressures must stay positive in absolute units.", field="pressure_impulse_line")
-        if dt not in self._steps:
-            if len(self._steps) >= self._cached_steps:
-                self._steps.pop(next(iter(self._steps)))
-            self._steps[dt] = _impulse_transition(self._np, self._expm, self._matrix, self._tap_inputs, dt)
         upstream = upstream_pa - self._reference_pa
         downstream = upstream - initial_dp
         relative = self._np.r_[self._state, 0.0, 0.0, 0.0, initial_dp - final_dp]
         relative[self._upstream_storage] -= upstream
         relative[self._downstream_storage] -= downstream
-        next_state = self._steps[dt] @ relative
+        if self._solve_ivp is None:
+            if dt not in self._steps:
+                if len(self._steps) >= self._cached_steps:
+                    self._steps.pop(next(iter(self._steps)))
+                self._steps[dt] = _impulse_transition(self._np, self._expm, self._matrix, self._tap_inputs, dt)
+            next_state = self._steps[dt] @ relative
+        else:
+            absolute_offsets = self._np.array([
+                upstream_pa + self.properties.upstream.hydrostatic_pressure_change_pa,
+                upstream_pa - initial_dp + self.properties.downstream.hydrostatic_pressure_change_pa,
+            ])
+            next_state = self._advance_polytropic(relative[:-4], dt, initial_dp - final_dp, absolute_offsets)
         next_state[self._upstream_storage] += upstream
         next_state[self._downstream_storage] += downstream
         high, low = next_state[self._terminals]
         self.value = real(float(high - low) + self.properties.hydrostatic_differential_pa, "pressure_impulse_line")
         self._state = next_state
+
+    def _gas_coupling(self, absolute_pressures: Any) -> tuple[Any, tuple[float, float]]:
+        fractions = []
+        derivatives = []
+        for pocket, pressure, base, reference in zip(
+            self._gas_pockets, absolute_pressures, self._terminal_base_storage, self._terminal_reference_storage, strict=True,
+        ):
+            compliance, derivative = (0.0, 0.0) if pocket is None else pocket.compliance(float(pressure))
+            fractions.append((base + compliance) / reference)
+            derivatives.append(derivative / reference)
+        high, low = fractions
+        a, b = self._diaphragm_ratios
+        determinant = high * low + a * low + b * high
+        if not isfinite(determinant) or determinant <= 0.0:
+            raise DomainError("Terminal gas and diaphragm storage must be representable.", field="pressure_impulse_line")
+        matrix = self._np.array([[low + b, a], [b, high + a]]) / determinant
+        return matrix, (derivatives[0], derivatives[1])
+
+    def _advance_polytropic(self, initial: Any, dt: float, downstream_increment: float, absolute_offsets: Any) -> Any:
+        solve = self._solve_ivp
+        assert solve is not None
+        forcing = self._tap_inputs[:, 1] * downstream_increment
+
+        def rates(fraction: float, state: Any) -> Any:
+            coupling, _ = self._gas_coupling(absolute_offsets + state[self._terminals])
+            derivative = self._matrix @ state + fraction * forcing
+            derivative[self._terminals] = coupling @ (self._terminal_rows @ state)
+            return dt * derivative
+
+        def jacobian(_fraction: float, state: Any) -> Any:
+            coupling, compliance_derivatives = self._gas_coupling(absolute_offsets + state[self._terminals])
+            terminal_rates = coupling @ (self._terminal_rows @ state)
+            terminal_rows = self._terminal_rows.copy()
+            # Differentiate M(p) p' = net volume flow at the two terminals.
+            terminal_rows[self._np.arange(2), self._terminals] -= self._np.asarray(compliance_derivatives) * terminal_rates
+            matrix = self._matrix.copy()
+            matrix[self._terminals] = coupling @ terminal_rows
+            return dt * matrix
+
+        solution = solve(rates, (0.0, 1.0), initial, method="Radau", jac=jacobian, rtol=1e-8, atol=1e-7, t_eval=(1.0,))
+        if not solution.success:
+            raise ConvergenceError("Polytropic terminal gas integration did not converge.", field="pressure_impulse_line")
+        return solution.y[:, -1]
 
     def transfer(self, frequency_hz: float) -> tuple[complex, complex]:
         """Differential pressure gains from the upstream and downstream taps."""

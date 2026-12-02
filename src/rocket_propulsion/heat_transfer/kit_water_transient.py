@@ -1832,7 +1832,8 @@ def solve_kit_water_transient(
                                                              pressure, 0.0, np, linalg.expm,
                                                              fluid_at_temperature=isobar.at_temperature))
                         pair = _ImpulseLinePairPressure(legs[0], legs[1], config.diaphragm_compliance_m3_pa,
-                                                        upstream_tap, initial_dp, np, linalg.expm)
+                                                        upstream_tap, initial_dp, np, linalg.expm,
+                                                        terminal_gas_model=config.terminal_gas_model)
                         pressure_filters[name] = pair
                         _pressure_run.impulse_line_properties[name] = pair.properties
                     else:

@@ -566,6 +566,8 @@ For unequal legs, provide `upstream` and `downstream` line objects and
 record `pressure.upstream_tap_absolute_pa` as a replay input.
 Use `elevation_change_m` and optional section temperatures to account
 for the hydrostatic head at each sensor port.
+Set `terminal_gas_model="polytropic"` on a pressure-line pair to evolve
+trapped gas compliance with each port's absolute pressure.
 [Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
 
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`

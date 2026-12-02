@@ -7542,5 +7542,27 @@
         "settled_indication_pa": -24.936362068214294
       }
     ]
+  },
+  "terminal_gas": {
+    "reference_absolute_pa": 150000.0,
+    "initial_volume_m3": 5e-09,
+    "exponent": 1.2,
+    "duration_s": 0.03,
+    "trials": [
+      {
+        "common_step_pa": 5.0,
+        "linear_peak_pa": 7.950500267392148,
+        "polytropic_peak_pa": 7.9504068735024935,
+        "maximum_trace_difference_pa": 0.0003823113906964437,
+        "equilibrium_gas_volume_fraction": 0.999972223070961
+      },
+      {
+        "common_step_pa": 40000.0,
+        "linear_peak_pa": 63604.00213913724,
+        "polytropic_peak_pa": 54996.48690265619,
+        "maximum_trace_difference_pa": 18140.38497516724,
+        "equilibrium_gas_volume_fraction": 0.8211983128056837
+      }
+    ]
   }
 }

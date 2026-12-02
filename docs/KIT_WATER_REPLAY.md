@@ -393,6 +393,15 @@ measurement chain at the taps. The process flow and heat transfer keep
 their specified inlet reference pressure. Trapped gas compliance is
 linearized at each sensor port's initial absolute pressure.
 
+The pair also accepts `terminal_gas_model="polytropic"`. Supply each
+pocket's `trapped_gas_volume_m3` at its initial port pressure and its
+`gas_compression_exponent`. Replay imposes `p * V**k = constant` and
+updates the cavity's volume balance at the instantaneous absolute
+pressure. The two cavities still exchange equal and opposite diaphragm
+volume. The model assumes a trapped gas pocket of fixed mass. The
+default `linearized` mode uses a cached matrix step. The polytropic
+mode uses adaptive integration when a pocket is present.
+
 Set `elevation_change_m` on the main tube or an added section to describe
 its signed vertical change from tap toward sensor. Positive elevation
 raises the conduit and decreases the pressure. Each section may have an

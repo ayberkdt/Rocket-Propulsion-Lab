@@ -73,4 +73,13 @@ The water columns use 20 °C water. The warm descent uses 50 °C water on a 250 
 
 KIT Fig. 3.1 documents the pressure chambers. The installed impulse-line elevations and fill-liquid temperatures are required to apply this calculation on the rig.
 
-[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [KIT pressure chamber drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=54) · [Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35) · [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)
+## Pressure-dependent terminal gas
+
+The upstream port starts with 5 µL of trapped gas at 150 kPa absolute and uses a polytropic exponent of 1.2. The synthetic runs share the same tap input on both sides and compare the peak absolute indication over 30 ms. An independent regression solves the same cavity using stored liquid volume and a scalar volume balance. Actual pocket volume and compression behaviour are needed for rig validation.
+
+| Common tap step | Linearized peak | Polytropic peak | Maximum trace difference | Equilibrium gas volume |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 Pa | 7.9505 Pa | 7.9504 Pa | 0.00038231 Pa | 99.997% |
+| 40000 Pa | 63604 Pa | 54996 Pa | 18140 Pa | 82.120% |
+
+[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [KIT pressure chamber drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=54) · [Polytropic air pocket in a water pipe](https://www.mdpi.com/2073-4441/10/11/1698) · [Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35) · [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)

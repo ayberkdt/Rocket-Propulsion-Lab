@@ -540,6 +540,63 @@ class ReplayAdmissionTests(unittest.TestCase):
         unequal.advance(0.0, 0.0, 3.0, reference + 500.0)
         self.assertAlmostEqual(unequal.value, 0.0, places=6)
 
+    def test_polytropic_terminal_gas_matches_conserved_liquid_volume(self) -> None:
+        import numpy as np
+        from scipy.integrate import solve_ivp
+        from scipy.linalg import expm
+        from scipy.optimize import brentq
+
+        reference, temperature = 150000.0, 293.15
+        water = wall_fluid_isobar("water", reference).at_temperature(temperature)
+        geometry = KITPressureImpulseLine(0.15, 0.001, axial_cells=1, effective_wave_speed_m_s=45.0)
+        gas_volume, exponent, diaphragm = 5e-9, 1.2, 1e-14
+        gas_leg = replace(geometry, trapped_gas_volume_m3=gas_volume, gas_compression_exponent=exponent)
+        high = _ImpulseLinePressure(gas_leg, water, temperature, reference, 0.0, np, expm)
+        low = _ImpulseLinePressure(geometry, water, temperature, reference, 0.0, np, expm)
+        nonlinear = _ImpulseLinePairPressure(high, low, diaphragm, reference, 0.0, np, expm, terminal_gas_model="polytropic")
+
+        area = pi * geometry.inner_diameter_m**2 / 4.0
+        inertance = water.density_kg_m3 * geometry.length_m / area
+        resistance = 8.0 * pi * water.viscosity_pa_s * geometry.length_m / area**2
+        liquid_storage = area * geometry.length_m / (2.0 * water.density_kg_m3 * 45.0**2)
+        tap_pressure, span, duration = 190000.0, 2500.0, 0.025
+
+        def terminal_pressures(high_volume: float, low_volume: float) -> tuple[float, float]:
+            def low_offset(high_offset: float) -> float:
+                return (low_volume + diaphragm * high_offset) / (liquid_storage + diaphragm)
+
+            def volume_residual(high_offset: float) -> float:
+                gas_displacement = gas_volume * (1.0 - (reference / (reference + high_offset))**(1.0 / exponent))
+                return (liquid_storage * high_offset + gas_displacement + diaphragm * (high_offset - low_offset(high_offset))
+                        - high_volume)
+
+            high_offset = brentq(volume_residual, -0.95 * reference, 3.0 * reference)
+            return reference + high_offset, reference + low_offset(high_offset)
+
+        def volume_rates(time: float, state: np.ndarray) -> tuple[float, float, float, float]:
+            high_q, low_q, high_volume, low_volume = state
+            high_p, low_p = terminal_pressures(high_volume, low_volume)
+            return ((tap_pressure - high_p - resistance * high_q) / inertance,
+                    (tap_pressure - span * time / duration - low_p - resistance * low_q) / inertance, high_q, low_q)
+
+        times = np.linspace(0.0, duration, 21)
+        solution = solve_ivp(volume_rates, (0.0, duration), np.zeros(4), t_eval=times, method="DOP853", rtol=1e-11, atol=1e-19)
+        self.assertTrue(solution.success)
+        for i, (begin, end) in enumerate(pairwise(times), start=1):
+            nonlinear.advance(span * begin / duration, span * end / duration, end - begin, tap_pressure)
+            high_p, low_p = terminal_pressures(*solution.y[2:, i])
+            self.assertAlmostEqual(nonlinear.value, high_p - low_p, delta=2e-4)
+
+        linear = _ImpulseLinePairPressure(high, low, diaphragm, reference, 0.0, np, expm)
+        small_signal = _ImpulseLinePairPressure(high, low, diaphragm, reference, 0.0, np, expm, terminal_gas_model="polytropic")
+        for _ in range(20):
+            linear.advance(0.0, 0.0, 0.001, reference + 5.0)
+            small_signal.advance(0.0, 0.0, 0.001, reference + 5.0)
+            self.assertAlmostEqual(small_signal.value, linear.value, delta=1e-3)
+        equal_gas = _ImpulseLinePairPressure(high, high, diaphragm, reference, 0.0, np, expm, terminal_gas_model="polytropic")
+        equal_gas.advance(0.0, 0.0, duration, tap_pressure)
+        self.assertAlmostEqual(equal_gas.value, 0.0, places=7)
+
     def test_paired_impulse_line_replays_a_measured_common_pressure_step(self) -> None:
         times = (0.0, 0.02, 0.023, 0.05, 0.12)
         channel = "pressure.upstream_tap_absolute_pa"
@@ -560,6 +617,18 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertGreater(abs(points[2]["predicted"] - points[2]["physical_prediction"]), 100.0)
         with self.assertRaisesRegex(InputError, "upstream_tap_absolute_pa needs a sample"):
             dispatch_calculation(_ENDPOINT, {**controls, "samples": [asdict(row) for row in _inputs() + observations]})
+
+        gas_pair = {"upstream": {**high, "trapped_gas_volume_m3": 7e-9}, "downstream": low, "terminal_gas_model": "polytropic"}
+        recorded = [asdict(row) for row in _inputs() + observations + reference]
+        gas_replay = dispatch_calculation(_ENDPOINT, {**controls, "pressure_impulse_line": {_RAW: gas_pair}, "samples": recorded})
+        linear_gas = dispatch_calculation(_ENDPOINT, {
+            **controls, "pressure_impulse_line": {_RAW: {**gas_pair, "terminal_gas_model": "linearized"}}, "samples": recorded,
+        })
+        nonlinear_report = gas_replay["channels"][0]
+        self.assertEqual(nonlinear_report["pressure_impulse_line"]["terminal_gas_model"], "polytropic")
+        difference = max(abs(a["predicted"] - b["predicted"])
+                         for a, b in zip(nonlinear_report["points"], linear_gas["channels"][0]["points"], strict=True))
+        self.assertGreater(difference, 0.01)
 
     def test_routed_water_column_head_includes_section_temperature_and_gas_reference(self) -> None:
         import numpy as np
