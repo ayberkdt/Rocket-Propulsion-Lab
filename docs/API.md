@@ -561,6 +561,7 @@ water-filled lines. Optional wall and terminal properties characterize
 pressure transmission to the detector. `viscous_radial_modes` resolves
 frequency-dependent laminar wall shear. Optional `upstream_sections` and
 `downstream_sections` describe serial changes in bore and wall stiffness.
+`wall_creep_terms` adds independently measured retarded wall compliance.
 [Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
 
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`

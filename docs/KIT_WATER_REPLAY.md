@@ -342,6 +342,23 @@ conserves volume flow. The reported travel time is the sum of each
 segment's length divided by its wave speed. The effective speed is the
 total length divided by this travel time.
 
+For each section, `instantaneous_wall_area_compliance_m2_pa` specifies
+the immediate change in internal cross-sectional area per pascal of
+transmural pressure. It is an alternative to the section's elastic
+wave-speed or Young's modulus inputs. Supply up to four `wall_creep_terms`
+with `area_compliance_m2_pa` and `retardation_time_s` to describe the
+additional delayed area change. For a pressure step each contribution
+approaches its relaxed area change exponentially. The fluid continuity
+equation accounts for the corresponding changing wall volume during
+each replay step. Use the high-frequency wave speed if retardation is
+enabled with `effective_wave_speed_m_s`.
+
+`line_compliance_m3_pa` describes instantaneous fluid and wall storage.
+Add `retarded_wall_compliance_m3_pa` for the relaxed line compliance.
+Both values describe the line before adding terminal loads. Use
+pressure–area creep measurements taken at the installed tube's operating
+temperature and pressure to determine the wall terms.
+
 Use one response description per channel. With `viscous_radial_modes`
 equal to zero (default), the model applies steady Poiseuille resistance.
 With a positive value, the model resolves transient laminar wall shear
@@ -354,8 +371,8 @@ the measurement bandwidth.
 
 The geometric model assumes matched lines, uniform sections and
 linearized compliance. Abrupt transitions impose pressure and volume-flow
-continuity. Local three-dimensional losses, unequal legs, viscoelastic
-walls and transmitter electronics need independent data. Replay reports
+continuity. Local three-dimensional losses, unequal legs and transmitter
+electronics need independent data. Replay reports
 the derived line properties and both the tap and indicated pressures.
 [Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
 

@@ -18,6 +18,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
     KITPressureSensorResponse,
+    KITPressureWallCreepTerm,
     _FilteredPressure,
     _ImpulseLinePressure,
 )
@@ -470,6 +471,36 @@ class ReplayAdmissionTests(unittest.TestCase):
             self.assertLess(finer, 0.3 * coarser)
         self.assertLess(errors[-1], 0.01)
 
+    def test_impulse_line_wall_creep_adds_frequency_dependent_storage(self) -> None:
+        import numpy as np
+        from scipy.linalg import expm
+
+        reference, temperature = 150000.0, 293.15
+        water = wall_fluid_isobar("water", reference).at_temperature(temperature)
+        length, diameter, initial = 0.15, 0.001, -30.0
+        instant_wall = 2e-12
+        terms = (KITPressureWallCreepTerm(4e-12, 0.003), KITPressureWallCreepTerm(2e-12, 0.05))
+        line = _ImpulseLinePressure(KITPressureImpulseLine(
+            length, diameter, axial_cells=1, instantaneous_wall_area_compliance_m2_pa=instant_wall, wall_creep_terms=terms,
+        ), water, temperature, reference, initial, np, expm)
+        area = pi * diameter**2 / 4.0
+        inertia = water.density_kg_m3 * length / area
+        resistance = 128.0 * water.viscosity_pa_s * length / (pi * diameter**4)
+        instant = length * (area / (water.density_kg_m3 * water.sound_speed_m_s**2) + instant_wall)
+        self.assertAlmostEqual(line.properties.line_compliance_m3_pa / instant, 1.0, places=12)
+        self.assertAlmostEqual(line.properties.retarded_wall_compliance_m3_pa / (6e-12 * length), 1.0, places=12)
+        for frequency in (0.0, 0.1, 5.0, 40.0, 100.0):
+            s = 2j * pi * frequency
+            dynamic_storage = instant + length * sum(t.area_compliance_m2_pa / (1.0 + s * t.retardation_time_s) for t in terms)
+            expected = 1.0 / (1.0 + (resistance + s * inertia) * s * dynamic_storage / 2.0)
+            self.assertAlmostEqual(abs(line.transfer(frequency) - expected), 0.0, places=12)
+        line.advance(initial, initial, 0.1)
+        self.assertEqual(line.value, initial)
+        line.advance(50.0, 50.0, 0.0001)
+        self.assertLess(abs(line.value - initial), 1.0)
+        line.advance(50.0, 50.0, 1.0)
+        self.assertAlmostEqual(line.value, 50.0, places=6)
+
     def test_impulse_line_keeps_raw_indication_continuous_and_reduces_at_the_current_state(self) -> None:
         reduced = "pressure.reduced_taps_pa"
         times = (0.0, 0.5, 0.525, 0.75, 1.0)
@@ -478,7 +509,9 @@ class ReplayAdmissionTests(unittest.TestCase):
         adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
         options = {"length_m": 0.4, "inner_diameter_m": 0.002, "trapped_gas_volume_m3": 2.5e-7,
                    "effective_wave_speed_m_s": 35.0, "axial_cells": 6, "viscous_radial_modes": 8,
-                   "upstream_sections": [{"length_m": 0.013, "inner_diameter_m": 0.0007, "effective_wave_speed_m_s": 1440.0}]}
+                   "wall_creep_terms": [{"area_compliance_m2_pa": 2.5e-13, "retardation_time_s": 0.01}],
+                   "upstream_sections": [{"length_m": 0.013, "inner_diameter_m": 0.0007, "effective_wave_speed_m_s": 350.0,
+                                          "wall_creep_terms": [{"area_compliance_m2_pa": 1e-14, "retardation_time_s": 0.015}]}]}
         result = dispatch_calculation(_ENDPOINT, {
             "duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5, "time_step_s": 0.025,
             "axial_cells": 8, "radial_cells": 2, "harmonics": 8, "samples": [asdict(row) for row in inputs + observations],
@@ -490,7 +523,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         line = channels[_RAW]["pressure_impulse_line_properties"]
         self.assertEqual(channels[_RAW]["pressure_impulse_line"]["viscous_radial_modes"], 8)
         self.assertEqual(channels[_RAW]["pressure_impulse_line"]["upstream_sections"][0]["length_m"], 0.013)
-        self.assertAlmostEqual(line["transit_time_s"], 0.4 / 35.0 + 0.013 / 1440.0)
+        self.assertAlmostEqual(line["retarded_wall_compliance_m3_pa"] / 1.0013e-13, 1.0)
+        self.assertAlmostEqual(line["transit_time_s"], 0.4 / 35.0 + 0.013 / 350.0)
         self.assertAlmostEqual(raw[0]["predicted"], raw[1]["predicted"], places=9)
         self.assertGreater(raw[1]["physical_prediction"], raw[1]["predicted"])
         self.assertGreater(raw[2]["predicted"], raw[1]["predicted"])

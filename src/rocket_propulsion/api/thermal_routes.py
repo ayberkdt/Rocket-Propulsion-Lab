@@ -461,6 +461,24 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean(asdict(result))
 
 
+def _kit_pressure_section_options(options: dict[str, Any], field: str) -> dict[str, Any]:
+    parsed = dict(options)
+    if "wall_creep_terms" not in parsed:
+        return parsed
+    terms = parsed["wall_creep_terms"]
+    field = f"{field}.wall_creep_terms"
+    if not isinstance(terms, list) or len(terms) > 4:
+        raise InputError("Supply up to four wall creep terms per section.", field=field)
+    required = {"area_compliance_m2_pa", "retardation_time_s"}
+    result: list[kit_pressure_sensor.KITPressureWallCreepTerm] = []
+    for term in terms:
+        if not isinstance(term, dict) or term.keys() != required:
+            raise InputError("Supply the area compliance and retardation time of each wall creep term.", field=field)
+        result.append(kit_pressure_sensor.KITPressureWallCreepTerm(**term))
+    parsed["wall_creep_terms"] = tuple(result)
+    return parsed
+
+
 def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Drive the electric KIT model with recorded inputs and return channel residuals."""
     formats = {"samples", "telemetry_csv"} & payload.keys()
@@ -509,7 +527,8 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         raise InputError("pressure_impulse_line must be an object keyed by channel.", field="pressure_impulse_line")
     pressure_lines = {}
     line_required = {"length_m", "inner_diameter_m"}
-    section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells"}
+    section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells",
+                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms"}
     section_fields = ("upstream_sections", "downstream_sections")
     line_optional = {
         *section_optional, *section_fields, "liquid_temperature_k", "terminal_liquid_volume_m3",
@@ -519,7 +538,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:
             raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.",
                              field="pressure_impulse_line")
-        geometry = dict(options)
+        geometry = _kit_pressure_section_options(options, "pressure_impulse_line")
         for field in section_fields:
             if field not in geometry:
                 continue
@@ -531,7 +550,9 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
                 if not isinstance(row, dict) or not line_required <= row.keys() or row.keys() - line_required - section_optional:
                     raise InputError("Supply section length and diameter with optional wall properties and axial cells.",
                                      field=f"pressure_impulse_line.{field}")
-                sections.append(kit_pressure_sensor.KITPressureLineSection(**row))
+                sections.append(kit_pressure_sensor.KITPressureLineSection(
+                    **_kit_pressure_section_options(row, f"pressure_impulse_line.{field}"),
+                ))
             geometry[field] = tuple(sections)
         pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLine(**geometry)
     mixer = None

@@ -13,6 +13,7 @@ from scipy.special import ive
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
+    KITPressureWallCreepTerm,
     _ImpulseLinePressure,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
@@ -23,6 +24,7 @@ TEMPERATURE_K = 293.15
 REFERENCE_PRESSURE_PA = 150000.0
 WATER = wall_fluid_isobar("water", REFERENCE_PRESSURE_PA).at_temperature(TEMPERATURE_K)
 INLET_NEEDLE = KITPressureLineSection(0.013, 0.0007)
+WALL_TEST_SOURCE = "https://doi.org/10.1299/jfst.4.234"
 
 
 def _instrument(config: KITPressureImpulseLine, initial: float = 0.0) -> _ImpulseLinePressure:
@@ -43,7 +45,12 @@ def _continuous_response(line: _ImpulseLinePressure, config: KITPressureImpulseL
             series = inertia * ive(0, argument) / ive(2, argument)
         else:
             series = 8.0 * pi * WATER.viscosity_pa_s * section.length_m / area**2 + inertia
-        shunt = frequency * area * section.length_m / (WATER.density_kg_m3 * speed**2)
+        instantaneous = area / (WATER.density_kg_m3 * speed**2) + (section.instantaneous_wall_area_compliance_m2_pa or 0.0)
+        if section.wall_youngs_modulus_pa is not None:
+            instantaneous += area * section.inner_diameter_m / (section.wall_youngs_modulus_pa * section.wall_thickness_m)
+        retarded = sum(term.area_compliance_m2_pa / (1.0 + frequency * term.retardation_time_s)
+                       for term in section.wall_creep_terms)
+        shunt = frequency * section.length_m * (instantaneous + retarded)
         wavenumber = cmath.sqrt(series * shunt)
         diagonal = cmath.cosh(wavenumber)
         coupling = cmath.sinh(wavenumber) / wavenumber
@@ -57,6 +64,30 @@ def _first_crossing(times: list[float], readings: list[float], target: float = 0
     return times[upper - 1] + ((target - readings[upper - 1]) / (readings[upper] - readings[upper - 1])) * (
         times[upper] - times[upper - 1]
     )
+
+
+def _wall_creep_benchmark() -> dict:
+    # Fig. 4 pressure-area slope at 5.6 kPa and the measured Voigt time.
+    creep = KITPressureWallCreepTerm(0.1804e-9, 0.0025)
+    length, diameter = 2.04, 0.009
+    frequencies = np.linspace(0.5, 5.5, 101)
+    convergence = []
+    for cells in (8, 16, 32):
+        config = KITPressureImpulseLine(length, diameter, axial_cells=cells, viscous_radial_modes=16, wall_creep_terms=(creep,))
+        line = _instrument(config)
+        expected = np.array([_continuous_response(line, config, frequency) for frequency in frequencies])
+        observed = np.array([line.transfer(frequency) for frequency in frequencies])
+        convergence.append({"cells": cells, "maximum_complex_gain_error": float(np.max(np.abs(observed - expected)))})
+    elastic_config = KITPressureImpulseLine(length, diameter, viscous_radial_modes=16,
+                                           instantaneous_wall_area_compliance_m2_pa=creep.area_compliance_m2_pa)
+    elastic_line = _instrument(elastic_config)
+    elastic = np.array([_continuous_response(elastic_line, elastic_config, frequency) for frequency in frequencies])
+    elastic_peak, creep_peak = int(np.argmax(np.abs(elastic))), int(np.argmax(np.abs(expected)))
+    return {"source": WALL_TEST_SOURCE, "length_m": length, "diameter_m": diameter,
+            "wall_area_compliance_m2_pa": creep.area_compliance_m2_pa, "retardation_time_s": creep.retardation_time_s,
+            "frequencies_hz": frequencies.tolist(), "axial_convergence": convergence,
+            "elastic_peak_hz": float(frequencies[elastic_peak]), "retarded_peak_hz": float(frequencies[creep_peak]),
+            "elastic_peak_gain": float(abs(elastic[elastic_peak])), "retarded_peak_gain": float(abs(expected[creep_peak]))}
 
 
 def verify() -> dict:
@@ -108,7 +139,8 @@ def verify() -> dict:
             })
     return {"source": fixture["source"], "inlet_needle_length_m": INLET_NEEDLE.length_m,
             "inlet_needle_inner_diameter_m": INLET_NEEDLE.inner_diameter_m,
-            "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times}
+            "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times,
+            "wall_creep": _wall_creep_benchmark()}
 
 
 def _summary(evidence: dict) -> str:
@@ -141,12 +173,31 @@ def _summary(evidence: dict) -> str:
                      f"{result['measured_peak_frequency_hz']:.1f} Hz | {result['modeled_peak_frequency_hz']:.1f} Hz | "
                      f"{result['measured_peak_amplitude_ratio']:.2f} | {result['modeled_peak_amplitude_ratio']:.2f} | "
                      f"{result['step_rmse']:.3f} |")
+    wall = evidence["wall_creep"]
     lines.extend([
         "",
         ("Including the inlet needle reduces peak frequency, gain and step error for both lengths. "
-         "Residual mismatch can reflect viscoelastic silicone, the bore transition, the flexible sensor adapter "
-         "and the sensor cavity. Installed KIT line dimensions and dynamic measurements remain necessary for rig validation."), "",
+         "Jentzsch et al. report unknown silicone modulus. The bore transition, the flexible sensor adapter, "
+         "the wall and the sensor cavity may contribute to the remaining difference."), "",
+        "## Retarded wall compliance", "",
+        (f"The closed-end comparison uses a separate published silicone tube, {wall['length_m']:g} m long "
+         f"with a {1000 * wall['diameter_m']:g} mm bore. Its independently measured quasi-static area compliance "
+         f"is approximately {wall['wall_area_compliance_m2_pa'] * 1e9:g} mm²/kPa and the reported Voigt time "
+         f"is {1000 * wall['retardation_time_s']:g} ms. The same relaxed area compliance is used in the elastic "
+         "and retarded cases. The closed-end boundary differs from the paper's resistive outlet. The material inputs "
+         "belong to this tube. Installed KIT line dimensions, wall properties and pressure traces remain necessary for rig validation."), "",
+        (f"The continuous closed-end calculation gives an elastic peak gain of {wall['elastic_peak_gain']:.3g} "
+         f"at {wall['elastic_peak_hz']:.2f} Hz and a retarded peak gain of {wall['retarded_peak_gain']:.3g} "
+         f"at {wall['retarded_peak_hz']:.2f} Hz over 0.5–5.5 Hz."), "",
+        "| Axial cells | Maximum complex gain error with wall creep |",
+        "| ---: | ---: |",
+    ])
+    for result in wall["axial_convergence"]:
+        lines.append(f"| {result['cells']} | {result['maximum_complex_gain_error']:.3g} |")
+    lines.extend([
+        "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "
+         f"· [Silicone material measurements]({wall['source']}) "
          "· [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) "
          "· [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) "
          "· [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) "

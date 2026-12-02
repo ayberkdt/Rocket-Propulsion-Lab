@@ -25,6 +25,18 @@ The silicone comparison uses Fig. 7 step records to estimate the propagation spe
 | 300 mm | 45.9 m/s | 16 | Omitted | 30.9 Hz | 34.8 Hz | 3.08 | 6.01 | 0.190 |
 | 300 mm | 45.9 m/s | 16 | Included | 30.9 Hz | 32.2 Hz | 3.08 | 5.16 | 0.113 |
 
-Including the inlet needle reduces peak frequency, gain and step error for both lengths. Residual mismatch can reflect viscoelastic silicone, the bore transition, the flexible sensor adapter and the sensor cavity. Installed KIT line dimensions and dynamic measurements remain necessary for rig validation.
+Including the inlet needle reduces peak frequency, gain and step error for both lengths. Jentzsch et al. report unknown silicone modulus. The bore transition, the flexible sensor adapter, the wall and the sensor cavity may contribute to the remaining difference.
 
-[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)
+## Retarded wall compliance
+
+The closed-end comparison uses a separate published silicone tube, 2.04 m long with a 9 mm bore. Its independently measured quasi-static area compliance is approximately 0.1804 mm²/kPa and the reported Voigt time is 2.5 ms. The same relaxed area compliance is used in the elastic and retarded cases. The closed-end boundary differs from the paper's resistive outlet. The material inputs belong to this tube. Installed KIT line dimensions, wall properties and pressure traces remain necessary for rig validation.
+
+The continuous closed-end calculation gives an elastic peak gain of 14.4 at 2.20 Hz and a retarded peak gain of 10.3 at 2.20 Hz over 0.5–5.5 Hz.
+
+| Axial cells | Maximum complex gain error with wall creep |
+| ---: | ---: |
+| 8 | 0.27 |
+| 16 | 0.0686 |
+| 32 | 0.0182 |
+
+[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) · [Silicone material measurements](https://doi.org/10.1299/jfst.4.234) · [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) · [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) · [Tube and cavity response](https://resolver.tudelft.nl/uuid:e88af84e-120f-4c27-8123-3225c2acd4ad) · [Run data](evidence.json)

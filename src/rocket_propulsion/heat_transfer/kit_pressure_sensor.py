@@ -33,6 +33,22 @@ class KITPressureSensorResponse:
 
 
 @dataclass(frozen=True, slots=True)
+class KITPressureWallCreepTerm:
+    """Retarded increase in tube area compliance from an independent wall test."""
+
+    area_compliance_m2_pa: float
+    retardation_time_s: float
+
+    def __post_init__(self) -> None:
+        for name in ("area_compliance_m2_pa", "retardation_time_s"):
+            field = f"pressure_impulse_line.wall_creep_terms.{name}"
+            value = real(getattr(self, name), field)
+            if value <= 0.0:
+                raise InputError("Wall creep compliance and retardation time must be positive.", field=field)
+            object.__setattr__(self, name, value)
+
+
+@dataclass(frozen=True, slots=True)
 class KITPressureLineSection:
     """A straight circular section common to both impulse lines."""
 
@@ -42,6 +58,8 @@ class KITPressureLineSection:
     effective_wave_speed_m_s: float | None = None
     wall_thickness_m: float | None = None
     wall_youngs_modulus_pa: float | None = None
+    instantaneous_wall_area_compliance_m2_pa: float | None = None
+    wall_creep_terms: tuple[KITPressureWallCreepTerm, ...] = ()
 
     def __post_init__(self) -> None:
         _validate_section(self, "pressure_impulse_line.section")
@@ -65,6 +83,8 @@ class KITPressureImpulseLine:
     viscous_radial_modes: int = 0
     upstream_sections: tuple[KITPressureLineSection, ...] = ()
     downstream_sections: tuple[KITPressureLineSection, ...] = ()
+    instantaneous_wall_area_compliance_m2_pa: float | None = None
+    wall_creep_terms: tuple[KITPressureWallCreepTerm, ...] = ()
 
     def __post_init__(self) -> None:
         _validate_section(self, "pressure_impulse_line")
@@ -107,8 +127,20 @@ def _validate_section(section: KITPressureLineSection | KITPressureImpulseLine, 
         object.__setattr__(section, name, value)
     if (section.wall_thickness_m is None) != (section.wall_youngs_modulus_pa is None):
         raise InputError("Supply both tube wall thickness and Young's modulus for elastic-wave calculations.", field=field)
-    if section.wall_thickness_m is not None and section.effective_wave_speed_m_s is not None:
-        raise InputError("Choose measured wave speed or tube wall properties.", field=field)
+    area_compliance = section.instantaneous_wall_area_compliance_m2_pa
+    if area_compliance is not None:
+        name = "instantaneous_wall_area_compliance_m2_pa"
+        area_compliance = real(area_compliance, f"{field}.{name}")
+        if area_compliance < 0.0:
+            raise InputError("Instantaneous wall area compliance must be nonnegative.", field=f"{field}.{name}")
+        object.__setattr__(section, name, area_compliance)
+    if sum(value is not None for value in (area_compliance, section.wall_thickness_m, section.effective_wave_speed_m_s)) > 1:
+        raise InputError("Choose measured wave speed, tube wall properties or instantaneous wall area compliance.", field=field)
+    terms = section.wall_creep_terms
+    if (not isinstance(terms, (tuple, list)) or len(terms) > 4
+            or not all(isinstance(term, KITPressureWallCreepTerm) for term in terms)):
+        raise InputError("Supply up to four wall creep terms per section.", field=f"{field}.wall_creep_terms")
+    object.__setattr__(section, "wall_creep_terms", tuple(terms))
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +152,7 @@ class KITPressureImpulseLineProperties:
     line_flow_resistance_pa_s_m3: float
     line_compliance_m3_pa: float
     added_terminal_compliance_m3_pa: float
+    retarded_wall_compliance_m3_pa: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +162,7 @@ class _HydraulicSection:
     inertance: float
     resistance: float
     compliance: float
+    creep: tuple[tuple[float, float], ...]
 
 
 def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine, fluid: WallFluidProperties) -> _HydraulicSection:
@@ -136,13 +170,16 @@ def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine,
     area = pi * radius * radius
     length = section.length_m
     density = fluid.density_kg_m3
+    if area <= 0.0 or not isfinite(area):
+        raise DomainError("The impulse-line flow area must be representable.", field="pressure_impulse_line")
     wave_speed = section.effective_wave_speed_m_s or fluid.sound_speed_m_s
     if section.wall_thickness_m is not None and section.wall_youngs_modulus_pa is not None:
         reciprocal_speed_squared = (1.0 / fluid.sound_speed_m_s**2
                                     + density * section.inner_diameter_m / section.wall_youngs_modulus_pa / section.wall_thickness_m)
         wave_speed = 1.0 / sqrt(reciprocal_speed_squared)
-    if area <= 0.0 or not isfinite(area):
-        raise DomainError("The impulse-line flow area must be representable.", field="pressure_impulse_line")
+    if section.instantaneous_wall_area_compliance_m2_pa:
+        reciprocal_speed_squared = 1.0 / fluid.sound_speed_m_s**2 + density * section.instantaneous_wall_area_compliance_m2_pa / area
+        wave_speed = 1.0 / sqrt(reciprocal_speed_squared)
     if wave_speed <= 0.0 or not isfinite(wave_speed):
         raise DomainError("The impulse-line wave speed must be representable.", field="pressure_impulse_line")
     transit = length / wave_speed
@@ -151,7 +188,29 @@ def _hydraulic_section(section: KITPressureLineSection | KITPressureImpulseLine,
     compliance = area * length / density / wave_speed / wave_speed
     if any(not isfinite(value) or value <= 0.0 for value in (transit, inertance, resistance, compliance)):
         raise DomainError("The impulse-line section hydraulic properties must be representable.", field="pressure_impulse_line")
-    return _HydraulicSection(section.axial_cells, transit, inertance, resistance, compliance)
+    creep = tuple((term.retardation_time_s, term.area_compliance_m2_pa * length) for term in section.wall_creep_terms)
+    if any(not isfinite(value) or value <= 0.0 for _, value in creep):
+        raise DomainError("The impulse-line creep compliance must be representable.", field="pressure_impulse_line")
+    return _HydraulicSection(section.axial_cells, transit, inertance, resistance, compliance, creep)
+
+
+def _wall_creep_rates(sections: list[_HydraulicSection], node_compliances: Any) -> list[tuple[int, float, float]]:
+    half_cell_terms = [tuple((time, total / (2 * section.cells)) for time, total in section.creep)
+                       for section in sections for _ in range(section.cells)]
+    rates = []
+    # The prescribed inlet node has no flow balance. The terminal node
+    # receives only its upstream half-cell's retarded wall compliance.
+    for node, (left, right) in enumerate(zip(half_cell_terms, half_cell_terms[1:] + [()], strict=True)):
+        by_time: dict[float, float] = {}
+        for time, compliance in (*left, *right):
+            by_time[time] = by_time.get(time, 0.0) + compliance
+        for time, compliance in by_time.items():
+            decay = 1.0 / time
+            pressure_rate = compliance / float(node_compliances[node]) * decay
+            if not isfinite(decay) or not isfinite(pressure_rate) or pressure_rate <= 0.0:
+                raise DomainError("The impulse-line wall creep rates must be representable.", field="pressure_impulse_line")
+            rates.append((node, decay, pressure_rate))
+    return rates
 
 
 class _ImpulseLinePressure:
@@ -209,7 +268,12 @@ class _ImpulseLinePressure:
             viscous_rates = ()
 
         flow_size = n * (1 + len(decay_rates))
-        size = flow_size + n
+        creep_rates = _wall_creep_rates(sections, node_compliances)
+        pressure_start = flow_size + len(creep_rates)
+        size = pressure_start + n
+        self._cached_steps = 16
+        if creep_rates:
+            self._cached_steps = min(16, max(1, (32 * 1024**2) // (8 * (size + 2)**2)))
         self._matrix = np.zeros((size, size))
         self._tap_input = np.zeros(size)
         self._tap_input[0] = p_to_flow[0]
@@ -222,15 +286,25 @@ class _ImpulseLinePressure:
             self._matrix[mode_indices, flow_indices] = decay_rate
             self._matrix[mode_indices, mode_indices] = -decay_rate
         for i in range(n):
-            pressure = flow_size + i
+            pressure = pressure_start + i
             self._matrix[i, i] = -damping[i]
             self._matrix[i, pressure] = -p_to_flow[i]
             self._matrix[pressure, i] = q_to_pressure[i]
             if i > 0:
                 self._matrix[i, pressure - 1] = p_to_flow[i]
                 self._matrix[pressure - 1, i] = -q_to_pressure[i - 1]
+        # A creep state follows pressure. Its changing volume is subtracted
+        # from the net flow available for instantaneous pressure storage.
+        for creep_state, (node, decay, pressure_rate) in enumerate(creep_rates, start=flow_size):
+            pressure = pressure_start + node
+            self._matrix[creep_state, pressure] = decay
+            self._matrix[creep_state, creep_state] = -decay
+            self._matrix[pressure, creep_state] = pressure_rate
+            self._matrix[pressure, pressure] -= pressure_rate
+        if not np.all(np.isfinite(self._matrix)):
+            raise DomainError("The combined impulse-line state rates must be representable.", field="pressure_impulse_line")
         self._flow_size = flow_size
-        self._state = np.r_[np.zeros(flow_size), np.full(n, physical_pressure_pa)]
+        self._state = np.r_[np.zeros(flow_size), np.full(size - flow_size, physical_pressure_pa)]
         self.value = physical_pressure_pa
         transit = sum(section.transit_time for section in sections)
         wave_speed = sum(section.length_m for section in geometry) / transit
@@ -238,8 +312,11 @@ class _ImpulseLinePressure:
                   sum(section.compliance for section in sections))
         if any(not isfinite(value) or value <= 0.0 for value in (transit, wave_speed, *totals)):
             raise DomainError("The total impulse-line properties must be representable.", field="pressure_impulse_line")
+        wall_compliance = sum(compliance for section in sections for _, compliance in section.creep)
+        if not isfinite(totals[-1] + wall_compliance):
+            raise DomainError("The relaxed impulse-line compliance must be representable.", field="pressure_impulse_line")
         self.properties = KITPressureImpulseLineProperties(
-            liquid_temperature_k, wave_speed, transit, *totals, terminal_compliance,
+            liquid_temperature_k, wave_speed, transit, *totals, terminal_compliance, wall_compliance,
         )
 
     def advance(self, initial: float, final: float, dt: float) -> None:
@@ -253,7 +330,7 @@ class _ImpulseLinePressure:
             if not self._np.all(self._np.isfinite(generator)):
                 raise DomainError("The impulse-line time-step rates must be representable.", field="pressure_impulse_line")
             generator[size, size + 1] = 1.0
-            if len(self._steps) >= 16:
+            if len(self._steps) >= self._cached_steps:
                 self._steps.pop(next(iter(self._steps)))
             self._steps[dt] = self._expm(generator)[:size]
         relative = self._np.r_[self._state[:flow_size], self._state[flow_size:] - initial, 0.0, final - initial]
