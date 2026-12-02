@@ -569,6 +569,12 @@ The first row addresses the upstream half. Replay accepts the corresponding
 twelve `heater.<sector>.piece.<1|2>.power_w` channels.
 [Axial heater geometry and allocation](KIT_WATER_RIG.md#electrical-heater-input) · [Replay channel contract](KIT_WATER_REPLAY.md#input-and-channel-names)
 
+The transient and replay routes accept `initial_temperature_profiles` with
+optional `water_axial`, `nickel_axial`, and `heater_by_piece_k` entries.
+Axial profiles contain increasing `[metres_from_nickel_inlet, kelvin]` pairs.
+Heater temperatures use two rows of six in electrical mode. See the
+[initial temperatures and energy reference](KIT_WATER_RIG.md#initial-temperatures).
+
 The three KIT routes accept optional `nickel_dimensions` with `inner_diameter_m`
 and optional `outer_diameter_m`. The nominal diameters are 0.0171 m and 0.0196 m.
 Heater power inputs remain in watts at the specified diameter. Heat flux inputs

@@ -304,6 +304,47 @@ class KitWaterTransientTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError, "require the electrical input mode"):
             dispatch_calculation(ENDPOINT, payload | {"heater_input_mode": "nickel_heat"})
 
+    def test_warm_start_releases_initial_heat_without_electrical_power(self) -> None:
+        length = 2.233
+        profiles = {
+            "water_axial": [[0.0, 291.0], [length, 306.0]],
+            "nickel_axial": [[0.0, 309.0], [length, 325.0]],
+            "heater_by_piece_k": [[335.0, 330.0, 325.0, 320.0, 315.0, 312.0], [327.0] * 6],
+        }
+        payload = {
+            "duration_s": 4.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+            "heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "heater_axial_conductance_w_k": 0.2, "heater_separator_conductance_w_k": 7.0,
+            "heater_separator_heat_capacity_j_k": 300.0, "initial_temperature_profiles": profiles,
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
+        }
+        for advection in ("implicit_upwind", "limited_remap", "superbee_remap"):
+            with self.subTest(advection=advection):
+                result = dispatch_calculation(ENDPOINT, payload | {"advection_scheme": advection})
+                start, end = result["frames"][0], result["frames"][-1]
+                heater = start["electrical_heaters"]
+                x = result["geometry"]["wall_planes"][8]["from_nickel_inlet_m"]
+                self.assertAlmostEqual(start["planes"][8]["bulk_temperature_k"], 291.0 + 15.0 * x / length)
+                self.assertAlmostEqual(start["planes"][8]["junction_temperature_k"][0], 309.0 + 16.0 * x / length)
+                self.assertEqual(heater["axial_piece_temperatures_k"], profiles["heater_by_piece_k"])
+                self.assertAlmostEqual(heater["axial_heat_flow_by_sector_w"][0], 0.2 * (335.0 - 327.0))
+                self.assertAlmostEqual(heater["separator_heat_flow_by_interface_w"][0], 3.5 * (335.0 - 330.0))
+                for stored in (start["stored_fluid_energy_j"], start["stored_wall_energy_j"],
+                               heater["stored_heater_energy_j"], heater["stored_separator_energy_j"]):
+                    self.assertEqual(stored, 0.0)
+                self.assertEqual(end["heater_energy_j"], 0.0)
+                self.assertGreater(end["flow_enthalpy_gain_j"], 0.0)
+                self.assertLess(end["electrical_heaters"]["stored_heater_energy_j"], 0.0)
+                self.assertLess(result["largest_absolute_energy_residual_j"], 1e-5)
+        invalid = (
+            ({"water_axial": [[0.4, 305.0], [0.4, 303.0]]}, "increasing"),
+            ({"nickel_axial": [[3.0, 320.0]]}, "inside the nickel tube"),
+            ({"heater_by_piece_k": [[321.0] * 5, [320.0] * 6]}, "two rows of six"),
+        )
+        for settings, message in invalid:
+            with self.subTest(settings=settings), self.assertRaisesRegex(InputError, message):
+                dispatch_calculation(ENDPOINT, payload | {"initial_temperature_profiles": settings})
+
     def test_electrical_body_releases_heat_after_power_off_and_closes_total_balance(self) -> None:
         response = dispatch_calculation(ENDPOINT, {
             "duration_s": 18, "time_step_s": 0.25, "axial_cells": 9, "harmonics": 8,

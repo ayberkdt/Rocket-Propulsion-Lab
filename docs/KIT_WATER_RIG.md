@@ -533,6 +533,28 @@ leaves the stored wall modes to evolve under that layout. The late-time comparis
 published steady data. The evolution during heat-up is a model prediction.
 [KIT thesis, §4.2.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Transient V&V](../verification/kit_water_transient/summary.md)
 
+### Initial temperatures
+
+Both transient endpoints accept `initial_temperature_profiles`. Set
+`water_axial` or `nickel_axial` to a list of `[x_m, temperature_k]` pairs
+with strictly increasing positions measured from the nickel inlet. The
+solver interpolates linearly at cell centres and extends the nearest
+temperature to each end. Water values initialize the bulk. Nickel values
+initialize all radial cells at the same temperature at each axial position.
+In electrical mode, `heater_by_piece_k` supplies two rows of six aluminum
+temperatures in sector order, upstream first. When the model includes PEEK
+storage, the plates start with a linear temperature profile between their
+adjacent initialized aluminum bodies.
+
+Components omitted from the profiles start at `initial_temperature_k`
+or the first inlet temperature. The scalar also sets the reference water
+density for the fixed-mass mesh and optional outlet transport. At the start,
+the nickel outlet and downstream transport use the last water-cell temperature.
+Storage diagnostics report energy changes from each component's own initial
+state. Heater-to-nickel contact power is reported over the integration steps
+and the first frame has no preceding step. Replay profiles apply at the
+start of any prehistory.
+
 ### Electrical heater input
 
 Choose **Isıtıcının elektrik gücü** in the same workbench panel or set

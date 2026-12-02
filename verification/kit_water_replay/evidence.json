@@ -68,7 +68,8 @@
       0.0
     ],
     "heater_command_layout": "sector_totals",
-    "heater_axial_conductance_w_k": 0.0
+    "heater_axial_conductance_w_k": 0.0,
+    "initial_temperature_profiles": null
   },
   "channels": [
     {

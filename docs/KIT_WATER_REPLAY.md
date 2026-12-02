@@ -39,6 +39,13 @@ uniform temperature equal to the first active inlet sample. Use the measured
 uniform initial temperature if it differs. The replay initializes both the
 water inventory and solid temperatures from this uniform value.
 
+Send `initial_temperature_profiles` to initialize the bulk water, nickel or
+heater bodies from supplied temperatures. With prehistory, the profiles apply
+at the beginning of that prehistory. Temperature-indication models default to
+their corresponding initialized physical temperature, including any configured
+mount contribution. The sensor indication can still be initialized separately.
+[Temperature profile format](KIT_WATER_RIG.md#initial-temperatures)
+
 The optional `unheated_ambient_heat_transfer_coefficients_w_m2_k` pair gives
 the effective upstream and downstream exterior coefficients. Replay applies
 both against the shared ambient temperature and includes the resulting exchange
@@ -141,10 +148,10 @@ not provide the installed liquid volume. The 250 mL in the synthetic fixture is
 an illustration. [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [NOV mixer documentation](https://www.nov.com/products/km-mixers)
 
 The reduced-order observation model treats that volume as adiabatic plug
-transport of the mixed bulk enthalpy. It uses the initial water density to
+transport of the mixed bulk enthalpy. It uses the reference water density to
 calculate the inventory. Each internal integration step advances the displaced
 mass using the recorded flow, and interpolates the nickel outlet history in
-that mass coordinate. The path begins at the uniform initial run temperature
+that mass coordinate. The path begins at the initialized nickel outlet temperature
 and carries through any prehistory. The model omits heat exchange and residence
 time spread within the installed path.
 

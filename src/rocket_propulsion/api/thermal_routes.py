@@ -346,6 +346,16 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
     )
 
 
+def _kit_initial_temperature_profiles(payload: dict[str, Any]) -> kit_water_transient.KITInitialTemperatureProfiles | None:
+    field = "initial_temperature_profiles"
+    if field not in payload:
+        return None
+    raw = payload[field]
+    if not isinstance(raw, dict) or raw.keys() - {"water_axial", "nickel_axial", "heater_by_piece_k"}:
+        raise InputError("Use water_axial, nickel_axial or heater_by_piece_k to initialize temperatures.", field=field)
+    return kit_water_transient.KITInitialTemperatureProfiles(**raw)
+
+
 def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Replay timed coolant and six-heater boundary changes on the drawn KIT rig."""
     nickel_dimensions = _kit_nickel_dimensions(payload)
@@ -400,6 +410,7 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         duration_s=_positive(payload, "duration_s", 30.0),
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         initial_temperature_k=_positive(payload, "initial_temperature_k", 0.0) if "initial_temperature_k" in payload else None,
+        initial_temperature_profiles=_kit_initial_temperature_profiles(payload),
         time_step_s=_positive(payload, "time_step_s", 0.125), sample_interval_s=_positive(payload, "sample_interval_s", 1.0),
         axial_cells=_integer(payload, "axial_cells", 32, 8, 144), radial_cells=_integer(payload, "radial_cells", 4, 2, 12),
         harmonics=_integer(payload, "harmonics", 18, 8, 72),
@@ -491,6 +502,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         pressure_taps=_kit_pressure_taps(payload["pressure_taps"]) if "pressure_taps" in payload else None,
         inlet_pressure_pa=_positive(payload, "inlet_pressure_pa", 150000.0),
         initial_temperature_k=_positive(payload, "initial_temperature_k", 0.0) if "initial_temperature_k" in payload else None,
+        initial_temperature_profiles=_kit_initial_temperature_profiles(payload),
         time_step_s=_positive(payload, "time_step_s", 0.125),
         axial_cells=_integer(payload, "axial_cells", 32, 8, 144), radial_cells=_integer(payload, "radial_cells", 4, 2, 12),
         harmonics=_integer(payload, "harmonics", 18, 8, 72),

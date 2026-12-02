@@ -28,6 +28,7 @@ from .kit_water_rig import (
 from .kit_water_transient import (
     _MIXED_OUTLET_FIELD,
     KITFlowInertia,
+    KITInitialTemperatureProfiles,
     KITTransientFrame,
     KITTransientStage,
     _LinearMassFlow,
@@ -156,6 +157,7 @@ class KITReplaySettings:
     unheated_ambient_heat_transfer_coefficients_w_m2_k: tuple[float, float] = (0.0, 0.0)
     heater_command_layout: str = "sector_totals"
     heater_axial_conductance_w_k: float = 0.0
+    initial_temperature_profiles: KITInitialTemperatureProfiles | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -600,6 +602,7 @@ def replay_kit_water(
     axial_thermal_diffusivity_m2_s: float = 0.0,
     unheated_ambient_heat_transfer_coefficients_w_m2_k: Sequence[float] = (0.0, 0.0),
     inlet_pressure_pa: float = 150000.0, initial_temperature_k: float | None = None, time_step_s: float = 0.125,
+    initial_temperature_profiles: KITInitialTemperatureProfiles | None = None,
     axial_cells: int = 32, radial_cells: int = 4, harmonics: int = 18,
     ambient_temperature_k: float = 293.15, ambient_heat_transfer_coefficient_w_m2_k: float = 0.0,
     advection_scheme: str = "implicit_upwind",
@@ -737,6 +740,7 @@ def replay_kit_water(
     pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia) if pressure_probes else None
     run = solve_kit_water_transient(
         phases, duration_s=simulation_duration, inlet_pressure_pa=inlet_pressure_pa, initial_temperature_k=initial_temperature_k,
+        initial_temperature_profiles=initial_temperature_profiles,
         electrical_heater=electrical_heater, pressure_taps=pressure_taps, nickel_dimensions=nickel_dimensions,
         nickel_wall_profile=nickel_wall_profile,
         outlet_temperature_model=outlet_temperature_model,
@@ -809,6 +813,7 @@ def replay_kit_water(
         run.unheated_ambient_heat_transfer_coefficients_w_m2_k,
         "axial_pieces" if piece_telemetry else "sector_totals",
         run.heater_axial_conductance_w_k,
+        run.initial_temperature_profiles,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

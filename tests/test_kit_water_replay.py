@@ -624,6 +624,24 @@ class ReplayMeasurementTests(unittest.TestCase):
         self.assertEqual(channel["sensor_response"]["time_constant_s"], 2.0)
         self.assertAlmostEqual(channel["points"][-1]["physical_prediction"], 291.0, places=10)
 
+    def test_warm_start_initializes_the_filtered_indication_from_the_physical_state(self) -> None:
+        heater = "heater.1.piece.1.temperature_k"
+        expected = {_OUTLET: 307.0, MIXED_OUTLET_CHANNEL: 307.0, heater: 322.0}
+        samples = _inputs() + [KITTelemetrySample(0.0, field, reading) for field, reading in expected.items()]
+        profiles = {"water_axial": [[0.0, 307.0]], "heater_by_piece_k": [[322.0] * 6, [315.0] * 6]}
+        result = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 0.5, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "outlet_hold_up_volume_m3": 0.0002, "time_step_s": 0.125, "axial_cells": 8, "harmonics": 8,
+            "initial_temperature_profiles": profiles, "samples": [asdict(row) for row in samples],
+            "temperature_sensor_response": {name: {"time_constant_s": 2.0} for name in expected},
+        })
+        self.assertEqual(result["comparison_start_state"]["outlet_temperature_k"], 307.0)
+        self.assertEqual(result["settings"]["initial_temperature_profiles"]["water_axial"], profiles["water_axial"])
+        for channel in result["channels"]:
+            with self.subTest(channel=channel["channel"]):
+                self.assertEqual(channel["points"][0]["predicted"], expected[channel["channel"]])
+                self.assertEqual(channel["points"][0]["physical_prediction"], expected[channel["channel"]])
+
     def test_sensor_mount_shifts_the_indication_without_changing_the_physical_energy_ledger(self) -> None:
         equilibrium = 289.8
         tau = 1.5
