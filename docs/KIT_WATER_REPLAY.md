@@ -40,6 +40,14 @@ cell. A heater piece temperature channel continues to compare against the
 mean over that piece.
 [Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
 
+For the bores shown in Fig. E.7, enter both piece orientations, for example
+`"heater_thermocouple_datum_edges": ["upstream", "downstream"]`.
+`settings.heater_thermocouples` reports the four axial positions and
+`modeled_heater_thermocouple_temperatures_k` reports their temperatures in
+diagnostic frames. The configured first-order response works with bore
+channels as well as piece-average channels.
+[Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
+
 Use `heater_exterior` to account for geometry-based convection, radiation
 and optional radial insulation. Diagnostic frames then report
 `modeled_heater_exterior_surface_temperatures_k` and
@@ -118,6 +126,7 @@ is available. Values and uncertainty use the units in the channel name.
 | `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
 | `heater.2.piece.1.temperature_k` | K | Sector 2, upstream aluminum piece. Pieces 1 and 2 refer to upstream and downstream halves. |
+| `heater.2.piece.1.bore.b.temperature_k` | K | Sector 2, upstream piece, drawn heater bore B–B. Bores `b` and `e` require `heater_thermocouple_datum_edges`. |
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |

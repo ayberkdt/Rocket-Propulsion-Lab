@@ -647,6 +647,27 @@ summed contact powers by piece. Commands and initial body temperatures remain
 on the two-piece layout and are distributed uniformly within each piece.
 [Alloy conductivity](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2) · [Axial mesh V&V](../verification/kit_water_heater_resolution/summary.md)
 
+#### Heater thermocouples
+
+Figure E.7 places the B–B and E–E bore sections 320 mm and 640 mm from
+the same datum end of the 755 mm heater. Set
+`heater_thermocouple_datum_edges` to identify that end of each installed
+piece, in upstream-then-downstream piece order. The response lists
+`heater_thermocouples` in order 1-B, 1-E, 2-B, 2-E with distances from the
+nickel inlet. `thermocouple_temperatures_k` uses the same row order and
+contains six sectors per row. A position is interpolated between adjacent
+heater cell centers inside its own piece. The closest cell supplies
+positions beyond the outer cell centers. With one cell, both bores
+return the piece mean.
+
+The heater model reports the axially resolved aluminum temperature at
+the bore station. Each cell still represents its section by a single
+temperature. The optional replay sensor response acts on the predicted
+bore temperature. The published drawing describes the hole geometry.
+The datum orientations and actual logged bore channels come from the
+installation record.
+[Heater drawing, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250)
+
 #### Heater exterior heat transfer
 
 Supply `heater_exterior` in an electrical run to compute exchange across

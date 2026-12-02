@@ -653,6 +653,60 @@ class ReplayMeasurementTests(unittest.TestCase):
                 self.assertEqual(channel["points"][0]["predicted"], expected[channel["channel"]])
                 self.assertEqual(channel["points"][0]["physical_prediction"], expected[channel["channel"]])
 
+    def test_heater_bore_replay_uses_the_drawn_positions_and_installed_datum(self) -> None:
+        import numpy as np
+
+        inlet, flow, step, duration, tau = 291.0, 0.12, 0.25, 3.0, 0.7
+        powers = [700.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        shared = {
+            "duration_s": duration, "time_step_s": step, "axial_cells": 12, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_cells_per_piece": 4,
+            "initial_temperature_profiles": {"heater_by_piece_k": [[327.0] * 6, [295.0] * 6]},
+        }
+        datum = ["upstream", "downstream"]
+        transient_payload = shared | {
+            "heater_input_mode": "electrical", "sample_interval_s": step,
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": inlet, "mass_flow_kg_s": flow, "heater_powers_w": powers}],
+        }
+        transient_endpoint = "/api/v1/kit-water-transient"
+        control = dispatch_calculation(transient_endpoint, transient_payload)
+        direct = dispatch_calculation(transient_endpoint, transient_payload | {"heater_thermocouple_datum_edges": datum})
+        positions = direct["heater_thermocouples"]
+        self.assertEqual([(point["piece"], point["bore"]) for point in positions], [(1, "b"), (1, "e"), (2, "b"), (2, "e")])
+        np.testing.assert_allclose([point["from_nickel_inlet_m"] for point in positions], [0.960, 1.280, 1.830, 1.510])
+        centers = direct["heater_axial_cell_centers_m"]
+        samples = _inputs()[:2] + [KITTelemetrySample(0.0, field, power)
+                                   for field, power in zip(DRIVER_CHANNELS[2:], powers, strict=True)]
+        bore_b, bore_e = "heater.1.piece.1.bore.b.temperature_k", "heater.1.piece.2.bore.e.temperature_k"
+        indicated = last_b = None
+        decay = exp(-step / tau)
+        for frame, control_frame in zip(direct["frames"], control["frames"], strict=True):
+            heater = frame["electrical_heaters"]
+            temperatures = np.array(heater["axial_cell_temperatures_k"])
+            self.assertEqual(frame["outlet_temperature_k"], control_frame["outlet_temperature_k"])
+            self.assertEqual(heater["axial_cell_temperatures_k"], control_frame["electrical_heaters"]["axial_cell_temperatures_k"])
+            at_b = float(np.interp(0.960, centers[:4], temperatures[:4, 0]))
+            at_e = float(np.interp(1.510, centers[4:], temperatures[4:, 0]))
+            self.assertAlmostEqual(heater["thermocouple_temperatures_k"][0][0], at_b, places=11)
+            self.assertAlmostEqual(heater["thermocouple_temperatures_k"][3][0], at_e, places=11)
+            if indicated is None or last_b is None:
+                indicated = at_b
+            else:
+                indicated = decay * indicated + (1.0 - decay) * last_b + (1.0 - (1.0 - decay) * tau / step) * (at_b - last_b)
+            last_b = at_b
+            samples.extend((KITTelemetrySample(frame["time_s"], bore_b, indicated), KITTelemetrySample(frame["time_s"], bore_e, at_e)))
+        payload = shared | {"samples": [asdict(sample) for sample in samples],
+                            "temperature_sensor_response": {bore_b: {"time_constant_s": tau}}, "include_diagnostics": True}
+        with self.assertRaisesRegex(InputError, "requires the drawing datum"):
+            dispatch_calculation(_ENDPOINT, payload)
+        replay = dispatch_calculation(_ENDPOINT, payload | {"heater_thermocouple_datum_edges": datum})
+        self.assertEqual(replay["settings"]["heater_thermocouple_datum_edges"], datum)
+        self.assertEqual(replay["settings"]["heater_thermocouples"], positions)
+        for channel in replay["channels"]:
+            self.assertAlmostEqual(channel["rmse"], 0.0, places=10)
+        self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_thermocouple_temperatures_k"],
+                         direct["frames"][-1]["electrical_heaters"]["thermocouple_temperatures_k"])
+
     def test_sensor_mount_shifts_the_indication_without_changing_the_physical_energy_ledger(self) -> None:
         equilibrium = 289.8
         tau = 1.5

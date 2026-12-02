@@ -16,7 +16,12 @@ from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidIsobar, wall_fluid_isobar
 
-from .kit_heater import KITElectricalHeater, KITHeaterExterior
+from .kit_heater import (
+    KIT_HEATER_THERMOCOUPLE_BORES,
+    KITElectricalHeater,
+    KITHeaterExterior,
+    KITHeaterThermocouplePosition,
+)
 from .kit_pressure_sensor import KITPressureSensorResponse
 from .kit_water_rig import (
     KITGeometry,
@@ -162,6 +167,8 @@ class KITReplaySettings:
     heater_aluminum_conductivity_w_m_k: float | None = None
     heater_axial_cell_centers_m: tuple[float, ...] | None = None
     heater_exterior: KITHeaterExterior | None = None
+    heater_thermocouple_datum_edges: Sequence[str] | None = None
+    heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,6 +262,7 @@ class KITReplayDiagnosticFrame:
     modeled_contact_power_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     modeled_heater_exterior_surface_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_heater_exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
+    modeled_heater_thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -310,6 +318,11 @@ class _Observation:
         if self.field == "heater_body":
             assert frame.electrical_heaters is not None  # Replay always includes the electrical model.
             return frame.electrical_heaters.axial_piece_temperatures_k[self.row][self.column]
+        if self.field == "heater_thermocouple":
+            assert frame.electrical_heaters is not None
+            temperatures = frame.electrical_heaters.thermocouple_temperatures_k
+            assert temperatures is not None
+            return temperatures[self.row][self.column]
         if self.unit == "Pa":
             return _pressure_observation_value(
                 self.field, frame.heated_span_pressure_drop_pa, frame.nickel_span_pressure_drop_pa,
@@ -333,7 +346,11 @@ def _observation_channels() -> dict[str, _Observation]:
             fields[f"pm.{plane.number}.{angle}.junction_temperature_k"] = _Observation("junction", "K", i, j)
     for i in range(2):
         for j in range(6):
-            fields[f"heater.{j + 1}.piece.{i + 1}.temperature_k"] = _Observation("heater_body", "K", i, j)
+            prefix = f"heater.{j + 1}.piece.{i + 1}"
+            fields[f"{prefix}.temperature_k"] = _Observation("heater_body", "K", i, j)
+            for index, bore in enumerate(KIT_HEATER_THERMOCOUPLE_BORES):
+                row = i * len(KIT_HEATER_THERMOCOUPLE_BORES) + index
+                fields[f"{prefix}.bore.{bore}.temperature_k"] = _Observation("heater_thermocouple", "K", row, j)
     return fields
 
 
@@ -597,6 +614,7 @@ def _replay_diagnostics(
             heaters.axial_heat_flow_by_sector_w,
             heaters.axial_cell_temperatures_k, heaters.contact_power_by_axial_cell_w,
             heaters.exterior_surface_temperatures_k, heaters.exterior_heat_loss_by_axial_cell_w,
+            heaters.thermocouple_temperatures_k,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -686,6 +704,11 @@ def replay_kit_water(
             raise InputError(f"Duplicate timestamp on {channel}.", field="time_s")
     targets = {channel: [(time, sample) for time, sample in series if 0 <= time <= duration]
                for channel, series in groups.items() if channel in observations}
+    if electrical_heater.thermocouple_datum_edges is None and any(
+        series and observations[channel].field == "heater_thermocouple" for channel, series in targets.items()
+    ):
+        raise InputError("Heater bore telemetry requires the drawing datum edge for each installed piece.",
+                         field="heater_thermocouple_datum_edges")
     requested = {time for series in targets.values() for time, _ in series}
     if not requested:
         raise InputError("Include at least one measured output within the replay window.", field="samples")
@@ -826,6 +849,7 @@ def replay_kit_water(
         run.initial_temperature_profiles,
         run.heater_axial_cells_per_piece, run.heater_aluminum_conductivity_w_m_k, run.heater_axial_cell_centers_m,
         run.heater_exterior,
+        electrical_heater.thermocouple_datum_edges, run.heater_thermocouples,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

@@ -28,9 +28,11 @@ from .convection import (
     property_ratio_nusselt_factor,
 )
 from .kit_heater import (
+    KIT_HEATER_THERMOCOUPLE_BORES,
     KITElectricalHeater,
     KITHeaterExterior,
     KITHeaterGeometry,
+    KITHeaterThermocouplePosition,
     _heater_exterior_boundary,
     _HeaterExteriorBoundary,
     kit_heater_geometry,
@@ -157,6 +159,7 @@ class KITTransientHeaters:
     contact_power_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     exterior_surface_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
+    thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,6 +225,7 @@ class KITTransientRun:
     heater_aluminum_conductivity_w_m_k: float | None = None
     heater_axial_cell_centers_m: tuple[float, ...] | None = None
     heater_exterior: KITHeaterExterior | None = None
+    heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -662,6 +666,29 @@ def _electrical_bottom_flux_mask(np: Any, grid: _Grid, assembly: _HeaterCoupling
     return grid.heated & (local_flux >= 46000.0) & (local_flux <= 92000.0)
 
 
+def _heater_thermocouple_projection(
+    np: Any, rig: KITGeometry, drawn: KITHeaterGeometry, cells_per_piece: int, datum_edges: Sequence[str],
+) -> tuple[tuple[KITHeaterThermocouplePosition, ...], Any]:
+    length = drawn.piece_length_m
+    dx = length / cells_per_piece
+    positions: list[KITHeaterThermocouplePosition] = []
+    rows = 2 * len(KIT_HEATER_THERMOCOUPLE_BORES)
+    projection = np.zeros((rows, 2 * cells_per_piece))
+    for piece, edge in enumerate(datum_edges):
+        for bore, offset in zip(KIT_HEATER_THERMOCOUPLE_BORES, drawn.thermocouple_offsets_from_datum_m, strict=True):
+            distance = offset if edge == "upstream" else length - offset
+            x = rig.heating_start_m + piece * length + distance
+            index = min(max(distance / dx - 0.5, 0.0), cells_per_piece - 1)
+            lower = int(index)
+            upper = min(lower + 1, cells_per_piece - 1)
+            weight = index - lower
+            start = piece * cells_per_piece
+            projection[len(positions), start + lower] = 1.0 - weight
+            projection[len(positions), start + upper] += weight
+            positions.append(KITHeaterThermocouplePosition(piece + 1, bore, x))
+    return tuple(positions), projection
+
+
 def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeaterGeometry,
                      configuration: KITElectricalHeater, harmonics: int, ambient_temperature_k: float) -> _HeaterCoupling:
     cells_per_piece = configuration.axial_cells_per_piece
@@ -1012,11 +1039,16 @@ class _OutletTransport:
 
 
 def _temperature_reader(np: Any, grid: _Grid, geometry: KITGeometry, harmonics: int,
-                        probe: _TemperatureProbe, heater_cells_per_piece: int) -> Callable[[Any, Any, Any], float]:
+                        probe: _TemperatureProbe, heater_cells_per_piece: int,
+                        heater_probe_projection: Any) -> Callable[[Any, Any, Any], float]:
     if probe.field == "heater_body":
         start = probe.row * heater_cells_per_piece
         end = start + heater_cells_per_piece
         return lambda temperatures, modes, heaters: float(heaters[start:end, probe.column].mean())
+    if probe.field == "heater_thermocouple":
+        assert heater_probe_projection is not None
+        weights = heater_probe_projection[probe.row]
+        return lambda temperatures, modes, heaters: float(weights @ heaters[:, probe.column])
     plane = geometry.wall_planes[probe.row]
     x = plane.from_nickel_inlet_m
     i = int(np.searchsorted(grid.x, x))
@@ -1349,6 +1381,12 @@ def solve_kit_water_transient(
         temperature[grid.wall_nodes] = initial_wall
     piece_count = heater_geometry.pieces_per_sector if heater_geometry is not None else 0
     cells_per_piece = electrical_heater.axial_cells_per_piece if electrical_heater is not None else 1
+    heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
+    heater_probe_projection = None
+    if electrical_heater is not None and heater_geometry is not None and electrical_heater.thermocouple_datum_edges is not None:
+        heater_thermocouples, heater_probe_projection = _heater_thermocouple_projection(
+            np, geometry, heater_geometry, cells_per_piece, electrical_heater.thermocouple_datum_edges,
+        )
     heater_cell_count = piece_count * cells_per_piece
     initial_heater = (initial if profiles.heater_by_piece_k is None
                       else np.repeat(profiles.heater_by_piece_k, cells_per_piece, axis=0))
@@ -1367,7 +1405,7 @@ def solve_kit_water_transient(
     if _sensor_run is not None:
         for name, configured in _sensor_run.probes.items():
             read = (None if configured.field in (_MIXED_OUTLET_FIELD, "outlet_temperature_k")
-                    else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece))
+                    else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece, heater_probe_projection))
             signal = initial
             if initial_temperature_profiles is not None:
                 signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures)
@@ -1528,6 +1566,9 @@ def solve_kit_water_transient(
                     loss, _, surface = np.asarray([assembly.exterior.evaluate(t) for t in heater_temperatures.ravel().tolist()]).T
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())
                     exterior_surface = tuple(tuple(row) for row in surface.reshape(heater_cell_count, 6).tolist())
+                thermocouple_t = None if heater_probe_projection is None else tuple(
+                    tuple(row) for row in (heater_probe_projection @ heater_temperatures).tolist()
+                )
                 electrical = KITTransientHeaters(
                     tuple(heater_temperatures.mean(axis=0).tolist()), tuple(tuple(row) for row in piece_temperatures.tolist()),
                     tuple(contact_powers.sum(axis=0).tolist()), float(np.sum(contact_powers)),
@@ -1539,6 +1580,7 @@ def solve_kit_water_transient(
                     tuple(tuple(row) for row in heater_temperatures.tolist()) if cells_per_piece > 1 else None,
                     tuple(tuple(row) for row in contact_powers.tolist()) if cells_per_piece > 1 else None,
                     exterior_surface, exterior_loss,
+                    thermocouple_t,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,
@@ -1720,4 +1762,4 @@ def solve_kit_water_transient(
                            cells_per_piece if electrical_heater is not None else None,
                            electrical_heater.aluminum_conductivity_w_m_k if electrical_heater is not None and cells_per_piece > 1 else None,
                            assembly.axial_cell_centers_m if assembly is not None and cells_per_piece > 1 else None,
-                           electrical_heater.exterior if electrical_heater is not None else None)
+                           electrical_heater.exterior if electrical_heater is not None else None, heater_thermocouples)

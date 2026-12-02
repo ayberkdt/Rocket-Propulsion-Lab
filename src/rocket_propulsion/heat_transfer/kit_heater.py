@@ -16,6 +16,7 @@ KIT_ALUMINUM_SOURCE = "https://www.hydro.com/globalassets/08-about-hydro/hydro-w
 KIT_CONTACT_SOURCE = "https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf"
 KIT_ALUMINUM_CONDUCTIVITY_W_M_K = 172.0  # Hydro EN AW-6082 T6, room-temperature reference.
 KIT_MAX_HEATER_CELLS_PER_PIECE = 8
+KIT_HEATER_THERMOCOUPLE_BORES = ("b", "e")
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +33,14 @@ class KITHeaterGeometry:
     estimated_aluminum_mass_per_sector_kg: float
     estimated_heat_capacity_per_sector_j_k: float
     nominal_contact_area_per_sector_m2: float
+    thermocouple_offsets_from_datum_m: tuple[float, float] = (0.320, 0.640)
+
+
+@dataclass(frozen=True, slots=True)
+class KITHeaterThermocouplePosition:
+    piece: int
+    bore: str
+    from_nickel_inlet_m: float
 
 
 def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
@@ -160,6 +169,7 @@ class KITElectricalHeater:
     axial_cells_per_piece: int = 1
     aluminum_conductivity_w_m_k: float = KIT_ALUMINUM_CONDUCTIVITY_W_M_K
     exterior: KITHeaterExterior | None = None
+    thermocouple_datum_edges: Sequence[str] | None = None
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -203,6 +213,12 @@ class KITElectricalHeater:
             raise InputError("Aluminum thermal conductivity must be positive.", field="aluminum_conductivity_w_m_k")
         if self.exterior is not None and (not isinstance(self.exterior, KITHeaterExterior) or ambient != 0.0):
             raise InputError("Choose a KITHeaterExterior or a lumped heater ambient conductance.", field="heater_exterior")
+        datum = self.thermocouple_datum_edges
+        if datum is not None:
+            if not isinstance(datum, Sequence) or len(datum) != 2 or any(end not in ("upstream", "downstream") for end in datum):
+                raise InputError("Supply the upstream or downstream drawing datum for each of the two heater pieces.",
+                                 field="heater_thermocouple_datum_edges")
+            object.__setattr__(self, "thermocouple_datum_edges", tuple(datum))
         object.__setattr__(self, "contact_resistance_m2_k_w", resistance)
         object.__setattr__(self, "contact_resistances_by_sector_m2_k_w", by_sector)
         object.__setattr__(self, "ambient_conductance_per_sector_w_k", ambient)

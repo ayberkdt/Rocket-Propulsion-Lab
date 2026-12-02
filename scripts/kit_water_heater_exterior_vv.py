@@ -22,6 +22,8 @@ from scripts.kit_water_pressure_vv import FIXTURES, INLET_PRESSURE_PA, ROOT
 OUTPUT = ROOT / "verification/kit_water_heater_exterior"
 ROOM_TEMPERATURE_K = 293.15
 EXTERIOR_FILM_W_M2_K = 5.0
+HEATER_CELLS_PER_PIECE = 4
+THERMOCOUPLE_DATUM_EDGES = ("upstream", "downstream")
 CASES = (
     ("Adiabatic", None),
     ("Bare, low emittance", KITHeaterExterior(EXTERIOR_FILM_W_M2_K, 0.15)),
@@ -39,11 +41,20 @@ def _trial(row: dict, case: tuple[str, KITHeaterExterior | None]) -> dict:
         [stage], duration_s=1800.0, time_step_s=6.0, sample_interval_s=30.0,
         inlet_pressure_pa=INLET_PRESSURE_PA, axial_cells=32, radial_cells=4, harmonics=12,
         ambient_temperature_k=ROOM_TEMPERATURE_K,
-        electrical_heater=KITElectricalHeater(3.2258e-5, axial_cells_per_piece=2, exterior=exterior),
+        electrical_heater=KITElectricalHeater(
+            3.2258e-5, axial_cells_per_piece=HEATER_CELLS_PER_PIECE, exterior=exterior, thermocouple_datum_edges=THERMOCOUPLE_DATUM_EDGES,
+        ),
     )
     previous, last = result.frames[-2:]
     heater = last.electrical_heaters
     assert heater is not None
+    bore_temperatures = heater.thermocouple_temperatures_k
+    assert bore_temperatures is not None
+    bore_bias = max(
+        abs(reading - piece_mean)
+        for position, readings in zip(result.heater_thermocouples, bore_temperatures, strict=True)
+        for reading, piece_mean in zip(readings, heater.axial_piece_temperatures_k[position.piece - 1], strict=True)
+    )
     loss_by_cell = heater.exterior_heat_loss_by_axial_cell_w
     isobar = wall_fluid_isobar("water", INLET_PRESSURE_PA)
     measured_h = isobar.enthalpy_at_temperature(row["outlet_temperature_k"])
@@ -60,6 +71,9 @@ def _trial(row: dict, case: tuple[str, KITHeaterExterior | None]) -> dict:
         "pm9_error_k": pm9 - row["inner_wall_mean_k"],
         "pm9_drift_k": pm9 - mean(previous.planes[8].inner_temperature_k),
         "largest_absolute_energy_residual_j": result.largest_absolute_energy_residual_j,
+        "heater_thermocouples": tuple(asdict(position) for position in result.heater_thermocouples),
+        "heater_thermocouple_temperatures_k": bore_temperatures,
+        "max_bore_to_piece_mean_difference_k": bore_bias,
     }
 
 
@@ -69,7 +83,8 @@ def verify() -> dict:
     with ProcessPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(_trial, (row,) * len(CASES), CASES))
     return {"worksheet": row["sheet"], "worksheet_row": row["row"], "room_temperature_k": ROOM_TEMPERATURE_K,
-            "nominal_heat_flux_w_m2": row["nominal_flux_w_m2"], "trials": results}
+            "nominal_heat_flux_w_m2": row["nominal_flux_w_m2"], "heater_thermocouple_datum_edges": THERMOCOUPLE_DATUM_EDGES,
+            "heater_axial_cells_per_piece": HEATER_CELLS_PER_PIECE, "trials": results}
 
 
 def _summary(report: dict) -> str:
@@ -81,16 +96,20 @@ def _summary(report: dict) -> str:
          "convection around a horizontal body of the drawn size in still air. It stays fixed here to isolate the exterior changes."), "",
         ("The assumed jacket is 20 mm thick with a thermal conductivity of 0.04 W/(m·K). "
          "The archive provides no installed jacket properties, surface emissivity or synchronized exterior heat-loss records."), "",
-        "| Exterior | Final exterior loss | Outlet error | Excess outlet enthalpy rate | PM9 error |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Exterior | Final exterior loss | Outlet error | Excess outlet enthalpy rate | PM9 error | Max bore to piece mean |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for case in report["trials"]:
         lines.append(f"| {case['case']} | {case['exterior_loss_w']:.1f} W | {case['outlet_error_k']:+.3f} K | "
-                     f"{case['outlet_enthalpy_rate_difference_w']:+.1f} W | {case['pm9_error_k']:+.3f} K |")
+                     f"{case['outlet_enthalpy_rate_difference_w']:+.1f} W | {case['pm9_error_k']:+.3f} K | "
+                     f"{case['max_bore_to_piece_mean_difference_k']:.3f} K |")
     drift = max(abs(case["pm9_drift_k"]) for case in report["trials"])
     residual = max(case["largest_absolute_energy_residual_j"] for case in report["trials"])
     lines.extend([
         "",
+        (f"The model uses {report['heater_axial_cells_per_piece']} axial cells per heater piece. The virtual thermocouples use "
+         "the drawn B–B and E–E bore stations with an upstream datum for piece 1 and a downstream datum for piece 2 as an "
+         "example installation. The archive provides no heater-bore readings for this run."), "",
         (f"The largest PM9 drift in the final 30 s is {drift:.4f} K. "
          f"The largest absolute energy residual is {residual:.2e} J."), "",
         (f"[Heater drawing]({KIT_SOURCE}#page=250) · [Churchill and Chu](https://doi.org/10.1016/0017-9310(75)90222-7) "

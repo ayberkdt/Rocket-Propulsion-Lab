@@ -570,6 +570,13 @@ each heater piece. One cell is the default. The optional
 `axial_cell_temperatures_k` and `contact_power_by_axial_cell_w` when resolved.
 [Heater geometry and conduction](KIT_WATER_RIG.md#electrical-heater-input)
 
+Pass `heater_thermocouple_datum_edges` in electrical mode to locate the
+drawing's B–B and E–E heater bores. Supply two values, each `upstream` or
+`downstream`, in physical piece order. Direct results report the positions
+and six predicted sector temperatures for each bore. Replay also compares
+`heater.<sector>.piece.<1|2>.bore.<b|e>.temperature_k` channels.
+[Heater thermocouple geometry](KIT_WATER_RIG.md#heater-thermocouples)
+
 Both electrical routes accept `heater_exterior` with a film coefficient
 `heat_transfer_coefficient_w_m2_k`, surface `emissivity`, optional
 `surroundings_temperature_k`, and optional
