@@ -512,7 +512,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     line_optional = {
         "liquid_temperature_k", "effective_wave_speed_m_s", "terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa",
         "trapped_gas_volume_m3", "gas_compression_exponent", "axial_cells",
-        "wall_thickness_m", "wall_youngs_modulus_pa",
+        "wall_thickness_m", "wall_youngs_modulus_pa", "viscous_radial_modes",
     }
     for channel, options in (line_options or {}).items():
         if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:

@@ -316,6 +316,7 @@ Set `pressure_impulse_line` on a measured `pressure.raw_taps_pa` or
 lines between the taps and detector. Supply `length_m` and
 `inner_diameter_m` for each matching leg through one shared configuration.
 Optional inputs include `liquid_temperature_k`, `axial_cells` (1–32),
+`viscous_radial_modes` (0–16),
 `terminal_liquid_volume_m3` and `trapped_gas_volume_m3` per leg, and the
 shared differential `diaphragm_compliance_m3_pa`. The trapped gas uses
 `gas_compression_exponent` (default 1) and the run's absolute reference
@@ -331,12 +332,20 @@ advances the pressure and flow states during every replay substep. For
 a reduced tap channel the current adapter reduction is applied after
 the predicted transmission.
 
-Use one response description per channel. The geometric model represents
-uniform, matched lines with linearized compliance and Poiseuille
-resistance. Separate line geometries, frequency-dependent viscous and
-wall losses and the transmitter electronics need independent data.
-The comparison reports the derived line rates and both the tap and
-indicated pressures.
+Use one response description per channel. With `viscous_radial_modes`
+equal to zero (default), the model applies steady Poiseuille resistance.
+With a positive value, the model resolves transient laminar wall shear
+using the circular-tube Womersley impedance. Each mode relaxes at a rate
+set by kinematic viscosity, radius and a Bessel root. One relaxation
+represents the omitted fast modes using their two exact low-frequency
+impedance moments. The zero-frequency resistance remains Poiseuille.
+Increase axial resolution and the modal count to check convergence over
+the measurement bandwidth.
+
+The geometric model assumes uniform, matched lines and linearized
+compliance. Unequal legs, viscoelastic wall losses and transmitter
+electronics need independent data. Replay reports the derived line
+properties and both the tap and indicated pressures.
 [Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
 
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)

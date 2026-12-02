@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
+from importlib import import_module
 from math import isfinite, pi, sqrt
 from typing import Any
 
@@ -46,12 +47,17 @@ class KITPressureImpulseLine:
     axial_cells: int = 8
     wall_thickness_m: float | None = None
     wall_youngs_modulus_pa: float | None = None
+    viscous_radial_modes: int = 0
 
     def __post_init__(self) -> None:
         cells = integer(self.axial_cells, "pressure_impulse_line.axial_cells")
         if not 1 <= cells <= 32:
             raise InputError("Use 1 to 32 impulse-line axial cells.", field="pressure_impulse_line.axial_cells")
         object.__setattr__(self, "axial_cells", cells)
+        modes = integer(self.viscous_radial_modes, "pressure_impulse_line.viscous_radial_modes")
+        if not 0 <= modes <= 16:
+            raise InputError("Use 0 to 16 impulse-line viscous radial modes.", field="pressure_impulse_line.viscous_radial_modes")
+        object.__setattr__(self, "viscous_radial_modes", modes)
         positive = ("length_m", "inner_diameter_m", "gas_compression_exponent")
         nonnegative = ("terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3")
         optional_positive = ("liquid_temperature_k", "effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa")
@@ -128,26 +134,57 @@ class _ImpulseLinePressure:
         damping = (resistance / n) / (inertance / n)
         if not all(isfinite(value) for value in (q_to_pressure, q_to_terminal, p_to_flow, damping)):
             raise DomainError("The impulse-line state rates must be representable.", field="pressure_impulse_line")
-        self._matrix = np.zeros((2 * n, 2 * n))
-        self._tap_input = np.zeros(2 * n)
+        modes = configuration.viscous_radial_modes
+        if modes:
+            roots_squared = import_module("scipy.special").jn_zeros(2, modes) ** 2
+            diffusion_rate = damping / 8.0
+            inverse_squares = 1.0 / roots_squared
+            # The J2 inverse-square and inverse-fourth-power sums are exact.
+            # Combine the unresolved modes in one passive relaxation that
+            # preserves both low-frequency moments of their impedance.
+            tail_first = 1.0 / 12.0 - float(np.sum(inverse_squares))
+            tail_second = 1.0 / 576.0 - float(np.sum(inverse_squares**2))
+            with np.errstate(over="ignore", invalid="ignore"):
+                decay_rates = diffusion_rate * np.r_[roots_squared, tail_first / tail_second]
+                viscous_rates = 4.0 * diffusion_rate * np.r_[np.ones(modes), tail_first**2 / tail_second]
+            damping += float(np.sum(viscous_rates))
+            if not np.all(np.isfinite(decay_rates)) or not isfinite(damping):
+                raise DomainError("The impulse-line viscous mode rates must be representable.", field="pressure_impulse_line")
+        else:
+            decay_rates = ()
+            viscous_rates = ()
+
+        flow_size = n * (1 + len(decay_rates))
+        size = flow_size + n
+        self._matrix = np.zeros((size, size))
+        self._tap_input = np.zeros(size)
         self._tap_input[0] = p_to_flow
+        flow_indices = np.arange(n)
+        # Each memory state follows the local flow with its diffusion rate.
+        # The lag between the flow and memory state contributes to wall drag.
+        for mode, (decay_rate, viscous_rate) in enumerate(zip(decay_rates, viscous_rates, strict=True), start=1):
+            mode_indices = n * mode + flow_indices
+            self._matrix[flow_indices, mode_indices] = viscous_rate
+            self._matrix[mode_indices, flow_indices] = decay_rate
+            self._matrix[mode_indices, mode_indices] = -decay_rate
         for i in range(n):
+            pressure = flow_size + i
             self._matrix[i, i] = -damping
-            self._matrix[i, n + i] = -p_to_flow
-            self._matrix[n + i, i] = q_to_terminal if i == n - 1 else q_to_pressure
+            self._matrix[i, pressure] = -p_to_flow
+            self._matrix[pressure, i] = q_to_terminal if i == n - 1 else q_to_pressure
             if i > 0:
-                self._matrix[i, n + i - 1] = p_to_flow
-                self._matrix[n + i - 1, i] = -q_to_pressure
-        self._n = n
-        self._state = np.r_[np.zeros(n), np.full(n, physical_pressure_pa)]
+                self._matrix[i, pressure - 1] = p_to_flow
+                self._matrix[pressure - 1, i] = -q_to_pressure
+        self._flow_size = flow_size
+        self._state = np.r_[np.zeros(flow_size), np.full(n, physical_pressure_pa)]
         self.value = physical_pressure_pa
         self.properties = KITPressureImpulseLineProperties(
             liquid_temperature_k, wave_speed, length / wave_speed, inertance, resistance, line_compliance, terminal_compliance,
         )
 
     def advance(self, initial: float, final: float, dt: float) -> None:
-        n = self._n
-        size = 2 * n
+        flow_size = self._flow_size
+        size = len(self._state)
         if dt not in self._steps:
             generator = self._np.zeros((size + 2, size + 2))
             with self._np.errstate(over="ignore", invalid="ignore"):
@@ -156,15 +193,17 @@ class _ImpulseLinePressure:
             if not self._np.all(self._np.isfinite(generator)):
                 raise DomainError("The impulse-line time-step rates must be representable.", field="pressure_impulse_line")
             generator[size, size + 1] = 1.0
+            if len(self._steps) >= 16:
+                self._steps.pop(next(iter(self._steps)))
             self._steps[dt] = self._expm(generator)[:size]
-        relative = self._np.r_[self._state[:n], self._state[n:] - initial, 0.0, final - initial]
+        relative = self._np.r_[self._state[:flow_size], self._state[flow_size:] - initial, 0.0, final - initial]
         self._state = self._steps[dt] @ relative
-        self._state[n:] += initial
+        self._state[flow_size:] += initial
         self.value = real(float(self._state[-1]), "pressure_impulse_line")
 
     def transfer(self, frequency_hz: float) -> complex:
         """Return harmonic differential pressure gain for independent line checks."""
-        operator = 2j * pi * frequency_hz * self._np.eye(2 * self._n) - self._matrix
+        operator = 2j * pi * frequency_hz * self._np.eye(len(self._state)) - self._matrix
         return complex(self._np.linalg.solve(operator, self._tap_input)[-1])
 
 
