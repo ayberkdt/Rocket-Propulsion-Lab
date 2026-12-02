@@ -14,20 +14,20 @@ The replay verifies one observation outside the declared run and three independe
 
 The aligned command trace includes the 18 s switch-off while the model contact-power samples remain at the comparison timestamps. At the comparison start the command is zero and residual heat flows into the nickel at 319.6 W.
 
-The PM9 fixture uses a 2 s sensor time constant, 4% coupling to a 288.15 K mount and a separately integrated reference. Its physical-temperature RMSE is 0.721 K and the indicated-temperature RMSE is 0.220 K with a known −0.220 K measurement offset.
+The PM9 fixture uses a 2 s sensor time constant, 4% coupling to a 288.15 K mount and a separately integrated reference. Its physical-temperature RMSE is 0.720 K and the indicated-temperature RMSE is 0.220 K with a known −0.220 K measurement offset.
 
 The comparison starts five seconds after the first heater pulse ends. The preceding 32 seconds of driver history leave 42.46 kJ in the aluminum and 0.89 kJ in the nickel at the comparison start. With a fresh uniform start the PM9 sensor RMSE is 3.661 K.
 
 The synthetic outlet path contains 250 mL of water. Its nominal residence time at the first recorded flow is 2.081 s. The post-mixer comparison includes the subsequent flow change and a separate 0.75 s sensor response. Its indication RMSE is 0.080 K with an injected +0.080 K measurement offset.
 
-The recorded-energy audit includes 15.5 s and skips an 8.5 s outlet measurement gap. Electrical input across the retained intervals is 14.312 kJ. The measured nickel outlet implies 7.048 kJ carried by the water. The model carries 6.053 kJ across the same intervals.
+The recorded-energy audit includes 15.5 s and skips an 8.5 s outlet measurement gap. Electrical input across the retained intervals is 14.312 kJ. The measured nickel outlet implies 7.012 kJ carried by the water. The model carries 6.017 kJ across the same intervals.
 
-With the supplied synthetic measurement bands, the electrical input ranges from 14.275 to 14.498 kJ. The water energy ranges from 4.904 to 9.254 kJ. The bounds use the held input trace and outlet interpolation.
+With the supplied synthetic measurement bands, the electrical input ranges from 14.275 to 14.498 kJ. The water energy ranges from 4.869 to 9.217 kJ. The bounds use the held input trace and outlet interpolation.
 
-Removing the known +0.120 K synthetic outlet offset gives 6.014 kJ. The remaining difference of 39.1 J compares integration of the sparse outlet samples with the solver's internal flux history.
+Removing the known +0.120 K synthetic outlet offset gives 5.977 kJ. The remaining difference of 39.3 J compares integration of the sparse outlet samples with the solver's internal flux history.
 
 ## Differential-pressure step verification
 
-The uniform unheated tube receives a held flow step at 0.5 s. The synthetic sensor target uses the analytic underdamped step response with a 1.25 Hz natural frequency and damping ratio 0.25. The physical differential jumps to 1419.1 Pa while the indication is still 588.5 Pa. The indicated RMSE against the analytic trace is 8.28e-13 Pa. This test uses assumed sensor coefficients.
+The isothermal unheated tube receives a held flow step at 0.5 s. The synthetic sensor target uses the analytic underdamped step response with a 1.25 Hz natural frequency and damping ratio 0.25. The physical differential jumps to 1419.1 Pa while the indication is still 588.5 Pa. The indicated RMSE against the analytic trace is 1.78e-12 Pa. This test uses assumed sensor coefficients.
 
 [Loadable synthetic fixture](synthetic-input.json) · [Run-level report](evidence.json)

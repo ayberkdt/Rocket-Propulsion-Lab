@@ -6,7 +6,7 @@ import csv
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from io import StringIO
 from itertools import pairwise
 from math import fsum, pi, sqrt
@@ -20,6 +20,7 @@ from .kit_heater import KITElectricalHeater
 from .kit_pressure_sensor import KITPressureSensorResponse
 from .kit_water_rig import (
     KITGeometry,
+    KITNickelDimensions,
     KITPressureTaps,
     kit_heater_fluxes_from_power,
     kit_water_geometry,
@@ -38,6 +39,9 @@ from .kit_water_transient import (
 )
 
 DRIVER_CHANNELS = ("water.inlet_temperature_k", "water.mass_flow_kg_s", *(f"heater.{i}.power_w" for i in range(1, 7)))
+PIECE_POWER_CHANNELS = tuple(tuple(f"heater.{sector}.piece.{piece}.power_w" for sector in range(1, 7))
+                             for piece in (1, 2))
+_PIECE_DRIVERS = (*DRIVER_CHANNELS[:2], *(channel for row in PIECE_POWER_CHANNELS for channel in row))
 MIXED_OUTLET_CHANNEL = f"water.{_MIXED_OUTLET_FIELD}"
 _NICKEL_OUTLET_CHANNEL = "water.outlet_temperature_k"
 _RAW_PRESSURE = "pressure.raw_taps_pa"
@@ -145,6 +149,13 @@ class KITReplaySettings:
     film_flow_time_constant_s: float = 0.0
     pressure_friction_model: str = "filonenko"
     nickel_absolute_roughness_m: float = 0.0
+    nickel_wall_profile: str = "drawn"
+    outlet_temperature_model: str = "cell_average"
+    axial_dispersion_model: str = "constant"
+    axial_thermal_diffusivity_m2_s: float = 0.0
+    unheated_ambient_heat_transfer_coefficients_w_m2_k: tuple[float, float] = (0.0, 0.0)
+    heater_command_layout: str = "sector_totals"
+    heater_axial_conductance_w_k: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,6 +219,7 @@ class KITRecordedCalorimetry:
 class KITReplayPowerCommand:
     time_s: float
     commanded_electrical_power_w: float
+    commanded_power_by_piece_w: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,6 +241,10 @@ class KITReplayDiagnosticFrame:
     modeled_separator_heat_flow_by_interface_w: tuple[float, ...] | None = None
     modeled_separator_heat_input_by_interface_w: tuple[float, ...] | None = None
     modeled_stored_separator_energy_j: float = 0.0
+    applied_axial_diffusivity_m2_s: float = 0.0
+    commanded_power_by_piece_w: tuple[tuple[float, ...], ...] = ()
+    modeled_contact_power_by_piece_w: tuple[tuple[float, ...], ...] = ()
+    modeled_axial_heat_flow_by_sector_w: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -342,12 +358,13 @@ def read_kit_telemetry_csv(contents: str) -> tuple[KITTelemetrySample, ...]:
 
 def _driver_stages(
     groups: dict[str, list[tuple[float, KITTelemetrySample]]], start: float, duration: float,
-    solver_times: Mapping[float, float], max_hold: float | None,
+    solver_times: Mapping[float, float], max_hold: float | None, geometry: KITGeometry,
+    driver_channels: tuple[str, ...],
 ) -> tuple[tuple[KITTransientStage, ...], dict[str, float]]:
     active = {}
     updates: dict[float, dict[str, float]] = defaultdict(dict)
     ages = {}
-    for channel in DRIVER_CHANNELS:
+    for channel in driver_channels:
         timeline = groups.get(channel, [])
         prior = [(time, sample) for time, sample in timeline if time <= start]
         if not prior:
@@ -367,8 +384,13 @@ def _driver_stages(
     phases = []
     for time in sorted({start, *updates}):
         active.update(updates.get(time, {}))
-        phases.append(KITTransientStage(solver_times[time], active[DRIVER_CHANNELS[0]], active[DRIVER_CHANNELS[1]],
-                                       kit_heater_fluxes_from_power([active[key] for key in DRIVER_CHANNELS[2:]])))
+        stage_inputs = (solver_times[time], active[DRIVER_CHANNELS[0]], active[DRIVER_CHANNELS[1]])
+        if driver_channels == _PIECE_DRIVERS:
+            powers = tuple(tuple(active[key] for key in row) for row in PIECE_POWER_CHANNELS)
+            phases.append(KITTransientStage(*stage_inputs, heater_powers_by_piece_w=powers))
+        else:
+            fluxes = kit_heater_fluxes_from_power([active[key] for key in DRIVER_CHANNELS[2:]], geometry=geometry)
+            phases.append(KITTransientStage(*stage_inputs, fluxes))
     return tuple(phases), ages
 
 
@@ -424,9 +446,10 @@ def _recorded_calorimetry(
     driver_times: list[float], solver_times: Mapping[float, float],
     frames: Mapping[float, KITTransientFrame], inlet_pressure_pa: float,
     mass_flow_ramp: _LinearMassFlow | None, flow_samples: tuple[KITTelemetrySample, ...],
+    driver_channels: tuple[str, ...],
 ) -> KITRecordedCalorimetry:
     isobar = wall_fluid_isobar("water", inlet_pressure_pa)
-    driver_records = [groups[name] for name in DRIVER_CHANNELS]
+    driver_records = [groups[name] for name in driver_channels]
     driver_record_times = [tuple(time for time, _ in records) for records in driver_records]
     intervals: list[tuple[float, float]] = []
     skipped = []
@@ -531,13 +554,21 @@ def _replay_diagnostics(
     aligned_times = {shifted: time for time, shifted in solver_times.items()}
     first_stage = bisect_right([phase.time_s for phase in phases], solver_times[0.0]) - 1
     sector_area = pi * geometry.inner_diameter_m * geometry.effective_heated_length_m / 6.0
-    commands = [KITReplayPowerCommand(0.0, sector_area * fsum(phases[first_stage].heater_fluxes_w_m2))]
+
+    def command(time: float, stage: KITTransientStage) -> KITReplayPowerCommand:
+        pieces = stage.heater_powers_by_piece_w
+        power = sector_area * fsum(stage.heater_fluxes_w_m2) if pieces is None else fsum(power for row in pieces for power in row)
+        return KITReplayPowerCommand(time, power, pieces)
+
+    commands = [command(0.0, phases[first_stage])]
     for stage in phases[first_stage + 1:]:
-        power = sector_area * fsum(stage.heater_fluxes_w_m2)
-        if power != commands[-1].commanded_electrical_power_w:
-            commands.append(KITReplayPowerCommand(aligned_times[stage.time_s], power))
+        current = command(aligned_times[stage.time_s], stage)
+        previous = commands[-1]
+        if (current.commanded_electrical_power_w != previous.commanded_electrical_power_w
+                or current.commanded_power_by_piece_w != previous.commanded_power_by_piece_w):
+            commands.append(current)
     if commands[-1].time_s < duration:
-        commands.append(KITReplayPowerCommand(duration, commands[-1].commanded_electrical_power_w))
+        commands.append(replace(commands[-1], time_s=duration))
 
     snapshots = []
     for time in sorted(comparison_times | {0.0, duration}):
@@ -551,6 +582,9 @@ def _replay_diagnostics(
                 for plane in frame.planes
             ), frame.flow_inertia, heaters.separator_heat_flow_by_interface_w,
             heaters.separator_heat_input_by_interface_w, heaters.stored_separator_energy_j,
+            frame.applied_axial_diffusivity_m2_s,
+            heaters.commanded_power_by_piece_w, heaters.contact_power_by_piece_w,
+            heaters.axial_heat_flow_by_sector_w,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -559,6 +593,12 @@ def replay_kit_water(
     samples: Sequence[KITTelemetrySample], *, duration_s: float, electrical_heater: KITElectricalHeater,
     source: str = "Unspecified", time_origin_s: float = 0.0, clock_offsets_s: Mapping[str, float] | None = None,
     maximum_input_hold_s: float | None = None, pressure_taps: KITPressureTaps | None = None,
+    nickel_dimensions: KITNickelDimensions | None = None,
+    nickel_wall_profile: str = "drawn",
+    outlet_temperature_model: str = "cell_average",
+    axial_dispersion_model: str = "constant",
+    axial_thermal_diffusivity_m2_s: float = 0.0,
+    unheated_ambient_heat_transfer_coefficients_w_m2_k: Sequence[float] = (0.0, 0.0),
     inlet_pressure_pa: float = 150000.0, initial_temperature_k: float | None = None, time_step_s: float = 0.125,
     axial_cells: int = 32, radial_cells: int = 4, harmonics: int = 18,
     ambient_temperature_k: float = 293.15, ambient_heat_transfer_coefficient_w_m2_k: float = 0.0,
@@ -618,7 +658,7 @@ def replay_kit_water(
         if not isinstance(sample, KITTelemetrySample):
             raise InputError("Expected KIT telemetry samples.", field="samples")
         channel = sample.channel
-        if channel not in observations and channel not in DRIVER_CHANNELS:
+        if channel not in observations and channel not in DRIVER_CHANNELS and channel not in _PIECE_DRIVERS:
             raise InputError(f"Unknown KIT telemetry channel {channel!r}.", field="channel")
         if ((channel.endswith("temperature_k") or channel == DRIVER_CHANNELS[1]) and sample.value <= 0
                 or channel.endswith("power_w") and sample.value < 0):
@@ -636,7 +676,11 @@ def replay_kit_water(
     requested = {time for series in targets.values() for time, _ in series}
     if not requested:
         raise InputError("Include at least one measured output within the replay window.", field="samples")
-    driver_times = sorted({time for channel in DRIVER_CHANNELS for time, _ in groups.get(channel, ())
+    piece_telemetry = bool(groups.keys() & set(_PIECE_DRIVERS[2:]))
+    if piece_telemetry and groups.keys() & set(DRIVER_CHANNELS[2:]):
+        raise InputError("Use either six sector total powers or twelve axial piece powers in a recording.", field="samples")
+    driver_channels = _PIECE_DRIVERS if piece_telemetry else DRIVER_CHANNELS
+    driver_times = sorted({time for channel in driver_channels for time, _ in groups.get(channel, ())
                            if start < time <= duration})
     aligned_times = sorted({start, 0.0, duration, *requested, *driver_times})
     shifted_times = [time + prehistory for time in aligned_times]
@@ -644,7 +688,8 @@ def replay_kit_water(
         raise InputError("The prehistory length cannot represent distinct telemetry times at the solver clock precision.",
                          field="prehistory_duration_s")
     solver_times = dict(zip(aligned_times, shifted_times, strict=True))
-    phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold)
+    geometry = kit_water_geometry(nickel_dimensions)
+    phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry, driver_channels)
     aligned_ramp = solver_ramp = None
     flow_samples: tuple[KITTelemetrySample, ...] = ()
     if mass_flow_interpolation == "linear":
@@ -692,7 +737,11 @@ def replay_kit_water(
     pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia) if pressure_probes else None
     run = solve_kit_water_transient(
         phases, duration_s=simulation_duration, inlet_pressure_pa=inlet_pressure_pa, initial_temperature_k=initial_temperature_k,
-        electrical_heater=electrical_heater, pressure_taps=pressure_taps,
+        electrical_heater=electrical_heater, pressure_taps=pressure_taps, nickel_dimensions=nickel_dimensions,
+        nickel_wall_profile=nickel_wall_profile,
+        outlet_temperature_model=outlet_temperature_model,
+        axial_dispersion_model=axial_dispersion_model, axial_thermal_diffusivity_m2_s=axial_thermal_diffusivity_m2_s,
+        unheated_ambient_heat_transfer_coefficients_w_m2_k=unheated_ambient_heat_transfer_coefficients_w_m2_k,
         sample_times_s=[solver_times[time] for time in sorted(requested | {0.0})],
         time_step_s=time_step_s, axial_cells=axial_cells, radial_cells=radial_cells, harmonics=harmonics,
         advection_scheme=advection_scheme, angular_mixing_model=angular_mixing_model,
@@ -753,6 +802,13 @@ def replay_kit_water(
         run.film_flow_time_constant_s,
         run.pressure_friction_model,
         run.nickel_absolute_roughness_m,
+        run.nickel_wall_profile,
+        run.outlet_temperature_model,
+        run.axial_dispersion_model,
+        run.axial_thermal_diffusivity_m2_s,
+        run.unheated_ambient_heat_transfer_coefficients_w_m2_k,
+        "axial_pieces" if piece_telemetry else "sector_totals",
+        run.heater_axial_conductance_w_k,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None
@@ -773,7 +829,7 @@ def replay_kit_water(
         )
     calorimetry = () if calorimetry_gap is None else tuple(
         _recorded_calorimetry(channel, targets[channel], calorimetry_gap, groups, driver_times, solver_times,
-                              frames, inlet_pressure_pa, aligned_ramp, flow_samples)
+                              frames, inlet_pressure_pa, aligned_ramp, flow_samples, driver_channels)
         for channel in (_NICKEL_OUTLET_CHANNEL, MIXED_OUTLET_CHANNEL) if targets.get(channel)
     )
     diagnostics = (

@@ -2173,6 +2173,25 @@
                       <label><span>Nikel pürüzlülüğü (m, Colebrook)</span><input name="nickel_absolute_roughness_m" type="number" value="0" min="0" step="any" required disabled /></label>
                     </div>
                   </details>
+                  <details class="form-note">
+                    <summary>Ölçülen nikel boru çapları</summary>
+                    <div class="field-row two-columns">
+                      <label><span>İç çap (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
+                      <label><span>Dış çap (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
+                    </div>
+                  </details>
+                  <details class="form-note">
+                    <summary>Isıtılmayan uçlarda ortamla ısı geçişi</summary>
+                    <div class="field-row two-columns">
+                      <label><span>Giriş ucu (W/m²·K)</span><input name="upstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
+                      <label><span>Çıkış ucu (W/m²·K)</span><input name="downstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
+                    </div>
+                  </details>
+                  <details class="form-note">
+                    <summary>Su kalorimetrisi</summary>
+                    <label><span>Ölçülen nikel çıkış sıcaklığı (K)</span><input name="outlet_calorimetry_temperature_k" type="number" min="1" step="any" /></label>
+                    <label><span>Önceden belirlenen güç çarpanı</span><input name="heater_input_gain" type="number" min="0" step="any" placeholder="1" /></label>
+                  </details>
                   <button class="btn-primary" type="submit">Düzeneği çöz</button>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
@@ -2185,6 +2204,13 @@
                     <div><dt>Suya geçen ısı (W)</dt><dd data-key="heat_to_water_w">—</dd></div>
                     <div><dt>Ortama ısı kaybı (W)</dt><dd data-key="ambient_heat_loss_w">—</dd></div>
                   </dl></div>
+                  <div id="kit-outlet-calorimetry-result" class="result-group" hidden>
+                    <h3>Kalorimetreden hesaplanan güç</h3>
+                    <dl>
+                      <div><dt>Nominal ısıtıcı gücü (W)</dt><dd data-key="nominal_heater_input_w">—</dd></div>
+                      <div><dt>Uygulanan ortak güç çarpanı</dt><dd data-key="applied_heater_gain">—</dd></div>
+                    </dl>
+                  </div>
                   <p class="form-note" id="kit-water-mixing-result" aria-live="polite"></p>
                 </div>
               </div>
@@ -2237,6 +2263,7 @@
                       <label><span>Komşu sektör iletkenliği (W/K)</span><input name="heater_separator_conductance_w_k" type="number" min="0" step="any" value="0" required disabled /></label>
                       <label><span>PEEK ısı kapasitesi (J/K)</span><input name="heater_separator_heat_capacity_j_k" type="number" min="0" step="any" value="0" required disabled /></label>
                     </div>
+                    <label><span>Eksenel parça iletkenliği (W/K)</span><input name="heater_axial_conductance_w_k" type="number" min="0" step="any" value="0" required disabled /></label>
                   </div>
                   <div class="field-row two-columns">
                     <label><span>Isıtılan sektörler</span><select name="heater_layout"><option value="top">Üst yarı</option><option value="bottom">Alt yarı</option><option value="all">Tam çevre</option></select></label>
@@ -2251,11 +2278,35 @@
                     <label><span>Toplam süre (s)</span><input name="duration_s" type="number" value="30" min="0.25" max="450" step="any" required /></label>
                   </div>
                   <div class="field-row two-columns">
-                    <label><span>Su taşıma yöntemi</span><select name="advection_scheme"><option value="implicit_upwind">Örtük yukarı akış</option><option value="limited_remap">Korunumlu yeniden eşleme</option></select></label>
+                    <label><span>Su taşıma yöntemi</span><select name="advection_scheme"><option value="implicit_upwind">Örtük yukarı akış</option><option value="limited_remap">Korunumlu yeniden eşleme</option><option value="superbee_remap">Superbee yeniden eşleme</option></select></label>
                     <label><span>Çevresel karışım</span><select name="angular_mixing_model"><option value="kit_calibrated">KIT kalibrasyonu</option><option value="kit_buoyancy">KIT doğal taşınım</option><option value="uniform_film">Sabit film katsayısı</option><option value="specified_ratio">Özel β</option></select></label>
                   </div>
+                  <label><span>Çıkış sıcaklığı modeli</span><select name="outlet_temperature_model" disabled><option value="cell_average">Son hücrenin ortalaması</option><option value="advected_face">Çıkış kesitinden geçen su</option></select></label>
+                  <details class="form-note">
+                    <summary>Suda eksenel ısı yayılımı</summary>
+                    <div class="field-row two-columns">
+                      <label><span>Yayılım modeli</span><select name="axial_dispersion_model"><option value="constant">Sabit katsayı</option><option value="taylor">Taylor türbülans ölçeği</option></select></label>
+                      <label><span>Yayılım katsayısı (m²/s)</span><input type="number" name="axial_thermal_diffusivity_m2_s" value="0" min="0" step="any" required /></label>
+                    </div>
+                  </details>
                   <div hidden><label><span>Çevresel karışım katsayısı β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
                   <p class="form-note" id="kit-heater-contact-note" hidden>Örnek temas direnci TEL-Z-SI veri sayfasından alınmıştır. KIT arşivinde montaj ölçümü yoktur.</p>
+                  <details class="form-note">
+                    <summary>Ölçülen nikel boru çapları</summary>
+                    <div class="field-row two-columns">
+                      <label><span>İç çap (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
+                      <label><span>Dış çap (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
+                    </div>
+                    <label><span>Eksenel duvar profili</span><select name="nickel_wall_profile"><option value="drawn">Çizimdeki çap kademeleri</option><option value="uniform">Sabit duvar kalınlığı</option></select></label>
+                  </details>
+                  <details class="form-note">
+                    <summary>Isıtılmayan uçlarda ortamla ısı geçişi</summary>
+                    <label><span>Ortam sıcaklığı (K)</span><input name="ambient_temperature_k" type="number" min="1" step="any" value="293.15" required /></label>
+                    <div class="field-row two-columns">
+                      <label><span>Giriş ucu (W/m²·K)</span><input name="upstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
+                      <label><span>Çıkış ucu (W/m²·K)</span><input name="downstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
+                    </div>
+                  </details>
                   <button class="btn-primary" type="submit">Zaman serisini hesapla</button>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
@@ -2264,6 +2315,7 @@
                   <div class="result-group"><h3>Geçici rejim ve enerji dengesi</h3><dl>
                     <div><dt>Suyun ilk geçiş süresi (s)</dt><dd data-key="initial_fluid_residence_time_s">—</dd></div>
                     <div><dt>Nikel ısı kapasitesi (J/K)</dt><dd data-key="nickel_heat_capacity_j_k">—</dd></div>
+                    <div id="kit-transient-dispersion-result" hidden><dt>Suda eksenel yayılım (m²/s)</dt><dd data-key="applied_axial_diffusivity_m2_s">—</dd></div>
                     <div><dt>Duvarın depoladığı enerji (J)</dt><dd data-key="stored_wall_energy_j">—</dd></div>
                     <div><dt>En büyük enerji dengesi artığı (J)</dt><dd data-key="largest_absolute_energy_residual_j">—</dd></div>
                     <div id="kit-transient-rayleigh-result" hidden><dt>PM9 Rayleigh sayısı / deneysel eşik</dt><dd data-key="buoyancy_rayleigh_to_threshold_ratio">—</dd></div>
@@ -2271,6 +2323,7 @@
                     <div id="kit-heater-stored-result" hidden><dt>Alüminyumda depolanan enerji (J)</dt><dd data-key="stored_heater_energy_j">—</dd></div>
                     <div id="kit-heater-sector-contact-result" hidden><dt>Nikele aktarılan son güç, sektör 1–6 (W)</dt><dd data-key="contact_power_by_sector_text">—</dd></div>
                     <div id="kit-heater-separator-result" hidden><dt>Komşuya geçen güç, 1→2 … 6→1 (W)</dt><dd data-key="separator_heat_flow_text">—</dd></div>
+                    <div id="kit-heater-axial-result" hidden><dt>Eksenel ısı geçişi, giriş → çıkış, sektör 1–6 (W)</dt><dd data-key="axial_heat_flow_text">—</dd></div>
                     <div id="kit-heater-separator-energy" hidden><dt>PEEK’te depolanan enerji (J)</dt><dd data-key="stored_separator_energy_j">—</dd></div>
                   </dl></div>
                 </div>
@@ -2357,8 +2410,11 @@
                 <div class="result-group"><dl>
                   <div><dt>Elektrik gücü (W)</dt><dd id="kit-water-replay-frame-command">—</dd></div>
                   <div><dt>Nikele geçen güç (W)</dt><dd id="kit-water-replay-frame-contact">—</dd></div>
+                  <div id="kit-water-replay-piece-power" hidden><dt>Giriş ve çıkış parçası elektrik gücü (W)</dt><dd id="kit-water-replay-frame-piece-power">—</dd></div>
+                  <div id="kit-water-replay-piece-contact" hidden><dt>Giriş ve çıkış parçalarından nikele geçen güç (W)</dt><dd id="kit-water-replay-frame-piece-contact">—</dd></div>
                   <div><dt>Alüminyumda depolanan enerji (J)</dt><dd id="kit-water-replay-frame-storage">—</dd></div>
                   <div id="kit-water-replay-separator" hidden><dt>PEEK’te depolanan enerji (J)</dt><dd id="kit-water-replay-frame-separator">—</dd></div>
+                  <div id="kit-water-replay-axial" hidden><dt>Eksenel ısı geçişi, giriş → çıkış, sektör 1–6 (W)</dt><dd id="kit-water-replay-frame-axial">—</dd></div>
                   <div><dt>Seçilen kanalda model − ölçüm</dt><dd id="kit-water-replay-frame-residual">—</dd></div>
                   <div><dt>Taşınım eşiğini aşan düzlemler</dt><dd id="kit-water-replay-active-planes">—</dd></div>
                 </dl>

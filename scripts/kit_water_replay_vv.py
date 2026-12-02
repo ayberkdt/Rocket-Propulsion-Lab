@@ -231,7 +231,7 @@ def main() -> None:
                f"{abs(unbiased_energy['recorded_water_enthalpy_gain_j'] - unbiased_energy['nickel_model']['modeled_water_enthalpy_gain_j']):.1f} J "
                "compares integration of the sparse outlet samples with the solver's internal flux history."), "",
               "## Differential-pressure step verification", "",
-              ("The uniform unheated tube receives a held flow step at 0.5 s. The synthetic sensor target uses "
+              ("The isothermal unheated tube receives a held flow step at 0.5 s. The synthetic sensor target uses "
                "the analytic underdamped step response with a 1.25 Hz natural frequency and damping ratio 0.25. "
                f"The physical differential jumps to {pressure_step['points'][1]['physical_prediction']:.1f} Pa "
                f"while the indication is still {pressure_step['points'][1]['predicted']:.1f} Pa. "

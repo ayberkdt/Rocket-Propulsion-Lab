@@ -18,6 +18,32 @@ inlet, 1.120 m from the heating start. The embedded junction depth is nominally
 0.8 mm from the inner surface. Angles 90° and 270° are the upper and lower crowns.
 [Test geometry, Figs. 3.1–3.2 and E.2–E.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
 
+The steady and transient workbench panels accept measured inner and outer
+diameters in millimetres. For the three KIT APIs, set
+`"nickel_dimensions": {"inner_diameter_m": 0.01715, "outer_diameter_m": 0.0196}`
+using the instrumented portion of the tube. The outer diameter is optional
+and defaults to 19.6 mm. Python callers can pass a `KITNickelDimensions`
+instance as `nickel_dimensions` to the steady, transient, and replay solvers.
+The geometry change updates fluid area, nickel wall thickness and storage,
+heater contact area and the thermocouple junction, assuming the drawing's
+0.45 mm machining depth from the exterior. Explicit heater powers and
+recorded wattage keep their physical values. Flux inputs use the updated
+inner area. For Python power-to-flux conversion, pass
+`geometry=kit_water_geometry(nickel_dimensions)` to `kit_heater_fluxes_from_power`.
+The electrical assembly retains the 20 mm heater bore from the drawing.
+
+The transient model uses the stepped axial outer diameter from Fig. E.2.
+The two 50 mm end stubs are 20 mm across. The shoulders are 21.3 mm across,
+and the instrumented seat spans 0.640–2.153 m with a nominal 19.6 mm outer
+diameter. The last 3 mm of the seat is outside the effective heater input.
+A supplied outer diameter applies to the seat. Each step is an axial cell
+boundary. Radial shells preserve local annular mass and conductance, and axial
+links add the two adjacent half-cell thermal resistances. The geometry profile
+represents the cylindrical envelope, with the individual sensor grooves
+and end chamfers omitted. Set `nickel_wall_profile="uniform"` in the transient
+or replay solver to compare with a constant wall thickness.
+[Drawing, Fig. E.2](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=247) · [Volume and transient checks](../verification/kit_water_axial_wall/summary.md)
+
 The model reports the embedded temperatures and the temperatures at the same
 angles on the inner surface. The archived PM9 wall reference has already been
 reduced to the inner surface by the experimenters. The published pressure
@@ -32,8 +58,9 @@ static velocity-head change. The static mixer downstream of the taps lies
 outside these pressure balances. [Thesis §3.4, p. 47](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
 
 The API also applies the documented straight-length reduction to the virtual
-pressure measurement. It uses the mean heated-span bulk state, 1.5 µm roughness
-in nickel, and 40 µm in the stainless lengths. The input adapter roughness and
+pressure measurement. It uses the mean heated-span bulk state, the drawing's
+17.1 mm nickel bore, 1.5 µm roughness in nickel, and 40 µm in the stainless lengths.
+The input adapter roughness and
 local-loss coefficients control the forward raw prediction. The published-style
 subtraction uses the thesis roughness values and straight friction only. The
 result always reports the nickel-only reduction. The virtual full tap reduction
@@ -45,6 +72,13 @@ in metres and is used with Colebrook. Filonenko remains the default based on
 the isothermal comparison. The underlying smooth-pipe heat-transfer correlation
 is held fixed across these hydraulic options. The pressure-law controls and
 nickel-only reduction are available in the workbench.
+
+An effective bore fitted only to four high-flow isothermal points cuts the
+held-out heated pressure MAE from 136 to 54 Pa with Filonenko. Only two of the
+17 heated points enter the reported pressure intervals and the lower-Reynolds
+isothermal MAE rises. The fit reinforces the need for independently measured
+dimensions, raw tap pressure, and flow calibration. The drawing diameter
+remains the default. [Bore sensitivity and holdout results](../verification/kit_water_bore/summary.md)
 
 ## Coupled calculation
 
@@ -192,6 +226,46 @@ the existing heater inputs and set the corresponding exterior boundary
 with `ambient_temperature_k` and `ambient_heat_transfer_coefficient_w_m2_k`.
 [Grouped experimental checks and coefficients](../verification/kit_water_heat_budget/summary.md)
 
+### Unheated exterior heat exchange
+
+Set `unheated_ambient_heat_transfer_coefficients_w_m2_k` to two effective
+exterior coefficients in upstream, downstream order. The coefficients use
+the shared `ambient_temperature_k`. By default both are zero. The steady
+solver uses the drawing's area-equivalent outer diameter for each span.
+The transient solver uses the actual outer area of each mesh cell and permits
+axial heat conduction through the span boundaries. The heated-span
+`ambient_heat_transfer_coefficient_w_m2_k` remains a separate boundary.
+The steady outputs include signed end losses and net heat into water over
+the full nickel tube. A negative loss denotes heat entering from the environment.
+
+The 48 low-flow top and bottom water records compare the nominal heater
+setting, a trial end exchange and heater input inferred from outlet calorimetry.
+The PM9 angular residual remains sensitive to the heat distribution, water-side
+mixing and experimental wall reduction. The archived outlet is measured after
+the mixer, and the installed end coefficients and ambient temperatures were
+unavailable for the comparison.
+[End exchange and PM9 comparison](../verification/kit_water_unheated_exterior/summary.md) · [KIT sensor layout and calorimetry, §3.1 and §3.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136)
+
+### Outlet calorimetry
+
+In the steady model, enter `outlet_calorimetry_temperature_k` to estimate a
+common heater gain from measured inlet temperature, mass flow and nickel-exit
+temperature. Start with a positive nominal heater allocation. The inverse
+solve retains the six sector proportions and the angular calibration selected
+at the nominal setting. It includes configured heated and unheated ambient
+exchange in the forward thermal balance. PM9 and pressure readings stay outside
+the inference. The fitted heater power is the effective boundary input for
+this model and includes the assumed thermal boundaries.
+
+The result's `outlet_calorimetry` reports the measured target, the numerical
+temperature residual, nominal heater power, inferred gain, and number of
+heated and downstream evaluations. Set `heater_input_gain` on a later steady
+request to apply a previously fitted gain without supplying an outlet
+temperature. Both options are on the **Su kalorimetrisi** panel in the workbench.
+The V&V includes predictions for withheld nominal inlet groups that share
+the same apparatus.
+[Workbook inversion and inlet holdouts](../verification/kit_water_outlet_calorimetry/summary.md)
+
 The pressure comparison also uses 17 isothermal water points recovered from the
 vector markers and error bars in thesis Fig. 3.10. The Reynolds numbers come
 from the plotted Blasius abscissa. The 185 heated points provide a complementary
@@ -294,7 +368,8 @@ and error bars from the same thesis PDF using PyMuPDF.
 The KIT performance benchmark exercises the direct transient route, an electrical
 replay with a pressure sensor, and an electrical transient with PEEK heat
 storage. It measures warmed calls and checks the complete serialized response
-for repeatability.
+for repeatability. The published performance result uses the uniform wall
+revision. Run both benchmark variants with the same axial geometry.
 [Benchmark commands and comparison](../verification/kit_water_performance/summary.md)
 
 ## Transient replay
@@ -333,12 +408,19 @@ The default maximum integration step is 0.125 s.
 [Nickel 201 properties, Table 29](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf)
 · [Jackson, Büyükalaca and He, measured water-flow ramps](https://doi.org/10.1016/S0142-727X(98)10056-5)
 
-The water transport selector offers implicit upwind and conservative limited
-remapping. The default `implicit_upwind` stays available as the KIT baseline.
-`limited_remap` translates a piecewise-linear enthalpy reconstruction in water
-mass coordinates before and after the implicit wall heat step. The limiter
-bounds reconstructed slopes near steep fronts. The mass integral determines
+The water transport selector offers implicit upwind, centered limited remapping
+and Superbee remapping. The default is `implicit_upwind`.
+`limited_remap` and `superbee_remap` translate bounded piecewise-linear
+enthalpy profiles in water mass coordinates before and after the implicit wall
+heat step. Superbee reconstructs sharper monotone fronts. Both schemes integrate
 the translated energy and net energy leaving the pipe for each half step.
+[Limiter comparison and measured water cases](../verification/kit_water_transport_limiter/summary.md)
+
+With either remap scheme, set `outlet_temperature_model="advected_face"` to sample
+the temperature of the water crossing the exit at the final advective half-step.
+The default `cell_average` samples the last bulk cell. Both observations use the
+same resolved thermal and pressure states. [Outlet transport V&V](../verification/kit_water_outlet_observation/summary.md)
+
 The shared transport and wall kernel was compared with 2,471 measured outlet
 water temperatures and 4,763 pipe temperatures from four University of Liège
 steel-pipe tests. The report includes separate error results for each flow
@@ -353,6 +435,25 @@ The report separates the shift in midpoint from the change in front width.
 The V&V compares time and mesh refinement, energy balance at every integration
 step and six archived steady limits. A synchronized KIT run is required to
 validate the predicted transient time histories. [Transient V&V](../verification/kit_water_transient/summary.md)
+
+### Axial water heat dispersion
+
+The transient solver can exchange specific enthalpy between neighboring water
+cells. It computes the face flux with the fixed water mass per metre,
+diffusivity and distance between cell centers. The flux enters both cells
+with opposite signs in the same implicit solve as water and wall energy.
+The inlet and outlet have zero dispersive flux. Each advective method still
+accounts for the energy carried through the open ends.
+
+The default constant diffusivity is zero. Set
+`axial_thermal_diffusivity_m2_s` for a measured constant coefficient, or
+choose `axial_dispersion_model="taylor"` for a sensitivity calculation. The
+Taylor trial uses `10.1 × radius × friction velocity`, with smooth-pipe
+Filonenko friction and a mass-weighted bulk temperature before the implicit
+step. This scale was derived for asymptotic tracer dispersion. The KIT water
+residence time in the V&V case is shorter than the experimental development
+scale, and the installed thermal dispersion coefficient is unavailable.
+[Taylor's tracer study](https://doi.org/10.1098/rspa.1954.0130) · [Development-time measurements](https://doi.org/10.1017/S0022112077001682) · [Closed diffusion and Liège V&V](../verification/kit_water_axial_dispersion/summary.md)
 
 ### Flow ramps and inertial pressure
 
@@ -481,15 +582,29 @@ The model gives each sector two 755 mm aluminum bodies, using Fig. E.7 and the
 annular profile, 20 mm bore, 90 mm outer diameter and six rounded longitudinal
 slots. Applying 2,710 kg/m³ and 897 J/(kg·K) gives an estimated capacity of about
 3,277 J/K per two-piece sector. Small machining details, resistive elements,
-and their covers are omitted from this estimate. A sector's electrical command
-is split evenly between its two axial pieces. [Dimensions, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Alloy data](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf)
+and their covers are omitted from this estimate. A sector's total electrical
+command splits evenly between its two axial pieces. An electrical stage can
+also supply `heater_powers_by_piece_w` as two rows of six nonnegative watts,
+ordered upstream then downstream. The procedure in the thesis describes
+sector-level control. Use piece commands when suitable measurements are
+available or to test axial power sensitivity.
+[Dimensions, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Alloy data](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf) · [Power-allocation V&V](../verification/kit_water_heater_pieces/summary.md)
 
 Each aluminum body has one temperature. Its bidirectional heat exchange uses
 the circumferential and axial average of the corresponding nickel contact
 surface. The implicit step solves all twelve contact powers together. The
-result includes individual body temperatures, signed contact power by sector
-and separate stored and lost energy for the aluminum. The total energy residual
+result includes individual body temperatures, commanded and signed contact
+power by axial piece, contact power by sector, and separate stored and lost
+energy for the aluminum. The total energy residual
 includes water enthalpy, nickel storage, aluminum storage and both ambient losses.
+
+**Eksenel parça iletkenliği** or `heater_axial_conductance_w_k` adds an
+effective thermal link, in W/K, between the two bodies of each sector. The
+implicit step solves it together with the nickel contact and PEEK exchange.
+Positive `axial_heat_flow_by_sector_w` means heat moves from the upstream
+body to the downstream body. The link redistributes heat inside the assembly.
+It defaults to zero because the archived drawing does not quantify the
+installed joint conductance.
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional

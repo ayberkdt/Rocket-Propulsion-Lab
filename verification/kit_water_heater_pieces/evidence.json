@@ -1,0 +1,124 @@
+{
+  "duration_s": 1800.0,
+  "sample_interval_s": 30.0,
+  "cases": [
+    {
+      "layout": "top",
+      "worksheet_row": 60,
+      "reported_reynolds": 4698.132838846067,
+      "power_w": 3481.7351005241135,
+      "measured_outlet_k": 315.93072560231764,
+      "measured_pm9_mean_k": 341.43944924956725,
+      "equal_allocation_outlet_difference_k": 0.0,
+      "cases": {
+        "0.4": {
+          "outlet_k": 315.9248901738716,
+          "pm4_mean_inner_k": 329.2638633492089,
+          "pm9_mean_inner_k": 347.47903927754123,
+          "max_pm9_drift_in_final_interval_k": 0.0022273195251045763,
+          "maximum_energy_residual_j": 2.996763214468956e-06,
+          "delivered_electrical_energy_j": 6267123.180943427,
+          "commands_w": [
+            1392.6940402096457,
+            2089.0410603144683
+          ],
+          "contact_w": [
+            1392.2427497780723,
+            2088.4013349370507
+          ]
+        },
+        "0.5": {
+          "outlet_k": 315.92456655436223,
+          "pm4_mean_inner_k": 336.21268678479964,
+          "pm9_mean_inner_k": 342.15673476000404,
+          "max_pm9_drift_in_final_interval_k": 0.0024893629026223607,
+          "maximum_energy_residual_j": 6.095157004892826e-06,
+          "delivered_electrical_energy_j": 6267123.180943427,
+          "commands_w": [
+            1740.8675502620567,
+            1740.8675502620567
+          ],
+          "contact_w": [
+            1740.4455514129656,
+            1740.1371880767622
+          ]
+        },
+        "0.6": {
+          "outlet_k": 315.92423787626524,
+          "pm4_mean_inner_k": 342.90925328371804,
+          "pm9_mean_inner_k": 336.87228570097824,
+          "max_pm9_drift_in_final_interval_k": 0.0027573393151669734,
+          "maximum_energy_residual_j": 5.21272886544466e-06,
+          "delivered_electrical_energy_j": 6267123.180943427,
+          "commands_w": [
+            2089.0410603144683,
+            1392.6940402096457
+          ],
+          "contact_w": [
+            2088.650616934154,
+            1391.8696737404698
+          ]
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "worksheet_row": 28,
+      "reported_reynolds": 5000.9474421373925,
+      "power_w": 1753.810324099811,
+      "measured_outlet_k": 305.5838348190643,
+      "measured_pm9_mean_k": 318.94475194759525,
+      "equal_allocation_outlet_difference_k": 0.0,
+      "cases": {
+        "0.4": {
+          "outlet_k": 305.58205242367364,
+          "pm4_mean_inner_k": 311.8772706107004,
+          "pm9_mean_inner_k": 321.2250641566772,
+          "max_pm9_drift_in_final_interval_k": 0.0008593227452706742,
+          "maximum_energy_residual_j": 1.066247932612896e-06,
+          "delivered_electrical_energy_j": 3156858.5833796295,
+          "commands_w": [
+            701.5241296399245,
+            1052.2861944598865
+          ],
+          "contact_w": [
+            701.3972836940833,
+            1052.0228665287307
+          ]
+        },
+        "0.5": {
+          "outlet_k": 305.58191930398567,
+          "pm4_mean_inner_k": 315.15870116887595,
+          "pm9_mean_inner_k": 318.6208519208544,
+          "max_pm9_drift_in_final_interval_k": 0.0009363195349010311,
+          "maximum_energy_residual_j": 1.5364494174718857e-06,
+          "delivered_electrical_energy_j": 3156858.5833796295,
+          "commands_w": [
+            876.9051620499055,
+            876.9051620499055
+          ],
+          "contact_w": [
+            876.7742948024377,
+            876.6161171068893
+          ]
+        },
+        "0.6": {
+          "outlet_k": 305.5817966403548,
+          "pm4_mean_inner_k": 318.37599086766613,
+          "pm9_mean_inner_k": 316.017611169476,
+          "max_pm9_drift_in_final_interval_k": 0.0010129479544502829,
+          "maximum_energy_residual_j": 2.177082933485508e-06,
+          "delivered_electrical_energy_j": 3156858.583379629,
+          "commands_w": [
+            1052.2861944598865,
+            701.5241296399245
+          ],
+          "contact_w": [
+            1052.153931038629,
+            701.2090411930774
+          ]
+        }
+      }
+    }
+  ]
+}

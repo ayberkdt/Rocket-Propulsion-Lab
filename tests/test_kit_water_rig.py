@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import mean
 
 from rocket_propulsion.api.routes import dispatch_calculation
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.heat_transfer.annular_wall import LinearWallConductivity, SectorHeatedWall
 from rocket_propulsion.heat_transfer.convection import colebrook_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_rig import (
@@ -324,6 +324,94 @@ class KitWaterRigTests(unittest.TestCase):
         root_inverse = 1.0 / sqrt(factor)
         self.assertAlmostEqual(root_inverse, -2.0 * log10(rel / 3.71 + 2.51 * root_inverse / re), places=11)
         self.assertAlmostEqual(factor, thermal["stations"][0]["darcy_friction_factor"], delta=1e-7)
+
+    def test_measured_nickel_dimensions_preserve_power_and_archival_pressure_reduction(self) -> None:
+        api = "/api/v1/kit-water-rig"
+        controls = {"heater_powers_w": [100, 200, 300, 400, 500, 600], "mass_flow_kg_s": 0.48,
+                    "cells": 8, "harmonics": 8}
+        nominal = dispatch_calculation(api, controls)
+        self.assertEqual(nominal, dispatch_calculation(api, controls | {
+            "nickel_dimensions": {"inner_diameter_m": 0.0171, "outer_diameter_m": 0.0196},
+        }))
+        measured = dispatch_calculation(api, controls | {
+            "nickel_dimensions": {"inner_diameter_m": 0.0173, "outer_diameter_m": 0.0195},
+        })
+        self.assertAlmostEqual(measured["geometry"]["wall_thickness_m"], 0.0011)
+        self.assertAlmostEqual(measured["planes"][8]["embedded_thermocouples"][0]["depth_from_inner_surface_m"], 0.00065)
+        self.assertAlmostEqual(measured["heater_input_w"], 2100.0)
+        self.assertLess(measured["nickel_span_pressure_drop_pa"], nominal["nickel_span_pressure_drop_pa"])
+        self.assertAlmostEqual(measured["pressure_reduction"]["nickel_straight_subtraction_pa"],
+                               nominal["pressure_reduction"]["nickel_straight_subtraction_pa"], delta=0.01)
+        for bad_dimensions in ({}, {"inner_diameter_m": 0.019}, {"inner_diameter_m": True},
+                               {"inner_diameter_m": 0.017, "extra": 1}):
+            with self.subTest(bad_dimensions=bad_dimensions), self.assertRaises(InputError):
+                dispatch_calculation(api, controls | {"nickel_dimensions": bad_dimensions})
+
+    def test_unheated_exterior_boundary_can_add_and_remove_heat_in_the_same_run(self) -> None:
+        api = "/api/v1/kit-water-rig"
+        args = {"inlet_temperature_k": 290.0, "ambient_temperature_k": 293.15, "mass_flow_kg_s": 0.12,
+                "heater_flux_w_m2": 46000.0, "cells": 12, "harmonics": 8}
+        name = "unheated_ambient_heat_transfer_coefficients_w_m2_k"
+        baseline = dispatch_calculation(api, args)
+        self.assertEqual(baseline, dispatch_calculation(api, args | {name: [0.0, 0.0]}))
+        config = dispatch_calculation(api, args | {name: [30.0, 45.0]})
+        upstream, downstream = config["unheated_ambient_heat_loss_w"]
+        self.assertLess(upstream, 0.0)
+        self.assertGreater(downstream, 0.0)
+        self.assertAlmostEqual(config["heater_input_w"], config["nickel_span_heat_to_water_w"] + upstream + downstream,
+                               delta=1e-6)
+        self.assertGreater(config["heated_section"]["inlet"]["temperature_k"], baseline["heated_section"]["inlet"]["temperature_k"])
+        for invalid in ([], [1.0], [10.0, -1.0], "10,20"):
+            with self.subTest(coefficient=invalid), self.assertRaises(InputError):
+                dispatch_calculation(api, args | {name: invalid})
+
+    def test_outlet_calorimetry_recovers_the_heater_gain_with_known_end_exchange(self) -> None:
+        api = "/api/v1/kit-water-rig"
+        common = {"inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12, "heater_layout": "top",
+                  "unheated_ambient_heat_transfer_coefficients_w_m2_k": [25.0, 45.0],
+                  "cells": 16, "harmonics": 8}
+        nominal = dispatch_calculation(api, common | {"heater_flux_w_m2": 46000.0})
+        expected = dispatch_calculation(api, common | {
+            "heater_flux_w_m2": 0.8 * 46000.0, "angular_mixing_model": "specified_ratio",
+            "angular_fluid_mixing_ratio": nominal["angular_fluid_mixing_ratio"],
+        })
+        target = expected["downstream_unheated"]["outlet"]["temperature_k"]
+        fitted = dispatch_calculation(api, common | {
+            "heater_flux_w_m2": 46000.0, "outlet_calorimetry_temperature_k": target,
+        })
+        self.assertIsNone(nominal["outlet_calorimetry"])
+        fit = fitted["outlet_calorimetry"]
+        self.assertAlmostEqual(fit["applied_heater_gain"], 0.8, delta=2e-7)
+        self.assertAlmostEqual(fit["residual_k"], 0.0, delta=2e-6)
+        self.assertEqual(fit["nominal_heater_input_w"], nominal["heater_input_w"])
+        self.assertEqual(fitted["angular_fluid_mixing_ratio"], 0.38)
+        self.assertAlmostEqual(fitted["heater_input_w"], expected["heater_input_w"], delta=1e-3)
+        self.assertEqual(fitted["heater_fluxes_w_m2"][3:], [0.0, 0.0, 0.0])
+        self.assertAlmostEqual(fitted["planes"][8]["inner_surface"][3]["temperature_k"],
+                               expected["planes"][8]["inner_surface"][3]["temperature_k"], delta=3e-6)
+        applied = dispatch_calculation(api, common | {"heater_flux_w_m2": 46000.0,
+                                                      "heater_input_gain": fit["applied_heater_gain"]})
+        self.assertEqual(applied["planes"], fitted["planes"])
+        self.assertEqual(applied["heater_input_w"], fitted["heater_input_w"])
+        self.assertIsNone(applied["outlet_calorimetry"])
+
+    def test_outlet_calorimetry_rejects_unreachable_or_unidentifiable_targets(self) -> None:
+        api = "/api/v1/kit-water-rig"
+        name = "outlet_calorimetry_temperature_k"
+        controls = {"heater_flux_w_m2": 46000.0, "inlet_temperature_k": 292.0, "cells": 8, "harmonics": 8}
+        for updates, error in (({name: 285.0}, InputError), ({name: 500.0}, DomainError),
+                               ({name: 292.0, "heater_flux_w_m2": 0.0}, InputError)):
+            with self.subTest(updates=updates), self.assertRaises(error) as raised:
+                dispatch_calculation(api, controls | updates)
+            self.assertEqual(raised.exception.field, name)
+        unheated = dispatch_calculation(api, controls | {"heater_flux_w_m2": 0.0})
+        target = unheated["downstream_unheated"]["outlet"]["temperature_k"]
+        fit = dispatch_calculation(api, controls | {name: target})
+        self.assertEqual(fit["heater_input_w"], 0.0)
+        self.assertEqual(fit["outlet_calorimetry"]["applied_heater_gain"], 0.0)
+        for gain_options in ({"heater_input_gain": -0.1}, {"heater_input_gain": 1.0, name: target}):
+            with self.subTest(options=gain_options), self.assertRaises(InputError):
+                dispatch_calculation(api, controls | gain_options)
 
     def test_isothermal_chart_fixture_has_resolved_water_points(self) -> None:
         fixture = json.loads((FIXTURES / "kit_isothermal_friction.json").read_text(encoding="utf-8"))

@@ -11,6 +11,6 @@ Each heated run starts cold and receives constant heat for 60 s. The inferred he
 | colebrook smooth | 3.35% | 0.003 Pa | +123.7 Pa | +112.9 Pa | 0/17 |
 | colebrook 1p5 um | 3.43% | 0.002 Pa | +166.3 Pa | +176.4 Pa | 0/17 |
 
-The maximum outlet mismatch is 0.0015 K. During the final 30 s, heated pressure changes by at most 1.62e-08 Pa. Changing the Darcy law changes the outlet by at most 0 K. The maximum energy residual is 1.43e-07 J. These checks exercise the transient implementation at measured steady water endpoints. Synchronized transient measurements remain necessary for testing pressure and sensor dynamics on the installed rig.
+The maximum outlet mismatch is 0.0015 K. During the final 30 s, heated pressure changes by at most 3e-08 Pa. Changing the Darcy law changes the outlet by at most 0 K. The maximum energy residual is 1.75e-07 J. These checks exercise the transient implementation at measured steady water endpoints. Synchronized transient measurements remain necessary for testing pressure and sensor dynamics on the installed rig.
 
 [Isothermal and reduction method in the thesis](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Heated water workbook](https://doi.org/10.35097/1421)

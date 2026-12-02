@@ -1,0 +1,859 @@
+{
+  "cells": 24,
+  "reynolds_split": 30000,
+  "figure_source": {
+    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+    "sha256": "a4861555fb6d60fac678437f61355ea91cbca9e409cf1699d7f99c5cb3960b91",
+    "printed_page": 60,
+    "pdf_page": 78,
+    "figure": "3.10, upper panel, blue water series",
+    "bulk_temperature_k": 293.15,
+    "horizontal_axis": "Darcy factor from Eq. (2.22), inverted to infer Reynolds number",
+    "vertical_axis": "Experimental Darcy friction factor",
+    "one_figure_coordinate_step_pt": 0.24
+  },
+  "variants": {
+    "filonenko": {
+      "fitted_bore_mm": 17.15415077313144,
+      "scores": {
+        "calibration": {
+          "nominal_pa": {
+            "count": 4,
+            "bias_pa": 90.88909873904277,
+            "mae_pa": 90.88909873904277,
+            "within_band": 4
+          },
+          "fitted_pa": {
+            "count": 4,
+            "bias_pa": 1.6383945421350745,
+            "mae_pa": 15.08233605526425,
+            "within_band": 4
+          }
+        },
+        "isothermal_holdout": {
+          "nominal_pa": {
+            "count": 13,
+            "bias_pa": -10.671180613270003,
+            "mae_pa": 18.92065553136368,
+            "within_band": 13
+          },
+          "fitted_pa": {
+            "count": 13,
+            "bias_pa": -39.32708818523556,
+            "mae_pa": 39.32708818523556,
+            "within_band": 13
+          }
+        },
+        "heated_holdout": {
+          "nominal_pa": {
+            "count": 17,
+            "bias_pa": 135.5774901766676,
+            "mae_pa": 135.5774901766676,
+            "within_band": 0
+          },
+          "fitted_pa": {
+            "count": 17,
+            "bias_pa": 53.47328865952659,
+            "mae_pa": 53.47328865952659,
+            "within_band": 2
+          }
+        }
+      },
+      "isothermal_runs": [
+        {
+          "reynolds": 4213.5187555401035,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.056688523576680756,
+          "reference_pa": 112.57787359316602,
+          "band_pa": 22.94582750497046,
+          "nominal_pa": 111.37094570240973,
+          "fitted_pa": 108.98808269437757
+        },
+        {
+          "reynolds": 6238.176522280812,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.08392819336423775,
+          "reference_pa": 223.1861890020951,
+          "band_pa": 29.862909818337272,
+          "nominal_pa": 215.25947793462225,
+          "fitted_pa": 210.61500840570804
+        },
+        {
+          "reynolds": 8345.526345565338,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.11228039898442273,
+          "reference_pa": 368.5040191552293,
+          "band_pa": 37.9756664631663,
+          "nominal_pa": 352.6800570478262,
+          "fitted_pa": 345.0285316076578
+        },
+        {
+          "reynolds": 10327.924312836903,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.13895150701219106,
+          "reference_pa": 530.9780822498931,
+          "band_pa": 46.31264494109134,
+          "nominal_pa": 507.51499179097186,
+          "fitted_pa": 496.46326549786033
+        },
+        {
+          "reynolds": 12404.87669893251,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.16689474665056117,
+          "reference_pa": 722.505776440556,
+          "band_pa": 54.38211272718011,
+          "nominal_pa": 695.0375915577954,
+          "fitted_pa": 679.8566734643439
+        },
+        {
+          "reynolds": 14391.648041206174,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.19362469390186213,
+          "reference_pa": 924.3726588006064,
+          "band_pa": 62.74028587505152,
+          "nominal_pa": 897.7237720555602,
+          "fitted_pa": 878.0699541333868
+        },
+        {
+          "reynolds": 16605.22014206719,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.2234060100674425,
+          "reference_pa": 1183.2646995725138,
+          "band_pa": 75.17254681538145,
+          "nominal_pa": 1149.4985791623178,
+          "fitted_pa": 1124.277962240924
+        },
+        {
+          "reynolds": 18603.714475478497,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.25029367800258323,
+          "reference_pa": 1429.310234489977,
+          "band_pa": 87.36606650767614,
+          "nominal_pa": 1399.6456175077242,
+          "fitted_pa": 1368.885080036819
+        },
+        {
+          "reynolds": 20665.733427296156,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.2780360037753076,
+          "reference_pa": 1690.4068160146137,
+          "band_pa": 94.87027945233945,
+          "nominal_pa": 1679.8925729154662,
+          "fitted_pa": 1642.9167991043878
+        },
+        {
+          "reynolds": 22743.7420026449,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3059934533443442,
+          "reference_pa": 2000.442723058627,
+          "band_pa": 88.7921916491266,
+          "nominal_pa": 1984.5785317624645,
+          "fitted_pa": 1940.8368449013487
+        },
+        {
+          "reynolds": 24780.361709940767,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3333940586322576,
+          "reference_pa": 2300.344997904443,
+          "band_pa": 117.80648221501775,
+          "nominal_pa": 2304.4596177038484,
+          "fitted_pa": 2253.6063514145726
+        },
+        {
+          "reynolds": 26710.4206275708,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.35936099904579993,
+          "reference_pa": 2607.79618217371,
+          "band_pa": 129.66867441430327,
+          "nominal_pa": 2626.6913121237594,
+          "fitted_pa": 2568.666833067805
+        },
+        {
+          "reynolds": 28832.09944057851,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3879059863572221,
+          "reference_pa": 2971.3900444531096,
+          "band_pa": 151.08773792002697,
+          "nominal_pa": 3002.0018816712636,
+          "fitted_pa": 2935.616763931286
+        },
+        {
+          "reynolds": 31168.68751568302,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.41934235483437493,
+          "reference_pa": 3384.2296359827174,
+          "band_pa": 166.75974164492357,
+          "nominal_pa": 3440.483678139919,
+          "fitted_pa": 3364.3208893981787
+        },
+        {
+          "reynolds": 33299.130680703995,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4480052574096333,
+          "reference_pa": 3784.3073317923236,
+          "band_pa": 179.13844637105538,
+          "nominal_pa": 3862.9196974156544,
+          "fitted_pa": 3777.328195350604
+        },
+        {
+          "reynolds": 35135.90185898688,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4727171080708297,
+          "reference_pa": 4138.508620098115,
+          "band_pa": 199.44595029723826,
+          "nominal_pa": 4244.2293632032015,
+          "fitted_pa": 4150.120380547201
+        },
+        {
+          "reynolds": 36597.16929282339,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4923769454136585,
+          "reference_pa": 4435.8067807420875,
+          "band_pa": 216.38044109107858,
+          "nominal_pa": 4558.77602481264,
+          "fitted_pa": 4457.6364814878
+        }
+      ],
+      "heated_runs": [
+        {
+          "source_row": 14,
+          "reynolds": 30569.633548013433,
+          "reference_pa": 3452.8536,
+          "band_pa": 14.270509685649303,
+          "nominal_pa": 3564.141880009754,
+          "fitted_pa": 3484.4715528885126,
+          "outlet_target_k": 292.31830111009725,
+          "fitted_outlet_k": 292.3183011241858,
+          "net_water_heat_change_w": 0.032355901592836744,
+          "pm9_inner_mean_change_k": 0.015138494226164312
+        },
+        {
+          "source_row": 15,
+          "reynolds": 34875.81412462983,
+          "reference_pa": 4362.9862,
+          "band_pa": 15.060858393417925,
+          "nominal_pa": 4535.404463433892,
+          "fitted_pa": 4433.9471467523945,
+          "outlet_target_k": 292.0346349535865,
+          "fitted_outlet_k": 292.0346349767216,
+          "net_water_heat_change_w": 0.047239487959359394,
+          "pm9_inner_mean_change_k": 0.013544474297759734
+        },
+        {
+          "source_row": 25,
+          "reynolds": 30543.253196839443,
+          "reference_pa": 3335.82019,
+          "band_pa": 14.171407173281812,
+          "nominal_pa": 3448.275409303716,
+          "fitted_pa": 3370.8633691438913,
+          "outlet_target_k": 293.20935731215326,
+          "fitted_outlet_k": 293.20935732514897,
+          "net_water_heat_change_w": 0.03096743812693603,
+          "pm9_inner_mean_change_k": 0.021296964359521553
+        },
+        {
+          "source_row": 26,
+          "reynolds": 35298.304545020146,
+          "reference_pa": 4325.1198,
+          "band_pa": 15.027329734304756,
+          "nominal_pa": 4499.659975100056,
+          "fitted_pa": 4398.610296661773,
+          "outlet_target_k": 292.82796090788895,
+          "fitted_outlet_k": 292.8279609304871,
+          "net_water_heat_change_w": 0.046991650269774254,
+          "pm9_inner_mean_change_k": 0.018868141622249368
+        },
+        {
+          "source_row": 34,
+          "reynolds": 30582.286740570635,
+          "reference_pa": 3193.65802,
+          "band_pa": 14.051790510741283,
+          "nominal_pa": 3307.591647883155,
+          "fitted_pa": 3232.8977434666476,
+          "outlet_target_k": 294.4547317511032,
+          "fitted_outlet_k": 294.45473176283866,
+          "net_water_heat_change_w": 0.029325802205676155,
+          "pm9_inner_mean_change_k": 0.0293623234810525
+        },
+        {
+          "source_row": 35,
+          "reynolds": 35665.36575623082,
+          "reference_pa": 4253.3935,
+          "band_pa": 14.963968408827965,
+          "nominal_pa": 4441.73465283173,
+          "fitted_pa": 4341.470308715829,
+          "outlet_target_k": 293.7335997333336,
+          "fitted_outlet_k": 293.7335997551326,
+          "net_water_heat_change_w": 0.04648596030983754,
+          "pm9_inner_mean_change_k": 0.025766361001331006
+        },
+        {
+          "source_row": 41,
+          "reynolds": 30080.299306599904,
+          "reference_pa": 2316.0557,
+          "band_pa": 13.335278187172735,
+          "nominal_pa": 2380.960636090691,
+          "fitted_pa": 2327.7866562683903,
+          "outlet_target_k": 300.6111375868916,
+          "fitted_outlet_k": 300.6111375915907,
+          "net_water_heat_change_w": 0.017127959610661492,
+          "pm9_inner_mean_change_k": 0.016148584603172367
+        },
+        {
+          "source_row": 42,
+          "reynolds": 35221.11816520233,
+          "reference_pa": 3054.0378,
+          "band_pa": 13.935320408288613,
+          "nominal_pa": 3169.7145716729465,
+          "fitted_pa": 3098.853429573078,
+          "outlet_target_k": 300.26196377111336,
+          "fitted_outlet_k": 300.261963779614,
+          "net_water_heat_change_w": 0.026853523225781828,
+          "pm9_inner_mean_change_k": 0.014130524893630536
+        },
+        {
+          "source_row": 43,
+          "reynolds": 39913.35041151299,
+          "reference_pa": 3808.8764,
+          "band_pa": 14.575663214434561,
+          "nominal_pa": 3977.265808033616,
+          "fitted_pa": 3888.273677139512,
+          "outlet_target_k": 300.00533689064554,
+          "fitted_outlet_k": 300.0053369042398,
+          "net_water_heat_change_w": 0.03835550812937072,
+          "pm9_inner_mean_change_k": 0.012677052931508115
+        },
+        {
+          "source_row": 44,
+          "reynolds": 41887.900901499,
+          "reference_pa": 4148.1029,
+          "band_pa": 14.871289747386792,
+          "nominal_pa": 4339.687712930327,
+          "fitted_pa": 4242.55202548218,
+          "outlet_target_k": 299.92035111568816,
+          "fitted_outlet_k": 299.9203511320061,
+          "net_water_heat_change_w": 0.04398490731500715,
+          "pm9_inner_mean_change_k": 0.01214490211282282
+        },
+        {
+          "source_row": 53,
+          "reynolds": 34840.53580607182,
+          "reference_pa": 2932.5709,
+          "band_pa": 13.834717918196512,
+          "nominal_pa": 3029.774704192995,
+          "fitted_pa": 2961.808582706479,
+          "outlet_target_k": 301.1562339027393,
+          "fitted_outlet_k": 301.15623391040333,
+          "net_water_heat_change_w": 0.025171667460199387,
+          "pm9_inner_mean_change_k": 0.020063461161782925
+        },
+        {
+          "source_row": 54,
+          "reynolds": 39695.20808253037,
+          "reference_pa": 3708.67821,
+          "band_pa": 14.489260171471953,
+          "nominal_pa": 3852.4494264970836,
+          "fitted_pa": 3765.9796332411856,
+          "outlet_target_k": 300.7674500989797,
+          "fitted_outlet_k": 300.76745011161915,
+          "net_water_heat_change_w": 0.036690085871669,
+          "pm9_inner_mean_change_k": 0.017976739185257884
+        },
+        {
+          "source_row": 55,
+          "reynolds": 42122.76201359284,
+          "reference_pa": 4124.7878,
+          "band_pa": 14.850846173917294,
+          "nominal_pa": 4295.470111041386,
+          "fitted_pa": 4199.029418035634,
+          "outlet_target_k": 300.6089537137303,
+          "fitted_outlet_k": 300.60895372955616,
+          "net_water_heat_change_w": 0.04351865469925542,
+          "pm9_inner_mean_change_k": 0.017080498834957325
+        },
+        {
+          "source_row": 60,
+          "reynolds": 30414.076149623073,
+          "reference_pa": 2199.4299,
+          "band_pa": 13.243050266009703,
+          "nominal_pa": 2257.564677833847,
+          "fitted_pa": 2206.6721453414143,
+          "outlet_target_k": 303.0893129016553,
+          "fitted_outlet_k": 303.0893129057234,
+          "net_water_heat_change_w": 0.016013542701330152,
+          "pm9_inner_mean_change_k": 0.031023995898806334
+        },
+        {
+          "source_row": 61,
+          "reynolds": 35492.05422953097,
+          "reference_pa": 2920.4974,
+          "band_pa": 13.824752295879897,
+          "nominal_pa": 3026.888823945439,
+          "fitted_pa": 2958.6630899417405,
+          "outlet_target_k": 302.2977534725596,
+          "fitted_outlet_k": 302.2977534800834,
+          "net_water_heat_change_w": 0.02534124544945371,
+          "pm9_inner_mean_change_k": 0.027261137161019633
+        },
+        {
+          "source_row": 62,
+          "reynolds": 40140.12844280754,
+          "reference_pa": 3668.9609,
+          "band_pa": 14.455118464428281,
+          "nominal_pa": 3816.3480560882253,
+          "fitted_pa": 3730.323609872985,
+          "outlet_target_k": 301.75725920063945,
+          "fitted_outlet_k": 301.7572592128765,
+          "net_water_heat_change_w": 0.036421090613657725,
+          "pm9_inner_mean_change_k": 0.02456861904749985
+        },
+        {
+          "source_row": 63,
+          "reynolds": 42343.11881499058,
+          "reference_pa": 4048.4707,
+          "band_pa": 14.784010364806068,
+          "nominal_pa": 4216.184696114491,
+          "fitted_pa": 4121.143141980307,
+          "outlet_target_k": 301.55453524738164,
+          "fitted_outlet_k": 301.5545352624621,
+          "net_water_heat_change_w": 0.042564864333144214,
+          "pm9_inner_mean_change_k": 0.02341940365101891
+        }
+      ]
+    },
+    "colebrook_smooth": {
+      "fitted_bore_mm": 17.138395871371475,
+      "scores": {
+        "calibration": {
+          "nominal_pa": {
+            "count": 4,
+            "bias_pa": 65.17439856527801,
+            "mae_pa": 65.17439856527801,
+            "within_band": 4
+          },
+          "fitted_pa": {
+            "count": 4,
+            "bias_pa": 1.8997420661685283,
+            "mae_pa": 17.38722166150683,
+            "within_band": 4
+          }
+        },
+        "isothermal_holdout": {
+          "nominal_pa": {
+            "count": 13,
+            "bias_pa": -27.903085202145604,
+            "mae_pa": 28.773965039554724,
+            "within_band": 13
+          },
+          "fitted_pa": {
+            "count": 13,
+            "bias_pa": -48.13642549186913,
+            "mae_pa": 48.13642549186913,
+            "within_band": 13
+          }
+        },
+        "heated_holdout": {
+          "nominal_pa": {
+            "count": 17,
+            "bias_pa": 113.74984710379528,
+            "mae_pa": 113.74984710379528,
+            "within_band": 0
+          },
+          "fitted_pa": {
+            "count": 17,
+            "bias_pa": 55.52577432718288,
+            "mae_pa": 55.52577432718288,
+            "within_band": 2
+          }
+        }
+      },
+      "isothermal_runs": [
+        {
+          "reynolds": 4213.5187555401035,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.056688523576680756,
+          "reference_pa": 112.57787359316602,
+          "band_pa": 22.94582750497046,
+          "nominal_pa": 105.79388875484592,
+          "fitted_pa": 104.14939884818689
+        },
+        {
+          "reynolds": 6238.176522280812,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.08392819336423775,
+          "reference_pa": 223.1861890020951,
+          "band_pa": 29.862909818337272,
+          "nominal_pa": 207.13576277503444,
+          "fitted_pa": 203.90538637256242
+        },
+        {
+          "reynolds": 8345.526345565338,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.11228039898442273,
+          "reference_pa": 368.5040191552293,
+          "band_pa": 37.9756664631663,
+          "nominal_pa": 342.0681966553699,
+          "fitted_pa": 336.7209006672375
+        },
+        {
+          "reynolds": 10327.924312836903,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.13895150701219106,
+          "reference_pa": 530.9780822498931,
+          "band_pa": 46.31264494109134,
+          "nominal_pa": 494.7284866174739,
+          "fitted_pa": 486.9815943272314
+        },
+        {
+          "reynolds": 12404.87669893251,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.16689474665056117,
+          "reference_pa": 722.505776440556,
+          "band_pa": 54.38211272718011,
+          "nominal_pa": 680.1521979009974,
+          "fitted_pa": 669.4862365860158
+        },
+        {
+          "reynolds": 14391.648041206174,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.19362469390186213,
+          "reference_pa": 924.3726588006064,
+          "band_pa": 62.74028587505152,
+          "nominal_pa": 881.0052122379832,
+          "fitted_pa": 867.173139623576
+        },
+        {
+          "reynolds": 16605.22014206719,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.2234060100674425,
+          "reference_pa": 1183.2646995725138,
+          "band_pa": 75.17254681538145,
+          "nominal_pa": 1130.9395103731774,
+          "fitted_pa": 1113.1629570212963
+        },
+        {
+          "reynolds": 18603.714475478497,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.25029367800258323,
+          "reference_pa": 1429.310234489977,
+          "band_pa": 87.36606650767614,
+          "nominal_pa": 1379.6072456267511,
+          "fitted_pa": 1357.902019572447
+        },
+        {
+          "reynolds": 20665.733427296156,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.2780360037753076,
+          "reference_pa": 1690.4068160146137,
+          "band_pa": 94.87027945233945,
+          "nominal_pa": 1658.5081265470196,
+          "fitted_pa": 1632.3924484296986
+        },
+        {
+          "reynolds": 22743.7420026449,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3059934533443442,
+          "reference_pa": 2000.442723058627,
+          "band_pa": 88.7921916491266,
+          "nominal_pa": 1962.021184617323,
+          "fitted_pa": 1931.1016089726681
+        },
+        {
+          "reynolds": 24780.361709940767,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3333940586322576,
+          "reference_pa": 2300.344997904443,
+          "band_pa": 117.80648221501775,
+          "nominal_pa": 2280.9297708274435,
+          "fitted_pa": 2244.9584944667213
+        },
+        {
+          "reynolds": 26710.4206275708,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.35936099904579993,
+          "reference_pa": 2607.79618217371,
+          "band_pa": 129.66867441430327,
+          "nominal_pa": 2602.399842950959,
+          "fitted_pa": 2561.3325121801445
+        },
+        {
+          "reynolds": 28832.09944057851,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.3879059863572221,
+          "reference_pa": 2971.3900444531096,
+          "band_pa": 151.08773792002697,
+          "nominal_pa": 2977.050763396269,
+          "fitted_pa": 2930.0400684464553
+        },
+        {
+          "reynolds": 31168.68751568302,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.41934235483437493,
+          "reference_pa": 3384.2296359827174,
+          "band_pa": 166.75974164492357,
+          "nominal_pa": 3415.018622949842,
+          "fitted_pa": 3361.0549011157345
+        },
+        {
+          "reynolds": 33299.130680703995,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4480052574096333,
+          "reference_pa": 3784.3073317923236,
+          "band_pa": 179.13844637105538,
+          "nominal_pa": 3837.177680728085,
+          "fitted_pa": 3776.50710746863
+        },
+        {
+          "reynolds": 35135.90185898688,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4727171080708297,
+          "reference_pa": 4138.508620098115,
+          "band_pa": 199.44595029723826,
+          "nominal_pa": 4218.393453348015,
+          "fitted_pa": 4151.662802402583
+        },
+        {
+          "reynolds": 36597.16929282339,
+          "inlet_temperature_k": 293.15,
+          "mass_flow_kg_s": 0.4923769454136585,
+          "reference_pa": 4435.8067807420875,
+          "band_pa": 216.38044109107858,
+          "nominal_pa": 4532.960205850413,
+          "fitted_pa": 4461.22652589297
+        }
+      ],
+      "heated_runs": [
+        {
+          "source_row": 14,
+          "reynolds": 30569.633548013433,
+          "reference_pa": 3452.8536,
+          "band_pa": 14.270509685649303,
+          "nominal_pa": 3536.4970724282457,
+          "fitted_pa": 3480.058115524348,
+          "outlet_target_k": 292.31830111009725,
+          "fitted_outlet_k": 292.3183011240505,
+          "net_water_heat_change_w": 0.02292111037468203,
+          "pm9_inner_mean_change_k": 0.010734765036431781
+        },
+        {
+          "source_row": 15,
+          "reynolds": 34875.81412462983,
+          "reference_pa": 4362.9862,
+          "band_pa": 15.060858393417925,
+          "nominal_pa": 4506.975815081339,
+          "fitted_pa": 4435.040513141261,
+          "outlet_target_k": 292.0346349535865,
+          "fitted_outlet_k": 292.0346349765599,
+          "net_water_heat_change_w": 0.03349374326353427,
+          "pm9_inner_mean_change_k": 0.009604476095034897
+        },
+        {
+          "source_row": 25,
+          "reynolds": 30543.253196839443,
+          "reference_pa": 3335.82019,
+          "band_pa": 14.171407173281812,
+          "nominal_pa": 3421.290783708705,
+          "fitted_pa": 3366.4530627039167,
+          "outlet_target_k": 293.20935731215326,
+          "fitted_outlet_k": 293.2093573250237,
+          "net_water_heat_change_w": 0.021936926948910696,
+          "pm9_inner_mean_change_k": 0.015101832819937044
+        },
+        {
+          "source_row": 26,
+          "reynolds": 35298.304545020146,
+          "reference_pa": 4325.1198,
+          "band_pa": 15.027329734304756,
+          "nominal_pa": 4471.841110398347,
+          "fitted_pa": 4400.190573967169,
+          "outlet_target_k": 292.82796090788895,
+          "fitted_outlet_k": 292.82796093033545,
+          "net_water_heat_change_w": 0.03332000201589835,
+          "pm9_inner_mean_change_k": 0.013379582920663324
+        },
+        {
+          "source_row": 34,
+          "reynolds": 30582.286740570635,
+          "reference_pa": 3193.65802,
+          "band_pa": 14.051790510741283,
+          "nominal_pa": 3281.483693973356,
+          "fitted_pa": 3228.572536958319,
+          "outlet_target_k": 294.4547317511032,
+          "fitted_outlet_k": 294.4547317627253,
+          "net_water_heat_change_w": 0.020773581944922626,
+          "pm9_inner_mean_change_k": 0.020821154534360176
+        },
+        {
+          "source_row": 35,
+          "reynolds": 35665.36575623082,
+          "reference_pa": 4253.3935,
+          "band_pa": 14.963968408827965,
+          "nominal_pa": 4414.500229293251,
+          "fitted_pa": 4343.403513820196,
+          "outlet_target_k": 293.7335997333336,
+          "fitted_outlet_k": 293.7335997549899,
+          "net_water_heat_change_w": 0.032962831974145956,
+          "pm9_inner_mean_change_k": 0.018271262364748964
+        },
+        {
+          "source_row": 41,
+          "reynolds": 30080.299306599904,
+          "reference_pa": 2316.0557,
+          "band_pa": 13.335278187172735,
+          "nominal_pa": 2362.1126209984873,
+          "fitted_pa": 2324.4474547549025,
+          "outlet_target_k": 300.6111375868916,
+          "fitted_outlet_k": 300.61113759153983,
+          "net_water_heat_change_w": 0.01213237341698914,
+          "pm9_inner_mean_change_k": 0.011451057416593358
+        },
+        {
+          "source_row": 42,
+          "reynolds": 35221.11816520233,
+          "reference_pa": 3054.0378,
+          "band_pa": 13.935320408288613,
+          "nominal_pa": 3150.2682466972824,
+          "fitted_pa": 3100.022461189138,
+          "outlet_target_k": 300.26196377111336,
+          "fitted_outlet_k": 300.26196377955193,
+          "net_water_heat_change_w": 0.019041118930545053,
+          "pm9_inner_mean_change_k": 0.010020077890828816
+        },
+        {
+          "source_row": 43,
+          "reynolds": 39913.35041151299,
+          "reference_pa": 3808.8764,
+          "band_pa": 14.575663214434561,
+          "nominal_pa": 3957.9763043890216,
+          "fitted_pa": 3894.827342518455,
+          "outlet_target_k": 300.00533689064554,
+          "fitted_outlet_k": 300.0053369041695,
+          "net_water_heat_change_w": 0.027217122391903104,
+          "pm9_inner_mean_change_k": 0.008989440063032816
+        },
+        {
+          "source_row": 44,
+          "reynolds": 41887.900901499,
+          "reference_pa": 4148.1029,
+          "band_pa": 14.871289747386792,
+          "nominal_pa": 4320.669844544089,
+          "fitted_pa": 4251.723575943122,
+          "outlet_target_k": 299.92035111568816,
+          "fitted_outlet_k": 299.92035113194254,
+          "net_water_heat_change_w": 0.031220193743592972,
+          "pm9_inner_mean_change_k": 0.008612100403468048
+        },
+        {
+          "source_row": 53,
+          "reynolds": 34840.53580607182,
+          "reference_pa": 2932.5709,
+          "band_pa": 13.834717918196512,
+          "nominal_pa": 3010.7007994377827,
+          "fitted_pa": 2962.511878190561,
+          "outlet_target_k": 301.1562339027393,
+          "fitted_outlet_k": 301.1562339103438,
+          "net_water_heat_change_w": 0.017847041343884484,
+          "pm9_inner_mean_change_k": 0.014227226048660668
+        },
+        {
+          "source_row": 54,
+          "reynolds": 39695.20808253037,
+          "reference_pa": 3708.67821,
+          "band_pa": 14.489260171471953,
+          "nominal_pa": 3833.429096230259,
+          "fitted_pa": 3772.072677923822,
+          "outlet_target_k": 300.7674500989797,
+          "fitted_outlet_k": 300.76745011155293,
+          "net_water_heat_change_w": 0.026034188960693427,
+          "pm9_inner_mean_change_k": 0.012747540462896723
+        },
+        {
+          "source_row": 55,
+          "reynolds": 42122.76201359284,
+          "reference_pa": 4124.7878,
+          "band_pa": 14.850846173917294,
+          "nominal_pa": 4276.749199958622,
+          "fitted_pa": 4208.294917348184,
+          "outlet_target_k": 300.6089537137303,
+          "fitted_outlet_k": 300.60895372949017,
+          "net_water_heat_change_w": 0.030889835216839856,
+          "pm9_inner_mean_change_k": 0.012112021841346632
+        },
+        {
+          "source_row": 60,
+          "reynolds": 30414.076149623073,
+          "reference_pa": 2199.4299,
+          "band_pa": 13.243050266009703,
+          "nominal_pa": 2239.679975402105,
+          "fitted_pa": 2203.6298497220287,
+          "outlet_target_k": 303.0893129016553,
+          "fitted_outlet_k": 303.0893129056799,
+          "net_water_heat_change_w": 0.011343286439114308,
+          "pm9_inner_mean_change_k": 0.021999524098418988
+        },
+        {
+          "source_row": 61,
+          "reynolds": 35492.05422953097,
+          "reference_pa": 2920.4974,
+          "band_pa": 13.824752295879897,
+          "nominal_pa": 3008.263194016601,
+          "fitted_pa": 2959.885607238967,
+          "outlet_target_k": 302.2977534725596,
+          "fitted_outlet_k": 302.2977534800348,
+          "net_water_heat_change_w": 0.017968982150705415,
+          "pm9_inner_mean_change_k": 0.01933127045646188
+        },
+        {
+          "source_row": 62,
+          "reynolds": 40140.12844280754,
+          "reference_pa": 3668.9609,
+          "band_pa": 14.455118464428281,
+          "nominal_pa": 3797.756505042382,
+          "fitted_pa": 3736.7132354691175,
+          "outlet_target_k": 301.75725920063945,
+          "fitted_outlet_k": 301.7572592128143,
+          "net_water_heat_change_w": 0.02584451336406346,
+          "pm9_inner_mean_change_k": 0.01742199310245951
+        },
+        {
+          "source_row": 63,
+          "reynolds": 42343.11881499058,
+          "reference_pa": 4048.4707,
+          "band_pa": 14.784010364806068,
+          "nominal_pa": 4197.852829164645,
+          "fitted_pa": 4130.390767148601,
+          "outlet_target_k": 301.55453524738164,
+          "fitted_outlet_k": 301.5545352624004,
+          "net_water_heat_change_w": 0.0302132233946395,
+          "pm9_inner_mean_change_k": 0.016607085398391064
+        }
+      ]
+    }
+  },
+  "mesh_sensitivity": [
+    {
+      "nominal_axial_cells": 48,
+      "friction_law": "filonenko",
+      "absolute_bore_change_um": 1.4921397450962104e-10,
+      "maximum_heated_fit_pressure_change_pa": 0.19268369977544353
+    },
+    {
+      "nominal_axial_cells": 48,
+      "friction_law": "colebrook_smooth",
+      "absolute_bore_change_um": 1.7408297026122455e-10,
+      "maximum_heated_fit_pressure_change_pa": 0.192430859671731
+    },
+    {
+      "nominal_axial_cells": 96,
+      "friction_law": "filonenko",
+      "absolute_bore_change_um": 1.9184653865522705e-10,
+      "maximum_heated_fit_pressure_change_pa": 0.3151072783712152
+    },
+    {
+      "nominal_axial_cells": 96,
+      "friction_law": "colebrook_smooth",
+      "absolute_bore_change_um": 2.842170943040401e-10,
+      "maximum_heated_fit_pressure_change_pa": 0.31475005445827264
+    }
+  ]
+}

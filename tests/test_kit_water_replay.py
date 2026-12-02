@@ -19,6 +19,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
 from rocket_propulsion.heat_transfer.kit_water_replay import (
     DRIVER_CHANNELS,
     MIXED_OUTLET_CHANNEL,
+    PIECE_POWER_CHANNELS,
     KITTelemetrySample,
     KITTemperatureSensorResponse,
     read_kit_telemetry_csv,
@@ -33,6 +34,7 @@ from rocket_propulsion.heat_transfer.kit_water_rig import (
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
     _first_order_response_step,
+    _OutletParcel,
     _OutletTransport,
     solve_kit_water_transient,
 )
@@ -58,12 +60,139 @@ class ReplayAdmissionTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.field, "maximum_calorimetry_gap_s")
 
+    @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
+    def test_measured_nickel_bore_does_not_rescale_recorded_power(self) -> None:
+        powers = [200.0, 100.0, 0.0, 0.0, 0.0, 0.0]
+        samples = _inputs()[:2] + [KITTelemetrySample(0.0, name, power)
+                                  for name, power in zip(DRIVER_CHANNELS[2:], powers, strict=True)]
+        samples.append(KITTelemetrySample(0.5, _OUTLET, 291.0))
+        controls = {
+            "duration_s": 0.5, "time_step_s": 0.25, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5,
+            "nickel_dimensions": {"inner_diameter_m": 0.0173},
+            "unheated_ambient_heat_transfer_coefficients_w_m2_k": [30.0, 15.0],
+        }
+        replay = dispatch_calculation(_ENDPOINT, controls | {
+            "samples": [asdict(row) for row in samples], "include_diagnostics": True,
+        })
+        transient = dispatch_calculation("/api/v1/kit-water-transient", controls | {
+            "heater_input_mode": "electrical",
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12,
+                        "heater_powers_w": powers}],
+        })
+        self.assertEqual(replay["diagnostics"]["geometry"], transient["geometry"])
+        self.assertEqual(replay["settings"]["nickel_wall_profile"], transient["nickel_wall_profile"])
+        self.assertEqual(replay["settings"]["unheated_ambient_heat_transfer_coefficients_w_m2_k"], [30.0, 15.0])
+        self.assertEqual(transient["nickel_wall_profile"], "drawn")
+        self.assertAlmostEqual(transient["geometry"]["inner_diameter_m"], 0.0173)
+        self.assertAlmostEqual(replay["diagnostics"]["frames"][-1]["commanded_electrical_power_w"], sum(powers))
+        last = transient["frames"][-1]
+        self.assertAlmostEqual(last["heater_energy_j"], 150.0)
+        self.assertAlmostEqual(last["energy_residual_j"], 0.0, delta=1e-6)
+        self.assertEqual(replay["channels"][0]["points"][-1]["predicted"], last["outlet_temperature_k"])
+        with self.assertRaisesRegex(InputError, "exceeds the drawn heater bore"):
+            dispatch_calculation(_ENDPOINT, controls | {
+                "samples": [asdict(row) for row in samples],
+                "nickel_dimensions": {"inner_diameter_m": 0.0173, "outer_diameter_m": 0.0201},
+            })
+
     def test_mixer_delay_tracks_displaced_mass_and_interpolates_enthalpy(self) -> None:
         mixer = _OutletTransport(1.0, 100.0)
         self.assertEqual(mixer.advance(0.25, 110.0), 100.0)
         self.assertEqual(mixer.advance(0.75, 140.0), 100.0)
         self.assertEqual(mixer.advance(0.50, 160.0), 120.0)
         self.assertEqual(mixer.advance(1.00, 200.0), 160.0)
+
+    def test_outlet_transport_preserves_discontinuous_parcels_by_mass(self) -> None:
+        mixer = _OutletTransport(0.5, 100.0)
+        self.assertEqual(mixer.advance_parcels([_OutletParcel(1.0, 150.0, 200.0)]), 175.0)
+        self.assertEqual(mixer.advance_parcels([_OutletParcel(0.5, 300.0, 350.0)]), 300.0)
+        self.assertEqual(mixer.advance_parcels([_OutletParcel(0.25, 350.0, 375.0)]), 325.0)
+
+    @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
+    def test_advected_outlet_replay_feeds_nickel_and_delayed_mixer_observations(self) -> None:
+        times = [i * 0.25 for i in range(29)]
+        rows = _inputs() + [KITTelemetrySample(0.5, DRIVER_CHANNELS[0], 296.0)]
+        rows.extend(KITTelemetrySample(time, channel, 291.0)
+                    for time in times for channel in (_OUTLET, MIXED_OUTLET_CHANNEL))
+        controls = {"duration_s": 7.0, "time_step_s": 0.25, "axial_cells": 12, "radial_cells": 2, "harmonics": 8,
+                    "advection_scheme": "superbee_remap", "outlet_temperature_model": "advected_face",
+                    "axial_dispersion_model": "taylor",
+                    "heater_contact_resistance_m2_k_w": 3.2258e-5}
+        replay = dispatch_calculation(_ENDPOINT, controls | {
+            "samples": [asdict(row) for row in rows], "outlet_hold_up_volume_m3": 0.00025,
+            "include_diagnostics": True,
+            "temperature_sensor_response": {_OUTLET: {"time_constant_s": 0.5}},
+        })
+        transient = dispatch_calculation("/api/v1/kit-water-transient", controls | {
+            "heater_input_mode": "electrical", "sample_interval_s": 0.25,
+            "stages": [{"time_s": time, "inlet_temperature_k": temperature,
+                        "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}
+                       for time, temperature in ((0.0, 291.0), (0.5, 296.0))],
+        })
+        channels = {channel["channel"]: channel["points"] for channel in replay["channels"]}
+        nickel = [point["physical_prediction"] for point in channels[_OUTLET]]
+        mixed = [point["predicted"] for point in channels[MIXED_OUTLET_CHANNEL]]
+        self.assertEqual(replay["settings"]["outlet_temperature_model"], "advected_face")
+        self.assertEqual(replay["settings"]["advection_scheme"], "superbee_remap")
+        self.assertEqual(replay["settings"]["axial_dispersion_model"], "taylor")
+        self.assertGreater(transient["frames"][-1]["applied_axial_diffusivity_m2_s"], 0.0)
+        self.assertEqual(replay["diagnostics"]["frames"][-1]["applied_axial_diffusivity_m2_s"],
+                         transient["frames"][-1]["applied_axial_diffusivity_m2_s"])
+        self.assertEqual(nickel, [frame["outlet_temperature_k"] for frame in transient["frames"]])
+        self.assertGreater(max(a - b for a, b in zip(nickel, mixed, strict=True)), 0.2)
+        self.assertLess(channels[_OUTLET][-1]["predicted"], nickel[-1])
+        self.assertLess(replay["largest_energy_residual_j"], 1e-5)
+        with self.assertRaisesRegex(InputError, "requires limited_remap"):
+            dispatch_calculation(_ENDPOINT, controls | {
+                "samples": [asdict(row) for row in rows if row.channel != MIXED_OUTLET_CHANNEL],
+                "advection_scheme": "implicit_upwind",
+            })
+
+    @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
+    def test_piece_telemetry_preserves_equal_total_redistribution_and_calorimetry(self) -> None:
+        power = [300.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        off = [0.0] * 6
+        initial = [power, off]
+        shifted = [off, power]
+        rows = _inputs()[:2]
+        for time, powers in ((0.0, initial), (1.0, shifted)):
+            rows.extend(KITTelemetrySample(time, channel, watts, 0.25)
+                        for channels, values in zip(PIECE_POWER_CHANNELS, powers, strict=True)
+                        for channel, watts in zip(channels, values, strict=True))
+        rows.extend(KITTelemetrySample(time, _OUTLET, 291.0) for time in (0.0, 1.0, 2.0))
+        controls = {"duration_s": 2.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+                    "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_conductance_w_k": 4.0,
+                    "heater_separator_conductance_w_k": 7.0, "heater_separator_heat_capacity_j_k": 300.0}
+        replay = dispatch_calculation(_ENDPOINT, controls | {
+            "samples": [asdict(row) for row in rows], "include_diagnostics": True,
+            "maximum_calorimetry_gap_s": 1.01,
+        })
+        direct = dispatch_calculation("/api/v1/kit-water-transient", controls | {
+            "heater_input_mode": "electrical",
+            "stages": [{"time_s": time, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12,
+                        "heater_powers_by_piece_w": powers} for time, powers in ((0.0, initial), (1.0, shifted))],
+        })
+        self.assertEqual(replay["settings"]["heater_command_layout"], "axial_pieces")
+        self.assertEqual(replay["settings"]["heater_axial_conductance_w_k"], 4.0)
+        commands = replay["diagnostics"]["power_commands"]
+        self.assertEqual([item["time_s"] for item in commands], [0.0, 1.0, 2.0])
+        self.assertEqual([item["commanded_electrical_power_w"] for item in commands], [300.0] * 3)
+        self.assertEqual([item["commanded_power_by_piece_w"] for item in commands], [initial, shifted, shifted])
+        energy = replay["recorded_calorimetry"][0]
+        self.assertEqual(energy["recorded_electrical_energy_j"], 600.0)
+        self.assertEqual(energy["measurement_ranges"]["electrical_energy"], {"lower_j": 599.5, "upper_j": 606.0})
+        self.assertAlmostEqual(direct["frames"][-1]["heater_energy_j"], 600.0)
+        self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_contact_power_by_piece_w"],
+                         direct["frames"][-1]["electrical_heaters"]["contact_power_by_piece_w"])
+        axial_flow = replay["diagnostics"]["frames"][-1]["modeled_axial_heat_flow_by_sector_w"]
+        self.assertEqual(axial_flow, direct["frames"][-1]["electrical_heaters"]["axial_heat_flow_by_sector_w"])
+        self.assertNotEqual(axial_flow[0], 0.0)
+        self.assertLess(replay["largest_energy_residual_j"], 1e-6)
+        for bad_rows, message in ((rows + [_inputs()[2]], "either six sector total"),
+                                  ([row for row in rows if row.channel != PIECE_POWER_CHANNELS[1][5]], "needs a sample")):
+            with self.subTest(message=message), self.assertRaisesRegex(InputError, message):
+                dispatch_calculation(_ENDPOINT, controls | {"samples": [asdict(row) for row in bad_rows]})
 
     def test_mixer_observation_requires_positive_installed_water_volume(self) -> None:
         rows = _inputs() + [KITTelemetrySample(0.5, MIXED_OUTLET_CHANNEL, 291.0)]

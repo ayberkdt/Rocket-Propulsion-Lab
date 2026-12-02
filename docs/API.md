@@ -557,6 +557,56 @@ routes, optional `heater_separator_conductance_w_k` is the conductance of
 each neighbor interface over the full heated length. Supply
 `heater_separator_heat_capacity_j_k` and a positive conductance to model
 transient storage in the separator.
+Set `heater_axial_conductance_w_k` for direct heat exchange between the two
+axial pieces in each sector. It defaults to zero and uses W/K per sector.
+Transient frames report `axial_heat_flow_by_sector_w` when the link is active.
+Replay diagnostics report the corresponding `modeled_axial_heat_flow_by_sector_w`.
+Positive values are heat transfer toward the downstream piece.
+
+An electrical transient stage accepts six `heater_powers_w` or
+`heater_powers_by_piece_w`, which contains two rows of six watt values.
+The first row addresses the upstream half. Replay accepts the corresponding
+twelve `heater.<sector>.piece.<1|2>.power_w` channels.
+[Axial heater geometry and allocation](KIT_WATER_RIG.md#electrical-heater-input) · [Replay channel contract](KIT_WATER_REPLAY.md#input-and-channel-names)
+
+The three KIT routes accept optional `nickel_dimensions` with `inner_diameter_m`
+and optional `outer_diameter_m`. The nominal diameters are 0.0171 m and 0.0196 m.
+Heater power inputs remain in watts at the specified diameter. Heat flux inputs
+use the specified inner area. The archived nickel pressure subtraction retains
+the nominal bore. [Measured dimensions and geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
+The transient and replay routes accept `nickel_wall_profile` with `drawn`
+as the default and `uniform` as a comparison option. The returned geometry's
+`drawn_outer_diameter_spans_m` lists axial start, axial end and outer diameter
+in metres for the cylindrical envelope. The bore stays constant.
+[Drawn wall geometry and thermal storage](KIT_WATER_RIG.md#geometry-and-observations)
+
+All three KIT routes accept `unheated_ambient_heat_transfer_coefficients_w_m2_k`
+as upstream and downstream values, in that order. Each defaults to zero.
+The steady result reports `unheated_ambient_heat_loss_w` for those spans and
+`nickel_span_heat_to_water_w` for the complete tube. The transient energy-loss
+history includes the selected exterior exchange. [Unheated exterior boundary](KIT_WATER_RIG.md#unheated-exterior-heat-exchange)
+
+For the steady KIT route, `outlet_calorimetry_temperature_k` supplies the
+measured nickel-exit temperature. The solver infers one gain for the nominal
+sector heating and reports it under `outlet_calorimetry`. Supply
+`heater_input_gain` by itself to apply a previously characterized gain in a
+predictive solve. Both controls preserve the nominal sector proportions and
+the nominal angular calibration. [Outlet calorimetry](KIT_WATER_RIG.md#outlet-calorimetry)
+
+The transient and replay routes accept `outlet_temperature_model`. The default
+`cell_average` samples the last bulk cell. With `limited_remap` or
+`superbee_remap` as the `advection_scheme`, `advected_face` samples the
+enthalpy parcel crossing the nickel outlet and passes
+conservative parcels into any configured post-mixer transport.
+[Outlet observations](KIT_WATER_REPLAY.md#post-mixer-outlet)
+
+For axial water heat dispersion, supply a measured
+`axial_thermal_diffusivity_m2_s` with `axial_dispersion_model="constant"`,
+or select `axial_dispersion_model="taylor"` with the numeric field omitted.
+The default constant value is zero. Each transient or replay diagnostic frame
+reports `applied_axial_diffusivity_m2_s`.
+[Axial dispersion closure and V&V](KIT_WATER_RIG.md#axial-water-heat-dispersion)
 
 The KIT transient and replay accept `film_flow_time_constant_s` in seconds.
 Positive values relax the Reynolds driver of the convection film toward the

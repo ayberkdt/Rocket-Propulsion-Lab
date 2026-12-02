@@ -225,7 +225,7 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "evidence.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     lines = ["# KIT water transient verification", "",
-             ("The numerical test starts from an unheated uniform tube, turns on upper-half heating at 2 s, "
+             ("The numerical test starts from an unheated isothermal tube, turns on upper-half heating at 2 s, "
               "then switches heating direction and changes inlet flow and temperature at 16 s. The temperature "
               "deltas compare predictions at identical timestamps."), "",
              "| Refinement | Maximum outlet delta | Maximum PM9 junction delta |", "| --- | ---: | ---: |"]

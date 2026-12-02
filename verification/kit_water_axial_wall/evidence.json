@@ -1,0 +1,4233 @@
+{
+  "drawing": {
+    "source": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+    "figure": "E.2",
+    "outer_diameter_spans_m": [
+      [
+        0.0,
+        0.05,
+        0.02
+      ],
+      [
+        0.05,
+        0.64,
+        0.0213
+      ],
+      [
+        0.64,
+        2.153,
+        0.0196
+      ],
+      [
+        2.153,
+        2.183,
+        0.0213
+      ],
+      [
+        2.183,
+        2.233,
+        0.02
+      ]
+    ]
+  },
+  "mesh": {
+    "base": [
+      24,
+      4,
+      0.125
+    ],
+    "refined": [
+      64,
+      8,
+      0.0625
+    ]
+  },
+  "drawn_nickel_volume_m3": 0.00019601209452845832,
+  "drawn_nickel_capacity_from_geometry_j_k": 794.6016692832455,
+  "simulations": {
+    "inlet_step": {
+      "runs": {
+        "drawn_base": {
+          "nickel_heat_capacity_j_k": 794.6016692832454,
+          "maximum_absolute_energy_residual_j": 1.1048086889786646e-08,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000006,
+              "pm9_upper_junction_k": 290.9999999999982,
+              "stored_nickel_energy_j": 1.638806976778702e-10
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.00000000000114,
+              "pm9_upper_junction_k": 290.999999999997,
+              "stored_nickel_energy_j": 2.2813496619504097e-10
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.00000000000216,
+              "pm9_upper_junction_k": 290.99999999999613,
+              "stored_nickel_energy_j": 3.216785861927619e-10
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.0000000000036,
+              "pm9_upper_junction_k": 290.99999999999534,
+              "stored_nickel_energy_j": 3.9583819408056996e-10
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000045,
+              "pm9_upper_junction_k": 290.9999999999945,
+              "stored_nickel_energy_j": 4.823958472779547e-10
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.000000000005,
+              "pm9_upper_junction_k": 290.9999999999943,
+              "stored_nickel_energy_j": 4.337126885858401e-10
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000057,
+              "pm9_upper_junction_k": 290.9999999999935,
+              "stored_nickel_energy_j": 4.571794434931542e-10
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.00000000000557,
+              "pm9_upper_junction_k": 290.99999999999267,
+              "stored_nickel_energy_j": 5.429377667094912e-10
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.00000000000597,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 10.016010190114415
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.00000000000705,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 39.0145372526162
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 290.99999999999983,
+              "pm1_upper_junction_k": 291.0000006206305,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 85.30317755713388
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.0005855578132,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 147.35357425955422
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.0328667903837,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 224.340886891995
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.2654175222256,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 315.72021033031695
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.66962310988526,
+              "pm9_upper_junction_k": 290.9999999999927,
+              "stored_nickel_energy_j": 418.95514071835464
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 292.08190934420014,
+              "pm9_upper_junction_k": 291.0000000002851,
+              "stored_nickel_energy_j": 531.5355040729273
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.0000000000002,
+              "pm1_upper_junction_k": 292.4550868875832,
+              "pm9_upper_junction_k": 291.00000004334595,
+              "stored_nickel_energy_j": 651.7326690564844
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.00000000013176,
+              "pm1_upper_junction_k": 292.78936008337536,
+              "pm9_upper_junction_k": 291.0000025923923,
+              "stored_nickel_energy_j": 778.2592785910134
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.00000001532135,
+              "pm1_upper_junction_k": 293.0903048350605,
+              "pm9_upper_junction_k": 291.0000962725496,
+              "stored_nickel_energy_j": 910.0614987168428
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.0000008764721,
+              "pm1_upper_junction_k": 293.3615732368119,
+              "pm9_upper_junction_k": 291.0029305472249,
+              "stored_nickel_energy_j": 1046.2519790942144
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.000033357408,
+              "pm1_upper_junction_k": 293.6060046340138,
+              "pm9_upper_junction_k": 291.05047200938463,
+              "stored_nickel_energy_j": 1186.0815066936152
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.00103763074094,
+              "pm1_upper_junction_k": 293.826259573366,
+              "pm9_upper_junction_k": 291.2178720687006,
+              "stored_nickel_energy_j": 1328.9163200054952
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.02869475476626,
+              "pm1_upper_junction_k": 294.02479442933446,
+              "pm9_upper_junction_k": 291.48905494839437,
+              "stored_nickel_energy_j": 1474.214242139571
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.44028351527453,
+              "pm1_upper_junction_k": 294.2038081791594,
+              "pm9_upper_junction_k": 291.79388154150485,
+              "stored_nickel_energy_j": 1621.3813414232916
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 292.54302963874255,
+              "pm1_upper_junction_k": 294.36527173787016,
+              "pm9_upper_junction_k": 292.08607705315984,
+              "stored_nickel_energy_j": 1768.650055039821
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 293.5604097400918,
+              "pm1_upper_junction_k": 294.5109673675852,
+              "pm9_upper_junction_k": 292.35586349829134,
+              "stored_nickel_energy_j": 1912.111322104593
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 294.07516072957793,
+              "pm1_upper_junction_k": 294.64250390598045,
+              "pm9_upper_junction_k": 292.6066752021829,
+              "stored_nickel_energy_j": 2048.170085303437
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 294.25839270245484,
+              "pm1_upper_junction_k": 294.7613262949483,
+              "pm9_upper_junction_k": 292.84121504387485,
+              "stored_nickel_energy_j": 2175.4358407449045
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 294.35220694835664,
+              "pm1_upper_junction_k": 294.8687312549176,
+              "pm9_upper_junction_k": 293.0604208757965,
+              "stored_nickel_energy_j": 2294.097142989775
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 294.45308119211194,
+              "pm1_upper_junction_k": 294.96588176249054,
+              "pm9_upper_junction_k": 293.26499696723903,
+              "stored_nickel_energy_j": 2404.80383823747
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 294.56015073652367,
+              "pm1_upper_junction_k": 295.05382020247777,
+              "pm9_upper_junction_k": 293.45578757382134,
+              "stored_nickel_energy_j": 2508.1441336307803
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 294.66080867459647,
+              "pm1_upper_junction_k": 295.1334803725053,
+              "pm9_upper_junction_k": 293.6336445458048,
+              "stored_nickel_energy_j": 2604.605871292906
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 294.7530386068406,
+              "pm1_upper_junction_k": 295.2056987184451,
+              "pm9_upper_junction_k": 293.7993687218729,
+              "stored_nickel_energy_j": 2694.6354599748825
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 294.8385011858478,
+              "pm1_upper_junction_k": 295.27122438299193,
+              "pm9_upper_junction_k": 293.9537185189308,
+              "stored_nickel_energy_j": 2778.657072402517
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 294.91811294408194,
+              "pm1_upper_junction_k": 295.33072823936016,
+              "pm9_upper_junction_k": 294.09741479341494,
+              "stored_nickel_energy_j": 2857.0703332695293
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 294.99221029055985,
+              "pm1_upper_junction_k": 295.3848110535267,
+              "pm9_upper_junction_k": 294.23114380644967,
+              "stored_nickel_energy_j": 2930.2490998281646
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 295.0611194079316,
+              "pm1_upper_junction_k": 295.4340108398461,
+              "pm9_upper_junction_k": 294.3555566633138,
+              "stored_nickel_energy_j": 2998.542966439717
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 295.1252060139328,
+              "pm1_upper_junction_k": 295.4788094751497,
+              "pm9_upper_junction_k": 294.4712688213074,
+              "stored_nickel_energy_j": 3062.278941764322
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 295.18481504330265,
+              "pm1_upper_junction_k": 295.51963863764547,
+              "pm9_upper_junction_k": 294.5788608652341,
+              "stored_nickel_energy_j": 3121.762790818538
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 295.2402604544811,
+              "pm1_upper_junction_k": 295.55688513306796,
+              "pm9_upper_junction_k": 294.6788795727859,
+              "stored_nickel_energy_j": 3177.280298986505
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 295.2918343210808,
+              "pm1_upper_junction_k": 295.5908956660458,
+              "pm9_upper_junction_k": 294.77183918281605,
+              "stored_nickel_energy_j": 3229.0984059261073
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 295.33980938631294,
+              "pm1_upper_junction_k": 295.6219811104356,
+              "pm9_upper_junction_k": 294.8582227154098,
+              "stored_nickel_energy_j": 3277.466333259963
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 295.38443933003146,
+              "pm1_upper_junction_k": 295.6504203281496,
+              "pm9_upper_junction_k": 294.9384832855482,
+              "stored_nickel_energy_j": 3322.6167415992804
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 295.4259607834683,
+              "pm1_upper_junction_k": 295.6764635818939,
+              "pm9_upper_junction_k": 295.0130454474252,
+              "stored_nickel_energy_j": 3364.7667480780647
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 295.46459415811677,
+              "pm1_upper_junction_k": 295.70033558325645,
+              "pm9_upper_junction_k": 295.0823065710975,
+              "stored_nickel_energy_j": 3404.1189048514316
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 295.50054457344106,
+              "pm1_upper_junction_k": 295.72223821378736,
+              "pm9_upper_junction_k": 295.1466382215642,
+              "stored_nickel_energy_j": 3440.862113330072
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 295.53400205942177,
+              "pm1_upper_junction_k": 295.74235295325064,
+              "pm9_upper_junction_k": 295.206387520972,
+              "stored_nickel_energy_j": 3475.17253802433
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 295.5651434454145,
+              "pm1_upper_junction_k": 295.76084304584833,
+              "pm9_upper_junction_k": 295.2618784863929,
+              "stored_nickel_energy_j": 3507.2144273808917
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 295.5941330397157,
+              "pm1_upper_junction_k": 295.7778554322821,
+              "pm9_upper_junction_k": 295.3134133359311,
+              "stored_nickel_energy_j": 3537.140889773352
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 295.6211234473915,
+              "pm1_upper_junction_k": 295.79352247266337,
+              "pm9_upper_junction_k": 295.361273756254,
+              "stored_nickel_energy_j": 3565.0946295501126
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 295.64625636850286,
+              "pm1_upper_junction_k": 295.8079634827434,
+              "pm9_upper_junction_k": 295.4057221298019,
+              "stored_nickel_energy_j": 3591.208638676321
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 295.6696633486174,
+              "pm1_upper_junction_k": 295.82128610366226,
+              "pm9_upper_junction_k": 295.4470027150815,
+              "stored_nickel_energy_j": 3615.606846026074
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 295.69146649361596,
+              "pm1_upper_junction_k": 295.8335875232457,
+              "pm9_upper_junction_k": 295.48534277425284,
+              "stored_nickel_energy_j": 3638.404726363693
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 295.7117791544241,
+              "pm1_upper_junction_k": 295.84495556773487,
+              "pm9_upper_junction_k": 295.52095364979823,
+              "stored_nickel_energy_j": 3659.7098709935553
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 295.7307065411918,
+              "pm1_upper_junction_k": 295.85546967065653,
+              "pm9_upper_junction_k": 295.5540317914513,
+              "stored_nickel_energy_j": 3679.6225220144206
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 295.74834628240717,
+              "pm1_upper_junction_k": 295.8652017336095,
+              "pm9_upper_junction_k": 295.5847597316803,
+              "stored_nickel_energy_j": 3698.2360721223977
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 295.7647889674023,
+              "pm1_upper_junction_k": 295.87421690407047,
+              "pm9_upper_junction_k": 295.61330700908337,
+              "stored_nickel_energy_j": 3715.6375319278895
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 295.7801186633139,
+              "pm1_upper_junction_k": 295.88257426537695,
+              "pm9_upper_junction_k": 295.63983104076505,
+              "stored_nickel_energy_j": 3731.907966652012
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 295.7944133884968,
+              "pm1_upper_junction_k": 295.8903274521119,
+              "pm9_upper_junction_k": 295.66447794503347,
+              "stored_nickel_energy_j": 3747.1229039321083
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 295.8077455472328,
+              "pm1_upper_junction_k": 295.8975251995788,
+              "pm9_upper_junction_k": 295.6873833167183,
+              "stored_nickel_energy_j": 3761.352714425687
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 295.8201823336965,
+              "pm1_upper_junction_k": 295.9042118346082,
+              "pm9_upper_junction_k": 295.70867295585845,
+              "stored_nickel_energy_j": 3774.662966866468
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 295.83178611066813,
+              "pm1_upper_junction_k": 295.91042771413777,
+              "pm9_upper_junction_k": 295.7284635491844,
+              "stored_nickel_energy_j": 3787.114759162486
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 295.8426147696919,
+              "pm1_upper_junction_k": 295.9162096173028,
+              "pm9_upper_junction_k": 295.74686330989573,
+              "stored_nickel_energy_j": 3798.765027024091
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 295.8527220496008,
+              "pm1_upper_junction_k": 295.92159109612317,
+              "pm9_upper_junction_k": 295.7639725788196,
+              "stored_nickel_energy_j": 3809.6668315218026
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 295.86215782556644,
+              "pm1_upper_junction_k": 295.9266027893317,
+              "pm9_upper_junction_k": 295.77988438587715,
+              "stored_nickel_energy_j": 3819.8696269512748
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 295.87096840155107,
+              "pm1_upper_junction_k": 295.93127270336515,
+              "pm9_upper_junction_k": 295.7946849731578,
+              "stored_nickel_energy_j": 3829.4195103271218
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 295.8791967850239,
+              "pm1_upper_junction_k": 295.9356264641098,
+              "pm9_upper_junction_k": 295.8084542828845,
+              "stored_nickel_energy_j": 3838.3594536819774
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 295.88688292393516,
+              "pm1_upper_junction_k": 295.939687542577,
+              "pm9_upper_junction_k": 295.82126641273,
+              "stored_nickel_energy_j": 3846.729520253407
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 295.89406392216796,
+              "pm1_upper_junction_k": 295.9434774573449,
+              "pm9_upper_junction_k": 295.8331900400432,
+              "stored_nickel_energy_j": 3854.567065646582
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 295.9007742464296,
+              "pm1_upper_junction_k": 295.94701595628646,
+              "pm9_upper_junction_k": 295.84428881667145,
+              "stored_nickel_energy_j": 3861.9069250110297
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 295.9070459211545,
+              "pm1_upper_junction_k": 295.9503211798194,
+              "pm9_upper_junction_k": 295.85462173619703,
+              "stored_nickel_energy_j": 3868.7815871958855
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 295.9129087077107,
+              "pm1_upper_junction_k": 295.95340980765246,
+              "pm9_upper_junction_k": 295.8642434752803,
+              "stored_nickel_energy_j": 3875.22135675474
+            }
+          ]
+        },
+        "uniform_base": {
+          "nickel_heat_capacity_j_k": 652.3058614494689,
+          "maximum_absolute_energy_residual_j": 1.8612809071782976e-09,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000006,
+              "pm9_upper_junction_k": 290.9999999999982,
+              "stored_nickel_energy_j": -2.406709770289569e-10
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.00000000000125,
+              "pm9_upper_junction_k": 290.999999999997,
+              "stored_nickel_energy_j": -4.795730050639285e-10
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.00000000000193,
+              "pm9_upper_junction_k": 290.99999999999613,
+              "stored_nickel_energy_j": -5.218520203980162e-10
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000028,
+              "pm9_upper_junction_k": 290.99999999999534,
+              "stored_nickel_energy_j": -7.913167334342627e-10
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000039,
+              "pm9_upper_junction_k": 290.9999999999945,
+              "stored_nickel_energy_j": -8.117322375865933e-10
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.000000000004,
+              "pm9_upper_junction_k": 290.9999999999943,
+              "stored_nickel_energy_j": -8.371104292086265e-10
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 291.0000000000001,
+              "pm1_upper_junction_k": 291.00000000000495,
+              "pm9_upper_junction_k": 290.9999999999935,
+              "stored_nickel_energy_j": -8.79154692811649e-10
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 291.0000000000001,
+              "pm1_upper_junction_k": 291.00000000000495,
+              "pm9_upper_junction_k": 290.99999999999267,
+              "stored_nickel_energy_j": -8.568332840843772e-10
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.00000000000546,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 9.845057122451438
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000066,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 38.000010798693694
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.0000008128711,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 82.09819512439952
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 291.00000000000017,
+              "pm1_upper_junction_k": 291.0007441703951,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 140.05383508803385
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 291.0000000000003,
+              "pm1_upper_junction_k": 291.03802198354407,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 210.6988348790645
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.0000000000003,
+              "pm1_upper_junction_k": 291.27650891407995,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": 293.3215759510949
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.0000000000003,
+              "pm1_upper_junction_k": 291.6778748307748,
+              "pm9_upper_junction_k": 290.9999999999932,
+              "stored_nickel_energy_j": 385.72741120084015
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.0000000000003,
+              "pm1_upper_junction_k": 292.0925023977611,
+              "pm9_upper_junction_k": 291.0000000003695,
+              "stored_nickel_energy_j": 485.85979275034094
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.0000000000017,
+              "pm1_upper_junction_k": 292.47138162657046,
+              "pm9_upper_junction_k": 291.00000005404087,
+              "stored_nickel_energy_j": 592.3667815222856
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.0000000003209,
+              "pm1_upper_junction_k": 292.81365330387894,
+              "pm9_upper_junction_k": 291.00000314332743,
+              "stored_nickel_energy_j": 704.2783804341877
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.00000002915465,
+              "pm1_upper_junction_k": 293.12365410572465,
+              "pm9_upper_junction_k": 291.0001145112024,
+              "stored_nickel_energy_j": 820.8068918157174
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.00000143947796,
+              "pm1_upper_junction_k": 293.4043129780414,
+              "pm9_upper_junction_k": 291.00337241439087,
+              "stored_nickel_energy_j": 941.2922128825913
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.0000504912459,
+              "pm1_upper_junction_k": 293.65817750917154,
+              "pm9_upper_junction_k": 291.0540907620673,
+              "stored_nickel_energy_j": 1065.1774228864247
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.00149705281837,
+              "pm1_upper_junction_k": 293.88768838002596,
+              "pm9_upper_junction_k": 291.22419344915295,
+              "stored_nickel_energy_j": 1191.989401640855
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.04011188822824,
+              "pm1_upper_junction_k": 294.09509406859536,
+              "pm9_upper_junction_k": 291.4963306042235,
+              "stored_nickel_energy_j": 1321.3166321830236
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.5412645987393,
+              "pm1_upper_junction_k": 294.2824463636535,
+              "pm9_upper_junction_k": 291.80294014978824,
+              "stored_nickel_energy_j": 1452.6127624699702
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 292.57851666833426,
+              "pm1_upper_junction_k": 294.4516243048614,
+              "pm9_upper_junction_k": 292.0992527138276,
+              "stored_nickel_energy_j": 1583.9065883618987
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 293.53426408105827,
+              "pm1_upper_junction_k": 294.60434279484673,
+              "pm9_upper_junction_k": 292.3750407159547,
+              "stored_nickel_energy_j": 1711.4618852858798
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 294.0757450744794,
+              "pm1_upper_junction_k": 294.74216426934333,
+              "pm9_upper_junction_k": 292.63284890723884,
+              "stored_nickel_energy_j": 1831.9904214161106
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 294.2984491365895,
+              "pm1_upper_junction_k": 294.86651034517985,
+              "pm9_upper_junction_k": 292.8748402754777,
+              "stored_nickel_energy_j": 1944.074882992953
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 294.4210548795729,
+              "pm1_upper_junction_k": 294.97867306006884,
+              "pm9_upper_junction_k": 293.1016997384439,
+              "stored_nickel_energy_j": 2047.799704531774
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 294.5360486997334,
+              "pm1_upper_junction_k": 295.0798255460846,
+              "pm9_upper_junction_k": 293.3139676713777,
+              "stored_nickel_energy_j": 2143.7503294852477
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 294.65309043804,
+              "pm1_upper_junction_k": 295.1710320829202,
+              "pm9_upper_junction_k": 293.5123411044826,
+              "stored_nickel_energy_j": 2232.511733235394
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 294.76320548329056,
+              "pm1_upper_junction_k": 295.2532570375373,
+              "pm9_upper_junction_k": 293.69754285010407,
+              "stored_nickel_energy_j": 2314.586554036235
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 294.86394032802787,
+              "pm1_upper_junction_k": 295.3273738561297,
+              "pm9_upper_junction_k": 293.8702708123878,
+              "stored_nickel_energy_j": 2390.433891587432
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 294.95655121737394,
+              "pm1_upper_junction_k": 295.3941732884696,
+              "pm9_upper_junction_k": 294.0312042686454,
+              "stored_nickel_energy_j": 2460.488744304736
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 295.04204241605595,
+              "pm1_upper_junction_k": 295.4543705507621,
+              "pm9_upper_junction_k": 294.1810054737136,
+              "stored_nickel_energy_j": 2525.1617615167725
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 295.1209003373063,
+              "pm1_upper_junction_k": 295.50861227786476,
+              "pm9_upper_junction_k": 294.32032032723953,
+              "stored_nickel_energy_j": 2584.8380300066483
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 295.1935520143047,
+              "pm1_upper_junction_k": 295.55748289589087,
+              "pm9_upper_junction_k": 294.44977336688186,
+              "stored_nickel_energy_j": 2639.8781074292
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 295.2604482688865,
+              "pm1_upper_junction_k": 295.60151038862386,
+              "pm9_upper_junction_k": 294.569965815357,
+              "stored_nickel_energy_j": 2690.6194303484544
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 295.3220179852242,
+              "pm1_upper_junction_k": 295.64117157242737,
+              "pm9_upper_junction_k": 294.6814744676377,
+              "stored_nickel_energy_j": 2737.3775431467566
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 295.37865757512975,
+              "pm1_upper_junction_k": 295.67689691301325,
+              "pm9_upper_junction_k": 294.7848509744634,
+              "stored_nickel_energy_j": 2780.4471480557336
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 295.4307369384565,
+              "pm1_upper_junction_k": 295.70907491675155,
+              "pm9_upper_junction_k": 294.88062145020996,
+              "stored_nickel_energy_j": 2820.103262405143
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 295.47860213331415,
+              "pm1_upper_junction_k": 295.7380561284204,
+              "pm9_upper_junction_k": 294.9692863249378,
+              "stored_nickel_energy_j": 2856.6022335987245
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 295.5225758475925,
+              "pm1_upper_junction_k": 295.7641567661319,
+              "pm9_upper_junction_k": 295.05132045271466,
+              "stored_nickel_energy_j": 2890.1827924692334
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 295.5629583599629,
+              "pm1_upper_junction_k": 295.7876620227328,
+              "pm9_upper_junction_k": 295.1271734360733,
+              "stored_nickel_energy_j": 2921.067071594226
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 295.6000286974758,
+              "pm1_upper_junction_k": 295.80882906137475,
+              "pm9_upper_junction_k": 295.1972701031361,
+              "stored_nickel_energy_j": 2949.4615879643334
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 295.63404596828985,
+              "pm1_upper_junction_k": 295.8278897312615,
+              "pm9_upper_junction_k": 295.26201110967247,
+              "stored_nickel_energy_j": 2975.558188663277
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 295.6652506269123,
+              "pm1_upper_junction_k": 295.84505302785493,
+              "pm9_upper_junction_k": 295.3217736495,
+              "stored_nickel_energy_j": 2999.5349578844953
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 295.693865579305,
+              "pm1_upper_junction_k": 295.8605073200684,
+              "pm9_upper_junction_k": 295.37691224931143,
+              "stored_nickel_energy_j": 3021.5570841081176
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 295.7200972479568,
+              "pm1_upper_junction_k": 295.8744223653416,
+              "pm9_upper_junction_k": 295.4277596244506,
+              "stored_nickel_energy_j": 3041.7776871703245
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 295.7441366412669,
+              "pm1_upper_junction_k": 295.8869511320021,
+              "pm9_upper_junction_k": 295.47462757723065,
+              "stored_nickel_energy_j": 3060.3386053393683
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 295.76616038379575,
+              "pm1_upper_junction_k": 295.8982314474056,
+              "pm9_upper_junction_k": 295.51780792296245,
+              "stored_nickel_energy_j": 3077.3711426477785
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 295.7863316845181,
+              "pm1_upper_junction_k": 295.9083874827767,
+              "pm9_upper_junction_k": 295.5575734308291,
+              "stored_nickel_energy_j": 3092.996776933319
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 295.8048012503255,
+              "pm1_upper_junction_k": 295.91753109826004,
+              "pm9_upper_junction_k": 295.5941787687369,
+              "stored_nickel_energy_j": 3107.327829296979
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 295.82170815190955,
+              "pm1_upper_junction_k": 295.9257630570118,
+              "pm9_upper_junction_k": 295.6278614430063,
+              "stored_nickel_energy_j": 3120.468095940095
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 295.837180642727,
+              "pm1_upper_junction_k": 295.9331741201964,
+              "pm9_upper_junction_k": 295.6588427254247,
+              "stored_nickel_energy_j": 3132.5134434761826
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 295.8513369309745,
+              "pm1_upper_junction_k": 295.9398460350418,
+              "pm9_upper_junction_k": 295.68732856161193,
+              "stored_nickel_energy_j": 3143.5523689213314
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 295.86428590550264,
+              "pm1_upper_junction_k": 295.94585242617165,
+              "pm9_upper_junction_k": 295.7135104562035,
+              "stored_nickel_energy_j": 3153.6665256679526
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 295.87612781679553,
+              "pm1_upper_junction_k": 295.9512595995305,
+              "pm9_upper_junction_k": 295.7375663299435,
+              "stored_nickel_energy_j": 3162.931216801957
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 295.88695491771216,
+              "pm1_upper_junction_k": 295.9561272673104,
+              "pm9_upper_junction_k": 295.7596613461008,
+              "stored_nickel_energy_j": 3171.4158571802773
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 295.89685206137744,
+              "pm1_upper_junction_k": 295.9605092015691,
+              "pm9_upper_junction_k": 295.77994870552686,
+              "stored_nickel_energy_j": 3179.184405688773
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 295.90589725438764,
+              "pm1_upper_junction_k": 295.9644538234258,
+              "pm9_upper_junction_k": 295.7985704081421,
+              "stored_nickel_energy_j": 3186.2957691346946
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 295.91416217759286,
+              "pm1_upper_junction_k": 295.96800473412344,
+              "pm9_upper_junction_k": 295.8156579790747,
+              "stored_nickel_energy_j": 3192.804179218386
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 295.9217126767145,
+              "pm1_upper_junction_k": 295.971201193659,
+              "pm9_upper_junction_k": 295.83133315941836,
+              "stored_nickel_energy_j": 3198.7595440210107
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 295.9286092150205,
+              "pm1_upper_junction_k": 295.97407855206734,
+              "pm9_upper_junction_k": 295.8457085619999,
+              "stored_nickel_energy_j": 3204.207775377768
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 295.93490728997693,
+              "pm1_upper_junction_k": 295.9766686380396,
+              "pm9_upper_junction_k": 295.85888829240594,
+              "stored_nickel_energy_j": 3209.1910935005267
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 295.9406578212445,
+              "pm1_upper_junction_k": 295.9790001090525,
+              "pm9_upper_junction_k": 295.8709685357514,
+              "stored_nickel_energy_j": 3213.748310187493
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 295.9459075125817,
+              "pm1_upper_junction_k": 295.9810987667875,
+              "pm9_upper_junction_k": 295.8820381099576,
+              "stored_nickel_energy_j": 3217.915091907852
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 295.9506991873872,
+              "pm1_upper_junction_k": 295.9829878412778,
+              "pm9_upper_junction_k": 295.89217898651333,
+              "stored_nickel_energy_j": 3221.7242039972048
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 295.9550720988521,
+              "pm1_upper_junction_k": 295.98468824685614,
+              "pm9_upper_junction_k": 295.90146677979004,
+              "stored_nickel_energy_j": 3225.2057371423557
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 295.95906221668804,
+              "pm1_upper_junction_k": 295.98621881268105,
+              "pm9_upper_junction_k": 295.9099712061205,
+              "stored_nickel_energy_j": 3228.387317289771
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 295.9627024922177,
+              "pm1_upper_junction_k": 295.98759649037373,
+              "pm9_upper_junction_k": 295.9177565138577,
+              "stored_nickel_energy_j": 3231.2943000542527
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 295.9660231032733,
+              "pm1_upper_junction_k": 295.9888365410212,
+              "pm9_upper_junction_k": 295.9248818857126,
+              "stored_nickel_energy_j": 3233.949950658528
+            }
+          ]
+        },
+        "drawn_refined": {
+          "nickel_heat_capacity_j_k": 794.6016692832455,
+          "maximum_absolute_energy_residual_j": 1.491985130996909e-07,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.9999999999998,
+              "pm1_upper_junction_k": 290.9999999999986,
+              "pm9_upper_junction_k": 290.9999999999926,
+              "stored_nickel_energy_j": -1.7580688637293291e-09
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.99999999999955,
+              "pm1_upper_junction_k": 290.99999999999864,
+              "pm9_upper_junction_k": 290.9999999999878,
+              "stored_nickel_energy_j": -3.570812872909644e-09
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.99999999999903,
+              "pm1_upper_junction_k": 290.99999999999875,
+              "pm9_upper_junction_k": 290.99999999998636,
+              "stored_nickel_energy_j": -5.1122604194448134e-09
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999985,
+              "pm1_upper_junction_k": 290.99999999999847,
+              "pm9_upper_junction_k": 290.99999999998374,
+              "stored_nickel_energy_j": -6.584835221209862e-09
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 290.999999999998,
+              "pm1_upper_junction_k": 290.9999999999962,
+              "pm9_upper_junction_k": 290.99999999998124,
+              "stored_nickel_energy_j": -7.827801172083733e-09
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.99999999999744,
+              "pm1_upper_junction_k": 290.9999999999951,
+              "pm9_upper_junction_k": 290.99999999997976,
+              "stored_nickel_energy_j": -8.908175153432894e-09
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 290.9999999999967,
+              "pm1_upper_junction_k": 290.9999999999943,
+              "pm9_upper_junction_k": 290.9999999999772,
+              "stored_nickel_energy_j": -9.88923491893046e-09
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 290.9999999999961,
+              "pm1_upper_junction_k": 290.99999999999307,
+              "pm9_upper_junction_k": 290.9999999999749,
+              "stored_nickel_energy_j": -1.0633722122439628e-08
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 290.9999999999956,
+              "pm1_upper_junction_k": 290.99999999999244,
+              "pm9_upper_junction_k": 290.9999999999735,
+              "stored_nickel_energy_j": 10.25705157719034
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 290.99999999999517,
+              "pm1_upper_junction_k": 290.99999999999267,
+              "pm9_upper_junction_k": 290.99999999997135,
+              "stored_nickel_energy_j": 39.75368481481022
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 290.99999999999426,
+              "pm1_upper_junction_k": 290.99999999999227,
+              "pm9_upper_junction_k": 290.99999999997095,
+              "stored_nickel_energy_j": 86.71281768974266
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 290.9999999999933,
+              "pm1_upper_junction_k": 291.0000001592095,
+              "pm9_upper_junction_k": 290.9999999999698,
+              "stored_nickel_energy_j": 149.5301422884216
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 290.9999999999928,
+              "pm1_upper_junction_k": 291.0021908308145,
+              "pm9_upper_junction_k": 290.9999999999703,
+              "stored_nickel_energy_j": 227.09530476667686
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 290.99999999999255,
+              "pm1_upper_junction_k": 291.2311310647733,
+              "pm9_upper_junction_k": 290.99999999996624,
+              "stored_nickel_energy_j": 320.009176850283
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 290.99999999999204,
+              "pm1_upper_junction_k": 291.6921428839318,
+              "pm9_upper_junction_k": 290.99999999996317,
+              "stored_nickel_energy_j": 424.7075047626621
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 290.999999999992,
+              "pm1_upper_junction_k": 292.1094486227485,
+              "pm9_upper_junction_k": 290.99999999995987,
+              "stored_nickel_energy_j": 538.6037699461831
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 290.9999999999914,
+              "pm1_upper_junction_k": 292.48443355093127,
+              "pm9_upper_junction_k": 290.9999999999591,
+              "stored_nickel_energy_j": 660.0763316952517
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 290.99999999999085,
+              "pm1_upper_junction_k": 292.82135361354557,
+              "pm9_upper_junction_k": 290.99999999995674,
+              "stored_nickel_energy_j": 787.8289249663035
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 290.9999999999906,
+              "pm1_upper_junction_k": 293.12409678936086,
+              "pm9_upper_junction_k": 291.0000000015579,
+              "stored_nickel_energy_j": 920.7924981920717
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 290.99999999999034,
+              "pm1_upper_junction_k": 293.3961672431492,
+              "pm9_upper_junction_k": 291.0000041125258,
+              "stored_nickel_energy_j": 1058.07277634697
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 290.99999999999096,
+              "pm1_upper_junction_k": 293.64072707209266,
+              "pm9_upper_junction_k": 291.006452786841,
+              "stored_nickel_energy_j": 1198.9171291057453
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.00000000454685,
+              "pm1_upper_junction_k": 293.8606239918936,
+              "pm9_upper_junction_k": 291.17697897851394,
+              "stored_nickel_energy_j": 1342.6901614034816
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.00000939661237,
+              "pm1_upper_junction_k": 294.058417820109,
+              "pm9_upper_junction_k": 291.50397050893594,
+              "stored_nickel_energy_j": 1488.8550100586535
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.0143913632145,
+              "pm1_upper_junction_k": 294.23640511566146,
+              "pm9_upper_junction_k": 291.8136867878575,
+              "stored_nickel_energy_j": 1636.9569123527813
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 292.3721033590618,
+              "pm1_upper_junction_k": 294.39665067110104,
+              "pm9_upper_junction_k": 292.10299028990454,
+              "stored_nickel_energy_j": 1786.2488084805461
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 293.9345804579865,
+              "pm1_upper_junction_k": 294.541004852577,
+              "pm9_upper_junction_k": 292.3736418751379,
+              "stored_nickel_energy_j": 1931.804857584867
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 294.0608252482031,
+              "pm1_upper_junction_k": 294.6711246576033,
+              "pm9_upper_junction_k": 292.6265663143299,
+              "stored_nickel_energy_j": 2068.1839915400324
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 294.1919136331173,
+              "pm1_upper_junction_k": 294.78849248949473,
+              "pm9_upper_junction_k": 292.8627437564353,
+              "stored_nickel_energy_j": 2195.3602088800685
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 294.3190263207838,
+              "pm1_upper_junction_k": 294.8944339191184,
+              "pm9_upper_junction_k": 293.0831241150758,
+              "stored_nickel_energy_j": 2314.0084377069124
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 294.4364839992431,
+              "pm1_upper_junction_k": 294.9901342812788,
+              "pm9_upper_junction_k": 293.288627943748,
+              "stored_nickel_energy_j": 2424.6808228667846
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 294.5457111697105,
+              "pm1_upper_junction_k": 295.07665284335053,
+              "pm9_upper_junction_k": 293.48014320799626,
+              "stored_nickel_energy_j": 2527.9039068213447
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 294.64721932511856,
+              "pm1_upper_junction_k": 295.1549359032094,
+              "pm9_upper_junction_k": 293.6585231590693,
+              "stored_nickel_energy_j": 2624.171466336669
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 294.74154902651077,
+              "pm1_upper_junction_k": 295.2258288487908,
+              "pm9_upper_junction_k": 293.8245845530307,
+              "stored_nickel_energy_j": 2713.9467324434386
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 294.82920262562516,
+              "pm1_upper_junction_k": 295.2900868918829,
+              "pm9_upper_junction_k": 293.97910666996574,
+              "stored_nickel_energy_j": 2797.6638528862595
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 294.9106501817735,
+              "pm1_upper_junction_k": 295.34838470440815,
+              "pm9_upper_junction_k": 294.1228292739008,
+              "stored_nickel_energy_j": 2875.7294196992316
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 294.9863282899819,
+              "pm1_upper_junction_k": 295.4013250695144,
+              "pm9_upper_junction_k": 294.25645536843945,
+              "stored_nickel_energy_j": 2948.523953201962
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 295.05664362571594,
+              "pm1_upper_junction_k": 295.44944659393957,
+              "pm9_upper_junction_k": 294.3806520260275,
+              "stored_nickel_energy_j": 3016.4033533471065
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 295.1219781345907,
+              "pm1_upper_junction_k": 295.4932307211268,
+              "pm9_upper_junction_k": 294.4960496951242,
+              "stored_nickel_energy_j": 3079.7003053266235
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 295.18268316937264,
+              "pm1_upper_junction_k": 295.53310788432236,
+              "pm9_upper_junction_k": 294.60324285091815,
+              "stored_nickel_energy_j": 3138.7256433933844
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 295.2390856090836,
+              "pm1_upper_junction_k": 295.5694630242357,
+              "pm9_upper_junction_k": 294.70279104048666,
+              "stored_nickel_energy_j": 3193.7696841962306
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 295.29149391500204,
+              "pm1_upper_junction_k": 295.6026405494115,
+              "pm9_upper_junction_k": 294.7952201872801,
+              "stored_nickel_energy_j": 3245.1034161336484
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 295.3401935032336,
+              "pm1_upper_junction_k": 295.632948742381,
+              "pm9_upper_junction_k": 294.8810239090176,
+              "stored_nickel_energy_j": 3292.979655695181
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 295.38544913199735,
+              "pm1_upper_junction_k": 295.66066368629157,
+              "pm9_upper_junction_k": 294.9606648861493,
+              "stored_nickel_energy_j": 3337.63424097793
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 295.42750784080624,
+              "pm1_upper_junction_k": 295.68603276275024,
+              "pm9_upper_junction_k": 295.0345762757439,
+              "stored_nickel_energy_j": 3379.287078348484
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 295.46659926022676,
+              "pm1_upper_junction_k": 295.70927776647017,
+              "pm9_upper_junction_k": 295.103163132464,
+              "stored_nickel_energy_j": 3418.1431546906238
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 295.5029368279447,
+              "pm1_upper_junction_k": 295.7305976777355,
+              "pm9_upper_junction_k": 295.1668038538164,
+              "stored_nickel_energy_j": 3454.393487411665
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 295.53671843939145,
+              "pm1_upper_junction_k": 295.7501711297097,
+              "pm9_upper_junction_k": 295.2258515951638,
+              "stored_nickel_energy_j": 3488.2160684981573
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 295.56812785589824,
+              "pm1_upper_junction_k": 295.76815860372807,
+              "pm9_upper_junction_k": 295.2806356734185,
+              "stored_nickel_energy_j": 3519.776709189805
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 295.59733572565517,
+              "pm1_upper_junction_k": 295.78470438232364,
+              "pm9_upper_junction_k": 295.33146293190674,
+              "stored_nickel_energy_j": 3549.229843754347
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 295.62450031814075,
+              "pm1_upper_junction_k": 295.7999382866679,
+              "pm9_upper_junction_k": 295.37861906531424,
+              "stored_nickel_energy_j": 3576.719289484832
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 295.6497684904451,
+              "pm1_upper_junction_k": 295.8139772221029,
+              "pm9_upper_junction_k": 295.42236990041033,
+              "stored_nickel_energy_j": 3602.3789605868274
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 295.6732764411631,
+              "pm1_upper_junction_k": 295.8269265531179,
+              "pm9_upper_junction_k": 295.46296262720756,
+              "stored_nickel_energy_j": 3626.333537869364
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 295.695150463484,
+              "pm1_upper_junction_k": 295.83888132665334,
+              "pm9_upper_junction_k": 295.50062697787826,
+              "stored_nickel_energy_j": 3648.6990963875583
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 295.71550766027,
+              "pm1_upper_junction_k": 295.8499273606261,
+              "pm9_upper_junction_k": 295.5355763516592,
+              "stored_nickel_energy_j": 3669.5836931958347
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 295.7344566013146,
+              "pm1_upper_junction_k": 295.86014221270807,
+              "pm9_upper_junction_k": 295.5680088849355,
+              "stored_nickel_energy_j": 3689.0879172320374
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 295.75209793822927,
+              "pm1_upper_junction_k": 295.86959604273244,
+              "pm9_upper_junction_k": 295.59810846626294,
+              "stored_nickel_energy_j": 3707.305403377851
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 295.76852497764236,
+              "pm1_upper_junction_k": 295.878352380609,
+              "pm9_upper_junction_k": 295.62604569679263,
+              "stored_nickel_energy_j": 3724.3233126901055
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 295.78382421520183,
+              "pm1_upper_junction_k": 295.88646881029655,
+              "pm9_upper_junction_k": 295.6519787969731,
+              "stored_nickel_energy_j": 3740.222780732414
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 295.7980758326299,
+              "pm1_upper_junction_k": 295.89399757944466,
+              "pm9_upper_junction_k": 295.67605446079017,
+              "stored_nickel_energy_j": 3755.079335885839
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 295.8113541600302,
+              "pm1_upper_junction_k": 295.90098614100106,
+              "pm9_upper_junction_k": 295.6984086590437,
+              "stored_nickel_energy_j": 3768.963289442091
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 295.8237281055656,
+              "pm1_upper_junction_k": 295.9074776404875,
+              "pm9_upper_junction_k": 295.71916739352594,
+              "stored_nickel_energy_j": 3781.9400991644816
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 295.83526155454945,
+              "pm1_upper_junction_k": 295.9135113471865,
+              "pm9_upper_junction_k": 295.7384474038982,
+              "stored_nickel_energy_j": 3794.07070800953
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 295.84601373990995,
+              "pm1_upper_junction_k": 295.9191230414678,
+              "pm9_upper_junction_k": 295.75635682939884,
+              "stored_nickel_energy_j": 3805.4118596394724
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 295.85603958588706,
+              "pm1_upper_junction_k": 295.9243453656264,
+              "pm9_upper_junction_k": 295.77299582740756,
+              "stored_nickel_energy_j": 3816.0163919558254
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 295.86539002674016,
+              "pm1_upper_junction_k": 295.9292081006974,
+              "pm9_upper_junction_k": 295.788457151056,
+              "stored_nickel_energy_j": 3825.9335103954236
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 295.87411230216065,
+              "pm1_upper_junction_k": 295.93373847593136,
+              "pm9_upper_junction_k": 295.8028266879741,
+              "stored_nickel_energy_j": 3835.209042334919
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 295.88225023096965,
+              "pm1_upper_junction_k": 295.93796140678535,
+              "pm9_upper_junction_k": 295.8161839624714,
+              "stored_nickel_energy_j": 3843.885673529776
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 295.8898444646426,
+              "pm1_upper_junction_k": 295.9418997126644,
+              "pm9_upper_junction_k": 295.82860260246565,
+              "stored_nickel_energy_j": 3852.003168029773
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 295.89693272189373,
+              "pm1_upper_junction_k": 295.9455743148354,
+              "pm9_upper_junction_k": 295.840150774567,
+              "stored_nickel_energy_j": 3859.598572648713
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 295.90355000781227,
+              "pm1_upper_junction_k": 295.9490044140268,
+              "pm9_upper_junction_k": 295.8508915879038,
+              "stored_nickel_energy_j": 3866.706407028819
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 295.9097288092349,
+              "pm1_upper_junction_k": 295.95220764884107,
+              "pm9_upper_junction_k": 295.86088347270913,
+              "stored_nickel_energy_j": 3873.358840297724
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 295.9154992873151,
+              "pm1_upper_junction_k": 295.9552002388831,
+              "pm9_upper_junction_k": 295.87018052791046,
+              "stored_nickel_energy_j": 3879.585855250098
+            }
+          ]
+        },
+        "uniform_refined": {
+          "nickel_heat_capacity_j_k": 652.3058614494688,
+          "maximum_absolute_energy_residual_j": 2.0158540792181157e-07,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 290.9999999999986,
+              "pm9_upper_junction_k": 290.9999999999926,
+              "stored_nickel_energy_j": -2.250542582719285e-09
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.9999999999997,
+              "pm1_upper_junction_k": 290.9999999999986,
+              "pm9_upper_junction_k": 290.9999999999878,
+              "stored_nickel_energy_j": -4.4825120261168575e-09
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.9999999999994,
+              "pm1_upper_junction_k": 290.99999999999864,
+              "pm9_upper_junction_k": 290.99999999998636,
+              "stored_nickel_energy_j": -6.643068160824896e-09
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999988,
+              "pm1_upper_junction_k": 290.9999999999986,
+              "pm9_upper_junction_k": 290.99999999998374,
+              "stored_nickel_energy_j": -8.548383905927943e-09
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 290.99999999999847,
+              "pm1_upper_junction_k": 290.99999999999795,
+              "pm9_upper_junction_k": 290.99999999998124,
+              "stored_nickel_energy_j": -9.892457725728673e-09
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.99999999999784,
+              "pm1_upper_junction_k": 290.99999999999636,
+              "pm9_upper_junction_k": 290.99999999997976,
+              "stored_nickel_energy_j": -1.1260845588019352e-08
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 290.99999999999716,
+              "pm1_upper_junction_k": 290.99999999999443,
+              "pm9_upper_junction_k": 290.9999999999772,
+              "stored_nickel_energy_j": -1.2490196314200543e-08
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 290.99999999999653,
+              "pm1_upper_junction_k": 290.99999999999494,
+              "pm9_upper_junction_k": 290.9999999999749,
+              "stored_nickel_energy_j": -1.34331923989109e-08
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 290.99999999999613,
+              "pm1_upper_junction_k": 290.9999999999949,
+              "pm9_upper_junction_k": 290.9999999999735,
+              "stored_nickel_energy_j": 10.156806805630328
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 290.99999999999574,
+              "pm1_upper_junction_k": 290.9999999999951,
+              "pm9_upper_junction_k": 290.99999999997146,
+              "stored_nickel_energy_j": 38.95159085745215
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 290.9999999999948,
+              "pm1_upper_junction_k": 290.99999999999517,
+              "pm9_upper_junction_k": 290.9999999999707,
+              "stored_nickel_energy_j": 83.87348885512199
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 290.999999999994,
+              "pm1_upper_junction_k": 291.00000017608517,
+              "pm9_upper_junction_k": 290.99999999996953,
+              "stored_nickel_energy_j": 142.72894871785365
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 290.99999999999324,
+              "pm1_upper_junction_k": 291.00234075826035,
+              "pm9_upper_junction_k": 290.9999999999686,
+              "stored_nickel_energy_j": 213.9811413563226
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 290.99999999999284,
+              "pm1_upper_junction_k": 291.23222518862093,
+              "pm9_upper_junction_k": 290.99999999996703,
+              "stored_nickel_energy_j": 298.0727046014588
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 290.99999999999244,
+              "pm1_upper_junction_k": 291.69572542331525,
+              "pm9_upper_junction_k": 290.9999999999656,
+              "stored_nickel_energy_j": 391.82163970953803
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 290.9999999999918,
+              "pm1_upper_junction_k": 292.1186338822326,
+              "pm9_upper_junction_k": 290.999999999964,
+              "stored_nickel_energy_j": 493.09426261141715
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 290.9999999999912,
+              "pm1_upper_junction_k": 292.501196302753,
+              "pm9_upper_junction_k": 290.99999999996106,
+              "stored_nickel_energy_j": 600.6594952982845
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 290.99999999998965,
+              "pm1_upper_junction_k": 292.84699908134047,
+              "pm9_upper_junction_k": 290.9999999999595,
+              "stored_nickel_energy_j": 713.5536063722743
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 290.99999999998863,
+              "pm1_upper_junction_k": 293.1594074201022,
+              "pm9_upper_junction_k": 291.0000000016652,
+              "stored_nickel_energy_j": 830.9889724590141
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 290.9999999999882,
+              "pm1_upper_junction_k": 293.441502209283,
+              "pm9_upper_junction_k": 291.00000436877275,
+              "stored_nickel_energy_j": 952.3085555067996
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 290.9999999999885,
+              "pm1_upper_junction_k": 293.69610727494813,
+              "pm9_upper_junction_k": 291.0066813877733,
+              "stored_nickel_energy_j": 1076.9585767479682
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.0000000042818,
+              "pm1_upper_junction_k": 293.925805304534,
+              "pm9_upper_junction_k": 291.1777026392529,
+              "stored_nickel_energy_j": 1204.4692514263306
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.0000086405303,
+              "pm1_upper_junction_k": 294.1329518246853,
+              "pm9_upper_junction_k": 291.5065897303711,
+              "stored_nickel_energy_j": 1334.440592322455
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.013029554024,
+              "pm1_upper_junction_k": 294.3196941226547,
+              "pm9_upper_junction_k": 291.82044018968884,
+              "stored_nickel_energy_j": 1466.5299852256746
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 292.3812153451578,
+              "pm1_upper_junction_k": 294.4879903417506,
+              "pm9_upper_junction_k": 292.1152595735331,
+              "stored_nickel_energy_j": 1600.0506167166727
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 293.9498197696366,
+              "pm1_upper_junction_k": 294.63962033220224,
+              "pm9_upper_junction_k": 292.39251198525676,
+              "stored_nickel_energy_j": 1730.0325190824383
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 294.0994949743548,
+              "pm1_upper_junction_k": 294.7762000420055,
+              "pm9_upper_junction_k": 292.65278479263975,
+              "stored_nickel_energy_j": 1851.030414870642
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 294.24565542002233,
+              "pm1_upper_junction_k": 294.89919512776686,
+              "pm9_upper_junction_k": 292.8967720687601,
+              "stored_nickel_energy_j": 1962.9862818884733
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 294.3878811006177,
+              "pm1_upper_junction_k": 295.00993372512556,
+              "pm9_upper_junction_k": 293.12518355515584,
+              "stored_nickel_energy_j": 2066.5849231226375
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 294.51852288251615,
+              "pm1_upper_junction_k": 295.10961836943295,
+              "pm9_upper_junction_k": 293.3387400461384,
+              "stored_nickel_energy_j": 2162.3840328073506
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 294.6392798914634,
+              "pm1_upper_junction_k": 295.19933707393574,
+              "pm9_upper_junction_k": 293.53816607948306,
+              "stored_nickel_energy_j": 2250.9182703839
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 294.75076174000975,
+              "pm1_upper_junction_k": 295.280073585615,
+              "pm9_upper_junction_k": 293.72418310659003,
+              "stored_nickel_energy_j": 2332.6910835197373
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 294.85361363830583,
+              "pm1_upper_junction_k": 295.3527168480081,
+              "pm9_upper_junction_k": 293.8975037808544,
+              "stored_nickel_energy_j": 2408.1765077589025
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 294.9484450667111,
+              "pm1_upper_junction_k": 295.4180697069404,
+              "pm9_upper_junction_k": 294.0588268405338,
+              "stored_nickel_energy_j": 2477.820205093304
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 295.035827362517,
+              "pm1_upper_junction_k": 295.4768568992447,
+              "pm9_upper_junction_k": 294.2088325610538,
+              "stored_nickel_energy_j": 2542.040593568836
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 295.11629529158927,
+              "pm1_upper_junction_k": 295.5297323671256,
+              "pm9_upper_junction_k": 294.34818468780855,
+              "stored_nickel_energy_j": 2601.2300048616216
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 295.19035299824026,
+              "pm1_upper_junction_k": 295.5772859417367,
+              "pm9_upper_junction_k": 294.4775252342524,
+              "stored_nickel_energy_j": 2655.7558641404216
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 295.25847329126873,
+              "pm1_upper_junction_k": 295.62004943981003,
+              "pm9_upper_junction_k": 294.5974723263157,
+              "stored_nickel_energy_j": 2705.9618673041296
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 295.32109770012613,
+              "pm1_upper_junction_k": 295.6585022161657,
+              "pm9_upper_junction_k": 294.7086189280624,
+              "stored_nickel_energy_j": 2752.1691595169423
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 295.378638845727,
+              "pm1_upper_junction_k": 295.6930762137431,
+              "pm9_upper_junction_k": 294.811531993725,
+              "stored_nickel_energy_j": 2794.6775191578135
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 295.43148385360547,
+              "pm1_upper_junction_k": 295.72416055103724,
+              "pm9_upper_junction_k": 294.9067519856352,
+              "stored_nickel_energy_j": 2833.76647150786
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 295.4799936572702,
+              "pm1_upper_junction_k": 295.7521056847247,
+              "pm9_upper_junction_k": 294.9947927033268,
+              "stored_nickel_energy_j": 2869.696359504142
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 295.52450427412026,
+              "pm1_upper_junction_k": 295.7772271831914,
+              "pm9_upper_junction_k": 295.076141374577,
+              "stored_nickel_energy_j": 2902.7094275768977
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 295.56532816019484,
+              "pm1_upper_junction_k": 295.7998091443535,
+              "pm9_upper_junction_k": 295.1512589645944,
+              "stored_nickel_energy_j": 2933.030873779661
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 295.60275554115356,
+              "pm1_upper_junction_k": 295.8201072888891,
+              "pm9_upper_junction_k": 295.220580664379,
+              "stored_nickel_energy_j": 2960.8698662503853
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 295.6370557108762,
+              "pm1_upper_junction_k": 295.8383517577736,
+              "pm9_upper_junction_k": 295.2845165240225,
+              "stored_nickel_energy_j": 2986.420521732406
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 295.6684782921226,
+              "pm1_upper_junction_k": 295.8547496407999,
+              "pm9_upper_junction_k": 295.34345220074044,
+              "stored_nickel_energy_j": 3009.8628444958167
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 295.6972544547688,
+              "pm1_upper_junction_k": 295.8694872607082,
+              "pm9_upper_junction_k": 295.3977497955799,
+              "stored_nickel_energy_j": 3031.363624553329
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 295.72359808811086,
+              "pm1_upper_junction_k": 295.88273223543547,
+              "pm9_upper_junction_k": 295.4477487559616,
+              "stored_nickel_energy_j": 3051.077294539484
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 295.7477069246326,
+              "pm1_upper_junction_k": 295.8946353392936,
+              "pm9_upper_junction_k": 295.49376682462383,
+              "stored_nickel_energy_j": 3069.146745049277
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 295.7697636134402,
+              "pm1_upper_junction_k": 295.9053321819206,
+              "pm9_upper_junction_k": 295.53610101833084,
+              "stored_nickel_energy_j": 3085.704098585965
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 295.78993674228576,
+              "pm1_upper_junction_k": 295.91494472232733,
+              "pm9_upper_junction_k": 295.5750286221727,
+              "stored_nickel_energy_j": 3100.871442587298
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 295.80838180774697,
+              "pm1_upper_junction_k": 295.9235826337774,
+              "pm9_upper_junction_k": 295.6108081876511,
+              "stored_nickel_energy_j": 3114.7615222420955
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 295.8252421336567,
+              "pm1_upper_junction_k": 295.931344533849,
+              "pm9_upper_junction_k": 295.6436805247328,
+              "stored_nickel_energy_j": 3127.478394038777
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 295.84064973834506,
+              "pm1_upper_junction_k": 295.9383190926377,
+              "pm9_upper_junction_k": 295.6738696797782,
+              "stored_nickel_energy_j": 3139.1180411511423
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 295.85472615163565,
+              "pm1_upper_junction_k": 295.94458603102527,
+              "pm9_upper_junction_k": 295.7015838928102,
+              "stored_nickel_energy_j": 3149.768951906264
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 295.8675831828525,
+              "pm1_upper_junction_k": 295.9502170196023,
+              "pm9_upper_junction_k": 295.7270165289272,
+              "stored_nickel_energy_j": 3159.512662685734
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 295.87932364133206,
+              "pm1_upper_junction_k": 295.95527648809025,
+              "pm9_upper_junction_k": 295.7503469798079,
+              "stored_nickel_energy_j": 3168.4242666826367
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 295.89004201113823,
+              "pm1_upper_junction_k": 295.95982235395815,
+              "pm9_upper_junction_k": 295.77174153230874,
+              "stored_nickel_energy_j": 3176.5728900039576
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 295.8998250818123,
+              "pm1_upper_junction_k": 295.9639066782142,
+              "pm9_upper_junction_k": 295.79135420191994,
+              "stored_nickel_energy_j": 3184.0221366169517
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 295.90875253708384,
+              "pm1_upper_junction_k": 295.9675762555865,
+              "pm9_upper_junction_k": 295.809327529626,
+              "stored_nickel_energy_j": 3190.8305036700413
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 295.91689750354374,
+              "pm1_upper_junction_k": 295.9708731455462,
+              "pm9_upper_junction_k": 295.82579334129395,
+              "stored_nickel_energy_j": 3197.0517687043184
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 295.9243270613046,
+              "pm1_upper_junction_k": 295.9738351500897,
+              "pm9_upper_junction_k": 295.84087346929414,
+              "stored_nickel_energy_j": 3202.7353502657265
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 295.93110271866703,
+              "pm1_upper_junction_k": 295.9764962435207,
+              "pm9_upper_junction_k": 295.85468043635564,
+              "stored_nickel_energy_j": 3207.92664339201
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 295.93728085282095,
+              "pm1_upper_junction_k": 295.9788869590442,
+              "pm9_upper_junction_k": 295.8673181021054,
+              "stored_nickel_energy_j": 3212.66733142288
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 295.94291311854874,
+              "pm1_upper_junction_k": 295.98103473647507,
+              "pm9_upper_junction_k": 295.8788822729953,
+              "stored_nickel_energy_j": 3216.9956755306057
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 295.9480468268659,
+              "pm1_upper_junction_k": 295.9829642349454,
+              "pm9_upper_junction_k": 295.88946127651536,
+              "stored_nickel_energy_j": 3220.9467833328704
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 295.95272529547543,
+              "pm1_upper_junction_k": 295.98469761411485,
+              "pm9_upper_junction_k": 295.8991365008009,
+              "stored_nickel_energy_j": 3224.5528578886856
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 295.95698817283244,
+              "pm1_upper_junction_k": 295.98625478700586,
+              "pm9_upper_junction_k": 295.90798290082967,
+              "stored_nickel_energy_j": 3227.843428327711
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 295.960871737562,
+              "pm1_upper_junction_k": 295.9876536473776,
+              "pm9_upper_junction_k": 295.91606947256867,
+              "stored_nickel_energy_j": 3230.8455633092167
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 295.9644091748761,
+              "pm1_upper_junction_k": 295.98891027412606,
+              "pm9_upper_junction_k": 295.9234596964239,
+              "stored_nickel_energy_j": 3233.584068450412
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 295.9676308315715,
+              "pm1_upper_junction_k": 295.9900391150527,
+              "pm9_upper_junction_k": 295.9302119513883,
+              "stored_nickel_energy_j": 3236.0816687993215
+            }
+          ]
+        }
+      },
+      "drawn_vs_uniform": {
+        "base": {
+          "outlet_temperature_k": 0.13890261737572018,
+          "pm1_upper_junction_k": 0.12380122433808083,
+          "pm9_upper_junction_k": 0.11538612852802999,
+          "stored_nickel_energy_j": 641.2714060962121
+        },
+        "refined": {
+          "outlet_temperature_k": 0.1399899386034349,
+          "pm1_upper_junction_k": 0.12847219483654726,
+          "pm9_upper_junction_k": 0.11771267020606047,
+          "stored_nickel_energy_j": 643.5041864507766
+        }
+      },
+      "drawn_refinement": {
+        "outlet_temperature_k": 0.4258921520600438,
+        "pm1_upper_junction_k": 0.034722438078858886,
+        "pm9_upper_junction_k": 0.04401922254362489,
+        "stored_nickel_energy_j": 20.013906236595176
+      }
+    },
+    "electrical_pulse": {
+      "runs": {
+        "drawn_base": {
+          "nickel_heat_capacity_j_k": 794.6016692832454,
+          "maximum_absolute_energy_residual_j": 1.8866558093577623e-08,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000004,
+              "pm9_upper_junction_k": 290.99999999999886,
+              "stored_nickel_energy_j": 1.619054981427464e-10
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000006,
+              "pm9_upper_junction_k": 290.999999999998,
+              "stored_nickel_energy_j": 3.138392961656645e-10
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.0000000000008,
+              "pm9_upper_junction_k": 290.9999999999986,
+              "stored_nickel_energy_j": 4.189500628475483e-10
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 291.000000000001,
+              "pm9_upper_junction_k": 290.9999999999985,
+              "stored_nickel_energy_j": 5.586972877558309e-10
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000009,
+              "pm9_upper_junction_k": 290.99999999999875,
+              "stored_nickel_energy_j": 6.156884706424421e-10
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.99999999999994,
+              "pm1_upper_junction_k": 291.0000000000011,
+              "pm9_upper_junction_k": 290.9999999999989,
+              "stored_nickel_energy_j": 6.310254536725671e-10
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.0000000000019,
+              "pm9_upper_junction_k": 290.9999999999984,
+              "stored_nickel_energy_j": 6.397663751321823e-10
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.0000000000019,
+              "pm9_upper_junction_k": 290.9999999999973,
+              "stored_nickel_energy_j": 6.603544679374878e-10
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 291.0000675598461,
+              "pm1_upper_junction_k": 291.0329006523034,
+              "pm9_upper_junction_k": 291.0330234255483,
+              "stored_nickel_energy_j": 5.9698344240871375
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 291.0006020045272,
+              "pm1_upper_junction_k": 291.08094471743453,
+              "pm9_upper_junction_k": 291.08141105976983,
+              "stored_nickel_energy_j": 15.54713795318128
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 291.00183248079026,
+              "pm1_upper_junction_k": 291.13330706494986,
+              "pm9_upper_junction_k": 291.134372005533,
+              "stored_nickel_energy_j": 26.519565085550635
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 291.0038343820606,
+              "pm1_upper_junction_k": 291.18687811815136,
+              "pm9_upper_junction_k": 291.18882887288,
+              "stored_nickel_energy_j": 38.04878589426496
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 291.0066228521219,
+              "pm1_upper_junction_k": 291.24065258513843,
+              "pm9_upper_junction_k": 291.2438000177112,
+              "stored_nickel_energy_j": 49.806743256600804
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.01018993252654,
+              "pm1_upper_junction_k": 291.2942757746331,
+              "pm9_upper_junction_k": 291.29894020812077,
+              "stored_nickel_energy_j": 61.662134974956615
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.01451944817256,
+              "pm1_upper_junction_k": 291.3476214386432,
+              "pm9_upper_junction_k": 291.3541190818763,
+              "stored_nickel_energy_j": 73.56114664185472
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.01959226446115,
+              "pm1_upper_junction_k": 291.40065328313364,
+              "pm9_upper_junction_k": 291.40928661643255,
+              "stored_nickel_energy_j": 85.48084555884037
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.02539132805174,
+              "pm1_upper_junction_k": 291.4533712849072,
+              "pm9_upper_junction_k": 291.46442460584484,
+              "stored_nickel_energy_j": 97.41069583617526
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.0319090127257,
+              "pm1_upper_junction_k": 291.5057888238139,
+              "pm9_upper_junction_k": 291.51952999798215,
+              "stored_nickel_energy_j": 109.34517084174949
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.039131090529,
+              "pm1_upper_junction_k": 291.5579239289473,
+              "pm9_upper_junction_k": 291.5745856859948,
+              "stored_nickel_energy_j": 121.28077332671559
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.0469726065897,
+              "pm1_upper_junction_k": 291.60979536145777,
+              "pm9_upper_junction_k": 291.6295534199628,
+              "stored_nickel_energy_j": 133.2148021421521
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.0553708358189,
+              "pm1_upper_junction_k": 291.6614208741192,
+              "pm9_upper_junction_k": 291.68441924743234,
+              "stored_nickel_energy_j": 145.14493199732283
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.0641236365185,
+              "pm1_upper_junction_k": 291.71281661905334,
+              "pm9_upper_junction_k": 291.73917806065936,
+              "stored_nickel_energy_j": 157.06902782051995
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.07284548827533,
+              "pm1_upper_junction_k": 291.7639970707497,
+              "pm9_upper_junction_k": 291.79382661729835,
+              "stored_nickel_energy_j": 168.98506555810553
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.0816023329363,
+              "pm1_upper_junction_k": 291.81497505202316,
+              "pm9_upper_junction_k": 291.8483632175267,
+              "stored_nickel_energy_j": 180.89161250804773
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 291.09039130955875,
+              "pm1_upper_junction_k": 291.8657620557252,
+              "pm9_upper_junction_k": 291.9027877268342,
+              "stored_nickel_energy_j": 192.78754663629059
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 291.0991773456621,
+              "pm1_upper_junction_k": 291.9163685978123,
+              "pm9_upper_junction_k": 291.9571008379674,
+              "stored_nickel_energy_j": 204.67186907315985
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 291.10794832217204,
+              "pm1_upper_junction_k": 291.9668037408889,
+              "pm9_upper_junction_k": 292.01130352985626,
+              "stored_nickel_energy_j": 216.5437052670905
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 291.1167040270601,
+              "pm1_upper_junction_k": 292.0170755050625,
+              "pm9_upper_junction_k": 292.0653968338532,
+              "stored_nickel_energy_j": 228.4022901600788
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 291.12544494439794,
+              "pm1_upper_junction_k": 292.06719100794606,
+              "pm9_upper_junction_k": 292.11938173290974,
+              "stored_nickel_energy_j": 240.24694010430855
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 291.13417121621274,
+              "pm1_upper_junction_k": 292.11715660157313,
+              "pm9_upper_junction_k": 292.1732591278726,
+              "stored_nickel_energy_j": 252.0770351265888
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 291.1428830967768,
+              "pm1_upper_junction_k": 292.1669779329481,
+              "pm9_upper_junction_k": 292.22702984377594,
+              "stored_nickel_energy_j": 263.8920095823284
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 291.1515808104336,
+              "pm1_upper_junction_k": 292.21665995892147,
+              "pm9_upper_junction_k": 292.2806946457915,
+              "stored_nickel_energy_j": 275.69134588988135
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 291.1602645193166,
+              "pm1_upper_junction_k": 292.26620707047385,
+              "pm9_upper_junction_k": 292.3342542259919,
+              "stored_nickel_energy_j": 287.47456975129836
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 291.1689344542639,
+              "pm1_upper_junction_k": 292.31562315774033,
+              "pm9_upper_junction_k": 292.38770919173595,
+              "stored_nickel_energy_j": 299.2412463311857
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 291.1775908668719,
+              "pm1_upper_junction_k": 292.3649116673893,
+              "pm9_upper_junction_k": 292.44106008342516,
+              "stored_nickel_energy_j": 310.9909768616501
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 291.18623383785445,
+              "pm1_upper_junction_k": 292.41407564554163,
+              "pm9_upper_junction_k": 292.4943073962106,
+              "stored_nickel_energy_j": 322.72339548838085
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 291.1948633154978,
+              "pm1_upper_junction_k": 292.46311773504686,
+              "pm9_upper_junction_k": 292.5474515842604,
+              "stored_nickel_energy_j": 334.43816658809044
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 291.20347929550036,
+              "pm1_upper_junction_k": 292.5120403224775,
+              "pm9_upper_junction_k": 292.6004930552258,
+              "stored_nickel_energy_j": 346.1349825479983
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 291.2120818584282,
+              "pm1_upper_junction_k": 292.5608455399794,
+              "pm9_upper_junction_k": 292.65343217216326,
+              "stored_nickel_energy_j": 357.81356164621445
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 291.22067106985844,
+              "pm1_upper_junction_k": 292.60953527678225,
+              "pm9_upper_junction_k": 292.70626926192807,
+              "stored_nickel_energy_j": 369.4736459399783
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 291.22917890921013,
+              "pm1_upper_junction_k": 292.6252142489503,
+              "pm9_upper_junction_k": 292.72598721683056,
+              "stored_nickel_energy_j": 375.1470749800677
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 291.23720334099204,
+              "pm1_upper_junction_k": 292.6256425733183,
+              "pm9_upper_junction_k": 292.73024891937195,
+              "stored_nickel_energy_j": 377.1965551075614
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 291.24451378276626,
+              "pm1_upper_junction_k": 292.6216436835563,
+              "pm9_upper_junction_k": 292.7298431818878,
+              "stored_nickel_energy_j": 377.8333939394641
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 291.2510344227977,
+              "pm1_upper_junction_k": 292.6163253010842,
+              "pm9_upper_junction_k": 292.72784510323316,
+              "stored_nickel_energy_j": 377.89502671445575
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 291.25675008507045,
+              "pm1_upper_junction_k": 292.6106918037081,
+              "pm9_upper_junction_k": 292.7252348674502,
+              "stored_nickel_energy_j": 377.7089047467662
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 291.2616688114119,
+              "pm1_upper_junction_k": 292.60509762564214,
+              "pm9_upper_junction_k": 292.7223571488971,
+              "stored_nickel_energy_j": 377.4059335342459
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 291.2658069511799,
+              "pm1_upper_junction_k": 292.599669056596,
+              "pm9_upper_junction_k": 292.71934226974696,
+              "stored_nickel_energy_j": 377.0396574083036
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 291.2691834541404,
+              "pm1_upper_junction_k": 292.5944436621783,
+              "pm9_upper_junction_k": 292.71623791789125,
+              "stored_nickel_energy_j": 376.63281332650575
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 291.2718176183496,
+              "pm1_upper_junction_k": 292.58942288059245,
+              "pm9_upper_junction_k": 292.71305967739454,
+              "stored_nickel_energy_j": 376.1957880235602
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 291.2737161994512,
+              "pm1_upper_junction_k": 292.58459409380316,
+              "pm9_upper_junction_k": 292.7098200713101,
+              "stored_nickel_energy_j": 375.7339891345098
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 291.27487814102705,
+              "pm1_upper_junction_k": 292.57993997708627,
+              "pm9_upper_junction_k": 292.70653952289337,
+              "stored_nickel_energy_j": 375.2508113478905
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 291.2753656588966,
+              "pm1_upper_junction_k": 292.57544258476827,
+              "pm9_upper_junction_k": 292.70324088389447,
+              "stored_nickel_energy_j": 374.7488688908915
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 291.2753501117184,
+              "pm1_upper_junction_k": 292.5710849385737,
+              "pm9_upper_junction_k": 292.6999413054962,
+              "stored_nickel_energy_j": 374.2304796210673
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 291.2750474414219,
+              "pm1_upper_junction_k": 292.5668515822257,
+              "pm9_upper_junction_k": 292.69665015725445,
+              "stored_nickel_energy_j": 373.69774386951497
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 291.2746205812737,
+              "pm1_upper_junction_k": 292.5627286819112,
+              "pm9_upper_junction_k": 292.69337131506387,
+              "stored_nickel_energy_j": 373.1524605930896
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 291.2741505615638,
+              "pm1_upper_junction_k": 292.55870388536607,
+              "pm9_upper_junction_k": 292.6901058359077,
+              "stored_nickel_energy_j": 372.5960862450744
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 291.27366630253675,
+              "pm1_upper_junction_k": 292.5547662144072,
+              "pm9_upper_junction_k": 292.6868535293153,
+              "stored_nickel_energy_j": 372.0297883400797
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 291.2731772147792,
+              "pm1_upper_junction_k": 292.5509059223713,
+              "pm9_upper_junction_k": 292.6836136765743,
+              "stored_nickel_energy_j": 371.4545332441374
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 291.27268730092277,
+              "pm1_upper_junction_k": 292.5471143611083,
+              "pm9_upper_junction_k": 292.6803853586062,
+              "stored_nickel_energy_j": 370.8711540586028
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 291.27219838578975,
+              "pm1_upper_junction_k": 292.54338386545277,
+              "pm9_upper_junction_k": 292.67716761666685,
+              "stored_nickel_energy_j": 370.28038966496223
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 291.2717109830133,
+              "pm1_upper_junction_k": 292.539707654027,
+              "pm9_upper_junction_k": 292.67395952800916,
+              "stored_nickel_energy_j": 369.6829060879917
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 291.27122500272054,
+              "pm1_upper_junction_k": 292.5360797018645,
+              "pm9_upper_junction_k": 292.6707602357776,
+              "stored_nickel_energy_j": 369.0793094371887
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 291.27074018752745,
+              "pm1_upper_junction_k": 292.53249467204245,
+              "pm9_upper_junction_k": 292.6675689583159,
+              "stored_nickel_energy_j": 368.4701545400747
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 291.27025626772,
+              "pm1_upper_junction_k": 292.52894784157894,
+              "pm9_upper_junction_k": 292.6643849898777,
+              "stored_nickel_energy_j": 367.8559510521709
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 291.26977300138515,
+              "pm1_upper_junction_k": 292.52543503290235,
+              "pm9_upper_junction_k": 292.6612076965488,
+              "stored_nickel_energy_j": 367.237168081248
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 291.2692901938664,
+              "pm1_upper_junction_k": 292.52195255255526,
+              "pm9_upper_junction_k": 292.658036510221,
+              "stored_nickel_energy_j": 366.6142379484175
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 291.2688077029336,
+              "pm1_upper_junction_k": 292.51849713643986,
+              "pm9_upper_junction_k": 292.6548709224746,
+              "stored_nickel_energy_j": 365.9875593999989
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 291.2683254286939,
+              "pm1_upper_junction_k": 292.51506590107283,
+              "pm9_upper_junction_k": 292.65171047834946,
+              "stored_nickel_energy_j": 365.3575004182171
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 291.2678433029235,
+              "pm1_upper_junction_k": 292.5116563002259,
+              "pm9_upper_junction_k": 292.648554770921,
+              "stored_nickel_energy_j": 364.7244007333416
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 291.2673612801397,
+              "pm1_upper_junction_k": 292.5082660863847,
+              "pm9_upper_junction_k": 292.64540343698854,
+              "stored_nickel_energy_j": 364.0885740970531
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 291.2668793297889,
+              "pm1_upper_junction_k": 292.50489327649433,
+              "pm9_upper_junction_k": 292.6422561531255,
+              "stored_nickel_energy_j": 363.4503103526398
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 291.26639743476807,
+              "pm1_upper_junction_k": 292.5015361215672,
+              "pm9_upper_junction_k": 292.6391126316997,
+              "stored_nickel_energy_j": 362.8098773314833
+            }
+          ]
+        },
+        "uniform_base": {
+          "nickel_heat_capacity_j_k": 652.3058614494689,
+          "maximum_absolute_energy_residual_j": 8.13452061265707e-09,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000004,
+              "pm9_upper_junction_k": 290.9999999999988,
+              "stored_nickel_energy_j": -2.394478789516503e-10
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000007,
+              "pm9_upper_junction_k": 290.9999999999984,
+              "stored_nickel_energy_j": -3.952452318813551e-10
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0000000000008,
+              "pm9_upper_junction_k": 290.99999999999727,
+              "stored_nickel_energy_j": -4.375817049553933e-10
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.0000000000011,
+              "pm9_upper_junction_k": 290.9999999999979,
+              "stored_nickel_energy_j": -5.618290904294303e-10
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 291.00000000000006,
+              "pm1_upper_junction_k": 291.000000000001,
+              "pm9_upper_junction_k": 290.9999999999974,
+              "stored_nickel_energy_j": -6.387820932865054e-10
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 291.0000000000001,
+              "pm1_upper_junction_k": 291.00000000000125,
+              "pm9_upper_junction_k": 290.9999999999963,
+              "stored_nickel_energy_j": -7.831920574279628e-10
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 291.00000000000017,
+              "pm1_upper_junction_k": 291.00000000000125,
+              "pm9_upper_junction_k": 290.9999999999966,
+              "stored_nickel_energy_j": -8.154805026507056e-10
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 291.0000000000002,
+              "pm1_upper_junction_k": 291.0000000000012,
+              "pm9_upper_junction_k": 290.9999999999959,
+              "stored_nickel_energy_j": -7.991667574842137e-10
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 291.0001425188489,
+              "pm1_upper_junction_k": 291.032900101903,
+              "pm9_upper_junction_k": 291.0330228891805,
+              "stored_nickel_energy_j": 5.969690984671839
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 291.0007704269629,
+              "pm1_upper_junction_k": 291.08094242900876,
+              "pm9_upper_junction_k": 291.081408561389,
+              "stored_nickel_energy_j": 15.54632825844838
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 291.0020892219071,
+              "pm1_upper_junction_k": 291.13330178520886,
+              "pm9_upper_junction_k": 291.13436572585294,
+              "stored_nickel_energy_j": 26.517253609655825
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 291.004175568388,
+              "pm1_upper_junction_k": 291.1868687928817,
+              "pm9_upper_junction_k": 291.18881695868373,
+              "stored_nickel_energy_j": 38.043942589890854
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 291.00704662207494,
+              "pm1_upper_junction_k": 291.2406384293,
+              "pm9_upper_junction_k": 291.24378075506473,
+              "stored_nickel_energy_j": 49.79820191205027
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.0106954187372,
+              "pm1_upper_junction_k": 291.29425625347153,
+              "pm9_upper_junction_k": 291.2989120856976,
+              "stored_nickel_energy_j": 61.648610528945426
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.01510625860357,
+              "pm1_upper_junction_k": 291.347596218559,
+              "pm9_upper_junction_k": 291.35408079928317,
+              "stored_nickel_energy_j": 73.54123384965003
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.0202597930287,
+              "pm1_upper_junction_k": 291.400622180425,
+              "pm9_upper_junction_k": 291.4092370696476,
+              "stored_nickel_energy_j": 85.45301101644556
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.0261397316191,
+              "pm1_upper_junction_k": 291.4533342268015,
+              "pm9_upper_junction_k": 291.46436285815764,
+              "stored_nickel_energy_j": 97.37326906062296
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.032740247421,
+              "pm1_upper_junction_k": 291.5057458182451,
+              "pm9_upper_junction_k": 291.5194552420103,
+              "stored_nickel_energy_j": 109.29633399087918
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.0400445981843,
+              "pm1_upper_junction_k": 291.557875038578,
+              "pm9_upper_junction_k": 291.57449734869414,
+              "stored_nickel_energy_j": 121.21855325102297
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.04796343318714,
+              "pm1_upper_junction_k": 291.60974068235987,
+              "pm9_upper_junction_k": 291.62945106209247,
+              "stored_nickel_energy_j": 133.13708272312567
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.0564346898283,
+              "pm1_upper_junction_k": 291.66136052304154,
+              "pm9_upper_junction_k": 291.68430247754463,
+              "stored_nickel_energy_j": 145.04946995076395
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.0651789713669,
+              "pm1_upper_junction_k": 291.7127507277445,
+              "pm9_upper_junction_k": 291.7390464023964,
+              "stored_nickel_energy_j": 156.9534697941285
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.07395711860624,
+              "pm1_upper_junction_k": 291.7639257842304,
+              "pm9_upper_junction_k": 291.79367940938056,
+              "stored_nickel_energy_j": 168.84708777045063
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.08277509668204,
+              "pm1_upper_junction_k": 291.81489861404765,
+              "pm9_upper_junction_k": 291.8481998256917,
+              "stored_nickel_energy_j": 180.7288176946
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 291.09161719419126,
+              "pm1_upper_junction_k": 291.8656807104753,
+              "pm9_upper_junction_k": 291.9026076032786,
+              "stored_nickel_energy_j": 192.59745120182936
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 291.100457052398,
+              "pm1_upper_junction_k": 291.91628220232093,
+              "pm9_upper_junction_k": 291.95690349928947,
+              "stored_nickel_energy_j": 204.45195396377184
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 291.1092836329587,
+              "pm1_upper_junction_k": 291.96671215352814,
+              "pm9_upper_junction_k": 292.0110885265618,
+              "stored_nickel_energy_j": 216.29143887291542
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 291.1180951121216,
+              "pm1_upper_junction_k": 292.0169788778076,
+              "pm9_upper_junction_k": 292.0651637518976,
+              "stored_nickel_energy_j": 228.11514264089556
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 291.1268912576641,
+              "pm1_upper_junction_k": 292.06708951028696,
+              "pm9_upper_junction_k": 292.11913021546644,
+              "stored_nickel_energy_j": 239.92239942966728
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 291.135671956493,
+              "pm1_upper_junction_k": 292.11705036875765,
+              "pm9_upper_junction_k": 292.172988883032,
+              "stored_nickel_energy_j": 251.71262218396217
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 291.14443736511697,
+              "pm1_upper_junction_k": 292.16686710045343,
+              "pm9_upper_junction_k": 292.2267406323617,
+              "stored_nickel_energy_j": 263.48529078989264
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 291.1531877376477,
+              "pm1_upper_junction_k": 292.2165446573099,
+              "pm9_upper_junction_k": 292.2803862533891,
+              "stored_nickel_energy_j": 275.23994343633484
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 291.1619232646247,
+              "pm1_upper_junction_k": 292.26608742269667,
+              "pm9_upper_junction_k": 292.33392645970963,
+              "stored_nickel_energy_j": 286.97616968001506
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 291.1706440665139,
+              "pm1_upper_junction_k": 292.31549928007763,
+              "pm9_upper_junction_k": 292.38736190795925,
+              "stored_nickel_energy_j": 298.6936047484212
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 291.17935023529014,
+              "pm1_upper_junction_k": 292.36478366879373,
+              "pm9_upper_junction_k": 292.4406931890992,
+              "stored_nickel_energy_j": 310.39192470935427
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 291.18804191003915,
+              "pm1_upper_junction_k": 292.41394363488484,
+              "pm9_upper_junction_k": 292.49392082101656,
+              "stored_nickel_energy_j": 322.07084226069765
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 291.19671922123615,
+              "pm1_upper_junction_k": 292.46298187598404,
+              "pm9_upper_junction_k": 292.54704526805193,
+              "stored_nickel_energy_j": 333.73010292221625
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 291.2053821812785,
+              "pm1_upper_junction_k": 292.51190076165426,
+              "pm9_upper_junction_k": 292.6000669547515,
+              "stored_nickel_energy_j": 345.3694815896494
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 291.2140307530819,
+              "pm1_upper_junction_k": 292.5607023543976,
+              "pm9_upper_junction_k": 292.65298626563094,
+              "stored_nickel_energy_j": 356.9887795617744
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 291.22266494986957,
+              "pm1_upper_junction_k": 292.6093885374969,
+              "pm9_upper_junction_k": 292.70580354664384,
+              "stored_nickel_energy_j": 368.58782196886085
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 291.2311412547,
+              "pm1_upper_junction_k": 292.625064572787,
+              "pm9_upper_junction_k": 292.7255022382678,
+              "stored_nickel_energy_j": 374.1986748018676
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 291.23911445427547,
+              "pm1_upper_junction_k": 292.6254912106868,
+              "pm9_upper_junction_k": 292.7297461158305,
+              "stored_nickel_energy_j": 376.184506846997
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 291.24637776080453,
+              "pm1_upper_junction_k": 292.62149195155695,
+              "pm9_upper_junction_k": 292.7293243892327,
+              "stored_nickel_energy_j": 376.7570201747672
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 291.2528541097681,
+              "pm1_upper_junction_k": 292.61617431809157,
+              "pm9_upper_junction_k": 292.72731219644584,
+              "stored_nickel_energy_j": 376.75392447521756
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 291.2585263137152,
+              "pm1_upper_junction_k": 292.610542420441,
+              "pm9_upper_junction_k": 292.7246895899352,
+              "stored_nickel_energy_j": 376.5028854628286
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 291.2634013650361,
+              "pm1_upper_junction_k": 292.6049504630009,
+              "pm9_upper_junction_k": 292.7218010488278,
+              "stored_nickel_energy_j": 376.13500384030635
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 291.2674950830659,
+              "pm1_upper_junction_k": 292.59952473543115,
+              "pm9_upper_junction_k": 292.71877668286953,
+              "stored_nickel_energy_j": 375.70401845911584
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 291.2708391782477,
+              "pm1_upper_junction_k": 292.59430261169496,
+              "pm9_upper_junction_k": 292.71566411791906,
+              "stored_nickel_energy_j": 375.2328867551187
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 291.27342304650443,
+              "pm1_upper_junction_k": 292.58928524968024,
+              "pm9_upper_junction_k": 292.7124797823612,
+              "stored_nickel_energy_j": 374.73224547402214
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 291.27522327478613,
+              "pm1_upper_junction_k": 292.5844597465738,
+              "pm9_upper_junction_k": 292.7092367979568,
+              "stored_nickel_energy_j": 374.2076740083227
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 291.27628055597694,
+              "pm1_upper_junction_k": 292.57980876126726,
+              "pm9_upper_junction_k": 292.70595548118143,
+              "stored_nickel_energy_j": 373.6628018897977
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 291.2766812949851,
+              "pm1_upper_junction_k": 292.57531434907014,
+              "pm9_upper_junction_k": 292.7026583655952,
+              "stored_nickel_energy_j": 373.1004701353456
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 291.2765992034384,
+              "pm1_upper_junction_k": 292.5709595375333,
+              "pm9_upper_junction_k": 292.69936221956107,
+              "stored_nickel_energy_j": 372.52315951783123
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 291.2762435215898,
+              "pm1_upper_junction_k": 292.5667288721124,
+              "pm9_upper_junction_k": 292.6960759117237,
+              "stored_nickel_energy_j": 371.93308242181246
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 291.2757722357477,
+              "pm1_upper_junction_k": 292.5626085161445,
+              "pm9_upper_junction_k": 292.6928027849078,
+              "stored_nickel_energy_j": 371.33213562865467
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 291.2752641682174,
+              "pm1_upper_junction_k": 292.55858615002273,
+              "pm9_upper_junction_k": 292.6895434763112,
+              "stored_nickel_energy_j": 370.72187378791614
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 291.27474618004595,
+              "pm1_upper_junction_k": 292.5546508062447,
+              "pm9_upper_junction_k": 292.6862975349073,
+              "stored_nickel_energy_j": 370.1035550963125
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 291.2742256703848,
+              "pm1_upper_junction_k": 292.5507927452856,
+              "pm9_upper_junction_k": 292.6830640991453,
+              "stored_nickel_energy_j": 369.4782195945737
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 291.2737055182855,
+              "pm1_upper_junction_k": 292.5470033239782,
+              "pm9_upper_junction_k": 292.6798421727063,
+              "stored_nickel_energy_j": 368.8467543070513
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 291.2731872163772,
+              "pm1_upper_junction_k": 292.5432748767946,
+              "pm9_upper_junction_k": 292.67663075263863,
+              "stored_nickel_energy_j": 368.2099331485431
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 291.27267124237545,
+              "pm1_upper_junction_k": 292.53960060921565,
+              "pm9_upper_junction_k": 292.67342888920615,
+              "stored_nickel_energy_j": 367.56843976862274
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 291.27215752519254,
+              "pm1_upper_junction_k": 292.5359745021373,
+              "pm9_upper_junction_k": 292.67023570897646,
+              "stored_nickel_energy_j": 366.92288217835056
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 291.27164583827744,
+              "pm1_upper_junction_k": 292.5323912263261,
+              "pm9_upper_junction_k": 292.6670504197578,
+              "stored_nickel_energy_j": 366.27380334167054
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 291.27113594944234,
+              "pm1_upper_junction_k": 292.5288460658458,
+              "pm9_upper_junction_k": 292.66387230844623,
+              "stored_nickel_energy_j": 365.621689325013
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 291.2706276508807,
+              "pm1_upper_junction_k": 292.52533484954574,
+              "pm9_upper_junction_k": 292.660700736168,
+              "stored_nickel_energy_j": 364.966975859453
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 291.2701207676041,
+              "pm1_upper_junction_k": 292.5218538898158,
+              "pm9_upper_junction_k": 292.65753513185524,
+              "stored_nickel_energy_j": 364.31005384986247
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 291.2696151626269,
+              "pm1_upper_junction_k": 292.5183999279391,
+              "pm9_upper_junction_k": 292.6543749854882,
+              "stored_nickel_energy_j": 363.65127414027404
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 291.26911073351516,
+              "pm1_upper_junction_k": 292.51497008539064,
+              "pm9_upper_junction_k": 292.6512198418896,
+              "stored_nickel_energy_j": 362.99095169780884
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 291.26860740301606,
+              "pm1_upper_junction_k": 292.51156182049533,
+              "pm9_upper_junction_k": 292.6480692952782,
+              "stored_nickel_energy_j": 362.32936931613835
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 291.2681051111789,
+              "pm1_upper_junction_k": 292.50817288989606,
+              "pm9_upper_junction_k": 292.6449229843917,
+              "stored_nickel_energy_j": 361.66678091503564
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 291.2676038112251,
+              "pm1_upper_junction_k": 292.50480131434114,
+              "pm9_upper_junction_k": 292.6417805881066,
+              "stored_nickel_energy_j": 361.0034144963966
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 291.2671034672218,
+              "pm1_upper_junction_k": 292.5014453483077,
+              "pm9_upper_junction_k": 292.6386418214719,
+              "stored_nickel_energy_j": 360.33947477951875
+            }
+          ]
+        },
+        "drawn_refined": {
+          "nickel_heat_capacity_j_k": 794.6016692832455,
+          "maximum_absolute_energy_residual_j": 1.0573421604931355e-07,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.9999999999998,
+              "pm1_upper_junction_k": 290.9999999999992,
+              "pm9_upper_junction_k": 290.9999999999963,
+              "stored_nickel_energy_j": -1.2991605773954876e-09
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.9999999999996,
+              "pm1_upper_junction_k": 290.99999999999994,
+              "pm9_upper_junction_k": 290.9999999999938,
+              "stored_nickel_energy_j": -2.0228192275729776e-09
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.99999999999915,
+              "pm1_upper_junction_k": 291.00000000000045,
+              "pm9_upper_junction_k": 290.99999999999324,
+              "stored_nickel_energy_j": -2.4190550243555636e-09
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999987,
+              "pm1_upper_junction_k": 291.000000000001,
+              "pm9_upper_junction_k": 290.9999999999936,
+              "stored_nickel_energy_j": -2.7041111511442303e-09
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 290.9999999999986,
+              "pm1_upper_junction_k": 291.0000000000029,
+              "pm9_upper_junction_k": 290.9999999999934,
+              "stored_nickel_energy_j": -2.9186480953653987e-09
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.9999999999985,
+              "pm1_upper_junction_k": 291.00000000000404,
+              "pm9_upper_junction_k": 290.99999999999284,
+              "stored_nickel_energy_j": -3.107342995915925e-09
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 290.99999999999847,
+              "pm1_upper_junction_k": 291.00000000000495,
+              "pm9_upper_junction_k": 290.9999999999924,
+              "stored_nickel_energy_j": -3.409352344731781e-09
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 290.9999999999984,
+              "pm1_upper_junction_k": 291.00000000000546,
+              "pm9_upper_junction_k": 290.9999999999925,
+              "stored_nickel_energy_j": -3.556368520457103e-09
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 291.0000366185263,
+              "pm1_upper_junction_k": 291.0314705589372,
+              "pm9_upper_junction_k": 291.0315685598157,
+              "stored_nickel_energy_j": 5.593668046740861
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 291.0004644672117,
+              "pm1_upper_junction_k": 291.08020190612814,
+              "pm9_upper_junction_k": 291.08063756281297,
+              "stored_nickel_energy_j": 15.28238958798514
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 291.00158169915295,
+              "pm1_upper_junction_k": 291.1330282719171,
+              "pm9_upper_junction_k": 291.134081871538,
+              "stored_nickel_energy_j": 26.383794423655015
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 291.0034790286148,
+              "pm1_upper_junction_k": 291.18681673492154,
+              "pm9_upper_junction_k": 291.188803790394,
+              "stored_nickel_energy_j": 37.99487847273213
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 291.0061728817995,
+              "pm1_upper_junction_k": 291.24066930655306,
+              "pm9_upper_junction_k": 291.2439310139607,
+              "stored_nickel_energy_j": 49.79726465484058
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.00965418199684,
+              "pm1_upper_junction_k": 291.2942925248509,
+              "pm9_upper_junction_k": 291.2991801592647,
+              "stored_nickel_energy_j": 61.67549828703051
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.0139052470453,
+              "pm1_upper_junction_k": 291.3475905768856,
+              "pm9_upper_junction_k": 291.3544496943408,
+              "stored_nickel_energy_j": 73.58641185834105
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.01890637991033,
+              "pm1_upper_junction_k": 291.4005428376832,
+              "pm9_upper_junction_k": 291.4097027647882,
+              "stored_nickel_energy_j": 85.51290567700323
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.0246388352941,
+              "pm1_upper_junction_k": 291.45315793752945,
+              "pm9_upper_junction_k": 291.4649324052976,
+              "stored_nickel_energy_j": 97.44734581095017
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.0310858991598,
+              "pm1_upper_junction_k": 291.50545480963285,
+              "pm9_upper_junction_k": 291.52013772394776,
+              "stored_nickel_energy_j": 109.3855595660082
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.03823344302043,
+              "pm1_upper_junction_k": 291.5574550285537,
+              "pm9_upper_junction_k": 291.5752976643387,
+              "stored_nickel_energy_j": 121.32465545886133
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.04608652048125,
+              "pm1_upper_junction_k": 291.60917973640966,
+              "pm9_upper_junction_k": 291.6303850833636,
+              "stored_nickel_energy_j": 133.26223186196
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.0545244111832,
+              "pm1_upper_junction_k": 291.6606485903034,
+              "pm9_upper_junction_k": 291.68538158768126,
+              "stored_nickel_energy_j": 145.1960307932546
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.06326658248736,
+              "pm1_upper_junction_k": 291.7118794315881,
+              "pm9_upper_junction_k": 291.7402772726153,
+              "stored_nickel_energy_j": 157.1238682918481
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.07208127499484,
+              "pm1_upper_junction_k": 291.7628882438965,
+              "pm9_upper_junction_k": 291.79506775104204,
+              "stored_nickel_energy_j": 169.04383539788583
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.0809345800795,
+              "pm1_upper_junction_k": 291.8136892497778,
+              "pm9_upper_junction_k": 291.8497512696637,
+              "stored_nickel_energy_j": 180.95446934634498
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 291.08978917853864,
+              "pm1_upper_junction_k": 291.8642950304417,
+              "pm9_upper_junction_k": 291.9043273932514,
+              "stored_nickel_energy_j": 192.8545695438651
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 291.09863458337867,
+              "pm1_upper_junction_k": 291.9147167682571,
+              "pm9_upper_junction_k": 291.9587962414934,
+              "stored_nickel_energy_j": 204.74312828197986
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 291.1074662338363,
+              "pm1_upper_junction_k": 291.96496436092747,
+              "pm9_upper_junction_k": 292.0131581814893,
+              "stored_nickel_energy_j": 216.61926855417883
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 291.11628274707004,
+              "pm1_upper_junction_k": 292.0150465549091,
+              "pm9_upper_junction_k": 292.06741367271195,
+              "stored_nickel_energy_j": 228.4822099068679
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 291.1250836282537,
+              "pm1_upper_junction_k": 292.06497107434103,
+              "pm9_upper_junction_k": 292.121563178733,
+              "stored_nickel_energy_j": 240.33124823230662
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 291.1338690385481,
+              "pm1_upper_junction_k": 292.11474474098463,
+              "pm9_upper_junction_k": 292.1756071610811,
+              "stored_nickel_energy_j": 252.16574367120631
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 291.1426393036147,
+              "pm1_upper_junction_k": 292.1643735721412,
+              "pm9_upper_junction_k": 292.22954605155957,
+              "stored_nickel_energy_j": 263.98511241022743
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 291.1513945777806,
+              "pm1_upper_junction_k": 292.21386286470914,
+              "pm9_upper_junction_k": 292.2833802598608,
+              "stored_nickel_energy_j": 275.7888204855168
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 291.16013522636683,
+              "pm1_upper_junction_k": 292.26321730055855,
+              "pm9_upper_junction_k": 292.3371101572971,
+              "stored_nickel_energy_j": 287.5763792010338
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 291.16886142478165,
+              "pm1_upper_junction_k": 292.3124410085055,
+              "pm9_upper_junction_k": 292.3907360775922,
+              "stored_nickel_energy_j": 299.347340917638
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 291.1775734100662,
+              "pm1_upper_junction_k": 292.3615376295856,
+              "pm9_upper_junction_k": 292.4442583378164,
+              "stored_nickel_energy_j": 311.1012955780211
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 291.1862712616441,
+              "pm1_upper_junction_k": 292.4105103747552,
+              "pm9_upper_junction_k": 292.4976772269604,
+              "stored_nickel_energy_j": 322.83786752665526
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 291.1949549986803,
+              "pm1_upper_junction_k": 292.45936207589864,
+              "pm9_upper_junction_k": 292.55099300889503,
+              "stored_nickel_energy_j": 334.5567126875519
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 291.2036247960621,
+              "pm1_upper_junction_k": 292.50809523010685,
+              "pm9_upper_junction_k": 292.6042059272517,
+              "stored_nickel_energy_j": 346.2575162102787
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 291.2122806880911,
+              "pm1_upper_junction_k": 292.556712039654,
+              "pm9_upper_junction_k": 292.6573162070823,
+              "stored_nickel_energy_j": 357.9399899475725
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 291.22092271141213,
+              "pm1_upper_junction_k": 292.6052144472306,
+              "pm9_upper_junction_k": 292.7103240464438,
+              "stored_nickel_energy_j": 369.603870358398
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 291.2295139827567,
+              "pm1_upper_junction_k": 292.62213644164336,
+              "pm9_upper_junction_k": 292.7316658403768,
+              "stored_nickel_energy_j": 375.65683012555655
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 291.23769760840287,
+              "pm1_upper_junction_k": 292.62169140815195,
+              "pm9_upper_junction_k": 292.7354154033229,
+              "stored_nickel_energy_j": 377.59839006149537
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 291.2451732919801,
+              "pm1_upper_junction_k": 292.6170430523727,
+              "pm9_upper_junction_k": 292.7346956016306,
+              "stored_nickel_energy_j": 378.109776814603
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 291.25184986186633,
+              "pm1_upper_junction_k": 292.6113220851791,
+              "pm9_upper_junction_k": 292.7326013231683,
+              "stored_nickel_energy_j": 378.0929761436648
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 291.257710823459,
+              "pm1_upper_junction_k": 292.60542563074057,
+              "pm9_upper_junction_k": 292.7300031967186,
+              "stored_nickel_energy_j": 377.86571701302415
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 291.26276479757894,
+              "pm1_upper_junction_k": 292.59964727809876,
+              "pm9_upper_junction_k": 292.72718377277783,
+              "stored_nickel_energy_j": 377.54305220244396
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 291.2670304572802,
+              "pm1_upper_junction_k": 292.5940834889936,
+              "pm9_upper_junction_k": 292.7242442367982,
+              "stored_nickel_energy_j": 377.16788547288024
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 291.2705275388287,
+              "pm1_upper_junction_k": 292.5887559019514,
+              "pm9_upper_junction_k": 292.72122125595985,
+              "stored_nickel_energy_j": 376.75712738536356
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 291.2732749072285,
+              "pm1_upper_junction_k": 292.58365691887036,
+              "pm9_upper_junction_k": 292.71812143400086,
+              "stored_nickel_energy_j": 376.3182665533564
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 291.27528952214476,
+              "pm1_upper_junction_k": 292.5787685924533,
+              "pm9_upper_junction_k": 292.7149464511834,
+              "stored_nickel_energy_j": 375.85535908557085
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 291.2765855048305,
+              "pm1_upper_junction_k": 292.5740702796667,
+              "pm9_upper_junction_k": 292.7117171467963,
+              "stored_nickel_energy_j": 375.3712007473534
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 291.27716181365105,
+              "pm1_upper_junction_k": 292.5695416511885,
+              "pm9_upper_junction_k": 292.7084598788681,
+              "stored_nickel_energy_j": 374.8681143601494
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 291.277130834006,
+              "pm1_upper_junction_k": 292.5651638048867,
+              "pm9_upper_junction_k": 292.7051933662872,
+              "stored_nickel_energy_j": 374.348284178228
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 291.2767994334241,
+              "pm1_upper_junction_k": 292.5609196047865,
+              "pm9_upper_junction_k": 292.70192755740095,
+              "stored_nickel_energy_j": 373.81384800078433
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 291.27635747805135,
+              "pm1_upper_junction_k": 292.55679370369046,
+              "pm9_upper_junction_k": 292.6986668865509,
+              "stored_nickel_energy_j": 373.26664900070136
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 291.27587194284735,
+              "pm1_upper_junction_k": 292.5527724425918,
+              "pm9_upper_junction_k": 292.69541308319,
+              "stored_nickel_energy_j": 372.70813851282105
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 291.27536905098077,
+              "pm1_upper_junction_k": 292.5488437075581,
+              "pm9_upper_junction_k": 292.6921666160167,
+              "stored_nickel_energy_j": 372.139481710425
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 291.2748614333718,
+              "pm1_upper_junction_k": 292.54499677776147,
+              "pm9_upper_junction_k": 292.6889273899773,
+              "stored_nickel_energy_j": 371.5616591247307
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 291.27435455455276,
+              "pm1_upper_junction_k": 292.5412221785718,
+              "pm9_upper_junction_k": 292.6856950727934,
+              "stored_nickel_energy_j": 370.97552468218043
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 291.2738496137545,
+              "pm1_upper_junction_k": 292.5375115449895,
+              "pm9_upper_junction_k": 292.6824692470937,
+              "stored_nickel_energy_j": 370.38183840734735
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 291.27334688684596,
+              "pm1_upper_junction_k": 292.53385749721735,
+              "pm9_upper_junction_k": 292.67924947924547,
+              "stored_nickel_energy_j": 369.7812876008187
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 291.27284698838076,
+              "pm1_upper_junction_k": 292.53025352847516,
+              "pm9_upper_junction_k": 292.67603534940537,
+              "stored_nickel_energy_j": 369.1744989430248
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 291.2723497112192,
+              "pm1_upper_junction_k": 292.52669390449415,
+              "pm9_upper_junction_k": 292.672826463766,
+              "stored_nickel_energy_j": 368.56204689752906
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 291.2718547129645,
+              "pm1_upper_junction_k": 292.5231735738921,
+              "pm9_upper_junction_k": 292.66962245861174,
+              "stored_nickel_energy_j": 367.9444573313293
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 291.27136023951925,
+              "pm1_upper_junction_k": 292.51968808842906,
+              "pm9_upper_junction_k": 292.6664230008685,
+              "stored_nickel_energy_j": 367.3222131409635
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 291.27086660051884,
+              "pm1_upper_junction_k": 292.51623353227103,
+              "pm9_upper_junction_k": 292.66322778705734,
+              "stored_nickel_energy_j": 366.69576045066066
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 291.27037362359397,
+              "pm1_upper_junction_k": 292.512806459302,
+              "pm9_upper_junction_k": 292.6600365416876,
+              "stored_nickel_energy_j": 366.06551027688084
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 291.26988164461034,
+              "pm1_upper_junction_k": 292.50940383767517,
+              "pm9_upper_junction_k": 292.6568490154031,
+              "stored_nickel_energy_j": 365.43184143690695
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 291.2693904374916,
+              "pm1_upper_junction_k": 292.5060230007736,
+              "pm9_upper_junction_k": 292.6536649831525,
+              "stored_nickel_energy_j": 364.79510262286453
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 291.26889960669934,
+              "pm1_upper_junction_k": 292.50266160392994,
+              "pm9_upper_junction_k": 292.65048424238586,
+              "stored_nickel_energy_j": 364.1556159382212
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 291.2684090327343,
+              "pm1_upper_junction_k": 292.49931758622364,
+              "pm9_upper_junction_k": 292.6473066113384,
+              "stored_nickel_energy_j": 363.51367879897674
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 291.26791869774434,
+              "pm1_upper_junction_k": 292.49598913677244,
+              "pm9_upper_junction_k": 292.6441319274476,
+              "stored_nickel_energy_j": 362.8695656531482
+            }
+          ]
+        },
+        "uniform_refined": {
+          "nickel_heat_capacity_j_k": 652.3058614494688,
+          "maximum_absolute_energy_residual_j": 1.5331170288845897e-07,
+          "signals": [
+            {
+              "time_s": 0.0,
+              "outlet_temperature_k": 291.0,
+              "pm1_upper_junction_k": 291.0,
+              "pm9_upper_junction_k": 291.0,
+              "stored_nickel_energy_j": 0.0
+            },
+            {
+              "time_s": 0.25,
+              "outlet_temperature_k": 290.9999999999999,
+              "pm1_upper_junction_k": 290.999999999999,
+              "pm9_upper_junction_k": 290.9999999999963,
+              "stored_nickel_energy_j": -1.841807628812762e-09
+            },
+            {
+              "time_s": 0.5,
+              "outlet_temperature_k": 290.9999999999998,
+              "pm1_upper_junction_k": 291.0000000000003,
+              "pm9_upper_junction_k": 290.99999999999375,
+              "stored_nickel_energy_j": -2.9901618206752984e-09
+            },
+            {
+              "time_s": 0.75,
+              "outlet_temperature_k": 290.9999999999994,
+              "pm1_upper_junction_k": 291.00000000000114,
+              "pm9_upper_junction_k": 290.9999999999934,
+              "stored_nickel_energy_j": -4.084779700065515e-09
+            },
+            {
+              "time_s": 1.0,
+              "outlet_temperature_k": 290.9999999999991,
+              "pm1_upper_junction_k": 291.00000000000205,
+              "pm9_upper_junction_k": 290.99999999999284,
+              "stored_nickel_energy_j": -4.784807510966283e-09
+            },
+            {
+              "time_s": 1.25,
+              "outlet_temperature_k": 290.99999999999903,
+              "pm1_upper_junction_k": 291.0000000000022,
+              "pm9_upper_junction_k": 290.99999999999255,
+              "stored_nickel_energy_j": -5.1951765669179756e-09
+            },
+            {
+              "time_s": 1.5,
+              "outlet_temperature_k": 290.9999999999989,
+              "pm1_upper_junction_k": 291.00000000000216,
+              "pm9_upper_junction_k": 290.9999999999918,
+              "stored_nickel_energy_j": -5.667919107227774e-09
+            },
+            {
+              "time_s": 1.75,
+              "outlet_temperature_k": 290.9999999999987,
+              "pm1_upper_junction_k": 291.00000000000307,
+              "pm9_upper_junction_k": 290.9999999999917,
+              "stored_nickel_energy_j": -6.068244231374203e-09
+            },
+            {
+              "time_s": 2.0,
+              "outlet_temperature_k": 290.99999999999875,
+              "pm1_upper_junction_k": 291.0000000000033,
+              "pm9_upper_junction_k": 290.9999999999912,
+              "stored_nickel_energy_j": -6.185297071595785e-09
+            },
+            {
+              "time_s": 2.25,
+              "outlet_temperature_k": 291.00003812722616,
+              "pm1_upper_junction_k": 291.0314702983973,
+              "pm9_upper_junction_k": 291.0315678604907,
+              "stored_nickel_energy_j": 5.59357082404015
+            },
+            {
+              "time_s": 2.5,
+              "outlet_temperature_k": 291.00047160757543,
+              "pm1_upper_junction_k": 291.0802006019008,
+              "pm9_upper_junction_k": 291.0806336100095,
+              "stored_nickel_energy_j": 15.281787742400223
+            },
+            {
+              "time_s": 2.75,
+              "outlet_temperature_k": 291.0015949976772,
+              "pm1_upper_junction_k": 291.1330250218941,
+              "pm9_upper_junction_k": 291.1340713502457,
+              "stored_nickel_energy_j": 26.38202842985763
+            },
+            {
+              "time_s": 3.0,
+              "outlet_temperature_k": 291.00349881068036,
+              "pm1_upper_junction_k": 291.1868107527594,
+              "pm9_upper_junction_k": 291.18878357012784,
+              "stored_nickel_energy_j": 37.991128516079954
+            },
+            {
+              "time_s": 3.25,
+              "outlet_temperature_k": 291.00619949280934,
+              "pm1_upper_junction_k": 291.2406599886417,
+              "pm9_upper_junction_k": 291.2438984967459,
+              "stored_nickel_energy_j": 49.79058851761136
+            },
+            {
+              "time_s": 3.5,
+              "outlet_temperature_k": 291.0096881457853,
+              "pm1_upper_junction_k": 291.29427944317797,
+              "pm9_upper_junction_k": 291.2991333245989,
+              "stored_nickel_energy_j": 61.66483397431738
+            },
+            {
+              "time_s": 3.75,
+              "outlet_temperature_k": 291.0139472802028,
+              "pm1_upper_junction_k": 291.34757344569437,
+              "pm9_upper_junction_k": 291.35438702831476,
+              "stored_nickel_energy_j": 73.57056557609536
+            },
+            {
+              "time_s": 4.0,
+              "outlet_temperature_k": 291.0189573800286,
+              "pm1_upper_junction_k": 291.40052147745956,
+              "pm9_upper_junction_k": 291.4096231574379,
+              "stored_nickel_energy_j": 85.49053663204508
+            },
+            {
+              "time_s": 4.25,
+              "outlet_temperature_k": 291.0246998377,
+              "pm1_upper_junction_k": 291.453132246869,
+              "pm9_upper_junction_k": 291.4648350526106,
+              "stored_nickel_energy_j": 97.41695281914342
+            },
+            {
+              "time_s": 4.5,
+              "outlet_temperature_k": 291.0311581278894,
+              "pm1_upper_junction_k": 291.50542474390545,
+              "pm9_upper_junction_k": 291.52002205095977,
+              "stored_nickel_energy_j": 109.34547112270502
+            },
+            {
+              "time_s": 4.75,
+              "outlet_temperature_k": 291.03831817101,
+              "pm1_upper_junction_k": 291.55742058368673,
+              "pm9_upper_junction_k": 291.5751633124618,
+              "stored_nickel_energy_j": 121.27302320344333
+            },
+            {
+              "time_s": 5.0,
+              "outlet_temperature_k": 291.0461842767476,
+              "pm1_upper_junction_k": 291.60914093630277,
+              "pm9_upper_junction_k": 291.6302318297203,
+              "stored_nickel_energy_j": 133.19702683866336
+            },
+            {
+              "time_s": 5.25,
+              "outlet_temperature_k": 291.0546376078154,
+              "pm1_upper_junction_k": 291.66060548126364,
+              "pm9_upper_junction_k": 291.68520931471346,
+              "stored_nickel_energy_j": 145.1150461566242
+            },
+            {
+              "time_s": 5.5,
+              "outlet_temperature_k": 291.06339210304174,
+              "pm1_upper_junction_k": 291.7118320734447,
+              "pm9_upper_junction_k": 291.74008590708615,
+              "stored_nickel_energy_j": 157.0247307017278
+            },
+            {
+              "time_s": 5.75,
+              "outlet_temperature_k": 291.07222940688075,
+              "pm1_upper_junction_k": 291.76283670487476,
+              "pm9_upper_junction_k": 291.79485721605204,
+              "stored_nickel_energy_j": 168.92403388539384
+            },
+            {
+              "time_s": 6.0,
+              "outlet_temperature_k": 291.0811055130142,
+              "pm1_upper_junction_k": 291.8136336016433,
+              "pm9_upper_junction_k": 291.8495215005911,
+              "stored_nickel_energy_j": 180.81137974852612
+            },
+            {
+              "time_s": 6.25,
+              "outlet_temperature_k": 291.0899836594179,
+              "pm1_upper_junction_k": 291.86423534728374,
+              "pm9_upper_junction_k": 291.90407834047124,
+              "stored_nickel_energy_j": 192.68549150810145
+            },
+            {
+              "time_s": 6.5,
+              "outlet_temperature_k": 291.09885322780104,
+              "pm1_upper_junction_k": 291.9146531253419,
+              "pm9_upper_junction_k": 291.9585278692554,
+              "stored_nickel_energy_j": 204.54531957488555
+            },
+            {
+              "time_s": 6.75,
+              "outlet_temperature_k": 291.10770936706723,
+              "pm1_upper_junction_k": 291.9648968319718,
+              "pm9_upper_junction_k": 292.0128704678624,
+              "stored_nickel_energy_j": 216.38997204104592
+            },
+            {
+              "time_s": 7.0,
+              "outlet_temperature_k": 291.11655046126884,
+              "pm1_upper_junction_k": 292.01497521117113,
+              "pm9_upper_junction_k": 292.06710660720125,
+              "stored_nickel_energy_j": 228.2186764037506
+            },
+            {
+              "time_s": 7.25,
+              "outlet_temperature_k": 291.12537582343674,
+              "pm1_upper_junction_k": 292.06489598405295,
+              "pm9_upper_junction_k": 292.12123676271705,
+              "stored_nickel_energy_j": 240.03075567827722
+            },
+            {
+              "time_s": 7.5,
+              "outlet_temperature_k": 291.1341854795704,
+              "pm1_upper_junction_k": 292.11466596958616,
+              "pm9_upper_junction_k": 292.1752614071449,
+              "stored_nickel_energy_j": 251.82561305153013
+            },
+            {
+              "time_s": 7.75,
+              "outlet_temperature_k": 291.1429796218386,
+              "pm1_upper_junction_k": 292.1642911798764,
+              "pm9_upper_junction_k": 292.2291809829279,
+              "stored_nickel_energy_j": 263.60272076114694
+            },
+            {
+              "time_s": 8.0,
+              "outlet_temperature_k": 291.1517583248224,
+              "pm1_upper_junction_k": 292.2137769096517,
+              "pm9_upper_junction_k": 292.28299591070333,
+              "stored_nickel_energy_j": 275.3616114044313
+            },
+            {
+              "time_s": 8.25,
+              "outlet_temperature_k": 291.16052187890176,
+              "pm1_upper_junction_k": 292.26312783735176,
+              "pm9_upper_junction_k": 292.33670657110576,
+              "stored_nickel_energy_j": 287.10187114596135
+            },
+            {
+              "time_s": 8.5,
+              "outlet_temperature_k": 291.1692704011707,
+              "pm1_upper_junction_k": 292.31234808859625,
+              "pm9_upper_junction_k": 292.39031330822473,
+              "stored_nickel_energy_j": 298.82313360219723
+            },
+            {
+              "time_s": 8.75,
+              "outlet_temperature_k": 291.1780040976272,
+              "pm1_upper_junction_k": 292.3614413012555,
+              "pm9_upper_junction_k": 292.4438164486548,
+              "stored_nickel_energy_j": 310.5250747437868
+            },
+            {
+              "time_s": 9.0,
+              "outlet_temperature_k": 291.186723003762,
+              "pm1_upper_junction_k": 292.4104106834017,
+              "pm9_upper_junction_k": 292.4972162903069,
+              "stored_nickel_energy_j": 322.2074082944323
+            },
+            {
+              "time_s": 9.25,
+              "outlet_temperature_k": 291.1954263532111,
+              "pm1_upper_junction_k": 292.45925906418813,
+              "pm9_upper_junction_k": 292.55051310555615,
+              "stored_nickel_energy_j": 333.86988121093293
+            },
+            {
+              "time_s": 9.5,
+              "outlet_temperature_k": 291.2041163726716,
+              "pm1_upper_junction_k": 292.5079889381818,
+              "pm9_upper_junction_k": 292.60370714673945,
+              "stored_nickel_energy_j": 345.51226722636704
+            },
+            {
+              "time_s": 9.75,
+              "outlet_temperature_k": 291.21278608739743,
+              "pm1_upper_junction_k": 292.5566025053713,
+              "pm9_upper_junction_k": 292.6567986582209,
+              "stored_nickel_energy_j": 357.1343717139679
+            },
+            {
+              "time_s": 10.0,
+              "outlet_temperature_k": 291.2214421122901,
+              "pm1_upper_junction_k": 292.60510170636456,
+              "pm9_upper_junction_k": 292.7097878863958,
+              "stored_nickel_energy_j": 368.736035238594
+            },
+            {
+              "time_s": 10.25,
+              "outlet_temperature_k": 291.2300441090917,
+              "pm1_upper_junction_k": 292.62202078867267,
+              "pm9_upper_junction_k": 292.7311119453508,
+              "stored_nickel_energy_j": 374.7251214400118
+            },
+            {
+              "time_s": 10.5,
+              "outlet_temperature_k": 291.23823232303045,
+              "pm1_upper_junction_k": 292.62157365680616,
+              "pm9_upper_junction_k": 292.73484653147824,
+              "stored_nickel_energy_j": 376.6015575756925
+            },
+            {
+              "time_s": 10.75,
+              "outlet_temperature_k": 291.2457085792059,
+              "pm1_upper_junction_k": 292.6169241329221,
+              "pm9_upper_junction_k": 292.7341152963007,
+              "stored_nickel_energy_j": 377.0469124397248
+            },
+            {
+              "time_s": 11.0,
+              "outlet_temperature_k": 291.2523840359583,
+              "pm1_upper_junction_k": 292.61120281290346,
+              "pm9_upper_junction_k": 292.73201294818836,
+              "stored_nickel_energy_j": 376.96341981253534
+            },
+            {
+              "time_s": 11.25,
+              "outlet_temperature_k": 291.25824273692405,
+              "pm1_upper_junction_k": 292.6053066385603,
+              "pm9_upper_junction_k": 292.7294095795818,
+              "stored_nickel_energy_j": 376.66901593687066
+            },
+            {
+              "time_s": 11.5,
+              "outlet_temperature_k": 291.26329392243844,
+              "pm1_upper_junction_k": 292.59952902317553,
+              "pm9_upper_junction_k": 292.72658715616336,
+              "stored_nickel_energy_j": 376.2789564932284
+            },
+            {
+              "time_s": 11.75,
+              "outlet_temperature_k": 291.2675553117374,
+              "pm1_upper_junction_k": 292.59396628524627,
+              "pm9_upper_junction_k": 292.7236463480172,
+              "stored_nickel_energy_j": 375.836355596462
+            },
+            {
+              "time_s": 12.0,
+              "outlet_temperature_k": 291.27104656834916,
+              "pm1_upper_junction_k": 292.58863995561893,
+              "pm9_upper_junction_k": 292.72062340940806,
+              "stored_nickel_energy_j": 375.35834643728185
+            },
+            {
+              "time_s": 12.25,
+              "outlet_temperature_k": 291.2737864787583,
+              "pm1_upper_junction_k": 292.5835423569514,
+              "pm9_upper_junction_k": 292.7175246315376,
+              "stored_nickel_energy_j": 374.8526510228727
+            },
+            {
+              "time_s": 12.5,
+              "outlet_temperature_k": 291.2757919360385,
+              "pm1_upper_junction_k": 292.578655483769,
+              "pm9_upper_junction_k": 292.71435144913545,
+              "stored_nickel_energy_j": 374.32356607363516
+            },
+            {
+              "time_s": 12.75,
+              "outlet_temperature_k": 291.277077001068,
+              "pm1_upper_junction_k": 292.57395865055526,
+              "pm9_upper_junction_k": 292.7111244943674,
+              "stored_nickel_energy_j": 373.7741315577218
+            },
+            {
+              "time_s": 13.0,
+              "outlet_temperature_k": 291.2776290330034,
+              "pm1_upper_junction_k": 292.5694314977695,
+              "pm9_upper_junction_k": 292.7078699738978,
+              "stored_nickel_energy_j": 373.20691726009414
+            },
+            {
+              "time_s": 13.25,
+              "outlet_temperature_k": 291.27758024984297,
+              "pm1_upper_junction_k": 292.5650551020364,
+              "pm9_upper_junction_k": 292.7046065072602,
+              "stored_nickel_energy_j": 372.62436884901405
+            },
+            {
+              "time_s": 13.5,
+              "outlet_temperature_k": 291.2772286793258,
+              "pm1_upper_junction_k": 292.5608123129886,
+              "pm9_upper_junction_k": 292.70134396009763,
+              "stored_nickel_energy_j": 372.02883868991796
+            },
+            {
+              "time_s": 13.75,
+              "outlet_temperature_k": 291.27676854227565,
+              "pm1_upper_junction_k": 292.55668777437126,
+              "pm9_upper_junction_k": 292.6980866958904,
+              "stored_nickel_energy_j": 371.42235321469104
+            },
+            {
+              "time_s": 14.0,
+              "outlet_temperature_k": 291.27626770057265,
+              "pm1_upper_junction_k": 292.55266782201414,
+              "pm9_upper_junction_k": 292.69483640390064,
+              "stored_nickel_energy_j": 370.806516807262
+            },
+            {
+              "time_s": 14.25,
+              "outlet_temperature_k": 291.27575219736343,
+              "pm1_upper_junction_k": 292.5487403396641,
+              "pm9_upper_junction_k": 292.6915935319485,
+              "stored_nickel_energy_j": 370.18261654218617
+            },
+            {
+              "time_s": 14.5,
+              "outlet_temperature_k": 291.27523150744554,
+              "pm1_upper_junction_k": 292.54489460622,
+              "pm9_upper_junction_k": 292.68835797233714,
+              "stored_nickel_energy_j": 369.55171820133376
+            },
+            {
+              "time_s": 14.75,
+              "outlet_temperature_k": 291.2747104236745,
+              "pm1_upper_junction_k": 292.5411211481958,
+              "pm9_upper_junction_k": 292.685129384647,
+              "stored_nickel_energy_j": 368.91473238304934
+            },
+            {
+              "time_s": 15.0,
+              "outlet_temperature_k": 291.2741907007749,
+              "pm1_upper_junction_k": 292.537411602697,
+              "pm9_upper_junction_k": 292.68190734542543,
+              "stored_nickel_energy_j": 368.2724524229866
+            },
+            {
+              "time_s": 15.25,
+              "outlet_temperature_k": 291.27367284961855,
+              "pm1_upper_junction_k": 292.53375859263656,
+              "pm9_upper_junction_k": 292.67869141572623,
+              "stored_nickel_energy_j": 367.6255774737456
+            },
+            {
+              "time_s": 15.5,
+              "outlet_temperature_k": 291.273156901959,
+              "pm1_upper_junction_k": 292.53015561429225,
+              "pm9_upper_junction_k": 292.67548117047016,
+              "stored_nickel_energy_j": 366.97472780351217
+            },
+            {
+              "time_s": 15.75,
+              "outlet_temperature_k": 291.2726427173239,
+              "pm1_upper_junction_k": 292.5265969366222,
+              "pm9_upper_junction_k": 292.67227621033624,
+              "stored_nickel_energy_j": 366.3204557264241
+            },
+            {
+              "time_s": 16.0,
+              "outlet_temperature_k": 291.2721301166744,
+              "pm1_upper_junction_k": 292.5230775114967,
+              "pm9_upper_junction_k": 292.66907616579675,
+              "stored_nickel_energy_j": 365.6632540513173
+            },
+            {
+              "time_s": 16.25,
+              "outlet_temperature_k": 291.27161893163304,
+              "pm1_upper_junction_k": 292.5195928938657,
+              "pm9_upper_junction_k": 292.6658806976473,
+              "stored_nickel_energy_j": 365.0035629877195
+            },
+            {
+              "time_s": 16.5,
+              "outlet_temperature_k": 291.27110901990096,
+              "pm1_upper_junction_k": 292.5161391709595,
+              "pm9_upper_junction_k": 292.6626894960855,
+              "stored_nickel_energy_j": 364.34177600903746
+            },
+            {
+              "time_s": 16.75,
+              "outlet_temperature_k": 291.27060026715844,
+              "pm1_upper_junction_k": 292.5127128995628,
+              "pm9_upper_junction_k": 292.6595022791793,
+              "stored_nickel_energy_j": 363.67824494113705
+            },
+            {
+              "time_s": 17.0,
+              "outlet_temperature_k": 291.2700925841639,
+              "pm1_upper_junction_k": 292.50931105052564,
+              "pm9_upper_junction_k": 292.65631879115745,
+              "stored_nickel_energy_j": 363.0132844370364
+            },
+            {
+              "time_s": 17.25,
+              "outlet_temperature_k": 291.2695859025937,
+              "pm1_upper_junction_k": 292.5059309597499,
+              "pm9_upper_junction_k": 292.65313880065565,
+              "stored_nickel_energy_j": 362.3471759377384
+            },
+            {
+              "time_s": 17.5,
+              "outlet_temperature_k": 291.26908017097185,
+              "pm1_upper_junction_k": 292.50257028489,
+              "pm9_upper_junction_k": 292.6499620990326,
+              "stored_nickel_energy_j": 361.68017119367914
+            },
+            {
+              "time_s": 17.75,
+              "outlet_temperature_k": 291.26857564590716,
+              "pm1_upper_junction_k": 292.4992269671422,
+              "pm9_upper_junction_k": 292.64678849871,
+              "stored_nickel_energy_j": 361.0124954021117
+            },
+            {
+              "time_s": 18.0,
+              "outlet_temperature_k": 291.2680724206205,
+              "pm1_upper_junction_k": 292.49589919755385,
+              "pm9_upper_junction_k": 292.6436178316542,
+              "stored_nickel_energy_j": 360.34434948411445
+            }
+          ]
+        }
+      },
+      "drawn_vs_uniform": {
+        "base": {
+          "outlet_temperature_k": 0.0019938800111276578,
+          "pm1_upper_junction_k": 0.00015173199932405623,
+          "pm9_upper_junction_k": 0.0005840417119316044,
+          "stored_nickel_energy_j": 2.4704025519645256
+        },
+        "refined": {
+          "outlet_temperature_k": 0.0005352872257731178,
+          "pm1_upper_junction_k": 0.00011927227564001441,
+          "pm9_upper_junction_k": 0.0005978887809874323,
+          "stored_nickel_energy_j": 2.5252161690337402
+        }
+      },
+      "drawn_refinement": {
+        "outlet_temperature_k": 0.001796154754458712,
+        "pm1_upper_junction_k": 0.005934978220750509,
+        "pm9_upper_junction_k": 0.005678623546259587,
+        "stored_nickel_energy_j": 0.5097551454888389
+      }
+    }
+  }
+}

@@ -459,32 +459,32 @@
       "outer_applied_heat_w": 3641.0738876863297,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3564.099759304041,
-          "nickel_only_reduction_pa": 3563.4273810943205,
-          "outlet_temperature_k": 292.3171013718689,
-          "pressure_drift_last_30_s_pa": -4.095909389434382e-09,
-          "maximum_energy_residual_j": 9.900531949824654e-08
+          "physical_heated_span_pa": 3564.1084051927082,
+          "nickel_only_reduction_pa": 3563.4255119026448,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.672497304156423e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3628.9482858457673,
-          "nickel_only_reduction_pa": 3660.5202788646784,
-          "outlet_temperature_k": 292.3171013718689,
-          "pressure_drift_last_30_s_pa": -4.194589564576745e-09,
-          "maximum_energy_residual_j": 9.900531949824654e-08
+          "physical_heated_span_pa": 3628.9570979088803,
+          "nickel_only_reduction_pa": 3660.518388258254,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.895778253441676e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3545.80555374171,
-          "nickel_only_reduction_pa": 3535.82372658026,
-          "outlet_temperature_k": 292.3171013718689,
-          "pressure_drift_last_30_s_pa": -4.054527380503714e-09,
-          "maximum_energy_residual_j": 9.900531949824654e-08
+          "physical_heated_span_pa": 3545.814149190442,
+          "nickel_only_reduction_pa": 3535.8218600202044,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.553353498224169e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3582.095365459597,
-          "nickel_only_reduction_pa": 3589.7119846202877,
-          "outlet_temperature_k": 292.3171013718689,
-          "pressure_drift_last_30_s_pa": -4.0745362639427185e-09,
-          "maximum_energy_residual_j": 9.900531949824654e-08
+          "physical_heated_span_pa": 3582.104045159429,
+          "nickel_only_reduction_pa": 3589.7100973928964,
+          "outlet_temperature_k": 292.3171013718696,
+          "pressure_drift_last_30_s_pa": -7.555172487627715e-09,
+          "maximum_energy_residual_j": 3.833474693237804e-08
         }
       }
     },
@@ -497,32 +497,32 @@
       "outer_applied_heat_w": 3647.098012968986,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4541.560915548957,
-          "nickel_only_reduction_pa": 4534.611527715018,
-          "outlet_temperature_k": 292.0331063720323,
-          "pressure_drift_last_30_s_pa": -6.830305210314691e-10,
-          "maximum_energy_residual_j": 3.718878360814415e-08
+          "physical_heated_span_pa": 4541.569786028532,
+          "nickel_only_reduction_pa": 4534.609518209413,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5397745301015675e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4618.360260829664,
-          "nickel_only_reduction_pa": 4649.6133308198505,
-          "outlet_temperature_k": 292.0331063720323,
-          "pressure_drift_last_30_s_pa": -7.012204150669277e-10,
-          "maximum_energy_residual_j": 3.718878360814415e-08
+          "physical_heated_span_pa": 4618.369292928451,
+          "nickel_only_reduction_pa": 4649.611302060673,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5907062334008515e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4522.725257718592,
-          "nickel_only_reduction_pa": 4506.224504769104,
-          "outlet_temperature_k": 292.0331063720323,
-          "pressure_drift_last_30_s_pa": -6.766640581190586e-10,
-          "maximum_energy_residual_j": 3.718878360814415e-08
+          "physical_heated_span_pa": 4522.734085722001,
+          "nickel_only_reduction_pa": 4506.222497282661,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5161276678554714e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4573.956723292116,
-          "nickel_only_reduction_pa": 4582.269040363906,
-          "outlet_temperature_k": 292.0331063720323,
-          "pressure_drift_last_30_s_pa": -6.821210263296962e-10,
-          "maximum_energy_residual_j": 3.718878360814415e-08
+          "physical_heated_span_pa": 4573.965647043723,
+          "nickel_only_reduction_pa": 4582.267008176975,
+          "outlet_temperature_k": 292.0331063720329,
+          "pressure_drift_last_30_s_pa": -1.5133991837501526e-09,
+          "maximum_energy_residual_j": 4.207095116726123e-08
         }
       }
     },
@@ -535,32 +535,32 @@
       "outer_applied_heat_w": 5176.011523062032,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3444.4847573762986,
-          "nickel_only_reduction_pa": 3447.3890270460597,
-          "outlet_temperature_k": 293.2081966210781,
-          "pressure_drift_last_30_s_pa": -5.02859620610252e-09,
-          "maximum_energy_residual_j": 2.865817805286497e-08
+          "physical_heated_span_pa": 3444.4964934354557,
+          "nickel_only_reduction_pa": 3447.386182235311,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -1.0145868145627901e-08,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3507.142944632383,
-          "nickel_only_reduction_pa": 3541.706059489209,
-          "outlet_temperature_k": 293.2081966210781,
-          "pressure_drift_last_30_s_pa": -5.14819475938566e-09,
-          "maximum_energy_residual_j": 2.865817805286497e-08
+          "physical_heated_span_pa": 3507.1549062482363,
+          "nickel_only_reduction_pa": 3541.7031803423115,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -1.0451003618072718e-08,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3426.796358534294,
-          "nickel_only_reduction_pa": 3420.4607364538006,
-          "outlet_temperature_k": 293.2081966210781,
-          "pressure_drift_last_30_s_pa": -4.976300260750577e-09,
-          "maximum_energy_residual_j": 2.865817805286497e-08
+          "physical_heated_span_pa": 3426.808026479904,
+          "nickel_only_reduction_pa": 3420.4578970327375,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -9.978975867852569e-09,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3461.854615920452,
-          "nickel_only_reduction_pa": 3472.6135463337523,
-          "outlet_temperature_k": 293.2081966210781,
-          "pressure_drift_last_30_s_pa": -5.003130354452878e-09,
-          "maximum_energy_residual_j": 2.865817805286497e-08
+          "physical_heated_span_pa": 3461.866398603559,
+          "nickel_only_reduction_pa": 3472.6106758896394,
+          "outlet_temperature_k": 293.20819662107795,
+          "pressure_drift_last_30_s_pa": -9.968061931431293e-09,
+          "maximum_energy_residual_j": 1.7718775779940188e-08
         }
       }
     },
@@ -573,32 +573,32 @@
       "outer_applied_heat_w": 5188.435058083368,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4502.252875146404,
-          "nickel_only_reduction_pa": 4498.648056403887,
-          "outlet_temperature_k": 292.8264443863807,
-          "pressure_drift_last_30_s_pa": -7.212292985059321e-10,
-          "maximum_energy_residual_j": 2.6631369109963998e-08
+          "physical_heated_span_pa": 4502.265283423141,
+          "nickel_only_reduction_pa": 4498.645296006749,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.8035279936157167e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4577.696123443332,
-          "nickel_only_reduction_pa": 4612.237968426295,
-          "outlet_temperature_k": 292.8264443863807,
-          "pressure_drift_last_30_s_pa": -7.403286872431636e-10,
-          "maximum_energy_residual_j": 2.6631369109963998e-08
+          "physical_heated_span_pa": 4577.708755651276,
+          "nickel_only_reduction_pa": 4612.235182255825,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.8690116121433675e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4483.983594667969,
-          "nickel_only_reduction_pa": 4470.886457086968,
-          "outlet_temperature_k": 292.8264443863807,
-          "pressure_drift_last_30_s_pa": -7.157723302952945e-10,
-          "maximum_energy_residual_j": 2.6631369109963998e-08
+          "physical_heated_span_pa": 4483.995945224479,
+          "nickel_only_reduction_pa": 4470.883699575665,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.775333657860756e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4535.263013827798,
-          "nickel_only_reduction_pa": 4547.1198166117265,
-          "outlet_temperature_k": 292.8264443863807,
-          "pressure_drift_last_30_s_pa": -7.175913196988404e-10,
-          "maximum_energy_residual_j": 2.6631369109963998e-08
+          "physical_heated_span_pa": 4535.2755002035865,
+          "nickel_only_reduction_pa": 4547.11702501933,
+          "outlet_temperature_k": 292.8264443863806,
+          "pressure_drift_last_30_s_pa": -1.7707861843518913e-09,
+          "maximum_energy_residual_j": 5.5738837545504794e-08
         }
       }
     },
@@ -611,32 +611,32 @@
       "outer_applied_heat_w": 7238.587397671189,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3299.167651051471,
-          "nickel_only_reduction_pa": 3306.5869653639456,
-          "outlet_temperature_k": 294.45361819473356,
-          "pressure_drift_last_30_s_pa": -5.721176421502605e-09,
-          "maximum_energy_residual_j": 3.466811904218048e-08
+          "physical_heated_span_pa": 3299.183307052651,
+          "nickel_only_reduction_pa": 3306.5833008052687,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.2829332263208926e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
         },
         "blasius": {
-          "physical_heated_span_pa": 3359.093819056845,
-          "nickel_only_reduction_pa": 3397.454720610015,
-          "outlet_temperature_k": 294.45361819473356,
-          "pressure_drift_last_30_s_pa": -5.861238605575636e-09,
-          "maximum_energy_residual_j": 3.466811904218048e-08
+          "physical_heated_span_pa": 3359.1097754057605,
+          "nickel_only_reduction_pa": 3397.451012032995,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.3243607099866495e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3282.2767228567823,
-          "nickel_only_reduction_pa": 3280.5537330412863,
-          "outlet_temperature_k": 294.45361819473356,
-          "pressure_drift_last_30_s_pa": -5.660695023834705e-09,
-          "maximum_energy_residual_j": 3.466811904218048e-08
+          "physical_heated_span_pa": 3282.292289289372,
+          "nickel_only_reduction_pa": 3280.550076206372,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.2598320608958602e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3315.9023994644613,
-          "nickel_only_reduction_pa": 3330.696724686255,
-          "outlet_temperature_k": 294.45361819473356,
-          "pressure_drift_last_30_s_pa": -5.689798854291439e-09,
-          "maximum_energy_residual_j": 3.466811904218048e-08
+          "physical_heated_span_pa": 3315.9181205950645,
+          "nickel_only_reduction_pa": 3330.6930283483207,
+          "outlet_temperature_k": 294.45361819473425,
+          "pressure_drift_last_30_s_pa": -1.256512405234389e-08,
+          "maximum_energy_residual_j": 1.011094354907982e-07
         }
       }
     },
@@ -649,32 +649,32 @@
       "outer_applied_heat_w": 7240.495039230934,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4439.460888880786,
-          "nickel_only_reduction_pa": 4440.537482228972,
-          "outlet_temperature_k": 293.7321020113874,
-          "pressure_drift_last_30_s_pa": -7.075868779793382e-10,
-          "maximum_energy_residual_j": 9.158065950032324e-08
+          "physical_heated_span_pa": 4439.477534639144,
+          "nickel_only_reduction_pa": 4440.533770225147,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.053639036603272e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4513.228615212382,
-          "nickel_only_reduction_pa": 4552.427382029558,
-          "outlet_temperature_k": 293.7321020113874,
-          "pressure_drift_last_30_s_pa": -7.248672773130238e-10,
-          "maximum_energy_residual_j": 9.158065950032324e-08
+          "physical_heated_span_pa": 4513.245558824796,
+          "nickel_only_reduction_pa": 4552.423635873665,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.1345840650610626e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4421.7882119765245,
-          "nickel_only_reduction_pa": 4413.380115745546,
-          "outlet_temperature_k": 293.7321020113874,
-          "pressure_drift_last_30_s_pa": -7.003109203651547e-10,
-          "maximum_energy_residual_j": 9.158065950032324e-08
+          "physical_heated_span_pa": 4421.804782319354,
+          "nickel_only_reduction_pa": 4413.376408058675,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.0190782379359007e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4472.775075289779,
-          "nickel_only_reduction_pa": 4489.338563415581,
-          "outlet_temperature_k": 293.7321020113874,
-          "pressure_drift_last_30_s_pa": -7.039488991722465e-10,
-          "maximum_energy_residual_j": 9.158065950032324e-08
+          "physical_heated_span_pa": 4472.791830206024,
+          "nickel_only_reduction_pa": 4489.3348099551185,
+          "outlet_temperature_k": 293.73210201138767,
+          "pressure_drift_last_30_s_pa": -2.0108927856199443e-09,
+          "maximum_energy_residual_j": 6.555819709319621e-08
         }
       }
     },
@@ -687,32 +687,32 @@
       "outer_applied_heat_w": 3620.6159179237256,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 2380.250649581532,
-          "nickel_only_reduction_pa": 2380.4277923637383,
-          "outlet_temperature_k": 300.6103570034955,
-          "pressure_drift_last_30_s_pa": -1.2444616004358977e-08,
-          "maximum_energy_residual_j": 6.439313438022509e-08
+          "physical_heated_span_pa": 2380.256306660599,
+          "nickel_only_reduction_pa": 2380.4264080648436,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9818344298982993e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
         },
         "blasius": {
-          "physical_heated_span_pa": 2423.7891517300704,
-          "nickel_only_reduction_pa": 2445.601147533982,
-          "outlet_temperature_k": 300.6103570034955,
-          "pressure_drift_last_30_s_pa": -1.2754753697663546e-08,
-          "maximum_energy_residual_j": 6.439313438022509e-08
+          "physical_heated_span_pa": 2423.7949203344315,
+          "nickel_only_reduction_pa": 2445.5997474332435,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -2.038450475083664e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 2367.785778296046,
-          "nickel_only_reduction_pa": 2361.610054077428,
-          "outlet_temperature_k": 300.6103570034955,
-          "pressure_drift_last_30_s_pa": -1.2305918062338606e-08,
-          "maximum_energy_residual_j": 6.439313438022509e-08
+          "physical_heated_span_pa": 2367.791400601361,
+          "nickel_only_reduction_pa": 2361.6086715960337,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9518211047397926e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 2391.7635035696944,
-          "nickel_only_reduction_pa": 2397.189999779815,
-          "outlet_temperature_k": 300.6103570034955,
-          "pressure_drift_last_30_s_pa": -1.2363670975901186e-08,
-          "maximum_energy_residual_j": 6.439313438022509e-08
+          "physical_heated_span_pa": 2391.7691806424555,
+          "nickel_only_reduction_pa": 2397.188602008334,
+          "outlet_temperature_k": 300.6103570034946,
+          "pressure_drift_last_30_s_pa": -1.9532308215275407e-08,
+          "maximum_energy_residual_j": 1.3596581993624568e-07
         }
       }
     },
@@ -725,32 +725,32 @@
       "outer_applied_heat_w": 3626.5837564354383,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3174.026078483917,
-          "nickel_only_reduction_pa": 3169.111377297396,
-          "outlet_temperature_k": 300.26092301187066,
-          "pressure_drift_last_30_s_pa": -1.5938894648570567e-09,
-          "maximum_energy_residual_j": 4.121693564229645e-08
+          "physical_heated_span_pa": 3174.0320324678737,
+          "nickel_only_reduction_pa": 3169.110003056816,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -3.0258888727985322e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3227.21661100112,
-          "nickel_only_reduction_pa": 3248.759334611933,
-          "outlet_temperature_k": 300.26092301187066,
-          "pressure_drift_last_30_s_pa": -1.6357262211386114e-09,
-          "maximum_energy_residual_j": 4.121693564229645e-08
+          "physical_heated_span_pa": 3227.222675296098,
+          "nickel_only_reduction_pa": 3248.757948819344,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -3.1309355108533055e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3161.147656039688,
-          "nickel_only_reduction_pa": 3149.695718687085,
-          "outlet_temperature_k": 300.26092301187066,
-          "pressure_drift_last_30_s_pa": -1.5793375496286899e-09,
-          "maximum_energy_residual_j": 4.121693564229645e-08
+          "physical_heated_span_pa": 3161.153581163931,
+          "nickel_only_reduction_pa": 3149.694345208568,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -2.984506863867864e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3197.2931400630737,
-          "nickel_only_reduction_pa": 3203.310038111532,
-          "outlet_temperature_k": 300.26092301187066,
-          "pressure_drift_last_30_s_pa": -1.5884324966464192e-09,
-          "maximum_energy_residual_j": 4.121693564229645e-08
+          "physical_heated_span_pa": 3197.2991304439693,
+          "nickel_only_reduction_pa": 3203.308647294204,
+          "outlet_temperature_k": 300.26092301187174,
+          "pressure_drift_last_30_s_pa": -2.983597369166091e-09,
+          "maximum_energy_residual_j": 1.636817614780739e-08
         }
       }
     },
@@ -763,32 +763,32 @@
       "outer_applied_heat_w": 3617.2884585538814,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3987.793068279559,
-          "nickel_only_reduction_pa": 3976.603257513699,
-          "outlet_temperature_k": 300.0040293899886,
-          "pressure_drift_last_30_s_pa": -2.9103830456733704e-10,
-          "maximum_energy_residual_j": 7.921426004031673e-08
+          "physical_heated_span_pa": 3987.7991527291074,
+          "nickel_only_reduction_pa": 3976.601798954078,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.484697223640978e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4047.7498875760884,
-          "nickel_only_reduction_pa": 4066.412665344626,
-          "outlet_temperature_k": 300.0040293899886,
-          "pressure_drift_last_30_s_pa": -2.992237568832934e-10,
-          "maximum_energy_residual_j": 7.921426004031673e-08
+          "physical_heated_span_pa": 4047.7560759158764,
+          "nickel_only_reduction_pa": 4066.411197760749,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.730260793119669e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3975.010078285782,
-          "nickel_only_reduction_pa": 3957.344485571984,
-          "outlet_temperature_k": 300.0040293899886,
-          "pressure_drift_last_30_s_pa": -2.878550731111318e-10,
-          "maximum_energy_residual_j": 7.921426004031673e-08
+          "physical_heated_span_pa": 3975.016138888687,
+          "nickel_only_reduction_pa": 3957.343027338752,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.39829522697255e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4025.0638273964296,
-          "nickel_only_reduction_pa": 4031.567850624007,
-          "outlet_temperature_k": 300.0040293899886,
-          "pressure_drift_last_30_s_pa": -2.914930519182235e-10,
-          "maximum_energy_residual_j": 7.921426004031673e-08
+          "physical_heated_span_pa": 4025.0699615297317,
+          "nickel_only_reduction_pa": 4031.5663720559005,
+          "outlet_temperature_k": 300.0040293899878,
+          "pressure_drift_last_30_s_pa": -6.366462912410498e-10,
+          "maximum_energy_residual_j": 2.111255525960587e-08
         }
       }
     },
@@ -801,32 +801,32 @@
       "outer_applied_heat_w": 3609.075928027521,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4353.310905055192,
-          "nickel_only_reduction_pa": 4339.002525813323,
-          "outlet_temperature_k": 299.91892405828463,
-          "pressure_drift_last_30_s_pa": -1.4097167877480388e-10,
-          "maximum_energy_residual_j": 1.1284737411187962e-07
+          "physical_heated_span_pa": 4353.31704545269,
+          "nickel_only_reduction_pa": 4339.001065112405,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.483364707790315e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4415.361445823528,
-          "nickel_only_reduction_pa": 4431.96508916529,
-          "outlet_temperature_k": 299.91892405828463,
-          "pressure_drift_last_30_s_pa": -1.4370016288012266e-10,
-          "maximum_energy_residual_j": 1.1284737411187962e-07
+          "physical_heated_span_pa": 4415.367687006853,
+          "nickel_only_reduction_pa": 4431.963621358695,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.637978807091713e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4340.706469000076,
-          "nickel_only_reduction_pa": 4320.015286189775,
-          "outlet_temperature_k": 299.91892405828463,
-          "pressure_drift_last_30_s_pa": -1.3915268937125802e-10,
-          "maximum_energy_residual_j": 1.1284737411187962e-07
+          "physical_heated_span_pa": 4340.712587337571,
+          "nickel_only_reduction_pa": 4320.013825438758,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.446984919719398e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4397.440314189475,
-          "nickel_only_reduction_pa": 4404.13548877775,
-          "outlet_temperature_k": 299.91892405828463,
-          "pressure_drift_last_30_s_pa": -1.3915268937125802e-10,
-          "maximum_energy_residual_j": 1.1284737411187962e-07
+          "physical_heated_span_pa": 4397.446509287418,
+          "nickel_only_reduction_pa": 4404.134006641403,
+          "outlet_temperature_k": 299.91892405828486,
+          "pressure_drift_last_30_s_pa": -3.4287950256839395e-10,
+          "maximum_energy_residual_j": 8.638926374260336e-08
         }
       }
     },
@@ -839,32 +839,32 @@
       "outer_applied_heat_w": 5154.763597435801,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3030.6508856040027,
-          "nickel_only_reduction_pa": 3029.0120782657636,
-          "outlet_temperature_k": 301.15523953807275,
-          "pressure_drift_last_30_s_pa": -2.2905624064151198e-09,
-          "maximum_energy_residual_j": 3.460718289716169e-08
+          "physical_heated_span_pa": 3030.659029066981,
+          "nickel_only_reduction_pa": 3029.0100478739164,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.543380782706663e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3081.7844205737388,
-          "nickel_only_reduction_pa": 3105.9910598365436,
-          "outlet_temperature_k": 301.15523953807275,
-          "pressure_drift_last_30_s_pa": -2.351498551433906e-09,
-          "maximum_energy_residual_j": 3.460718289716169e-08
+          "physical_heated_span_pa": 3081.79271560963,
+          "nickel_only_reduction_pa": 3105.9890108784307,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.704361344920471e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3018.1349708512876,
-          "nickel_only_reduction_pa": 3009.980418941606,
-          "outlet_temperature_k": 301.15523953807275,
-          "pressure_drift_last_30_s_pa": -2.268279786221683e-09,
-          "maximum_energy_residual_j": 3.460718289716169e-08
+          "physical_heated_span_pa": 3018.1430744324202,
+          "nickel_only_reduction_pa": 3009.9783904415976,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.476987669477239e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3052.3664727361665,
-          "nickel_only_reduction_pa": 3060.823654028753,
-          "outlet_temperature_k": 301.15523953807275,
-          "pressure_drift_last_30_s_pa": -2.2805579646956176e-09,
-          "maximum_energy_residual_j": 3.460718289716169e-08
+          "physical_heated_span_pa": 3052.374665176959,
+          "nickel_only_reduction_pa": 3060.821600399731,
+          "outlet_temperature_k": 301.15523953807184,
+          "pressure_drift_last_30_s_pa": -4.468802217161283e-09,
+          "maximum_energy_residual_j": 4.7230059863068163e-08
         }
       }
     },
@@ -877,32 +877,32 @@
       "outer_applied_heat_w": 5156.660840913622,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3859.2825859915656,
-          "nickel_only_reduction_pa": 3851.5981989574084,
-          "outlet_temperature_k": 300.76618394634346,
-          "pressure_drift_last_30_s_pa": -3.815330273937434e-10,
-          "maximum_energy_residual_j": 1.371176949760411e-07
+          "physical_heated_span_pa": 3859.2911195026795,
+          "nickel_only_reduction_pa": 3851.596186408066,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.281393431592733e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3917.5764631603606,
-          "nickel_only_reduction_pa": 3939.4037191784773,
-          "outlet_temperature_k": 300.76618394634346,
-          "pressure_drift_last_30_s_pa": -3.9108272176235914e-10,
-          "maximum_energy_residual_j": 1.371176949760411e-07
+          "physical_heated_span_pa": 3917.585142373807,
+          "nickel_only_reduction_pa": 3939.4016939497374,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.658833732828498e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3846.789745170427,
-          "nickel_only_reduction_pa": 3832.6205359154765,
-          "outlet_temperature_k": 300.76618394634346,
-          "pressure_drift_last_30_s_pa": -3.778950485866517e-10,
-          "maximum_energy_residual_j": 1.371176949760411e-07
+          "physical_heated_span_pa": 3846.7982452666006,
+          "nickel_only_reduction_pa": 3832.6185240105565,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.140421752817929e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3895.036783448782,
-          "nickel_only_reduction_pa": 3904.2506905236924,
-          "outlet_temperature_k": 300.76618394634346,
-          "pressure_drift_last_30_s_pa": -3.8107828004285693e-10,
-          "maximum_energy_residual_j": 1.371176949760411e-07
+          "physical_heated_span_pa": 3895.045386704169,
+          "nickel_only_reduction_pa": 3904.248650805784,
+          "outlet_temperature_k": 300.76618394634454,
+          "pressure_drift_last_30_s_pa": -9.1313268058002e-10,
+          "maximum_energy_residual_j": 2.299157131346874e-08
         }
       }
     },
@@ -915,32 +915,32 @@
       "outer_applied_heat_w": 5149.918728752969,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4305.938719685689,
-          "nickel_only_reduction_pa": 4294.574897487263,
-          "outlet_temperature_k": 300.6075410938464,
-          "pressure_drift_last_30_s_pa": -1.5916157281026244e-10,
-          "maximum_energy_residual_j": 5.66255948797334e-08
+          "physical_heated_span_pa": 4305.9473449723,
+          "nickel_only_reduction_pa": 4294.57281851118,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.5565684558823705e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
         },
         "blasius": {
-          "physical_heated_span_pa": 4366.842128945317,
-          "nickel_only_reduction_pa": 4386.343202648235,
-          "outlet_temperature_k": 300.6075410938464,
-          "pressure_drift_last_30_s_pa": -1.646185410209e-10,
-          "maximum_energy_residual_j": 5.66255948797334e-08
+          "physical_heated_span_pa": 4366.8508942061235,
+          "nickel_only_reduction_pa": 4386.341112877903,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.756657290272415e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4293.640492406294,
-          "nickel_only_reduction_pa": 4275.896710750653,
-          "outlet_temperature_k": 300.6075410938464,
-          "pressure_drift_last_30_s_pa": -1.5825207810848951e-10,
-          "maximum_energy_residual_j": 5.66255948797334e-08
+          "physical_heated_span_pa": 4293.64908747433,
+          "nickel_only_reduction_pa": 4275.894632111229,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.4929038267582655e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4350.016344380966,
-          "nickel_only_reduction_pa": 4359.580126906281,
-          "outlet_temperature_k": 300.6075410938464,
-          "pressure_drift_last_30_s_pa": -1.5825207810848951e-10,
-          "maximum_energy_residual_j": 5.66255948797334e-08
+          "physical_heated_span_pa": 4350.02504864221,
+          "nickel_only_reduction_pa": 4359.5780181421815,
+          "outlet_temperature_k": 300.6075410938487,
+          "pressure_drift_last_30_s_pa": -4.474713932722807e-10,
+          "maximum_energy_residual_j": 1.7537377061671577e-07
         }
       }
     },
@@ -953,32 +953,32 @@
       "outer_applied_heat_w": 7187.869829329218,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 2251.1165671201616,
-          "nickel_only_reduction_pa": 2256.7819671306333,
-          "outlet_temperature_k": 303.08857373104354,
-          "pressure_drift_last_30_s_pa": -1.5802015695953742e-08,
-          "maximum_energy_residual_j": 1.4277338777901605e-07
+          "physical_heated_span_pa": 2251.126863704408,
+          "nickel_only_reduction_pa": 2256.779298477804,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.9039256332907826e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 2292.0181884071317,
-          "nickel_only_reduction_pa": 2318.772386241517,
-          "outlet_temperature_k": 303.08857373104354,
-          "pressure_drift_last_30_s_pa": -1.620855982764624e-08,
-          "maximum_energy_residual_j": 1.4277338777901605e-07
+          "physical_heated_span_pa": 2292.0286872471565,
+          "nickel_only_reduction_pa": 2318.7696865593975,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.9958755476400256e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 2239.5569958882925,
-          "nickel_only_reduction_pa": 2238.9522908902554,
-          "outlet_temperature_k": 303.08857373104354,
-          "pressure_drift_last_30_s_pa": -1.5625118976458907e-08,
-          "maximum_energy_residual_j": 1.4277338777901605e-07
+          "physical_heated_span_pa": 2239.567231394272,
+          "nickel_only_reduction_pa": 2238.9496273231443,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.854085323633626e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 2262.4474525548458,
-          "nickel_only_reduction_pa": 2273.0335332580526,
-          "outlet_temperature_k": 303.08857373104354,
-          "pressure_drift_last_30_s_pa": -1.5696059563197196e-08,
-          "maximum_energy_residual_j": 1.4277338777901605e-07
+          "physical_heated_span_pa": 2262.4577901850516,
+          "nickel_only_reduction_pa": 2273.030840582482,
+          "outlet_temperature_k": 303.08857373104524,
+          "pressure_drift_last_30_s_pa": -2.8494469006545842e-08,
+          "maximum_energy_residual_j": 6.622576620429754e-08
         }
       }
     },
@@ -991,32 +991,32 @@
       "outer_applied_heat_w": 7198.0594702577855,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3024.5528910484663,
-          "nickel_only_reduction_pa": 3025.964859853677,
-          "outlet_temperature_k": 302.2967603100537,
-          "pressure_drift_last_30_s_pa": -2.117303665727377e-09,
-          "maximum_energy_residual_j": 4.934918251819909e-09
+          "physical_heated_span_pa": 3024.5638182518546,
+          "nickel_only_reduction_pa": 3025.962168258215,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.7280082071665674e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
         },
         "blasius": {
-          "physical_heated_span_pa": 3074.8466602775893,
-          "nickel_only_reduction_pa": 3102.2411960203835,
-          "outlet_temperature_k": 302.2967603100537,
-          "pressure_drift_last_30_s_pa": -2.1746018319390714e-09,
-          "maximum_energy_residual_j": 4.934918251819909e-09
+          "physical_heated_span_pa": 3074.8577883019025,
+          "nickel_only_reduction_pa": 3102.2384803162445,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.9103618948720396e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3012.4799408925014,
-          "nickel_only_reduction_pa": 3007.39596825588,
-          "outlet_temperature_k": 302.2967603100537,
-          "pressure_drift_last_30_s_pa": -2.0963852875865996e-09,
-          "maximum_energy_residual_j": 4.934918251819909e-09
+          "physical_heated_span_pa": 3012.490816798886,
+          "nickel_only_reduction_pa": 3007.3932795487285,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.652520146919414e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3047.151779555369,
-          "nickel_only_reduction_pa": 3058.9796077047804,
-          "outlet_temperature_k": 302.2967603100537,
-          "pressure_drift_last_30_s_pa": -2.1082087187096477e-09,
-          "maximum_energy_residual_j": 4.934918251819909e-09
+          "physical_heated_span_pa": 3047.1627775932816,
+          "nickel_only_reduction_pa": 3058.976885512548,
+          "outlet_temperature_k": 302.2967603100538,
+          "pressure_drift_last_30_s_pa": -4.6379682316910475e-09,
+          "maximum_energy_residual_j": 5.142283043824136e-09
         }
       }
     },
@@ -1029,32 +1029,32 @@
       "outer_applied_heat_w": 7192.342406090779,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 3819.430717258436,
-          "nickel_only_reduction_pa": 3815.306447092432,
-          "outlet_temperature_k": 301.75600520607316,
-          "pressure_drift_last_30_s_pa": -4.042703949380666e-10,
-          "maximum_energy_residual_j": 1.32924469653517e-07
+          "physical_heated_span_pa": 3819.442167434485,
+          "nickel_only_reduction_pa": 3815.3037209785816,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0554686014074832e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 3876.383731261958,
-          "nickel_only_reduction_pa": 3901.7440383877965,
-          "outlet_temperature_k": 301.75600520607316,
-          "pressure_drift_last_30_s_pa": -4.147295840084553e-10,
-          "maximum_energy_residual_j": 1.32924469653517e-07
+          "physical_heated_span_pa": 3876.3953745877734,
+          "nickel_only_reduction_pa": 3901.7412954320034,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.103217073250562e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 3807.364363700861,
-          "nickel_only_reduction_pa": 3796.772540052747,
-          "outlet_temperature_k": 301.75600520607316,
-          "pressure_drift_last_30_s_pa": -4.006324161309749e-10,
-          "maximum_energy_residual_j": 1.32924469653517e-07
+          "physical_heated_span_pa": 3807.3757703803153,
+          "nickel_only_reduction_pa": 3796.7698150963633,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0400071914773434e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 3855.544628443993,
-          "nickel_only_reduction_pa": 3868.4144087119685,
-          "outlet_temperature_k": 301.75600520607316,
-          "pressure_drift_last_30_s_pa": -4.0336090023629367e-10,
-          "maximum_energy_residual_j": 1.32924469653517e-07
+          "physical_heated_span_pa": 3855.5561754463283,
+          "nickel_only_reduction_pa": 3868.4116460356054,
+          "outlet_temperature_k": 301.75600520607304,
+          "pressure_drift_last_30_s_pa": -1.0345502232667059e-09,
+          "maximum_energy_residual_j": 9.853465599007905e-08
         }
       }
     },
@@ -1067,32 +1067,32 @@
       "outer_applied_heat_w": 7170.889355197869,
       "models": {
         "filonenko": {
-          "physical_heated_span_pa": 4222.4405315114,
-          "nickel_only_reduction_pa": 4215.086997711359,
-          "outlet_temperature_k": 301.5531490433834,
-          "pressure_drift_last_30_s_pa": -1.9463186617940664e-10,
-          "maximum_energy_residual_j": 4.7389221435878426e-08
+          "physical_heated_span_pa": 4222.452076106678,
+          "nickel_only_reduction_pa": 4215.083998857294,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.493347998708487e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
         },
         "blasius": {
-          "physical_heated_span_pa": 4281.7017604971525,
-          "nickel_only_reduction_pa": 4305.064739311716,
-          "outlet_temperature_k": 301.5531490433834,
-          "pressure_drift_last_30_s_pa": -2.0099832909181714e-10,
-          "maximum_energy_residual_j": 4.7389221435878426e-08
+          "physical_heated_span_pa": 4281.713490889258,
+          "nickel_only_reduction_pa": 4305.061723322401,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.757101462222636e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
         },
         "colebrook_smooth": {
-          "physical_heated_span_pa": 4210.539466972082,
-          "nickel_only_reduction_pa": 4196.812835466778,
-          "outlet_temperature_k": 301.5531490433834,
-          "pressure_drift_last_30_s_pa": -1.9281287677586079e-10,
-          "maximum_energy_residual_j": 4.7389221435878426e-08
+          "physical_heated_span_pa": 4210.550971920524,
+          "nickel_only_reduction_pa": 4196.80983785723,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.411493475548923e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
         },
         "colebrook_1p5_um": {
-          "physical_heated_span_pa": 4266.064670989716,
-          "nickel_only_reduction_pa": 4279.356606239061,
-          "outlet_temperature_k": 301.5531490433834,
-          "pressure_drift_last_30_s_pa": -1.9372237147763371e-10,
-          "maximum_energy_residual_j": 4.7389221435878426e-08
+          "physical_heated_span_pa": 4266.076323365148,
+          "nickel_only_reduction_pa": 4279.353565472925,
+          "outlet_temperature_k": 301.55314904338303,
+          "pressure_drift_last_30_s_pa": -5.384208634495735e-10,
+          "maximum_energy_residual_j": 5.4955307859927416e-08
         }
       }
     }
@@ -1101,64 +1101,64 @@
     "filonenko": {
       "isothermal_darcy_mape_pct": 2.595654723646248,
       "max_isothermal_difference_from_steady_pa": 0.0035104409216728527,
-      "max_hot_pressure_drift_last_30_s_pa": 1.5802015695953742e-08,
-      "max_hot_outlet_difference_k": 0.0015285815541687953,
+      "max_hot_pressure_drift_last_30_s_pa": 2.9039256332907826e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
       "physical_heated_span_pa": {
-        "bias_pa": 137.97179570163988,
-        "mae_pa": 137.97179570163988,
+        "bias_pa": 137.98163800713453,
+        "mae_pa": 137.98163800713453,
         "inside_pressure_interval": 0
       },
       "nickel_only_reduction_pa": {
-        "bias_pa": 134.72770113758202,
-        "mae_pa": 134.72770113758202,
+        "bias_pa": 134.72536317280782,
+        "mae_pa": 134.72536317280782,
         "inside_pressure_interval": 0
       }
     },
     "blasius": {
       "isothermal_darcy_mape_pct": 3.269325660936136,
       "max_isothermal_difference_from_steady_pa": 0.005139804305144935,
-      "max_hot_pressure_drift_last_30_s_pa": 1.620855982764624e-08,
-      "max_hot_outlet_difference_k": 0.0015285815541687953,
+      "max_hot_pressure_drift_last_30_s_pa": 2.9958755476400256e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
       "physical_heated_span_pa": {
-        "bias_pa": 197.37885754555452,
-        "mae_pa": 197.37885754555452,
+        "bias_pa": 197.38887757272397,
+        "mae_pa": 197.38887757272397,
         "inside_pressure_interval": 0
       },
       "nickel_only_reduction_pa": {
-        "bias_pa": 224.23284697177093,
-        "mae_pa": 224.23284697177093,
+        "bias_pa": 224.23048820775713,
+        "mae_pa": 224.23048820775713,
         "inside_pressure_interval": 0
       }
     },
     "colebrook_smooth": {
       "isothermal_darcy_mape_pct": 3.34942332525876,
       "max_isothermal_difference_from_steady_pa": 0.0027445509786048206,
-      "max_hot_pressure_drift_last_30_s_pa": 1.5625118976458907e-08,
-      "max_hot_outlet_difference_k": 0.0015285815541687953,
+      "max_hot_pressure_drift_last_30_s_pa": 2.854085323633626e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
       "physical_heated_span_pa": {
-        "bias_pa": 123.66069041171808,
-        "mae_pa": 123.66069041171808,
+        "bias_pa": 123.67048611084995,
+        "mae_pa": 123.67048611084995,
         "inside_pressure_interval": 0
       },
       "nickel_only_reduction_pa": {
-        "bias_pa": 112.94859991039012,
-        "mae_pa": 112.94859991039012,
+        "bias_pa": 112.94626436160445,
+        "mae_pa": 112.94626436160445,
         "inside_pressure_interval": 0
       }
     },
     "colebrook_1p5_um": {
       "isothermal_darcy_mape_pct": 3.4262906239467115,
       "max_isothermal_difference_from_steady_pa": 0.002016823983467475,
-      "max_hot_pressure_drift_last_30_s_pa": 1.5696059563197196e-08,
-      "max_hot_outlet_difference_k": 0.0015285815541687953,
+      "max_hot_pressure_drift_last_30_s_pa": 2.8494469006545842e-08,
+      "max_hot_outlet_difference_k": 0.001528581553600361,
       "physical_heated_span_pa": {
-        "bias_pa": 166.33742297545382,
-        "mae_pa": 166.33742297545382,
+        "bias_pa": 166.34732769577099,
+        "mae_pa": 166.34732769577099,
         "inside_pressure_interval": 0
       },
       "nickel_only_reduction_pa": {
-        "bias_pa": 176.35833886454122,
-        "mae_pa": 176.35833886454122,
+        "bias_pa": 176.35597410196337,
+        "mae_pa": 176.35597410196337,
         "inside_pressure_interval": 0
       }
     }

@@ -15,13 +15,15 @@ from pathlib import Path
 from statistics import mean
 from typing import Any, NamedTuple
 
-from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
     _advect_water,
+    _axial_dispersion_links,
     _first_order_response_step,
     _grid,
+    _OutletParcel,
     _step_mean,
+    _taylor_diffusivity,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 
@@ -73,6 +75,7 @@ class _OutletTrace:
     maximum_energy_residual_j: float
     initial_residence_s: float
     dispersion_range_m2_s: tuple[float, float] | None
+    advected_temperature_k: list[float] | None = None
 
 
 class _SensorResidual(NamedTuple):
@@ -134,7 +137,8 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
            use_taylor_dispersion: bool = False, initialize_from_pipe_readings: bool = False,
            outer_air_coefficient_w_m2_k: float = ASSUMPTIONS["outer_air_coefficient_w_m2_k"],
            steel_capacity_j_m3_k: float = PAPER_STEEL_CAPACITY_J_M3_K, film_multiplier: float = 1.0,
-           thermal_entry: bool = False, wall_thickness_m: float = ASSUMPTIONS["wall_thickness_m"]) -> _OutletTrace:
+           thermal_entry: bool = False, wall_thickness_m: float = ASSUMPTIONS["wall_thickness_m"],
+           capture_advected_face: bool = False, superbee: bool = False, couple_taylor: bool = False) -> _OutletTrace:
     import numpy as np
     from scipy.linalg import solve_banded
 
@@ -178,6 +182,7 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
     flow_energy = ambient_energy = residual = 0.0
     cell_trace = [float(field[-1])]
     face_trace = [initial_outlet]
+    advected_trace = [initial_outlet] if use_remap and capture_advected_face else None
     inlet_wall, outlet_wall = pipe_end_temperatures()
     inlet_wall_trace = [inlet_wall]
     outlet_wall_trace = [outlet_wall]
@@ -195,19 +200,24 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
             if use_remap:
                 t_near = inlet - (inlet1 - inlet0) / (4 * steps)
                 near_h = isobar.at_temperature(t_near).enthalpy_j_kg
-                _, transported = _advect_water(np, grid, isobar, state, near_h, flow * dt / 2)
+                _, transported = _advect_water(np, grid, isobar, state, near_h, flow * dt / 2, superbee=superbee)
                 flow_energy += transported
+            dispersion_links = None
+            if use_taylor_dispersion and couple_taylor:
+                bulk_mean = float(grid.mass @ state[grid.bulk_nodes] / grid.mass_faces[-1])
+                diffusivity = _taylor_diffusivity(isobar.at_temperature(bulk_mean), flow, grid.diameter)
+                dispersion_links = _axial_dispersion_links(np, grid, diffusivity)
+                min_diffusivity = min(min_diffusivity, diffusivity)
+                max_diffusivity = max(max_diffusivity, diffusivity)
             state, _, _, flowing, ambient, enthalpies = _step_mean(
                 np, solve_banded, grid, isobar, state, stage, dt, adiabatic_source, outside,
                 spec["ambient_temperature_k"], conductivity_override=spec["steel_conductivity_w_m_k"],
                 implicit_advection=not use_remap, film_coefficient_multiplier=film_multiplier,
+                axial_dispersion_links=dispersion_links,
             )
-            if use_taylor_dispersion:
+            if use_taylor_dispersion and not couple_taylor:
                 average_water = isobar.at_temperature(float(np.mean(state[grid.bulk_nodes])))
-                velocity = flow / (average_water.density_kg_m3 * area)
-                reynolds = velocity * grid.diameter / average_water.kinematic_viscosity_m2_s
-                friction = filonenko_friction_factor(reynolds).value
-                diffusivity = 10.1 * grid.diameter / 2.0 * velocity * sqrt(friction / 8.0)
+                diffusivity = _taylor_diffusivity(average_water, flow, grid.diameter)
                 min_diffusivity = min(min_diffusivity, diffusivity)
                 max_diffusivity = max(max_diffusivity, diffusivity)
                 # Center the internal mixing step within the two remap sweeps.
@@ -217,7 +227,13 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
             if use_remap:
                 t_far = inlet + (inlet1 - inlet0) / (4 * steps)
                 far_h = isobar.at_temperature(t_far).enthalpy_j_kg
-                enthalpies, transported = _advect_water(np, grid, isobar, state, far_h, flow * dt / 2, enthalpies)
+                outgoing: list[_OutletParcel] | None = [] if advected_trace is not None and i == steps - 1 else None
+                enthalpies, transported = _advect_water(
+                    np, grid, isobar, state, far_h, flow * dt / 2, enthalpies, outgoing=outgoing, superbee=superbee,
+                )
+                if outgoing is not None and advected_trace is not None:
+                    outlet_h = outgoing[-1].end_enthalpy_j_kg if outgoing else float(enthalpies[-1])
+                    advected_trace.append(isobar.temperature_at_enthalpy(outlet_h))
                 flow_energy += transported
             flow_energy += dt * flowing
             ambient_energy += dt * ambient
@@ -232,7 +248,7 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
         outlet_wall_trace.append(outlet_wall)
     return _OutletTrace(cell_trace, face_trace, inlet_wall_trace, outlet_wall_trace, residual,
                         initial_density * area * spec["length_m"] / initial.mass_flow_kg_s,
-                        (min_diffusivity, max_diffusivity) if use_taylor_dispersion else None)
+                        (min_diffusivity, max_diffusivity) if use_taylor_dispersion else None, advected_trace)
 
 
 def _scores(errors: list[float]) -> dict:
