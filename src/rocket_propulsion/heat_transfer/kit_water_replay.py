@@ -27,6 +27,8 @@ from .kit_heater import (
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState
 from .kit_pressure_sensor import (
     KITPressureImpulseLine,
+    KITPressureImpulseLinePair,
+    KITPressureImpulseLinePairProperties,
     KITPressureImpulseLineProperties,
     KITPressureSensorResponse,
 )
@@ -59,6 +61,7 @@ MIXED_OUTLET_CHANNEL = f"water.{_MIXED_OUTLET_FIELD}"
 _NICKEL_OUTLET_CHANNEL = "water.outlet_temperature_k"
 _RAW_PRESSURE = "pressure.raw_taps_pa"
 _REDUCED_TAP_PRESSURE = "pressure.reduced_taps_pa"
+_UPSTREAM_TAP_ABSOLUTE = "pressure.upstream_tap_absolute_pa"
 _CSV_HEADER = ("time_s", "channel", "value", "expanded_uncertainty")
 
 
@@ -135,8 +138,8 @@ class KITChannelComparison:
     sensor_response: KITTemperatureSensorResponse | None = None
     physical_rmse: float | None = None
     pressure_sensor_response: KITPressureSensorResponse | None = None
-    pressure_impulse_line: KITPressureImpulseLine | None = None
-    pressure_impulse_line_properties: KITPressureImpulseLineProperties | None = None
+    pressure_impulse_line: KITPressureImpulseLine | KITPressureImpulseLinePair | None = None
+    pressure_impulse_line_properties: KITPressureImpulseLineProperties | KITPressureImpulseLinePairProperties | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,6 +405,29 @@ def read_kit_telemetry_csv(contents: str) -> tuple[KITTelemetrySample, ...]:
     return tuple(result)
 
 
+def _held_driver(
+    groups: dict[str, list[tuple[float, KITTelemetrySample]]], channel: str, start: float, duration: float,
+    max_hold: float | None,
+) -> tuple[float, dict[float, float], float]:
+    timeline = groups.get(channel, [])
+    prior = [(time, sample) for time, sample in timeline if time <= start]
+    if not prior:
+        raise InputError(f"{channel} needs a sample at or before the simulation start ({start:g} s).", field="samples")
+    first_time, first_value = prior[-1]
+    within = [(time, sample) for time, sample in timeline if start < time <= duration]
+    timestamps = [first_time, *(time for time, _ in within), duration]
+    age = max(b - a for a, b in pairwise(timestamps))
+    if max_hold is not None and age > max_hold + 1e-12 * max(1.0, max_hold):
+        raise InputError(f"{channel} exceeds the maximum hold time ({age:g} s).", field="maximum_input_hold_s")
+    updates = {}
+    last_value = first_value.value
+    for time, sample in within:
+        if sample.value != last_value:
+            updates[time] = sample.value
+            last_value = sample.value
+    return first_value.value, updates, age
+
+
 def _driver_stages(
     groups: dict[str, list[tuple[float, KITTelemetrySample]]], start: float, duration: float,
     solver_times: Mapping[float, float], max_hold: float | None, geometry: KITGeometry,
@@ -411,22 +437,9 @@ def _driver_stages(
     updates: dict[float, dict[str, float]] = defaultdict(dict)
     ages = {}
     for channel in driver_channels:
-        timeline = groups.get(channel, [])
-        prior = [(time, sample) for time, sample in timeline if time <= start]
-        if not prior:
-            raise InputError(f"{channel} needs a sample at or before the simulation start ({start:g} s).", field="samples")
-        first_time, first_value = prior[-1]
-        active[channel] = first_value.value
-        within = [(time, sample) for time, sample in timeline if start < time <= duration]
-        timestamps = [first_time, *(time for time, _ in within), duration]
-        ages[channel] = max(b - a for a, b in pairwise(timestamps))
-        if max_hold is not None and ages[channel] > max_hold + 1e-12 * max(1.0, max_hold):
-            raise InputError(f"{channel} exceeds the maximum hold time ({ages[channel]:g} s).", field="maximum_input_hold_s")
-        last_value = first_value.value
-        for time, sample in within:
-            if sample.value != last_value:
-                updates[time][channel] = sample.value
-                last_value = sample.value
+        active[channel], channel_updates, ages[channel] = _held_driver(groups, channel, start, duration, max_hold)
+        for time, value in channel_updates.items():
+            updates[time][channel] = value
     phases = []
     for time in sorted({start, *updates}):
         active.update(updates.get(time, {}))
@@ -681,7 +694,7 @@ def replay_kit_water(
     pressure_observation_model: str = "quasi_steady",
     temperature_sensor_response: Mapping[str, KITTemperatureSensorResponse] | None = None,
     pressure_sensor_response: Mapping[str, KITPressureSensorResponse] | None = None,
-    pressure_impulse_line: Mapping[str, KITPressureImpulseLine] | None = None,
+    pressure_impulse_line: Mapping[str, KITPressureImpulseLine | KITPressureImpulseLinePair] | None = None,
     prehistory_duration_s: float = 0.0,
     outlet_hold_up_volume_m3: float | None = None,
     outlet_mixer: KITOutletMixer | None = None,
@@ -719,6 +732,10 @@ def replay_kit_water(
     if calorimetry_gap is not None and calorimetry_gap <= 0.0:
         raise InputError("The maximum calorimetry gap must be positive.", field="maximum_calorimetry_gap_s")
     observations = _observation_channels()
+    if pressure_impulse_line is not None and not isinstance(pressure_impulse_line, Mapping):
+        raise InputError("Use an impulse-line mapping keyed by channel.", field="pressure_impulse_line")
+    impulse_lines = dict(pressure_impulse_line or {})
+    has_line_pair = any(isinstance(line, KITPressureImpulseLinePair) for line in impulse_lines.values())
     if clock_offsets_s is not None and not isinstance(clock_offsets_s, Mapping):
         raise InputError("Use a clock offset mapping keyed by channel.", field="clock_offsets_s")
     offsets = {} if clock_offsets_s is None else {
@@ -729,9 +746,10 @@ def replay_kit_water(
         if not isinstance(sample, KITTelemetrySample):
             raise InputError("Expected KIT telemetry samples.", field="samples")
         channel = sample.channel
-        if channel not in observations and channel not in DRIVER_CHANNELS and channel not in _PIECE_DRIVERS:
+        reference_driver = has_line_pair and channel == _UPSTREAM_TAP_ABSOLUTE
+        if channel not in observations and channel not in DRIVER_CHANNELS and channel not in _PIECE_DRIVERS and not reference_driver:
             raise InputError(f"Unknown KIT telemetry channel {channel!r}.", field="channel")
-        if ((channel.endswith("temperature_k") or channel == DRIVER_CHANNELS[1]) and sample.value <= 0
+        if ((reference_driver or channel.endswith("temperature_k") or channel == DRIVER_CHANNELS[1]) and sample.value <= 0
                 or channel.endswith("power_w") and sample.value < 0):
             raise InputError(f"Invalid physical value for {channel}.", field="value")
         local_time = real(sample.time_s - origin + offsets.get(channel, 0.0), "time_s")
@@ -758,6 +776,11 @@ def replay_kit_water(
     driver_channels = _PIECE_DRIVERS if piece_telemetry else DRIVER_CHANNELS
     driver_times = sorted({time for channel in driver_channels for time, _ in groups.get(channel, ())
                            if start < time <= duration})
+    upstream_tap_trace: dict[float, float] = {}
+    if has_line_pair:
+        first, updates, age = _held_driver(groups, _UPSTREAM_TAP_ABSOLUTE, start, duration, max_hold)
+        upstream_tap_trace = {start: first, **updates}
+        driver_times.extend(upstream_tap_trace)
     aligned_times = sorted({start, 0.0, duration, *requested, *driver_times})
     shifted_times = [time + prehistory for time in aligned_times]
     if any(next_time <= time for time, next_time in pairwise(shifted_times)):
@@ -766,6 +789,8 @@ def replay_kit_water(
     solver_times = dict(zip(aligned_times, shifted_times, strict=True))
     geometry = kit_water_geometry(nickel_dimensions)
     phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry, driver_channels)
+    if has_line_pair:
+        ages[_UPSTREAM_TAP_ABSOLUTE] = age
     aligned_ramp = solver_ramp = None
     flow_samples: tuple[KITTelemetrySample, ...] = ()
     if mass_flow_interpolation == "linear":
@@ -804,7 +829,7 @@ def replay_kit_water(
     if pressure_sensor_response is not None and not isinstance(pressure_sensor_response, Mapping):
         raise InputError("Use a pressure sensor response mapping keyed by channel.", field="pressure_sensor_response")
     pressure_responses = dict(pressure_sensor_response or {})
-    pressure_probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine]] = {}
+    pressure_probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine | KITPressureImpulseLinePair]] = {}
     for channel, configuration in pressure_responses.items():
         if not targets.get(channel) or observations[channel].unit != "Pa":
             raise InputError(f"Pressure response requires a measured pressure channel in the replay window: {channel!r}.",
@@ -812,18 +837,16 @@ def replay_kit_water(
         if not isinstance(configuration, KITPressureSensorResponse):
             raise InputError("Use KITPressureSensorResponse for each selected channel.", field="pressure_sensor_response")
         pressure_probes[channel] = (observations[channel].field, configuration)
-    if pressure_impulse_line is not None and not isinstance(pressure_impulse_line, Mapping):
-        raise InputError("Use an impulse-line mapping keyed by channel.", field="pressure_impulse_line")
-    impulse_lines = dict(pressure_impulse_line or {})
     for line_channel, line in impulse_lines.items():
         if not targets.get(line_channel) or observations[line_channel].field != "raw_taps":
             raise InputError("Impulse-line geometry requires an observed raw or reduced tap pressure in the replay window.",
                              field="pressure_impulse_line")
-        if not isinstance(line, KITPressureImpulseLine) or line_channel in pressure_probes:
-            raise InputError("Choose one pressure response model per channel, using KITPressureImpulseLine for geometry.",
+        if not isinstance(line, (KITPressureImpulseLine, KITPressureImpulseLinePair)) or line_channel in pressure_probes:
+            raise InputError("Choose one pressure response model per channel, using a line or line pair for geometry.",
                              field="pressure_impulse_line")
         pressure_probes[line_channel] = ("raw_taps", line)
-    pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia) if pressure_probes else None
+    pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia,
+                                     {solver_times[time]: value for time, value in upstream_tap_trace.items()}) if pressure_probes else None
     run = solve_kit_water_transient(
         phases, duration_s=simulation_duration, inlet_pressure_pa=inlet_pressure_pa, initial_temperature_k=initial_temperature_k,
         initial_temperature_profiles=initial_temperature_profiles,

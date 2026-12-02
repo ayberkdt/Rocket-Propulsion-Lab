@@ -369,12 +369,29 @@ impedance moments. The zero-frequency resistance remains Poiseuille.
 Increase axial resolution and the modal count to check convergence over
 the measurement bandwidth.
 
-The geometric model assumes matched lines, uniform sections and
-linearized compliance. Abrupt transitions impose pressure and volume-flow
-continuity. Local three-dimensional losses, unequal legs and transmitter
-electronics need independent data. Replay reports
+The geometric model assumes uniform sections and linearized compliance.
+Abrupt transitions impose pressure and volume-flow continuity. Local
+three-dimensional losses and transmitter electronics need independent data. Replay reports
 the derived line properties and both the tap and indicated pressures.
 [Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
+
+### Separate upstream and downstream lines
+
+To model unequal pressure legs, use a pair object in the selected
+`pressure_impulse_line` channel with `upstream` and `downstream` line
+geometries and optional shared `diaphragm_compliance_m3_pa`. Each leg
+has its own tube geometry, fill liquid temperature and terminal liquid
+or gas volume. The diaphragm transfers equal and opposite volume
+between the terminals. The reported line properties are keyed by leg.
+
+Include `pressure.upstream_tap_absolute_pa` in the replay telemetry,
+with a positive absolute value at or before the simulation start. Replay
+aligns this channel with its clock offset and holds its values between
+samples. The downstream absolute boundary is the upstream sample minus
+the modeled raw tap differential. This pressure input drives the
+measurement chain at the taps. The process flow and heat transfer keep
+their specified inlet reference pressure. Trapped gas compliance is
+linearized at each leg's initial absolute pressure.
 
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
 compares the delay and second-order options to digitized time and frequency

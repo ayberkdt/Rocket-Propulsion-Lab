@@ -479,6 +479,34 @@ def _kit_pressure_section_options(options: dict[str, Any], field: str) -> dict[s
     return parsed
 
 
+def _kit_pressure_impulse_leg(options: object, field: str) -> kit_pressure_sensor.KITPressureImpulseLine:
+    required = {"length_m", "inner_diameter_m"}
+    section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells",
+                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms"}
+    section_fields = ("upstream_sections", "downstream_sections")
+    optional = {
+        *section_optional, *section_fields, "liquid_temperature_k", "terminal_liquid_volume_m3",
+        "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3", "gas_compression_exponent", "viscous_radial_modes",
+    }
+    if not isinstance(options, dict) or not required <= options.keys() or options.keys() - required - optional:
+        raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.", field=field)
+    geometry = _kit_pressure_section_options(options, field)
+    for name in section_fields:
+        if name not in geometry:
+            continue
+        rows = geometry[name]
+        if not isinstance(rows, list) or len(rows) > 39:
+            raise InputError("Supply a list of impulse-line section objects.", field=f"{field}.{name}")
+        sections: list[kit_pressure_sensor.KITPressureLineSection] = []
+        for row in rows:
+            if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - section_optional:
+                raise InputError("Supply section length and diameter with optional wall properties and axial cells.",
+                                 field=f"{field}.{name}")
+            sections.append(kit_pressure_sensor.KITPressureLineSection(**_kit_pressure_section_options(row, f"{field}.{name}")))
+        geometry[name] = tuple(sections)
+    return kit_pressure_sensor.KITPressureImpulseLine(**geometry)
+
+
 def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Drive the electric KIT model with recorded inputs and return channel residuals."""
     formats = {"samples", "telemetry_csv"} & payload.keys()
@@ -525,36 +553,20 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     line_options = payload.get("pressure_impulse_line")
     if line_options is not None and not isinstance(line_options, dict):
         raise InputError("pressure_impulse_line must be an object keyed by channel.", field="pressure_impulse_line")
-    pressure_lines = {}
-    line_required = {"length_m", "inner_diameter_m"}
-    section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells",
-                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms"}
-    section_fields = ("upstream_sections", "downstream_sections")
-    line_optional = {
-        *section_optional, *section_fields, "liquid_temperature_k", "terminal_liquid_volume_m3",
-        "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3", "gas_compression_exponent", "viscous_radial_modes",
-    }
+    pressure_lines: dict[str, kit_pressure_sensor.KITPressureImpulseLine | kit_pressure_sensor.KITPressureImpulseLinePair] = {}
+    pair_fields = {"upstream", "downstream"}
     for channel, options in (line_options or {}).items():
-        if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:
-            raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.",
-                             field="pressure_impulse_line")
-        geometry = _kit_pressure_section_options(options, "pressure_impulse_line")
-        for field in section_fields:
-            if field not in geometry:
-                continue
-            rows = geometry[field]
-            if not isinstance(rows, list) or len(rows) > 39:
-                raise InputError("Supply a list of impulse-line section objects.", field=f"pressure_impulse_line.{field}")
-            sections: list[kit_pressure_sensor.KITPressureLineSection] = []
-            for row in rows:
-                if not isinstance(row, dict) or not line_required <= row.keys() or row.keys() - line_required - section_optional:
-                    raise InputError("Supply section length and diameter with optional wall properties and axial cells.",
-                                     field=f"pressure_impulse_line.{field}")
-                sections.append(kit_pressure_sensor.KITPressureLineSection(
-                    **_kit_pressure_section_options(row, f"pressure_impulse_line.{field}"),
-                ))
-            geometry[field] = tuple(sections)
-        pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLine(**geometry)
+        if isinstance(options, dict) and pair_fields & options.keys():
+            if not pair_fields <= options.keys() or options.keys() - pair_fields - {"diaphragm_compliance_m3_pa"}:
+                raise InputError("Supply upstream and downstream line geometries and optional shared diaphragm compliance.",
+                                 field="pressure_impulse_line")
+            pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLinePair(
+                _kit_pressure_impulse_leg(options["upstream"], "pressure_impulse_line.upstream"),
+                _kit_pressure_impulse_leg(options["downstream"], "pressure_impulse_line.downstream"),
+                options.get("diaphragm_compliance_m3_pa", 0.0),
+            )
+        else:
+            pressure_lines[channel] = _kit_pressure_impulse_leg(options, "pressure_impulse_line")
     mixer = None
     if "outlet_mixer" in payload:
         raw = payload["outlet_mixer"]

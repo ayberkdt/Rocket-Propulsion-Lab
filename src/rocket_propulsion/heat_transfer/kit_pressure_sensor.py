@@ -156,6 +156,31 @@ class KITPressureImpulseLineProperties:
 
 
 @dataclass(frozen=True, slots=True)
+class KITPressureImpulseLinePair:
+    """Two instrument legs connected by a differential diaphragm."""
+
+    upstream: KITPressureImpulseLine
+    downstream: KITPressureImpulseLine
+    diaphragm_compliance_m3_pa: float = 0.0
+
+    def __post_init__(self) -> None:
+        field = "pressure_impulse_line"
+        for leg in (self.upstream, self.downstream):
+            if not isinstance(leg, KITPressureImpulseLine) or leg.diaphragm_compliance_m3_pa:
+                raise InputError("Place the diaphragm compliance on the pair, with separate upstream and downstream legs.", field=field)
+        compliance = real(self.diaphragm_compliance_m3_pa, f"{field}.diaphragm_compliance_m3_pa")
+        if compliance < 0.0:
+            raise InputError("Diaphragm compliance must be nonnegative.", field=f"{field}.diaphragm_compliance_m3_pa")
+        object.__setattr__(self, "diaphragm_compliance_m3_pa", compliance)
+
+
+@dataclass(frozen=True, slots=True)
+class KITPressureImpulseLinePairProperties:
+    upstream: KITPressureImpulseLineProperties
+    downstream: KITPressureImpulseLineProperties
+
+
+@dataclass(frozen=True, slots=True)
 class _HydraulicSection:
     cells: int
     transit_time: float
@@ -213,6 +238,18 @@ def _wall_creep_rates(sections: list[_HydraulicSection], node_compliances: Any) 
     return rates
 
 
+def _impulse_transition(np: Any, expm: Any, matrix: Any, inputs: Any, dt: float) -> Any:
+    size, channels = inputs.shape
+    generator = np.zeros((size + 2 * channels, size + 2 * channels))
+    with np.errstate(over="ignore", invalid="ignore"):
+        generator[:size, :size] = dt * matrix
+        generator[:size, size:size + channels] = dt * inputs
+    if not np.all(np.isfinite(generator)):
+        raise DomainError("The impulse-line time-step rates must be representable.", field="pressure_impulse_line")
+    generator[size:size + channels, size + channels:] = np.eye(channels)
+    return expm(generator)[:size]
+
+
 class _ImpulseLinePressure:
     """Advance the differential mode of the two identical pressure lines."""
 
@@ -241,6 +278,7 @@ class _ImpulseLinePressure:
         # Each pressure node receives storage from its adjacent half-cells.
         # A section boundary shares one pressure and carries the same flow.
         node_compliances = half_compliances + np.r_[half_compliances[1:], terminal_compliance]
+        self._terminal_storage = float(node_compliances[-1])
         with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
             q_to_pressure = 1.0 / impedance / node_compliances
             p_to_flow = impedance / inertances
@@ -321,18 +359,10 @@ class _ImpulseLinePressure:
 
     def advance(self, initial: float, final: float, dt: float) -> None:
         flow_size = self._flow_size
-        size = len(self._state)
         if dt not in self._steps:
-            generator = self._np.zeros((size + 2, size + 2))
-            with self._np.errstate(over="ignore", invalid="ignore"):
-                generator[:size, :size] = dt * self._matrix
-                generator[:size, size] = dt * self._tap_input
-            if not self._np.all(self._np.isfinite(generator)):
-                raise DomainError("The impulse-line time-step rates must be representable.", field="pressure_impulse_line")
-            generator[size, size + 1] = 1.0
             if len(self._steps) >= self._cached_steps:
                 self._steps.pop(next(iter(self._steps)))
-            self._steps[dt] = self._expm(generator)[:size]
+            self._steps[dt] = _impulse_transition(self._np, self._expm, self._matrix, self._tap_input[:, None], dt)
         relative = self._np.r_[self._state[:flow_size], self._state[flow_size:] - initial, 0.0, final - initial]
         self._state = self._steps[dt] @ relative
         self._state[flow_size:] += initial
@@ -342,6 +372,68 @@ class _ImpulseLinePressure:
         """Return harmonic differential pressure gain for independent line checks."""
         operator = 2j * pi * frequency_hz * self._np.eye(len(self._state)) - self._matrix
         return complex(self._np.linalg.solve(operator, self._tap_input)[-1])
+
+
+class _ImpulseLinePairPressure:
+    """Advance two pressure lines with a volume-conserving diaphragm coupling."""
+
+    def __init__(self, upstream: _ImpulseLinePressure, downstream: _ImpulseLinePressure, diaphragm_compliance: float,
+                 upstream_pa: float, differential_pa: float, np: Any, expm: Any) -> None:
+        self._np = np
+        self._expm = expm
+        split = len(upstream._state)
+        size = split + len(downstream._state)
+        self._terminals = [split - 1, size - 1]
+        self._upstream_storage = slice(upstream._flow_size, split)
+        self._downstream_storage = slice(split + downstream._flow_size, size)
+        self._matrix = np.zeros((size, size))
+        self._matrix[:split, :split] = upstream._matrix
+        self._matrix[split:, split:] = downstream._matrix
+        self._tap_inputs = np.zeros((size, 2))
+        self._tap_inputs[:split, 0] = upstream._tap_input
+        self._tap_inputs[split:, 1] = downstream._tap_input
+        # The diaphragm volume added to one cavity leaves the other one.
+        # Scale the two terminal continuity equations before inverting them.
+        a = diaphragm_compliance / upstream._terminal_storage
+        b = diaphragm_compliance / downstream._terminal_storage
+        denominator = 1.0 + a + b
+        if not isfinite(denominator):
+            raise DomainError("The impulse-line diaphragm coupling must be representable.", field="pressure_impulse_line")
+        coupling = np.array([[1.0 + b, a], [b, 1.0 + a]]) / denominator
+        self._matrix[self._terminals] = coupling @ self._matrix[self._terminals]
+        self._state = np.zeros(size)
+        self._reference_pa = upstream_pa
+        self._state[self._downstream_storage] = -differential_pa
+        self._steps: dict[float, Any] = {}
+        self._cached_steps = min(16, max(1, (32 * 1024**2) // (8 * (size + 4)**2)))
+        self.value = differential_pa
+        self.properties = KITPressureImpulseLinePairProperties(upstream.properties, downstream.properties)
+
+    def advance(self, initial_dp: float, final_dp: float, dt: float, upstream_pa: float) -> None:
+        if upstream_pa <= max(0.0, initial_dp, final_dp):
+            raise DomainError("Impulse-line tap pressures must stay positive in absolute units.", field="pressure_impulse_line")
+        if dt not in self._steps:
+            if len(self._steps) >= self._cached_steps:
+                self._steps.pop(next(iter(self._steps)))
+            self._steps[dt] = _impulse_transition(self._np, self._expm, self._matrix, self._tap_inputs, dt)
+        upstream = upstream_pa - self._reference_pa
+        downstream = upstream - initial_dp
+        relative = self._np.r_[self._state, 0.0, 0.0, 0.0, initial_dp - final_dp]
+        relative[self._upstream_storage] -= upstream
+        relative[self._downstream_storage] -= downstream
+        next_state = self._steps[dt] @ relative
+        next_state[self._upstream_storage] += upstream
+        next_state[self._downstream_storage] += downstream
+        high, low = next_state[self._terminals]
+        self.value = real(float(high - low), "pressure_impulse_line")
+        self._state = next_state
+
+    def transfer(self, frequency_hz: float) -> tuple[complex, complex]:
+        """Differential pressure gains from the upstream and downstream taps."""
+        operator = 2j * pi * frequency_hz * self._np.eye(len(self._state)) - self._matrix
+        high, low = self._np.linalg.solve(operator, self._tap_inputs)[self._terminals]
+        upstream, downstream = high - low
+        return complex(upstream), complex(downstream)
 
 
 @dataclass(frozen=True, slots=True)

@@ -44,9 +44,12 @@ from .kit_heater import (
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
 from .kit_pressure_sensor import (
     KITPressureImpulseLine,
+    KITPressureImpulseLinePair,
+    KITPressureImpulseLinePairProperties,
     KITPressureImpulseLineProperties,
     KITPressureSensorResponse,
     _FilteredPressure,
+    _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
 from .kit_water_rig import (
@@ -1091,10 +1094,13 @@ class _TemperatureProbeRun:
 
 @dataclass(slots=True)
 class _PressureProbeRun:
-    probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine]]
+    probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine | KITPressureImpulseLinePair]]
     use_flow_inertia: bool
+    upstream_tap_trace: dict[float, float]
     output: dict[float, dict[str, float]] = field(default_factory=dict, init=False)
-    impulse_line_properties: dict[str, KITPressureImpulseLineProperties] = field(default_factory=dict, init=False)
+    impulse_line_properties: dict[str, KITPressureImpulseLineProperties | KITPressureImpulseLinePairProperties] = field(
+        default_factory=dict, init=False,
+    )
 
 
 @dataclass(slots=True)
@@ -1572,7 +1578,9 @@ def solve_kit_water_transient(
             raise InputError("Use strictly increasing sample times within the run.", field="sample_times_s")
         output_times = {0.0, duration, *requested}
     flow_events = set() if ramp is None else {time for time in ramp.times if 0.0 < time < duration}
-    events = sorted(output_times | stage_times.keys() | flow_events)
+    upstream_tap_trace = {} if _pressure_run is None else _pressure_run.upstream_tap_trace
+    upstream_tap = upstream_tap_trace.get(0.0, inlet_pressure_pa)
+    events = sorted(output_times | stage_times.keys() | flow_events | upstream_tap_trace.keys())
     step_counts = [max(1, ceil((end - start) / maximum_step - 1e-12)) for start, end in pairwise(events)]
     if sum(step_counts) > 3600 or len(output_times) > 480:
         raise InputError("Stage and output alignment exceeds 3600 time steps or 480 output samples.", field="time_step_s")
@@ -1597,7 +1605,7 @@ def solve_kit_water_transient(
         bottom_weights = np.exp(1j * orders[:, None] * np.radians(_BOTTOM_SCREEN_ANGLES_DEG)).mean(axis=1)
     heating = np.zeros(len(grid.dx))
     maximum_residual = 0.0
-    pressure_filters: dict[str, _FilteredPressure | _ImpulseLinePressure] = {}
+    pressure_filters: dict[str, _FilteredPressure | _ImpulseLinePressure | _ImpulseLinePairPressure] = {}
 
     def pressure_inputs(state: KITTransientStage, rate: float | None) -> dict[str, float]:
         assert _pressure_run is not None
@@ -1751,6 +1759,7 @@ def solve_kit_water_transient(
             maximum_residual = max(maximum_residual, abs(frame.energy_residual_j))
         prev_pressure = {}
         if _pressure_run is not None:
+            upstream_tap = upstream_tap_trace.get(time, upstream_tap)
             if i < len(step_counts) or not pressure_filters:
                 prev_pressure = pressure_inputs(sampled_stage, flow_derivative)
             if not pressure_filters:
@@ -1761,6 +1770,20 @@ def solve_kit_water_transient(
                                                           inlet_pressure_pa, prev_pressure[name], np, linalg.expm)
                         pressure_filters[name] = instrument
                         _pressure_run.impulse_line_properties[name] = instrument.properties
+                    elif isinstance(config, KITPressureImpulseLinePair):
+                        initial_dp = prev_pressure[name]
+                        downstream_tap = upstream_tap - initial_dp
+                        if min(upstream_tap, downstream_tap) <= 0.0:
+                            raise DomainError("Impulse-line tap pressures must stay positive in absolute units.", field="pressure_impulse_line")
+                        legs = []
+                        for leg, pressure in ((config.upstream, upstream_tap), (config.downstream, downstream_tap)):
+                            liquid_temperature = leg.liquid_temperature_k or ambient
+                            legs.append(_ImpulseLinePressure(leg, isobar.at_temperature(liquid_temperature), liquid_temperature,
+                                                             pressure, 0.0, np, linalg.expm))
+                        pair = _ImpulseLinePairPressure(legs[0], legs[1], config.diaphragm_compliance_m3_pa,
+                                                        upstream_tap, initial_dp, np, linalg.expm)
+                        pressure_filters[name] = pair
+                        _pressure_run.impulse_line_properties[name] = pair.properties
                     else:
                         pressure_filters[name] = _FilteredPressure(config, prev_pressure[name], np, linalg.expm)
             if time in output_times:
@@ -1909,7 +1932,10 @@ def solve_kit_water_transient(
                 # event the next interval starts with its right-hand input.
                 end_pressure = pressure_inputs(end_stage, flow_derivative)
                 for name, pressure_filter in pressure_filters.items():
-                    pressure_filter.advance(prev_pressure[name], end_pressure[name], dt)
+                    if isinstance(pressure_filter, _ImpulseLinePairPressure):
+                        pressure_filter.advance(prev_pressure[name], end_pressure[name], dt, upstream_tap)
+                    else:
+                        pressure_filter.advance(prev_pressure[name], end_pressure[name], dt)
                 prev_pressure = end_pressure
             heater_j += dt * applied_power
             flow_j += dt * flowing + remap_energy

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import cmath
 import json
+from dataclasses import replace
 from math import pi
 
 import numpy as np
@@ -14,6 +15,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureLineSection,
     KITPressureWallCreepTerm,
+    _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
@@ -31,7 +33,7 @@ def _instrument(config: KITPressureImpulseLine, initial: float = 0.0) -> _Impuls
     return _ImpulseLinePressure(config, WATER, TEMPERATURE_K, REFERENCE_PRESSURE_PA, initial, np, expm)
 
 
-def _continuous_response(line: _ImpulseLinePressure, config: KITPressureImpulseLine, frequency_hz: float) -> complex:
+def _continuous_chain(config: KITPressureImpulseLine, frequency_hz: float) -> np.ndarray:
     frequency = 2j * pi * frequency_hz
     chain = np.eye(2, dtype=complex)
     for section in (*config.upstream_sections, config, *config.downstream_sections):
@@ -55,7 +57,12 @@ def _continuous_response(line: _ImpulseLinePressure, config: KITPressureImpulseL
         diagonal = cmath.cosh(wavenumber)
         coupling = cmath.sinh(wavenumber) / wavenumber
         chain = chain @ np.array([[diagonal, series * coupling], [shunt * coupling, diagonal]])
-    load = frequency * line.properties.added_terminal_compliance_m3_pa
+    return chain
+
+
+def _continuous_response(line: _ImpulseLinePressure, config: KITPressureImpulseLine, frequency_hz: float) -> complex:
+    chain = _continuous_chain(config, frequency_hz)
+    load = 2j * pi * frequency_hz * line.properties.added_terminal_compliance_m3_pa
     return 1.0 / (chain[0, 0] + load * chain[0, 1])
 
 
@@ -88,6 +95,41 @@ def _wall_creep_benchmark() -> dict:
             "frequencies_hz": frequencies.tolist(), "axial_convergence": convergence,
             "elastic_peak_hz": float(frequencies[elastic_peak]), "retarded_peak_hz": float(frequencies[creep_peak]),
             "elastic_peak_gain": float(abs(elastic[elastic_peak])), "retarded_peak_gain": float(abs(expected[creep_peak]))}
+
+
+def _paired_line_benchmark() -> dict:
+    high = KITPressureImpulseLine(0.05, 0.001, effective_wave_speed_m_s=40.0)
+    low = replace(high, length_m=0.25)
+    diaphragm = 1e-14
+    frequencies = np.linspace(5.0, 60.0, 23)
+    errors = []
+    for cells in (8, 16, 32):
+        pair = _ImpulseLinePairPressure(_instrument(replace(high, axial_cells=cells)), _instrument(replace(low, axial_cells=cells)),
+                                        diaphragm, REFERENCE_PRESSURE_PA, 0.0, np, expm)
+        deviations = []
+        for frequency in frequencies:
+            shunt = 2j * pi * frequency * diaphragm * np.array([[1.0, -1.0], [-1.0, 1.0]])
+            top = np.array([_continuous_chain(config, frequency)[0] for config in (high, low)])
+            mapping = np.diag(top[:, 0]) + np.diag(top[:, 1]) @ shunt
+            expected = np.linalg.solve(mapping.T, np.array([1.0, -1.0]))
+            deviations.append(float(np.max(np.abs(pair.transfer(frequency) - expected))))
+        errors.append({"axial_cells_per_leg": cells, "maximum_complex_gain_error": max(deviations)})
+
+    matched = _ImpulseLinePairPressure(_instrument(high), _instrument(high), diaphragm, REFERENCE_PRESSURE_PA, 0.0, np, expm)
+    step_pressure = 500.0
+    dt = 0.00025
+    steps = 480
+    signals: dict[str, list[float]] = {"matched_pa": [matched.value], "unequal_pa": [pair.value]}
+    for _ in range(steps):
+        for line, trace in ((matched, signals["matched_pa"]), (pair, signals["unequal_pa"])):
+            line.advance(0.0, 0.0, dt, REFERENCE_PRESSURE_PA + step_pressure)
+            trace.append(line.value)
+    return {"upstream_length_m": high.length_m, "downstream_length_m": low.length_m,
+            "inner_diameter_m": high.inner_diameter_m, "wave_speed_m_s": high.effective_wave_speed_m_s,
+            "diaphragm_compliance_m3_pa": diaphragm, "common_pressure_step_pa": step_pressure,
+            "time_s": [i * dt for i in range(steps + 1)], "axial_convergence": errors,
+            "peak_matched_pa": max(map(abs, signals["matched_pa"])), "peak_unequal_pa": max(map(abs, signals["unequal_pa"])),
+            **signals}
 
 
 def verify() -> dict:
@@ -140,7 +182,7 @@ def verify() -> dict:
     return {"source": fixture["source"], "inlet_needle_length_m": INLET_NEEDLE.length_m,
             "inlet_needle_inner_diameter_m": INLET_NEEDLE.inner_diameter_m,
             "analytic": analytical_trials, "silicone_trials": tests, "step_times_s": times,
-            "wall_creep": _wall_creep_benchmark()}
+            "wall_creep": _wall_creep_benchmark(), "unequal_pair": _paired_line_benchmark()}
 
 
 def _summary(evidence: dict) -> str:
@@ -194,9 +236,23 @@ def _summary(evidence: dict) -> str:
     ])
     for result in wall["axial_convergence"]:
         lines.append(f"| {result['cells']} | {result['maximum_complex_gain_error']:.3g} |")
+    pair = evidence["unequal_pair"]
+    lines.extend([
+        "", "## Separate pressure legs", "",
+        (f"A synthetic {pair['common_pressure_step_pa']:g} Pa step is applied to both taps with zero tap differential. "
+         f"The unequal lines are {pair['upstream_length_m']:g} m and {pair['downstream_length_m']:g} m long. "
+         f"The matched pair uses the shorter length on both sides. The peak indicated differential is "
+         f"{pair['peak_matched_pa']:.3g} Pa for the matched pair and {pair['peak_unequal_pa']:.1f} Pa for the unequal pair. "
+         "These are modeled signals for the stated geometry and input. The analytical comparison couples the "
+         "continuous lines through diaphragm volume balance at 5–60 Hz."), "",
+        "| Axial cells per leg | Maximum complex gain error |", "| ---: | ---: |",
+    ])
+    for result in pair["axial_convergence"]:
+        lines.append(f"| {result['axial_cells_per_leg']} | {result['maximum_complex_gain_error']:.3g} |")
     lines.extend([
         "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "
+         "· [Common-mode pressure in impulse lines](https://www.emerson.com/content/dam/emerson/en/measurement-instrumentation/technical/products/pressure/documents/dl-rmt-3051-pressure-transmitter-76002.pdf#page=132) "
          f"· [Silicone material measurements]({wall['source']}) "
          "· [Womersley harmonic pipe solution](https://pmc.ncbi.nlm.nih.gov/articles/PMC1365740/) "
          "· [Bessel product expansion](https://dlmf.nist.gov/10.21.E15) "

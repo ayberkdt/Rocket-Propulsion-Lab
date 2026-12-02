@@ -20,6 +20,7 @@ from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureSensorResponse,
     KITPressureWallCreepTerm,
     _FilteredPressure,
+    _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
 from rocket_propulsion.heat_transfer.kit_water_replay import (
@@ -500,6 +501,64 @@ class ReplayAdmissionTests(unittest.TestCase):
         self.assertLess(abs(line.value - initial), 1.0)
         line.advance(50.0, 50.0, 1.0)
         self.assertAlmostEqual(line.value, 50.0, places=6)
+
+    def test_paired_impulse_line_matches_terminal_volume_balance(self) -> None:
+        import numpy as np
+        from scipy.linalg import expm
+
+        reference, temperature = 150000.0, 293.15
+        water = wall_fluid_isobar("water", reference).at_temperature(temperature)
+        diaphragm = 3e-14
+        high = KITPressureImpulseLine(0.1, 0.001, axial_cells=1, effective_wave_speed_m_s=50.0)
+        low = KITPressureImpulseLine(0.2, 0.0015, axial_cells=1, effective_wave_speed_m_s=70.0)
+        high_leg = _ImpulseLinePressure(high, water, temperature, reference, 0.0, np, expm)
+        low_leg = _ImpulseLinePressure(low, water, temperature, reference, 0.0, np, expm)
+        unequal = _ImpulseLinePairPressure(high_leg, low_leg, diaphragm, reference, 0.0, np, expm)
+        equal = _ImpulseLinePairPressure(high_leg, high_leg, diaphragm, reference, 0.0, np, expm)
+        matched = _ImpulseLinePressure(replace(high, diaphragm_compliance_m3_pa=diaphragm),
+                                       water, temperature, reference, 0.0, np, expm)
+        for frequency in (0.0, 10.0, 50.0, 100.0):
+            s = 2j * pi * frequency
+            matrix = np.eye(2, dtype=complex)
+            for i, config in enumerate((high, low)):
+                area = pi * config.inner_diameter_m**2 / 4.0
+                assert config.effective_wave_speed_m_s is not None
+                storage = area * config.length_m / (2.0 * water.density_kg_m3 * config.effective_wave_speed_m_s**2)
+                inertia = water.density_kg_m3 * config.length_m / area
+                resistance = 8.0 * pi * water.viscosity_pa_s * config.length_m / area**2
+                series = s * (resistance + s * inertia)
+                matrix[i, i] += series * (storage + diaphragm)
+                matrix[i, 1 - i] -= series * diaphragm
+            expected = np.linalg.solve(matrix.T, np.array([1.0, -1.0]))
+            self.assertLess(float(np.max(np.abs(unequal.transfer(frequency) - expected))), 1e-12)
+            first, second = equal.transfer(frequency)
+            self.assertAlmostEqual(abs(first + second), 0.0, places=12)
+            self.assertAlmostEqual(abs((first - second) / 2.0 - matched.transfer(frequency)), 0.0, places=12)
+        unequal.advance(0.0, 0.0, 0.003, reference + 500.0)
+        self.assertGreater(unequal.value, 100.0)
+        unequal.advance(0.0, 0.0, 3.0, reference + 500.0)
+        self.assertAlmostEqual(unequal.value, 0.0, places=6)
+
+    def test_paired_impulse_line_replays_a_measured_common_pressure_step(self) -> None:
+        times = (0.0, 0.02, 0.023, 0.05, 0.12)
+        channel = "pressure.upstream_tap_absolute_pa"
+        observations = [KITTelemetrySample(t, _RAW, 1.0) for t in times]
+        reference = [KITTelemetrySample(0.0, channel, 150000.0), KITTelemetrySample(0.02, channel, 150500.0)]
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+        high = {"length_m": 0.05, "inner_diameter_m": 0.001, "effective_wave_speed_m_s": 40.0, "axial_cells": 4}
+        low = {**high, "length_m": 0.25}
+        controls = {"duration_s": 0.12, "heater_contact_resistance_m2_k_w": 3.2258e-5, "time_step_s": 0.005,
+                    "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+                    "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+                    "pressure_impulse_line": {_RAW: {"upstream": high, "downstream": low, "diaphragm_compliance_m3_pa": 1e-14}}}
+        result = dispatch_calculation(_ENDPOINT, {**controls, "samples": [asdict(row) for row in _inputs() + observations + reference]})
+        report = result["channels"][0]
+        self.assertEqual(report["pressure_impulse_line_properties"]["upstream"]["transit_time_s"], 0.05 / 40.0)
+        points = report["points"]
+        self.assertAlmostEqual(points[1]["predicted"], points[0]["predicted"], places=6)
+        self.assertGreater(abs(points[2]["predicted"] - points[2]["physical_prediction"]), 100.0)
+        with self.assertRaisesRegex(InputError, "upstream_tap_absolute_pa needs a sample"):
+            dispatch_calculation(_ENDPOINT, {**controls, "samples": [asdict(row) for row in _inputs() + observations]})
 
     def test_impulse_line_keeps_raw_indication_continuous_and_reduces_at_the_current_state(self) -> None:
         reduced = "pressure.reduced_taps_pa"
