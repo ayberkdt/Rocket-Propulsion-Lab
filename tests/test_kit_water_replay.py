@@ -560,38 +560,49 @@ class ReplayAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError, "upstream_tap_absolute_pa needs a sample"):
             dispatch_calculation(_ENDPOINT, {**controls, "samples": [asdict(row) for row in _inputs() + observations]})
 
-    def test_dense_tap_input_preserves_probe_timing_without_refining_thermal_steps(self) -> None:
+    def test_dense_tap_input_and_outputs_preserve_probe_timing_without_refining_thermal_steps(self) -> None:
         import numpy as np
         from scipy.linalg import expm
 
         reference, temperature = 150000.0, 293.15
-        times = (0.0, 0.006437, 0.02, 0.04)
-        flow_change_time = times[2]
+        reduced = "pressure.reduced_taps_pa"
+        flow_change_time = 0.02
         process_inputs = _inputs() + [KITTelemetrySample(flow_change_time, DRIVER_CHANNELS[1], 0.18)]
         pressure_input = {i / 100000: reference + 130.0 * sin(2.0 * pi * 37.0 * i / 100000)
                           + 30.0 * sin(2.0 * pi * 1173.0 * i / 100000) for i in range(4001)}
         trace = [KITTelemetrySample(t, "pressure.upstream_tap_absolute_pa", pressure) for t, pressure in pressure_input.items()]
+        times = sorted(pressure_input.keys() | {0.006437})
+        reduced_times = sorted(set(times[::7]) | {flow_change_time, times[-1]})
         observations = [KITTelemetrySample(t, _RAW, 0.0) for t in times]
+        observations.extend(KITTelemetrySample(t, reduced, 0.0) for t in reduced_times)
         high_inputs = {"length_m": 0.05, "inner_diameter_m": 0.001, "effective_wave_speed_m_s": 40.0, "axial_cells": 4}
         low_inputs = {**high_inputs, "length_m": 0.25}
         diaphragm = 1e-14
         adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
-        result = dispatch_calculation(_ENDPOINT, {
+        controls = {
             "duration_s": times[-1], "time_step_s": 0.004, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
             "heater_contact_resistance_m2_k_w": 3.2258e-5, "inlet_pressure_pa": reference,
             "ambient_temperature_k": temperature, "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+        }
+        result = dispatch_calculation(_ENDPOINT, {
+            **controls, "include_diagnostics": True,
             "samples": [asdict(row) for row in process_inputs + observations + trace],
-            "pressure_impulse_line": {_RAW: {"upstream": high_inputs, "downstream": low_inputs,
-                                              "diaphragm_compliance_m3_pa": diaphragm}},
+            "pressure_impulse_line": {channel: {"upstream": high_inputs, "downstream": low_inputs,
+                                                "diaphragm_compliance_m3_pa": diaphragm} for channel in (_RAW, reduced)},
         })
-        self.assertEqual(result["integration_steps"], 11)
-        points = result["channels"][0]["points"]
-        first_dp = points[0]["physical_prediction"]
-        next_dp = points[2]["physical_prediction"]
+        self.assertEqual(result["integration_steps"], 10)
+        self.assertEqual([frame["time_s"] for frame in result["diagnostics"]["frames"]], [0.0, 0.04])
+        points = {channel["channel"]: {point["time_s"]: point for point in channel["points"]} for channel in result["channels"]}
+        self.assertEqual(list(points[_RAW]), times)
+        self.assertEqual(list(points[reduced]), reduced_times)
+
+        reference_observations = [KITTelemetrySample(t, channel, 0.0) for channel in (_RAW, reduced) for t in (0.0, flow_change_time)]
+        unfiltered = dispatch_calculation(_ENDPOINT, {
+            **controls, "samples": [asdict(row) for row in process_inputs + reference_observations],
+        })
+        physical = {row["channel"]: [point["predicted"] for point in row["points"]] for row in unfiltered["channels"]}
+        first_dp, next_dp = physical[_RAW]
         self.assertGreater(next_dp, first_dp)
-        for point in points:
-            expected_dp = first_dp if point["time_s"] < flow_change_time else next_dp
-            self.assertAlmostEqual(point["physical_prediction"], expected_dp, places=10)
 
         water = wall_fluid_isobar("water", reference).at_temperature(temperature)
         high = KITPressureImpulseLine(**high_inputs)
@@ -601,14 +612,17 @@ class ReplayAdmissionTests(unittest.TestCase):
         pair = _ImpulseLinePairPressure(high_leg, low_leg, diaphragm, reference, first_dp, np, expm)
         expected = {0.0: pair.value}
         held = reference
-        for first, last in pairwise(sorted(pressure_input.keys() | set(times))):
+        for first, last in pairwise(times):
             held = pressure_input.get(first, held)
             tap_dp = first_dp if first < flow_change_time else next_dp
             pair.advance(tap_dp, tap_dp, last - first, held)
-            if last in times:
-                expected[last] = pair.value
-        for point in points:
-            self.assertAlmostEqual(point["predicted"], expected[point["time_s"]], places=8)
+            expected[last] = pair.value
+        for channel, samples in points.items():
+            for time, point in samples.items():
+                phase = int(time >= flow_change_time)
+                correction = physical[_RAW][phase] - physical[channel][phase]
+                self.assertAlmostEqual(point["physical_prediction"], physical[channel][phase], places=10)
+                self.assertAlmostEqual(point["predicted"], expected[time] - correction, places=8)
 
     def test_impulse_line_keeps_raw_indication_continuous_and_reduces_at_the_current_state(self) -> None:
         reduced = "pressure.reduced_taps_pa"

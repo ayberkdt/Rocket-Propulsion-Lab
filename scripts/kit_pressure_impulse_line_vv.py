@@ -136,16 +136,17 @@ def _paired_line_benchmark() -> dict:
 
 
 def _dense_tap_fixture(sample_rate_hz: int = 100000) -> tuple[dict, tuple[float, ...], dict[float, float]]:
-    observations = (0.0, 0.006437, 0.02, 0.04)
+    duration = 0.04
     pressure = {i / sample_rate_hz: REFERENCE_PRESSURE_PA + 130.0 * sin(2.0 * pi * 37.0 * i / sample_rate_hz)
-                + 30.0 * sin(2.0 * pi * 1173.0 * i / sample_rate_hz) for i in range(int(observations[-1] * sample_rate_hz) + 1)}
+                + 30.0 * sin(2.0 * pi * 1173.0 * i / sample_rate_hz) for i in range(int(duration * sample_rate_hz) + 1)}
+    observations = tuple(sorted(pressure.keys() | {0.006437, duration}))
     samples = [{"time_s": 0.0, "channel": channel, "value": value}
                for channel, value in zip(DRIVER_CHANNELS, (291.0, 0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), strict=True)]
     samples.extend({"time_s": t, "channel": "pressure.raw_taps_pa", "value": 0.0} for t in observations)
     samples.extend({"time_s": t, "channel": "pressure.upstream_tap_absolute_pa", "value": value} for t, value in pressure.items())
     high = {"length_m": 0.05, "inner_diameter_m": 0.001, "effective_wave_speed_m_s": 40.0, "axial_cells": 4}
     adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
-    payload = {"duration_s": observations[-1], "time_step_s": 0.004, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+    payload = {"duration_s": duration, "time_step_s": 0.004, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
                "heater_contact_resistance_m2_k_w": 3.2258e-5, "inlet_pressure_pa": REFERENCE_PRESSURE_PA,
                "ambient_temperature_k": TEMPERATURE_K, "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
                "samples": samples, "pressure_impulse_line": {"pressure.raw_taps_pa": {
@@ -172,8 +173,27 @@ def _dense_tap_benchmark() -> dict:
             independently_aligned[end] = pair.value
     disagreement = max(abs(p["predicted"] - independently_aligned[p["time_s"]]) for p in points)
     return {"sample_rate_hz": 100000, "pressure_samples": len(pressure), "thermal_steps": report["integration_steps"],
-            "observation_times_s": observations, "maximum_pressure_disagreement_pa": disagreement,
-            "maximum_physical_dp_drift_pa": max(abs(p["physical_prediction"] - raw_dp) for p in points)}
+            "pressure_observations": len(points), "off_grid_observation_time_s": 0.006437,
+            "maximum_pressure_disagreement_pa": disagreement,
+            "maximum_physical_dp_drift_pa": max(abs(p["physical_prediction"] - raw_dp) for p in points),
+            "flow_ramp_refinement": _dense_tap_flow_refinement(payload)}
+
+
+def _dense_tap_flow_refinement(payload: dict) -> dict:
+    flow_updates = [{"channel": "water.mass_flow_kg_s", "time_s": time, "value": rate}
+                    for time, rate in ((0.015, 0.18), (0.04, 0.14))]
+    controls = {**payload, "samples": [*payload["samples"], *flow_updates], "mass_flow_interpolation": "linear",
+                "pressure_observation_model": "lumped_inertial"}
+    trials = []
+    for dt in (0.004, 0.002, 0.001, 0.00025):
+        report = dispatch_calculation("/api/v1/kit-water-replay", {**controls, "time_step_s": dt})
+        points = np.array([point["predicted"] for point in report["channels"][0]["points"]])
+        trials.append((dt, report["integration_steps"], points))
+    reference_dt, reference_steps, reference = trials[-1]
+    return {"reference_step_s": reference_dt, "reference_steps": reference_steps,
+            "trials": [{"maximum_thermal_step_s": dt, "thermal_steps": steps,
+                        "maximum_indicated_difference_pa": float(np.max(np.abs(points - reference)))}
+                       for dt, steps, points in trials[:-1]]}
 
 
 def verify() -> dict:
@@ -296,13 +316,24 @@ def _summary(evidence: dict) -> str:
         lines.append(f"| {result['axial_cells_per_leg']} | {result['maximum_complex_gain_error']:.3g} |")
     dense = evidence["dense_tap_replay"]
     lines.extend([
-        "", "## High-rate upstream tap replay", "",
+        "", "## High-rate tap input and output replay", "",
         (f"A synthetic isothermal replay with constant flow supplies {dense['pressure_samples']:,} upstream pressure samples "
-         f"at {dense['sample_rate_hz'] / 1000:g} kHz. The instrument uses every change, and the physical solver takes "
-         f"{dense['thermal_steps']} thermal steps. Against a direct instrument reference stepped at every pressure sample "
+         f"at {dense['sample_rate_hz'] / 1000:g} kHz. The instrument reports {dense['pressure_observations']:,} comparisons, "
+         f"including one asynchronous observation. The physical solver takes {dense['thermal_steps']} thermal steps. "
+         "Against a direct instrument reference stepped at every pressure sample "
          f"and observation timestamp, the largest indicated pressure difference is {dense['maximum_pressure_disagreement_pa']:.3g} Pa. "
          "The comparison uses the same physical tap differential throughout the isothermal run."),
     ])
+    flow = dense["flow_ramp_refinement"]
+    lines.extend([
+        "", ("A second replay uses the same absolute pressure input and adds a piecewise-linear flow ramp from 0.12 "
+             f"to 0.18 and then 0.14 kg/s, with the process inertia term enabled. The {flow['reference_step_s'] * 1000:g} ms "
+             f"numerical reference takes {flow['reference_steps']} thermal steps."), "",
+        "| Maximum thermal step | Thermal steps | Maximum indicated difference |", "| ---: | ---: | ---: |",
+    ])
+    for trial in flow["trials"]:
+        lines.append(f"| {trial['maximum_thermal_step_s'] * 1000:g} ms | {trial['thermal_steps']} | "
+                     f"{trial['maximum_indicated_difference_pa']:.3g} Pa |")
     lines.extend([
         "",
         ("[Water-filled transducer experiment](https://link.springer.com/article/10.1007/s00348-024-03854-5) "

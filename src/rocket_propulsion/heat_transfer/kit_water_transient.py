@@ -68,6 +68,7 @@ from .kit_water_rig import (
     _kit_buoyancy_threshold,
     _kit_flux_rayleigh,
     _pressure_reduction,
+    _pressure_reduction_subtraction,
     _specified_angular_mixing_ratio,
     _unheated_ambient_coefficients,
     kit_heater_fluxes,
@@ -1097,29 +1098,52 @@ class _PressureProbeRun:
     probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine | KITPressureImpulseLinePair]]
     use_flow_inertia: bool
     upstream_tap_trace: dict[float, float]
+    paired_times: dict[str, set[float]]
+    reduced_pairs: set[str]
     output: dict[float, dict[str, float]] = field(default_factory=dict, init=False)
+    paired_output: dict[str, dict[float, _PairedPressureSample]] = field(default_factory=dict, init=False)
     impulse_line_properties: dict[str, KITPressureImpulseLineProperties | KITPressureImpulseLinePairProperties] = field(
         default_factory=dict, init=False,
     )
 
+    def record_pair(self, channel: str, time: float, physical_dp: float, indicated_dp: float, straight_loss: float) -> None:
+        if time in self.paired_times[channel]:
+            correction = straight_loss if channel in self.reduced_pairs else 0.0
+            self.paired_output.setdefault(channel, {})[time] = _PairedPressureSample(physical_dp - correction, indicated_dp - correction)
+
+
+@dataclass(frozen=True, slots=True)
+class _PairedPressureSample:
+    physical_pa: float
+    indicated_pa: float
+
+
+@dataclass(frozen=True, slots=True)
+class _TapPressureSubstep:
+    time_s: float
+    start_fraction: float
+    end_fraction: float
+    duration_s: float
+    upstream_pa: float
+
 
 def _tap_pressure_substeps(
-    times: Sequence[float], samples: dict[float, float], begin: float, end: float, dt: float,
-) -> Iterator[tuple[float, float, float, float]]:
-    """Yield start/end fractions, duration and held pressure for each probe interval."""
-    first = bisect_right(times, begin)
-    last = bisect_left(times, end, lo=first)
-    pressure = samples[times[first - 1]]
+    cuts: Sequence[float], input_times: Sequence[float], samples: dict[float, float], begin: float, end: float, dt: float,
+) -> Iterator[_TapPressureSubstep]:
+    """Split at both input changes and observation times inside the thermal step."""
+    first = bisect_right(cuts, begin)
+    last = bisect_left(cuts, end, lo=first)
+    pressure = samples[input_times[bisect_right(input_times, begin) - 1]]
     if first == last:
-        yield 0.0, 1.0, dt, pressure
+        yield _TapPressureSubstep(begin, 0.0, 1.0, dt, pressure)
         return
     left = begin
     start_fraction = 0.0
-    for right in times[first:last]:
+    for right in cuts[first:last]:
         end_fraction = (right - begin) / (end - begin)
-        yield start_fraction, end_fraction, right - left, pressure
-        left, start_fraction, pressure = right, end_fraction, samples[right]
-    yield start_fraction, 1.0, end - left, pressure
+        yield _TapPressureSubstep(left, start_fraction, end_fraction, right - left, pressure)
+        left, start_fraction, pressure = right, end_fraction, samples.get(right, pressure)
+    yield _TapPressureSubstep(left, start_fraction, 1.0, end - left, pressure)
 
 
 @dataclass(slots=True)
@@ -1599,6 +1623,8 @@ def solve_kit_water_transient(
     flow_events = set() if ramp is None else {time for time in ramp.times if 0.0 < time < duration}
     upstream_tap_trace = {} if _pressure_run is None else _pressure_run.upstream_tap_trace
     upstream_tap_times = tuple(sorted(upstream_tap_trace))
+    paired_times = set() if _pressure_run is None else {t for times in _pressure_run.paired_times.values() for t in times}
+    pressure_cuts = tuple(sorted(upstream_tap_trace.keys() | paired_times))
     events = sorted(output_times | stage_times.keys() | flow_events)
     step_counts = [max(1, ceil((end - start) / maximum_step - 1e-12)) for start, end in pairwise(events)]
     if sum(step_counts) > 3600 or len(output_times) > 480:
@@ -1626,7 +1652,7 @@ def solve_kit_water_transient(
     maximum_residual = 0.0
     pressure_filters: dict[str, _FilteredPressure | _ImpulseLinePressure | _ImpulseLinePairPressure] = {}
 
-    def pressure_inputs(state: KITTransientStage, rate: float | None) -> dict[str, float]:
+    def pressure_inputs(state: KITTransientStage, rate: float | None) -> tuple[dict[str, float], float]:
         assert _pressure_run is not None
         bulk = temperature[grid.bulk_nodes]
         wall = temperature[grid.wall_nodes[:, 0]]
@@ -1637,12 +1663,15 @@ def solve_kit_water_transient(
         radial = conductivity * grid.ri_conduction
         film = grid.inner_area * coefficient
         surface = (radial * wall + film * bulk) / (radial + film)
-        _, heated, nickel, tap_reading, inertia, _ = _hydraulic_prediction(
+        _, heated, nickel, tap_reading, inertia, reduction = _hydraulic_prediction(
             np, grid, geometry, isobar, state, bulk, surface, pressure_taps,
             rate if _pressure_run.use_flow_inertia else None, pressure_friction,
+            include_reduction=bool(_pressure_run.reduced_pairs),
         )
-        return {name: _pressure_observation_value(span, heated, nickel, tap_reading, inertia)
-                for name, (span, _) in _pressure_run.probes.items()}
+        raw = {name: _pressure_observation_value(span, heated, nickel, tap_reading, inertia)
+               for name, (span, _) in _pressure_run.probes.items()}
+        correction = 0.0 if reduction is None else _pressure_reduction_subtraction(reduction, include_stainless=True)
+        return raw, correction
 
     def mixing_controls(state: KITTransientStage) -> tuple[float, bool]:
         if specified_mixing is not None:
@@ -1776,10 +1805,11 @@ def solve_kit_water_transient(
                 if outlet_mixer is not None:
                     _sensor_run.mixer_states[time] = outlet_mixer.sample()
             maximum_residual = max(maximum_residual, abs(frame.energy_residual_j))
-        prev_pressure = {}
+        prev_pressure: dict[str, float] = {}
+        prev_straight_loss = 0.0
         if _pressure_run is not None:
-            if i < len(step_counts) or not pressure_filters:
-                prev_pressure = pressure_inputs(sampled_stage, flow_derivative)
+            if i < len(step_counts) or not pressure_filters or time in paired_times:
+                prev_pressure, prev_straight_loss = pressure_inputs(sampled_stage, flow_derivative)
             if not pressure_filters:
                 for name, (_, config) in _pressure_run.probes.items():
                     if isinstance(config, KITPressureImpulseLine):
@@ -1806,8 +1836,12 @@ def solve_kit_water_transient(
                     else:
                         pressure_filters[name] = _FilteredPressure(config, prev_pressure[name], np, linalg.expm)
             if time in output_times:
-                _pressure_run.output[time] = {name: probe.value for name, probe in pressure_filters.items()}
+                _pressure_run.output[time] = {name: probe.value for name, probe in pressure_filters.items()
+                                              if name not in _pressure_run.paired_times}
         if i == len(step_counts):
+            if _pressure_run is not None and time in paired_times:
+                for name in _pressure_run.paired_times:
+                    _pressure_run.record_pair(name, time, prev_pressure[name], pressure_filters[name].value, prev_straight_loss)
             break
         steps = step_counts[i]
         dt = (events[i + 1] - time) / steps
@@ -1949,25 +1983,28 @@ def solve_kit_water_transient(
                 end_stage = stage if ramp is None else replace(stage, mass_flow_kg_s=ramp.at(time + (j + 1) * dt)[0])
                 # The pressure derivative belongs to this interval. At an
                 # event the next interval starts with its right-hand input.
-                end_pressure = pressure_inputs(end_stage, flow_derivative)
-                probe_steps: tuple[tuple[float, float, float, float], ...] = ()
+                end_pressure, end_straight_loss = pressure_inputs(end_stage, flow_derivative)
+                probe_steps: tuple[_TapPressureSubstep, ...] = ()
                 if upstream_tap_times:
                     right = events[i + 1] if j + 1 == steps else time + (j + 1) * dt
-                    probe_steps = tuple(_tap_pressure_substeps(upstream_tap_times, upstream_tap_trace, left, right, dt))
+                    probe_steps = tuple(_tap_pressure_substeps(pressure_cuts, upstream_tap_times, upstream_tap_trace, left, right, dt))
                 for name, pressure_filter in pressure_filters.items():
                     initial_dp, final_dp = prev_pressure[name], end_pressure[name]
                     if isinstance(pressure_filter, _ImpulseLinePairPressure):
                         # Tap timestamps refine only the instrument. The modeled
                         # differential still interpolates across the thermal step.
-                        for start_fraction, end_fraction, probe_dt, upstream_tap in probe_steps:
-                            pressure_filter.advance(
-                                (1.0 - start_fraction) * initial_dp + start_fraction * final_dp,
-                                (1.0 - end_fraction) * initial_dp + end_fraction * final_dp,
-                                probe_dt, upstream_tap,
-                            )
+                        for step in probe_steps:
+                            fraction = step.start_fraction
+                            substep_dp = (1.0 - fraction) * initial_dp + fraction * final_dp
+                            if step.time_s in paired_times:
+                                straight_loss = (1.0 - fraction) * prev_straight_loss + fraction * end_straight_loss
+                                _pressure_run.record_pair(name, step.time_s, substep_dp, pressure_filter.value, straight_loss)
+                            end_dp = (1.0 - step.end_fraction) * initial_dp + step.end_fraction * final_dp
+                            pressure_filter.advance(substep_dp, end_dp, step.duration_s, step.upstream_pa)
                     else:
                         pressure_filter.advance(initial_dp, final_dp, dt)
                 prev_pressure = end_pressure
+                prev_straight_loss = end_straight_loss
             heater_j += dt * applied_power
             flow_j += dt * flowing + remap_energy
             ambient_j += dt * ambient_loss

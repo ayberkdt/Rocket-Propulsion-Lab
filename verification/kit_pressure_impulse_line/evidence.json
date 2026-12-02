@@ -7492,14 +7492,31 @@
   "dense_tap_replay": {
     "sample_rate_hz": 100000,
     "pressure_samples": 4001,
-    "thermal_steps": 11,
-    "observation_times_s": [
-      0.0,
-      0.006437,
-      0.02,
-      0.04
-    ],
-    "maximum_pressure_disagreement_pa": 1.3642420526593924e-12,
-    "maximum_physical_dp_drift_pa": 6.821210263296962e-13
+    "thermal_steps": 10,
+    "pressure_observations": 4002,
+    "off_grid_observation_time_s": 0.006437,
+    "maximum_pressure_disagreement_pa": 1.9326762412674725e-12,
+    "maximum_physical_dp_drift_pa": 5.684341886080801e-13,
+    "flow_ramp_refinement": {
+      "reference_step_s": 0.00025,
+      "reference_steps": 160,
+      "trials": [
+        {
+          "maximum_thermal_step_s": 0.004,
+          "thermal_steps": 11,
+          "maximum_indicated_difference_pa": 2.3773638817074243
+        },
+        {
+          "maximum_thermal_step_s": 0.002,
+          "thermal_steps": 21,
+          "maximum_indicated_difference_pa": 0.5652081547232228
+        },
+        {
+          "maximum_thermal_step_s": 0.001,
+          "thermal_steps": 40,
+          "maximum_indicated_difference_pa": 0.15237234701635316
+        }
+      ]
+    }
   }
 }

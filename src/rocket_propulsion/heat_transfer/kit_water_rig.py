@@ -285,6 +285,13 @@ class KITPressureReduction:
     predicted_reduced_tap_differential_pa: float | None
 
 
+def _pressure_reduction_subtraction(reduction: KITPressureReduction, *, include_stainless: bool) -> float:
+    if not include_stainless:
+        return reduction.nickel_straight_subtraction_pa
+    assert reduction.stainless_straight_subtraction_pa is not None
+    return reduction.nickel_straight_subtraction_pa + reduction.stainless_straight_subtraction_pa
+
+
 def _straight_pipe_loss(properties: WallFluidProperties, diameter: float, length: float, roughness: float,
                         mass_flux: float) -> float:
     if length == 0.0:

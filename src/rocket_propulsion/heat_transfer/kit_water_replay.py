@@ -36,6 +36,7 @@ from .kit_water_rig import (
     KITGeometry,
     KITNickelDimensions,
     KITPressureTaps,
+    _pressure_reduction_subtraction,
     kit_heater_fluxes_from_power,
     kit_water_geometry,
 )
@@ -328,11 +329,7 @@ class _Observation:
             return 0.0
         reduction = frame.pressure_reduction
         assert reduction is not None
-        stainless = 0.0
-        if self.field == "raw_taps":
-            assert reduction.stainless_straight_subtraction_pa is not None
-            stainless = reduction.stainless_straight_subtraction_pa
-        return reduction.nickel_straight_subtraction_pa + stainless
+        return _pressure_reduction_subtraction(reduction, include_stainless=self.field == "raw_taps")
 
     def read(self, frame: KITTransientFrame, *, use_flow_inertia: bool = False) -> float:
         if self.field == "junction":
@@ -735,7 +732,7 @@ def replay_kit_water(
     if pressure_impulse_line is not None and not isinstance(pressure_impulse_line, Mapping):
         raise InputError("Use an impulse-line mapping keyed by channel.", field="pressure_impulse_line")
     impulse_lines = dict(pressure_impulse_line or {})
-    has_line_pair = any(isinstance(line, KITPressureImpulseLinePair) for line in impulse_lines.values())
+    pair_channels = {channel for channel, line in impulse_lines.items() if isinstance(line, KITPressureImpulseLinePair)}
     if clock_offsets_s is not None and not isinstance(clock_offsets_s, Mapping):
         raise InputError("Use a clock offset mapping keyed by channel.", field="clock_offsets_s")
     offsets = {} if clock_offsets_s is None else {
@@ -746,7 +743,7 @@ def replay_kit_water(
         if not isinstance(sample, KITTelemetrySample):
             raise InputError("Expected KIT telemetry samples.", field="samples")
         channel = sample.channel
-        reference_driver = has_line_pair and channel == _UPSTREAM_TAP_ABSOLUTE
+        reference_driver = bool(pair_channels) and channel == _UPSTREAM_TAP_ABSOLUTE
         if channel not in observations and channel not in DRIVER_CHANNELS and channel not in _PIECE_DRIVERS and not reference_driver:
             raise InputError(f"Unknown KIT telemetry channel {channel!r}.", field="channel")
         if ((reference_driver or channel.endswith("temperature_k") or channel == DRIVER_CHANNELS[1]) and sample.value <= 0
@@ -770,6 +767,7 @@ def replay_kit_water(
     requested = {time for series in targets.values() for time, _ in series}
     if not requested:
         raise InputError("Include at least one measured output within the replay window.", field="samples")
+    thermal_requested = {time for channel, series in targets.items() if channel not in pair_channels for time, _ in series}
     piece_telemetry = bool(groups.keys() & set(_PIECE_DRIVERS[2:]))
     if piece_telemetry and groups.keys() & set(DRIVER_CHANNELS[2:]):
         raise InputError("Use either six sector total powers or twelve axial piece powers in a recording.", field="samples")
@@ -777,11 +775,10 @@ def replay_kit_water(
     driver_times = sorted({time for channel in driver_channels for time, _ in groups.get(channel, ())
                            if start < time <= duration})
     upstream_tap_trace: dict[float, float] = {}
-    if has_line_pair:
+    if pair_channels:
         first, updates, age = _held_driver(groups, _UPSTREAM_TAP_ABSOLUTE, start, duration, max_hold)
         upstream_tap_trace = {start: first, **updates}
-        driver_times.extend(upstream_tap_trace)
-    aligned_times = sorted({start, 0.0, duration, *requested, *driver_times})
+    aligned_times = sorted({start, 0.0, duration, *requested, *driver_times, *upstream_tap_trace})
     shifted_times = [time + prehistory for time in aligned_times]
     if any(next_time <= time for time, next_time in pairwise(shifted_times)):
         raise InputError("The prehistory length cannot represent distinct telemetry times at the solver clock precision.",
@@ -789,7 +786,7 @@ def replay_kit_water(
     solver_times = dict(zip(aligned_times, shifted_times, strict=True))
     geometry = kit_water_geometry(nickel_dimensions)
     phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry, driver_channels)
-    if has_line_pair:
+    if pair_channels:
         ages[_UPSTREAM_TAP_ABSOLUTE] = age
     aligned_ramp = solver_ramp = None
     flow_samples: tuple[KITTelemetrySample, ...] = ()
@@ -845,8 +842,11 @@ def replay_kit_water(
             raise InputError("Choose one pressure response model per channel, using a line or line pair for geometry.",
                              field="pressure_impulse_line")
         pressure_probes[line_channel] = ("raw_taps", line)
-    pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia,
-                                     {solver_times[time]: value for time, value in upstream_tap_trace.items()}) if pressure_probes else None
+    pressure_run = _PressureProbeRun(
+        pressure_probes, use_flow_inertia, {solver_times[time]: value for time, value in upstream_tap_trace.items()},
+        {channel: {solver_times[time] for time, _ in targets[channel]} for channel in pair_channels},
+        {channel for channel in pair_channels if observations[channel].reduce_pressure},
+    ) if pressure_probes else None
     run = solve_kit_water_transient(
         phases, duration_s=simulation_duration, inlet_pressure_pa=inlet_pressure_pa, initial_temperature_k=initial_temperature_k,
         initial_temperature_profiles=initial_temperature_profiles,
@@ -855,7 +855,7 @@ def replay_kit_water(
         outlet_temperature_model=outlet_temperature_model,
         axial_dispersion_model=axial_dispersion_model, axial_thermal_diffusivity_m2_s=axial_thermal_diffusivity_m2_s,
         unheated_ambient_heat_transfer_coefficients_w_m2_k=unheated_ambient_heat_transfer_coefficients_w_m2_k,
-        sample_times_s=[solver_times[time] for time in sorted(requested | {0.0})],
+        sample_times_s=[solver_times[time] for time in sorted(thermal_requested | {0.0})],
         time_step_s=time_step_s, axial_cells=axial_cells, radial_cells=radial_cells, harmonics=harmonics,
         advection_scheme=advection_scheme, angular_mixing_model=angular_mixing_model,
         angular_fluid_mixing_ratio=angular_fluid_mixing_ratio,
@@ -879,16 +879,22 @@ def replay_kit_water(
         physical_errors = []
         for time, sample in series:
             solver_time = solver_times[time]
-            if channel == MIXED_OUTLET_CHANNEL:
-                assert sensor_run is not None
-                physical = sensor_run.mixed_outlet_k[solver_time]
+            if channel in pair_channels:
+                assert pressure_run is not None
+                reading = pressure_run.paired_output[channel][solver_time]
+                physical = reading.physical_pa
+                prediction = reading.indicated_pa
             else:
-                physical = definition.read(frames[solver_time], use_flow_inertia=use_flow_inertia)
-            prediction = physical
-            if sensor_run is not None and response is not None:
-                prediction = sensor_run.output[solver_time][channel]
-            if pressure_run is not None and has_pressure_response:
-                prediction = pressure_run.output[solver_time][channel] - definition.pressure_subtraction(frames[solver_time])
+                if channel == MIXED_OUTLET_CHANNEL:
+                    assert sensor_run is not None
+                    physical = sensor_run.mixed_outlet_k[solver_time]
+                else:
+                    physical = definition.read(frames[solver_time], use_flow_inertia=use_flow_inertia)
+                prediction = physical
+                if sensor_run is not None and response is not None:
+                    prediction = sensor_run.output[solver_time][channel]
+                if pressure_run is not None and has_pressure_response:
+                    prediction = pressure_run.output[solver_time][channel] - definition.pressure_subtraction(frames[solver_time])
             has_response = response is not None or has_pressure_response
             if has_response:
                 physical_errors.append(physical - sample.value)
@@ -958,7 +964,8 @@ def replay_kit_water(
         for channel in (_NICKEL_OUTLET_CHANNEL, MIXED_OUTLET_CHANNEL) if targets.get(channel)
     )
     diagnostics = (
-        _replay_diagnostics(run.geometry, phases, solver_times, requested, frames, duration, mixer_states) if include_diagnostics else None
+        _replay_diagnostics(run.geometry, phases, solver_times, thermal_requested, frames, duration, mixer_states)
+        if include_diagnostics else None
     )
     return KITWaterReplay(
         source.strip(), duration, origin, offsets, sum(len(series) for series in targets.values()),
