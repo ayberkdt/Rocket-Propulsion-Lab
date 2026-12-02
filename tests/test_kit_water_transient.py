@@ -435,6 +435,36 @@ class KitWaterTransientTests(unittest.TestCase):
         self.assertGreater(bore[0, 1], source[0, 1])  # The initially cold sector receives heat from the tube.
         self.assertLess(radial["largest_absolute_energy_residual_j"], 1e-6)
 
+    def test_two_radial_layers_match_the_insulated_heat_storage_solution(self) -> None:
+        duration, dt, watts, capacity, initial = 2.0, 0.125, 1000.0, 200.0, 291.0
+        result = dispatch_calculation(ENDPOINT, {
+            "duration_s": duration, "time_step_s": dt, "sample_interval_s": 0.25, "axial_cells": 8, "harmonics": 8,
+            "heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 1e12,
+            "heater_radial_model": "two_layer", "heater_capacity_per_sector_j_k": 2.0 * capacity,
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": initial, "mass_flow_kg_s": 0.12,
+                        "heater_powers_by_piece_w": [[watts] + [0.0] * 5, [0.0] * 6]}],
+        })
+        geometry = result["heater_radial_storage"]
+        self.assertAlmostEqual(geometry["interface_radius_m"], 0.03995)
+        inner_fraction = pi / 3.0 * (0.03995**2 - 0.010**2) / (2.0 * 0.0008926470754411163)
+        self.assertAlmostEqual(inner_fraction, geometry["inner_capacity_fraction"], places=14)
+        inner_capacity = capacity * inner_fraction
+        outer_capacity = capacity - inner_capacity
+        conductance = geometry["between_layers_w_k"]
+        self.assertAlmostEqual(geometry["inner_to_bore_k_w"] + 1.0 / conductance,
+                               result["heater_radial_resistance"]["to_bore_k_w"], places=14)
+        rate = conductance * (1.0 / inner_capacity + 1.0 / outer_capacity)
+        for frame in result["frames"]:
+            time = frame["time_s"]
+            heater = frame["electrical_heaters"]
+            inner, outer = heater["radial_layer_temperatures_k"]
+            mean = initial + watts * time / capacity
+            delta = watts / outer_capacity / rate * (1.0 - (1.0 + rate * dt) ** (-time / dt))
+            self.assertAlmostEqual(inner[0][0], mean - delta * outer_capacity / capacity, places=8)
+            self.assertAlmostEqual(outer[0][0], mean + delta * inner_capacity / capacity, places=8)
+            self.assertAlmostEqual(heater["stored_heater_energy_j"], watts * time, delta=1e-7)
+        self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
+
     def test_insulated_heater_exterior_balances_signed_convection_and_radiation_each_step(self) -> None:
         from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
 
@@ -448,7 +478,7 @@ class KitWaterTransientTests(unittest.TestCase):
             "duration_s": 1.0, "time_step_s": step, "sample_interval_s": step, "axial_cells": 8, "harmonics": 8,
             "ambient_temperature_k": air, "heater_input_mode": "electrical",
             "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_exterior": exterior,
-            "heater_radial_model": "quasi_steady",
+            "heater_radial_model": "two_layer",
             "initial_temperature_profiles": {"heater_by_piece_k": [[327.0] * 6, [283.0] * 6]},
             "stages": [{"time_s": 0.0, "inlet_temperature_k": air, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
         })

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import isfinite, log, log1p, pi, radians
+from math import exp, isfinite, log, log1p, pi, radians
 
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
@@ -53,6 +53,18 @@ class KITHeaterRadialResistance:
     conductivity_w_m_k: float
 
 
+@dataclass(frozen=True, slots=True)
+class KITHeaterRadialStorage:
+    """Two radial aluminum control volumes divided at the groove roots."""
+
+    interface_radius_m: float
+    inner_center_radius_m: float
+    inner_capacity_fraction: float
+    inner_side_area_fraction: float
+    inner_to_bore_k_w: float
+    between_layers_w_k: float
+
+
 def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
     """Estimate grooved aluminum volume from the machined profile in Fig. E.7."""
     length, pieces = 0.755, 2
@@ -96,6 +108,25 @@ def _heater_radial_resistance(
     if any(not isfinite(value) or value <= 0.0 for value in (bore, exterior)):
         raise InputError("Radial aluminum resistance must be representable.", field="heater_aluminum_conductivity_w_m_k")
     return KITHeaterRadialResistance(source, bore, exterior, conductivity_w_m_k)
+
+
+def _heater_radial_storage(
+    drawn: KITHeaterGeometry, cells_per_piece: int, resistance: KITHeaterRadialResistance,
+) -> KITHeaterRadialStorage:
+    bore, outside = drawn.bore_diameter_m / 2.0, drawn.outer_diameter_m / 2.0
+    root = outside - drawn.slot_depth_m
+    # Volume-average the logarithmic steady temperature in the solid inner annulus.
+    inner_center = exp((root**2 * log(root) - bore**2 * log(bore)) / (root**2 - bore**2) - 0.5)
+    angle = radians(drawn.sector_span_degrees)
+    scale = angle * drawn.piece_length_m / cells_per_piece * resistance.conductivity_w_m_k
+    bore_resistance = log(inner_center / bore) / scale
+    conductance = 1.0 / (resistance.to_bore_k_w - bore_resistance)
+    if not isfinite(conductance) or conductance <= 0.0:
+        raise InputError("Heater layer conductance must be representable.", field="heater_aluminum_conductivity_w_m_k")
+    return KITHeaterRadialStorage(
+        root, inner_center, angle * (root**2 - bore**2) / (2.0 * drawn.aluminum_body_cross_section_m2),
+        (root - bore) / (outside - bore), bore_resistance, conductance,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,8 +286,8 @@ class KITElectricalHeater:
             raise InputError(f"Use 1 to {KIT_MAX_HEATER_CELLS_PER_PIECE} axial cells per heater piece.", field="axial_cells_per_piece")
         if aluminum_k <= 0.0:
             raise InputError("Aluminum thermal conductivity must be positive.", field="aluminum_conductivity_w_m_k")
-        if self.radial_model not in ("lumped", "quasi_steady"):
-            raise InputError("Select lumped or quasi_steady heater radial conduction.", field="heater_radial_model")
+        if self.radial_model not in ("lumped", "quasi_steady", "two_layer"):
+            raise InputError("Select lumped, quasi_steady or two_layer heater radial conduction.", field="heater_radial_model")
         if self.exterior is not None and (not isinstance(self.exterior, KITHeaterExterior) or ambient != 0.0):
             raise InputError("Choose a KITHeaterExterior or a lumped heater ambient conductance.", field="heater_exterior")
         datum = self.thermocouple_datum_edges

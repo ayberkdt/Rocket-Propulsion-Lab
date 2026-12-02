@@ -33,9 +33,11 @@ from .kit_heater import (
     KITHeaterExterior,
     KITHeaterGeometry,
     KITHeaterRadialResistance,
+    KITHeaterRadialStorage,
     KITHeaterThermocouplePosition,
     _heater_exterior_boundary,
     _heater_radial_resistance,
+    _heater_radial_storage,
     _HeaterExteriorBoundary,
     kit_heater_geometry,
 )
@@ -163,6 +165,7 @@ class KITTransientHeaters:
     exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
+    radial_layer_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +233,7 @@ class KITTransientRun:
     heater_exterior: KITHeaterExterior | None = None
     heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
     heater_radial_resistance: KITHeaterRadialResistance | None = None
+    heater_radial_storage: KITHeaterRadialStorage | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -660,6 +664,9 @@ class _HeaterCoupling:
     contact_axial_weights: Any
     exterior: _HeaterExteriorBoundary | None
     radial_resistance: KITHeaterRadialResistance | None
+    radial_storage: KITHeaterRadialStorage | None
+    capacity_fractions: tuple[float, ...]
+    separator_fractions: tuple[float, ...]
 
 
 def _electrical_bottom_flux_mask(np: Any, grid: _Grid, assembly: _HeaterCoupling, contact_powers: Any) -> Any:
@@ -740,8 +747,18 @@ def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeat
             diagonal = np.r_[links, 0.0] + np.r_[0.0, links]
         axial_matrix = np.diag(diagonal) - np.diag(links, 1) - np.diag(links, -1)
     radial_resistance = None
-    if configuration.radial_model == "quasi_steady":
+    if configuration.radial_model != "lumped":
         radial_resistance = _heater_radial_resistance(drawn, cells_per_piece, configuration.aluminum_conductivity_w_m_k)
+    radial_storage = None
+    capacity_fractions: tuple[float, ...] = (1.0,)
+    separator_fractions: tuple[float, ...] = (1.0,)
+    if configuration.radial_model == "two_layer":
+        assert radial_resistance is not None
+        radial_storage = _heater_radial_storage(drawn, cells_per_piece, radial_resistance)
+        inner = radial_storage.inner_capacity_fraction
+        inner_side = radial_storage.inner_side_area_fraction
+        capacity_fractions = (inner, 1.0 - inner)
+        separator_fractions = (inner_side, 1.0 - inner_side)
     exterior = None
     if configuration.exterior is not None:
         exterior = _heater_exterior_boundary(configuration.exterior, drawn, cells_per_piece, ambient_temperature_k,
@@ -753,6 +770,7 @@ def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeat
         contacts,
         separator, separator_cell_capacity, joint, axial_matrix, cell_centers,
         modes, projection, pi * geometry.inner_diameter_m * overlap, overlap / cell_length, exterior, radial_resistance,
+        radial_storage, capacity_fractions, separator_fractions,
     )
 
 
@@ -778,25 +796,98 @@ def _separator_response(
     return previous @ coefficients[:, 2:].T, coefficients[:, :2], face
 
 
+def _heater_linear_response(
+    np: Any, assembly: _HeaterCoupling, previous: Any, previous_separators: Any,
+    power: Any, dt: float, ambient_temperature: float,
+) -> tuple[Any, Any, list[tuple[Any, Any]]]:
+    layers, axial_cells, sectors = previous.shape
+    degrees = axial_cells * sectors
+    axial_identity = np.eye(axial_cells)
+    ring_identity = np.eye(sectors)
+    neighbor_adjacency = np.roll(ring_identity, 1, axis=0) + np.roll(ring_identity, -1, axis=0)
+    storage_rates = (assembly.heat_capacity / dt) * np.asarray(assembly.capacity_fractions)
+    rates = storage_rates.copy()
+    rates[-1] += assembly.ambient_conductance
+    with np.errstate(divide="ignore", over="ignore"):
+        usable_rates = np.all(np.isfinite(rates)) and np.all(np.isfinite(1.0 / rates))
+    if np.any(rates <= 0.0) or not usable_rates:
+        raise DomainError("Heater storage rates must be representable for the selected time step.", field="time_step_s")
+    rhs = storage_rates[:, None, None] * previous
+    rhs[-1] += power + assembly.ambient_conductance * ambient_temperature
+    histories: list[tuple[Any, Any]] = []
+    rings = []
+    for layer, side_fraction in enumerate(assembly.separator_fractions):
+        conductance = assembly.separator_conductance * side_fraction
+        own = neighbor = conductance
+        if previous_separators is not None:
+            history, faces, face_rate = _separator_response(
+                np, previous_separators[layer], conductance, assembly.separator_cell_capacity * side_fraction, dt,
+            )
+            own = face_rate * (1.0 - faces[0, 0])
+            neighbor = face_rate * faces[0, 1]
+            rhs[layer] += face_rate * (history[..., 0] + np.roll(history[..., -1], 1, axis=1))
+            histories.append((history, faces))
+        diagonal = rates[layer] + 2.0 * own
+        if not isfinite(diagonal):
+            raise DomainError("Heater separator conductance must be representable.", field="separator_conductance_w_k")
+        rings.append(diagonal * ring_identity - neighbor * neighbor_adjacency)
+
+    if layers == 1 and assembly.axial_link_matrix is None:
+        if assembly.separator_conductance == 0.0:
+            compliance = np.eye(degrees) / rates[0]
+            free = rhs / rates[0]
+        else:
+            try:
+                ring_compliance = np.linalg.solve(rings[0], ring_identity)
+            except np.linalg.LinAlgError as exc:
+                raise DomainError("Heater separator conductance must be representable.", field="separator_conductance_w_k") from exc
+            compliance = np.kron(axial_identity, ring_compliance)
+            free = rhs @ ring_compliance.T
+    else:
+        blocks = []
+        with np.errstate(over="ignore", invalid="ignore"):
+            for ring, fraction in zip(rings, assembly.capacity_fractions, strict=True):
+                block = np.kron(axial_identity, ring)
+                if assembly.axial_link_matrix is not None:
+                    block += np.kron(assembly.axial_link_matrix * fraction, ring_identity)
+                blocks.append(block)
+            if assembly.radial_storage is None:
+                matrix = blocks[0]
+            else:
+                link = assembly.radial_storage.between_layers_w_k * np.eye(degrees)
+                matrix = np.block([[blocks[0] + link, -link], [-link, blocks[1] + link]])
+        if not np.all(np.isfinite(matrix)):
+            raise DomainError("Heater thermal rates must be representable.", field="electrical_heater")
+        try:
+            compliance = np.linalg.solve(matrix, np.eye(layers * degrees))
+        except np.linalg.LinAlgError as exc:
+            raise DomainError("Heater thermal rates must be representable.", field="electrical_heater") from exc
+        free = (compliance @ rhs.ravel()).reshape(previous.shape)
+    return free, compliance.reshape(layers, degrees, layers, degrees), histories
+
+
 def _solve_heater_exterior(
     np: Any, exterior: _HeaterExteriorBoundary, heater_response: Any, contact_matrix: Any,
-    free_heater: Any, wall_offset: Any, initial_heater: Any,
-) -> tuple[Any, Any, float]:
+    free_heater: Any, wall_offset: Any, initial_outer: Any,
+) -> tuple[Any, Any, Any]:
     # Eliminate the linear contact equations. The reduced response maps an
     # additional exterior heat loss to a negative change in heater temperature.
-    response = np.linalg.solve(contact_matrix, np.column_stack((free_heater.ravel() - wall_offset.ravel(), heater_response)))
+    response = np.linalg.solve(contact_matrix, np.column_stack((
+        (free_heater[0] - wall_offset).ravel(), heater_response[0, :, -1, :],
+    )))
     base_contact = response[:, 0]
     loss_to_contact = response[:, 1:]
-    base_heater = free_heater.ravel() - heater_response @ base_contact
-    loss_to_heater = heater_response - heater_response @ loss_to_contact
+    contact_to_outer = heater_response[-1, :, 0, :]
+    base_heater = free_heater[-1].ravel() - contact_to_outer @ base_contact
+    loss_to_heater = heater_response[-1, :, -1, :] - contact_to_outer @ loss_to_contact
     identity = np.eye(len(base_heater))
-    temperature = initial_heater.ravel()
+    temperature = initial_outer.ravel()
     for _ in range(20):
         outward, slope, _ = np.asarray([exterior.evaluate(float(t)) for t in temperature]).T
         residual = temperature - base_heater + loss_to_heater @ outward
         if np.max(np.abs(residual)) < 2e-12:
-            return (temperature.reshape(free_heater.shape),
-                    (base_contact - loss_to_contact @ outward).reshape(free_heater.shape), float(np.sum(outward)))
+            return (temperature.reshape(initial_outer.shape),
+                    (base_contact - loss_to_contact @ outward).reshape(initial_outer.shape), outward)
         correction = np.linalg.solve(identity + loss_to_heater * slope, residual)
         candidate = temperature - correction
         if np.any(candidate <= 0.0):
@@ -822,68 +913,20 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     transported_flow = flow if implicit_advection else 0.0
     inlet_h = isobar.enthalpy_at_temperature(stage.inlet_temperature_k)
     previous_h = np.array([isobar.enthalpy_at_temperature(float(t)) for t in previous[bulk]])
-    thermal_rate = assembly.heat_capacity / dt + assembly.ambient_conductance
-    if thermal_rate <= 0.0 or not (isfinite(thermal_rate) and isfinite(1.0 / thermal_rate)):
-        raise DomainError("Heater storage rate must be representable for the selected time step.", field="time_step_s")
-    heater_rhs = (assembly.heat_capacity / dt * previous_heaters + electrical_powers
-                  + assembly.ambient_conductance * ambient_temperature)
-    aluminum_resistance = 0.0 if assembly.radial_resistance is None else assembly.radial_resistance.to_bore_k_w
-    contact_resistance = [1.0 / value + aluminum_resistance for value in assembly.contact_conductances]
-    separator = assembly.separator_conductance
-    heater_compliance = None
-    axial_compliance = None
-    heater_matrix = None
-    separator_history = separator_faces = None
-    if separator > 0.0:
-        identity = np.eye(6)
-        own, neighbor = separator, separator
-        if previous_separators is not None:
-            separator_history, separator_faces, face_rate = _separator_response(
-                np, previous_separators, separator, assembly.separator_cell_capacity, dt,
-            )
-            own = face_rate * (1.0 - separator_faces[0, 0])
-            neighbor = face_rate * separator_faces[0, 1]
-            heater_rhs += face_rate * (separator_history[..., 0] + np.roll(separator_history[..., -1], 1, axis=1))
-        diagonal = thermal_rate + 2.0 * own
-        if not isfinite(diagonal):
-            raise DomainError("Heater separator conductance must be representable.", field="separator_conductance_w_k")
-        heater_matrix = diagonal * identity - neighbor * (np.roll(identity, 1, axis=0) + np.roll(identity, -1, axis=0))
-    if assembly.axial_link_matrix is not None:
-        identity = np.eye(6)
-        if heater_matrix is None:
-            heater_matrix = thermal_rate * identity
-        with np.errstate(over="ignore", invalid="ignore"):
-            axial_matrix = np.kron(np.eye(cell_count), heater_matrix) + np.kron(assembly.axial_link_matrix, identity)
-        if not np.all(np.isfinite(axial_matrix)):
-            raise DomainError("Heater axial conductance must be representable.", field="axial_conductance_w_k")
-        try:
-            axial_compliance = np.linalg.solve(axial_matrix, np.eye(cell_count * 6))
-        except np.linalg.LinAlgError as exc:
-            raise DomainError("Heater axial conductance must be representable.", field="axial_conductance_w_k") from exc
-        free_heater_temperature = (axial_compliance @ heater_rhs.ravel()).reshape(cell_count, 6)
-        contact_compliance = np.diag(contact_resistance * cell_count) + axial_compliance
-    elif heater_matrix is not None:
-        try:
-            heater_compliance = np.linalg.solve(heater_matrix, identity)
-        except np.linalg.LinAlgError as exc:
-            raise DomainError("Heater separator conductance must be representable.", field="separator_conductance_w_k") from exc
-        free_heater_temperature = heater_rhs @ heater_compliance.T
-        contact_compliance = np.kron(np.eye(cell_count), np.diag(contact_resistance) + heater_compliance)
-    else:
-        free_heater_temperature = heater_rhs / thermal_rate
-        contact_compliance = np.diag([(value + 1.0 / thermal_rate) for value in contact_resistance] * cell_count)
+    free_heater, heater_response, separator_histories = _heater_linear_response(
+        np, assembly, previous_heaters, previous_separators, electrical_powers, dt, ambient_temperature,
+    )
+    aluminum_resistance = 0.0
+    if assembly.radial_storage is not None:
+        aluminum_resistance = assembly.radial_storage.inner_to_bore_k_w
+    elif assembly.radial_resistance is not None:
+        aluminum_resistance = assembly.radial_resistance.to_bore_k_w
+    contact_resistances = [1.0 / value + aluminum_resistance for value in assembly.contact_conductances]
+    contact_compliance = np.diag(contact_resistances * cell_count) + heater_response[0, :, 0, :]
     if not np.all(np.isfinite(contact_compliance)):
         raise DomainError("Effective heater contact resistance must be representable.", field="electrical_heater")
-    heater_response = None
-    heater_temperatures = previous_heaters
-    heater_loss_w = 0.0
-    if assembly.exterior is not None:
-        if axial_compliance is not None:
-            heater_response = axial_compliance
-        elif heater_compliance is not None:
-            heater_response = np.kron(np.eye(cell_count), heater_compliance)
-        else:
-            heater_response = np.eye(cell_count * 6) / thermal_rate
+    outer_heater = previous_heaters[-1]
+    exterior_loss = None
     guess = previous.copy()
     surface = guess[wall[:, 0]].copy()
     count = len(previous_modes)
@@ -927,12 +970,12 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
         resistance_matrix = contact_compliance + (mean_sensitivity + angular_sensitivity).reshape(degrees, degrees)
         if assembly.exterior is None:
             contact_power = np.linalg.solve(
-                resistance_matrix, (free_heater_temperature - wall_contact_offset).ravel(),
+                resistance_matrix, (free_heater[0] - wall_contact_offset).ravel(),
             ).reshape(cell_count, 6)
         else:
-            heater_temperatures, contact_power, heater_loss_w = _solve_heater_exterior(
+            outer_heater, contact_power, exterior_loss = _solve_heater_exterior(
                 np, assembly.exterior, heater_response, resistance_matrix,
-                free_heater_temperature, wall_contact_offset, heater_temperatures,
+                free_heater, wall_contact_offset, outer_heater,
             )
         fluxes = flux_basis @ contact_power.T
         updated = responses[:, :, 0] + np.einsum("mxa,ma->mx", responses[:, :, 1:], fluxes)
@@ -945,18 +988,23 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
             break
     else:
         raise ConvergenceError("The coupled aluminum heater and nickel time step did not converge.", field="time_step_s")
-    if assembly.exterior is None:
-        if axial_compliance is not None:
-            contact_cooling = (axial_compliance @ contact_power.ravel()).reshape(cell_count, 6)
-        else:
-            contact_cooling = contact_power / thermal_rate if heater_compliance is None else contact_power @ heater_compliance.T
-        heater_temperatures = free_heater_temperature - contact_cooling
-        heater_loss_w = assembly.ambient_conductance * float(np.sum(heater_temperatures - ambient_temperature))
+    cooling = heater_response[:, :, 0, :] @ contact_power.ravel()
+    if exterior_loss is not None:
+        cooling += heater_response[:, :, -1, :] @ exterior_loss
+    heater_temperatures = free_heater - cooling.reshape(free_heater.shape)
+    if exterior_loss is None:
+        heater_loss_w = assembly.ambient_conductance * float(np.sum(heater_temperatures[-1] - ambient_temperature))
+    else:
+        heater_temperatures[-1] = outer_heater
+        heater_loss_w = float(np.sum(exterior_loss))
     separators = None
-    if separator_history is not None and separator_faces is not None:
+    if separator_histories:
         left = heater_temperatures[..., None]
-        right = np.roll(left, -1, axis=1)
-        separators = separator_history + left * separator_faces[:, 0] + right * separator_faces[:, 1]
+        right = np.roll(left, -1, axis=2)
+        separators = np.stack([
+            history + left[layer] * faces[:, 0] + right[layer] * faces[:, 1]
+            for layer, (history, faces) in enumerate(separator_histories)
+        ])
     wall_loss_w = float(np.sum(outside * fraction * (temperature[outer_nodes] - ambient_temperature)
                               + (1.0 - fraction) * (fluxes[0].real @ area)))
     final_enthalpy = np.array([isobar.enthalpy_at_temperature(float(t)) for t in temperature[bulk]])
@@ -1400,16 +1448,19 @@ def solve_kit_water_transient(
     heater_cell_count = piece_count * cells_per_piece
     initial_heater = (initial if profiles.heater_by_piece_k is None
                       else np.repeat(profiles.heater_by_piece_k, cells_per_piece, axis=0))
-    heater_temperatures = np.full((heater_cell_count, 6), initial_heater, dtype=float)
+    layer_count = len(assembly.capacity_fractions) if assembly is not None else 1
+    heater_temperatures = np.full((layer_count, heater_cell_count, 6), initial_heater, dtype=float)
+    heater_weights = np.asarray(assembly.capacity_fractions if assembly is not None else (1.0,))[:, None, None]
+    separator_weights = np.asarray(assembly.separator_fractions if assembly is not None else (1.0,))[:, None, None]
     separator_temperatures = None
     initial_separator: Any = initial
     if assembly is not None and assembly.separator_cell_capacity > 0.0:
         if profiles.heater_by_piece_k is not None:
             fraction = (np.arange(_SEPARATOR_CELLS) + 0.5) / _SEPARATOR_CELLS
             left = heater_temperatures[..., None]
-            right = np.roll(heater_temperatures, -1, axis=1)[..., None]
+            right = np.roll(heater_temperatures, -1, axis=2)[..., None]
             initial_separator = (1.0 - fraction) * left + fraction * right
-        separator_temperatures = np.full((heater_cell_count, 6, _SEPARATOR_CELLS), initial_separator, dtype=float)
+        separator_temperatures = np.full((layer_count, heater_cell_count, 6, _SEPARATOR_CELLS), initial_separator, dtype=float)
     outlet_temperature = mixed_outlet = float(temperature[grid.bulk_nodes[-1]])
     temperature_probes = {}
     if _sensor_run is not None:
@@ -1418,7 +1469,7 @@ def solve_kit_water_transient(
                     else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece, heater_probe_projection))
             signal = initial
             if initial_temperature_profiles is not None:
-                signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures)
+                signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures[-1])
             equilibrium = configured.equilibrium_temperature(signal)
             temperature_probes[name] = _FilteredTemperature(
                 configured, read,
@@ -1559,44 +1610,56 @@ def solve_kit_water_transient(
                 stored_separator = 0.0
                 if separator_temperatures is not None:
                     face = 2.0 * _SEPARATOR_CELLS * assembly.separator_conductance
-                    separator_inputs = tuple((face * (heater_temperatures - separator_temperatures[..., 0]).sum(axis=0)).tolist())
-                    next_heater = np.roll(heater_temperatures, -1, axis=1)
-                    separator_flows = tuple((face * (separator_temperatures[..., -1] - next_heater).sum(axis=0)).tolist())
-                    stored_separator = assembly.separator_cell_capacity * float(np.sum(separator_temperatures - initial_separator))
+                    inlet_delta = heater_temperatures - separator_temperatures[..., 0]
+                    separator_inputs = tuple((face * np.sum(separator_weights * inlet_delta, axis=(0, 1))).tolist())
+                    next_heater = np.roll(heater_temperatures, -1, axis=2)
+                    outlet_delta = separator_temperatures[..., -1] - next_heater
+                    separator_flows = tuple((face * np.sum(separator_weights * outlet_delta, axis=(0, 1))).tolist())
+                    stored_separator = assembly.separator_cell_capacity * float(np.sum(
+                        separator_weights[..., None] * (separator_temperatures - initial_separator),
+                    ))
                 elif assembly.separator_conductance > 0.0:
-                    delta = heater_temperatures - np.roll(heater_temperatures, -1, axis=1)
-                    separator_flows = tuple((assembly.separator_conductance * delta.sum(axis=0)).tolist())
+                    delta = heater_temperatures - np.roll(heater_temperatures, -1, axis=2)
+                    separator_flows = tuple((assembly.separator_conductance * np.sum(separator_weights * delta, axis=(0, 1))).tolist())
                 if assembly.axial_joint_conductance > 0.0:
-                    delta = heater_temperatures[cells_per_piece - 1] - heater_temperatures[cells_per_piece]
-                    axial_flows = tuple((assembly.axial_joint_conductance * delta).tolist())
-                piece_temperatures = heater_temperatures.reshape(piece_count, cells_per_piece, 6).mean(axis=1)
+                    delta = heater_temperatures[:, cells_per_piece - 1] - heater_temperatures[:, cells_per_piece]
+                    axial_flows = tuple((assembly.axial_joint_conductance * np.sum(heater_weights[:, 0, :] * delta, axis=0)).tolist())
+                source_temperatures = heater_temperatures[-1]
+                piece_temperatures = source_temperatures.reshape(piece_count, cells_per_piece, 6).mean(axis=1)
                 piece_contact = contact_powers.reshape(piece_count, cells_per_piece, 6).sum(axis=1)
                 exterior_surface = exterior_loss = None
                 if assembly.exterior is not None:
-                    loss, _, surface = np.asarray([assembly.exterior.evaluate(t) for t in heater_temperatures.ravel().tolist()]).T
+                    loss, _, surface = np.asarray([assembly.exterior.evaluate(t) for t in source_temperatures.ravel().tolist()]).T
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())
                     exterior_surface = tuple(tuple(row) for row in surface.reshape(heater_cell_count, 6).tolist())
                 thermocouple_t = None if heater_probe_projection is None else tuple(
-                    tuple(row) for row in (heater_probe_projection @ heater_temperatures).tolist()
+                    tuple(row) for row in (heater_probe_projection @ source_temperatures).tolist()
                 )
                 bore_temperatures = None
                 if assembly.radial_resistance is not None:
+                    inner_resistance = (assembly.radial_resistance.to_bore_k_w if assembly.radial_storage is None
+                                        else assembly.radial_storage.inner_to_bore_k_w)
                     bore_temperatures = tuple(tuple(row) for row in (
-                        heater_temperatures - assembly.radial_resistance.to_bore_k_w * contact_powers
+                        heater_temperatures[0] - inner_resistance * contact_powers
                     ).tolist())
+                layer_temperatures = None
+                if assembly.radial_storage is not None:
+                    layer_temperatures = tuple(tuple(tuple(row) for row in layer) for layer in heater_temperatures.tolist())
+                stored_heater = assembly.heat_capacity * float(np.sum(heater_weights * (heater_temperatures - initial_heater)))
                 electrical = KITTransientHeaters(
-                    tuple(heater_temperatures.mean(axis=0).tolist()), tuple(tuple(row) for row in piece_temperatures.tolist()),
+                    tuple(source_temperatures.mean(axis=0).tolist()), tuple(tuple(row) for row in piece_temperatures.tolist()),
                     tuple(contact_powers.sum(axis=0).tolist()), float(np.sum(contact_powers)),
-                    contact_energy, assembly.heat_capacity * float(np.sum(heater_temperatures - initial_heater)), heater_ambient_energy,
+                    contact_energy, stored_heater, heater_ambient_energy,
                     separator_flows, separator_inputs, stored_separator,
                     tuple(tuple(row) for row in piece_powers.tolist()),
                     tuple(tuple(row) for row in piece_contact.tolist()),
                     axial_flows,
-                    tuple(tuple(row) for row in heater_temperatures.tolist()) if cells_per_piece > 1 else None,
+                    tuple(tuple(row) for row in source_temperatures.tolist()) if cells_per_piece > 1 else None,
                     tuple(tuple(row) for row in contact_powers.tolist()) if cells_per_piece > 1 else None,
                     exterior_surface, exterior_loss,
                     thermocouple_t,
                     bore_temperatures,
+                    layer_temperatures,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,
@@ -1723,9 +1786,11 @@ def solve_kit_water_transient(
                     )
                 (temperature, modes, h, conductivity, heater_temperatures, contact_powers,
                  flowing, ambient_loss, heater_loss, enthalpies, separator_temperatures) = electrical_step
-                stored_heater = assembly.heat_capacity * float(np.sum(heater_temperatures - initial_heater))
+                stored_heater = assembly.heat_capacity * float(np.sum(heater_weights * (heater_temperatures - initial_heater)))
                 if separator_temperatures is not None:
-                    stored_separator = assembly.separator_cell_capacity * float(np.sum(separator_temperatures - initial_separator))
+                    stored_separator = assembly.separator_cell_capacity * float(np.sum(
+                        separator_weights[..., None] * (separator_temperatures - initial_separator),
+                    ))
                 contact_energy += dt * float(np.sum(contact_powers))
                 heater_ambient_energy += dt * heater_loss
                 ambient_loss += heater_loss
@@ -1743,7 +1808,7 @@ def solve_kit_water_transient(
                 mixed_outlet = isobar.temperature_at_enthalpy(mixed_enthalpy)
             for probe in temperature_probes.values():
                 if probe.read is not None:
-                    signal = probe.read(temperature, modes, heater_temperatures)
+                    signal = probe.read(temperature, modes, heater_temperatures[-1])
                 else:
                     signal = mixed_outlet if probe.probe.field == _MIXED_OUTLET_FIELD else outlet_temperature
                 probe.advance(dt, signal)
@@ -1779,4 +1844,5 @@ def solve_kit_water_transient(
                            electrical_heater.aluminum_conductivity_w_m_k if electrical_heater is not None and cells_per_piece > 1 else None,
                            assembly.axial_cell_centers_m if assembly is not None and cells_per_piece > 1 else None,
                            electrical_heater.exterior if electrical_heater is not None else None, heater_thermocouples,
-                           assembly.radial_resistance if assembly is not None else None)
+                           assembly.radial_resistance if assembly is not None else None,
+                           assembly.radial_storage if assembly is not None else None)

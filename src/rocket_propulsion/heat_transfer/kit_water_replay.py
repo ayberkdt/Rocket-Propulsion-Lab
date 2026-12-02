@@ -21,6 +21,7 @@ from .kit_heater import (
     KITElectricalHeater,
     KITHeaterExterior,
     KITHeaterRadialResistance,
+    KITHeaterRadialStorage,
     KITHeaterThermocouplePosition,
 )
 from .kit_pressure_sensor import KITPressureSensorResponse
@@ -171,6 +172,7 @@ class KITReplaySettings:
     heater_thermocouple_datum_edges: Sequence[str] | None = None
     heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
     heater_radial_resistance: KITHeaterRadialResistance | None = None
+    heater_radial_storage: KITHeaterRadialStorage | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,6 +268,7 @@ class KITReplayDiagnosticFrame:
     modeled_heater_exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     modeled_heater_thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
+    modeled_heater_radial_layer_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -619,6 +622,7 @@ def _replay_diagnostics(
             heaters.exterior_surface_temperatures_k, heaters.exterior_heat_loss_by_axial_cell_w,
             heaters.thermocouple_temperatures_k,
             heaters.aluminum_bore_temperatures_k,
+            heaters.radial_layer_temperatures_k,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -855,6 +859,7 @@ def replay_kit_water(
         run.heater_exterior,
         electrical_heater.thermocouple_datum_edges, run.heater_thermocouples,
         run.heater_radial_resistance,
+        run.heater_radial_storage,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

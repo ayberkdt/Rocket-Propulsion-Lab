@@ -691,6 +691,24 @@ at the reference alloy properties. The quasi-steady closure represents
 the radial temperature drop without resolving transients on that scale.
 [Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Radial sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
 
+`heater_radial_model="two_layer"` splits each axial sector cell at the
+groove roots. The solid inner aluminum and the slotted outer region
+store heat in proportion to their drawn metal volumes. Electrical power
+enters the outer layer. The inner layer delivers heat to the nickel
+through the remaining aluminum and the pad. The solver couples the two
+layers with a cylindrical resistance. Axial conductance is split by
+metal cross-sectional area. The two radial portions of each PEEK
+interface conduct and store heat in proportion to their side-face areas.
+The physical exterior boundary acts on the outer layer.
+
+The run reports `heater_radial_storage` with the division radius and
+conductance. Each frame's `radial_layer_temperatures_k` contains the
+inner and outer arrays in that order, with axial cells followed by
+sectors. Supplied initial heater-piece temperatures apply to both layers.
+Existing piece-temperature averages and axial thermocouple projections
+use the outer source-layer temperature when this mode is selected.
+[Short-pulse V&V](../verification/kit_water_heater_radial_storage/summary.md)
+
 #### Heater exterior heat transfer
 
 Supply `heater_exterior` in an electrical run to compute exchange across
