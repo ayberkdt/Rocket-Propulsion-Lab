@@ -136,14 +136,16 @@ NUMBER_FIELDS = MappingProxyType(
             "ambient_heat_transfer_coefficient_w_m2_k", "ambient_temperature_k", "angular_fluid_mixing_ratio", "axial_cells", "duration_s",
             "harmonics", "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
             "heater_contact_resistance_m2_k_w", "heater_flux_w_m2", "initial_temperature_k", "inlet_pressure_pa", "inlet_temperature_k",
-            "heater_axial_conductance_w_k", "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
+            "heater_aluminum_conductivity_w_m_k", "heater_axial_cells_per_piece", "heater_axial_conductance_w_k",
+            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
             "mass_flow_kg_s", "power_on_time_s", "radial_cells", "sample_interval_s", "time_step_s",
         }),
         "/api/v1/kit-water-replay": frozenset({
             "ambient_heat_transfer_coefficient_w_m2_k", "ambient_temperature_k", "angular_fluid_mixing_ratio", "axial_cells",
             "duration_s", "harmonics",
             "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k", "heater_contact_resistance_m2_k_w",
-            "heater_axial_conductance_w_k", "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
+            "heater_aluminum_conductivity_w_m_k", "heater_axial_cells_per_piece", "heater_axial_conductance_w_k",
+            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k",
             "initial_temperature_k", "inlet_pressure_pa", "maximum_input_hold_s", "radial_cells", "time_origin_s", "time_step_s",
         }),
         "/api/v1/heat-radiation": frozenset(

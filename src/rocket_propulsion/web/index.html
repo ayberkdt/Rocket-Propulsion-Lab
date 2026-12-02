@@ -2264,6 +2264,10 @@
                       <label><span>PEEK ısı kapasitesi (J/K)</span><input name="heater_separator_heat_capacity_j_k" type="number" min="0" step="any" value="0" required disabled /></label>
                     </div>
                     <label><span>Eksenel parça iletkenliği (W/K)</span><input name="heater_axial_conductance_w_k" type="number" min="0" step="any" value="0" required disabled /></label>
+                    <div class="field-row two-columns">
+                      <label><span>Isıtıcı parçası başına eksenel hücre</span><input name="heater_axial_cells_per_piece" type="number" min="1" max="8" step="1" value="1" required disabled /></label>
+                      <label><span>Alüminyum ısıl iletkenliği (W/m·K)</span><input name="heater_aluminum_conductivity_w_m_k" type="number" min="0.001" step="any" value="172" required disabled /></label>
+                    </div>
                   </div>
                   <div class="field-row two-columns">
                     <label><span>Isıtılan sektörler</span><select name="heater_layout"><option value="top">Üst yarı</option><option value="bottom">Alt yarı</option><option value="all">Tam çevre</option></select></label>

@@ -563,6 +563,13 @@ Transient frames report `axial_heat_flow_by_sector_w` when the link is active.
 Replay diagnostics report the corresponding `modeled_axial_heat_flow_by_sector_w`.
 Positive values are heat transfer toward the downstream piece.
 
+Set `heater_axial_cells_per_piece` to 2–8 to resolve axial conduction within
+each heater piece. One cell is the default. The optional
+`heater_aluminum_conductivity_w_m_k` is used in resolved runs and defaults to
+172 W/(m·K). Transient responses add `heater_axial_cell_centers_m`,
+`axial_cell_temperatures_k` and `contact_power_by_axial_cell_w` when resolved.
+[Heater geometry and conduction](KIT_WATER_RIG.md#electrical-heater-input)
+
 An electrical transient stage accepts six `heater_powers_w` or
 `heater_powers_by_piece_w`, which contains two rows of six watt values.
 The first row addresses the upstream half. Replay accepts the corresponding

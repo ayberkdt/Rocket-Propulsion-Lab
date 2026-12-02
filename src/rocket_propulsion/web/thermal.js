@@ -508,6 +508,8 @@
     kitHeaterMode.form.elements.namedItem("heater_separator_conductance_w_k").disabled = !electrical;
     kitHeaterMode.form.elements.namedItem("heater_separator_heat_capacity_j_k").disabled = !electrical;
     kitHeaterMode.form.elements.namedItem("heater_axial_conductance_w_k").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_axial_cells_per_piece").disabled = !electrical;
+    kitHeaterMode.form.elements.namedItem("heater_aluminum_conductivity_w_m_k").disabled = !electrical;
     byId("kit-heater-separator-control").hidden = !electrical;
     byId("kit-heater-contact-note").hidden = !electrical || individual;
   }

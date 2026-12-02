@@ -69,7 +69,10 @@
     ],
     "heater_command_layout": "sector_totals",
     "heater_axial_conductance_w_k": 0.0,
-    "initial_temperature_profiles": null
+    "initial_temperature_profiles": null,
+    "heater_axial_cells_per_piece": 1,
+    "heater_aluminum_conductivity_w_m_k": null,
+    "heater_axial_cell_centers_m": null
   },
   "channels": [
     {
@@ -868,7 +871,9 @@
             -27.36030975492623
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 2.0,
@@ -976,7 +981,9 @@
             -25.62916881271308
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 5.5,
@@ -1084,7 +1091,9 @@
             -26.380786699489857
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 9.25,
@@ -1192,7 +1201,9 @@
             -30.842391407099274
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 14.0,
@@ -1300,7 +1311,9 @@
             -35.3055276806248
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 19.0,
@@ -1408,7 +1421,9 @@
             -43.584036490688376
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       },
       {
         "time_s": 24.0,
@@ -1516,7 +1531,9 @@
             -37.67541723815835
           ]
         ],
-        "modeled_axial_heat_flow_by_sector_w": null
+        "modeled_axial_heat_flow_by_sector_w": null,
+        "modeled_heater_axial_cell_temperatures_k": null,
+        "modeled_contact_power_by_axial_cell_w": null
       }
     ]
   }

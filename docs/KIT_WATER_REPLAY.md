@@ -30,6 +30,14 @@ Set `heater_axial_conductance_w_k` to model direct heat exchange between the
 two bodies in each sector. It defaults to zero. Diagnostic frames then include
 `modeled_axial_heat_flow_by_sector_w` in sector order, with positive values
 indicating heat transfer downstream.
+
+`heater_axial_cells_per_piece` and `heater_aluminum_conductivity_w_m_k`
+enable the same axial aluminum mesh as in direct runs. When resolved,
+`settings.heater_axial_cell_centers_m` gives axial positions from the nickel
+inlet. Diagnostic frames provide `modeled_heater_axial_cell_temperatures_k` and
+`modeled_contact_power_by_axial_cell_w` in that order, with six sectors per
+cell. A heater piece temperature channel continues to compare against the
+mean over that piece.
 [Electrical heater geometry and separator model](KIT_WATER_RIG.md#electrical-heater-input)
 Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
 `heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,

@@ -163,7 +163,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         rows.extend(KITTelemetrySample(time, _OUTLET, 291.0) for time in (0.0, 1.0, 2.0))
         controls = {"duration_s": 2.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
                     "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_conductance_w_k": 4.0,
-                    "heater_separator_conductance_w_k": 7.0, "heater_separator_heat_capacity_j_k": 300.0}
+                    "heater_separator_conductance_w_k": 7.0, "heater_separator_heat_capacity_j_k": 300.0,
+                    "heater_axial_cells_per_piece": 3, "heater_aluminum_conductivity_w_m_k": 160.0}
         replay = dispatch_calculation(_ENDPOINT, controls | {
             "samples": [asdict(row) for row in rows], "include_diagnostics": True,
             "maximum_calorimetry_gap_s": 1.01,
@@ -175,6 +176,9 @@ class ReplayAdmissionTests(unittest.TestCase):
         })
         self.assertEqual(replay["settings"]["heater_command_layout"], "axial_pieces")
         self.assertEqual(replay["settings"]["heater_axial_conductance_w_k"], 4.0)
+        self.assertEqual(replay["settings"]["heater_axial_cells_per_piece"], 3)
+        self.assertEqual(replay["settings"]["heater_aluminum_conductivity_w_m_k"], 160.0)
+        self.assertEqual(replay["settings"]["heater_axial_cell_centers_m"], direct["heater_axial_cell_centers_m"])
         commands = replay["diagnostics"]["power_commands"]
         self.assertEqual([item["time_s"] for item in commands], [0.0, 1.0, 2.0])
         self.assertEqual([item["commanded_electrical_power_w"] for item in commands], [300.0] * 3)
@@ -188,6 +192,8 @@ class ReplayAdmissionTests(unittest.TestCase):
         axial_flow = replay["diagnostics"]["frames"][-1]["modeled_axial_heat_flow_by_sector_w"]
         self.assertEqual(axial_flow, direct["frames"][-1]["electrical_heaters"]["axial_heat_flow_by_sector_w"])
         self.assertNotEqual(axial_flow[0], 0.0)
+        self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_axial_cell_temperatures_k"],
+                         direct["frames"][-1]["electrical_heaters"]["axial_cell_temperatures_k"])
         self.assertLess(replay["largest_energy_residual_j"], 1e-6)
         for bad_rows, message in ((rows + [_inputs()[2]], "either six sector total"),
                                   ([row for row in rows if row.channel != PIECE_POWER_CHANNELS[1][5]], "needs a sample")):
@@ -626,12 +632,13 @@ class ReplayMeasurementTests(unittest.TestCase):
 
     def test_warm_start_initializes_the_filtered_indication_from_the_physical_state(self) -> None:
         heater = "heater.1.piece.1.temperature_k"
-        expected = {_OUTLET: 307.0, MIXED_OUTLET_CHANNEL: 307.0, heater: 322.0}
+        expected = {_OUTLET: 307.0, MIXED_OUTLET_CHANNEL: 307.0, heater: 322.0, "heater.1.piece.2.temperature_k": 315.0}
         samples = _inputs() + [KITTelemetrySample(0.0, field, reading) for field, reading in expected.items()]
         profiles = {"water_axial": [[0.0, 307.0]], "heater_by_piece_k": [[322.0] * 6, [315.0] * 6]}
         result = dispatch_calculation(_ENDPOINT, {
             "duration_s": 0.5, "heater_contact_resistance_m2_k_w": 3.2258e-5,
             "outlet_hold_up_volume_m3": 0.0002, "time_step_s": 0.125, "axial_cells": 8, "harmonics": 8,
+            "heater_axial_cells_per_piece": 3,
             "initial_temperature_profiles": profiles, "samples": [asdict(row) for row in samples],
             "temperature_sensor_response": {name: {"time_constant_s": 2.0} for name in expected},
         })

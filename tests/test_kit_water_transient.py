@@ -304,6 +304,41 @@ class KitWaterTransientTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError, "require the electrical input mode"):
             dispatch_calculation(ENDPOINT, payload | {"heater_input_mode": "nickel_heat"})
 
+    def test_resolved_heater_matches_the_insulated_rod_diffusion_modes(self) -> None:
+        import numpy as np
+
+        cells_per_piece, duration, dt, conductivity = 4, 80.0, 10.0, 172.0
+        result = dispatch_calculation(ENDPOINT, {
+            "duration_s": duration, "time_step_s": dt, "sample_interval_s": duration, "axial_cells": 12, "harmonics": 8,
+            "heater_input_mode": "electrical", "heater_contact_resistance_m2_k_w": 1e12,
+            "heater_axial_cells_per_piece": cells_per_piece, "heater_axial_conductance_w_k": 1e10,
+            "heater_aluminum_conductivity_w_m_k": conductivity,
+            "initial_temperature_profiles": {"heater_by_piece_k": [[330.0] * 6, [300.0] * 6]},
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 315.0, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
+        })
+        centers = result["heater_axial_cell_centers_m"]
+        dx = result["electrical_heater_geometry"]["piece_length_m"] / cells_per_piece
+        self.assertEqual(len(centers), 2 * cells_per_piece)
+        np.testing.assert_allclose(np.diff(centers), dx)
+        area = result["electrical_heater_geometry"]["aluminum_body_cross_section_m2"]
+        link = conductivity * area / dx
+        capacity = result["heater_capacity_per_sector_j_k"] / (2 * cells_per_piece)
+        cells = 2 * cells_per_piece
+        modes = np.arange(1, cells)
+        wave_numbers = pi * modes / cells
+        basis = np.cos(wave_numbers[:, None] * (np.arange(cells) + 0.5))
+        starting_profile = np.repeat((330.0, 300.0), cells_per_piece)
+        amplitudes = (2.0 / cells) * (basis @ (starting_profile - 315.0))
+        decay = (1.0 + dt * link / capacity * 4.0 * np.sin(wave_numbers / 2.0)**2) ** (-duration / dt)
+        analytic = 315.0 + (amplitudes * decay) @ basis
+        last = result["frames"][-1]["electrical_heaters"]
+        actual = np.array(last["axial_cell_temperatures_k"])
+        np.testing.assert_allclose(actual[:, 0], analytic, atol=2e-7, rtol=0.0)
+        np.testing.assert_allclose(actual.mean(axis=0), 315.0, atol=2e-8, rtol=0.0)
+        np.testing.assert_allclose(last["axial_piece_temperatures_k"], actual.reshape(2, cells_per_piece, 6).mean(axis=1))
+        self.assertGreater(actual[0, 0] - actual[cells_per_piece - 1, 0], 2.0)
+        self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
+
     def test_warm_start_releases_initial_heat_without_electrical_power(self) -> None:
         length = 2.233
         profiles = {

@@ -612,9 +612,9 @@ sector-level control. Use piece commands when suitable measurements are
 available or to test axial power sensitivity.
 [Dimensions, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Alloy data](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf) · [Power-allocation V&V](../verification/kit_water_heater_pieces/summary.md)
 
-Each aluminum body has one temperature. Its bidirectional heat exchange uses
-the circumferential and axial average of the corresponding nickel contact
-surface. The implicit step solves all twelve contact powers together. The
+Each aluminum body has one temperature by default. Its bidirectional heat
+exchange uses the circumferential and axial average of the corresponding
+nickel contact surface. The implicit step solves all contact powers together. The
 result includes individual body temperatures, commanded and signed contact
 power by axial piece, contact power by sector, and separate stored and lost
 energy for the aluminum. The total energy residual
@@ -627,6 +627,25 @@ Positive `axial_heat_flow_by_sector_w` means heat moves from the upstream
 body to the downstream body. The link redistributes heat inside the assembly.
 It defaults to zero because the archived drawing does not quantify the
 installed joint conductance.
+
+Set **Isıtıcı parçası başına eksenel hücre** or
+`heater_axial_cells_per_piece` to 2–8 to resolve aluminum temperature along
+each piece. Finite volumes divide the power, heat capacity, nickel contact
+area and PEEK interfaces by their axial length. Adjacent cells in one piece
+exchange heat with conductance `k A / Δx`, using the machined aluminum cross
+section and the center spacing. The conductivity setting uses
+`heater_aluminum_conductivity_w_m_k` and defaults to 172 W/(m·K), the
+room-temperature EN AW-6082 T6 reference. In resolved runs, heat crossing the
+joint sees the specified joint resistance in series with the two adjacent
+aluminum half-cell resistances. A zero joint conductance leaves the two
+end faces thermally separate. Nickel and water still exchange energy with
+both bodies.
+
+Resolved frames include each axial cell's six temperatures and signed powers
+into the nickel. The two-piece output still reports mean temperatures and
+summed contact powers by piece. Commands and initial body temperatures remain
+on the two-piece layout and are distributed uniformly within each piece.
+[Alloy conductivity](https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2) · [Axial mesh V&V](../verification/kit_water_heater_resolution/summary.md)
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional

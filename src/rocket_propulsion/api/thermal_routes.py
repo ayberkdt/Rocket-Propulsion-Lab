@@ -343,6 +343,12 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         separator_conductance_w_k=_number(payload, "heater_separator_conductance_w_k", 0.0),
         separator_heat_capacity_j_k=_number(payload, "heater_separator_heat_capacity_j_k", 0.0),
         axial_conductance_w_k=_number(payload, "heater_axial_conductance_w_k", 0.0),
+        axial_cells_per_piece=_integer(
+            payload, "heater_axial_cells_per_piece", 1, 1, kit_heater.KIT_MAX_HEATER_CELLS_PER_PIECE,
+        ),
+        aluminum_conductivity_w_m_k=_positive(
+            payload, "heater_aluminum_conductivity_w_m_k", kit_heater.KIT_ALUMINUM_CONDUCTIVITY_W_M_K,
+        ),
     )
 
 
@@ -367,7 +373,8 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         assembly = _kit_heater_controls(payload)
     elif ({"heater_contact_resistance_m2_k_w", "heater_contact_resistances_by_sector_m2_k_w",
            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
-           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k"}
+           "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k",
+           "heater_axial_cells_per_piece", "heater_aluminum_conductivity_w_m_k"}
           & payload.keys()):
         raise InputError("Heater assembly parameters require the electrical input mode.", field="heater_input_mode")
     stage_controls = {"heater_layout", "heater_flux_w_m2", "power_on_time_s", "mass_flow_kg_s", "inlet_temperature_k"}

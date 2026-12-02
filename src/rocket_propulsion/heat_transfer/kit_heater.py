@@ -7,12 +7,14 @@ from dataclasses import dataclass
 from math import pi, radians
 
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.validation import real
+from rocket_propulsion.core.validation import integer, real
 
 from .kit_water_rig import KITGeometry
 
 KIT_ALUMINUM_SOURCE = "https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf"
 KIT_CONTACT_SOURCE = "https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf"
+KIT_ALUMINUM_CONDUCTIVITY_W_M_K = 172.0  # Hydro EN AW-6082 T6, room-temperature reference.
+KIT_MAX_HEATER_CELLS_PER_PIECE = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +62,8 @@ class KITElectricalHeater:
     separator_conductance_w_k: float = 0.0
     separator_heat_capacity_j_k: float = 0.0
     axial_conductance_w_k: float = 0.0
+    axial_cells_per_piece: int = 1
+    aluminum_conductivity_w_m_k: float = KIT_ALUMINUM_CONDUCTIVITY_W_M_K
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -82,6 +86,8 @@ class KITElectricalHeater:
         separator = real(self.separator_conductance_w_k, "separator_conductance_w_k")
         separator_capacity = real(self.separator_heat_capacity_j_k, "separator_heat_capacity_j_k")
         axial = real(self.axial_conductance_w_k, "axial_conductance_w_k")
+        axial_cells = integer(self.axial_cells_per_piece, "axial_cells_per_piece")
+        aluminum_k = real(self.aluminum_conductivity_w_m_k, "aluminum_conductivity_w_m_k")
         capacity = self.capacity_per_sector_j_k
         if capacity is not None:
             capacity = real(capacity, "capacity_per_sector_j_k")
@@ -95,6 +101,10 @@ class KITElectricalHeater:
                              field="separator_heat_capacity_j_k")
         if axial < 0.0:
             raise InputError("Heater axial conductance must be nonnegative.", field="axial_conductance_w_k")
+        if not 1 <= axial_cells <= KIT_MAX_HEATER_CELLS_PER_PIECE:
+            raise InputError(f"Use 1 to {KIT_MAX_HEATER_CELLS_PER_PIECE} axial cells per heater piece.", field="axial_cells_per_piece")
+        if aluminum_k <= 0.0:
+            raise InputError("Aluminum thermal conductivity must be positive.", field="aluminum_conductivity_w_m_k")
         object.__setattr__(self, "contact_resistance_m2_k_w", resistance)
         object.__setattr__(self, "contact_resistances_by_sector_m2_k_w", by_sector)
         object.__setattr__(self, "ambient_conductance_per_sector_w_k", ambient)
@@ -102,6 +112,8 @@ class KITElectricalHeater:
         object.__setattr__(self, "separator_conductance_w_k", separator)
         object.__setattr__(self, "separator_heat_capacity_j_k", separator_capacity)
         object.__setattr__(self, "axial_conductance_w_k", axial)
+        object.__setattr__(self, "axial_cells_per_piece", axial_cells)
+        object.__setattr__(self, "aluminum_conductivity_w_m_k", aluminum_k)
 
     @property
     def sector_contact_resistances_m2_k_w(self) -> tuple[float, ...]:

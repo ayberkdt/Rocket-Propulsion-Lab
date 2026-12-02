@@ -158,6 +158,9 @@ class KITReplaySettings:
     heater_command_layout: str = "sector_totals"
     heater_axial_conductance_w_k: float = 0.0
     initial_temperature_profiles: KITInitialTemperatureProfiles | None = None
+    heater_axial_cells_per_piece: int | None = None
+    heater_aluminum_conductivity_w_m_k: float | None = None
+    heater_axial_cell_centers_m: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,6 +250,8 @@ class KITReplayDiagnosticFrame:
     commanded_power_by_piece_w: tuple[tuple[float, ...], ...] = ()
     modeled_contact_power_by_piece_w: tuple[tuple[float, ...], ...] = ()
     modeled_axial_heat_flow_by_sector_w: tuple[float, ...] | None = None
+    modeled_heater_axial_cell_temperatures_k: tuple[tuple[float, ...], ...] | None = None
+    modeled_contact_power_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -587,6 +592,7 @@ def _replay_diagnostics(
             frame.applied_axial_diffusivity_m2_s,
             heaters.commanded_power_by_piece_w, heaters.contact_power_by_piece_w,
             heaters.axial_heat_flow_by_sector_w,
+            heaters.axial_cell_temperatures_k, heaters.contact_power_by_axial_cell_w,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -814,6 +820,7 @@ def replay_kit_water(
         "axial_pieces" if piece_telemetry else "sector_totals",
         run.heater_axial_conductance_w_k,
         run.initial_temperature_profiles,
+        run.heater_axial_cells_per_piece, run.heater_aluminum_conductivity_w_m_k, run.heater_axial_cell_centers_m,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None
