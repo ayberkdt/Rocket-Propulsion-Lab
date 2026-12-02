@@ -139,7 +139,9 @@
       ],
       "sensor_response": null,
       "physical_rmse": null,
-      "pressure_sensor_response": null
+      "pressure_sensor_response": null,
+      "pressure_impulse_line": null,
+      "pressure_impulse_line_properties": null
     },
     {
       "channel": "pm.9.90.junction_temperature_k",
@@ -205,7 +207,9 @@
         "mount_temperature_k": 288.15
       },
       "physical_rmse": 0.7204940954948705,
-      "pressure_sensor_response": null
+      "pressure_sensor_response": null,
+      "pressure_impulse_line": null,
+      "pressure_impulse_line_properties": null
     },
     {
       "channel": "pressure.raw_taps_pa",
@@ -266,7 +270,9 @@
       ],
       "sensor_response": null,
       "physical_rmse": null,
-      "pressure_sensor_response": null
+      "pressure_sensor_response": null,
+      "pressure_impulse_line": null,
+      "pressure_impulse_line_properties": null
     },
     {
       "channel": "water.mixed_outlet_temperature_k",
@@ -341,7 +347,9 @@
         "mount_temperature_k": null
       },
       "physical_rmse": 0.06909900877332391,
-      "pressure_sensor_response": null
+      "pressure_sensor_response": null,
+      "pressure_impulse_line": null,
+      "pressure_impulse_line_properties": null
     },
     {
       "channel": "water.outlet_temperature_k",
@@ -411,7 +419,9 @@
       ],
       "sensor_response": null,
       "physical_rmse": null,
-      "pressure_sensor_response": null
+      "pressure_sensor_response": null,
+      "pressure_impulse_line": null,
+      "pressure_impulse_line_properties": null
     }
   ],
   "prehistory_duration_s": 32.0,

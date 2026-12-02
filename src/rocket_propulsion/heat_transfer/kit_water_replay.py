@@ -25,7 +25,11 @@ from .kit_heater import (
     KITHeaterThermocouplePosition,
 )
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState
-from .kit_pressure_sensor import KITPressureSensorResponse
+from .kit_pressure_sensor import (
+    KITPressureImpulseLine,
+    KITPressureImpulseLineProperties,
+    KITPressureSensorResponse,
+)
 from .kit_water_rig import (
     KITGeometry,
     KITNickelDimensions,
@@ -131,6 +135,8 @@ class KITChannelComparison:
     sensor_response: KITTemperatureSensorResponse | None = None
     physical_rmse: float | None = None
     pressure_sensor_response: KITPressureSensorResponse | None = None
+    pressure_impulse_line: KITPressureImpulseLine | None = None
+    pressure_impulse_line_properties: KITPressureImpulseLineProperties | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -675,6 +681,7 @@ def replay_kit_water(
     pressure_observation_model: str = "quasi_steady",
     temperature_sensor_response: Mapping[str, KITTemperatureSensorResponse] | None = None,
     pressure_sensor_response: Mapping[str, KITPressureSensorResponse] | None = None,
+    pressure_impulse_line: Mapping[str, KITPressureImpulseLine] | None = None,
     prehistory_duration_s: float = 0.0,
     outlet_hold_up_volume_m3: float | None = None,
     outlet_mixer: KITOutletMixer | None = None,
@@ -797,7 +804,7 @@ def replay_kit_water(
     if pressure_sensor_response is not None and not isinstance(pressure_sensor_response, Mapping):
         raise InputError("Use a pressure sensor response mapping keyed by channel.", field="pressure_sensor_response")
     pressure_responses = dict(pressure_sensor_response or {})
-    pressure_probes = {}
+    pressure_probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine]] = {}
     for channel, configuration in pressure_responses.items():
         if not targets.get(channel) or observations[channel].unit != "Pa":
             raise InputError(f"Pressure response requires a measured pressure channel in the replay window: {channel!r}.",
@@ -805,6 +812,17 @@ def replay_kit_water(
         if not isinstance(configuration, KITPressureSensorResponse):
             raise InputError("Use KITPressureSensorResponse for each selected channel.", field="pressure_sensor_response")
         pressure_probes[channel] = (observations[channel].field, configuration)
+    if pressure_impulse_line is not None and not isinstance(pressure_impulse_line, Mapping):
+        raise InputError("Use an impulse-line mapping keyed by channel.", field="pressure_impulse_line")
+    impulse_lines = dict(pressure_impulse_line or {})
+    for line_channel, line in impulse_lines.items():
+        if not targets.get(line_channel) or observations[line_channel].field != "raw_taps":
+            raise InputError("Impulse-line geometry requires an observed raw or reduced tap pressure in the replay window.",
+                             field="pressure_impulse_line")
+        if not isinstance(line, KITPressureImpulseLine) or line_channel in pressure_probes:
+            raise InputError("Choose one pressure response model per channel, using KITPressureImpulseLine for geometry.",
+                             field="pressure_impulse_line")
+        pressure_probes[line_channel] = ("raw_taps", line)
     pressure_run = _PressureProbeRun(pressure_probes, use_flow_inertia) if pressure_probes else None
     run = solve_kit_water_transient(
         phases, duration_s=simulation_duration, inlet_pressure_pa=inlet_pressure_pa, initial_temperature_k=initial_temperature_k,
@@ -832,6 +850,8 @@ def replay_kit_water(
         definition = observations[channel]
         response = responses.get(channel)
         pressure_response = pressure_responses.get(channel)
+        impulse_line = impulse_lines.get(channel)
+        has_pressure_response = pressure_response is not None or impulse_line is not None
         points = []
         physical_errors = []
         for time, sample in series:
@@ -844,9 +864,9 @@ def replay_kit_water(
             prediction = physical
             if sensor_run is not None and response is not None:
                 prediction = sensor_run.output[solver_time][channel]
-            if pressure_run is not None and pressure_response is not None:
+            if pressure_run is not None and has_pressure_response:
                 prediction = pressure_run.output[solver_time][channel] - definition.pressure_subtraction(frames[solver_time])
-            has_response = response is not None or pressure_response is not None
+            has_response = response is not None or has_pressure_response
             if has_response:
                 physical_errors.append(physical - sample.value)
             points.append(KITMeasurementResidual(time, sample.time_s, sample.value, prediction,
@@ -858,6 +878,7 @@ def replay_kit_water(
             channel, definition.unit, len(points), mean(errors), mean(map(abs, errors)), _rmse(errors), max(map(abs, errors)),
             len(intervals), sum(abs(point.residual) <= (point.expanded_uncertainty or 0.0) for point in intervals), tuple(points),
             response, _rmse(physical_errors) if physical_errors else None, pressure_response,
+            impulse_line, pressure_run.impulse_line_properties.get(channel) if pressure_run is not None else None,
         ))
     assert run.heater_capacity_per_sector_j_k is not None  # Replay always includes an electrical heater.
     settings = KITReplaySettings(

@@ -94,16 +94,21 @@
     byId("kit-water-replay-coverage").textContent = channel.uncertainty_count
       ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "Belirsizlik girilmedi";
     const pressureResponse = channel.pressure_sensor_response;
-    const hasResponse = channel.sensor_response != null || pressureResponse != null;
+    const impulseLine = channel.pressure_impulse_line_properties;
+    const hasPressureResponse = pressureResponse != null || impulseLine != null;
+    const hasResponse = channel.sensor_response != null || hasPressureResponse;
     byId("kit-water-replay-model-legend").textContent = hasResponse ? "sensör tahmini" : "model";
     byId("kit-water-replay-physical-legend").hidden = !hasResponse;
-    byId("kit-water-replay-physical-legend").textContent = pressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
+    byId("kit-water-replay-physical-legend").textContent = hasPressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
     byId("kit-water-replay-response-result").hidden = !hasResponse;
     if (pressureResponse) {
       const delay = pressureResponse.transport_delay_s > 0
         ? ` İletim gecikmesi ${formatValue(pressureResponse.transport_delay_s, "time_s")} s.` : "";
       byId("kit-water-replay-response-result").textContent =
         `Doğal frekans ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, sönüm oranı ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} Fiziksel basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, sensör tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+    } else if (impulseLine) {
+      byId("kit-water-replay-response-result").textContent =
+        `Ölçüm hattında dalga hızı ${formatValue(impulseLine.effective_wave_speed_m_s, "velocity_m_s")} m/s. Tapadaki basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, hat tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
     } else if (hasResponse) {
       const response = channel.sensor_response;
       const mount = response.mount_conductance_fraction > 0

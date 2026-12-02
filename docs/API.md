@@ -555,6 +555,12 @@ capacity and water-side conductance. Use it with `outlet_hold_up_volume_m3`
 to predict the temperature and energy balance at the post-mixer probes.
 [Mixer thermal storage](KIT_WATER_REPLAY.md#mixer-thermal-storage)
 
+KIT replay accepts `pressure_impulse_line` keyed by raw or reduced tap
+channel. The shared length and inner diameter configure the matched
+water-filled lines. Optional wall and terminal properties characterize
+pressure transmission to the detector.
+[Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
+
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
 as a shared value or `heater_contact_resistances_by_sector_m2_k_w` as six
 values in sector order. Resistance units are m²·K/W. In both electrical

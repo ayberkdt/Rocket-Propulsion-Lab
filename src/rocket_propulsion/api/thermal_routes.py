@@ -28,6 +28,7 @@ from rocket_propulsion.heat_transfer import (
     convection,
     kit_heater,
     kit_outlet_mixer,
+    kit_pressure_sensor,
     kit_water_replay,
     kit_water_rig,
     kit_water_transient,
@@ -503,6 +504,21 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Supply pressure frequency and damping, with optional initial pressure, rate and transport delay.",
                              field="pressure_sensor_response")
         pressure_responses[channel] = kit_water_replay.KITPressureSensorResponse(**response)
+    line_options = payload.get("pressure_impulse_line")
+    if line_options is not None and not isinstance(line_options, dict):
+        raise InputError("pressure_impulse_line must be an object keyed by channel.", field="pressure_impulse_line")
+    pressure_lines = {}
+    line_required = {"length_m", "inner_diameter_m"}
+    line_optional = {
+        "liquid_temperature_k", "effective_wave_speed_m_s", "terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa",
+        "trapped_gas_volume_m3", "gas_compression_exponent", "axial_cells",
+        "wall_thickness_m", "wall_youngs_modulus_pa",
+    }
+    for channel, options in (line_options or {}).items():
+        if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:
+            raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.",
+                             field="pressure_impulse_line")
+        pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLine(**options)
     mixer = None
     if "outlet_mixer" in payload:
         raw = payload["outlet_mixer"]
@@ -522,6 +538,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         clock_offsets_s=clock_offsets,
         temperature_sensor_response=responses,
         pressure_sensor_response=pressure_responses,
+        pressure_impulse_line=pressure_lines,
         maximum_input_hold_s=_positive(payload, "maximum_input_hold_s", 0.0) if "maximum_input_hold_s" in payload else None,
         nickel_dimensions=_kit_nickel_dimensions(payload),
         nickel_wall_profile=_text(payload, "nickel_wall_profile", "drawn"),

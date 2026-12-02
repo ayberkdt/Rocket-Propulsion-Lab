@@ -309,6 +309,36 @@ indication. Differing impulse-line responses to common-mode pressure require
 separate pressure inputs and instrument characterization.
 [Water-filled transducer dynamics experiment](https://doi.org/10.1007/s00348-024-03854-5)
 
+### Matched impulse-line geometry
+
+Set `pressure_impulse_line` on a measured `pressure.raw_taps_pa` or
+`pressure.reduced_taps_pa` channel to model two matching water-filled
+lines between the taps and detector. Supply `length_m` and
+`inner_diameter_m` for each matching leg through one shared configuration.
+Optional inputs include `liquid_temperature_k`, `axial_cells` (1–32),
+`terminal_liquid_volume_m3` and `trapped_gas_volume_m3` per leg, and the
+shared differential `diaphragm_compliance_m3_pa`. The trapped gas uses
+`gas_compression_exponent` (default 1) and the run's absolute reference
+pressure to compute small-signal compliance.
+
+The finite volumes carry water inertia, laminar flow resistance and
+compressibility. Use a measured `effective_wave_speed_m_s` or provide both
+`wall_thickness_m` and `wall_youngs_modulus_pa` to apply the elastic-tube
+wave-speed approximation. The rigid default uses the water sound speed.
+With matching lines, common-mode pressure cancels and the differential
+terminal load includes both sides of the diaphragm. The dynamic solver
+advances the pressure and flow states during every replay substep. For
+a reduced tap channel the current adapter reduction is applied after
+the predicted transmission.
+
+Use one response description per channel. The geometric model represents
+uniform, matched lines with linearized compliance and Poiseuille
+resistance. Separate line geometries, frequency-dependent viscous and
+wall losses and the transmitter electronics need independent data.
+The comparison reports the derived line rates and both the tap and
+indicated pressures.
+[Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
+
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
 compares the delay and second-order options to digitized time and frequency
 curves for two published silicone lines. It records the calibration range

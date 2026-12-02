@@ -14,8 +14,10 @@ from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
 from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer, _ThermalOutletMixer
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
+    KITPressureImpulseLine,
     KITPressureSensorResponse,
     _FilteredPressure,
+    _ImpulseLinePressure,
 )
 from rocket_propulsion.heat_transfer.kit_water_replay import (
     DRIVER_CHANNELS,
@@ -328,6 +330,66 @@ class ReplayAdmissionTests(unittest.TestCase):
                     probe.advance(-18.0 + slope * time, -18.0 + slope * (time + dt), dt)
                     time += dt
                     self.assertAlmostEqual(probe.value, -18.0 + slope * time - lag_offset, places=10)
+
+    def test_matched_impulse_line_reproduces_the_continuous_loaded_line(self) -> None:
+        import cmath
+
+        import numpy as np
+        from scipy.linalg import expm
+
+        reference, temperature = 150000.0, 293.15
+        water = wall_fluid_isobar("water", reference).at_temperature(temperature)
+        length, diameter, thickness, modulus = 0.3, 0.001, 0.001, 5e6
+        terminal_gas, diaphragm = 2e-8, 4e-15
+        area = pi * diameter**2 / 4.0
+        wave = sqrt(1.0 / (1.0 / water.sound_speed_m_s**2 + water.density_kg_m3 * diameter / (modulus * thickness)))
+        inertance = water.density_kg_m3 * length / area
+        resistance = 128.0 * water.viscosity_pa_s * length / (pi * diameter**4)
+        line_compliance = area * length / (water.density_kg_m3 * wave**2)
+        terminal = terminal_gas / reference + 2.0 * diaphragm
+        errors = []
+        for cells in (8, 16, 32):
+            line = _ImpulseLinePressure(KITPressureImpulseLine(
+                length, diameter, wall_thickness_m=thickness, wall_youngs_modulus_pa=modulus,
+                trapped_gas_volume_m3=terminal_gas, diaphragm_compliance_m3_pa=diaphragm, axial_cells=cells,
+            ), water, temperature, reference, 100.0, np, expm)
+            self.assertAlmostEqual(line.properties.effective_wave_speed_m_s, wave, places=10)
+            self.assertAlmostEqual(abs(line.transfer(0.0)), 1.0, places=10)
+            self.assertAlmostEqual(line.properties.added_terminal_compliance_m3_pa, terminal, places=18)
+            deviations = []
+            for frequency in (2.0, 5.0, 12.0, 18.0):
+                s = 2j * pi * frequency
+                series_impedance = resistance + s * inertance
+                gamma_length = cmath.sqrt(series_impedance * s * line_compliance)
+                gain = 1.0 / (cmath.cosh(gamma_length) + s * terminal * series_impedance * cmath.sinh(gamma_length) / gamma_length)
+                deviations.append(abs(line.transfer(frequency) - gain))
+            errors.append(max(deviations))
+        self.assertLess(errors[2], errors[1] * 0.27)
+        self.assertLess(errors[1], errors[0] * 0.27)
+
+    def test_impulse_line_keeps_raw_indication_continuous_and_reduces_at_the_current_state(self) -> None:
+        reduced = "pressure.reduced_taps_pa"
+        times = (0.0, 0.5, 0.525, 0.75, 1.0)
+        inputs = _inputs() + [KITTelemetrySample(0.5, DRIVER_CHANNELS[1], 0.21)]
+        observations = [KITTelemetrySample(time, channel, 0.0) for time in times for channel in (_RAW, reduced)]
+        adapter = {"tap_bore_diameter_m": 0.022, "straight_length_m": 0.12}
+        options = {"length_m": 0.4, "inner_diameter_m": 0.002, "trapped_gas_volume_m3": 2.5e-7,
+                   "effective_wave_speed_m_s": 35.0, "axial_cells": 6}
+        result = dispatch_calculation(_ENDPOINT, {
+            "duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5, "time_step_s": 0.025,
+            "axial_cells": 8, "radial_cells": 2, "harmonics": 8, "samples": [asdict(row) for row in inputs + observations],
+            "pressure_impulse_line": {channel: options for channel in (_RAW, reduced)},
+            "pressure_taps": {"upstream_adapter": adapter, "downstream_adapter": adapter},
+        })
+        channels = {item["channel"]: item for item in result["channels"]}
+        raw, corrected = channels[_RAW]["points"], channels[reduced]["points"]
+        line = channels[_RAW]["pressure_impulse_line_properties"]
+        self.assertAlmostEqual(line["transit_time_s"], 0.4 / 35.0)
+        self.assertAlmostEqual(raw[0]["predicted"], raw[1]["predicted"], places=9)
+        self.assertGreater(raw[1]["physical_prediction"], raw[1]["predicted"])
+        self.assertGreater(raw[2]["predicted"], raw[1]["predicted"])
+        for a, b in zip(raw, corrected, strict=True):
+            self.assertAlmostEqual(a["predicted"] - b["predicted"], a["physical_prediction"] - b["physical_prediction"], places=9)
 
     def test_pressure_sensor_step_is_continuous_at_a_held_flow_change(self) -> None:
         origin, offset = 100.0, 0.125

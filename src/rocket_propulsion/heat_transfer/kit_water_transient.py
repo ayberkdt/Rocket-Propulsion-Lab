@@ -42,7 +42,13 @@ from .kit_heater import (
     kit_heater_geometry,
 )
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
-from .kit_pressure_sensor import KITPressureSensorResponse, _FilteredPressure
+from .kit_pressure_sensor import (
+    KITPressureImpulseLine,
+    KITPressureImpulseLineProperties,
+    KITPressureSensorResponse,
+    _FilteredPressure,
+    _ImpulseLinePressure,
+)
 from .kit_water_rig import (
     _BOTTOM_SCREEN_ANGLES_DEG,
     _KIT_CONDUCTIVITY,
@@ -1085,9 +1091,10 @@ class _TemperatureProbeRun:
 
 @dataclass(slots=True)
 class _PressureProbeRun:
-    probes: dict[str, tuple[str, KITPressureSensorResponse]]
+    probes: dict[str, tuple[str, KITPressureSensorResponse | KITPressureImpulseLine]]
     use_flow_inertia: bool
     output: dict[float, dict[str, float]] = field(default_factory=dict, init=False)
+    impulse_line_properties: dict[str, KITPressureImpulseLineProperties] = field(default_factory=dict, init=False)
 
 
 @dataclass(slots=True)
@@ -1590,7 +1597,7 @@ def solve_kit_water_transient(
         bottom_weights = np.exp(1j * orders[:, None] * np.radians(_BOTTOM_SCREEN_ANGLES_DEG)).mean(axis=1)
     heating = np.zeros(len(grid.dx))
     maximum_residual = 0.0
-    pressure_filters: dict[str, _FilteredPressure] = {}
+    pressure_filters: dict[str, _FilteredPressure | _ImpulseLinePressure] = {}
 
     def pressure_inputs(state: KITTransientStage, rate: float | None) -> dict[str, float]:
         assert _pressure_run is not None
@@ -1747,8 +1754,15 @@ def solve_kit_water_transient(
             if i < len(step_counts) or not pressure_filters:
                 prev_pressure = pressure_inputs(sampled_stage, flow_derivative)
             if not pressure_filters:
-                pressure_filters = {name: _FilteredPressure(config, prev_pressure[name], np, linalg.expm)
-                                    for name, (_, config) in _pressure_run.probes.items()}
+                for name, (_, config) in _pressure_run.probes.items():
+                    if isinstance(config, KITPressureImpulseLine):
+                        liquid_temperature = config.liquid_temperature_k or ambient
+                        instrument = _ImpulseLinePressure(config, isobar.at_temperature(liquid_temperature), liquid_temperature,
+                                                          inlet_pressure_pa, prev_pressure[name], np, linalg.expm)
+                        pressure_filters[name] = instrument
+                        _pressure_run.impulse_line_properties[name] = instrument.properties
+                    else:
+                        pressure_filters[name] = _FilteredPressure(config, prev_pressure[name], np, linalg.expm)
             if time in output_times:
                 _pressure_run.output[time] = {name: probe.value for name, probe in pressure_filters.items()}
         if i == len(step_counts):
