@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import isfinite, log1p, pi, radians
+from math import isfinite, log, log1p, pi, radians
 
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
@@ -43,6 +43,16 @@ class KITHeaterThermocouplePosition:
     from_nickel_inlet_m: float
 
 
+@dataclass(frozen=True, slots=True)
+class KITHeaterRadialResistance:
+    """Aluminum resistance of one axial cell and one circumferential sector."""
+
+    source_radius_m: float
+    to_bore_k_w: float
+    to_outer_surface_k_w: float
+    conductivity_w_m_k: float
+
+
 def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
     """Estimate grooved aluminum volume from the machined profile in Fig. E.7."""
     length, pieces = 0.755, 2
@@ -59,6 +69,33 @@ def kit_heater_geometry(rig: KITGeometry) -> KITHeaterGeometry:
     contact = nickel_outer_radius * radians(span - rig.nominal_heater_gap_degrees) * rig.effective_heated_length_m
     return KITHeaterGeometry(length, pieces, bore, outside, span, slots, width, depth, cross_section, mass,
                              mass * 897.0, contact)
+
+
+def _heater_radial_resistance(
+    drawn: KITHeaterGeometry, cells_per_piece: int, conductivity_w_m_k: float,
+) -> KITHeaterRadialResistance:
+    inner = drawn.bore_diameter_m / 2.0
+    outer = drawn.outer_diameter_m / 2.0
+    angle = radians(drawn.sector_span_degrees)
+    slot_radius = drawn.slot_width_m / 2.0
+    straight_depth = drawn.slot_depth_m - slot_radius
+    rectangle = drawn.slot_width_m * straight_depth
+    semicircle = pi * slot_radius**2 / 2.0
+    center_depth = (rectangle * straight_depth / 2.0
+                    + semicircle * (straight_depth + 4.0 * slot_radius / (3.0 * pi))) / (rectangle + semicircle)
+    root_radius = outer - drawn.slot_depth_m
+    source = outer - center_depth
+    grooved_band_area = angle * (outer**2 - root_radius**2) / 2.0
+    metal_fraction = 1.0 - drawn.longitudinal_slots * (rectangle + semicircle) / grooved_band_area
+    length = drawn.piece_length_m / cells_per_piece
+    scale = angle * length * conductivity_w_m_k
+    if not isfinite(scale) or scale <= 0.0:
+        raise InputError("Radial aluminum conductance must be representable.", field="heater_aluminum_conductivity_w_m_k")
+    bore = (log(root_radius / inner) + log(source / root_radius) / metal_fraction) / scale
+    exterior = log(outer / source) / (metal_fraction * scale)
+    if any(not isfinite(value) or value <= 0.0 for value in (bore, exterior)):
+        raise InputError("Radial aluminum resistance must be representable.", field="heater_aluminum_conductivity_w_m_k")
+    return KITHeaterRadialResistance(source, bore, exterior, conductivity_w_m_k)
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,7 +136,7 @@ class KITHeaterExterior:
 @dataclass(frozen=True, slots=True)
 class _HeaterExteriorBoundary:
     surface_area_m2: float
-    insulation_conductance_w_k: float | None
+    solid_conductance_w_k: float | None
     boundary: SurfaceConvection
     root: Callable[..., float]
 
@@ -108,29 +145,30 @@ class _HeaterExteriorBoundary:
         surface = heater_temperature_k
         boundary = self.boundary
         area = self.surface_area_m2
-        insulation = self.insulation_conductance_w_k
-        if insulation is not None:
+        solid = self.solid_conductance_w_k
+        if solid is not None:
             air = boundary.fluid_temperature_k
             radiant = boundary.radiating_temperature_k
             if boundary.emissivity == 0.0:
                 convection = area * boundary.heat_transfer_coefficient_w_m2_k
-                surface += (air - surface) * (convection / (insulation + convection))
+                surface += (air - surface) * (convection / (solid + convection))
             else:
                 def balance(temperature: float) -> float:
-                    return insulation * (heater_temperature_k - temperature) + area * boundary.flux_into_wall(temperature)
+                    return solid * (heater_temperature_k - temperature) + area * boundary.flux_into_wall(temperature)
 
                 low, high = min(surface, air, radiant), max(surface, air, radiant)
                 surface = self.root(balance, low, high, xtol=1e-12) if low < high else low
         loss = -area * boundary.flux_into_wall(surface)
         slope = -area * boundary.flux_derivative(surface)
-        if insulation is not None:
-            slope /= 1.0 + slope / insulation
+        if solid is not None:
+            slope /= 1.0 + slope / solid
         return loss, slope, surface
 
 
 def _heater_exterior_boundary(
     exterior: KITHeaterExterior, drawn: KITHeaterGeometry, cells_per_piece: int,
     ambient_temperature_k: float, root: Callable[..., float],
+    aluminum_resistance_k_w: float = 0.0,
 ) -> _HeaterExteriorBoundary:
     radius = drawn.outer_diameter_m / 2.0
     angle = radians(drawn.sector_span_degrees)
@@ -145,6 +183,11 @@ def _heater_exterior_boundary(
             conductance = angle * length * conductivity / radial_span
         if conductance is None or not isfinite(conductance) or conductance <= 0.0:
             raise InputError("Insulation conductance must be representable.", field="heater_exterior")
+    if aluminum_resistance_k_w > 0.0:
+        resistance = aluminum_resistance_k_w if conductance is None else aluminum_resistance_k_w + 1.0 / conductance
+        conductance = 1.0 / resistance
+        if not isfinite(conductance) or conductance <= 0.0:
+            raise InputError("The exterior radial conductance must be representable.", field="heater_exterior")
     if not isfinite(area) or not isfinite(area * exterior.heat_transfer_coefficient_w_m2_k):
         raise InputError("Exterior heat exchange area and conductance must be representable.", field="heater_exterior")
     return _HeaterExteriorBoundary(
@@ -170,6 +213,7 @@ class KITElectricalHeater:
     aluminum_conductivity_w_m_k: float = KIT_ALUMINUM_CONDUCTIVITY_W_M_K
     exterior: KITHeaterExterior | None = None
     thermocouple_datum_edges: Sequence[str] | None = None
+    radial_model: str = "lumped"
 
     def __post_init__(self) -> None:
         resistance = self.contact_resistance_m2_k_w
@@ -211,6 +255,8 @@ class KITElectricalHeater:
             raise InputError(f"Use 1 to {KIT_MAX_HEATER_CELLS_PER_PIECE} axial cells per heater piece.", field="axial_cells_per_piece")
         if aluminum_k <= 0.0:
             raise InputError("Aluminum thermal conductivity must be positive.", field="aluminum_conductivity_w_m_k")
+        if self.radial_model not in ("lumped", "quasi_steady"):
+            raise InputError("Select lumped or quasi_steady heater radial conduction.", field="heater_radial_model")
         if self.exterior is not None and (not isinstance(self.exterior, KITHeaterExterior) or ambient != 0.0):
             raise InputError("Choose a KITHeaterExterior or a lumped heater ambient conductance.", field="heater_exterior")
         datum = self.thermocouple_datum_edges

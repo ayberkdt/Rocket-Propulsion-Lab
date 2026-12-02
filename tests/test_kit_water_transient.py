@@ -403,6 +403,38 @@ class KitWaterTransientTests(unittest.TestCase):
                 "heater_exterior": {"heat_transfer_coefficient_w_m2_k": h}, "heater_ambient_conductance_per_sector_w_k": 1.0,
             })
 
+    def test_radial_aluminum_and_pad_resistances_conduct_in_series(self) -> None:
+        import numpy as np
+
+        pad_resistance = 3.2258e-5
+        controls = {
+            "duration_s": 2.0, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+            "heater_input_mode": "electrical",
+            "initial_temperature_profiles": {"heater_by_piece_k": [[325.0, 286.0] + [291.0] * 4, [291.0] * 6]},
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
+        }
+        radial = dispatch_calculation(ENDPOINT, controls | {
+            "heater_contact_resistance_m2_k_w": pad_resistance, "heater_radial_model": "quasi_steady",
+        })
+        resistance = radial["heater_radial_resistance"]
+        self.assertAlmostEqual(resistance["source_radius_m"], 0.0426754050705067, places=14)
+        self.assertAlmostEqual(resistance["to_bore_k_w"], 0.011181898473971802, places=14)
+        self.assertAlmostEqual(resistance["to_outer_surface_k_w"], 0.0008012419121354943, places=14)
+        area = radial["electrical_heater_geometry"]["nominal_contact_area_per_sector_m2"] / 2.0
+        equivalent = dispatch_calculation(ENDPOINT, controls | {
+            "heater_contact_resistance_m2_k_w": pad_resistance + 0.011181898473971802 * area,
+        })
+        for actual, expected in zip(radial["frames"], equivalent["frames"], strict=True):
+            self.assertAlmostEqual(actual["outlet_temperature_k"], expected["outlet_temperature_k"], places=10)
+            heater = actual["electrical_heaters"]
+            heat = np.array(heater["contact_power_by_piece_w"])
+            source = np.array(heater["axial_piece_temperatures_k"])
+            bore = np.array(heater["aluminum_bore_temperatures_k"])
+            np.testing.assert_allclose(heat, expected["electrical_heaters"]["contact_power_by_piece_w"], atol=1e-9)
+            np.testing.assert_allclose(source - bore, 0.011181898473971802 * heat, atol=1e-10, rtol=0.0)
+        self.assertGreater(bore[0, 1], source[0, 1])  # The initially cold sector receives heat from the tube.
+        self.assertLess(radial["largest_absolute_energy_residual_j"], 1e-6)
+
     def test_insulated_heater_exterior_balances_signed_convection_and_radiation_each_step(self) -> None:
         from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
 
@@ -416,12 +448,15 @@ class KitWaterTransientTests(unittest.TestCase):
             "duration_s": 1.0, "time_step_s": step, "sample_interval_s": step, "axial_cells": 8, "harmonics": 8,
             "ambient_temperature_k": air, "heater_input_mode": "electrical",
             "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_exterior": exterior,
+            "heater_radial_model": "quasi_steady",
             "initial_temperature_profiles": {"heater_by_piece_k": [[327.0] * 6, [283.0] * 6]},
             "stages": [{"time_s": 0.0, "inlet_temperature_k": air, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6}],
         })
         angle, radius, length = pi / 3.0, 0.045, 0.755
         area = angle * length * (radius + thickness)
-        conductance = angle * length * conductivity / log1p(thickness / radius)
+        jacket_resistance = log1p(thickness / radius) / (angle * length * conductivity)
+        radial_resistance = 0.0008012419121354943
+        conductance = 1.0 / (jacket_resistance + radial_resistance)
         energy = 0.0
         for index, frame in enumerate(result["frames"]):
             heater = frame["electrical_heaters"]

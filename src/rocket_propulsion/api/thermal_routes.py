@@ -360,6 +360,7 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         ),
         exterior=exterior,
         thermocouple_datum_edges=payload.get("heater_thermocouple_datum_edges"),
+        radial_model=_text(payload, "heater_radial_model", "lumped"),
     )
 
 
@@ -386,7 +387,7 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
            "heater_ambient_conductance_per_sector_w_k", "heater_capacity_per_sector_j_k",
            "heater_separator_conductance_w_k", "heater_separator_heat_capacity_j_k", "heater_axial_conductance_w_k",
            "heater_axial_cells_per_piece", "heater_aluminum_conductivity_w_m_k", "heater_exterior",
-           "heater_thermocouple_datum_edges"}
+           "heater_thermocouple_datum_edges", "heater_radial_model"}
           & payload.keys()):
         raise InputError("Heater assembly parameters require the electrical input mode.", field="heater_input_mode")
     stage_controls = {"heater_layout", "heater_flux_w_m2", "power_on_time_s", "mass_flow_kg_s", "inlet_temperature_k"}

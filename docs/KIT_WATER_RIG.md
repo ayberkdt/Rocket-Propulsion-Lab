@@ -668,6 +668,29 @@ The datum orientations and actual logged bore channels come from the
 installation record.
 [Heater drawing, Fig. E.7](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250)
 
+#### Heater radial conduction
+
+The optional `heater_radial_model="quasi_steady"` locates the electrical
+source at the radial centroid of the rounded heater grooves in Fig. E.7.
+It computes cylindrical aluminum resistances to the 20 mm bore and the
+90 mm outer diameter. The slotted outer band uses the mean fraction of
+its area occupied by metal. Use `heater_aluminum_conductivity_w_m_k` to
+specify the alloy conductivity. The reported resistances apply to one
+axial cell and one sector.
+
+The inner path passes through the aluminum and the contact pad in series.
+Specify a pad-only contact resistance with this option.
+`aluminum_bore_temperatures_k` reports the aluminum side of that pad.
+In the explicit `heater_exterior` model, the outer aluminum resistance
+acts in series with any insulation. The electrical source temperature
+holds the section's thermal storage. The radial resistances have no
+independent storage, and the axial thermocouple channels still report
+the section's representative temperature at their bore station.
+The diffusion scale `L² / α` across the 35 mm radial span is about 17 s
+at the reference alloy properties. The quasi-steady closure represents
+the radial temperature drop without resolving transients on that scale.
+[Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Radial sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
+
 #### Heater exterior heat transfer
 
 Supply `heater_exterior` in an electrical run to compute exchange across

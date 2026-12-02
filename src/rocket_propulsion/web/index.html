@@ -2268,6 +2268,7 @@
                       <label><span>Isıtıcı parçası başına eksenel hücre</span><input name="heater_axial_cells_per_piece" type="number" min="1" max="8" step="1" value="1" required disabled /></label>
                       <label><span>Alüminyum ısıl iletkenliği (W/m·K)</span><input name="heater_aluminum_conductivity_w_m_k" type="number" min="0.001" step="any" value="172" required disabled /></label>
                     </div>
+                    <label><span>Isıtıcı radyal iletimi</span><select name="heater_radial_model" disabled><option value="lumped">Tek kesit sıcaklığı</option><option value="quasi_steady">Radyal ısıl direnç</option></select></label>
                   </div>
                   <div class="field-row two-columns">
                     <label><span>Isıtılan sektörler</span><select name="heater_layout"><option value="top">Üst yarı</option><option value="bottom">Alt yarı</option><option value="all">Tam çevre</option></select></label>

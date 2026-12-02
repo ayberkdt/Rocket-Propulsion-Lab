@@ -570,6 +570,12 @@ each heater piece. One cell is the default. The optional
 `axial_cell_temperatures_k` and `contact_power_by_axial_cell_w` when resolved.
 [Heater geometry and conduction](KIT_WATER_RIG.md#electrical-heater-input)
 
+Use `heater_radial_model: "quasi_steady"` to include the aluminum radial
+resistances from the electrical groove region to the heater bore and outer
+surface. The run reports `heater_radial_resistance` and
+`aluminum_bore_temperatures_k`. The default is `"lumped"`.
+[Radial heater conduction](KIT_WATER_RIG.md#heater-radial-conduction)
+
 Pass `heater_thermocouple_datum_edges` in electrical mode to locate the
 drawing's B–B and E–E heater bores. Supply two values, each `upstream` or
 `downstream`, in physical piece order. Direct results report the positions

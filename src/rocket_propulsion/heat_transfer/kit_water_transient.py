@@ -32,8 +32,10 @@ from .kit_heater import (
     KITElectricalHeater,
     KITHeaterExterior,
     KITHeaterGeometry,
+    KITHeaterRadialResistance,
     KITHeaterThermocouplePosition,
     _heater_exterior_boundary,
+    _heater_radial_resistance,
     _HeaterExteriorBoundary,
     kit_heater_geometry,
 )
@@ -160,6 +162,7 @@ class KITTransientHeaters:
     exterior_surface_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     exterior_heat_loss_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
+    aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -226,6 +229,7 @@ class KITTransientRun:
     heater_axial_cell_centers_m: tuple[float, ...] | None = None
     heater_exterior: KITHeaterExterior | None = None
     heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
+    heater_radial_resistance: KITHeaterRadialResistance | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -655,6 +659,7 @@ class _HeaterCoupling:
     inner_reference_areas: Any
     contact_axial_weights: Any
     exterior: _HeaterExteriorBoundary | None
+    radial_resistance: KITHeaterRadialResistance | None
 
 
 def _electrical_bottom_flux_mask(np: Any, grid: _Grid, assembly: _HeaterCoupling, contact_powers: Any) -> Any:
@@ -734,16 +739,20 @@ def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeat
         with np.errstate(over="ignore"):
             diagonal = np.r_[links, 0.0] + np.r_[0.0, links]
         axial_matrix = np.diag(diagonal) - np.diag(links, 1) - np.diag(links, -1)
+    radial_resistance = None
+    if configuration.radial_model == "quasi_steady":
+        radial_resistance = _heater_radial_resistance(drawn, cells_per_piece, configuration.aluminum_conductivity_w_m_k)
     exterior = None
     if configuration.exterior is not None:
         exterior = _heater_exterior_boundary(configuration.exterior, drawn, cells_per_piece, ambient_temperature_k,
-                                             import_module("scipy.optimize").brentq)
+                                             import_module("scipy.optimize").brentq,
+                                             0.0 if radial_resistance is None else radial_resistance.to_outer_surface_k_w)
     return _HeaterCoupling(
         (configuration.capacity_per_sector_j_k or drawn.estimated_heat_capacity_per_sector_j_k) / cell_count,
         configuration.ambient_conductance_per_sector_w_k / cell_count,
         contacts,
         separator, separator_cell_capacity, joint, axial_matrix, cell_centers,
-        modes, projection, pi * geometry.inner_diameter_m * overlap, overlap / cell_length, exterior,
+        modes, projection, pi * geometry.inner_diameter_m * overlap, overlap / cell_length, exterior, radial_resistance,
     )
 
 
@@ -818,7 +827,8 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
         raise DomainError("Heater storage rate must be representable for the selected time step.", field="time_step_s")
     heater_rhs = (assembly.heat_capacity / dt * previous_heaters + electrical_powers
                   + assembly.ambient_conductance * ambient_temperature)
-    contact_resistance = [1.0 / value for value in assembly.contact_conductances]
+    aluminum_resistance = 0.0 if assembly.radial_resistance is None else assembly.radial_resistance.to_bore_k_w
+    contact_resistance = [1.0 / value + aluminum_resistance for value in assembly.contact_conductances]
     separator = assembly.separator_conductance
     heater_compliance = None
     axial_compliance = None
@@ -1569,6 +1579,11 @@ def solve_kit_water_transient(
                 thermocouple_t = None if heater_probe_projection is None else tuple(
                     tuple(row) for row in (heater_probe_projection @ heater_temperatures).tolist()
                 )
+                bore_temperatures = None
+                if assembly.radial_resistance is not None:
+                    bore_temperatures = tuple(tuple(row) for row in (
+                        heater_temperatures - assembly.radial_resistance.to_bore_k_w * contact_powers
+                    ).tolist())
                 electrical = KITTransientHeaters(
                     tuple(heater_temperatures.mean(axis=0).tolist()), tuple(tuple(row) for row in piece_temperatures.tolist()),
                     tuple(contact_powers.sum(axis=0).tolist()), float(np.sum(contact_powers)),
@@ -1581,6 +1596,7 @@ def solve_kit_water_transient(
                     tuple(tuple(row) for row in contact_powers.tolist()) if cells_per_piece > 1 else None,
                     exterior_surface, exterior_loss,
                     thermocouple_t,
+                    bore_temperatures,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,
@@ -1762,4 +1778,5 @@ def solve_kit_water_transient(
                            cells_per_piece if electrical_heater is not None else None,
                            electrical_heater.aluminum_conductivity_w_m_k if electrical_heater is not None and cells_per_piece > 1 else None,
                            assembly.axial_cell_centers_m if assembly is not None and cells_per_piece > 1 else None,
-                           electrical_heater.exterior if electrical_heater is not None else None, heater_thermocouples)
+                           electrical_heater.exterior if electrical_heater is not None else None, heater_thermocouples,
+                           assembly.radial_resistance if assembly is not None else None)

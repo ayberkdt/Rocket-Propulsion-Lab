@@ -54,6 +54,12 @@ and optional radial insulation. Diagnostic frames then report
 `modeled_heater_exterior_heat_loss_by_axial_cell_w` from inlet to outlet,
 with six sectors per cell. The modeled ambient energy includes this
 exchange. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
+With `heater_radial_model: "quasi_steady"`, replay settings include
+`heater_radial_resistance`. Diagnostics report
+`modeled_aluminum_bore_temperatures_k` on the aluminum side of the nickel
+contact pad, in axial cell and sector order.
+[Radial heater conduction](KIT_WATER_RIG.md#heater-radial-conduction)
 Additional settings include `inlet_pressure_pa`, `initial_temperature_k`,
 `heater_capacity_per_sector_j_k`, `heater_ambient_conductance_per_sector_w_k`,
 `ambient_temperature_k`, `ambient_heat_transfer_coefficient_w_m2_k`, and the
