@@ -59,13 +59,15 @@
     const channel = kitReplay?.channels.find((candidate) => candidate.channel === name);
     if (!channel) return;
     const calorimetry = kitReplay.recorded_calorimetry?.find((record) => record.outlet_channel === name);
+    const modeledEnergy = calorimetry?.post_mixer_model ?? calorimetry?.nickel_model;
     const ranges = calorimetry?.measurement_ranges;
     const showRange = (range) => range == null ? null
       : `${formatValue(range.lower_j, "energy_j")} – ${formatValue(range.upper_j, "energy_j")}`;
     const mixing = kitReplay.settings?.angular_fluid_mixing_ratio;
     scoped("kit-water-replay", {
       ...kitReplay, ...kitReplay.comparison_start_state, ...kitReplay.outlet_transport,
-      ...channel, ...calorimetry, ...calorimetry?.nickel_model,
+      ...channel, ...calorimetry, ...modeledEnergy,
+      modeled_energy_boundary: calorimetry?.post_mixer_model != null ? "Karıştırıcı sonrası ölçüm noktası" : "Nikel boru çıkışı",
       angular_mixing_model_label: mixing != null
         ? `β = ${formatValue(mixing, "angular_fluid_mixing_ratio")}`
         : (kitReplay.settings?.angular_mixing_model === "kit_buoyancy" ? "KIT doğal taşınım" : "Sabit film katsayısı"),
@@ -88,7 +90,7 @@
       missing.length ? `Belirsizlik bilgisi eksik olan kanallar (${missing.join(", ")}).` : "",
       outside.length ? `Sıcaklık bandı özellik tablosunu aşan kanallar (${outside.join(", ")}).` : "",
     ].filter(Boolean).join(" ");
-    byId("kit-water-replay-nickel-energy").hidden = calorimetry?.nickel_model == null;
+    byId("kit-water-replay-nickel-energy").hidden = modeledEnergy == null;
     byId("kit-water-replay-coverage").textContent = channel.uncertainty_count
       ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "Belirsizlik girilmedi";
     const pressureResponse = channel.pressure_sensor_response;

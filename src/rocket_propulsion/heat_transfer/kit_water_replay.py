@@ -24,6 +24,7 @@ from .kit_heater import (
     KITHeaterRadialStorage,
     KITHeaterThermocouplePosition,
 )
+from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState
 from .kit_pressure_sensor import KITPressureSensorResponse
 from .kit_water_rig import (
     KITGeometry,
@@ -190,6 +191,10 @@ class KITReplayOutletTransport:
     water_inventory_kg: float
     initial_flow_residence_time_s: float
     temperature_at_comparison_start_k: float
+    thermal_mixer: KITOutletMixer | None = None
+    mixer_state_at_comparison_start: KITOutletMixerState | None = None
+    final_mixer_state: KITOutletMixerState | None = None
+    largest_mixer_energy_residual_j: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,6 +235,7 @@ class KITRecordedCalorimetry:
     recorded_energy_remainder_j: float | None
     nickel_model: KITModeledEnergy | None
     measurement_ranges: KITRecordedEnergyRanges | None = None
+    post_mixer_model: KITModeledEnergy | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -269,6 +275,7 @@ class KITReplayDiagnosticFrame:
     modeled_heater_thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_heater_radial_layer_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
+    outlet_mixer_state: KITOutletMixerState | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -480,6 +487,7 @@ def _recorded_calorimetry(
     frames: Mapping[float, KITTransientFrame], inlet_pressure_pa: float,
     mass_flow_ramp: _LinearMassFlow | None, flow_samples: tuple[KITTelemetrySample, ...],
     driver_channels: tuple[str, ...],
+    mixer_states: Mapping[float, KITOutletMixerState] | None,
 ) -> KITRecordedCalorimetry:
     isobar = wall_fluid_isobar("water", inlet_pressure_pa)
     driver_records = [groups[name] for name in driver_channels]
@@ -511,7 +519,7 @@ def _recorded_calorimetry(
             continue
         intervals.append((left, right))
         start, end = solver_times[left], solver_times[right]
-        if channel == _NICKEL_OUTLET_CHANNEL:
+        if channel == _NICKEL_OUTLET_CHANNEL or mixer_states:
             nickel_frames.append((frames[start], frames[end]))
         event_times = (left, *driver_times[bisect_right(driver_times, left):bisect_left(driver_times, right)], right)
         first_h = isobar.at_temperature(before.value).enthalpy_j_kg
@@ -562,6 +570,19 @@ def _recorded_calorimetry(
             fsum(b.ambient_heat_loss_j - a.ambient_heat_loss_j for a, b in nickel_frames),
             fsum(b.energy_residual_j - a.energy_residual_j for a, b in nickel_frames),
         )
+    post_mixer_model = None
+    if model is not None and channel == MIXED_OUTLET_CHANNEL and mixer_states:
+        pairs = [(mixer_states[a.time_s], mixer_states[b.time_s]) for a, b in nickel_frames]
+        extra_water = fsum((b.outlet_excess_enthalpy_j - a.outlet_excess_enthalpy_j)
+                           - (b.inlet_excess_enthalpy_j - a.inlet_excess_enthalpy_j) for a, b in pairs)
+        extra_storage = fsum((b.stored_water_energy_j - a.stored_water_energy_j)
+                             + (b.stored_metal_energy_j - a.stored_metal_energy_j) for a, b in pairs)
+        extra_ambient = fsum(b.ambient_loss_j - a.ambient_loss_j for a, b in pairs)
+        post_mixer_model = KITModeledEnergy(
+            model.modeled_electrical_energy_j, model.modeled_water_enthalpy_gain_j + extra_water,
+            model.modeled_storage_change_j + extra_storage, model.modeled_ambient_loss_j + extra_ambient,
+            model.modeled_balance_residual_j + fsum(b.energy_residual_j - a.energy_residual_j for a, b in pairs),
+        )
     measurement_ranges = None
     if intervals:
         electrical_range = None if missing_electrical else _total_energy_range(electrical_range_terms)
@@ -576,13 +597,15 @@ def _recorded_calorimetry(
         )
     return KITRecordedCalorimetry(
         channel, max_gap, tuple(intervals), fsum(b - a for a, b in intervals), fsum(skipped), fsum(outside_table), electrical, water,
-        None if electrical is None or water is None else electrical - water, model, measurement_ranges,
+        None if electrical is None or water is None else electrical - water,
+        model if channel == _NICKEL_OUTLET_CHANNEL else None, measurement_ranges, post_mixer_model,
     )
 
 
 def _replay_diagnostics(
     geometry: KITGeometry, phases: tuple[KITTransientStage, ...], solver_times: Mapping[float, float],
     comparison_times: set[float], frames: Mapping[float, KITTransientFrame], duration: float,
+    mixer_states: Mapping[float, KITOutletMixerState],
 ) -> KITReplayDiagnostics:
     aligned_times = {shifted: time for time, shifted in solver_times.items()}
     first_stage = bisect_right([phase.time_s for phase in phases], solver_times[0.0]) - 1
@@ -623,6 +646,7 @@ def _replay_diagnostics(
             heaters.thermocouple_temperatures_k,
             heaters.aluminum_bore_temperatures_k,
             heaters.radial_layer_temperatures_k,
+            mixer_states.get(frame.time_s),
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -653,6 +677,7 @@ def replay_kit_water(
     pressure_sensor_response: Mapping[str, KITPressureSensorResponse] | None = None,
     prehistory_duration_s: float = 0.0,
     outlet_hold_up_volume_m3: float | None = None,
+    outlet_mixer: KITOutletMixer | None = None,
     maximum_calorimetry_gap_s: float | None = None,
     include_diagnostics: bool = False,
 ) -> KITWaterReplay:
@@ -750,7 +775,9 @@ def replay_kit_water(
                      else real(outlet_hold_up_volume_m3, "outlet_hold_up_volume_m3"))
     if outlet_volume is not None and outlet_volume <= 0.0:
         raise InputError("The post-mixer outlet requires a positive installed water volume.", field="outlet_hold_up_volume_m3")
-    if targets.get(MIXED_OUTLET_CHANNEL) and outlet_volume is None:
+    if outlet_mixer is not None and not isinstance(outlet_mixer, KITOutletMixer):
+        raise InputError("Supply a KITOutletMixer for the thermal outlet path.", field="outlet_mixer")
+    if (targets.get(MIXED_OUTLET_CHANNEL) or outlet_mixer is not None) and outlet_volume is None:
         raise InputError("Specify the installed liquid volume to compare post-mixer temperatures.", field="outlet_hold_up_volume_m3")
     if temperature_sensor_response is not None and not isinstance(temperature_sensor_response, Mapping):
         raise InputError("Use a temperature sensor response mapping keyed by channel.", field="temperature_sensor_response")
@@ -766,7 +793,7 @@ def replay_kit_water(
         probes[channel] = _TemperatureProbe(observation.field, observation.row, observation.column,
                                            configured.time_constant_s, configured.initial_temperature_k,
                                            configured.mount_conductance_fraction, configured.mount_temperature_k)
-    sensor_run = _TemperatureProbeRun(probes, outlet_volume) if probes or outlet_volume is not None else None
+    sensor_run = _TemperatureProbeRun(probes, outlet_volume, outlet_mixer) if probes or outlet_volume is not None else None
     if pressure_sensor_response is not None and not isinstance(pressure_sensor_response, Mapping):
         raise InputError("Use a pressure sensor response mapping keyed by channel.", field="pressure_sensor_response")
     pressure_responses = dict(pressure_sensor_response or {})
@@ -869,6 +896,7 @@ def replay_kit_water(
         start_frame.electrical_heaters.stored_separator_energy_j,
     )
     outlet_report = None
+    mixer_states = {} if sensor_run is None else sensor_run.mixer_states
     if outlet_volume is not None and sensor_run is not None:
         inventory = sensor_run.outlet_hold_up_mass_kg
         assert inventory is not None
@@ -877,14 +905,16 @@ def replay_kit_water(
                 phases[0].mass_flow_kg_s if solver_ramp is None else solver_ramp.at(0.0)[0]
             ), "outlet_hold_up_volume_m3"),
             sensor_run.mixed_outlet_k[prehistory],
+            outlet_mixer, mixer_states.get(prehistory), mixer_states.get(solver_times[duration]),
+            sensor_run.mixer_largest_energy_residual_j,
         )
     calorimetry = () if calorimetry_gap is None else tuple(
         _recorded_calorimetry(channel, targets[channel], calorimetry_gap, groups, driver_times, solver_times,
-                              frames, inlet_pressure_pa, aligned_ramp, flow_samples, driver_channels)
+                              frames, inlet_pressure_pa, aligned_ramp, flow_samples, driver_channels, mixer_states)
         for channel in (_NICKEL_OUTLET_CHANNEL, MIXED_OUTLET_CHANNEL) if targets.get(channel)
     )
     diagnostics = (
-        _replay_diagnostics(run.geometry, phases, solver_times, requested, frames, duration) if include_diagnostics else None
+        _replay_diagnostics(run.geometry, phases, solver_times, requested, frames, duration, mixer_states) if include_diagnostics else None
     )
     return KITWaterReplay(
         source.strip(), duration, origin, offsets, sum(len(series) for series in targets.values()),

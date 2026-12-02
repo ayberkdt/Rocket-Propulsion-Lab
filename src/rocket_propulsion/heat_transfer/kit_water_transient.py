@@ -41,6 +41,7 @@ from .kit_heater import (
     _HeaterExteriorBoundary,
     kit_heater_geometry,
 )
+from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
 from .kit_pressure_sensor import KITPressureSensorResponse, _FilteredPressure
 from .kit_water_rig import (
     _BOTTOM_SCREEN_ANGLES_DEG,
@@ -1041,9 +1042,12 @@ class _TemperatureProbe:
 class _TemperatureProbeRun:
     probes: dict[str, _TemperatureProbe]
     outlet_hold_up_volume_m3: float | None = None
+    outlet_mixer: KITOutletMixer | None = None
     output: dict[float, dict[str, float]] = field(default_factory=dict, init=False)
     mixed_outlet_k: dict[float, float] = field(default_factory=dict, init=False)
     outlet_hold_up_mass_kg: float | None = field(default=None, init=False)
+    mixer_states: dict[float, KITOutletMixerState] = field(default_factory=dict, init=False)
+    mixer_largest_energy_residual_j: float | None = field(default=None, init=False)
 
 
 @dataclass(slots=True)
@@ -1462,24 +1466,34 @@ def solve_kit_water_transient(
             initial_separator = (1.0 - fraction) * left + fraction * right
         separator_temperatures = np.full((layer_count, heater_cell_count, 6, _SEPARATOR_CELLS), initial_separator, dtype=float)
     outlet_temperature = mixed_outlet = float(temperature[grid.bulk_nodes[-1]])
+    outlet_transport = None
+    outlet_mixer = None
+    if _sensor_run is not None and _sensor_run.outlet_hold_up_volume_m3 is not None:
+        mass = real(initial_properties.density_kg_m3 * _sensor_run.outlet_hold_up_volume_m3, "outlet_hold_up_volume_m3")
+        _sensor_run.outlet_hold_up_mass_kg = mass
+        if _sensor_run.outlet_mixer is None:
+            outlet_transport = _OutletTransport(mass, isobar.enthalpy_at_temperature(outlet_temperature))
+        else:
+            outlet_mixer = _ThermalOutletMixer(
+                _sensor_run.outlet_mixer, mass, isobar, ambient, outlet_temperature, import_module("scipy.optimize").brentq,
+            )
+            mixed_outlet = isobar.temperature_at_enthalpy(outlet_mixer.initial_enthalpy)
+            _sensor_run.mixer_largest_energy_residual_j = 0.0
     temperature_probes = {}
     if _sensor_run is not None:
         for name, configured in _sensor_run.probes.items():
             read = (None if configured.field in (_MIXED_OUTLET_FIELD, "outlet_temperature_k")
                     else _temperature_reader(np, grid, geometry, n, configured, cells_per_piece, heater_probe_projection))
             signal = initial
-            if initial_temperature_profiles is not None:
+            if configured.field == _MIXED_OUTLET_FIELD:
+                signal = mixed_outlet
+            elif initial_temperature_profiles is not None:
                 signal = outlet_temperature if read is None else read(temperature, modes, heater_temperatures[-1])
             equilibrium = configured.equilibrium_temperature(signal)
             temperature_probes[name] = _FilteredTemperature(
                 configured, read,
                 equilibrium, equilibrium if configured.initial_temperature_k is None else configured.initial_temperature_k,
             )
-    outlet_transport = None
-    if _sensor_run is not None and _sensor_run.outlet_hold_up_volume_m3 is not None:
-        mass = real(initial_properties.density_kg_m3 * _sensor_run.outlet_hold_up_volume_m3, "outlet_hold_up_volume_m3")
-        outlet_transport = _OutletTransport(mass, isobar.enthalpy_at_temperature(outlet_temperature))
-        _sensor_run.outlet_hold_up_mass_kg = mass
     contact_powers = np.zeros((heater_cell_count, 6))
     piece_powers = np.zeros((piece_count, 6))
     cell_powers = np.zeros_like(contact_powers)
@@ -1669,8 +1683,10 @@ def solve_kit_water_transient(
             frames.append(frame)
             if _sensor_run is not None:
                 _sensor_run.output[time] = {name: probe.value for name, probe in temperature_probes.items()}
-                if outlet_transport is not None:
+                if outlet_transport is not None or outlet_mixer is not None:
                     _sensor_run.mixed_outlet_k[time] = mixed_outlet
+                if outlet_mixer is not None:
+                    _sensor_run.mixer_states[time] = outlet_mixer.sample()
             maximum_residual = max(maximum_residual, abs(frame.energy_residual_j))
         prev_pressure = {}
         if _pressure_run is not None:
@@ -1806,6 +1822,13 @@ def solve_kit_water_transient(
                 mixed_enthalpy = (outlet_transport.advance_parcels(outgoing) if outgoing
                                   else outlet_transport.advance(step_stage.mass_flow_kg_s * dt, float(enthalpies[-1])))
                 mixed_outlet = isobar.temperature_at_enthalpy(mixed_enthalpy)
+            elif outlet_mixer is not None:
+                assert _sensor_run is not None
+                moved_mass = step_stage.mass_flow_kg_s * dt if implicit_advection else first_mass + second_mass
+                # Transfer the same integrated enthalpy leaving the nickel energy balance.
+                mixed_inlet_h = inlet_enthalpy + (dt * flowing + remap_energy) / moved_mass
+                mixed_outlet = isobar.temperature_at_enthalpy(outlet_mixer.advance(dt, moved_mass, mixed_inlet_h))
+                _sensor_run.mixer_largest_energy_residual_j = outlet_mixer.largest_residual_j
             for probe in temperature_probes.values():
                 if probe.read is not None:
                     signal = probe.read(temperature, modes, heater_temperatures[-1])

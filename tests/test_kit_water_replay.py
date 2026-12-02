@@ -12,6 +12,7 @@ from math import cos, exp, log10, pi, sin, sqrt
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
+from rocket_propulsion.heat_transfer.kit_outlet_mixer import KITOutletMixer, _ThermalOutletMixer
 from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
     KITPressureSensorResponse,
     _FilteredPressure,
@@ -217,6 +218,77 @@ class ReplayAdmissionTests(unittest.TestCase):
             with self.subTest(volume=volume), self.assertRaises(InputError) as raised:
                 replay_kit_water(rows, duration_s=1.0, electrical_heater=_ASSEMBLY, outlet_hold_up_volume_m3=volume)
             self.assertEqual(raised.exception.field, "outlet_hold_up_volume_m3")
+
+    def test_thermal_mixer_matches_the_implicit_two_capacity_balance(self) -> None:
+        import numpy as np
+        from scipy.optimize import brentq
+
+        isobar = wall_fluid_isobar("water", 150000.0)
+        inlet, initial, ambient = 291.4, 291.0, 290.9
+        water_mass, metal_capacity, water_rate, air_rate = 0.06, 35.0, 18.0, 5.0
+        dt, flow = 0.25, 0.12
+        config = KITOutletMixer(metal_capacity, water_rate, air_rate, axial_cells=1)
+        model = _ThermalOutletMixer(config, water_mass, isobar, ambient, initial, brentq)
+        h_in = isobar.enthalpy_at_temperature(inlet)
+        h_initial = isobar.enthalpy_at_temperature(initial)
+        cp = (h_in - h_initial) / (inlet - initial)
+        water_capacity = water_mass * cp
+        matrix = np.array([[water_capacity / dt + flow * cp + water_rate, -water_rate],
+                           [-water_rate, metal_capacity / dt + water_rate + air_rate]])
+        expected = np.zeros(2)
+        for _ in range(12):
+            expected = np.linalg.solve(matrix, [
+                water_capacity / dt * expected[0] + flow * cp * (inlet - initial),
+                metal_capacity / dt * expected[1] + air_rate * (ambient - initial),
+            ])
+            actual_h = model.advance(dt, flow * dt, h_in)
+            self.assertAlmostEqual(actual_h, h_initial + cp * expected[0], places=8)
+            self.assertAlmostEqual(model.sample().metal_temperature_k[0], initial + expected[1], places=11)
+        self.assertLess(model.largest_residual_j, 1e-8)
+
+    def test_thermal_mixer_replay_closes_calorimetry_at_the_measured_boundary(self) -> None:
+        channel = MIXED_OUTLET_CHANNEL
+        times = (0.0, 0.5, 1.0, 4.0, 4.5)
+        inputs = _inputs() + [KITTelemetrySample(4.5, DRIVER_CHANNELS[1], 0.145)]
+        samples = inputs + [KITTelemetrySample(time, observation, temperature) for time in times
+                            for observation, temperature in ((channel, 298.0), (_OUTLET, 303.0))]
+        payload = {
+            "duration_s": 4.5, "time_step_s": 0.25, "axial_cells": 8, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "mass_flow_interpolation": "linear",
+            "ambient_temperature_k": 285.0, "initial_temperature_profiles": {"water_axial": [[0.0, 303.0]]},
+            "samples": [asdict(sample) for sample in samples], "maximum_calorimetry_gap_s": 0.6,
+            "outlet_mixer": {"metal_heat_capacity_j_k": 180.0, "water_to_metal_conductance_w_k": 25.0,
+                             "metal_to_ambient_conductance_w_k": 4.0, "axial_cells": 3,
+                             "initial_water_temperature_k": 298.0, "initial_metal_temperature_k": 294.0},
+            "temperature_sensor_response": {channel: {"time_constant_s": 0.4}}, "include_diagnostics": True,
+        }
+        with self.assertRaisesRegex(InputError, "Specify the installed liquid volume"):
+            dispatch_calculation(_ENDPOINT, payload)
+        for advection in ("implicit_upwind", "limited_remap", "superbee_remap"):
+            with self.subTest(advection=advection):
+                report = dispatch_calculation(_ENDPOINT, payload | {
+                    "advection_scheme": advection, "outlet_hold_up_volume_m3": 0.00016,
+                    "outlet_temperature_model": "cell_average" if advection == "implicit_upwind" else "advected_face",
+                })
+                outlet = report["outlet_transport"]
+                self.assertEqual(outlet["mixer_state_at_comparison_start"]["water_temperature_k"], [298.0] * 3)
+                self.assertEqual(outlet["mixer_state_at_comparison_start"]["metal_temperature_k"], [294.0] * 3)
+                indication = next(item for item in report["channels"] if item["channel"] == channel)
+                self.assertAlmostEqual(indication["points"][0]["predicted"], 298.0, places=10)
+                self.assertLess(outlet["largest_mixer_energy_residual_j"], 1e-7)
+                self.assertGreater(outlet["final_mixer_state"]["ambient_loss_j"], 0.0)
+                ledgers = {item["outlet_channel"]: item for item in report["recorded_calorimetry"]}
+                ledger = ledgers[channel]
+                self.assertEqual(ledger["included_intervals"], [[0.0, 0.5], [0.5, 1.0], [4.0, 4.5]])
+                full = ledger["post_mixer_model"]
+                balance = (full["modeled_electrical_energy_j"] - full["modeled_water_enthalpy_gain_j"]
+                           - full["modeled_storage_change_j"] - full["modeled_ambient_loss_j"])
+                self.assertAlmostEqual(balance, full["modeled_balance_residual_j"], places=8)
+                self.assertLess(abs(balance), 1e-6)
+                self.assertIsNone(ledger["nickel_model"])
+                self.assertNotEqual(full["modeled_water_enthalpy_gain_j"],
+                                    ledgers[_OUTLET]["nickel_model"]["modeled_water_enthalpy_gain_j"])
+                self.assertEqual(report["diagnostics"]["frames"][-1]["outlet_mixer_state"], outlet["final_mixer_state"])
 
     def test_prehistory_requires_earliest_drivers_checks_hold_age_and_preserves_precision(self) -> None:
         observation = KITTelemetrySample(0.5, _OUTLET, 291.0)

@@ -27,6 +27,7 @@ from rocket_propulsion.heat_transfer import (
     conduction,
     convection,
     kit_heater,
+    kit_outlet_mixer,
     kit_water_replay,
     kit_water_rig,
     kit_water_transient,
@@ -501,11 +502,21 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Supply pressure frequency and damping, with optional initial pressure, rate and transport delay.",
                              field="pressure_sensor_response")
         pressure_responses[channel] = kit_water_replay.KITPressureSensorResponse(**response)
+    mixer = None
+    if "outlet_mixer" in payload:
+        raw = payload["outlet_mixer"]
+        required = {"metal_heat_capacity_j_k", "water_to_metal_conductance_w_k"}
+        optional = {"axial_cells", "metal_to_ambient_conductance_w_k", "initial_water_temperature_k", "initial_metal_temperature_k"}
+        if not isinstance(raw, dict) or not required <= raw.keys() or raw.keys() - required - optional:
+            raise InputError("Supply outlet mixer metal capacity and water-side conductance, with optional cells, ambient conductance "
+                             "and initial temperatures.", field="outlet_mixer")
+        mixer = kit_outlet_mixer.KITOutletMixer(**raw)
     report = kit_water_replay.replay_kit_water(
         samples, duration_s=_positive(payload, "duration_s", 0.0), electrical_heater=_kit_heater_controls(payload),
         source=_text(payload, "source", "Unspecified"), time_origin_s=_number(payload, "time_origin_s", 0.0),
         prehistory_duration_s=_number(payload, "prehistory_duration_s", 0.0),
         outlet_hold_up_volume_m3=_positive(payload, "outlet_hold_up_volume_m3", 0.0) if "outlet_hold_up_volume_m3" in payload else None,
+        outlet_mixer=mixer,
         maximum_calorimetry_gap_s=_positive(payload, "maximum_calorimetry_gap_s", 0.0) if "maximum_calorimetry_gap_s" in payload else None,
         clock_offsets_s=clock_offsets,
         temperature_sensor_response=responses,

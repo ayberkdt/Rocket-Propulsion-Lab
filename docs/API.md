@@ -550,6 +550,11 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
 | `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O along A/A*) and the ODE → delivered Isp chain |
 
+KIT replay accepts an optional `outlet_mixer` object with metal heat
+capacity and water-side conductance. Use it with `outlet_hold_up_volume_m3`
+to predict the temperature and energy balance at the post-mixer probes.
+[Mixer thermal storage](KIT_WATER_REPLAY.md#mixer-thermal-storage)
+
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
 as a shared value or `heater_contact_resistances_by_sector_m2_k_w` as six
 values in sector order. Resistance units are m²·K/W. In both electrical

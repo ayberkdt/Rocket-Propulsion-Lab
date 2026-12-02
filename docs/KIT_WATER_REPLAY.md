@@ -208,6 +208,34 @@ post-mixer temperature at comparison time zero. Apply the optional sensor
 response to the new channel to compare the indicated temperature. The original
 nickel outlet channel and its energy balance remain separate.
 
+#### Mixer thermal storage
+
+Supply `outlet_mixer` together with the installed liquid volume to model
+heat storage and exchange between the nickel outlet and the measurement
+plane. Required entries are `metal_heat_capacity_j_k` and
+`water_to_metal_conductance_w_k`, both for the whole path. Optional entries
+are `metal_to_ambient_conductance_w_k`, `axial_cells` (1–24, default 6),
+`initial_water_temperature_k`, and `initial_metal_temperature_k`. The
+initial water defaults to the nickel outlet at simulation start and the
+initial metal defaults to the mixer water. Prehistory advances both states.
+The room uses `ambient_temperature_k`.
+
+Each axial cell stores water enthalpy and metal sensible heat. The solver
+uses the actual mass and enthalpy transferred by the nickel time step and
+solves advection, water–metal exchange and metal–ambient exchange together.
+The cell count controls the amount of residence-time spread represented by
+the model. The installed liquid volume, thermal capacity and exchange
+conductances require independent measurements or estimates. The catalogue's
+mixer identifier gives the hardware family and element count, while the
+model cells represent a reduced axial balance.
+
+`outlet_transport` reports mixer states at comparison start and finish.
+Mixing-path enthalpy terms are relative to its initial water enthalpy.
+`include_diagnostics` adds `outlet_mixer_state` at aligned observations.
+With calorimetry enabled, a matched `post_mixer_model` balance includes
+the tube and mixer over the accepted post-mixer observation intervals.
+[Outlet pulse V&V](../verification/kit_water_outlet_mixer/summary.md)
+
 ## Temperature sensor response
 
 Add `temperature_sensor_response` to the JSON settings for any recorded outlet,

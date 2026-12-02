@@ -1,0 +1,1880 @@
+{
+  "worksheet_row": 60,
+  "inlet_k": 298.1087839839381,
+  "mass_flow_kg_s": 0.0467419567232928,
+  "runs": [
+    {
+      "case": "Plug",
+      "time_step_s": 0.125,
+      "peak_rise_k": 3.0874948077448607,
+      "peak_time_s": 26.5,
+      "outlet_transport": {
+        "liquid_volume_m3": 0.00016,
+        "water_inventory_kg": 0.1595326702820898,
+        "initial_flow_residence_time_s": 3.413050746388422,
+        "temperature_at_comparison_start_k": 298.1087839839381,
+        "thermal_mixer": null,
+        "mixer_state_at_comparison_start": null,
+        "final_mixer_state": null,
+        "largest_mixer_energy_residual_j": null
+      },
+      "post_mixer_energy": null,
+      "traces": [
+        {
+          "time_s": 0.0,
+          "nickel_temperature_k": 298.1087839839381,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 0.5,
+          "nickel_temperature_k": 298.10878398393794,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 1.0,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 1.5,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 2.0,
+          "nickel_temperature_k": 298.10878398393845,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 2.5,
+          "nickel_temperature_k": 298.1087839839388,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 3.0,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 3.5,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.10878398393805
+        },
+        {
+          "time_s": 4.0,
+          "nickel_temperature_k": 298.10878398394124,
+          "mixed_temperature_k": 298.10878398393794
+        },
+        {
+          "time_s": 4.5,
+          "nickel_temperature_k": 298.10878398423245,
+          "mixed_temperature_k": 298.108783983938
+        },
+        {
+          "time_s": 5.0,
+          "nickel_temperature_k": 298.1087840042267,
+          "mixed_temperature_k": 298.108783983938
+        },
+        {
+          "time_s": 5.5,
+          "nickel_temperature_k": 298.10878464192103,
+          "mixed_temperature_k": 298.10878398393857
+        },
+        {
+          "time_s": 6.0,
+          "nickel_temperature_k": 298.1087911132164,
+          "mixed_temperature_k": 298.1087839839389
+        },
+        {
+          "time_s": 6.5,
+          "nickel_temperature_k": 298.1088193799494,
+          "mixed_temperature_k": 298.1087839839389
+        },
+        {
+          "time_s": 7.0,
+          "nickel_temperature_k": 298.1088946287012,
+          "mixed_temperature_k": 298.108783983939
+        },
+        {
+          "time_s": 7.5,
+          "nickel_temperature_k": 298.1090448501253,
+          "mixed_temperature_k": 298.1087839839473
+        },
+        {
+          "time_s": 8.0,
+          "nickel_temperature_k": 298.1092969120288,
+          "mixed_temperature_k": 298.10878398481844
+        },
+        {
+          "time_s": 8.5,
+          "nickel_temperature_k": 298.1096768724123,
+          "mixed_temperature_k": 298.1087840373713
+        },
+        {
+          "time_s": 9.0,
+          "nickel_temperature_k": 298.1101976981239,
+          "mixed_temperature_k": 298.10878529929727
+        },
+        {
+          "time_s": 9.5,
+          "nickel_temperature_k": 298.11075764729827,
+          "mixed_temperature_k": 298.10879525976003
+        },
+        {
+          "time_s": 10.0,
+          "nickel_temperature_k": 298.1107422094369,
+          "mixed_temperature_k": 298.10883269872903
+        },
+        {
+          "time_s": 10.5,
+          "nickel_temperature_k": 298.1064254796794,
+          "mixed_temperature_k": 298.1089240747472
+        },
+        {
+          "time_s": 11.0,
+          "nickel_temperature_k": 298.09616806820077,
+          "mixed_temperature_k": 298.10909725859386
+        },
+        {
+          "time_s": 11.5,
+          "nickel_temperature_k": 298.0894993894124,
+          "mixed_temperature_k": 298.10937894371204
+        },
+        {
+          "time_s": 12.0,
+          "nickel_temperature_k": 298.09282146331054,
+          "mixed_temperature_k": 298.10979441532214
+        },
+        {
+          "time_s": 12.5,
+          "nickel_temperature_k": 298.3655054777839,
+          "mixed_temperature_k": 298.11034394004827
+        },
+        {
+          "time_s": 13.0,
+          "nickel_temperature_k": 299.26204417253206,
+          "mixed_temperature_k": 298.1108541022189
+        },
+        {
+          "time_s": 13.5,
+          "nickel_temperature_k": 300.27898135621564,
+          "mixed_temperature_k": 298.1103516299754
+        },
+        {
+          "time_s": 14.0,
+          "nickel_temperature_k": 300.7498184749672,
+          "mixed_temperature_k": 298.1038498420573
+        },
+        {
+          "time_s": 14.5,
+          "nickel_temperature_k": 300.85439269628927,
+          "mixed_temperature_k": 298.0942915925421
+        },
+        {
+          "time_s": 15.0,
+          "nickel_temperature_k": 300.85356451446313,
+          "mixed_temperature_k": 298.08820971078416
+        },
+        {
+          "time_s": 15.5,
+          "nickel_temperature_k": 300.8542865184492,
+          "mixed_temperature_k": 298.1075928715437
+        },
+        {
+          "time_s": 16.0,
+          "nickel_temperature_k": 300.87217774168715,
+          "mixed_temperature_k": 298.5375305367144
+        },
+        {
+          "time_s": 16.5,
+          "nickel_temperature_k": 300.89806394584025,
+          "mixed_temperature_k": 299.53375372426007
+        },
+        {
+          "time_s": 17.0,
+          "nickel_temperature_k": 300.9240678767661,
+          "mixed_temperature_k": 300.45488630836223
+        },
+        {
+          "time_s": 17.5,
+          "nickel_temperature_k": 300.94782482912603,
+          "mixed_temperature_k": 300.7965036100891
+        },
+        {
+          "time_s": 18.0,
+          "nickel_temperature_k": 300.96937752198056,
+          "mixed_temperature_k": 300.8575290041304
+        },
+        {
+          "time_s": 18.5,
+          "nickel_temperature_k": 300.9892374997967,
+          "mixed_temperature_k": 300.8521160259462
+        },
+        {
+          "time_s": 19.0,
+          "nickel_temperature_k": 301.00814553414017,
+          "mixed_temperature_k": 300.8573926599104
+        },
+        {
+          "time_s": 19.5,
+          "nickel_temperature_k": 301.02665281471974,
+          "mixed_temperature_k": 300.8783134921
+        },
+        {
+          "time_s": 20.0,
+          "nickel_temperature_k": 301.04477449016906,
+          "mixed_temperature_k": 300.90472145578985
+        },
+        {
+          "time_s": 20.5,
+          "nickel_temperature_k": 301.0621165518943,
+          "mixed_temperature_k": 300.9302323083539
+        },
+        {
+          "time_s": 21.0,
+          "nickel_temperature_k": 301.0771876331156,
+          "mixed_temperature_k": 300.9534040871165
+        },
+        {
+          "time_s": 21.5,
+          "nickel_temperature_k": 301.0890445562799,
+          "mixed_temperature_k": 300.97447469563116
+        },
+        {
+          "time_s": 22.0,
+          "nickel_temperature_k": 301.1051003081955,
+          "mixed_temperature_k": 300.99402448410007
+        },
+        {
+          "time_s": 22.5,
+          "nickel_temperature_k": 301.1371627449748,
+          "mixed_temperature_k": 301.01279987529995
+        },
+        {
+          "time_s": 23.0,
+          "nickel_temperature_k": 301.18920813074396,
+          "mixed_temperature_k": 301.03122972728954
+        },
+        {
+          "time_s": 23.5,
+          "nickel_temperature_k": 301.1811160851892,
+          "mixed_temperature_k": 301.0492067225443
+        },
+        {
+          "time_s": 24.0,
+          "nickel_temperature_k": 301.1159708842504,
+          "mixed_temperature_k": 301.06620165831475
+        },
+        {
+          "time_s": 24.5,
+          "nickel_temperature_k": 300.87051658104275,
+          "mixed_temperature_k": 301.080346762289
+        },
+        {
+          "time_s": 25.0,
+          "nickel_temperature_k": 299.988991677796,
+          "mixed_temperature_k": 301.0921744395153
+        },
+        {
+          "time_s": 25.5,
+          "nickel_temperature_k": 299.0025643838314,
+          "mixed_temperature_k": 301.1112721924913
+        },
+        {
+          "time_s": 26.0,
+          "nickel_temperature_k": 298.6554054879457,
+          "mixed_temperature_k": 301.1495738907812
+        },
+        {
+          "time_s": 26.5,
+          "nickel_temperature_k": 298.5586341575264,
+          "mixed_temperature_k": 301.19627879168297
+        },
+        {
+          "time_s": 27.0,
+          "nickel_temperature_k": 298.523812019723,
+          "mixed_temperature_k": 301.16819339713925
+        },
+        {
+          "time_s": 27.5,
+          "nickel_temperature_k": 298.5056739367145,
+          "mixed_temperature_k": 301.0900372380642
+        },
+        {
+          "time_s": 28.0,
+          "nickel_temperature_k": 298.4896751163669,
+          "mixed_temperature_k": 300.7133675021867
+        },
+        {
+          "time_s": 28.5,
+          "nickel_temperature_k": 298.47306178374686,
+          "mixed_temperature_k": 299.69147129573935
+        },
+        {
+          "time_s": 29.0,
+          "nickel_temperature_k": 298.45662849855273,
+          "mixed_temperature_k": 298.8700184011589
+        },
+        {
+          "time_s": 29.5,
+          "nickel_temperature_k": 298.44135735974237,
+          "mixed_temperature_k": 298.6196298790043
+        },
+        {
+          "time_s": 30.0,
+          "nickel_temperature_k": 298.42778890372904,
+          "mixed_temperature_k": 298.546939438206
+        },
+        {
+          "time_s": 30.5,
+          "nickel_temperature_k": 298.41596611291425,
+          "mixed_temperature_k": 298.5185305310955
+        },
+        {
+          "time_s": 31.0,
+          "nickel_temperature_k": 298.40507786294063,
+          "mixed_temperature_k": 298.5017128326189
+        },
+        {
+          "time_s": 31.5,
+          "nickel_temperature_k": 298.3942625115736,
+          "mixed_temperature_k": 298.4855642203245
+        },
+        {
+          "time_s": 32.0,
+          "nickel_temperature_k": 298.38335422834876,
+          "mixed_temperature_k": 298.46889364677895
+        },
+        {
+          "time_s": 32.5,
+          "nickel_temperature_k": 298.37262851460224,
+          "mixed_temperature_k": 298.45267093742484
+        },
+        {
+          "time_s": 33.0,
+          "nickel_temperature_k": 298.3624786358066,
+          "mixed_temperature_k": 298.43779553304967
+        },
+        {
+          "time_s": 33.5,
+          "nickel_temperature_k": 298.3531106547004,
+          "mixed_temperature_k": 298.4246861254568
+        },
+        {
+          "time_s": 34.0,
+          "nickel_temperature_k": 298.3444155234168,
+          "mixed_temperature_k": 298.41320076032036
+        },
+        {
+          "time_s": 34.5,
+          "nickel_temperature_k": 298.33611332790315,
+          "mixed_temperature_k": 298.4023843847882
+        },
+        {
+          "time_s": 35.0,
+          "nickel_temperature_k": 298.32810999047996,
+          "mixed_temperature_k": 298.3915385712678
+        },
+        {
+          "time_s": 35.5,
+          "nickel_temperature_k": 298.3204545413251,
+          "mixed_temperature_k": 298.3806395994084
+        },
+        {
+          "time_s": 36.0,
+          "nickel_temperature_k": 298.31321355049386,
+          "mixed_temperature_k": 298.37002434306606
+        },
+        {
+          "time_s": 36.5,
+          "nickel_temperature_k": 298.3063840776681,
+          "mixed_temperature_k": 298.3600606644855
+        },
+        {
+          "time_s": 37.0,
+          "nickel_temperature_k": 298.2999027715699,
+          "mixed_temperature_k": 298.35088633943866
+        },
+        {
+          "time_s": 37.5,
+          "nickel_temperature_k": 298.2937137831336,
+          "mixed_temperature_k": 298.3423103588199
+        },
+        {
+          "time_s": 38.0,
+          "nickel_temperature_k": 298.2878068500827,
+          "mixed_temperature_k": 298.33408407414623
+        },
+        {
+          "time_s": 38.5,
+          "nickel_temperature_k": 298.2821953653043,
+          "mixed_temperature_k": 298.32616025242424
+        },
+        {
+          "time_s": 39.0,
+          "nickel_temperature_k": 298.2768780314953,
+          "mixed_temperature_k": 298.31860409164796
+        },
+        {
+          "time_s": 39.5,
+          "nickel_temperature_k": 298.2718294333318,
+          "mixed_temperature_k": 298.3114694640056
+        },
+        {
+          "time_s": 40.0,
+          "nickel_temperature_k": 298.2670202125055,
+          "mixed_temperature_k": 298.3047339578414
+        }
+      ]
+    },
+    {
+      "case": "Adiabatic cells",
+      "time_step_s": 0.125,
+      "peak_rise_k": 2.990033879747102,
+      "peak_time_s": 25.0,
+      "outlet_transport": {
+        "liquid_volume_m3": 0.00016,
+        "water_inventory_kg": 0.1595326702820898,
+        "initial_flow_residence_time_s": 3.413050746388422,
+        "temperature_at_comparison_start_k": 298.1087839839381,
+        "thermal_mixer": {
+          "metal_heat_capacity_j_k": 180.0,
+          "water_to_metal_conductance_w_k": 0.0,
+          "metal_to_ambient_conductance_w_k": 0.0,
+          "axial_cells": 6,
+          "initial_water_temperature_k": null,
+          "initial_metal_temperature_k": null
+        },
+        "mixer_state_at_comparison_start": {
+          "water_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "metal_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "inlet_excess_enthalpy_j": 0.0,
+          "outlet_excess_enthalpy_j": 0.0,
+          "stored_water_energy_j": 0.0,
+          "stored_metal_energy_j": 0.0,
+          "ambient_loss_j": 0.0,
+          "energy_residual_j": 0.0
+        },
+        "final_mixer_state": {
+          "water_temperature_k": [
+            298.2725227244479,
+            298.27854624056187,
+            298.28494151970597,
+            298.29173055828625,
+            298.2989378292393,
+            298.3065931279166
+          ],
+          "metal_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "inlet_excess_enthalpy_j": 7587.344081688695,
+          "outlet_excess_enthalpy_j": 7467.224097274215,
+          "stored_water_energy_j": 120.1199844144836,
+          "stored_metal_energy_j": 0.0,
+          "ambient_loss_j": 0.0,
+          "energy_residual_j": -3.282707439211663e-12
+        },
+        "largest_mixer_energy_residual_j": 5.101696842757519e-12
+      },
+      "post_mixer_energy": {
+        "modeled_electrical_energy_j": 0.0,
+        "modeled_water_enthalpy_gain_j": -4256.61862627507,
+        "modeled_storage_change_j": 4256.618626285251,
+        "modeled_ambient_loss_j": 0.0,
+        "modeled_balance_residual_j": -1.0180983167629165e-08
+      },
+      "traces": [
+        {
+          "time_s": 0.0,
+          "nickel_temperature_k": 298.1087839839381,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 0.5,
+          "nickel_temperature_k": 298.10878398393794,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 1.0,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 1.5,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 2.0,
+          "nickel_temperature_k": 298.10878398393845,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 2.5,
+          "nickel_temperature_k": 298.1087839839388,
+          "mixed_temperature_k": 298.10878398393805
+        },
+        {
+          "time_s": 3.0,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.10878398393805
+        },
+        {
+          "time_s": 3.5,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 4.0,
+          "nickel_temperature_k": 298.10878398394124,
+          "mixed_temperature_k": 298.10878398393817
+        },
+        {
+          "time_s": 4.5,
+          "nickel_temperature_k": 298.10878398423245,
+          "mixed_temperature_k": 298.10878398393834
+        },
+        {
+          "time_s": 5.0,
+          "nickel_temperature_k": 298.1087840042267,
+          "mixed_temperature_k": 298.1087839839426
+        },
+        {
+          "time_s": 5.5,
+          "nickel_temperature_k": 298.10878464192103,
+          "mixed_temperature_k": 298.1087839841723
+        },
+        {
+          "time_s": 6.0,
+          "nickel_temperature_k": 298.1087911132164,
+          "mixed_temperature_k": 298.1087839901139
+        },
+        {
+          "time_s": 6.5,
+          "nickel_temperature_k": 298.1088193799494,
+          "mixed_temperature_k": 298.1087840613215
+        },
+        {
+          "time_s": 7.0,
+          "nickel_temperature_k": 298.1088946287012,
+          "mixed_temperature_k": 298.1087845346046
+        },
+        {
+          "time_s": 7.5,
+          "nickel_temperature_k": 298.1090448501253,
+          "mixed_temperature_k": 298.10878659180304
+        },
+        {
+          "time_s": 8.0,
+          "nickel_temperature_k": 298.1092969120288,
+          "mixed_temperature_k": 298.1087931666991
+        },
+        {
+          "time_s": 8.5,
+          "nickel_temperature_k": 298.1096768724123,
+          "mixed_temperature_k": 298.1088099167795
+        },
+        {
+          "time_s": 9.0,
+          "nickel_temperature_k": 298.1101976981239,
+          "mixed_temperature_k": 298.1088459023445
+        },
+        {
+          "time_s": 9.5,
+          "nickel_temperature_k": 298.11075764729827,
+          "mixed_temperature_k": 298.10891367937467
+        },
+        {
+          "time_s": 10.0,
+          "nickel_temperature_k": 298.1107422094369,
+          "mixed_temperature_k": 298.10902785370496
+        },
+        {
+          "time_s": 10.5,
+          "nickel_temperature_k": 298.1064254796794,
+          "mixed_temperature_k": 298.1091969180029
+        },
+        {
+          "time_s": 11.0,
+          "nickel_temperature_k": 298.09616806820077,
+          "mixed_temperature_k": 298.10938342781924
+        },
+        {
+          "time_s": 11.5,
+          "nickel_temperature_k": 298.0894993894124,
+          "mixed_temperature_k": 298.1094053202227
+        },
+        {
+          "time_s": 12.0,
+          "nickel_temperature_k": 298.09282146331054,
+          "mixed_temperature_k": 298.1089220854981
+        },
+        {
+          "time_s": 12.5,
+          "nickel_temperature_k": 298.3655054777839,
+          "mixed_temperature_k": 298.1077052892304
+        },
+        {
+          "time_s": 13.0,
+          "nickel_temperature_k": 299.26204417253206,
+          "mixed_temperature_k": 298.10761730430073
+        },
+        {
+          "time_s": 13.5,
+          "nickel_temperature_k": 300.27898135621564,
+          "mixed_temperature_k": 298.1204737543929
+        },
+        {
+          "time_s": 14.0,
+          "nickel_temperature_k": 300.7498184749672,
+          "mixed_temperature_k": 298.1755741293952
+        },
+        {
+          "time_s": 14.5,
+          "nickel_temperature_k": 300.85439269628927,
+          "mixed_temperature_k": 298.3093471221429
+        },
+        {
+          "time_s": 15.0,
+          "nickel_temperature_k": 300.85356451446313,
+          "mixed_temperature_k": 298.5400836258437
+        },
+        {
+          "time_s": 15.5,
+          "nickel_temperature_k": 300.8542865184492,
+          "mixed_temperature_k": 298.85363258400116
+        },
+        {
+          "time_s": 16.0,
+          "nickel_temperature_k": 300.87217774168715,
+          "mixed_temperature_k": 299.2114501766107
+        },
+        {
+          "time_s": 16.5,
+          "nickel_temperature_k": 300.89806394584025,
+          "mixed_temperature_k": 299.5696089364826
+        },
+        {
+          "time_s": 17.0,
+          "nickel_temperature_k": 300.9240678767661,
+          "mixed_temperature_k": 299.89412634962923
+        },
+        {
+          "time_s": 17.5,
+          "nickel_temperature_k": 300.94782482912603,
+          "mixed_temperature_k": 300.16681651337655
+        },
+        {
+          "time_s": 18.0,
+          "nickel_temperature_k": 300.96937752198056,
+          "mixed_temperature_k": 300.3834758099188
+        },
+        {
+          "time_s": 18.5,
+          "nickel_temperature_k": 300.9892374997967,
+          "mixed_temperature_k": 300.5489696420769
+        },
+        {
+          "time_s": 19.0,
+          "nickel_temperature_k": 301.00814553414017,
+          "mixed_temperature_k": 300.6723517654181
+        },
+        {
+          "time_s": 19.5,
+          "nickel_temperature_k": 301.02665281471974,
+          "mixed_temperature_k": 300.76342799010166
+        },
+        {
+          "time_s": 20.0,
+          "nickel_temperature_k": 301.04477449016906,
+          "mixed_temperature_k": 300.8309285893942
+        },
+        {
+          "time_s": 20.5,
+          "nickel_temperature_k": 301.0621165518943,
+          "mixed_temperature_k": 300.88183821702387
+        },
+        {
+          "time_s": 21.0,
+          "nickel_temperature_k": 301.0771876331156,
+          "mixed_temperature_k": 300.9213751745853
+        },
+        {
+          "time_s": 21.5,
+          "nickel_temperature_k": 301.0890445562799,
+          "mixed_temperature_k": 300.9532389279688
+        },
+        {
+          "time_s": 22.0,
+          "nickel_temperature_k": 301.1051003081955,
+          "mixed_temperature_k": 300.9799063793891
+        },
+        {
+          "time_s": 22.5,
+          "nickel_temperature_k": 301.1371627449748,
+          "mixed_temperature_k": 301.00295507901177
+        },
+        {
+          "time_s": 23.0,
+          "nickel_temperature_k": 301.18920813074396,
+          "mixed_temperature_k": 301.02354431828314
+        },
+        {
+          "time_s": 23.5,
+          "nickel_temperature_k": 301.1811160851892,
+          "mixed_temperature_k": 301.0430067646869
+        },
+        {
+          "time_s": 24.0,
+          "nickel_temperature_k": 301.1159708842504,
+          "mixed_temperature_k": 301.06273354822315
+        },
+        {
+          "time_s": 24.5,
+          "nickel_temperature_k": 300.87051658104275,
+          "mixed_temperature_k": 301.0826138634017
+        },
+        {
+          "time_s": 25.0,
+          "nickel_temperature_k": 299.988991677796,
+          "mixed_temperature_k": 301.0988178636852
+        },
+        {
+          "time_s": 25.5,
+          "nickel_temperature_k": 299.0025643838314,
+          "mixed_temperature_k": 301.0981618086739
+        },
+        {
+          "time_s": 26.0,
+          "nickel_temperature_k": 298.6554054879457,
+          "mixed_temperature_k": 301.0515955873803
+        },
+        {
+          "time_s": 26.5,
+          "nickel_temperature_k": 298.5586341575264,
+          "mixed_temperature_k": 300.92516770163115
+        },
+        {
+          "time_s": 27.0,
+          "nickel_temperature_k": 298.523812019723,
+          "mixed_temperature_k": 300.70480632281516
+        },
+        {
+          "time_s": 27.5,
+          "nickel_temperature_k": 298.5056739367145,
+          "mixed_temperature_k": 300.40714826607524
+        },
+        {
+          "time_s": 28.0,
+          "nickel_temperature_k": 298.4896751163669,
+          "mixed_temperature_k": 300.06948765237917
+        },
+        {
+          "time_s": 28.5,
+          "nickel_temperature_k": 298.47306178374686,
+          "mixed_temperature_k": 299.7323310804192
+        },
+        {
+          "time_s": 29.0,
+          "nickel_temperature_k": 298.45662849855273,
+          "mixed_temperature_k": 299.426544607523
+        },
+        {
+          "time_s": 29.5,
+          "nickel_temperature_k": 298.44135735974237,
+          "mixed_temperature_k": 299.16895710604985
+        },
+        {
+          "time_s": 30.0,
+          "nickel_temperature_k": 298.42778890372904,
+          "mixed_temperature_k": 298.9639373527263
+        },
+        {
+          "time_s": 30.5,
+          "nickel_temperature_k": 298.41596611291425,
+          "mixed_temperature_k": 298.8075616607137
+        },
+        {
+          "time_s": 31.0,
+          "nickel_temperature_k": 298.40507786294063,
+          "mixed_temperature_k": 298.6918330910855
+        },
+        {
+          "time_s": 31.5,
+          "nickel_temperature_k": 298.3942625115736,
+          "mixed_temperature_k": 298.60776431037294
+        },
+        {
+          "time_s": 32.0,
+          "nickel_temperature_k": 298.38335422834876,
+          "mixed_temperature_k": 298.5471316477505
+        },
+        {
+          "time_s": 32.5,
+          "nickel_temperature_k": 298.37262851460224,
+          "mixed_temperature_k": 298.5031944012348
+        },
+        {
+          "time_s": 33.0,
+          "nickel_temperature_k": 298.3624786358066,
+          "mixed_temperature_k": 298.47079540947124
+        },
+        {
+          "time_s": 33.5,
+          "nickel_temperature_k": 298.3531106547004,
+          "mixed_temperature_k": 298.4461785542897
+        },
+        {
+          "time_s": 34.0,
+          "nickel_temperature_k": 298.3444155234168,
+          "mixed_temperature_k": 298.4267206760898
+        },
+        {
+          "time_s": 34.5,
+          "nickel_temperature_k": 298.33611332790315,
+          "mixed_temperature_k": 298.410664374351
+        },
+        {
+          "time_s": 35.0,
+          "nickel_temperature_k": 298.32810999047996,
+          "mixed_temperature_k": 298.39687867417183
+        },
+        {
+          "time_s": 35.5,
+          "nickel_temperature_k": 298.3204545413251,
+          "mixed_temperature_k": 298.3846572935053
+        },
+        {
+          "time_s": 36.0,
+          "nickel_temperature_k": 298.31321355049386,
+          "mixed_temperature_k": 298.3735636348711
+        },
+        {
+          "time_s": 36.5,
+          "nickel_temperature_k": 298.3063840776681,
+          "mixed_temperature_k": 298.36332539849565
+        },
+        {
+          "time_s": 37.0,
+          "nickel_temperature_k": 298.2999027715699,
+          "mixed_temperature_k": 298.3537704296258
+        },
+        {
+          "time_s": 37.5,
+          "nickel_temperature_k": 298.2937137831336,
+          "mixed_temperature_k": 298.344789007173
+        },
+        {
+          "time_s": 38.0,
+          "nickel_temperature_k": 298.2878068500827,
+          "mixed_temperature_k": 298.3363099361872
+        },
+        {
+          "time_s": 38.5,
+          "nickel_temperature_k": 298.2821953653043,
+          "mixed_temperature_k": 298.32828428550965
+        },
+        {
+          "time_s": 39.0,
+          "nickel_temperature_k": 298.2768780314953,
+          "mixed_temperature_k": 298.3206752331753
+        },
+        {
+          "time_s": 39.5,
+          "nickel_temperature_k": 298.2718294333318,
+          "mixed_temperature_k": 298.3134530574114
+        },
+        {
+          "time_s": 40.0,
+          "nickel_temperature_k": 298.2670202125055,
+          "mixed_temperature_k": 298.3065931279166
+        }
+      ]
+    },
+    {
+      "case": "Thermal mixer",
+      "time_step_s": 0.125,
+      "peak_rise_k": 2.8415506873865297,
+      "peak_time_s": 25.5,
+      "outlet_transport": {
+        "liquid_volume_m3": 0.00016,
+        "water_inventory_kg": 0.1595326702820898,
+        "initial_flow_residence_time_s": 3.413050746388422,
+        "temperature_at_comparison_start_k": 298.1087839839381,
+        "thermal_mixer": {
+          "metal_heat_capacity_j_k": 180.0,
+          "water_to_metal_conductance_w_k": 25.0,
+          "metal_to_ambient_conductance_w_k": 4.0,
+          "axial_cells": 6,
+          "initial_water_temperature_k": null,
+          "initial_metal_temperature_k": null
+        },
+        "mixer_state_at_comparison_start": {
+          "water_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "metal_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "inlet_excess_enthalpy_j": 0.0,
+          "outlet_excess_enthalpy_j": 0.0,
+          "stored_water_energy_j": 0.0,
+          "stored_metal_energy_j": 0.0,
+          "ambient_loss_j": 0.0,
+          "energy_residual_j": 0.0
+        },
+        "final_mixer_state": {
+          "water_temperature_k": [
+            298.27801956363317,
+            298.2904345964725,
+            298.3041950811817,
+            298.31940435853994,
+            298.3361697075966,
+            298.3546037007256
+          ],
+          "metal_temperature_k": [
+            298.5164497512473,
+            298.5486400829366,
+            298.58287731922843,
+            298.6191865344563,
+            298.6575797692189,
+            298.69805406961916
+          ],
+          "inlet_excess_enthalpy_j": 7587.344081688695,
+          "outlet_excess_enthalpy_j": 7243.314733240654,
+          "stored_water_energy_j": 136.74507753611775,
+          "stored_metal_energy_j": 89.10250869233948,
+          "ambient_loss_j": 118.18176220894058,
+          "energy_residual_j": 1.0642935421856237e-08
+        },
+        "largest_mixer_energy_residual_j": 1.0642935421856237e-08
+      },
+      "post_mixer_energy": {
+        "modeled_electrical_energy_j": 0.0,
+        "modeled_water_enthalpy_gain_j": -4480.52799030863,
+        "modeled_storage_change_j": 4362.346228099224,
+        "modeled_ambient_loss_j": 118.18176220894058,
+        "modeled_balance_residual_j": 4.652349616662832e-10
+      },
+      "traces": [
+        {
+          "time_s": 0.0,
+          "nickel_temperature_k": 298.1087839839381,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 0.5,
+          "nickel_temperature_k": 298.10878398393794,
+          "mixed_temperature_k": 298.1087839839379
+        },
+        {
+          "time_s": 1.0,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.10878398393766
+        },
+        {
+          "time_s": 1.5,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 2.0,
+          "nickel_temperature_k": 298.10878398393845,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 2.5,
+          "nickel_temperature_k": 298.1087839839388,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 3.0,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 3.5,
+          "nickel_temperature_k": 298.1087839839389,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 4.0,
+          "nickel_temperature_k": 298.10878398394124,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 4.5,
+          "nickel_temperature_k": 298.10878398423245,
+          "mixed_temperature_k": 298.1087839839376
+        },
+        {
+          "time_s": 5.0,
+          "nickel_temperature_k": 298.1087840042267,
+          "mixed_temperature_k": 298.1087839839416
+        },
+        {
+          "time_s": 5.5,
+          "nickel_temperature_k": 298.10878464192103,
+          "mixed_temperature_k": 298.1087839841639
+        },
+        {
+          "time_s": 6.0,
+          "nickel_temperature_k": 298.1087911132164,
+          "mixed_temperature_k": 298.10878398989513
+        },
+        {
+          "time_s": 6.5,
+          "nickel_temperature_k": 298.1088193799494,
+          "mixed_temperature_k": 298.10878405826776
+        },
+        {
+          "time_s": 7.0,
+          "nickel_temperature_k": 298.1088946287012,
+          "mixed_temperature_k": 298.1087845104103
+        },
+        {
+          "time_s": 7.5,
+          "nickel_temperature_k": 298.1090448501253,
+          "mixed_temperature_k": 298.1087864656054
+        },
+        {
+          "time_s": 8.0,
+          "nickel_temperature_k": 298.1092969120288,
+          "mixed_temperature_k": 298.108792683234
+        },
+        {
+          "time_s": 8.5,
+          "nickel_temperature_k": 298.1096768724123,
+          "mixed_temperature_k": 298.10880844863783
+        },
+        {
+          "time_s": 9.0,
+          "nickel_temperature_k": 298.1101976981239,
+          "mixed_temperature_k": 298.1088421731282
+        },
+        {
+          "time_s": 9.5,
+          "nickel_temperature_k": 298.11075764729827,
+          "mixed_temperature_k": 298.1089054454346
+        },
+        {
+          "time_s": 10.0,
+          "nickel_temperature_k": 298.1107422094369,
+          "mixed_temperature_k": 298.10901163507094
+        },
+        {
+          "time_s": 10.5,
+          "nickel_temperature_k": 298.1064254796794,
+          "mixed_temperature_k": 298.1091681115038
+        },
+        {
+          "time_s": 11.0,
+          "nickel_temperature_k": 298.09616806820077,
+          "mixed_temperature_k": 298.10933834383775
+        },
+        {
+          "time_s": 11.5,
+          "nickel_temperature_k": 298.0894993894124,
+          "mixed_temperature_k": 298.10934931200563
+        },
+        {
+          "time_s": 12.0,
+          "nickel_temperature_k": 298.09282146331054,
+          "mixed_temperature_k": 298.10888346351544
+        },
+        {
+          "time_s": 12.5,
+          "nickel_temperature_k": 298.3655054777839,
+          "mixed_temperature_k": 298.10774008402575
+        },
+        {
+          "time_s": 13.0,
+          "nickel_temperature_k": 299.26204417253206,
+          "mixed_temperature_k": 298.1077300445715
+        },
+        {
+          "time_s": 13.5,
+          "nickel_temperature_k": 300.27898135621564,
+          "mixed_temperature_k": 298.1201228961437
+        },
+        {
+          "time_s": 14.0,
+          "nickel_temperature_k": 300.7498184749672,
+          "mixed_temperature_k": 298.1724580634095
+        },
+        {
+          "time_s": 14.5,
+          "nickel_temperature_k": 300.85439269628927,
+          "mixed_temperature_k": 298.29820668580106
+        },
+        {
+          "time_s": 15.0,
+          "nickel_temperature_k": 300.85356451446313,
+          "mixed_temperature_k": 298.5129955554647
+        },
+        {
+          "time_s": 15.5,
+          "nickel_temperature_k": 300.8542865184492,
+          "mixed_temperature_k": 298.80214906068636
+        },
+        {
+          "time_s": 16.0,
+          "nickel_temperature_k": 300.87217774168715,
+          "mixed_temperature_k": 299.1293061916834
+        },
+        {
+          "time_s": 16.5,
+          "nickel_temperature_k": 300.89806394584025,
+          "mixed_temperature_k": 299.45446514741224
+        },
+        {
+          "time_s": 17.0,
+          "nickel_temperature_k": 300.9240678767661,
+          "mixed_temperature_k": 299.7477448899408
+        },
+        {
+          "time_s": 17.5,
+          "nickel_temperature_k": 300.94782482912603,
+          "mixed_temperature_k": 299.9940068868938
+        },
+        {
+          "time_s": 18.0,
+          "nickel_temperature_k": 300.96937752198056,
+          "mixed_temperature_k": 300.19067771620905
+        },
+        {
+          "time_s": 18.5,
+          "nickel_temperature_k": 300.9892374997967,
+          "mixed_temperature_k": 300.3428416439754
+        },
+        {
+          "time_s": 19.0,
+          "nickel_temperature_k": 301.00814553414017,
+          "mixed_temperature_k": 300.4588825984387
+        },
+        {
+          "time_s": 19.5,
+          "nickel_temperature_k": 301.02665281471974,
+          "mixed_temperature_k": 300.5474909467083
+        },
+        {
+          "time_s": 20.0,
+          "nickel_temperature_k": 301.04477449016906,
+          "mixed_temperature_k": 300.61618427228217
+        },
+        {
+          "time_s": 20.5,
+          "nickel_temperature_k": 301.0621165518943,
+          "mixed_temperature_k": 300.67084416342044
+        },
+        {
+          "time_s": 21.0,
+          "nickel_temperature_k": 301.0771876331156,
+          "mixed_temperature_k": 300.7157860584449
+        },
+        {
+          "time_s": 21.5,
+          "nickel_temperature_k": 301.0890445562799,
+          "mixed_temperature_k": 300.7540234048127
+        },
+        {
+          "time_s": 22.0,
+          "nickel_temperature_k": 301.1051003081955,
+          "mixed_temperature_k": 300.7875437491476
+        },
+        {
+          "time_s": 22.5,
+          "nickel_temperature_k": 301.1371627449748,
+          "mixed_temperature_k": 300.8175966430045
+        },
+        {
+          "time_s": 23.0,
+          "nickel_temperature_k": 301.18920813074396,
+          "mixed_temperature_k": 300.8451271286042
+        },
+        {
+          "time_s": 23.5,
+          "nickel_temperature_k": 301.1811160851892,
+          "mixed_temperature_k": 300.8713064654854
+        },
+        {
+          "time_s": 24.0,
+          "nickel_temperature_k": 301.1159708842504,
+          "mixed_temperature_k": 300.8973786217633
+        },
+        {
+          "time_s": 24.5,
+          "nickel_temperature_k": 300.87051658104275,
+          "mixed_temperature_k": 300.9231587130939
+        },
+        {
+          "time_s": 25.0,
+          "nickel_temperature_k": 299.988991677796,
+          "mixed_temperature_k": 300.94496850808264
+        },
+        {
+          "time_s": 25.5,
+          "nickel_temperature_k": 299.0025643838314,
+          "mixed_temperature_k": 300.95033467132464
+        },
+        {
+          "time_s": 26.0,
+          "nickel_temperature_k": 298.6554054879457,
+          "mixed_temperature_k": 300.91205633323335
+        },
+        {
+          "time_s": 26.5,
+          "nickel_temperature_k": 298.5586341575264,
+          "mixed_temperature_k": 300.7990663418512
+        },
+        {
+          "time_s": 27.0,
+          "nickel_temperature_k": 298.523812019723,
+          "mixed_temperature_k": 300.59968229679833
+        },
+        {
+          "time_s": 27.5,
+          "nickel_temperature_k": 298.5056739367145,
+          "mixed_temperature_k": 300.33075826237445
+        },
+        {
+          "time_s": 28.0,
+          "nickel_temperature_k": 298.4896751163669,
+          "mixed_temperature_k": 300.0273156660882
+        },
+        {
+          "time_s": 28.5,
+          "nickel_temperature_k": 298.47306178374686,
+          "mixed_temperature_k": 299.72612275500944
+        },
+        {
+          "time_s": 29.0,
+          "nickel_temperature_k": 298.45662849855273,
+          "mixed_temperature_k": 299.4542522070923
+        },
+        {
+          "time_s": 29.5,
+          "nickel_temperature_k": 298.44135735974237,
+          "mixed_temperature_k": 299.2257294878627
+        },
+        {
+          "time_s": 30.0,
+          "nickel_temperature_k": 298.42778890372904,
+          "mixed_temperature_k": 299.04346400451203
+        },
+        {
+          "time_s": 30.5,
+          "nickel_temperature_k": 298.41596611291425,
+          "mixed_temperature_k": 298.90328983735316
+        },
+        {
+          "time_s": 31.0,
+          "nickel_temperature_k": 298.40507786294063,
+          "mixed_temperature_k": 298.7978062106765
+        },
+        {
+          "time_s": 31.5,
+          "nickel_temperature_k": 298.3942625115736,
+          "mixed_temperature_k": 298.71905349941574
+        },
+        {
+          "time_s": 32.0,
+          "nickel_temperature_k": 298.38335422834876,
+          "mixed_temperature_k": 298.6599497314559
+        },
+        {
+          "time_s": 32.5,
+          "nickel_temperature_k": 298.37262851460224,
+          "mixed_temperature_k": 298.6148137955253
+        },
+        {
+          "time_s": 33.0,
+          "nickel_temperature_k": 298.3624786358066,
+          "mixed_temperature_k": 298.5793738901935
+        },
+        {
+          "time_s": 33.5,
+          "nickel_temperature_k": 298.3531106547004,
+          "mixed_temperature_k": 298.55056216255
+        },
+        {
+          "time_s": 34.0,
+          "nickel_temperature_k": 298.3444155234168,
+          "mixed_temperature_k": 298.5262610638485
+        },
+        {
+          "time_s": 34.5,
+          "nickel_temperature_k": 298.33611332790315,
+          "mixed_temperature_k": 298.5050661906849
+        },
+        {
+          "time_s": 35.0,
+          "nickel_temperature_k": 298.32810999047996,
+          "mixed_temperature_k": 298.4860806696528
+        },
+        {
+          "time_s": 35.5,
+          "nickel_temperature_k": 298.3204545413251,
+          "mixed_temperature_k": 298.46874510516346
+        },
+        {
+          "time_s": 36.0,
+          "nickel_temperature_k": 298.31321355049386,
+          "mixed_temperature_k": 298.45270941641604
+        },
+        {
+          "time_s": 36.5,
+          "nickel_temperature_k": 298.3063840776681,
+          "mixed_temperature_k": 298.4377481704946
+        },
+        {
+          "time_s": 37.0,
+          "nickel_temperature_k": 298.2999027715699,
+          "mixed_temperature_k": 298.42371105711766
+        },
+        {
+          "time_s": 37.5,
+          "nickel_temperature_k": 298.2937137831336,
+          "mixed_temperature_k": 298.410494821021
+        },
+        {
+          "time_s": 38.0,
+          "nickel_temperature_k": 298.2878068500827,
+          "mixed_temperature_k": 298.3980255368481
+        },
+        {
+          "time_s": 38.5,
+          "nickel_temperature_k": 298.2821953653043,
+          "mixed_temperature_k": 298.3862463343041
+        },
+        {
+          "time_s": 39.0,
+          "nickel_temperature_k": 298.2768780314953,
+          "mixed_temperature_k": 298.37510979481715
+        },
+        {
+          "time_s": 39.5,
+          "nickel_temperature_k": 298.2718294333318,
+          "mixed_temperature_k": 298.36457447088856
+        },
+        {
+          "time_s": 40.0,
+          "nickel_temperature_k": 298.2670202125055,
+          "mixed_temperature_k": 298.3546037007256
+        }
+      ]
+    },
+    {
+      "case": "Thermal mixer, refined step",
+      "time_step_s": 0.0625,
+      "peak_rise_k": 2.8465332582243263,
+      "peak_time_s": 25.5,
+      "outlet_transport": {
+        "liquid_volume_m3": 0.00016,
+        "water_inventory_kg": 0.1595326702820898,
+        "initial_flow_residence_time_s": 3.413050746388422,
+        "temperature_at_comparison_start_k": 298.1087839839381,
+        "thermal_mixer": {
+          "metal_heat_capacity_j_k": 180.0,
+          "water_to_metal_conductance_w_k": 25.0,
+          "metal_to_ambient_conductance_w_k": 4.0,
+          "axial_cells": 6,
+          "initial_water_temperature_k": null,
+          "initial_metal_temperature_k": null
+        },
+        "mixer_state_at_comparison_start": {
+          "water_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "metal_temperature_k": [
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381,
+            298.1087839839381
+          ],
+          "inlet_excess_enthalpy_j": 0.0,
+          "outlet_excess_enthalpy_j": 0.0,
+          "stored_water_energy_j": 0.0,
+          "stored_metal_energy_j": 0.0,
+          "ambient_loss_j": 0.0,
+          "energy_residual_j": 0.0
+        },
+        "final_mixer_state": {
+          "water_temperature_k": [
+            298.27781644436266,
+            298.2901753623127,
+            298.3038716067226,
+            298.3190107893589,
+            298.33570016303844,
+            298.35405063126035
+          ],
+          "metal_temperature_k": [
+            298.51461410205604,
+            298.5466755693556,
+            298.58078399384226,
+            298.61696565408766,
+            298.6552339275257,
+            298.6955874918752
+          ],
+          "inlet_excess_enthalpy_j": 7582.154312443761,
+          "outlet_excess_enthalpy_j": 7238.789325910475,
+          "stored_water_energy_j": 136.50029376069682,
+          "stored_metal_energy_j": 88.71470505341506,
+          "ambient_loss_j": 118.14998769938396,
+          "energy_residual_j": 1.9790519445450627e-08
+        },
+        "largest_mixer_energy_residual_j": 1.9790519445450627e-08
+      },
+      "post_mixer_energy": {
+        "modeled_electrical_energy_j": 0.0,
+        "modeled_water_enthalpy_gain_j": -4485.0533976387915,
+        "modeled_storage_change_j": 4366.903409895698,
+        "modeled_ambient_loss_j": 118.14998769938396,
+        "modeled_balance_residual_j": 4.3709775354727753e-08
+      },
+      "traces": [
+        {
+          "time_s": 0.0,
+          "nickel_temperature_k": 298.1087839839381,
+          "mixed_temperature_k": 298.1087839839381
+        },
+        {
+          "time_s": 0.5,
+          "nickel_temperature_k": 298.10878398393805,
+          "mixed_temperature_k": 298.1087839839377
+        },
+        {
+          "time_s": 1.0,
+          "nickel_temperature_k": 298.108783983938,
+          "mixed_temperature_k": 298.10878398393766
+        },
+        {
+          "time_s": 1.5,
+          "nickel_temperature_k": 298.10878398393777,
+          "mixed_temperature_k": 298.1087839839374
+        },
+        {
+          "time_s": 2.0,
+          "nickel_temperature_k": 298.10878398393766,
+          "mixed_temperature_k": 298.1087839839373
+        },
+        {
+          "time_s": 2.5,
+          "nickel_temperature_k": 298.10878398393754,
+          "mixed_temperature_k": 298.1087839839373
+        },
+        {
+          "time_s": 3.0,
+          "nickel_temperature_k": 298.10878398393754,
+          "mixed_temperature_k": 298.1087839839373
+        },
+        {
+          "time_s": 3.5,
+          "nickel_temperature_k": 298.108783983937,
+          "mixed_temperature_k": 298.10878398393714
+        },
+        {
+          "time_s": 4.0,
+          "nickel_temperature_k": 298.1087839839371,
+          "mixed_temperature_k": 298.10878398393686
+        },
+        {
+          "time_s": 4.5,
+          "nickel_temperature_k": 298.1087839839876,
+          "mixed_temperature_k": 298.10878398393686
+        },
+        {
+          "time_s": 5.0,
+          "nickel_temperature_k": 298.10878399242705,
+          "mixed_temperature_k": 298.10878398393703
+        },
+        {
+          "time_s": 5.5,
+          "nickel_temperature_k": 298.1087844689072,
+          "mixed_temperature_k": 298.10878398398006
+        },
+        {
+          "time_s": 6.0,
+          "nickel_temperature_k": 298.108790321598,
+          "mixed_temperature_k": 298.10878398604063
+        },
+        {
+          "time_s": 6.5,
+          "nickel_temperature_k": 298.1088173252827,
+          "mixed_temperature_k": 298.1087840214147
+        },
+        {
+          "time_s": 7.0,
+          "nickel_temperature_k": 298.10889075862156,
+          "mixed_temperature_k": 298.1087843125117
+        },
+        {
+          "time_s": 7.5,
+          "nickel_temperature_k": 298.1090386130277,
+          "mixed_temperature_k": 298.10878575821084
+        },
+        {
+          "time_s": 8.0,
+          "nickel_temperature_k": 298.1092890423424,
+          "mixed_temperature_k": 298.1087907954611
+        },
+        {
+          "time_s": 8.5,
+          "nickel_temperature_k": 298.1096674678623,
+          "mixed_temperature_k": 298.10880438852337
+        },
+        {
+          "time_s": 9.0,
+          "nickel_temperature_k": 298.110190869372,
+          "mixed_temperature_k": 298.10883475695147
+        },
+        {
+          "time_s": 9.5,
+          "nickel_temperature_k": 298.1107717794755,
+          "mixed_temperature_k": 298.10889355647373
+        },
+        {
+          "time_s": 10.0,
+          "nickel_temperature_k": 298.11085612536914,
+          "mixed_temperature_k": 298.1089950011652
+        },
+        {
+          "time_s": 10.5,
+          "nickel_temperature_k": 298.1068246116841,
+          "mixed_temperature_k": 298.10915070642227
+        },
+        {
+          "time_s": 11.0,
+          "nickel_temperature_k": 298.09600812277233,
+          "mixed_temperature_k": 298.1093427572724
+        },
+        {
+          "time_s": 11.5,
+          "nickel_temperature_k": 298.0884947748423,
+          "mixed_temperature_k": 298.10942959065477
+        },
+        {
+          "time_s": 12.0,
+          "nickel_temperature_k": 298.0908138168092,
+          "mixed_temperature_k": 298.10907485112267
+        },
+        {
+          "time_s": 12.5,
+          "nickel_temperature_k": 298.37999788274755,
+          "mixed_temperature_k": 298.10793921116806
+        },
+        {
+          "time_s": 13.0,
+          "nickel_temperature_k": 299.31736068963886,
+          "mixed_temperature_k": 298.10705181883884
+        },
+        {
+          "time_s": 13.5,
+          "nickel_temperature_k": 300.2937955282363,
+          "mixed_temperature_k": 298.11580941971266
+        },
+        {
+          "time_s": 14.0,
+          "nickel_temperature_k": 300.74125889290065,
+          "mixed_temperature_k": 298.16145516335723
+        },
+        {
+          "time_s": 14.5,
+          "nickel_temperature_k": 300.8472721293883,
+          "mixed_temperature_k": 298.28126034438066
+        },
+        {
+          "time_s": 15.0,
+          "nickel_temperature_k": 300.8496638129558,
+          "mixed_temperature_k": 298.496023026758
+        },
+        {
+          "time_s": 15.5,
+          "nickel_temperature_k": 300.8521895294561,
+          "mixed_temperature_k": 298.79266204018205
+        },
+        {
+          "time_s": 16.0,
+          "nickel_temperature_k": 300.87039160586744,
+          "mixed_temperature_k": 299.13180999786533
+        },
+        {
+          "time_s": 16.5,
+          "nickel_temperature_k": 300.89663897666935,
+          "mixed_temperature_k": 299.4686912209789
+        },
+        {
+          "time_s": 17.0,
+          "nickel_temperature_k": 300.9229363331034,
+          "mixed_temperature_k": 299.7699264119154
+        },
+        {
+          "time_s": 17.5,
+          "nickel_temperature_k": 300.94654483836143,
+          "mixed_temperature_k": 300.01929934934765
+        },
+        {
+          "time_s": 18.0,
+          "nickel_temperature_k": 300.96774454496136,
+          "mixed_temperature_k": 300.21503446923253
+        },
+        {
+          "time_s": 18.5,
+          "nickel_temperature_k": 300.9873992891999,
+          "mixed_temperature_k": 300.3637965180193
+        },
+        {
+          "time_s": 19.0,
+          "nickel_temperature_k": 301.00630646038417,
+          "mixed_temperature_k": 300.4754640642284
+        },
+        {
+          "time_s": 19.5,
+          "nickel_temperature_k": 301.0249033970771,
+          "mixed_temperature_k": 300.5597547496921
+        },
+        {
+          "time_s": 20.0,
+          "nickel_temperature_k": 301.04311007628417,
+          "mixed_temperature_k": 300.62472445251547
+        },
+        {
+          "time_s": 20.5,
+          "nickel_temperature_k": 301.0603882105476,
+          "mixed_temperature_k": 300.67643764679417
+        },
+        {
+          "time_s": 21.0,
+          "nickel_temperature_k": 301.0750319678002,
+          "mixed_temperature_k": 300.7191889478698
+        },
+        {
+          "time_s": 21.5,
+          "nickel_temperature_k": 301.08696477892994,
+          "mixed_temperature_k": 300.75587922479036
+        },
+        {
+          "time_s": 22.0,
+          "nickel_temperature_k": 301.10385202206254,
+          "mixed_temperature_k": 300.78835514036166
+        },
+        {
+          "time_s": 22.5,
+          "nickel_temperature_k": 301.13656966942,
+          "mixed_temperature_k": 300.817715947049
+        },
+        {
+          "time_s": 23.0,
+          "nickel_temperature_k": 301.1904277644719,
+          "mixed_temperature_k": 300.84474102215796
+        },
+        {
+          "time_s": 23.5,
+          "nickel_temperature_k": 301.18007768333655,
+          "mixed_temperature_k": 300.8704706846169
+        },
+        {
+          "time_s": 24.0,
+          "nickel_temperature_k": 301.1184724119865,
+          "mixed_temperature_k": 300.896289957532
+        },
+        {
+          "time_s": 24.5,
+          "nickel_temperature_k": 300.85439114538656,
+          "mixed_temperature_k": 300.9224300868588
+        },
+        {
+          "time_s": 25.0,
+          "nickel_temperature_k": 299.91829544081145,
+          "mixed_temperature_k": 300.9458380356093
+        },
+        {
+          "time_s": 25.5,
+          "nickel_temperature_k": 298.9928855481722,
+          "mixed_temperature_k": 300.95531724216244
+        },
+        {
+          "time_s": 26.0,
+          "nickel_temperature_k": 298.66172673782074,
+          "mixed_temperature_k": 300.9235766548492
+        },
+        {
+          "time_s": 26.5,
+          "nickel_temperature_k": 298.5615795653447,
+          "mixed_temperature_k": 300.8155144262808
+        },
+        {
+          "time_s": 27.0,
+          "nickel_temperature_k": 298.52462314673966,
+          "mixed_temperature_k": 300.6147943643723
+        },
+        {
+          "time_s": 27.5,
+          "nickel_temperature_k": 298.50576658978974,
+          "mixed_temperature_k": 300.3376497148419
+        },
+        {
+          "time_s": 28.0,
+          "nickel_temperature_k": 298.48951383752575,
+          "mixed_temperature_k": 300.02246696491704
+        },
+        {
+          "time_s": 28.5,
+          "nickel_temperature_k": 298.4728952120831,
+          "mixed_temperature_k": 299.71035016007454
+        },
+        {
+          "time_s": 29.0,
+          "nickel_temperature_k": 298.4565426039973,
+          "mixed_temperature_k": 299.431236484307
+        },
+        {
+          "time_s": 29.5,
+          "nickel_temperature_k": 298.4412911079183,
+          "mixed_temperature_k": 299.19991457258607
+        },
+        {
+          "time_s": 30.0,
+          "nickel_temperature_k": 298.42765097487023,
+          "mixed_temperature_k": 299.01853194103865
+        },
+        {
+          "time_s": 30.5,
+          "nickel_temperature_k": 298.4157773839473,
+          "mixed_temperature_k": 298.88153472333926
+        },
+        {
+          "time_s": 31.0,
+          "nickel_temperature_k": 298.40487716022574,
+          "mixed_temperature_k": 298.780185066611
+        },
+        {
+          "time_s": 31.5,
+          "nickel_temperature_k": 298.3940734918784,
+          "mixed_temperature_k": 298.70556259770774
+        },
+        {
+          "time_s": 32.0,
+          "nickel_temperature_k": 298.38317586251065,
+          "mixed_temperature_k": 298.6500545304675
+        },
+        {
+          "time_s": 32.5,
+          "nickel_temperature_k": 298.3724438303051,
+          "mixed_temperature_k": 298.6077865624482
+        },
+        {
+          "time_s": 33.0,
+          "nickel_temperature_k": 298.36226368201625,
+          "mixed_temperature_k": 298.57449810870054
+        },
+        {
+          "time_s": 33.5,
+          "nickel_temperature_k": 298.3528963421427,
+          "mixed_temperature_k": 298.5472255081861
+        },
+        {
+          "time_s": 34.0,
+          "nickel_temperature_k": 298.3441931230426,
+          "mixed_temperature_k": 298.52397976190565
+        },
+        {
+          "time_s": 34.5,
+          "nickel_temperature_k": 298.3358644618361,
+          "mixed_temperature_k": 298.5034781854594
+        },
+        {
+          "time_s": 35.0,
+          "nickel_temperature_k": 298.32784546281107,
+          "mixed_temperature_k": 298.48492852667823
+        },
+        {
+          "time_s": 35.5,
+          "nickel_temperature_k": 298.3201945950396,
+          "mixed_temperature_k": 298.4678555009343
+        },
+        {
+          "time_s": 36.0,
+          "nickel_temperature_k": 298.312978179186,
+          "mixed_temperature_k": 298.4519716743474
+        },
+        {
+          "time_s": 36.5,
+          "nickel_temperature_k": 298.30616352226895,
+          "mixed_temperature_k": 298.43709479917453
+        },
+        {
+          "time_s": 37.0,
+          "nickel_temperature_k": 298.2996667320315,
+          "mixed_temperature_k": 298.42310275582065
+        },
+        {
+          "time_s": 37.5,
+          "nickel_temperature_k": 298.29345995764186,
+          "mixed_temperature_k": 298.40991010255544
+        },
+        {
+          "time_s": 38.0,
+          "nickel_temperature_k": 298.28755300688164,
+          "mixed_temperature_k": 298.3974534700709
+        },
+        {
+          "time_s": 38.5,
+          "nickel_temperature_k": 298.2819590013024,
+          "mixed_temperature_k": 298.38568152412284
+        },
+        {
+          "time_s": 39.0,
+          "nickel_temperature_k": 298.2766542182539,
+          "mixed_temperature_k": 298.37454953543846
+        },
+        {
+          "time_s": 39.5,
+          "nickel_temperature_k": 298.2716033809307,
+          "mixed_temperature_k": 298.3640176902665
+        },
+        {
+          "time_s": 40.0,
+          "nickel_temperature_k": 298.26678866663616,
+          "mixed_temperature_k": 298.35405063126035
+        }
+      ]
+    }
+  ]
+}

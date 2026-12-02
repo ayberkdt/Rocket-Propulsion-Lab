@@ -426,7 +426,11 @@
     "liquid_volume_m3": 0.00025,
     "water_inventory_kg": 0.24966079686016668,
     "initial_flow_residence_time_s": 2.080506640501389,
-    "temperature_at_comparison_start_k": 291.6632954761994
+    "temperature_at_comparison_start_k": 291.6632954761994,
+    "thermal_mixer": null,
+    "mixer_state_at_comparison_start": null,
+    "final_mixer_state": null,
+    "largest_mixer_energy_residual_j": null
   },
   "recorded_calorimetry": [
     {
@@ -479,7 +483,8 @@
         "missing_electrical_uncertainty_channels": [],
         "missing_water_uncertainty_channels": [],
         "temperature_band_outside_table_channels": []
-      }
+      },
+      "post_mixer_model": null
     },
     {
       "outlet_channel": "water.mixed_outlet_temperature_k",
@@ -525,7 +530,8 @@
         "missing_electrical_uncertainty_channels": [],
         "missing_water_uncertainty_channels": [],
         "temperature_band_outside_table_channels": []
-      }
+      },
+      "post_mixer_model": null
     }
   ],
   "diagnostics": {
@@ -883,7 +889,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 2.0,
@@ -998,7 +1005,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 5.5,
@@ -1113,7 +1121,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 9.25,
@@ -1228,7 +1237,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 14.0,
@@ -1343,7 +1353,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 19.0,
@@ -1458,7 +1469,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       },
       {
         "time_s": 24.0,
@@ -1573,7 +1585,8 @@
         "modeled_heater_exterior_heat_loss_by_axial_cell_w": null,
         "modeled_heater_thermocouple_temperatures_k": null,
         "modeled_aluminum_bore_temperatures_k": null,
-        "modeled_heater_radial_layer_temperatures_k": null
+        "modeled_heater_radial_layer_temperatures_k": null,
+        "outlet_mixer_state": null
       }
     ]
   }
