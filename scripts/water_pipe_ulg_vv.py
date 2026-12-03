@@ -15,6 +15,7 @@ from pathlib import Path
 from statistics import mean
 from typing import Any, NamedTuple
 
+from rocket_propulsion.heat_transfer.kit_heater import _cylindrical_insulation_grid
 from rocket_propulsion.heat_transfer.kit_water_transient import (
     KITTransientStage,
     _advect_water,
@@ -106,19 +107,18 @@ class _RadialInsulation:
     @classmethod
     def build(cls, np: Any, inner: float, outer: float, conductivity: float, air_coefficient: float,
               volumetric_capacity: float, cells: int) -> _RadialInsulation:
-        radii = np.linspace(inner, outer, cells + 1)
-        centers = np.sqrt(0.5 * (radii[:-1]**2 + radii[1:]**2))
-        scale = 2.0 * pi * conductivity
+        capacities, radial_links = _cylindrical_insulation_grid(
+            np, inner, outer - inner, 2.0 * pi, conductivity, volumetric_capacity, cells,
+        )
         air_resistance = 1.0 / (2.0 * pi * outer * air_coefficient)
-        total_resistance = log(outer / inner) / scale + air_resistance
-        resistance_to_air = np.log(outer / centers) / scale + air_resistance
-        inner_link = scale / log(float(centers[0]) / inner)
+        total_resistance = float(np.sum(1.0 / radial_links)) + air_resistance
+        resistance_to_air = np.cumsum(1.0 / radial_links[:0:-1])[::-1] + air_resistance
+        inner_link = float(radial_links[0])
         air_link = 1.0 / float(resistance_to_air[-1])
-        links = scale / np.log(centers[1:] / centers[:-1])
+        links = radial_links[1:-1]
         matrix = np.diag(np.r_[inner_link, links] + np.r_[links, air_link])
         matrix -= np.diag(links, k=1) + np.diag(links, k=-1)
-        return cls(pi * np.diff(radii**2) * volumetric_capacity, matrix, inner_link, air_link,
-                   resistance_to_air, total_resistance)
+        return cls(capacities, matrix, inner_link, air_link, resistance_to_air, total_resistance)
 
     def initial_temperatures(self, steel: Any, steel_surface_resistance: Any, ambient: float) -> Any:
         heat_per_length = (steel - ambient) / (steel_surface_resistance + self.total_resistance)

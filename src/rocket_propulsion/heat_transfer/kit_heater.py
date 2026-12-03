@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from math import exp, isfinite, log, log1p, pi, radians
+from typing import Any
 
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
@@ -139,6 +140,8 @@ class KITHeaterExterior:
     surroundings_temperature_k: float | None = None
     insulation_thickness_m: float = 0.0
     insulation_conductivity_w_m_k: float | None = None
+    insulation_volumetric_heat_capacity_j_m3_k: float | None = None
+    insulation_radial_cells: int = 4
 
     def __post_init__(self) -> None:
         h = real(self.heat_transfer_coefficient_w_m2_k, "heater_exterior.heat_transfer_coefficient_w_m2_k")
@@ -158,11 +161,23 @@ class KITHeaterExterior:
         if thickness < 0.0 or ((thickness > 0.0) != (conductivity is not None)) or (conductivity is not None and conductivity <= 0.0):
             raise InputError("Supply positive insulation thickness and conductivity together, or omit both.",
                              field="heater_exterior")
+        capacity_field = "heater_exterior.insulation_volumetric_heat_capacity_j_m3_k"
+        capacity = self.insulation_volumetric_heat_capacity_j_m3_k
+        if capacity is not None:
+            capacity = real(capacity, capacity_field)
+            if thickness <= 0.0 or capacity <= 0.0:
+                raise InputError("Supply a positive volumetric heat capacity for installed insulation.", field=capacity_field)
+        cells_field = "heater_exterior.insulation_radial_cells"
+        cells = integer(self.insulation_radial_cells, cells_field)
+        if not 1 <= cells <= 32:
+            raise InputError("Use 1–32 insulation radial cells.", field=cells_field)
         object.__setattr__(self, "heat_transfer_coefficient_w_m2_k", h)
         object.__setattr__(self, "emissivity", emissivity)
         object.__setattr__(self, "surroundings_temperature_k", surroundings)
         object.__setattr__(self, "insulation_thickness_m", thickness)
         object.__setattr__(self, "insulation_conductivity_w_m_k", conductivity)
+        object.__setattr__(self, "insulation_volumetric_heat_capacity_j_m3_k", capacity)
+        object.__setattr__(self, "insulation_radial_cells", cells)
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +210,94 @@ class _HeaterExteriorBoundary:
         if solid is not None:
             slope /= 1.0 + slope / solid
         return loss, slope, surface
+
+
+def _cylindrical_insulation_grid(
+    np: Any, radius: float, thickness: float, angle_length: float, conductivity: float,
+    volumetric_capacity: float, cells: int,
+) -> tuple[Any, Any]:
+    """Return shell heat capacities and the conductances between boundary and center radii."""
+    faces = np.linspace(radius, radius + thickness, cells + 1)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        areas = np.diff(faces) * (faces[1:] + faces[:-1])
+        centers = np.sqrt(faces[:-1] ** 2 + 0.5 * areas)
+        nodes = np.r_[faces[0], centers, faces[-1]]
+        links = (angle_length * conductivity) / np.log1p(np.diff(nodes) / nodes[:-1])
+        capacities = (0.5 * angle_length * volumetric_capacity) * areas
+    if not (np.all(np.isfinite(links) & (links > 0.0)) and np.all(np.isfinite(capacities) & (capacities > 0.0))):
+        raise InputError("Insulation thermal rates must be representable.", field="heater_exterior")
+    return capacities, links
+
+
+@dataclass(frozen=True, slots=True)
+class _HeaterInsulation:
+    capacities: Any
+    links: Any
+    exterior: _HeaterExteriorBoundary
+
+    def initial_temperatures(self, np: Any, steady: _HeaterExteriorBoundary, heater: Any) -> Any:
+        loss, _, surface = np.asarray([steady.evaluate(float(t)) for t in heater.ravel()]).T
+        resistance_from_centers = np.cumsum(1.0 / self.links[:0:-1])[::-1]
+        return surface + resistance_from_centers[:, None] * loss
+
+    def step(self, np: Any, previous: Any, dt: float) -> _HeaterInsulationStep:
+        with np.errstate(over="ignore"):
+            rates = self.capacities / dt
+            neighbors = self.links[1:-1]
+            diagonal = self.links[:-1] + self.links[1:] + rates
+            history = rates[:, None] * previous
+        if not np.all(np.isfinite(diagonal)) or not np.all(np.isfinite(history)):
+            raise InputError("Insulation thermal rates must be representable for the time step.", field="time_step_s")
+        matrix = np.diag(diagonal) - np.diag(neighbors, 1) - np.diag(neighbors, -1)
+        boundary_loads = np.zeros((len(rates), 2))
+        boundary_loads[0, 0] = self.links[0]
+        boundary_loads[-1, 1] = self.links[-1]
+        response = np.linalg.solve(matrix, np.column_stack((boundary_loads, history)))
+        heater_gain, surface_gain, history_gain = response[:, :1], response[:, 1:2], response[:, 2:]
+        # The eliminated jacket presents a linear conductive link to its nonlinear outside surface.
+        transmission = 1.0 - float(surface_gain[-1, 0])
+        exterior = _HeaterExteriorBoundary(
+            self.exterior.surface_area_m2, self.links[-1] * transmission, self.exterior.boundary, self.exterior.root,
+        )
+        return _HeaterInsulationStep(heater_gain, surface_gain, history_gain, transmission, exterior, self.links[0])
+
+
+@dataclass(frozen=True, slots=True)
+class _HeaterInsulationStep:
+    heater_gain: Any
+    surface_gain: Any
+    history: Any
+    transmission: float
+    exterior: _HeaterExteriorBoundary
+    heater_link: float
+
+    def evaluate(self, np: Any, heater: Any) -> tuple[Any, Any, Any]:
+        effective_gain = float(self.heater_gain[-1, 0]) / self.transmission
+        equivalent = effective_gain * heater + self.history[-1] / self.transmission
+        _, outer_slope, surface = np.asarray([self.exterior.evaluate(float(t)) for t in equivalent]).T
+        surface_derivative = effective_gain * (1.0 - outer_slope / self.exterior.solid_conductance_w_k)
+        gradient = 1.0 - float(self.heater_gain[0, 0]) - float(self.surface_gain[0, 0]) * surface_derivative
+        inward = self.heater_link * (heater - self.temperatures(heater, surface)[0])
+        return inward, self.heater_link * gradient, surface
+
+    def temperatures(self, heater: Any, surface: Any) -> Any:
+        return self.history + self.heater_gain * heater + self.surface_gain * surface
+
+
+def _heater_insulation(
+    np: Any, exterior: KITHeaterExterior, drawn: KITHeaterGeometry, cells_per_piece: int,
+    steady: _HeaterExteriorBoundary, aluminum_resistance_k_w: float,
+) -> _HeaterInsulation:
+    capacities, links = _cylindrical_insulation_grid(
+        np, drawn.outer_diameter_m / 2.0, exterior.insulation_thickness_m,
+        radians(drawn.sector_span_degrees) * drawn.piece_length_m / cells_per_piece,
+        exterior.insulation_conductivity_w_m_k, exterior.insulation_volumetric_heat_capacity_j_m3_k,
+        exterior.insulation_radial_cells,
+    )
+    if aluminum_resistance_k_w > 0.0:
+        links[0] = 1.0 / (1.0 / links[0] + aluminum_resistance_k_w)
+    outside = _HeaterExteriorBoundary(steady.surface_area_m2, links[-1], steady.boundary, steady.root)
+    return _HeaterInsulation(capacities, links, outside)
 
 
 def _heater_exterior_boundary(

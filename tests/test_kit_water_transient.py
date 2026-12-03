@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 import unittest
 from importlib.util import find_spec
-from math import exp, log1p, pi
+from itertools import pairwise
+from math import exp, log, log1p, pi, sqrt
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import InputError
@@ -503,6 +504,73 @@ class KitWaterTransientTests(unittest.TestCase):
                 energy += step * sum(map(sum, rates))
             self.assertAlmostEqual(frame["ambient_heat_loss_j"], energy, places=9)
         self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
+
+    def test_heater_insulation_stores_heat_and_closes_each_shell_balance(self) -> None:
+        from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
+
+        radius, thickness, length, angle = 0.045, 0.02, 0.755, pi / 3
+        conductivity, capacity = 0.04, 56_725.0
+        air, radiant, step = 291.0, 300.0, 0.25
+        for cells, film, emissivity in ((1, 6.0, 0.0), (4, 6.0, 0.75), (4, 0.0, 0.75)):
+            with self.subTest(cells=cells, film=film, emissivity=emissivity):
+                exterior = {
+                    "heat_transfer_coefficient_w_m2_k": film, "emissivity": emissivity,
+                    "surroundings_temperature_k": radiant, "insulation_thickness_m": thickness,
+                    "insulation_conductivity_w_m_k": conductivity,
+                }
+                controls = {
+                    "duration_s": 2.0, "time_step_s": step, "sample_interval_s": step, "axial_cells": 8, "harmonics": 8,
+                    "ambient_temperature_k": air, "heater_input_mode": "electrical",
+                    "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_radial_model": "two_layer",
+                    "initial_temperature_profiles": {"heater_by_piece_k": [[327.0] * 6, [283.0] * 6]},
+                    "stages": [{"time_s": 0.0, "inlet_temperature_k": air, "mass_flow_kg_s": 0.12,
+                                "heater_powers_w": [0.0] * 6}],
+                }
+                initial_steady = dispatch_calculation(ENDPOINT, controls | {"heater_exterior": exterior})["frames"][0]
+                result = dispatch_calculation(ENDPOINT, controls | {"heater_exterior": exterior | {
+                    "insulation_volumetric_heat_capacity_j_m3_k": capacity, "insulation_radial_cells": cells,
+                }})
+                self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
+                area = angle * length * (radius + thickness)
+                edges = [radius + thickness * j / cells for j in range(cells + 1)]
+                shell_capacity = [capacity * angle * length * (b**2 - a**2) / 2.0
+                                  for a, b in pairwise(edges)]
+                centers = [sqrt((a**2 + b**2) / 2.0) for a, b in pairwise(edges)]
+                resistance = [log(b / a) / (angle * length * conductivity)
+                              for a, b in pairwise([edges[0], *centers, edges[-1]])]
+                resistance[0] += result["heater_radial_resistance"]["to_outer_surface_k_w"]
+                previous = None
+                cumulative_storage = cumulative_ambient = 0.0
+                for frame in result["frames"]:
+                    heater = frame["electrical_heaters"]
+                    cells_k = heater["insulation_temperatures_k"]
+                    for piece in range(2):
+                        for sector in range(6):
+                            body = heater["axial_piece_temperatures_k"][piece][sector]
+                            skin = heater["exterior_surface_temperatures_k"][piece][sector]
+                            nodes = [body, *(layer[piece][sector] for layer in cells_k), skin]
+                            flows = [(a - b) / r for (a, b), r in zip(pairwise(nodes), resistance, strict=True)]
+                            outward = area * (film * (skin - air) + emissivity * STEFAN_BOLTZMANN_W_M2_K4
+                                              * (skin**4 - radiant**4))
+                            self.assertAlmostEqual(heater["heat_into_insulation_by_axial_cell_w"][piece][sector],
+                                                   flows[0], places=8)
+                            self.assertAlmostEqual(heater["exterior_heat_loss_by_axial_cell_w"][piece][sector],
+                                                   outward, places=9)
+                            self.assertAlmostEqual(flows[-1], outward, places=8)
+                            if previous is None:
+                                steady_loss = initial_steady["electrical_heaters"]["exterior_heat_loss_by_axial_cell_w"]
+                                for flow in flows:
+                                    self.assertAlmostEqual(flow, steady_loss[piece][sector], places=8)
+                            else:
+                                for j, c in enumerate(shell_capacity):
+                                    change = c * (cells_k[j][piece][sector] - previous[j][piece][sector])
+                                    self.assertAlmostEqual(change, step * (flows[j] - flows[j + 1]), places=8)
+                                    cumulative_storage += change
+                                cumulative_ambient += step * outward
+                    self.assertAlmostEqual(heater["stored_insulation_energy_j"], cumulative_storage, places=8)
+                    self.assertAlmostEqual(frame["ambient_heat_loss_j"], cumulative_ambient, places=8)
+                    previous = cells_k
+                self.assertGreater(abs(cumulative_storage), 0.01)
 
     def test_electrical_body_releases_heat_after_power_off_and_closes_total_balance(self) -> None:
         response = dispatch_calculation(ENDPOINT, {

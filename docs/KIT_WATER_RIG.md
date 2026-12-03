@@ -823,11 +823,19 @@ film coefficient and the emissivity of the actual exterior surface.
 Positive insulation thickness and conductivity define a radial conduction
 resistance for each sector. The outer surface temperature follows from
 conduction balancing convection and radiation. The implicit time step
-couples that loss with aluminum storage and the other heat paths. The model
-treats the insulation as quasi-steady and neglects end faces, heat bridges
-and insulation storage. The published calibration procedure documents
-insulation during sensor calibration. The installed thermal insulation and
-emissivity for the water heat-transfer series require separate measurements.
+couples that loss with aluminum storage and the other heat paths.
+To resolve insulation storage, supply `insulation_volumetric_heat_capacity_j_m3_k`
+alongside the thickness and conductivity. Each axial heater cell and sector
+then has a radial series of cylindrical insulation volumes with constant
+material properties and a convection–radiation balance at the outer surface.
+The initial insulation temperatures follow the steady radial heat flux for
+the specified initial heater temperatures and room conditions. Replay can
+advance that initial field through recorded prehistory before comparison.
+When heat capacity is omitted, the layer uses its steady radial resistance.
+The layer covers the curved exterior and represents radial conduction only.
+The published calibration procedure documents insulation during sensor
+calibration. The installed thermal insulation and emissivity for the water
+heat-transfer series require separate measurements.
 The Liège pipe benchmark evaluates radial storage in its documented
 insulation with independently sourced foam properties. It compares the
 effect on transient water temperature with the resistance-only boundary.
@@ -838,10 +846,33 @@ the calculated insulation contribution by at most 0.0052 K.
 [Insulation storage comparison](../verification/water_pipe_ulg_insulation/summary.md)
 
 Direct responses give `exterior_surface_temperatures_k` and
-`exterior_heat_loss_by_axial_cell_w`, with positive watts leaving the
-heater. The integrated heat passes into `heater_ambient_loss_j` and the
-overall energy balance. This exterior formulation is exclusive with the
-lumped heater ambient conductance.
+`exterior_heat_loss_by_axial_cell_w`, with positive watts entering the room.
+With storage active, `heat_into_insulation_by_axial_cell_w` separately
+reports positive watts leaving the aluminum, `insulation_temperatures_k`
+lists the solid temperatures from the innermost shell to the outermost in
+axial cell and sector order, and `stored_insulation_energy_j` reports
+the change from the initial insulation state. The integrated room exchange
+passes into `heater_ambient_loss_j`. The overall balance includes insulation
+storage. This exterior formulation is exclusive with the lumped heater
+ambient conductance.
+
+In a controlled 80 s KIT solver check, the two-layer aluminum receives
+250 W per sector for 30 s and cools for 50 s. Initial, inlet and air
+temperatures are 293.15 K and water flow is 0.12 kg/s. The illustrative
+20 mm jacket uses 0.04 W/(m·K), 56,725 J/(m³·K), a 5 W/(m²·K) outside
+film coefficient and 0.8 emissivity. Use 12 axial nickel cells, 4 radial
+nickel cells, 8 angular harmonics, one heater cell per piece and a
+contact resistance of 3.2258 × 10⁻⁵ m²·K/W. At a 0.5 s step with four
+insulation cells, the final jacket energy gain is 330.1 J and the
+integrated heat to the room is 11.6 J, compared with 113.9 J for the
+resistance-only layer. The outlet temperatures differ by at most
+0.00244 K. Halving the step from 1 to 0.5 s changes that contribution
+by at most 0.000010 K. Doubling the jacket mesh to eight cells changes
+the outlet trace by at most 0.00035 K and the final jacket energy gain
+to 337.3 J. The absolute energy balance residual stays below 0.000001 J
+in these calculations. A measured heater pulse with power, inlet and
+outlet temperatures, PM9 and an insulation surface temperature on the
+same clock would test this effect on the installed apparatus.
 [Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Thermocouple calibration](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221) · [Exterior sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the

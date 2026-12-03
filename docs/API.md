@@ -613,6 +613,10 @@ Both electrical routes accept `heater_exterior` with a film coefficient
 `heat_transfer_coefficient_w_m2_k`, surface `emissivity`, optional
 `surroundings_temperature_k`, and optional
 `insulation_thickness_m` paired with `insulation_conductivity_w_m_k`.
+Add positive `insulation_volumetric_heat_capacity_j_m3_k` to resolve
+transient heat storage in the installed insulation. This is density
+times specific heat. Set `insulation_radial_cells` from 1 to 32
+to control the mesh. It defaults to 4 when heat capacity is supplied.
 The exterior closure replaces the lumped
 `heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
 for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)

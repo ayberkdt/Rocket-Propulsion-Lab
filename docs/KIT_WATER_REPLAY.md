@@ -56,8 +56,12 @@ Use `heater_exterior` to account for geometry-based convection, radiation
 and optional radial insulation. Diagnostic frames then report
 `modeled_heater_exterior_surface_temperatures_k` and
 `modeled_heater_exterior_heat_loss_by_axial_cell_w` from inlet to outlet,
-with six sectors per cell. The modeled ambient energy includes this
-exchange. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+with six sectors per cell. With insulation storage enabled, diagnostic
+frames also report `modeled_insulation_temperatures_k`,
+`modeled_heat_into_insulation_by_axial_cell_w`, and
+`modeled_stored_insulation_energy_j`. Modeled calorimetry includes the
+outward exchange in ambient energy and the change in jacket energy
+in modeled storage. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 With a resolved heater radial model, replay settings include
 `heater_radial_resistance`. Diagnostics report

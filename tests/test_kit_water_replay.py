@@ -173,7 +173,9 @@ class ReplayAdmissionTests(unittest.TestCase):
                     "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_conductance_w_k": 4.0,
                     "heater_separator_conductance_w_k": 7.0, "heater_separator_heat_capacity_j_k": 300.0,
                     "heater_axial_cells_per_piece": 3, "heater_aluminum_conductivity_w_m_k": 160.0,
-                    "heater_exterior": {"heat_transfer_coefficient_w_m2_k": 6.0, "emissivity": 0.2},
+                    "heater_exterior": {"heat_transfer_coefficient_w_m2_k": 6.0, "emissivity": 0.2,
+                                        "insulation_thickness_m": 0.02, "insulation_conductivity_w_m_k": 0.04,
+                                        "insulation_volumetric_heat_capacity_j_m3_k": 56_725.0},
                     "heater_radial_model": "two_layer"}
         replay = dispatch_calculation(_ENDPOINT, controls | {
             "samples": [asdict(row) for row in rows], "include_diagnostics": True,
@@ -213,6 +215,15 @@ class ReplayAdmissionTests(unittest.TestCase):
                          direct["frames"][-1]["electrical_heaters"]["aluminum_bore_temperatures_k"])
         self.assertEqual(replay["diagnostics"]["frames"][-1]["modeled_heater_radial_layer_temperatures_k"],
                          direct["frames"][-1]["electrical_heaters"]["radial_layer_temperatures_k"])
+        final_frame = direct["frames"][-1]
+        final_heater = final_frame["electrical_heaters"]
+        for key in ("stored_insulation_energy_j", "insulation_temperatures_k", "heat_into_insulation_by_axial_cell_w"):
+            self.assertEqual(replay["diagnostics"]["frames"][-1][f"modeled_{key}"], final_heater[key])
+        self.assertGreater(final_heater["stored_insulation_energy_j"], 0.0)
+        expected_storage = sum(final_frame[key] for key in ("stored_fluid_energy_j", "stored_wall_energy_j")) + sum(
+            final_heater[key] for key in ("stored_heater_energy_j", "stored_separator_energy_j", "stored_insulation_energy_j")
+        )
+        self.assertAlmostEqual(energy["nickel_model"]["modeled_storage_change_j"], expected_storage, places=7)
         self.assertLess(replay["largest_energy_residual_j"], 1e-6)
         for bad_rows, message in ((rows + [_inputs()[2]], "either six sector total"),
                                   ([row for row in rows if row.channel != PIECE_POWER_CHANNELS[1][5]], "needs a sample")):

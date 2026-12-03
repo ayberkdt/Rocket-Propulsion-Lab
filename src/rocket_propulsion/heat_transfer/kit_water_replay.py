@@ -193,6 +193,7 @@ class KITReplayStartState:
     stored_nickel_energy_j: float
     stored_heater_energy_j: float
     stored_separator_energy_j: float = 0.0
+    stored_insulation_energy_j: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -286,6 +287,9 @@ class KITReplayDiagnosticFrame:
     modeled_aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     modeled_heater_radial_layer_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
     outlet_mixer_state: KITOutletMixerState | None = None
+    modeled_stored_insulation_energy_j: float = 0.0
+    modeled_insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
+    modeled_heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -577,7 +581,7 @@ def _recorded_calorimetry(
             assert frame.electrical_heaters is not None
             heaters = frame.electrical_heaters
             return (frame.stored_fluid_energy_j + frame.stored_wall_energy_j + heaters.stored_heater_energy_j
-                    + heaters.stored_separator_energy_j)
+                    + heaters.stored_separator_energy_j + heaters.stored_insulation_energy_j)
 
         model = KITModeledEnergy(
             fsum(b.heater_energy_j - a.heater_energy_j for a, b in nickel_frames),
@@ -663,6 +667,9 @@ def _replay_diagnostics(
             heaters.aluminum_bore_temperatures_k,
             heaters.radial_layer_temperatures_k,
             mixer_states.get(frame.time_s),
+            heaters.stored_insulation_energy_j,
+            heaters.insulation_temperatures_k,
+            heaters.heat_into_insulation_by_axial_cell_w,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -944,6 +951,7 @@ def replay_kit_water(
         start_frame.outlet_temperature_k, start_frame.stored_fluid_energy_j, start_frame.stored_wall_energy_j,
         start_frame.electrical_heaters.stored_heater_energy_j,
         start_frame.electrical_heaters.stored_separator_energy_j,
+        start_frame.electrical_heaters.stored_insulation_energy_j,
     )
     outlet_report = None
     mixer_states = {} if sensor_run is None else sensor_run.mixer_states

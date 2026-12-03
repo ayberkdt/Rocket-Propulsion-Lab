@@ -342,6 +342,7 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         if not isinstance(raw, dict) or raw.keys() - {
             "heat_transfer_coefficient_w_m2_k", "emissivity", "surroundings_temperature_k",
             "insulation_thickness_m", "insulation_conductivity_w_m_k",
+            "insulation_volumetric_heat_capacity_j_m3_k", "insulation_radial_cells",
         }:
             raise InputError("Supply heater exterior convection, radiation and optional insulation as an object.", field="heater_exterior")
         exterior = kit_heater.KITHeaterExterior(**raw)

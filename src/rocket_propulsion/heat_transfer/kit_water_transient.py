@@ -36,9 +36,11 @@ from .kit_heater import (
     KITHeaterRadialStorage,
     KITHeaterThermocouplePosition,
     _heater_exterior_boundary,
+    _heater_insulation,
     _heater_radial_resistance,
     _heater_radial_storage,
     _HeaterExteriorBoundary,
+    _HeaterInsulation,
     kit_heater_geometry,
 )
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
@@ -177,6 +179,9 @@ class KITTransientHeaters:
     thermocouple_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     aluminum_bore_temperatures_k: tuple[tuple[float, ...], ...] | None = None
     radial_layer_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
+    stored_insulation_energy_j: float = 0.0
+    insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
+    heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -674,6 +679,7 @@ class _HeaterCoupling:
     inner_reference_areas: Any
     contact_axial_weights: Any
     exterior: _HeaterExteriorBoundary | None
+    insulation: _HeaterInsulation | None
     radial_resistance: KITHeaterRadialResistance | None
     radial_storage: KITHeaterRadialStorage | None
     capacity_fractions: tuple[float, ...]
@@ -803,17 +809,19 @@ def _heater_coupling(np: Any, grid: _Grid, geometry: KITGeometry, drawn: KITHeat
         inner_side = radial_storage.inner_side_area_fraction
         capacity_fractions = (inner, 1.0 - inner)
         separator_fractions = (inner_side, 1.0 - inner_side)
-    exterior = None
+    exterior = insulation = None
     if configuration.exterior is not None:
+        aluminum_resistance = 0.0 if radial_resistance is None else radial_resistance.to_outer_surface_k_w
         exterior = _heater_exterior_boundary(configuration.exterior, drawn, cells_per_piece, ambient_temperature_k,
-                                             import_module("scipy.optimize").brentq,
-                                             0.0 if radial_resistance is None else radial_resistance.to_outer_surface_k_w)
+                                             import_module("scipy.optimize").brentq, aluminum_resistance)
+        if configuration.exterior.insulation_volumetric_heat_capacity_j_m3_k is not None:
+            insulation = _heater_insulation(np, configuration.exterior, drawn, cells_per_piece, exterior, aluminum_resistance)
     return _HeaterCoupling(
         (configuration.capacity_per_sector_j_k or drawn.estimated_heat_capacity_per_sector_j_k) / cell_count,
         configuration.ambient_conductance_per_sector_w_k / cell_count,
         contacts,
         separator, separator_cell_capacity, joint, axial_matrix, cell_centers,
-        modes, projection, pi * geometry.inner_diameter_m * overlap, overlap / cell_length, exterior, radial_resistance,
+        modes, projection, pi * geometry.inner_diameter_m * overlap, overlap / cell_length, exterior, insulation, radial_resistance,
         radial_storage, capacity_fractions, separator_fractions,
     )
 
@@ -911,9 +919,9 @@ def _heater_linear_response(
 
 
 def _solve_heater_exterior(
-    np: Any, exterior: _HeaterExteriorBoundary, heater_response: Any, contact_matrix: Any,
+    np: Any, evaluate: Callable[[Any], tuple[Any, Any, Any]], heater_response: Any, contact_matrix: Any,
     free_heater: Any, wall_offset: Any, initial_outer: Any,
-) -> tuple[Any, Any, Any]:
+) -> tuple[Any, Any, Any, Any]:
     # Eliminate the linear contact equations. The reduced response maps an
     # additional exterior heat loss to a negative change in heater temperature.
     response = np.linalg.solve(contact_matrix, np.column_stack((
@@ -927,11 +935,11 @@ def _solve_heater_exterior(
     identity = np.eye(len(base_heater))
     temperature = initial_outer.ravel()
     for _ in range(20):
-        outward, slope, _ = np.asarray([exterior.evaluate(float(t)) for t in temperature]).T
+        outward, slope, surface = evaluate(temperature)
         residual = temperature - base_heater + loss_to_heater @ outward
         if np.max(np.abs(residual)) < 2e-12:
             return (temperature.reshape(initial_outer.shape),
-                    (base_contact - loss_to_contact @ outward).reshape(initial_outer.shape), outward)
+                    (base_contact - loss_to_contact @ outward).reshape(initial_outer.shape), outward, surface)
         correction = np.linalg.solve(identity + loss_to_heater * slope, residual)
         candidate = temperature - correction
         if np.any(candidate <= 0.0):
@@ -945,9 +953,10 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
                      previous: Any, previous_modes: Any, previous_heaters: Any, stage: KITTransientStage, dt: float,
                      outside: Any, ambient_temperature: float, mix: Any, assembly: _HeaterCoupling,
                      electrical_powers: Any, *, previous_separators: Any = None,
+                     previous_insulation: Any = None,
                      implicit_advection: bool = True,
                      film_mass_flow_kg_s: float | None = None,
-                     axial_dispersion_links: Any = None) -> tuple[Any, Any, Any, Any, Any, Any, float, float, float, Any, Any]:
+                     axial_dispersion_links: Any = None) -> tuple[Any, Any, Any, Any, Any, Any, float, float, float, Any, Any, Any]:
     band, bulk, wall = grid.order, grid.bulk_nodes, grid.wall_nodes
     outer_nodes = wall[:, -1]
     area = assembly.inner_reference_areas
@@ -971,6 +980,15 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
         raise DomainError("Effective heater contact resistance must be representable.", field="electrical_heater")
     outer_heater = previous_heaters[-1]
     exterior_loss = None
+    jacket_step = None if assembly.insulation is None else assembly.insulation.step(np, previous_insulation, dt)
+
+    def exterior_response(heater: Any) -> tuple[Any, Any, Any]:
+        if jacket_step is not None:
+            return jacket_step.evaluate(np, heater)
+        assert assembly.exterior is not None
+        loss, slope, surface = np.asarray([assembly.exterior.evaluate(float(t)) for t in heater]).T
+        return loss, slope, surface
+
     guess = previous.copy()
     surface = guess[wall[:, 0]].copy()
     count = len(previous_modes)
@@ -1017,8 +1035,8 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
                 resistance_matrix, (free_heater[0] - wall_contact_offset).ravel(),
             ).reshape(cell_count, 6)
         else:
-            outer_heater, contact_power, exterior_loss = _solve_heater_exterior(
-                np, assembly.exterior, heater_response, resistance_matrix,
+            outer_heater, contact_power, exterior_loss, exterior_surface = _solve_heater_exterior(
+                np, exterior_response, heater_response, resistance_matrix,
                 free_heater, wall_contact_offset, outer_heater,
             )
         fluxes = flux_basis @ contact_power.T
@@ -1036,11 +1054,19 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     if exterior_loss is not None:
         cooling += heater_response[:, :, -1, :] @ exterior_loss
     heater_temperatures = free_heater - cooling.reshape(free_heater.shape)
+    insulation = None
     if exterior_loss is None:
         heater_loss_w = assembly.ambient_conductance * float(np.sum(heater_temperatures[-1] - ambient_temperature))
     else:
         heater_temperatures[-1] = outer_heater
-        heater_loss_w = float(np.sum(exterior_loss))
+        if jacket_step is None:
+            heater_loss_w = float(np.sum(exterior_loss))
+        else:
+            assert assembly.exterior is not None
+            insulation = jacket_step.temperatures(outer_heater.ravel(), exterior_surface)
+            heater_loss_w = -assembly.exterior.surface_area_m2 * sum(
+                assembly.exterior.boundary.flux_into_wall(float(t)) for t in exterior_surface
+            )
     separators = None
     if separator_histories:
         left = heater_temperatures[..., None]
@@ -1054,7 +1080,7 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
     final_enthalpy = np.array([isobar.enthalpy_at_temperature(float(t)) for t in temperature[bulk]])
     flow_gain = transported_flow * (float(final_enthalpy[-1]) - inlet_h)
     return (temperature, updated[1:], h, conductivity, heater_temperatures, contact_power,
-            flow_gain, wall_loss_w, heater_loss_w, final_enthalpy, separators)
+            flow_gain, wall_loss_w, heater_loss_w, final_enthalpy, separators, insulation)
 
 
 def _junction_depth_weights(np: Any, grid: _Grid, geometry: KITGeometry) -> tuple[int, int, float]:
@@ -1370,7 +1396,8 @@ def _frame(np: Any, grid: _Grid, geometry: KITGeometry, isobar: WallFluidIsobar,
     )
     stored_fluid = float(grid.mass @ (enthalpies - initial_h))
     stored_wall = float(np.sum(grid.capacity * (wall - initial_wall)))
-    stored_heater = (electrical.stored_heater_energy_j + electrical.stored_separator_energy_j) if electrical is not None else 0.0
+    stored_heater = (electrical.stored_heater_energy_j + electrical.stored_separator_energy_j
+                     + electrical.stored_insulation_energy_j) if electrical is not None else 0.0
     return KITTransientFrame(
         elapsed, power, outlet_temperature_k, heated_dp, nickel_dp, heater_j, flow_j, ambient_j, stored_fluid, stored_wall,
         heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater, tuple(planes), electrical,
@@ -1570,6 +1597,11 @@ def solve_kit_water_transient(
             right = np.roll(heater_temperatures, -1, axis=2)[..., None]
             initial_separator = (1.0 - fraction) * left + fraction * right
         separator_temperatures = np.full((layer_count, heater_cell_count, 6, _SEPARATOR_CELLS), initial_separator, dtype=float)
+    initial_insulation = insulation_temperatures = None
+    if assembly is not None and assembly.insulation is not None:
+        assert assembly.exterior is not None
+        initial_insulation = assembly.insulation.initial_temperatures(np, assembly.exterior, heater_temperatures[-1])
+        insulation_temperatures = initial_insulation
     outlet_temperature = mixed_outlet = float(temperature[grid.bulk_nodes[-1]])
     outlet_transport = None
     outlet_mixer = None
@@ -1755,8 +1787,24 @@ def solve_kit_water_transient(
                 piece_temperatures = source_temperatures.reshape(piece_count, cells_per_piece, 6).mean(axis=1)
                 piece_contact = contact_powers.reshape(piece_count, cells_per_piece, 6).sum(axis=1)
                 exterior_surface = exterior_loss = None
+                insulation_layers = heat_into_insulation = None
+                stored_insulation = 0.0
                 if assembly.exterior is not None:
-                    loss, _, surface = np.asarray([assembly.exterior.evaluate(t) for t in source_temperatures.ravel().tolist()]).T
+                    external = assembly.exterior
+                    surface_nodes = source_temperatures.ravel()
+                    if assembly.insulation is not None:
+                        external = assembly.insulation.exterior
+                        surface_nodes = insulation_temperatures[-1]
+                        inward = assembly.insulation.links[0] * (source_temperatures.ravel() - insulation_temperatures[0])
+                        heat_into_insulation = tuple(tuple(row) for row in inward.reshape(heater_cell_count, 6).tolist())
+                        insulation_layers = tuple(
+                            tuple(tuple(row) for row in layer)
+                            for layer in insulation_temperatures.reshape(-1, heater_cell_count, 6).tolist()
+                        )
+                        stored_insulation = float(assembly.insulation.capacities @ np.sum(
+                            insulation_temperatures - initial_insulation, axis=1,
+                        ))
+                    loss, _, surface = np.asarray([external.evaluate(float(t)) for t in surface_nodes]).T
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())
                     exterior_surface = tuple(tuple(row) for row in surface.reshape(heater_cell_count, 6).tolist())
                 thermocouple_t = None
@@ -1791,6 +1839,7 @@ def solve_kit_water_transient(
                     thermocouple_t,
                     bore_temperatures,
                     layer_temperatures,
+                    stored_insulation, insulation_layers, heat_into_insulation,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,
@@ -1886,6 +1935,7 @@ def solve_kit_water_transient(
                 dispersion_links = _axial_dispersion_links(np, grid, applied_diffusivity)
             stored_heater = 0.0
             stored_separator = 0.0
+            stored_insulation = 0.0
             if assembly is None:
                 temperature, h, conductivity, flowing, ambient_loss, enthalpies = _step_mean(
                     np, solve_banded, grid, isobar, temperature, step_stage, dt, heating, outside, ambient,
@@ -1911,8 +1961,8 @@ def solve_kit_water_transient(
             else:
                 electrical_step = None
                 if directional:
-                    ref_water, ref_modes, ref_heaters, ref_separators = electrical_reference or (
-                        temperature, modes, heater_temperatures, separator_temperatures,
+                    ref_water, ref_modes, ref_heaters, ref_separators, ref_insulation = electrical_reference or (
+                        temperature, modes, heater_temperatures, separator_temperatures, insulation_temperatures,
                     )
                     shared_reference = ref_water is temperature
                     if not implicit_advection and not shared_reference:
@@ -1924,10 +1974,12 @@ def solve_kit_water_transient(
                     candidate = _step_electrical(
                         np, solve_banded, grid, geometry, isobar, ref_water, ref_modes, ref_heaters, step_stage,
                         dt, outside, ambient, 0.0, assembly, cell_powers, previous_separators=ref_separators,
+                        previous_insulation=ref_insulation,
                         implicit_advection=implicit_advection, film_mass_flow_kg_s=step_film_flow,
                         axial_dispersion_links=reference_links,
                     )
-                    ref_water, ref_modes, ref_h, ref_conductivity, ref_heaters, ref_contact, *_, ref_enthalpies, ref_separators = candidate
+                    (ref_water, ref_modes, ref_h, ref_conductivity, ref_heaters, ref_contact, *_,
+                     ref_enthalpies, ref_separators, ref_insulation) = candidate
                     mask = _electrical_bottom_flux_mask(np, grid, assembly, ref_contact)
                     mix, screen = _directional_mixing(
                         np, grid, isobar, step_stage, ref_water, ref_modes, ref_h, ref_conductivity, 0.0, bottom_weights,
@@ -1939,20 +1991,25 @@ def solve_kit_water_transient(
                         _advect_water(
                             np, grid, isobar, ref_water, inlet_enthalpy, second_mass, ref_enthalpies, superbee=superbee,
                         )
-                    electrical_reference = (ref_water, ref_modes, ref_heaters, ref_separators)
+                    electrical_reference = (ref_water, ref_modes, ref_heaters, ref_separators, ref_insulation)
                 if electrical_step is None:
                     electrical_step = _step_electrical(
                         np, solve_banded, grid, geometry, isobar, temperature, modes, heater_temperatures, step_stage,
                         dt, outside, ambient, mix, assembly, cell_powers, previous_separators=separator_temperatures,
+                        previous_insulation=insulation_temperatures,
                         implicit_advection=implicit_advection, film_mass_flow_kg_s=step_film_flow,
                         axial_dispersion_links=dispersion_links,
                     )
                 (temperature, modes, h, conductivity, heater_temperatures, contact_powers,
-                 flowing, ambient_loss, heater_loss, enthalpies, separator_temperatures) = electrical_step
+                 flowing, ambient_loss, heater_loss, enthalpies, separator_temperatures, insulation_temperatures) = electrical_step
                 stored_heater = assembly.heat_capacity * float(np.sum(heater_weights * (heater_temperatures - initial_heater)))
                 if separator_temperatures is not None:
                     stored_separator = assembly.separator_cell_capacity * float(np.sum(
                         separator_weights[..., None] * (separator_temperatures - initial_separator),
+                    ))
+                if assembly.insulation is not None:
+                    stored_insulation = float(assembly.insulation.capacities @ np.sum(
+                        insulation_temperatures - initial_insulation, axis=1,
                     ))
                 contact_energy += dt * float(np.sum(contact_powers))
                 heater_ambient_energy += dt * heater_loss
@@ -2013,7 +2070,7 @@ def solve_kit_water_transient(
             ambient_j += dt * ambient_loss
             stored_fluid = float(grid.mass @ (enthalpies - initial_h))
             stored_wall = float(np.sum(grid.capacity * (temperature[grid.wall_nodes] - initial_wall)))
-            residual = heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater - stored_separator
+            residual = heater_j - flow_j - ambient_j - stored_fluid - stored_wall - stored_heater - stored_separator - stored_insulation
             maximum_residual = max(maximum_residual, abs(residual))
     initial_fluid_mass = initial_properties.density_kg_m3 * pi * (grid.diameter / 2.0)**2 * geometry.nickel_length_m
     conductances = None if assembly is None else tuple(value * heater_cell_count for value in assembly.contact_conductances)
