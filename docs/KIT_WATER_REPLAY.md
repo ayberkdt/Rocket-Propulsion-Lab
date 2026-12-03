@@ -61,7 +61,9 @@ frames also report `modeled_insulation_temperatures_k`,
 `modeled_heat_into_insulation_by_axial_cell_w`, and
 `modeled_stored_insulation_energy_j`. Modeled calorimetry includes the
 outward exchange in ambient energy and the change in jacket energy
-in modeled storage. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+in modeled storage. Diagnostic frames provide one
+`modeled_exterior_convection_coefficients_w_m2_k` value per axial heater
+cell. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 With a resolved heater radial model, replay settings include
 `heater_radial_resistance`. Diagnostics report

@@ -182,6 +182,7 @@ class KITTransientHeaters:
     stored_insulation_energy_j: float = 0.0
     insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
     heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
+    exterior_convection_coefficients_w_m2_k: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -986,8 +987,7 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
         if jacket_step is not None:
             return jacket_step.evaluate(np, heater)
         assert assembly.exterior is not None
-        loss, slope, surface = np.asarray([assembly.exterior.evaluate(float(t)) for t in heater]).T
-        return loss, slope, surface
+        return assembly.exterior.evaluate_cells(np, heater)
 
     guess = previous.copy()
     surface = guess[wall[:, 0]].copy()
@@ -1064,9 +1064,7 @@ def _step_electrical(np: Any, solve_banded: Any, grid: _Grid, geometry: KITGeome
         else:
             assert assembly.exterior is not None
             insulation = jacket_step.temperatures(outer_heater.ravel(), exterior_surface)
-            heater_loss_w = -assembly.exterior.surface_area_m2 * sum(
-                assembly.exterior.boundary.flux_into_wall(float(t)) for t in exterior_surface
-            )
+            heater_loss_w = assembly.exterior.heat_loss_at_surface(np, exterior_surface)
     separators = None
     if separator_histories:
         left = heater_temperatures[..., None]
@@ -1787,6 +1785,7 @@ def solve_kit_water_transient(
                 piece_temperatures = source_temperatures.reshape(piece_count, cells_per_piece, 6).mean(axis=1)
                 piece_contact = contact_powers.reshape(piece_count, cells_per_piece, 6).sum(axis=1)
                 exterior_surface = exterior_loss = None
+                exterior_film = None
                 insulation_layers = heat_into_insulation = None
                 stored_insulation = 0.0
                 if assembly.exterior is not None:
@@ -1804,7 +1803,8 @@ def solve_kit_water_transient(
                         stored_insulation = float(assembly.insulation.capacities @ np.sum(
                             insulation_temperatures - initial_insulation, axis=1,
                         ))
-                    loss, _, surface = np.asarray([external.evaluate(float(t)) for t in surface_nodes]).T
+                    loss, _, surface = external.evaluate_cells(np, surface_nodes)
+                    exterior_film = tuple(external.film_coefficients(np, surface).tolist())
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())
                     exterior_surface = tuple(tuple(row) for row in surface.reshape(heater_cell_count, 6).tolist())
                 thermocouple_t = None
@@ -1839,7 +1839,7 @@ def solve_kit_water_transient(
                     thermocouple_t,
                     bore_temperatures,
                     layer_temperatures,
-                    stored_insulation, insulation_layers, heat_into_insulation,
+                    stored_insulation, insulation_layers, heat_into_insulation, exterior_film,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,

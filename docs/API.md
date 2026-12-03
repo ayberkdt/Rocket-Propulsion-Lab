@@ -617,6 +617,11 @@ Add positive `insulation_volumetric_heat_capacity_j_m3_k` to resolve
 transient heat storage in the installed insulation. This is density
 times specific heat. Set `insulation_radial_cells` from 1 to 32
 to control the mesh. It defaults to 4 when heat capacity is supplied.
+Set `convection_model` to `still_air_horizontal_cylinder` to calculate
+convection from the drawn outside diameter and the current mean surface
+temperature of each axial ring. This model accepts an optional absolute
+`ambient_air_pressure_pa` and uses 101325 Pa by default. Choose either
+this model or a prescribed `heat_transfer_coefficient_w_m2_k`.
 The exterior closure replaces the lumped
 `heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
 for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)

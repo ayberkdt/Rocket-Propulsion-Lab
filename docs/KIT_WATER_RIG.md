@@ -820,6 +820,20 @@ Gray-surface radiation acts toward `surroundings_temperature_k`, which
 defaults to the air temperature. Use a measured or independently estimated
 film coefficient and the emissivity of the actual exterior surface.
 
+For a horizontal heater in still air, `convection_model: "still_air_horizontal_cylinder"`
+uses the Churchill–Chu circumference average for each axial heater cell.
+The characteristic diameter is 90 mm for bare aluminum and includes the
+full insulation thickness on both sides when a jacket is present. Dry-air
+transport properties and ideal-gas density are evaluated at the film
+temperature, halfway between the ring's mean outer-surface temperature and
+the air temperature. Absolute air pressure is set independently of the
+water pressure. The model solves for the film coefficient at the actual
+surface temperature and uses the common coefficient with each sector's
+own temperature difference. It represents the mean convection of an
+isolated cylinder in still air. Local airflow, wall proximity and
+circumferential differences in the external plume require their own evidence.
+[Cylinder correlation](https://doi.org/10.1016/0017-9310(75)90222-7) · [Dry-air transport](https://ntrs.nasa.gov/citations/19770009539) · [Still-air comparison](../verification/kit_water_heater_exterior/summary.md#still-air-convection)
+
 Positive insulation thickness and conductivity define a radial conduction
 resistance for each sector. The outer surface temperature follows from
 conduction balancing convection and radiation. The implicit time step
@@ -846,7 +860,8 @@ the calculated insulation contribution by at most 0.0052 K.
 [Insulation storage comparison](../verification/water_pipe_ulg_insulation/summary.md)
 
 Direct responses give `exterior_surface_temperatures_k` and
-`exterior_heat_loss_by_axial_cell_w`, with positive watts entering the room.
+`exterior_heat_loss_by_axial_cell_w`, with positive watts entering the room,
+and one `exterior_convection_coefficients_w_m2_k` value per axial heater cell.
 With storage active, `heat_into_insulation_by_axial_cell_w` separately
 reports positive watts leaving the aluminum, `insulation_temperatures_k`
 lists the solid temperatures from the innermost shell to the outermost in

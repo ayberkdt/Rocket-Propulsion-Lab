@@ -572,6 +572,50 @@ class KitWaterTransientTests(unittest.TestCase):
                     previous = cells_k
                 self.assertGreater(abs(cumulative_storage), 0.01)
 
+    def test_still_air_uses_mean_skin_temperature_and_conserves_heater_energy(self) -> None:
+        from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
+
+        air, radiant, dt = 293.15, 298.15, 0.25
+        for thickness, capacity in ((0.0, None), (0.020, None), (0.020, 56_725.0)):
+            with self.subTest(thickness=thickness, capacity=capacity):
+                exterior = {"convection_model": "still_air_horizontal_cylinder", "ambient_air_pressure_pa": 95_000.0,
+                            "emissivity": 0.6, "surroundings_temperature_k": radiant}
+                if thickness:
+                    exterior.update(insulation_thickness_m=thickness, insulation_conductivity_w_m_k=0.04,
+                                    insulation_volumetric_heat_capacity_j_m3_k=capacity)
+                controls = {
+                    "duration_s": 2.0, "time_step_s": dt, "sample_interval_s": dt, "axial_cells": 8, "harmonics": 8,
+                    "ambient_temperature_k": air, "heater_input_mode": "electrical",
+                    "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_radial_model": "two_layer",
+                    "initial_temperature_profiles": {"heater_by_piece_k": [[328, 329, 330, 331, 332, 333],
+                                                                          [280, 281, 282, 283, 284, 285]]},
+                    "stages": [{"time_s": 0.0, "inlet_temperature_k": air, "mass_flow_kg_s": 0.12,
+                                "heater_powers_w": [0.0] * 6}],
+                    "heater_exterior": exterior,
+                }
+                result = dispatch_calculation(ENDPOINT, controls)
+                self.assertLess(result["largest_absolute_energy_residual_j"], 1e-6)
+                area = (pi / 3.0) * (0.045 + thickness) * 0.755
+                cumulative = 0.0
+                for j, frame in enumerate(result["frames"]):
+                    heater = frame["electrical_heaters"]
+                    coefficients = heater["exterior_convection_coefficients_w_m2_k"]
+                    self.assertGreater(coefficients[0], coefficients[1])
+                    self.assertGreater(coefficients[1], 0.0)
+                    for h, skin, flows in zip(coefficients, heater["exterior_surface_temperatures_k"],
+                                               heater["exterior_heat_loss_by_axial_cell_w"], strict=True):
+                        for ts, q in zip(skin, flows, strict=True):
+                            radiation = 0.6 * STEFAN_BOLTZMANN_W_M2_K4 * (ts**4 - radiant**4)
+                            self.assertAlmostEqual(q, area * (h * (ts - air) + radiation), places=9)
+                        if j:
+                            cumulative += dt * sum(flows)
+                    self.assertAlmostEqual(frame["ambient_heat_loss_j"], cumulative, places=8)
+                p_atm = dispatch_calculation(ENDPOINT, controls | {"heater_exterior": exterior | {
+                    "ambient_air_pressure_pa": 101_325.0,
+                }})["frames"][0]["electrical_heaters"]
+                self.assertGreater(p_atm["exterior_convection_coefficients_w_m2_k"][0],
+                                   result["frames"][0]["electrical_heaters"]["exterior_convection_coefficients_w_m2_k"][0])
+
     def test_electrical_body_releases_heat_after_power_off_and_closes_total_balance(self) -> None:
         response = dispatch_calculation(ENDPOINT, {
             "duration_s": 18, "time_step_s": 0.25, "axial_cells": 9, "harmonics": 8,

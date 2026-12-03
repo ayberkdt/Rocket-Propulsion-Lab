@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import exp, isfinite, log, log1p, pi, radians
 from typing import Any
 
+from rocket_propulsion.core.constants import (
+    AIR_SPECIFIC_GAS_CONSTANT_J_KG_K,
+    STANDARD_GRAVITY_M_S2,
+    STEFAN_BOLTZMANN_W_M2_K4,
+    USSA1976_SEA_LEVEL_PRESSURE_PA,
+)
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
+from rocket_propulsion.thermochemistry.transport import sutherland_viscosity
 
 from .conduction import SurfaceConvection
 from .kit_water_rig import KITGeometry
@@ -142,6 +149,8 @@ class KITHeaterExterior:
     insulation_conductivity_w_m_k: float | None = None
     insulation_volumetric_heat_capacity_j_m3_k: float | None = None
     insulation_radial_cells: int = 4
+    convection_model: str = "fixed"
+    ambient_air_pressure_pa: float | None = None
 
     def __post_init__(self) -> None:
         h = real(self.heat_transfer_coefficient_w_m2_k, "heater_exterior.heat_transfer_coefficient_w_m2_k")
@@ -153,9 +162,20 @@ class KITHeaterExterior:
         conductivity = self.insulation_conductivity_w_m_k
         if conductivity is not None:
             conductivity = real(conductivity, "heater_exterior.insulation_conductivity_w_m_k")
-        if h < 0.0 or not 0.0 <= emissivity <= 1.0 or h == emissivity == 0.0:
+        model = self.convection_model
+        if model not in ("fixed", "still_air_horizontal_cylinder"):
+            raise InputError("Select fixed or still_air_horizontal_cylinder.", field="heater_exterior.convection_model")
+        if h < 0.0 or not 0.0 <= emissivity <= 1.0 or (model == "fixed" and h == emissivity == 0.0):
             raise InputError("Supply nonnegative convection and emissivity in [0, 1], with at least one active.",
                              field="heater_exterior")
+        if model != "fixed" and h > 0.0:
+            raise InputError("Select a fixed film coefficient or the still-air model.", field="heater_exterior.convection_model")
+        pressure = self.ambient_air_pressure_pa
+        if pressure is not None:
+            pressure = real(pressure, "heater_exterior.ambient_air_pressure_pa")
+            if pressure <= 0.0 or model == "fixed":
+                raise InputError("Supply positive dry-air pressure with the still-air model.",
+                                 field="heater_exterior.ambient_air_pressure_pa")
         if surroundings is not None and surroundings <= 0.0:
             raise InputError("Radiating surroundings temperature must be positive.", field="heater_exterior.surroundings_temperature_k")
         if thickness < 0.0 or ((thickness > 0.0) != (conductivity is not None)) or (conductivity is not None and conductivity <= 0.0):
@@ -178,6 +198,32 @@ class KITHeaterExterior:
         object.__setattr__(self, "insulation_conductivity_w_m_k", conductivity)
         object.__setattr__(self, "insulation_volumetric_heat_capacity_j_m3_k", capacity)
         object.__setattr__(self, "insulation_radial_cells", cells)
+        object.__setattr__(self, "ambient_air_pressure_pa", pressure)
+
+
+@dataclass(frozen=True, slots=True)
+class _StillAirCylinder:
+    diameter_m: float
+    air_temperature_k: float
+    air_pressure_pa: float
+
+    def coefficient(self, mean_surface_k: float) -> float:
+        """Circumference-averaged Churchill–Chu film coefficient, Eq. (10)."""
+        film = 0.5 * (mean_surface_k + self.air_temperature_k)
+        density = self.air_pressure_pa / (AIR_SPECIFIC_GAS_CONSTANT_J_KG_K * film)
+        viscosity = sutherland_viscosity(film)
+        # U.S. Standard Atmosphere 1976, Eq. (53) with its published erratum.
+        conductivity = 2.64638e-3 * film**1.5 / (film + 245.4 * 10.0**(-12.0 / film))
+        cp = 3.5 * AIR_SPECIFIC_GAS_CONSTANT_J_KG_K
+        prandtl = cp * viscosity / conductivity
+        kinematic = viscosity / density
+        rayleigh = (
+            (STANDARD_GRAVITY_M_S2 * abs(mean_surface_k - self.air_temperature_k) / film)
+            * self.diameter_m**3 * prandtl / kinematic**2
+        )
+        factor = 1.0 + (0.559 / prandtl)**(9.0 / 16.0)
+        nusselt = (0.60 + 0.387 * rayleigh**(1.0 / 6.0) / factor**(8.0 / 27.0))**2
+        return nusselt * conductivity / self.diameter_m
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,6 +232,7 @@ class _HeaterExteriorBoundary:
     solid_conductance_w_k: float | None
     boundary: SurfaceConvection
     root: Callable[..., float]
+    still_air: _StillAirCylinder | None = None
 
     def evaluate(self, heater_temperature_k: float) -> tuple[float, float, float]:
         """Return the outward watts, derivative with body temperature and outside surface temperature."""
@@ -210,6 +257,54 @@ class _HeaterExteriorBoundary:
         if solid is not None:
             slope /= 1.0 + slope / solid
         return loss, slope, surface
+
+    def evaluate_cells(self, np: Any, heater: Any) -> tuple[Any, Any, Any]:
+        if self.still_air is None:
+            loss, slope, surface = np.asarray([self.evaluate(float(t)) for t in heater]).T
+            return loss, slope, surface
+
+        # The correlation gives the mean of a horizontal cylinder. Use one
+        # coefficient per axial ring and resolve each sector's energy balance.
+        air = self.boundary.fluid_temperature_k
+        radiant = self.boundary.radiating_temperature_k
+        still_air = self.still_air
+
+        def at_mean(ring: Any, mean: float) -> Any:
+            coefficient = still_air.coefficient(mean)
+            boundary = replace(self.boundary, heat_transfer_coefficient_w_m2_k=coefficient)
+            closure = replace(self, boundary=boundary)
+            return np.asarray([closure.evaluate(float(t)) for t in ring])
+
+        rings = []
+        for ring in heater.reshape(-1, 6):
+            if self.solid_conductance_w_k is None:
+                mean = float(ring.mean())
+            else:
+                def balance(mean: float, ring: Any = ring) -> float:
+                    return mean - float(at_mean(ring, mean)[:, 2].mean())
+
+                low, high = min(float(ring.min()), air, radiant), max(float(ring.max()), air, radiant)
+                mean = self.root(balance, low, high, xtol=1e-12) if low < high else low
+            rings.append(at_mean(ring, mean))
+        loss, slope, surface = np.concatenate(rings, axis=0).T
+        # The solid solve uses the fixed-film slopes for its quasi-Newton
+        # updates. The residual always recomputes the film at the new skin.
+        return loss, slope, surface
+
+    def film_coefficients(self, np: Any, surface: Any) -> Any:
+        if self.still_air is None:
+            return np.full(surface.size // 6, self.boundary.heat_transfer_coefficient_w_m2_k)
+        return np.asarray([self.still_air.coefficient(float(t)) for t in surface.reshape(-1, 6).mean(axis=1)])
+
+    def heat_loss_at_surface(self, np: Any, surface: Any) -> float:
+        if self.still_air is None:
+            return -self.surface_area_m2 * sum(self.boundary.flux_into_wall(float(t)) for t in surface)
+        skin = surface.reshape(-1, 6)
+        film = self.film_coefficients(np, surface)
+        air = self.boundary.fluid_temperature_k
+        radiant = self.boundary.radiating_temperature_k
+        flux = film[:, None] * (skin - air) + self.boundary.emissivity * STEFAN_BOLTZMANN_W_M2_K4 * (skin**4 - radiant**4)
+        return self.surface_area_m2 * float(np.sum(flux))
 
 
 def _cylindrical_insulation_grid(
@@ -236,7 +331,7 @@ class _HeaterInsulation:
     exterior: _HeaterExteriorBoundary
 
     def initial_temperatures(self, np: Any, steady: _HeaterExteriorBoundary, heater: Any) -> Any:
-        loss, _, surface = np.asarray([steady.evaluate(float(t)) for t in heater.ravel()]).T
+        loss, _, surface = steady.evaluate_cells(np, heater.ravel())
         resistance_from_centers = np.cumsum(1.0 / self.links[:0:-1])[::-1]
         return surface + resistance_from_centers[:, None] * loss
 
@@ -256,9 +351,7 @@ class _HeaterInsulation:
         heater_gain, surface_gain, history_gain = response[:, :1], response[:, 1:2], response[:, 2:]
         # The eliminated jacket presents a linear conductive link to its nonlinear outside surface.
         transmission = 1.0 - float(surface_gain[-1, 0])
-        exterior = _HeaterExteriorBoundary(
-            self.exterior.surface_area_m2, self.links[-1] * transmission, self.exterior.boundary, self.exterior.root,
-        )
+        exterior = replace(self.exterior, solid_conductance_w_k=self.links[-1] * transmission)
         return _HeaterInsulationStep(heater_gain, surface_gain, history_gain, transmission, exterior, self.links[0])
 
 
@@ -274,7 +367,7 @@ class _HeaterInsulationStep:
     def evaluate(self, np: Any, heater: Any) -> tuple[Any, Any, Any]:
         effective_gain = float(self.heater_gain[-1, 0]) / self.transmission
         equivalent = effective_gain * heater + self.history[-1] / self.transmission
-        _, outer_slope, surface = np.asarray([self.exterior.evaluate(float(t)) for t in equivalent]).T
+        _, outer_slope, surface = self.exterior.evaluate_cells(np, equivalent)
         surface_derivative = effective_gain * (1.0 - outer_slope / self.exterior.solid_conductance_w_k)
         gradient = 1.0 - float(self.heater_gain[0, 0]) - float(self.surface_gain[0, 0]) * surface_derivative
         inward = self.heater_link * (heater - self.temperatures(heater, surface)[0])
@@ -296,7 +389,7 @@ def _heater_insulation(
     )
     if aluminum_resistance_k_w > 0.0:
         links[0] = 1.0 / (1.0 / links[0] + aluminum_resistance_k_w)
-    outside = _HeaterExteriorBoundary(steady.surface_area_m2, links[-1], steady.boundary, steady.root)
+    outside = replace(steady, solid_conductance_w_k=links[-1])
     return _HeaterInsulation(capacities, links, outside)
 
 
@@ -325,11 +418,16 @@ def _heater_exterior_boundary(
             raise InputError("The exterior radial conductance must be representable.", field="heater_exterior")
     if not isfinite(area) or not isfinite(area * exterior.heat_transfer_coefficient_w_m2_k):
         raise InputError("Exterior heat exchange area and conductance must be representable.", field="heater_exterior")
+    still_air = None
+    fixed_coefficient = exterior.heat_transfer_coefficient_w_m2_k
+    if exterior.convection_model == "still_air_horizontal_cylinder":
+        still_air = _StillAirCylinder(2.0 * (radius + thickness), ambient_temperature_k,
+                                     exterior.ambient_air_pressure_pa or USSA1976_SEA_LEVEL_PRESSURE_PA)
+        fixed_coefficient = still_air.coefficient(ambient_temperature_k)
     return _HeaterExteriorBoundary(
         area, conductance,
-        SurfaceConvection(exterior.heat_transfer_coefficient_w_m2_k, ambient_temperature_k,
-                          exterior.emissivity, exterior.surroundings_temperature_k),
-        root,
+        SurfaceConvection(fixed_coefficient, ambient_temperature_k, exterior.emissivity, exterior.surroundings_temperature_k),
+        root, still_air,
     )
 
 

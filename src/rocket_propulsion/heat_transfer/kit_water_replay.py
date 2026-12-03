@@ -290,6 +290,7 @@ class KITReplayDiagnosticFrame:
     modeled_stored_insulation_energy_j: float = 0.0
     modeled_insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
     modeled_heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
+    modeled_exterior_convection_coefficients_w_m2_k: tuple[float, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -670,6 +671,7 @@ def _replay_diagnostics(
             heaters.stored_insulation_energy_j,
             heaters.insulation_temperatures_k,
             heaters.heat_into_insulation_by_axial_cell_w,
+            heaters.exterior_convection_coefficients_w_m2_k,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
