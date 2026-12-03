@@ -346,6 +346,14 @@ signed residuals, reported uncertainty coverage, energy balance and resolution
 error by operating group. Keep steady KIT observations, independent transient
 experiments and synthetic verification in separate evidence records.
 
+The public water sheets publish `Dpop,ts`, `U(Dpop,ts)` and `xop,ts`.
+The pressure drop and Darcy factor imply a span of 1.50997–1.51008 m
+across all 185 water points using the drawing bore and water density at the
+mean inlet/outlet temperature and assumed 150 kPa absolute. The archive
+supplies steady reduced results. It supplies no raw pressure series paired
+with these water runs.
+[Measurement package and method](https://doi.org/10.35097/1421)
+
 | Order | Question | Evidence and decision |
 | :--- | :--- | :--- |
 | 1 | Why is the steady high-flow pressure too high? | Start with the 17 uniformly heated runs at Re ≥ 30,000. Compare single flow-scale and pressure-zero hypotheses against their run-level bands. Obtain an independent flow calibration, stationary zero check, raw differential and bore and tap dimensions to separate the effects. |
@@ -385,6 +393,18 @@ mesh and 2.55 Pa above on the 48-cell mesh. The virtual nickel-only reduction
 at an admissible input reaches the band on both meshes.
 [Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json) · [Pressure witnesses](../verification/kit_water_pressure/evidence.json)
 
+At nominal inputs, the model reaches the summed pressure bands for 55 of the
+58 matched top-minus-bottom pressure contrasts. The strongest miss is the
+top row 45 and bottom row 39 pair at nominal Re 40,000, 25 °C and 46 kW/m².
+The measured contrast is +78.6 Pa and the model predicts −18.8 Pa.
+Opposite changes of about 0.67% in the two input flows can reproduce the
+central contrast at the recorded temperatures. Refining from 24 to 48 axial
+cells changes the nominal contrast by less than 0.001 Pa. The reported flow half-width
+is approximately 2.4% in both runs. Add this pair to the
+repeatability check with independently measured flow and raw differential
+before assigning the contrast to heater orientation.
+[Orientation pressure comparison](../verification/kit_water_pressure_orientation/summary.md)
+
 Haine's independent heated-water runs use a 15.9 mm copper bore and a 2.25 m
 pressure span that matches the heated length. With the same water momentum
 closure, Filonenko underpredicts pressure in 10 of 11 scored runs. This series
@@ -409,6 +429,7 @@ python -m unittest discover -s tests -p 'test_kit_water*.py'
 python -m scripts.kit_water_rig_vv
 python -m scripts.kit_water_pressure_vv
 python -m scripts.kit_water_pressure_transfer_vv
+python -m scripts.kit_water_pressure_orientation_vv
 python -m scripts.haine_water_pressure_vv
 python -m scripts.coetzee_water_pressure_vv
 python -m scripts.kit_water_pressure_transient_vv

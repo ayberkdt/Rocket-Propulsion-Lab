@@ -12,6 +12,7 @@ from math import log10, pi, sqrt
 from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
 from scripts.coetzee_water_pressure_vv import verify as verify_coetzee_water_pressure
 from scripts.haine_water_pressure_vv import verify as verify_haine_water_pressure
+from scripts.kit_water_pressure_orientation_vv import _paired_cases
 from scripts.kit_water_pressure_vv import (
     _condition_on_outlet,
     _filonenko_wall_viscosity_delta,
@@ -41,6 +42,15 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    def test_pressure_orientation_pairs_require_one_run_per_nominal_condition(self) -> None:
+        top = {"layout": "top", "row": 45, "design_reynolds": 40_000,
+               "nominal_inlet_c": 25.0, "nominal_flux_w_m2": 46_000.0}
+        bottom = {**top, "layout": "bottom", "row": 39}
+        unmatched = {**top, "row": 44, "design_reynolds": 35_000}
+        self.assertEqual(_paired_cases([unmatched, bottom, top]), [((40_000, 25.0, 46_000.0), top, bottom)])
+        with self.assertRaisesRegex(ValueError, "Duplicate top observation"):
+            _paired_cases([top, bottom, {**top, "row": 46}])
+
     def test_cooled_water_benchmark_covers_the_kit_high_flow_range(self) -> None:
         report = verify_coetzee_water_pressure()
         rows = report["observations"]

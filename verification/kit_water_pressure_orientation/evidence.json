@@ -1,0 +1,1416 @@
+{
+  "workbook_source": {
+    "title": "Heat transfer and pressure drop data of a turbulent tube flow of water and GaInSn with azimuthally inhomogeneous heat flux",
+    "authors": "Tim Laube, Benjamin Dietrich, Luca Marocco, Thomas Wetzel",
+    "doi": "10.35097/1421",
+    "url": "https://doi.org/10.35097/1421",
+    "licence": "CC BY-NC 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "workbook_sha256": "c773da623ca97d6dc7d934d9f167891ef36a3f2af2718fa5afe40313e40286a7",
+    "article_sha256": "eaf64d4324b82fca68579be5c20f6658648e4ee22e30a9b921d3268ce2d9b553",
+    "thesis_url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
+  },
+  "baseline_evidence": "verification/kit_water_pressure/evidence.json",
+  "cells": 24,
+  "groups": {
+    "all_pairs": {
+      "pairs": 58,
+      "bias_pa": -2.6808075110910474,
+      "mae_pa": 10.718902641529562,
+      "inside_sum_of_reported_pressure_bands": 55
+    },
+    "both_reynolds_at_least_30000": {
+      "pairs": 17,
+      "bias_pa": -16.72700677625383,
+      "mae_pa": 21.80418813350541,
+      "inside_sum_of_reported_pressure_bands": 15
+    }
+  },
+  "pairs": [
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        5,
+        5
+      ],
+      "top_and_bottom_measured_reynolds": [
+        5034.674326880121,
+        4928.310710545263
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.0671598666768663,
+        0.06550992804254478
+      ],
+      "measured_pressure_contrast_pa": 3.0319999999999965,
+      "nominal_predicted_pressure_contrast_pa": 5.979677099297987,
+      "sum_of_reported_pressure_half_widths_pa": 23.470353390030347,
+      "nominal_pressure_contrast_error_pa": 2.947677099297991
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        16,
+        12
+      ],
+      "top_and_bottom_measured_reynolds": [
+        4980.497298586815,
+        4964.987278921849
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.06390324410541176,
+        0.06359891553228063
+      ],
+      "measured_pressure_contrast_pa": -4.164100000000005,
+      "nominal_predicted_pressure_contrast_pa": 1.0355380309338216,
+      "sum_of_reported_pressure_half_widths_pa": 23.449049877394653,
+      "nominal_pressure_contrast_error_pa": 5.199638030933826
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        27,
+        21
+      ],
+      "top_and_bottom_measured_reynolds": [
+        4979.012115177681,
+        5094.92225417977
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.060546665628234055,
+        0.062412807915473316
+      ],
+      "measured_pressure_contrast_pa": -14.87803000000001,
+      "nominal_predicted_pressure_contrast_pa": -6.432485168770654,
+      "sum_of_reported_pressure_half_widths_pa": 23.437845440192344,
+      "nominal_pressure_contrast_error_pa": 8.445544831229356
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        34,
+        28
+      ],
+      "top_and_bottom_measured_reynolds": [
+        5105.430441638682,
+        5000.9474421373925
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.05660936201725681,
+        0.055341350379570095
+      ],
+      "measured_pressure_contrast_pa": 1.8431000000000068,
+      "nominal_predicted_pressure_contrast_pa": 3.8324397047108505,
+      "sum_of_reported_pressure_half_widths_pa": 23.434640219706218,
+      "nominal_pressure_contrast_error_pa": 1.9893397047108436
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        47,
+        41
+      ],
+      "top_and_bottom_measured_reynolds": [
+        4991.437385933594,
+        4947.282954667442
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.05319221887829731,
+        0.0527077814043698
+      ],
+      "measured_pressure_contrast_pa": 4.064899999999994,
+      "nominal_predicted_pressure_contrast_pa": 1.3809943122032564,
+      "sum_of_reported_pressure_half_widths_pa": 23.420461283540845,
+      "nominal_pressure_contrast_error_pa": -2.683905687796738
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 5000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        60,
+        54
+      ],
+      "top_and_bottom_measured_reynolds": [
+        4698.132838846067,
+        4676.970618846108
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.0467419567232928,
+        0.04663517405631207
+      ],
+      "measured_pressure_contrast_pa": -6.431999999999995,
+      "nominal_predicted_pressure_contrast_pa": 0.32110435457434505,
+      "sum_of_reported_pressure_half_widths_pa": 23.38835628055939,
+      "nominal_pressure_contrast_error_pa": 6.75310435457434
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 6000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        35,
+        29
+      ],
+      "top_and_bottom_measured_reynolds": [
+        5921.929240217496,
+        5992.9894388111825
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.06639191665635458,
+        0.06723381719053742
+      ],
+      "measured_pressure_contrast_pa": -6.281099999999995,
+      "nominal_predicted_pressure_contrast_pa": -2.89575042121578,
+      "sum_of_reported_pressure_half_widths_pa": 23.483334919102788,
+      "nominal_pressure_contrast_error_pa": 3.385349578784215
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 6000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        48,
+        42
+      ],
+      "top_and_bottom_measured_reynolds": [
+        5950.620437018025,
+        5847.275318860116
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.06468867927618357,
+        0.06349448454564723
+      ],
+      "measured_pressure_contrast_pa": 2.863500000000002,
+      "nominal_predicted_pressure_contrast_pa": 3.918390800099587,
+      "sum_of_reported_pressure_half_widths_pa": 23.46831585534279,
+      "nominal_pressure_contrast_error_pa": 1.0548908000995851
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 7000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        36,
+        30
+      ],
+      "top_and_bottom_measured_reynolds": [
+        6948.170360542169,
+        6850.338465620306
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.07868199442349874,
+        0.07750194426376153
+      ],
+      "measured_pressure_contrast_pa": 3.164100000000019,
+      "nominal_predicted_pressure_contrast_pa": 4.558059422852239,
+      "sum_of_reported_pressure_half_widths_pa": 23.541089897116045,
+      "nominal_pressure_contrast_error_pa": 1.3939594228522196
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 7000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        49,
+        43
+      ],
+      "top_and_bottom_measured_reynolds": [
+        6853.757820931545,
+        6812.002016462449
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.07550279550825803,
+        0.07505819212752504
+      ],
+      "measured_pressure_contrast_pa": 1.3771000000000129,
+      "nominal_predicted_pressure_contrast_pa": 1.6134451919060666,
+      "sum_of_reported_pressure_half_widths_pa": 23.524769035568198,
+      "nominal_pressure_contrast_error_pa": 0.23634519190605374
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 8000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        19,
+        13
+      ],
+      "top_and_bottom_measured_reynolds": [
+        8144.946872225825,
+        8076.935546711735
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.10974623656070316,
+        0.10886178228444225
+      ],
+      "measured_pressure_contrast_pa": -5.67919999999998,
+      "nominal_predicted_pressure_contrast_pa": 4.357101611210965,
+      "sum_of_reported_pressure_half_widths_pa": 23.735487751826913,
+      "nominal_pressure_contrast_error_pa": 10.036301611210945
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 8000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        37,
+        31
+      ],
+      "top_and_bottom_measured_reynolds": [
+        8021.718760563634,
+        8032.428780249716
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.0915417718296594,
+        0.09165958069753599
+      ],
+      "measured_pressure_contrast_pa": -6.173299999999983,
+      "nominal_predicted_pressure_contrast_pa": -0.5338714989775326,
+      "sum_of_reported_pressure_half_widths_pa": 23.615427041527056,
+      "nominal_pressure_contrast_error_pa": 5.639428501022451
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 8000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        50,
+        44
+      ],
+      "top_and_bottom_measured_reynolds": [
+        7907.448847150783,
+        7982.912764377048
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.08811130208427224,
+        0.08909105427610592
+      ],
+      "measured_pressure_contrast_pa": -8.906599999999997,
+      "nominal_predicted_pressure_contrast_pa": -4.193201160029275,
+      "sum_of_reported_pressure_half_widths_pa": 23.599714080984846,
+      "nominal_pressure_contrast_error_pa": 4.713398839970722
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 9000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        20,
+        14
+      ],
+      "top_and_bottom_measured_reynolds": [
+        9304.075639307093,
+        8764.872768076875
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.12645811151552785,
+        0.11878023802968037
+      ],
+      "measured_pressure_contrast_pa": 32.78177747689972,
+      "nominal_predicted_pressure_contrast_pa": 42.87741954077501,
+      "sum_of_reported_pressure_half_widths_pa": 23.833983967651605,
+      "nominal_pressure_contrast_error_pa": 10.095642063875289
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 9000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        38,
+        32
+      ],
+      "top_and_bottom_measured_reynolds": [
+        8997.70129102178,
+        8908.145131451969
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.10322806092358847,
+        0.10215537979813469
+      ],
+      "measured_pressure_contrast_pa": -0.9177999999999997,
+      "nominal_predicted_pressure_contrast_pa": 5.053495486848988,
+      "sum_of_reported_pressure_half_widths_pa": 23.68734192982268,
+      "nominal_pressure_contrast_error_pa": 5.971295486848987
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 9000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        51,
+        45
+      ],
+      "top_and_bottom_measured_reynolds": [
+        8925.53308424629,
+        8845.390169856411
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.10028938555723493,
+        0.0994227981358754
+      ],
+      "measured_pressure_contrast_pa": 0.8550000000000182,
+      "nominal_predicted_pressure_contrast_pa": 3.869460327201523,
+      "sum_of_reported_pressure_half_widths_pa": 23.666084914577382,
+      "nominal_pressure_contrast_error_pa": 3.0144603272015047
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        10,
+        6
+      ],
+      "top_and_bottom_measured_reynolds": [
+        10205.66294591475,
+        10203.912192131813
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.14194735767362854,
+        0.14180921955105233
+      ],
+      "measured_pressure_contrast_pa": 1.588199999999972,
+      "nominal_predicted_pressure_contrast_pa": 0.8754340727755334,
+      "sum_of_reported_pressure_half_widths_pa": 23.987187253717646,
+      "nominal_pressure_contrast_error_pa": -0.7127659272244387
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        21,
+        15
+      ],
+      "top_and_bottom_measured_reynolds": [
+        10152.772008574697,
+        10140.500316679865
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.13877972282124706,
+        0.13854016880808975
+      ],
+      "measured_pressure_contrast_pa": -0.059700000000020736,
+      "nominal_predicted_pressure_contrast_pa": 1.276701355644036,
+      "sum_of_reported_pressure_half_widths_pa": 23.947079508625215,
+      "nominal_pressure_contrast_error_pa": 1.3364013556440568
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        28,
+        22
+      ],
+      "top_and_bottom_measured_reynolds": [
+        10141.98896757778,
+        10260.078963376714
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.13542279800564208,
+        0.13720619026078118
+      ],
+      "measured_pressure_contrast_pa": -26.628499999999974,
+      "nominal_predicted_pressure_contrast_pa": -11.338964448485058,
+      "sum_of_reported_pressure_half_widths_pa": 23.918088154569034,
+      "nominal_pressure_contrast_error_pa": 15.289535551514916
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        39,
+        33
+      ],
+      "top_and_bottom_measured_reynolds": [
+        9990.021635024525,
+        9858.496832750541
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.1151004787304414,
+        0.11354645610779496
+      ],
+      "measured_pressure_contrast_pa": 5.721499999999992,
+      "nominal_predicted_pressure_contrast_pa": 7.932432109693764,
+      "sum_of_reported_pressure_half_widths_pa": 23.763557380078254,
+      "nominal_pressure_contrast_error_pa": 2.210932109693772
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        52,
+        46
+      ],
+      "top_and_bottom_measured_reynolds": [
+        9899.34540709886,
+        9792.31403797051
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.11195157705816187,
+        0.1107833423544628
+      ],
+      "measured_pressure_contrast_pa": 6.142300000000034,
+      "nominal_predicted_pressure_contrast_pa": 5.694730334769702,
+      "sum_of_reported_pressure_half_widths_pa": 23.74294054723176,
+      "nominal_pressure_contrast_error_pa": -0.4475696652303327
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 10000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        65,
+        55
+      ],
+      "top_and_bottom_measured_reynolds": [
+        9851.28016904944,
+        9802.953291628355
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.10861019007604875,
+        0.10808224136577213
+      ],
+      "measured_pressure_contrast_pa": 2.440899999999999,
+      "nominal_predicted_pressure_contrast_pa": 2.4849714722076897,
+      "sum_of_reported_pressure_half_widths_pa": 23.707624832075258,
+      "nominal_pressure_contrast_error_pa": 0.044071472207690476
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        11,
+        7
+      ],
+      "top_and_bottom_measured_reynolds": [
+        15390.66787545044,
+        15395.692222117008
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.21666606212742917,
+        0.21677807061293172
+      ],
+      "measured_pressure_contrast_pa": -2.103219999999965,
+      "nominal_predicted_pressure_contrast_pa": -1.4228328594763298,
+      "sum_of_reported_pressure_half_widths_pa": 24.788426986788174,
+      "nominal_pressure_contrast_error_pa": 0.680387140523635
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        22,
+        16
+      ],
+      "top_and_bottom_measured_reynolds": [
+        15335.047658187808,
+        15346.788001916493
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.2135077313790273,
+        0.21375223817218
+      ],
+      "measured_pressure_contrast_pa": 2.065040000000181,
+      "nominal_predicted_pressure_contrast_pa": -2.714903082785895,
+      "sum_of_reported_pressure_half_widths_pa": 24.733479992936466,
+      "nominal_pressure_contrast_error_pa": -4.779943082786076
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        29,
+        23
+      ],
+      "top_and_bottom_measured_reynolds": [
+        15182.006365002453,
+        15198.805940537106
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.20815376920438966,
+        0.20866854616715008
+      ],
+      "measured_pressure_contrast_pa": -19.744800000000055,
+      "nominal_predicted_pressure_contrast_pa": -5.490275053423829,
+      "sum_of_reported_pressure_half_widths_pa": 24.64985166645502,
+      "nominal_pressure_contrast_error_pa": 14.254524946576225
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        40,
+        34
+      ],
+      "top_and_bottom_measured_reynolds": [
+        15038.967970795755,
+        14927.682238412252
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.17545900429759506,
+        0.17417260257424189
+      ],
+      "measured_pressure_contrast_pa": 2.9734999999999445,
+      "nominal_predicted_pressure_contrast_pa": 8.889778930752072,
+      "sum_of_reported_pressure_half_widths_pa": 24.281046464963076,
+      "nominal_pressure_contrast_error_pa": 5.916278930752128
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        53,
+        47
+      ],
+      "top_and_bottom_measured_reynolds": [
+        14931.9249052008,
+        14843.06922964866
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.17209666421121778,
+        0.17122758885291783
+      ],
+      "measured_pressure_contrast_pa": -1.0556000000000267,
+      "nominal_predicted_pressure_contrast_pa": 5.577251961629372,
+      "sum_of_reported_pressure_half_widths_pa": 24.248544298407054,
+      "nominal_pressure_contrast_error_pa": 6.632851961629399
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 15000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        66,
+        56
+      ],
+      "top_and_bottom_measured_reynolds": [
+        14932.323004039123,
+        14976.327883164111
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.16944536734556173,
+        0.17008515799855353
+      ],
+      "measured_pressure_contrast_pa": -4.510499999999979,
+      "nominal_predicted_pressure_contrast_pa": -4.841683381004259,
+      "sum_of_reported_pressure_half_widths_pa": 24.202715171184582,
+      "nominal_pressure_contrast_error_pa": -0.3311833810042799
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        12,
+        8
+      ],
+      "top_and_bottom_measured_reynolds": [
+        20406.68980072634,
+        20417.831179758676
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.28873332450859324,
+        0.2891106484326282
+      ],
+      "measured_pressure_contrast_pa": -15.604040000000168,
+      "nominal_predicted_pressure_contrast_pa": -5.217876678623725,
+      "sum_of_reported_pressure_half_widths_pa": 25.823576942861855,
+      "nominal_pressure_contrast_error_pa": 10.386163321376443
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        23,
+        17
+      ],
+      "top_and_bottom_measured_reynolds": [
+        20485.14317672973,
+        20308.59030270587
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.28776639047063746,
+        0.28532017408480936
+      ],
+      "measured_pressure_contrast_pa": 27.549200000000155,
+      "nominal_predicted_pressure_contrast_pa": 25.247391886397963,
+      "sum_of_reported_pressure_half_widths_pa": 25.76356619998581,
+      "nominal_pressure_contrast_error_pa": -2.301808113602192
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        30,
+        24
+      ],
+      "top_and_bottom_measured_reynolds": [
+        20412.92665133887,
+        20274.564973368033
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.2835566309314352,
+        0.281965010888643
+      ],
+      "measured_pressure_contrast_pa": -13.191119999999955,
+      "nominal_predicted_pressure_contrast_pa": 14.706086197751574,
+      "sum_of_reported_pressure_half_widths_pa": 25.677301748360883,
+      "nominal_pressure_contrast_error_pa": 27.89720619775153,
+      "sensitivity": {
+        "common_flow_fraction_limit": 0.028129410885865895,
+        "shared_flow_sampled_contrast_range_pa": [
+          13.988154299324378,
+          15.439808633906068
+        ],
+        "fixed_flow_temperature_corner_contrast_range_pa": [
+          11.982798597106012,
+          17.428723914112197
+        ],
+        "opposite_flow_endpoint_contrast_range_pa": [
+          -150.27609885454876,
+          179.7040617877792
+        ],
+        "opposite_flow_top_fraction": -0.0047561821838831555,
+        "opposite_flow_contrast_pa": -13.191120021278039
+      }
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        41,
+        35
+      ],
+      "top_and_bottom_measured_reynolds": [
+        20202.570086475574,
+        19974.62956092322
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.23708121526515055,
+        0.23446555465836538
+      ],
+      "measured_pressure_contrast_pa": 21.129810000000134,
+      "nominal_predicted_pressure_contrast_pa": 22.921846636541886,
+      "sum_of_reported_pressure_half_widths_pa": 24.974386444486946,
+      "nominal_pressure_contrast_error_pa": 1.7920366365417522
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        54,
+        48
+      ],
+      "top_and_bottom_measured_reynolds": [
+        20031.19806036834,
+        19899.140149352064
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.23291645294546456,
+        0.23162801395123675
+      ],
+      "measured_pressure_contrast_pa": 3.022889999999961,
+      "nominal_predicted_pressure_contrast_pa": 10.475683026015759,
+      "sum_of_reported_pressure_half_widths_pa": 24.92488999231366,
+      "nominal_pressure_contrast_error_pa": 7.452793026015797
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 20000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        67,
+        57
+      ],
+      "top_and_bottom_measured_reynolds": [
+        19959.32283242222,
+        19787.198672523264
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.22956743718965097,
+        0.22763084451469726
+      ],
+      "measured_pressure_contrast_pa": 20.470440000000053,
+      "nominal_predicted_pressure_contrast_pa": 15.935867199033964,
+      "sum_of_reported_pressure_half_widths_pa": 24.848557904074454,
+      "nominal_pressure_contrast_error_pa": -4.534572800966089
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        13,
+        9
+      ],
+      "top_and_bottom_measured_reynolds": [
+        25620.201067304395,
+        25572.48712902957
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.3641513852758703,
+        0.3636670598155242
+      ],
+      "measured_pressure_contrast_pa": -9.55592999999999,
+      "nominal_predicted_pressure_contrast_pa": 4.784132038766984,
+      "sum_of_reported_pressure_half_widths_pa": 27.179584667455003,
+      "nominal_pressure_contrast_error_pa": 14.340062038766973
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        24,
+        18
+      ],
+      "top_and_bottom_measured_reynolds": [
+        25494.561876485066,
+        25548.23602279347
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.35991934942397513,
+        0.36069243369135995
+      ],
+      "measured_pressure_contrast_pa": 9.834829999999783,
+      "nominal_predicted_pressure_contrast_pa": -11.602222639281536,
+      "sum_of_reported_pressure_half_widths_pa": 27.07646735227958,
+      "nominal_pressure_contrast_error_pa": -21.43705263928132
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        31,
+        25
+      ],
+      "top_and_bottom_measured_reynolds": [
+        25594.188408786304,
+        25663.72998334576
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.35822851939230255,
+        0.3594523636801428
+      ],
+      "measured_pressure_contrast_pa": -17.78579600000012,
+      "nominal_predicted_pressure_contrast_pa": -18.222039275598945,
+      "sum_of_reported_pressure_half_widths_pa": 27.015739765467778,
+      "nominal_pressure_contrast_error_pa": -0.4362432755988266
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        42,
+        36
+      ],
+      "top_and_bottom_measured_reynolds": [
+        25053.01597869714,
+        24909.218922255466
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.2949470548241042,
+        0.2932894332671593
+      ],
+      "measured_pressure_contrast_pa": 19.63193000000001,
+      "nominal_predicted_pressure_contrast_pa": 16.935456267703557,
+      "sum_of_reported_pressure_half_widths_pa": 25.798445368687254,
+      "nominal_pressure_contrast_error_pa": -2.696473732296454
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        55,
+        49
+      ],
+      "top_and_bottom_measured_reynolds": [
+        24944.40121735442,
+        24772.088073166255
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.2915436478093728,
+        0.2898323968059553
+      ],
+      "measured_pressure_contrast_pa": 5.7909400000000915,
+      "nominal_predicted_pressure_contrast_pa": 16.630036712565925,
+      "sum_of_reported_pressure_half_widths_pa": 25.73743306532593,
+      "nominal_pressure_contrast_error_pa": 10.839096712565834
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 25000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        68,
+        58
+      ],
+      "top_and_bottom_measured_reynolds": [
+        24747.99438355992,
+        24862.115584959436
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.28672556787594006,
+        0.2882279972028111
+      ],
+      "measured_pressure_contrast_pa": 1.8865900000000693,
+      "nominal_predicted_pressure_contrast_pa": -16.749991687072907,
+      "sum_of_reported_pressure_half_widths_pa": 25.647926682037948,
+      "nominal_pressure_contrast_error_pa": -18.636581687072976
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        14,
+        10
+      ],
+      "top_and_bottom_measured_reynolds": [
+        30496.334626781576,
+        30490.483877923172
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4359823672458566,
+        0.43595635546451317
+      ],
+      "measured_pressure_contrast_pa": 4.858749999999873,
+      "nominal_predicted_pressure_contrast_pa": -1.347044079535408,
+      "sum_of_reported_pressure_half_widths_pa": 28.77036303527285,
+      "nominal_pressure_contrast_error_pa": -6.205794079535281
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        25,
+        19
+      ],
+      "top_and_bottom_measured_reynolds": [
+        30762.23752493468,
+        30759.596448847715
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.436827409763191,
+        0.43684158152664215
+      ],
+      "measured_pressure_contrast_pa": 18.885699999999815,
+      "nominal_predicted_pressure_contrast_pa": -2.8692207727581263,
+      "sum_of_reported_pressure_half_widths_pa": 28.748173650249043,
+      "nominal_pressure_contrast_error_pa": -21.75492077275794
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        32,
+        26
+      ],
+      "top_and_bottom_measured_reynolds": [
+        30497.432027439972,
+        30605.114194390768
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4292381679508036,
+        0.4309829612708682
+      ],
+      "measured_pressure_contrast_pa": -33.861329999999725,
+      "nominal_predicted_pressure_contrast_pa": -29.321642987750238,
+      "sum_of_reported_pressure_half_widths_pa": 28.552456624878367,
+      "nominal_pressure_contrast_error_pa": 4.5396870122494875
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        43,
+        37
+      ],
+      "top_and_bottom_measured_reynolds": [
+        30007.631944169047,
+        30049.815606289205
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.3540774236894123,
+        0.35485104186720556
+      ],
+      "measured_pressure_contrast_pa": 6.655199999999695,
+      "nominal_predicted_pressure_contrast_pa": -10.730641900445335,
+      "sum_of_reported_pressure_half_widths_pa": 26.83558401775645,
+      "nominal_pressure_contrast_error_pa": -17.38584190044503
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        56,
+        50
+      ],
+      "top_and_bottom_measured_reynolds": [
+        29933.193512903847,
+        29924.312734941344
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.3510459817830491,
+        0.35138911188357513
+      ],
+      "measured_pressure_contrast_pa": -3.891349999999875,
+      "nominal_predicted_pressure_contrast_pa": -5.969687700184295,
+      "sum_of_reported_pressure_half_widths_pa": 26.765984972483935,
+      "nominal_pressure_contrast_error_pa": -2.07833770018442
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 30000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        69,
+        59
+      ],
+      "top_and_bottom_measured_reynolds": [
+        30035.810730422112,
+        30241.53077072552
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.34996093800131794,
+        0.3525993678394773
+      ],
+      "measured_pressure_contrast_pa": -27.30917590451054,
+      "nominal_predicted_pressure_contrast_pa": -33.87828433542745,
+      "sum_of_reported_pressure_half_widths_pa": 26.702772963999593,
+      "nominal_pressure_contrast_error_pa": -6.569108430916913
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        15,
+        11
+      ],
+      "top_and_bottom_measured_reynolds": [
+        34293.52357732523,
+        34221.86071983059
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.49178025843645484,
+        0.49078520404726833
+      ],
+      "measured_pressure_contrast_pa": 12.331369999999879,
+      "nominal_predicted_pressure_contrast_pa": 14.239103280386189,
+      "sum_of_reported_pressure_half_widths_pa": 30.198012850225993,
+      "nominal_pressure_contrast_error_pa": 1.90773328038631
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        26,
+        20
+      ],
+      "top_and_bottom_measured_reynolds": [
+        34490.661922891464,
+        34448.131050038544
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4914835511161604,
+        0.4907967874659153
+      ],
+      "measured_pressure_contrast_pa": 34.70028000000002,
+      "nominal_predicted_pressure_contrast_pa": 8.47197982534999,
+      "sum_of_reported_pressure_half_widths_pa": 30.141679168174807,
+      "nominal_pressure_contrast_error_pa": -26.22830017465003
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 17,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        33,
+        27
+      ],
+      "top_and_bottom_measured_reynolds": [
+        34852.49361502536,
+        34638.15686394374
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4924606670719938,
+        0.48932771820362647
+      ],
+      "measured_pressure_contrast_pa": 17.63058000000001,
+      "nominal_predicted_pressure_contrast_pa": 47.45408817240968,
+      "sum_of_reported_pressure_half_widths_pa": 30.096792815135174,
+      "nominal_pressure_contrast_error_pa": 29.823508172409674
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        44,
+        38
+      ],
+      "top_and_bottom_measured_reynolds": [
+        35161.346583286075,
+        34986.06754440508
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4164172759245366,
+        0.4146320317385267
+      ],
+      "measured_pressure_contrast_pa": 41.33375000000024,
+      "nominal_predicted_pressure_contrast_pa": 23.250892294221558,
+      "sum_of_reported_pressure_half_widths_pa": 28.068912261786274,
+      "nominal_pressure_contrast_error_pa": -18.08285770577868
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        57,
+        51
+      ],
+      "top_and_bottom_measured_reynolds": [
+        35039.03763660243,
+        34989.751792210496
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4122830233400875,
+        0.41195583845835837
+      ],
+      "measured_pressure_contrast_pa": 2.1336700000001656,
+      "nominal_predicted_pressure_contrast_pa": 2.534829039592296,
+      "sum_of_reported_pressure_half_widths_pa": 27.986924292873734,
+      "nominal_pressure_contrast_error_pa": 0.4011590395921303
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 35000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        70,
+        60
+      ],
+      "top_and_bottom_measured_reynolds": [
+        34827.01667258235,
+        34948.11572413753
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4073454026460287,
+        0.40890074315369884
+      ],
+      "measured_pressure_contrast_pa": 2.619409999999789,
+      "nominal_predicted_pressure_contrast_pa": -23.5542748865264,
+      "sum_of_reported_pressure_half_widths_pa": 27.81346032852548,
+      "nominal_pressure_contrast_error_pa": -26.17368488652619
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 40000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        45,
+        39
+      ],
+      "top_and_bottom_measured_reynolds": [
+        39926.13182405519,
+        39991.862006078925
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.47413196676951513,
+        0.47522469977981785
+      ],
+      "measured_pressure_contrast_pa": 78.62130000000025,
+      "nominal_predicted_pressure_contrast_pa": -18.795768499694532,
+      "sum_of_reported_pressure_half_widths_pa": 29.393054055121738,
+      "nominal_pressure_contrast_error_pa": -97.41706849969478,
+      "sensitivity": {
+        "common_flow_fraction_limit": 0.02395178639394677,
+        "shared_flow_sampled_contrast_range_pa": [
+          -19.606037258927245,
+          -18.000841846311232
+        ],
+        "fixed_flow_temperature_corner_contrast_range_pa": [
+          -24.427895911881933,
+          -13.1651332078618
+        ],
+        "opposite_flow_endpoint_contrast_range_pa": [
+          -368.0680162307981,
+          330.4611371255596
+        ],
+        "opposite_flow_top_fraction": 0.006680599123072622,
+        "opposite_flow_contrast_pa": 78.62130044930382
+      }
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 40000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        58,
+        52
+      ],
+      "top_and_bottom_measured_reynolds": [
+        39855.63324277365,
+        39864.98084937053
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4703585559931004,
+        0.470819689794758
+      ],
+      "measured_pressure_contrast_pa": 13.283359999999902,
+      "nominal_predicted_pressure_contrast_pa": -9.760272512910888,
+      "sum_of_reported_pressure_half_widths_pa": 29.32637455916253,
+      "nominal_pressure_contrast_error_pa": -23.04363251291079
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 40000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        71,
+        61
+      ],
+      "top_and_bottom_measured_reynolds": [
+        39964.52407470783,
+        39840.24549568471
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.46885181780745305,
+        0.4675023466489601
+      ],
+      "measured_pressure_contrast_pa": 43.978180000000066,
+      "nominal_predicted_pressure_contrast_pa": 17.60417772992514,
+      "sum_of_reported_pressure_half_widths_pa": 29.181811131722256,
+      "nominal_pressure_contrast_error_pa": -26.374002270074925
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 42000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 46000
+      },
+      "top_and_bottom_source_rows": [
+        46,
+        40
+      ],
+      "top_and_bottom_measured_reynolds": [
+        41264.030431233776,
+        41271.4575529602
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.49049215329475776,
+        0.4907795344658713
+      ],
+      "measured_pressure_contrast_pa": 19.143600000000333,
+      "nominal_predicted_pressure_contrast_pa": -6.549781629175413,
+      "sum_of_reported_pressure_half_widths_pa": 29.86189021620561,
+      "nominal_pressure_contrast_error_pa": -25.693381629175747
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 42000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 65000
+      },
+      "top_and_bottom_source_rows": [
+        59,
+        53
+      ],
+      "top_and_bottom_measured_reynolds": [
+        41483.51790172187,
+        41436.96255453053
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.48985104054885503,
+        0.4897466238453229
+      ],
+      "measured_pressure_contrast_pa": -7.945329000000129,
+      "nominal_predicted_pressure_contrast_pa": -1.4613749679992907,
+      "sum_of_reported_pressure_half_widths_pa": 29.820808645902524,
+      "nominal_pressure_contrast_error_pa": 6.483954032000838
+    },
+    {
+      "nominal_match": {
+        "design_reynolds": 42000,
+        "nominal_inlet_c": 25,
+        "nominal_flux_w_m2": 92000
+      },
+      "top_and_bottom_source_rows": [
+        72,
+        62
+      ],
+      "top_and_bottom_measured_reynolds": [
+        41859.20146088186,
+        41701.0298150069
+      ],
+      "top_and_bottom_measured_flow_kg_s": [
+        0.4915534008465346,
+        0.4898627376524773
+      ],
+      "measured_pressure_contrast_pa": 56.14725999999973,
+      "nominal_predicted_pressure_contrast_pa": 23.560696129512507,
+      "sum_of_reported_pressure_half_widths_pa": 29.74626036766675,
+      "nominal_pressure_contrast_error_pa": -32.586563870487225,
+      "sensitivity": {
+        "common_flow_fraction_limit": 0.024404216178729298,
+        "shared_flow_sampled_contrast_range_pa": [
+          22.552256913651945,
+          24.588321993505815
+        ],
+        "fixed_flow_temperature_corner_contrast_range_pa": [
+          17.624556545517407,
+          29.49358087425935
+        ],
+        "opposite_flow_endpoint_contrast_range_pa": [
+          -349.76516042952426,
+          396.905739336682
+        ],
+        "opposite_flow_top_fraction": 0.0021300849370193492,
+        "opposite_flow_contrast_pa": 56.14726025072741
+      }
+    }
+  ]
+}
