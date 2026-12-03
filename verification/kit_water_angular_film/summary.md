@@ -110,16 +110,80 @@ Schmidt–Sparrow forced-flow sign check remains below bulk at the unheated
 midpoint for all three tested Reynolds numbers. The KIT replay retains the
 directional option as a verification model.
 
+## Radial transport near the KIT Reynolds range
+
+The wall-layer candidate evaluates the published Pirozzoli radial eddy
+diffusivity directly. It is cubic in wall distance near the wall and linear
+in the logarithmic layer. The implementation caps the inner law where it
+reaches the approximately constant core diffusivity. The cap uses the
+published uniform-source core curvature of 6 and the large-Péclet balance
+for that source. The pipe solver retains its own velocity-weighted heat balance
+for uniform wall heating. No KIT temperatures determine the wall law or the
+cap. [Pirozzoli and Modesti](https://doi.org/10.1016/j.ijheatfluidflow.2024.109544)
+
+Four constant-mean-flux DNS cases by Pirozzoli and Wei test the radial field.
+Their Prandtl numbers bracket the KIT range of 5.30–7.48. Friction Reynolds
+numbers are about 500 and 1,140. The reference radial eddy diffusivity is
+the ratio of turbulent to molecular outward heat flux divided by Pr.
+The fixture stores the two fluxes at the nearest available radial faces to
+the stated wall distances. The near-wall comparison uses selected faces
+at or below 25 wall units. The core comparison uses selected faces at
+or beyond 0.2 radii from the wall. Both use the mean absolute natural
+logarithm of the predicted-to-reference diffusivity ratio.
+[Pirozzoli and Wei](https://doi.org/10.1017/jfm.2026.12214) · [Sapienza DNS archive](https://newton.dma.uniroma1.it/pipe_prandtl/) · [Reference samples](../../tests/reference_data/thermal_experiment/pirozzoli_wei_pipe_chf.json)
+
+| Friction Re | Pr | DNS Nu | Kays Nu | Wall-layer Nu | Near-wall log MAE, Kays → wall layer | Core log MAE, Kays → wall layer |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 495 | 4 | 103.30 | 103.04 | 107.61 | 1.96 → 0.28 | 0.50 → 0.12 |
+| 498 | 16 | 182.10 | 174.39 | 187.74 | 1.55 → 0.33 | 0.56 → 0.10 |
+| 1,133 | 4 | 229.70 | 226.74 | 235.32 | 2.10 → 0.22 | 0.67 → 0.03 |
+| 1,141 | 16 | 419.30 | 394.01 | 422.36 | 1.75 → 0.26 | 0.64 → 0.03 |
+
+The wall-layer law improves local diffusivity in both regions of all four
+cases. The mean absolute relative Nusselt error falls from 3.0% to 2.6%
+across the set and increases in the two Pr = 4 cases. Doubling radial
+resolution from 128 to 256 changes the wall-layer Nusselt values by at
+most 0.69.
+
+## Transfer under nonuniform heating
+
+The Pirozzoli–Wei cases use a fixed wall value for the scalar fluctuations.
+Antoranz et al. prescribe a circumferentially varying wall heat flux. Their
+directional fields have different near-wall scaling. Combining the wall-layer
+law with the Antoranz ratio therefore tests sensitivity to a transferred
+ratio. At the original Antoranz conditions the centered temperature MAE
+is 1.76 with the wall-layer law and 6.41 with the ratio applied. The two
+absolute fields from the same Antoranz case gave 0.95.
+
+| KIT wall and fluid calculation | Full profile MAE | Centered MAE | Midpoints below bulk |
+| --- | ---: | ---: | ---: |
+| Existing calibrated closure | 0.0926 | 0.0924 | 0/84 |
+| Kays with directional ratio | 0.1815 | 0.1795 | 60/84 |
+| Wall-layer law with scalar diffusivity | 0.2314 | 0.2296 | 72/84 |
+| Wall-layer law with directional ratio | 0.2236 | 0.2218 | 72/84 |
+| Wall-layer law and directional ratio with existing KIT mean film | 0.2161 | 0.2143 | 72/84 |
+
+Radial refinement changes any normalized sample of the combined KIT
+model by at most 0.00041. The same KIT mean film with the Kays and
+directional ratio gives a full-profile MAE of 0.2085. The residual therefore
+persists with fixed mean transfer and with the mean bias removed from the
+profile error. The wall-layer candidate remains a verification model.
+
 ## Criteria for the next comparison
 
-First evaluate the absolute radial and circumferential fields against a
-pipe-flow reference closer to the KIT Prandtl and friction Reynolds range.
-Use the independently reported wall flux and compare the mean wall
-temperature and the centered angular profile separately. Then replay the
-same 84 KIT runs with fixed geometry, power and bulk state. A replacement
-closure needs to reduce the full-profile MAE and correctly place the
-unheated midpoint relative to the measured bulk temperature and expanded
-bands. Keep the lower-Reynolds top/bottom comparisons separate because
+Use a half-heated reference that independently reports radial and
+circumferential fluxes and the centered wall-temperature profile. The
+Straub et al. dataset contains those observables for constant and
+sinusoidal half-sector forcing up to bulk Re = 37,700. Pr = 0.71 gives
+a separate check of Reynolds-number and boundary-condition transfer.
+The high-Pr radial tests here constrain the water-side magnitude under
+uniform mean heating. Keep the two application ranges explicit.
+[Straub et al. data](https://doi.org/10.35097/1167)
+
+For a KIT replacement, require lower full-profile MAE than the existing
+closure and agreement with the measured sign and expanded bands at the
+unheated midpoint. Replay the same 84 runs with fixed geometry, power
+and bulk state. Keep lower-Reynolds orientation pairs separate because
 they also test buoyancy-driven circulation.
 
 Reproduce the calculation with `python scripts/kit_water_angular_film_vv.py`

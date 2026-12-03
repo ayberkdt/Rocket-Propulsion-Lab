@@ -5,7 +5,10 @@ from math import cos, fsum, pi
 import pytest
 
 from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.tube_angular_film import fully_developed_tube_angular_film
+from rocket_propulsion.heat_transfer.tube_angular_film import (
+    _pipe_wall_layer_eddy_diffusivity_ratio,
+    fully_developed_tube_angular_film,
+)
 
 
 def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():
@@ -34,6 +37,15 @@ def test_anisotropic_law_recovers_original_model_for_an_equal_diffusivity_ratio(
     reference = fully_developed_tube_angular_film(*args)
     symmetric = fully_developed_tube_angular_film(*args, eddy_diffusivity_law=lambda x, y, scalar: (scalar, scalar))
     assert symmetric == reference
+
+
+def test_pipe_wall_layer_recovers_cubic_wall_scaling_and_constant_core_diffusivity():
+    re_tau = 500.0
+    wall_layer = _pipe_wall_layer_eddy_diffusivity_ratio
+    assert wall_layer(0.0, re_tau) == 0.0
+    assert wall_layer(0.2, re_tau) == pytest.approx(8.0 * wall_layer(0.1, re_tau), rel=1e-4)
+    assert wall_layer(0.4 * re_tau, re_tau) == pytest.approx(re_tau / 12.0)
+    assert wall_layer(re_tau, re_tau) == pytest.approx(re_tau / 12.0)
 
 
 def test_wall_transmits_conservative_heat_with_the_supplied_fluid_modes():

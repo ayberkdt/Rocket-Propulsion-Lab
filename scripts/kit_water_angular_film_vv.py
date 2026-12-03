@@ -14,6 +14,9 @@ from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_rig import kit_heater_fluxes, kit_water_geometry
 from rocket_propulsion.heat_transfer.tube_angular_film import (
     TubeAngularFilm,
+    _kays_eddy_diffusivity_ratio,
+    _pipe_eddy_viscosity_ratio,
+    _pipe_wall_layer_eddy_diffusivity_ratio,
     fully_developed_tube_angular_film,
 )
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
@@ -22,6 +25,7 @@ from scripts.kit_water_pressure_vv import FIXTURES, ROOT
 OUTPUT = ROOT / "verification/kit_water_angular_film/evidence.json"
 BASELINE = ROOT / "verification/kit_water_rig/evidence.json"
 DNS_FIXTURE = FIXTURES / "antoranz_pipe_dns.json"
+CHF_FIXTURE = FIXTURES / "pirozzoli_wei_pipe_chf.json"
 SCHMIDT = "https://doi.org/10.1115/1.3450822"
 HIGH_RE = 10_000.0
 HARMONICS = 128
@@ -69,6 +73,60 @@ def _dns_absolute_law(reference: dict) -> EddyLaw:
     return law
 
 
+def _wall_layer_law(re_tau: float, ratio_law: EddyLaw | None = None) -> EddyLaw:
+    def law(radius: float, y_plus: float, _scalar: float) -> tuple[float, float]:
+        radial = _pipe_wall_layer_eddy_diffusivity_ratio(y_plus, re_tau)
+        if ratio_law is None:
+            return radial, radial
+        return ratio_law(radius, y_plus, radial)
+
+    return law
+
+
+def _pipe_chf_check(reference: dict) -> dict:
+    results = []
+    for case in reference["cases"]:
+        re_tau, pr = case["friction_reynolds"], case["prandtl"]
+        rows = []
+        for y_plus, turbulent_flux, molecular_flux in case["rows"]:
+            radius = 1.0 - y_plus / re_tau
+            reference_eddy = turbulent_flux / (pr * molecular_flux)
+            viscosity = _pipe_eddy_viscosity_ratio(radius, y_plus)
+            rows.append({
+                "y_plus": y_plus,
+                "reference_radial_eddy_over_nu": reference_eddy,
+                "kays": _kays_eddy_diffusivity_ratio(viscosity, pr),
+                "wall_layer": _pipe_wall_layer_eddy_diffusivity_ratio(y_plus, re_tau),
+            })
+        metrics = {}
+        for name, law in (("kays", None), ("wall_layer", _wall_layer_law(re_tau))):
+            args = 1.0, 1.0, pr, re_tau, 1
+            coarse, fine = (
+                2.0 * fully_developed_tube_angular_film(
+                    *args, radial_cells=cells, eddy_diffusivity_law=law,
+                ).mean_w_m2_k
+                for cells in (128, 256)
+            )
+            metrics[name] = {
+                "mean_nusselt": fine,
+                "nusselt_relative_error": fine / case["nusselt"] - 1.0,
+                "nusselt_radial_refinement_change": abs(fine - coarse),
+                "near_wall_log_mae": mean(
+                    abs(log(row[name] / row["reference_radial_eddy_over_nu"]))
+                    for row in rows if row["y_plus"] <= 25.0
+                ),
+                "core_log_mae": mean(
+                    abs(log(row[name] / row["reference_radial_eddy_over_nu"]))
+                    for row in rows if row["y_plus"] >= 0.2 * re_tau
+                ),
+            }
+        results.append({
+            "bulk_reynolds": case["bulk_reynolds"], "friction_reynolds": re_tau, "prandtl": pr,
+            "reference_nusselt": case["nusselt"], "model_results": metrics, "radial_samples": rows,
+        })
+    return {"doi": reference["doi"], "cases": results}
+
+
 def _dns_wall_temperature(film: TubeAngularFilm, angle: float, temperature_scale: float) -> float:
     # The wall flux has mean one and equals pi sin(theta) on the heated half.
     # This gives one sine mode and an even cosine spectrum.
@@ -96,8 +154,11 @@ def _dns_check(reference: dict, ratio_law: EddyLaw) -> dict:
         return radial, radial
 
     cases = {}
-    for name, law in (("scalar_kays", None), ("dns_ratio_on_kays", ratio_law),
-                      ("dns_radial_profile_only", radial_profile_only), ("dns_directional_profiles", absolute_law)):
+    for name, law in (
+        ("scalar_kays", None), ("dns_ratio_on_kays", ratio_law),
+        ("dns_radial_profile_only", radial_profile_only), ("dns_directional_profiles", absolute_law),
+        ("wall_layer", _wall_layer_law(re_tau)), ("dns_ratio_on_wall_layer", _wall_layer_law(re_tau, ratio_law)),
+    ):
         traces = []
         for cells in (128, 256):
             film = fully_developed_tube_angular_film(
@@ -155,6 +216,7 @@ def _metrics(rows: list[dict], key: str) -> dict:
     return {
         "runs": len(rows),
         "profile_mae": mean(row[key]["profile_mae"] for row in rows),
+        "centered_profile_mae": mean(row[key]["centered_profile_mae"] for row in rows),
         "opposing_midpoint_mae": mean(abs(row[key]["midpoint"] - row["observed_midpoint"]) for row in rows),
         "midpoint_below_bulk": sum(row[key]["midpoint"] < 0.0 for row in rows),
         "midpoint_inside_reported_band": sum(
@@ -217,10 +279,21 @@ def _kit(ratio_law: EddyLaw) -> dict:
         directional_fine = fully_developed_tube_angular_film(*arguments, radial_cells=256, eddy_diffusivity_law=ratio_law)
         directional_fine_wall = replace(wall, angular_film_coefficients_w_m2_k=directional_fine.harmonic_w_m2_k)
         refined_directional = normalized_profile(directional_fine_wall, directional_fine.mean_w_m2_k, HARMONICS)
+        wall_layer = fully_developed_tube_angular_film(*arguments, eddy_diffusivity_law=_wall_layer_law(re_tau))
+        wall_layer_wall = replace(wall, angular_film_coefficients_w_m2_k=wall_layer.harmonic_w_m2_k)
+        combined_law = _wall_layer_law(re_tau, ratio_law)
+        combined = fully_developed_tube_angular_film(*arguments, eddy_diffusivity_law=combined_law)
+        combined_wall = replace(wall, angular_film_coefficients_w_m2_k=combined.harmonic_w_m2_k)
+        combined_fine = fully_developed_tube_angular_film(*arguments, radial_cells=256, eddy_diffusivity_law=combined_law)
+        combined_fine_wall = replace(wall, angular_film_coefficients_w_m2_k=combined_fine.harmonic_w_m2_k)
+        combined_profile = normalized_profile(combined_wall, combined.mean_w_m2_k, HARMONICS)
+        refined_combined = normalized_profile(combined_fine_wall, combined_fine.mean_w_m2_k, HARMONICS)
         coarse_angular = normalized_profile(wall, film.mean_w_m2_k, HARMONICS // 2)
+        wall_layer_change = max(abs(a - b) for a, b in zip(combined_profile, refined_combined, strict=True))
         refinement_changes.append((max(abs(a - b) for a, b in zip(radial, refined_radial, strict=True)),
                                    max(abs(a - b) for a, b in zip(radial, coarse_angular, strict=True)),
-                                   max(abs(a - b) for a, b in zip(directional_profile, refined_directional, strict=True))))
+                                   max(abs(a - b) for a, b in zip(directional_profile, refined_directional, strict=True)),
+                                   wall_layer_change))
         bare_modes = wall.applied_flux_modes(HARMONICS)
         theta = radians(angles[index])
         bare_at_midpoint = 1.0 + fsum((a * cos(n * theta) + b * sin(n * theta)) / h / mean_delta
@@ -230,9 +303,16 @@ def _kit(ratio_law: EddyLaw) -> dict:
                   "observed_midpoint_band": source["wall_theta_expanded_uncertainty"][index],
                   "radial_model_without_wall_midpoint": bare_at_midpoint}
         for tag, model in (("existing", prior), ("radial_model", radial), ("radial_modes_held_mean", held_mean),
-                           ("dns_ratio_model", directional_profile), ("dns_ratio_held_mean", directional_held_mean)):
-            record[tag] = {"profile_mae": mean(abs(a - b) for a, b in zip(model, observed, strict=True)),
-                           "midpoint": model[index]}
+                           ("dns_ratio_model", directional_profile), ("dns_ratio_held_mean", directional_held_mean),
+                           ("wall_layer_model", normalized_profile(wall_layer_wall, wall_layer.mean_w_m2_k, HARMONICS)),
+                           ("wall_layer_dns_ratio_model", combined_profile),
+                           ("wall_layer_dns_ratio_held_mean", normalized_profile(
+                               combined_wall, previous["pm9_mean_film_w_m2_k"], HARMONICS,
+                           ))):
+            errors = tuple(a - b for a, b in zip(model, observed, strict=True))
+            bias = mean(errors)
+            record[tag] = {"profile_mae": mean(map(abs, errors)),
+                           "centered_profile_mae": mean(abs(error - bias) for error in errors), "midpoint": model[index]}
         records.append(record)
     return {
         "source": fixture["source"]["doi"], "minimum_local_re_for_forced_comparison": HIGH_RE,
@@ -243,20 +323,26 @@ def _kit(ratio_law: EddyLaw) -> dict:
         "radial_modes_held_mean": _metrics(records, "radial_modes_held_mean"),
         "dns_ratio_model": _metrics(records, "dns_ratio_model"),
         "dns_ratio_held_mean": _metrics(records, "dns_ratio_held_mean"),
+        "wall_layer_model": _metrics(records, "wall_layer_model"),
+        "wall_layer_dns_ratio_model": _metrics(records, "wall_layer_dns_ratio_model"),
+        "wall_layer_dns_ratio_held_mean": _metrics(records, "wall_layer_dns_ratio_held_mean"),
         "local_pr_range": [min(row["local_pr"] for row in records), max(row["local_pr"] for row in records)],
         "local_friction_re_range": [min(row["local_friction_re"] for row in records), max(row["local_friction_re"] for row in records)],
         "radial_model_without_wall_midpoints_below_bulk": sum(row["radial_model_without_wall_midpoint"] < 0.0 for row in records),
         "largest_normalized_change_from_radial_refinement": max(row[0] for row in refinement_changes),
         "largest_normalized_change_from_angular_refinement": max(row[1] for row in refinement_changes),
         "dns_ratio_largest_normalized_change_from_radial_refinement": max(row[2] for row in refinement_changes),
+        "wall_layer_ratio_largest_normalized_change_from_radial_refinement": max(row[3] for row in refinement_changes),
         "runs": records,
     }
 
 
 def verify() -> dict:
     reference = json.loads(DNS_FIXTURE.read_text(encoding="utf-8"))
+    uniform_flux = json.loads(CHF_FIXTURE.read_text(encoding="utf-8"))
     ratio_law = _dns_ratio_law(reference)
-    return {"schmidt_sparrow_experiment": SCHMIDT, "forced_inner_flux_comparison": _schmidt_forced(ratio_law),
+    return {"uniform_flux_dns_check": _pipe_chf_check(uniform_flux),
+            "schmidt_sparrow_experiment": SCHMIDT, "forced_inner_flux_comparison": _schmidt_forced(ratio_law),
             "dns_check": _dns_check(reference, ratio_law), "kit": _kit(ratio_law)}
 
 

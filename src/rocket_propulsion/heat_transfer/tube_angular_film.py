@@ -17,6 +17,28 @@ class TubeAngularFilm:
     harmonic_w_m2_k: tuple[float, ...]
 
 
+def _pipe_eddy_viscosity_ratio(radius_fraction: float, wall_distance_plus: float) -> float:
+    length_plus = 0.41 * wall_distance_plus * (-expm1(-wall_distance_plus / 26.0))
+    stress = radius_fraction * length_plus**2
+    return 2.0 * stress / (1.0 + sqrt(1.0 + 4.0 * stress))
+
+
+def _kays_eddy_diffusivity_ratio(eddy_viscosity_ratio: float, prandtl: float) -> float:
+    eddy_peclet = prandtl * eddy_viscosity_ratio
+    return eddy_viscosity_ratio * eddy_peclet / (0.85 * eddy_peclet + 0.7)
+
+
+def _pipe_wall_layer_eddy_diffusivity_ratio(wall_distance_plus: float, friction_reynolds: float) -> float:
+    """Return radial alpha_t / nu for a thermally developed smooth pipe.
+
+    Use the Pirozzoli wall law and cap it at the core diffusivity from
+    the uniform-source curvature Cw = 6 in Pirozzoli and Modesti (2024).
+    """
+    wall_coordinate = 0.459 * wall_distance_plus
+    inner = wall_coordinate**3 / (wall_coordinate**2 + 10.0**2)
+    return min(inner, friction_reynolds / (2.0 * 6.0))
+
+
 @numeric_range_guard("friction_reynolds")
 def fully_developed_tube_angular_film(
     inner_radius_m: float, molecular_conductivity_w_m_k: float, molecular_prandtl: float,
@@ -54,14 +76,10 @@ def fully_developed_tube_angular_film(
     for left, right in pairwise(faces):
         x = (left + right) / 2.0
         width = right - left
-        distance = 1.0 - x
-        y_plus = distance * re_tau
-        length_plus = 0.41 * y_plus * (-expm1(-y_plus / 26.0))
-        stress = x * length_plus**2
-        eddy_viscosity_ratio = 2.0 * stress / (1.0 + sqrt(1.0 + 4.0 * stress))
-        eddy_peclet = prandtl * eddy_viscosity_ratio
+        y_plus = (1.0 - x) * re_tau
+        eddy_viscosity_ratio = _pipe_eddy_viscosity_ratio(x, y_plus)
         # alpha_t/nu = (nu_t/nu)/Pr_t with Pr_t = 0.85 + 0.7/Pe_t.
-        scalar_eddy = eddy_viscosity_ratio * eddy_peclet / (0.85 * eddy_peclet + 0.7)
+        scalar_eddy = _kays_eddy_diffusivity_ratio(eddy_viscosity_ratio, prandtl)
         radial_eddy = tangential_eddy = scalar_eddy
         if eddy_diffusivity_law is not None and re_tau > 0.0:
             field = "eddy_diffusivity_law"

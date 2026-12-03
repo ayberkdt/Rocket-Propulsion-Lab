@@ -346,6 +346,14 @@ nickel wall and prescribed heater geometry. The directional model is
 available in the verification solver.
 [Directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-turbulent-heat-transport)
 
+The wall-layer radial diffusivity is also compared against four smooth-pipe
+DNS cases at friction Reynolds numbers of about 500 and 1,140, with Prandtl
+numbers of 4 and 16. It reduces local radial diffusivity errors in all four
+cases. Applying it with the directional ratio to the 84 KIT runs gives a
+normalized angular MAE of 0.2236. The directional profile remains sensitive
+to the thermal boundary condition and the distributed fluid transport.
+[Radial and nonuniform-heating comparisons](../verification/kit_water_angular_film/summary.md#radial-transport-near-the-kit-reynolds-range)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the
