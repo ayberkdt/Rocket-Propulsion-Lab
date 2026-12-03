@@ -10,6 +10,7 @@ from itertools import pairwise
 from math import log10, pi, sqrt
 
 from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
+from scripts.haine_water_pressure_vv import verify as verify_haine_water_pressure
 from scripts.kit_water_pressure_vv import (
     _condition_on_outlet,
     _filonenko_wall_viscosity_delta,
@@ -39,6 +40,22 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    def test_independent_heated_water_pressure_benchmark(self) -> None:
+        report = verify_haine_water_pressure(cells=24)
+        self.assertEqual(len(report["runs"]), 26)
+        selected = [run for run in report["runs"] if "predictions" in run]
+        self.assertEqual([run["run"] for run in selected], [2, 3, 4, 13, 14, 15, 17, 18, 19, 20, 22])
+        self.assertAlmostEqual(selected[0]["pressure_drop_pa"], 277.4)
+        for run in selected:
+            with self.subTest(run=run["run"]):
+                result = run["predictions"]["filonenko"]
+                self.assertLess(abs(result["momentum_residual_pa"]), 1e-5)
+                self.assertLess(abs(result["energy_residual_w"]), 0.01)
+                self.assertLess(abs(result["outlet_error_k"]), 0.21)
+        self.assertLess(selected[0]["predictions"]["filonenko"]["pressure_error_pa"], 0.0)
+        self.assertGreater(selected[-1]["predictions"]["filonenko"]["pressure_error_pa"], 0.0)
+        self.assertLess(selected[-1]["predictions"]["filonenko"]["outlet_pressure_pa"], 100_000.0)
+
     def test_pressure_band_witness_reruns_between_input_samples(self) -> None:
         def evaluate(inlet: float, flow: float, outlet: float) -> dict:
             return {

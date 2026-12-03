@@ -6,7 +6,7 @@ model. All three use SI units and report their source data or model range.
 
 ## Transport data
 
-The installed catalogue contains 1,480 NIST Chemistry WebBook states. Each
+The installed catalogue contains 1,526 NIST Chemistry WebBook states. Each
 includes dynamic viscosity, density, static enthalpy, specific heat, thermal
 conductivity and sound speed. It preserves the source pressure slice URLs and
 SHA-256 digests. The source data are NIST reference-property outputs. All paths
@@ -14,13 +14,15 @@ below use the catalogue's single-phase bounds. [NIST Chemistry WebBook SRD 69](h
 
 | Fluid | Phase | Temperature | Pressure |
 | --- | --- | --- | --- |
-| Water | Liquid | 280–370 K | 0.1–2 MPa |
+| Water | Liquid | 280–370 K | 0.095–2 MPa |
 | Nitrogen and argon | Vapor | 250–500 K | 0.1–2 MPa |
 | Carbon dioxide and ethane | Vapor | 280–500 K | 0.1–2 MPa |
 
 The table interpolates in pressure and temperature with a logarithmic
 temperature interpolation for viscosity at fixed pressure. It rejects
 out-of-table requests. Enthalpy inversion uses the same interpolated isobar.
+The 95 kPa liquid-water isobar lets the tube solver follow small drops below
+atmospheric pressure within the stated liquid range.
 The existing density-based reference transport solvers remain available for
 their own fluids and ranges. [Real-fluid transport guide](REAL_FLUID_TRANSPORT.md)
 

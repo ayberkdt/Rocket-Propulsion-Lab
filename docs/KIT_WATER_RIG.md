@@ -382,6 +382,14 @@ mesh and 2.55 Pa above on the 48-cell mesh. The virtual nickel-only reduction
 at an admissible input reaches the band on both meshes.
 [Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json) · [Pressure witnesses](../verification/kit_water_pressure/evidence.json)
 
+Haine's independent heated-water runs use a 15.9 mm copper bore and a 2.25 m
+pressure span that matches the heated length. With the same water momentum
+closure, Filonenko underpredicts pressure in 10 of 11 scored runs. This series
+checks transfer through about Re 14,900. It supports keeping the KIT high-flow
+excess as an apparatus-specific validation question until a comparison covers
+that Reynolds range with independently measured thermal and pressure inputs.
+[Independent heated-water pressure verification](../verification/haine_water_pressure/summary.md)
+
 ## Reproduce
 
 ```sh
@@ -389,6 +397,7 @@ python -m unittest discover -s tests -p 'test_kit_water*.py'
 python -m scripts.kit_water_rig_vv
 python -m scripts.kit_water_pressure_vv
 python -m scripts.kit_water_pressure_transfer_vv
+python -m scripts.haine_water_pressure_vv
 python -m scripts.kit_water_pressure_transient_vv
 python -m scripts.kit_water_axial_nusselt_vv
 python -m scripts.kit_water_transient_vv

@@ -35,7 +35,7 @@ HAS_SCIPY = find_spec("scipy") is not None
 class WallTransportTableTests(unittest.TestCase):
     def test_off_grid_nist_states(self) -> None:
         data = json.loads((FIXTURES / "wall_transport_nist_holdout.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["cases"]), 81)
+        self.assertEqual(len(data["cases"]), 86)
         self.assertEqual({case["fluid"] for case in data["cases"]},
                          {entry.fluid for entry in wall_transport_catalog()})
         # Relative interpolation limits for rho, h, cp, mu, k and sound speed.
@@ -52,7 +52,7 @@ class WallTransportTableTests(unittest.TestCase):
 
     def test_bounds_and_pressure_viscosity_effect(self) -> None:
         catalog = wall_transport_catalog()
-        self.assertEqual(sum(entry.temperature_count * entry.pressure_count for entry in catalog), 1480)
+        self.assertEqual(sum(entry.temperature_count * entry.pressure_count for entry in catalog), 1526)
         for entry in catalog:
             self.assertEqual(len(entry.sources), entry.pressure_count)
             self.assertTrue(all(len(source.sha256) == 64 for source in entry.sources))
@@ -60,13 +60,14 @@ class WallTransportTableTests(unittest.TestCase):
                            wall_transport_tp("carbon_dioxide", 300.0, 1e5).viscosity_pa_s)
         with self.assertRaises(DomainError):
             wall_transport_tp("water", 370.1, 1e5)
-        isobar = wall_fluid_isobar("water", 1e5)
+        isobar = wall_fluid_isobar("water", 95_000.0)
+        self.assertEqual(isobar.info.pressure_bounds_pa, (95_000.0, 2_000_000.0))
         for temperature in isobar.info.temperature_bounds_k:
             state = isobar.at_temperature(temperature)
             self.assertEqual(isobar.enthalpy_at_temperature(temperature), state.enthalpy_j_kg)
             self.assertEqual(isobar.viscosity_at_temperature(temperature), state.viscosity_pa_s)
         with self.assertRaises(DomainError):
-            wall_transport_tp("water", 300.0, 99999.0)
+            wall_transport_tp("water", 300.0, 94_999.0)
         with self.assertRaises(InputError):
             wall_transport_tp("unknown", 300.0, 1e5)
 
