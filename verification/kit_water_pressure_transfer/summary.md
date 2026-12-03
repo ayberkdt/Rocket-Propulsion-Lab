@@ -18,11 +18,12 @@ Source: [KIT thesis, Fig. 3.10 and pressure reduction in §3.4](https://publikat
 
 ## Can one instrument correction explain the high-flow residual?
 
-For each run, solve the flow interval that reaches the published pressure band while staying within the published flow band. The inlet and outlet temperatures stay at the recorded nominal values. Separately, take the pressure-zero interval implied by the nominal prediction and published pressure band. Then find the largest set of runs that shares one value. These are sensitivity checks at fixed conditions.
+For each run, solve the flow interval that reaches the published pressure band while staying within the published flow band. The inlet and outlet temperatures stay at the recorded nominal values. Separately, take the pressure-zero interval implied by the nominal prediction and published pressure band. Dividing that interval by the heated-inlet dynamic pressure yields the range for a velocity-head correction subtracted from the nominal prediction. For each hypothesis, find the largest set of runs that shares one value. These are sensitivity checks at fixed conditions.
 
 | Hypothesis | Individually compatible | Largest shared subset | Representative value |
 | :--- | ---: | ---: | ---: |
 | One multiplicative flow change | 16/17 | 9/17 | -2.23% |
 | One pressure offset subtracted from the nominal prediction | 17/17 | 6/17 | +106.6 Pa |
+| One multiplier of heated-inlet dynamic pressure | 17/17 | 11/17 | +0.0712 |
 
-The representative values describe the interval overlap and are unsuitable as instrument settings without an independent calibration. The run-level data identify which conditions share each value.
+A velocity-head term represents a geometry or pressure-reduction effect proportional to local dynamic pressure. Actual tap dimensions and raw differential are needed to relate this sensitivity to the rig. The run-level data record the compatible conditions and their intervals.

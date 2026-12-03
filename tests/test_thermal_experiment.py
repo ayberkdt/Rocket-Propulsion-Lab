@@ -10,6 +10,7 @@ from itertools import pairwise
 from math import log10, pi, sqrt
 
 from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
+from scripts.coetzee_water_pressure_vv import verify as verify_coetzee_water_pressure
 from scripts.haine_water_pressure_vv import verify as verify_haine_water_pressure
 from scripts.kit_water_pressure_vv import (
     _condition_on_outlet,
@@ -40,6 +41,21 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    def test_cooled_water_benchmark_covers_the_kit_high_flow_range(self) -> None:
+        report = verify_coetzee_water_pressure()
+        rows = report["observations"]
+        self.assertEqual(Counter(row["figure"] for row in rows), {5: 20, 6: 22})
+        for row in rows:
+            self.assertLess(row["plotted_lower"], row["experimental_darcy_factor"])
+            self.assertGreater(row["plotted_upper"], row["experimental_darcy_factor"])
+        # Appendix B gives numerical values for the first point in the upper panel.
+        self.assertAlmostEqual(rows[0]["reynolds"], 11_905.37, delta=30.0)
+        self.assertAlmostEqual(rows[0]["experimental_darcy_factor"], 0.03090015, delta=1e-5)
+        overlap = [row for row in rows if row["in_kit_high_range"]]
+        self.assertEqual(Counter(row["figure"] for row in overlap), {5: 2, 6: 2})
+        self.assertEqual(report["scores"]["kit_high_range"]["filonenko"]["within_plotted_band"], 4)
+        self.assertEqual(report["scores"]["all"]["blasius"]["observations"], 18)
+
     def test_independent_heated_water_pressure_benchmark(self) -> None:
         report = verify_haine_water_pressure(cells=24)
         self.assertEqual(len(report["runs"]), 26)

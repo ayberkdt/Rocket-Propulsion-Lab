@@ -42,6 +42,9 @@ def _heated_case(case: dict, ratio: float, cells: int) -> dict:
     high = pressure_rig(flow + flow_uncertainty).heated_span_pressure_drop_pa
     pressure_uncertainty = case["pressure_drop_expanded_uncertainty_pa"]
     pressure_band = reference - pressure_uncertainty, reference + pressure_uncertainty
+    pressure_zero_interval = [baseline - bound for bound in reversed(pressure_band)]
+    heated_inlet = nominal.heated_section.inlet
+    dynamic_pressure = 0.5 * heated_inlet.properties.density_kg_m3 * heated_inlet.velocity_m_s**2
     flow_band = flow - flow_uncertainty, flow + flow_uncertainty
     shared_flow_interval = None
     if low <= pressure_band[1] and high >= pressure_band[0]:
@@ -70,7 +73,9 @@ def _heated_case(case: dict, ratio: float, cells: int) -> dict:
         "reported_flow_kg_s": flow,
         "flow_expanded_uncertainty_kg_s": flow_uncertainty,
         "flow_scale_interval_percent": shared_flow_interval,
-        "pressure_zero_interval_pa": [baseline - bound for bound in reversed(pressure_band)],
+        "pressure_zero_interval_pa": pressure_zero_interval,
+        "heated_inlet_dynamic_pressure_pa": dynamic_pressure,
+        "velocity_head_multiplier_interval": [offset / dynamic_pressure for offset in pressure_zero_interval],
         "equivalent_flow_shift_fraction": equivalent_flow / flow - 1.0,
         "equivalent_flow_verified_pressure_pa": equivalent.heated_span_pressure_drop_pa,
         "equivalent_flow_net_heat_change_w": equivalent_power_change,
@@ -175,20 +180,26 @@ def _markdown(report: dict) -> str:
     ))
     flow = report["common_changes"]["flow_scale"]
     zero = report["common_changes"]["pressure_zero"]
+    head = report["common_changes"]["velocity_head"]
     flow_value = "—" if flow["representative_value"] is None else f"{flow['representative_value']:+.2f}%"
     rows.extend((
         "", "## Can one instrument correction explain the high-flow residual?", "",
         ("For each run, solve the flow interval that reaches the published pressure band while staying within the "
          "published flow band. The inlet and outlet temperatures stay at the recorded nominal values. Separately, "
-         "take the pressure-zero interval implied by the nominal prediction and published pressure band. Then find "
-         "the largest set of runs that shares one value. These are sensitivity checks at fixed conditions."), "",
+         "take the pressure-zero interval implied by the nominal prediction and published pressure band. Dividing "
+         "that interval by the heated-inlet dynamic pressure yields the range for a velocity-head correction "
+         "subtracted from the nominal prediction. For each hypothesis, find the largest set of runs that shares "
+         "one value. These are sensitivity checks at fixed conditions."), "",
         "| Hypothesis | Individually compatible | Largest shared subset | Representative value |", "| :--- | ---: | ---: | ---: |",
         (f"| One multiplicative flow change | {flow['individually_compatible_count']}/{summary['runs']} | "
          f"{len(flow['compatible_rows'])}/{summary['runs']} | {flow_value} |"),
         (f"| One pressure offset subtracted from the nominal prediction | {zero['individually_compatible_count']}/{summary['runs']} | "
-         f"{len(zero['compatible_rows'])}/{summary['runs']} | {zero['representative_value']:+.1f} Pa |"), "",
-        ("The representative values describe the interval overlap and are unsuitable as instrument settings without "
-         "an independent calibration. The run-level data identify which conditions share each value."),
+         f"{len(zero['compatible_rows'])}/{summary['runs']} | {zero['representative_value']:+.1f} Pa |"),
+        (f"| One multiplier of heated-inlet dynamic pressure | {head['individually_compatible_count']}/{summary['runs']} | "
+         f"{len(head['compatible_rows'])}/{summary['runs']} | {head['representative_value']:+.4f} |"), "",
+        ("A velocity-head term represents a geometry or pressure-reduction effect proportional to local dynamic "
+         "pressure. Actual tap dimensions and raw differential are needed to relate this sensitivity to the rig. "
+         "The run-level data record the compatible conditions and their intervals."),
     ))
     return "\n".join(rows) + "\n"
 
@@ -219,8 +230,11 @@ def verify(cells: int = 24) -> dict:
             "above_isothermal_range": _group([row for row in runs if row["reported_reynolds"] > maximum_reynolds]),
             "all_high": _group(runs),
         },
-        "common_changes": {"flow_scale": _common_interval(runs, "flow_scale_interval_percent"),
-                           "pressure_zero": _common_interval(runs, "pressure_zero_interval_pa")},
+        "common_changes": {
+            "flow_scale": _common_interval(runs, "flow_scale_interval_percent"),
+            "pressure_zero": _common_interval(runs, "pressure_zero_interval_pa"),
+            "velocity_head": _common_interval(runs, "velocity_head_multiplier_interval"),
+        },
         "runs": runs,
     }
 

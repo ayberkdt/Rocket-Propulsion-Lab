@@ -369,9 +369,12 @@ priority over further mesh refinement or a new transient instrument term.
 
 At fixed inlet and outlet temperatures, one flow scale reaches the reported
 pressure bands of at most 9 of the 17 runs. A single pressure zero offset
-reaches at most 6. Workbook rows 60 and 63 have nearly the same inlet
+reaches at most 6. A single correction proportional to the heated-inlet
+dynamic pressure reaches at most 11. This tests whether a shared
+velocity-head term in the pressure measurement or reduction could account
+for the residual. Workbook rows 60 and 63 have nearly the same inlet
 temperature and the same nominal heat command at about 0.345 and 0.489 kg/s.
-Their admissible intervals are disjoint for both hypotheses. Use these two
+Their admissible intervals are disjoint for each hypothesis. Use these two
 conditions for the first repeat with independently checked flow, simultaneous
 raw differential and a documented pre-run and post-run zero. Use the same
 bore and tap survey for both conditions. This pair separates operating-point
@@ -390,6 +393,15 @@ excess as an apparatus-specific validation question until a comparison covers
 that Reynolds range with independently measured thermal and pressure inputs.
 [Independent heated-water pressure verification](../verification/haine_water_pressure/summary.md)
 
+Coetzee's water tests add an independent check of the bulk friction closure
+in the KIT high-flow interval. Two cooled copper bores contribute four
+observations between Re 30,080 and 42,343. Filonenko falls within all four
+plotted uncertainty bands. The measured differential spans 4.10 m and the
+cooled section spans 3.75 m. The figures supply reduced Darcy factors for the
+four overlapping points. An independent high-Reynolds heated-span check still
+requires run-level heating and pressure measurements.
+[Independent cooled-water friction comparison](../verification/coetzee_water_pressure/summary.md)
+
 ## Reproduce
 
 ```sh
@@ -398,6 +410,7 @@ python -m scripts.kit_water_rig_vv
 python -m scripts.kit_water_pressure_vv
 python -m scripts.kit_water_pressure_transfer_vv
 python -m scripts.haine_water_pressure_vv
+python -m scripts.coetzee_water_pressure_vv
 python -m scripts.kit_water_pressure_transient_vv
 python -m scripts.kit_water_axial_nusselt_vv
 python -m scripts.kit_water_transient_vv
@@ -405,6 +418,10 @@ python -m scripts.jackson_water_ramp_vv --refine --plot
 python -m scripts.kit_water_heater_vv
 python -m scripts.water_pipe_ulg_vv
 ```
+
+`scripts.sync_coetzee_water_pressure` regenerates the reduced Darcy
+observations from a SHA-256-verified copy of Coetzee's thesis using PyMuPDF.
+[University of Pretoria thesis](https://hdl.handle.net/2263/50858)
 
 `scripts.sync_kit_water_rig_reference` regenerates the half-heated comparison
 fixture from the SHA-256-verified original workbook using `openpyxl`. Units of
