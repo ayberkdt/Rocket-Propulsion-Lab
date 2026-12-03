@@ -10,7 +10,12 @@ from itertools import pairwise
 from math import log10, pi, sqrt
 
 from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
-from scripts.kit_water_pressure_vv import _condition_on_outlet, _rig
+from scripts.kit_water_pressure_vv import (
+    _condition_on_outlet,
+    _filonenko_wall_viscosity_delta,
+    _pressure_band_witness,
+    _rig,
+)
 from scripts.kit_water_rig_vv import _intersection_of_output_bands, _orientation_pairs
 from scripts.thermal_experiment import (
     Inputs,
@@ -34,6 +39,29 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    def test_pressure_band_witness_reruns_between_input_samples(self) -> None:
+        def evaluate(inlet: float, flow: float, outlet: float) -> dict:
+            return {
+                "input_offsets_in_expanded_uncertainties": (inlet, flow, outlet),
+                "pressure": 1000.0 + 100.0 * flow + 20.0 * flow * flow + inlet - outlet,
+            }
+
+        samples = [evaluate(-1.0, -1.0, 1.0), evaluate(0.0, 0.0, 0.0), evaluate(1.0, 1.0, -1.0)]
+        witness = _pressure_band_witness(samples, "pressure", 960.0, 1.0, evaluate)
+        self.assertIsNotNone(witness)
+        assert witness is not None
+        offsets = witness["input_offsets_in_expanded_uncertainties"]
+        self.assertTrue(all(-1.0 <= offset <= 1.0 for offset in offsets))
+        self.assertEqual(witness, evaluate(*offsets))
+        self.assertLess(abs(witness["pressure"] - 960.0), 1.0)
+        self.assertIsNone(_pressure_band_witness(samples, "pressure", 800.0, 1.0, evaluate))
+
+    def test_wall_viscosity_pressure_accounting_vanishes_at_zero_heat(self) -> None:
+        isothermal = _rig(293.15, 0.4, "all", 0.0, 12, "filonenko")
+        heated = _rig(293.15, 0.4, "all", 90000.0, 12, "filonenko")
+        self.assertAlmostEqual(_filonenko_wall_viscosity_delta(isothermal), 0.0, delta=1e-8)
+        self.assertLess(_filonenko_wall_viscosity_delta(heated), 0.0)
+
     def test_outlet_conditioning_recovers_the_original_power_for_full_and_half_heating(self) -> None:
         for layout in ("all", "top", "bottom"):
             with self.subTest(layout=layout):

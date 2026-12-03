@@ -6072,7 +6072,8 @@
         "outlet_temperature_residual_k": 1.4486431609839201e-08,
         "heated_span_pa": 3564.772118668654,
         "nickel_only_reduced_pa": 3564.141880009754,
-        "wall_pm9_k": 297.4363316083593
+        "wall_pm9_k": 297.4363316083593,
+        "wall_viscosity_friction_delta_pa": -87.6462401939225
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -6241,7 +6242,8 @@
           "outlet_temperature_residual_k": 1.4486431609839201e-08,
           "heated_span_pa": 3564.772118668654,
           "nickel_only_reduced_pa": 3564.141880009754,
-          "wall_pm9_k": 297.4363316083593
+          "wall_pm9_k": 297.4363316083593,
+          "wall_viscosity_friction_delta_pa": -87.6462401939225
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -6400,7 +6402,33 @@
           "wall_pm9_k": 297.52859692256516
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3643.682114067155
+      "worksheet_pm9_flux_applied_to_full_area_w": 3643.682114067155,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.71875,
+            -0.71875,
+            0.71875
+          ],
+          "net_water_heating_w": 3662.104306889539,
+          "outlet_temperature_residual_k": 1.3572957868746016e-08,
+          "heated_span_pa": 3453.1567048295983,
+          "nickel_only_reduced_pa": 3453.2243601210457,
+          "wall_pm9_k": 297.5713403291848
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.71875,
+            -0.71875,
+            0.71875
+          ],
+          "net_water_heating_w": 3662.104306889539,
+          "outlet_temperature_residual_k": 1.3572957868746016e-08,
+          "heated_span_pa": 3453.1567048295983,
+          "nickel_only_reduced_pa": 3453.2243601210457,
+          "wall_pm9_k": 297.5713403291848
+        }
+      }
     },
     {
       "layout": "all",
@@ -6420,7 +6448,8 @@
         "outlet_temperature_residual_k": 2.379988472966943e-08,
         "heated_span_pa": 4542.30721388603,
         "nickel_only_reduced_pa": 4535.404463433892,
-        "wall_pm9_k": 296.6207051705702
+        "wall_pm9_k": 296.6207051705702,
+        "wall_viscosity_friction_delta_pa": -99.49042334580554
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -6589,7 +6618,8 @@
           "outlet_temperature_residual_k": 2.379988472966943e-08,
           "heated_span_pa": 4542.30721388603,
           "nickel_only_reduced_pa": 4535.404463433892,
-          "wall_pm9_k": 296.6207051705702
+          "wall_pm9_k": 296.6207051705702,
+          "wall_viscosity_friction_delta_pa": -99.49042334580554
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -6748,7 +6778,33 @@
           "wall_pm9_k": 296.71252783569713
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3650.62993244198
+      "worksheet_pm9_flux_applied_to_full_area_w": 3650.62993244198,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 3423.4781769762994,
+          "outlet_temperature_residual_k": 2.18464037970989e-08,
+          "heated_span_pa": 4352.975473190803,
+          "nickel_only_reduced_pa": 4346.908831778028,
+          "wall_pm9_k": 296.3946440282182
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.875,
+            -0.875,
+            0.875
+          ],
+          "net_water_heating_w": 3687.637131978959,
+          "outlet_temperature_residual_k": 2.1991695575707126e-08,
+          "heated_span_pa": 4369.890172519983,
+          "nickel_only_reduced_pa": 4364.285679327517,
+          "wall_pm9_k": 296.7904718078013
+        }
+      }
     },
     {
       "layout": "all",
@@ -6975,7 +7031,8 @@
         "outlet_temperature_residual_k": 1.336007926511229e-08,
         "heated_span_pa": 3445.3144718643453,
         "nickel_only_reduced_pa": 3448.275409303716,
-        "wall_pm9_k": 300.44447630088047
+        "wall_pm9_k": 300.44447630088047,
+        "wall_viscosity_friction_delta_pa": -121.97605320637513
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -7144,7 +7201,8 @@
           "outlet_temperature_residual_k": 1.336007926511229e-08,
           "heated_span_pa": 3445.3144718643453,
           "nickel_only_reduced_pa": 3448.275409303716,
-          "wall_pm9_k": 300.44447630088047
+          "wall_pm9_k": 300.44447630088047,
+          "wall_viscosity_friction_delta_pa": -121.97605320637513
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -7303,7 +7361,33 @@
           "wall_pm9_k": 300.5422847584671
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 5178.746473908574
+      "worksheet_pm9_flux_applied_to_full_area_w": 5178.746473908574,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.75,
+            -0.75,
+            0.75
+          ],
+          "net_water_heating_w": 5168.291496247036,
+          "outlet_temperature_residual_k": 1.2488840184232686e-08,
+          "heated_span_pa": 3332.54267073379,
+          "nickel_only_reduced_pa": 3336.109281907735,
+          "wall_pm9_k": 300.5764543327105
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.75,
+            -0.75,
+            0.75
+          ],
+          "net_water_heating_w": 5168.291496247036,
+          "outlet_temperature_residual_k": 1.2488840184232686e-08,
+          "heated_span_pa": 3332.54267073379,
+          "nickel_only_reduced_pa": 3336.109281907735,
+          "wall_pm9_k": 300.5764543327105
+        }
+      }
     },
     {
       "layout": "all",
@@ -7323,7 +7407,8 @@
         "outlet_temperature_residual_k": 2.3232701096276287e-08,
         "heated_span_pa": 4503.202780327963,
         "nickel_only_reduced_pa": 4499.659975100056,
-        "wall_pm9_k": 299.25181505693706
+        "wall_pm9_k": 299.25181505693706,
+        "wall_viscosity_friction_delta_pa": -140.2522984232237
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -7492,7 +7577,8 @@
           "outlet_temperature_residual_k": 2.3232701096276287e-08,
           "heated_span_pa": 4503.202780327963,
           "nickel_only_reduced_pa": 4499.659975100056,
-          "wall_pm9_k": 299.25181505693706
+          "wall_pm9_k": 299.25181505693706,
+          "wall_viscosity_friction_delta_pa": -140.2522984232237
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -7651,7 +7737,33 @@
           "wall_pm9_k": 299.3484520320817
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 5192.260516625641
+      "worksheet_pm9_flux_applied_to_full_area_w": 5192.260516625641,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 4927.059432096008,
+          "outlet_temperature_residual_k": 2.127023890352575e-08,
+          "heated_span_pa": 4315.679547473381,
+          "nickel_only_reduced_pa": 4312.841069999558,
+          "wall_pm9_k": 299.02304032446386
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 4927.059432096008,
+          "outlet_temperature_residual_k": 2.127023890352575e-08,
+          "heated_span_pa": 4315.679547473381,
+          "nickel_only_reduced_pa": 4312.841069999558,
+          "wall_pm9_k": 299.02304032446386
+        }
+      }
     },
     {
       "layout": "all",
@@ -7832,7 +7944,8 @@
         "outlet_temperature_residual_k": 1.206348088089726e-08,
         "heated_span_pa": 3300.0972068884003,
         "nickel_only_reduced_pa": 3307.591647883155,
-        "wall_pm9_k": 304.4840722590526
+        "wall_pm9_k": 304.4840722590526,
+        "wall_viscosity_friction_delta_pa": -165.83019216066032
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -8001,7 +8114,8 @@
           "outlet_temperature_residual_k": 1.206348088089726e-08,
           "heated_span_pa": 3300.0972068884003,
           "nickel_only_reduced_pa": 3307.591647883155,
-          "wall_pm9_k": 304.4840722590526
+          "wall_pm9_k": 304.4840722590526,
+          "wall_viscosity_friction_delta_pa": -165.83019216066032
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -8160,7 +8274,33 @@
           "wall_pm9_k": 304.58924383295715
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7241.320225613546
+      "worksheet_pm9_flux_applied_to_full_area_w": 7241.320225613546,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.75,
+            -0.75,
+            0.75
+          ],
+          "net_water_heating_w": 7191.0176592363105,
+          "outlet_temperature_residual_k": 1.1262841326242778e-08,
+          "heated_span_pa": 3191.7924436531903,
+          "nickel_only_reduced_pa": 3199.738586254669,
+          "wall_pm9_k": 304.6043096344355
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.8125,
+            -0.8125,
+            0.8125
+          ],
+          "net_water_heating_w": 7186.906110230991,
+          "outlet_temperature_residual_k": 1.1199745131307282e-08,
+          "heated_span_pa": 3182.8423598962254,
+          "nickel_only_reduced_pa": 3190.824677768172,
+          "wall_pm9_k": 304.6142791846748
+        }
+      }
     },
     {
       "layout": "all",
@@ -8180,7 +8320,8 @@
         "outlet_temperature_residual_k": 2.2409608391171787e-08,
         "heated_span_pa": 4440.57573483634,
         "nickel_only_reduced_pa": 4441.73465283173,
-        "wall_pm9_k": 302.55418400845764
+        "wall_pm9_k": 302.55418400845764,
+        "wall_viscosity_friction_delta_pa": -194.09586322137602
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -8349,7 +8490,8 @@
           "outlet_temperature_residual_k": 2.2409608391171787e-08,
           "heated_span_pa": 4440.57573483634,
           "nickel_only_reduced_pa": 4441.73465283173,
-          "wall_pm9_k": 302.55418400845764
+          "wall_pm9_k": 302.55418400845764,
+          "wall_viscosity_friction_delta_pa": -194.09586322137602
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -8508,7 +8650,33 @@
           "wall_pm9_k": 302.6571914039321
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7244.421224519748
+      "worksheet_pm9_flux_applied_to_full_area_w": 7244.421224519748,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "net_water_heating_w": 7011.403022797634,
+          "outlet_temperature_residual_k": 2.0488357677095337e-08,
+          "heated_span_pa": 4253.284776791348,
+          "nickel_only_reduced_pa": 4255.144405456851,
+          "wall_pm9_k": 302.4585919827325
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -1.0,
+            -1.0,
+            0.0
+          ],
+          "net_water_heating_w": 7116.683041057177,
+          "outlet_temperature_residual_k": 2.0513709841907257e-08,
+          "heated_span_pa": 4251.020536646363,
+          "nickel_only_reduced_pa": 4253.159326171173,
+          "wall_pm9_k": 302.58798690413585
+        }
+      }
     },
     {
       "layout": "all",
@@ -8643,7 +8811,8 @@
         "outlet_temperature_residual_k": 4.835726485907799e-09,
         "heated_span_pa": 2380.756877844775,
         "nickel_only_reduced_pa": 2380.960636090691,
-        "wall_pm9_k": 306.03232833550675
+        "wall_pm9_k": 306.03232833550675,
+        "wall_viscosity_friction_delta_pa": -55.78062305109188
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -8812,7 +8981,8 @@
           "outlet_temperature_residual_k": 4.835726485907799e-09,
           "heated_span_pa": 2380.756877844775,
           "nickel_only_reduced_pa": 2380.960636090691,
-          "wall_pm9_k": 306.03232833550675
+          "wall_pm9_k": 306.03232833550675,
+          "wall_viscosity_friction_delta_pa": -55.78062305109188
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -8971,7 +9141,33 @@
           "wall_pm9_k": 306.1233184636675
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3621.761578671476
+      "worksheet_pm9_flux_applied_to_full_area_w": 3621.761578671476,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.5625,
+            -0.5625,
+            0.5625
+          ],
+          "net_water_heating_w": 3622.0678052881995,
+          "outlet_temperature_residual_k": 4.584251200867584e-09,
+          "heated_span_pa": 2319.144972119888,
+          "nickel_only_reduced_pa": 2319.7030191064196,
+          "wall_pm9_k": 306.1238014022178
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.625,
+            -0.625,
+            0.625
+          ],
+          "net_water_heating_w": 3622.1293445765004,
+          "outlet_temperature_residual_k": 4.552532573143253e-09,
+          "heated_span_pa": 2312.344710840087,
+          "nickel_only_reduced_pa": 2312.9412269572276,
+          "wall_pm9_k": 306.1339313758298
+        }
+      }
     },
     {
       "layout": "all",
@@ -8991,7 +9187,8 @@
         "outlet_temperature_residual_k": 8.749054813961266e-09,
         "heated_span_pa": 3174.600053718488,
         "nickel_only_reduced_pa": 3169.7145716729465,
-        "wall_pm9_k": 305.02176687269065
+        "wall_pm9_k": 305.02176687269065,
+        "wall_viscosity_friction_delta_pa": -64.79425447688936
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -9160,7 +9357,8 @@
           "outlet_temperature_residual_k": 8.749054813961266e-09,
           "heated_span_pa": 3174.600053718488,
           "nickel_only_reduced_pa": 3169.7145716729465,
-          "wall_pm9_k": 305.02176687269065
+          "wall_pm9_k": 305.02176687269065,
+          "wall_viscosity_friction_delta_pa": -64.79425447688936
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -9319,7 +9517,33 @@
           "wall_pm9_k": 305.11092919004204
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3628.3782118604154
+      "worksheet_pm9_flux_applied_to_full_area_w": 3628.3782118604154,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.875,
+            -0.875,
+            0.875
+          ],
+          "net_water_heating_w": 3646.6869103821787,
+          "outlet_temperature_residual_k": 8.0747213360155e-09,
+          "heated_span_pa": 3052.666670549457,
+          "nickel_only_reduced_pa": 3048.677144904916,
+          "wall_pm9_k": 305.1708290932341
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.8125,
+            -0.8125,
+            0.8125
+          ],
+          "net_water_heating_w": 3645.396332938752,
+          "outlet_temperature_residual_k": 8.122469807858579e-09,
+          "heated_span_pa": 3061.303507887729,
+          "nickel_only_reduced_pa": 3057.2515527841356,
+          "wall_pm9_k": 305.16022450533484
+        }
+      }
     },
     {
       "layout": "all",
@@ -9339,7 +9563,8 @@
         "outlet_temperature_residual_k": 1.3978137758385856e-08,
         "heated_span_pa": 3988.4234179748455,
         "nickel_only_reduced_pa": 3977.265808033616,
-        "wall_pm9_k": 304.2819377698428
+        "wall_pm9_k": 304.2819377698428,
+        "wall_viscosity_friction_delta_pa": -72.74515584675555
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -9508,7 +9733,8 @@
           "outlet_temperature_residual_k": 1.3978137758385856e-08,
           "heated_span_pa": 3988.4234179748455,
           "nickel_only_reduced_pa": 3977.265808033616,
-          "wall_pm9_k": 304.2819377698428
+          "wall_pm9_k": 304.2819377698428,
+          "wall_viscosity_friction_delta_pa": -72.74515584675555
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -9667,7 +9893,33 @@
           "wall_pm9_k": 304.3699865820017
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3619.835343325713
+      "worksheet_pm9_flux_applied_to_full_area_w": 3619.835343325713,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -1.0,
+            -1.0,
+            1.0
+          ],
+          "net_water_heating_w": 3658.398604539285,
+          "outlet_temperature_residual_k": 1.2794998838216998e-08,
+          "heated_span_pa": 3818.490904307022,
+          "nickel_only_reduced_pa": 3808.800450801921,
+          "wall_pm9_k": 304.45831626495203
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -1.0,
+            -1.0,
+            1.0
+          ],
+          "net_water_heating_w": 3658.398604539285,
+          "outlet_temperature_residual_k": 1.2794998838216998e-08,
+          "heated_span_pa": 3818.490904307022,
+          "nickel_only_reduced_pa": 3808.800450801921,
+          "wall_pm9_k": 304.45831626495203
+        }
+      }
     },
     {
       "layout": "all",
@@ -9687,7 +9939,8 @@
         "outlet_temperature_residual_k": 1.6794047041912563e-08,
         "heated_span_pa": 4353.962308967428,
         "nickel_only_reduced_pa": 4339.687712930327,
-        "wall_pm9_k": 304.0187734099167
+        "wall_pm9_k": 304.0187734099167,
+        "wall_viscosity_friction_delta_pa": -75.94468937284091
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -9856,7 +10109,8 @@
           "outlet_temperature_residual_k": 1.6794047041912563e-08,
           "heated_span_pa": 4353.962308967428,
           "nickel_only_reduced_pa": 4339.687712930327,
-          "wall_pm9_k": 304.0187734099167
+          "wall_pm9_k": 304.0187734099167,
+          "wall_viscosity_friction_delta_pa": -75.94468937284091
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -10015,7 +10269,22 @@
           "wall_pm9_k": 304.10685773244904
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 3612.0136134197223
+      "worksheet_pm9_flux_applied_to_full_area_w": 3612.0136134197223,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": null,
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -1.0,
+            -1.0,
+            1.0
+          ],
+          "net_water_heating_w": 3655.4402932196854,
+          "outlet_temperature_residual_k": 1.5328907920775237e-08,
+          "heated_span_pa": 4165.45039046384,
+          "nickel_only_reduced_pa": 4152.890145495048,
+          "wall_pm9_k": 304.1970446868288
+        }
+      }
     },
     {
       "layout": "all",
@@ -10219,7 +10488,8 @@
         "outlet_temperature_residual_k": 7.879748409322929e-09,
         "heated_span_pa": 3031.374408578122,
         "nickel_only_reduced_pa": 3029.774704192995,
-        "wall_pm9_k": 307.94381097743843
+        "wall_pm9_k": 307.94381097743843,
+        "wall_viscosity_friction_delta_pa": -89.68186413959211
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -10388,7 +10658,8 @@
           "outlet_temperature_residual_k": 7.879748409322929e-09,
           "heated_span_pa": 3031.374408578122,
           "nickel_only_reduced_pa": 3029.774704192995,
-          "wall_pm9_k": 307.94381097743843
+          "wall_pm9_k": 307.94381097743843,
+          "wall_viscosity_friction_delta_pa": -89.68186413959211
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -10547,7 +10818,33 @@
           "wall_pm9_k": 308.0390916856218
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 5156.404346077522
+      "worksheet_pm9_flux_applied_to_full_area_w": 5156.404346077522,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.75,
+            -0.75,
+            0.75
+          ],
+          "net_water_heating_w": 5141.623495528753,
+          "outlet_temperature_residual_k": 7.351786734943744e-09,
+          "heated_span_pa": 2931.0047681833094,
+          "nickel_only_reduced_pa": 2930.05590034548,
+          "wall_pm9_k": 308.0630103233517
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.75,
+            -0.75,
+            0.75
+          ],
+          "net_water_heating_w": 5141.623495528753,
+          "outlet_temperature_residual_k": 7.351786734943744e-09,
+          "heated_span_pa": 2931.0047681833094,
+          "nickel_only_reduced_pa": 2930.05590034548,
+          "wall_pm9_k": 308.0630103233517
+        }
+      }
     },
     {
       "layout": "all",
@@ -10567,7 +10864,8 @@
         "outlet_temperature_residual_k": 1.299565610679565e-08,
         "heated_span_pa": 3860.0913065586647,
         "nickel_only_reduced_pa": 3852.4494264970836,
-        "wall_pm9_k": 306.8592570468708
+        "wall_pm9_k": 306.8592570468708,
+        "wall_viscosity_friction_delta_pa": -101.74421650800787
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -10736,7 +11034,8 @@
           "outlet_temperature_residual_k": 1.299565610679565e-08,
           "heated_span_pa": 3860.0913065586647,
           "nickel_only_reduced_pa": 3852.4494264970836,
-          "wall_pm9_k": 306.8592570468708
+          "wall_pm9_k": 306.8592570468708,
+          "wall_viscosity_friction_delta_pa": -101.74421650800787
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -10895,7 +11194,33 @@
           "wall_pm9_k": 306.9525913410903
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 5159.108639005854
+      "worksheet_pm9_flux_applied_to_full_area_w": 5159.108639005854,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 4906.270300933072,
+          "outlet_temperature_residual_k": 1.1912618447240675e-08,
+          "heated_span_pa": 3700.2637805718114,
+          "nickel_only_reduced_pa": 3693.4577807583078,
+          "wall_pm9_k": 306.6478621597729
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.875,
+            -0.875,
+            0.875
+          ],
+          "net_water_heating_w": 5158.809413873477,
+          "outlet_temperature_residual_k": 1.2018574579997221e-08,
+          "heated_span_pa": 3715.6758268341073,
+          "nickel_only_reduced_pa": 3709.181756419488,
+          "wall_pm9_k": 307.00488666685715
+        }
+      }
     },
     {
       "layout": "all",
@@ -10915,7 +11240,8 @@
         "outlet_temperature_residual_k": 1.6272110769932624e-08,
         "heated_span_pa": 4306.7894788473495,
         "nickel_only_reduced_pa": 4295.470111041386,
-        "wall_pm9_k": 306.39991136036843
+        "wall_pm9_k": 306.39991136036843,
+        "wall_viscosity_friction_delta_pa": -107.56482324647368
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -11084,7 +11410,8 @@
           "outlet_temperature_residual_k": 1.6272110769932624e-08,
           "heated_span_pa": 4306.7894788473495,
           "nickel_only_reduced_pa": 4295.470111041386,
-          "wall_pm9_k": 306.39991136036843
+          "wall_pm9_k": 306.39991136036843,
+          "wall_viscosity_friction_delta_pa": -107.56482324647368
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -11243,7 +11570,33 @@
           "wall_pm9_k": 306.49296777706667
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 5152.83193369913
+      "worksheet_pm9_flux_applied_to_full_area_w": 5152.83193369913,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            0.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 4942.513378527367,
+          "outlet_temperature_residual_k": 1.489786427555373e-08,
+          "heated_span_pa": 4125.180298761086,
+          "nickel_only_reduced_pa": 4115.049471186735,
+          "wall_pm9_k": 306.2470030787091
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 4890.211884406098,
+          "outlet_temperature_residual_k": 1.4898205336066894e-08,
+          "heated_span_pa": 4125.99278283093,
+          "nickel_only_reduced_pa": 4115.74956304955,
+          "wall_pm9_k": 306.18736242190556
+        }
+      }
     },
     {
       "layout": "all",
@@ -11355,7 +11708,8 @@
         "outlet_temperature_residual_k": 4.186119895166485e-09,
         "heated_span_pa": 2251.850348195876,
         "nickel_only_reduced_pa": 2257.564677833847,
-        "wall_pm9_k": 313.6038635498467
+        "wall_pm9_k": 313.6038635498467,
+        "wall_viscosity_friction_delta_pa": -106.33630217700238
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -11524,7 +11878,8 @@
           "outlet_temperature_residual_k": 4.186119895166485e-09,
           "heated_span_pa": 2251.850348195876,
           "nickel_only_reduced_pa": 2257.564677833847,
-          "wall_pm9_k": 313.6038635498467
+          "wall_pm9_k": 313.6038635498467,
+          "wall_viscosity_friction_delta_pa": -106.33630217700238
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -11683,7 +12038,33 @@
           "wall_pm9_k": 313.7111151924229
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7188.578221872143
+      "worksheet_pm9_flux_applied_to_full_area_w": 7188.578221872143,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.5,
+            -0.5,
+            0.5
+          ],
+          "net_water_heating_w": 7141.554289130877,
+          "outlet_temperature_residual_k": 3.98949850932695e-09,
+          "heated_span_pa": 2199.8039926596684,
+          "nickel_only_reduced_pa": 2205.708878634994,
+          "wall_pm9_k": 313.67078930053526
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.5625,
+            -0.5625,
+            0.5625
+          ],
+          "net_water_heating_w": 7135.675921705919,
+          "outlet_temperature_residual_k": 3.961815764341736e-09,
+          "heated_span_pa": 2193.3372083899158,
+          "nickel_only_reduced_pa": 2199.2651928325313,
+          "wall_pm9_k": 313.67911903190964
+        }
+      }
     },
     {
       "layout": "all",
@@ -11703,7 +12084,8 @@
         "outlet_temperature_residual_k": 7.74264208303066e-09,
         "heated_span_pa": 3025.424458666297,
         "nickel_only_reduced_pa": 3026.888823945439,
-        "wall_pm9_k": 311.5657154909414
+        "wall_pm9_k": 311.5657154909414,
+        "wall_viscosity_friction_delta_pa": -124.51589020111896
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -11872,7 +12254,8 @@
           "outlet_temperature_residual_k": 7.74264208303066e-09,
           "heated_span_pa": 3025.424458666297,
           "nickel_only_reduced_pa": 3026.888823945439,
-          "wall_pm9_k": 311.5657154909414
+          "wall_pm9_k": 311.5657154909414,
+          "wall_viscosity_friction_delta_pa": -124.51589020111896
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -12031,7 +12414,33 @@
           "wall_pm9_k": 311.6685697805773
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7199.500768538479
+      "worksheet_pm9_flux_applied_to_full_area_w": 7199.500768538479,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.8125,
+            -0.8125,
+            0.8125
+          ],
+          "net_water_heating_w": 7143.0211659973465,
+          "outlet_temperature_residual_k": 7.183814432210056e-09,
+          "heated_span_pa": 2917.1354012065276,
+          "nickel_only_reduced_pa": 2919.2101745608556,
+          "wall_pm9_k": 311.68401334084854
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            -0.8125,
+            -0.8125,
+            0.8125
+          ],
+          "net_water_heating_w": 7143.0211659973465,
+          "outlet_temperature_residual_k": 7.183814432210056e-09,
+          "heated_span_pa": 2917.1354012065276,
+          "nickel_only_reduced_pa": 2919.2101745608556,
+          "wall_pm9_k": 311.68401334084854
+        }
+      }
     },
     {
       "layout": "all",
@@ -12051,7 +12460,8 @@
         "outlet_temperature_residual_k": 1.2592920484166825e-08,
         "heated_span_pa": 3820.415882501111,
         "nickel_only_reduced_pa": 3816.3480560882253,
-        "wall_pm9_k": 310.1214221349949
+        "wall_pm9_k": 310.1214221349949,
+        "wall_viscosity_friction_delta_pa": -140.72452140846826
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -12220,7 +12630,8 @@
           "outlet_temperature_residual_k": 1.2592920484166825e-08,
           "heated_span_pa": 3820.415882501111,
           "nickel_only_reduced_pa": 3816.3480560882253,
-          "wall_pm9_k": 310.1214221349949
+          "wall_pm9_k": 310.1214221349949,
+          "wall_viscosity_friction_delta_pa": -140.72452140846826
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -12379,7 +12790,33 @@
           "wall_pm9_k": 310.2214942835869
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7194.604275825633
+      "worksheet_pm9_flux_applied_to_full_area_w": 7194.604275825633,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 6892.629342602023,
+          "outlet_temperature_residual_k": 1.1531824384292122e-08,
+          "heated_span_pa": 3662.2040102841565,
+          "nickel_only_reduced_pa": 3658.834344220029,
+          "wall_pm9_k": 309.9051250178782
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 6892.629342602023,
+          "outlet_temperature_residual_k": 1.1531824384292122e-08,
+          "heated_span_pa": 3662.2040102841565,
+          "nickel_only_reduced_pa": 3658.834344220029,
+          "wall_pm9_k": 309.9051250178782
+        }
+      }
     },
     {
       "layout": "all",
@@ -12399,7 +12836,8 @@
         "outlet_temperature_residual_k": 1.5504781458730577e-08,
         "heated_span_pa": 4223.479943212209,
         "nickel_only_reduced_pa": 4216.184696114491,
-        "wall_pm9_k": 309.53414256726126
+        "wall_pm9_k": 309.53414256726126,
+        "wall_viscosity_friction_delta_pa": -147.8544084980731
       },
       "conditioned_measurement_sensitivity": [
         {
@@ -12568,7 +13006,8 @@
           "outlet_temperature_residual_k": 1.5504781458730577e-08,
           "heated_span_pa": 4223.479943212209,
           "nickel_only_reduced_pa": 4216.184696114491,
-          "wall_pm9_k": 309.53414256726126
+          "wall_pm9_k": 309.53414256726126,
+          "wall_viscosity_friction_delta_pa": -147.8544084980731
         },
         {
           "input_offsets_in_expanded_uncertainties": [
@@ -12727,7 +13166,33 @@
           "wall_pm9_k": 309.63306924594286
         }
       ],
-      "worksheet_pm9_flux_applied_to_full_area_w": 7173.603356646384
+      "worksheet_pm9_flux_applied_to_full_area_w": 7173.603356646384,
+      "conditioned_pressure_band_witnesses": {
+        "heated_span_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            0.0
+          ],
+          "net_water_heating_w": 6948.017843594547,
+          "outlet_temperature_residual_k": 1.4220063349057455e-08,
+          "heated_span_pa": 4048.5759320680227,
+          "nickel_only_reduced_pa": 4042.310554043835,
+          "wall_pm9_k": 309.44638855449165
+        },
+        "nickel_only_reduced_pa": {
+          "input_offsets_in_expanded_uncertainties": [
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "net_water_heating_w": 6866.505653788823,
+          "outlet_temperature_residual_k": 1.4240242762753041e-08,
+          "heated_span_pa": 4050.5260247259284,
+          "nickel_only_reduced_pa": 4044.1141520536767,
+          "wall_pm9_k": 309.31764939324916
+        }
+      }
     },
     {
       "layout": "top",
@@ -15708,6 +16173,47 @@
       "heated_span_pa": 8,
       "nickel_only_reduced_pa": 7
     },
+    "high_flow_pressure_band_witness_rows": {
+      "heated_span_pa": [
+        14,
+        15,
+        25,
+        26,
+        34,
+        35,
+        41,
+        42,
+        43,
+        53,
+        54,
+        55,
+        60,
+        61,
+        62,
+        63
+      ],
+      "nickel_only_reduced_pa": [
+        14,
+        15,
+        25,
+        26,
+        34,
+        35,
+        41,
+        42,
+        43,
+        44,
+        53,
+        54,
+        55,
+        60,
+        61,
+        62,
+        63
+      ]
+    },
+    "high_flow_max_pressure_shift_at_fixed_flow_pa": 3.9096295583585743,
+    "high_flow_mean_wall_viscosity_friction_delta_pa": -111.58693055751043,
     "high_flow_tested_power_range_contains_nominal": 17
   }
 }

@@ -355,6 +355,13 @@ experiments and synthetic verification in separate evidence records.
 
 The first comparison conditions heat input on measured inlet and outlet
 temperatures and still leaves a mean high-flow pressure bias of +138.8 Pa.
+The solver already accounts for how the wall-to-bulk water viscosity ratio
+changes shear. The pressure report attributes this effect on the converged
+temperature and density fields. It also verifies individual input settings
+inside the reported flow and temperature bands by rerunning the model.
+At those settings, 16 of 17 heated-span predictions and 17 of 17 virtual
+nickel-only reduced predictions can reach the pressure band. These are per-run
+matches. The flow, temperatures and pressure can share measurement errors.
 The bore sensitivity study changes individual fitted pressures by at most
 0.315 Pa under axial refinement. The hydraulic evidence therefore takes
 priority over further mesh refinement or a new transient instrument term.
@@ -369,7 +376,11 @@ conditions for the first repeat with independently checked flow, simultaneous
 raw differential and a documented pre-run and post-run zero. Use the same
 bore and tap survey for both conditions. This pair separates operating-point
 dependence from a shared offset under the recorded thermal conditions.
-[Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json)
+Include workbook row 44 in the raw-tap comparison. Its sampled heated-span
+pressure stays at least 2.48 Pa above the measurement band on the 24-cell
+mesh and 2.55 Pa above on the 48-cell mesh. The virtual nickel-only reduction
+at an admissible input reaches the band on both meshes.
+[Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json) · [Pressure witnesses](../verification/kit_water_pressure/evidence.json)
 
 ## Reproduce
 
