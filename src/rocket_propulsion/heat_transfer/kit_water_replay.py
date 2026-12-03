@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
@@ -20,9 +21,12 @@ from .kit_heater import (
     KIT_HEATER_THERMOCOUPLE_BORES,
     KITElectricalHeater,
     KITHeaterExterior,
+    KITHeaterExteriorProbe,
     KITHeaterRadialResistance,
     KITHeaterRadialStorage,
     KITHeaterThermocouplePosition,
+    _HeaterExteriorProbeProjection,
+    kit_heater_geometry,
 )
 from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState
 from .kit_pressure_sensor import (
@@ -184,6 +188,7 @@ class KITReplaySettings:
     heater_thermocouples: tuple[KITHeaterThermocouplePosition, ...] = ()
     heater_radial_resistance: KITHeaterRadialResistance | None = None
     heater_radial_storage: KITHeaterRadialStorage | None = None
+    heater_exterior_probes: dict[str, KITHeaterExteriorProbe] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -328,6 +333,7 @@ class _Observation:
     row: int = 0
     column: int = 0
     reduce_pressure: bool = False
+    exterior_projection: _HeaterExteriorProbeProjection | None = None
 
     def pressure_subtraction(self, frame: KITTransientFrame) -> float:
         if not self.reduce_pressure:
@@ -337,6 +343,11 @@ class _Observation:
         return _pressure_reduction_subtraction(reduction, include_stainless=self.field == "raw_taps")
 
     def read(self, frame: KITTransientFrame, *, use_flow_inertia: bool = False) -> float:
+        if self.exterior_projection is not None:
+            assert frame.electrical_heaters is not None
+            surface = frame.electrical_heaters.exterior_surface_temperatures_k
+            assert surface is not None
+            return self.exterior_projection.read(surface)
         if self.field == "junction":
             return frame.planes[self.row].junction_temperature_k[self.column]
         if self.field == "heater_body":
@@ -699,6 +710,7 @@ def replay_kit_water(
     nickel_absolute_roughness_m: float = 0.0,
     pressure_observation_model: str = "quasi_steady",
     temperature_sensor_response: Mapping[str, KITTemperatureSensorResponse] | None = None,
+    heater_exterior_probes: Mapping[str, KITHeaterExteriorProbe] | None = None,
     pressure_sensor_response: Mapping[str, KITPressureSensorResponse] | None = None,
     pressure_impulse_line: Mapping[str, KITPressureImpulseLine | KITPressureImpulseLinePair] | None = None,
     prehistory_duration_s: float = 0.0,
@@ -738,6 +750,24 @@ def replay_kit_water(
     if calorimetry_gap is not None and calorimetry_gap <= 0.0:
         raise InputError("The maximum calorimetry gap must be positive.", field="maximum_calorimetry_gap_s")
     observations = _observation_channels()
+    geometry = kit_water_geometry(nickel_dimensions)
+    if heater_exterior_probes is not None and not isinstance(heater_exterior_probes, Mapping):
+        raise InputError("Supply exterior probe locations keyed by probe identifier.", field="heater_exterior_probes")
+    exterior_probes = dict(heater_exterior_probes or {})
+    if exterior_probes:
+        if electrical_heater.exterior is None:
+            raise InputError("Exterior probes require the geometry-based heater_exterior boundary.", field="heater_exterior_probes")
+        drawn = kit_heater_geometry(geometry)
+        for name, position in exterior_probes.items():
+            if not isinstance(name, str) or re.fullmatch(r"[a-z][a-z0-9_]*", name) is None:
+                raise InputError("Probe identifiers must start with a lowercase letter and use letters, digits or underscores.",
+                                 field="heater_exterior_probes")
+            if not isinstance(position, KITHeaterExteriorProbe):
+                raise InputError("Use KITHeaterExteriorProbe for each exterior location.", field="heater_exterior_probes")
+            projection = position._projection(drawn, electrical_heater.axial_cells_per_piece)
+            observations[f"heater.exterior.{name}.temperature_k"] = _Observation(
+                "heater_exterior", "K", exterior_projection=projection,
+            )
     if pressure_impulse_line is not None and not isinstance(pressure_impulse_line, Mapping):
         raise InputError("Use an impulse-line mapping keyed by channel.", field="pressure_impulse_line")
     impulse_lines = dict(pressure_impulse_line or {})
@@ -793,7 +823,6 @@ def replay_kit_water(
         raise InputError("The prehistory length cannot represent distinct telemetry times at the solver clock precision.",
                          field="prehistory_duration_s")
     solver_times = dict(zip(aligned_times, shifted_times, strict=True))
-    geometry = kit_water_geometry(nickel_dimensions)
     phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry, driver_channels)
     if pair_channels:
         ages[_UPSTREAM_TAP_ABSOLUTE] = age
@@ -830,7 +859,8 @@ def replay_kit_water(
         observation = observations[channel]
         probes[channel] = _TemperatureProbe(observation.field, observation.row, observation.column,
                                            configured.time_constant_s, configured.initial_temperature_k,
-                                           configured.mount_conductance_fraction, configured.mount_temperature_k)
+                                           configured.mount_conductance_fraction, configured.mount_temperature_k,
+                                           observation.exterior_projection)
     sensor_run = _TemperatureProbeRun(probes, outlet_volume, outlet_mixer) if probes or outlet_volume is not None else None
     if pressure_sensor_response is not None and not isinstance(pressure_sensor_response, Mapping):
         raise InputError("Use a pressure sensor response mapping keyed by channel.", field="pressure_sensor_response")
@@ -946,6 +976,7 @@ def replay_kit_water(
         electrical_heater.thermocouple_datum_edges, run.heater_thermocouples,
         run.heater_radial_resistance,
         run.heater_radial_storage,
+        exterior_probes or None,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

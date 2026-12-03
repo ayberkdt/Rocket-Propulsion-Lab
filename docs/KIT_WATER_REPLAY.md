@@ -145,6 +145,7 @@ is available. Values and uncertainty use the units in the channel name.
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
 | `heater.2.piece.1.temperature_k` | K | Sector 2, upstream aluminum piece. Pieces 1 and 2 refer to upstream and downstream halves. |
 | `heater.2.piece.1.bore.b.temperature_k` | K | Sector 2, upstream piece, drawn heater bore B–B. Bores `b` and `e` require `heater_thermocouple_datum_edges`. |
+| `heater.exterior.skin_mid.temperature_k` | K | Exposed heater surface at the installed probe named `skin_mid`. Requires `heater_exterior` and a location in `heater_exterior_probes`. |
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
@@ -154,6 +155,34 @@ is available. Values and uncertainty use the units in the channel name.
 PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
 PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
 [Rig geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
+### Exterior surface probes
+
+Register contact temperature sensors at their measured locations in
+`heater_exterior_probes`. The identifier in the settings must match the
+identifier in the recorded channel `heater.exterior.<id>.temperature_k`.
+Use a lowercase letter followed by lowercase letters, digits or underscores.
+For example, this location is 0.38 m from the upstream face of the second
+piece in sector 2.
+
+```json
+{
+  "heater_exterior_probes": {
+    "skin_mid": {"piece": 2, "sector": 2, "from_piece_upstream_face_m": 0.38}
+  }
+}
+```
+
+Replay reads the outermost surface, either bare aluminum or the outside
+of the insulation. The probe location stays in metres when the heater
+mesh changes. The model interpolates between cell centres within the
+specified piece and uses the nearest cell centre at a piece edge.
+Probes on either side of a piece joint therefore retain their own piece
+identity. Record the timestamp and temperature in kelvin with the same
+clock alignment rules as PM9 and heater power. The standard sensor
+response settings apply to these channels at every integration step,
+including prehistory.
+[Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 Use one heater power format for each recording. Sector totals split evenly.
 Piece channels drive the corresponding aluminum body. Each required power
@@ -249,7 +278,8 @@ the tube and mixer over the accepted post-mixer observation intervals.
 ## Temperature sensor response
 
 Add `temperature_sensor_response` to the JSON settings for any recorded outlet,
-embedded junction or heater body temperature channel. Supply a positive, independently
+embedded junction, heater body, heater bore or exterior temperature channel.
+Supply a positive, independently
 characterized time constant for the installed sensor. The synthetic fixture illustrates
 an effective 2 s time constant.
 
@@ -263,8 +293,8 @@ an effective 2 s time constant.
 
 An optional `initial_temperature_k` initializes the indicated temperature for the
 selected sensor at the start of the physical solve, including any prehistory.
-Otherwise the indicated temperature starts at the sensor equilibrium for the
-uniform physical run temperature.
+Otherwise the indicated temperature starts at the sensor equilibrium for
+the modeled temperature at its observation location.
 The first-order model advances on each internal solver step using
 the linear equilibrium temperature trace between the endpoints. A clock offset aligns
 timestamps before comparison. The sensor response models the rise and decay of the

@@ -541,6 +541,17 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Use time_constant_s and optional initial_temperature_k, mount_conductance_fraction and mount_temperature_k.",
                              field="temperature_sensor_response")
         responses[channel] = kit_water_replay.KITTemperatureSensorResponse(**response)
+    exterior_probes = {}
+    if "heater_exterior_probes" in payload:
+        locations = payload["heater_exterior_probes"]
+        if not isinstance(locations, dict):
+            raise InputError("Supply exterior probe locations keyed by probe identifier.", field="heater_exterior_probes")
+        for name, location in locations.items():
+            if (not isinstance(location, dict)
+                    or location.keys() != {"piece", "sector", "from_piece_upstream_face_m"}):
+                raise InputError("Specify the piece, sector and distance from the piece's upstream face.",
+                                 field="heater_exterior_probes")
+            exterior_probes[name] = kit_heater.KITHeaterExteriorProbe(**location)
     pressure_response = payload.get("pressure_sensor_response")
     if pressure_response is not None and not isinstance(pressure_response, dict):
         raise InputError("pressure_sensor_response must be an object keyed by channel.", field="pressure_sensor_response")
@@ -588,6 +599,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         maximum_calorimetry_gap_s=_positive(payload, "maximum_calorimetry_gap_s", 0.0) if "maximum_calorimetry_gap_s" in payload else None,
         clock_offsets_s=clock_offsets,
         temperature_sensor_response=responses,
+        heater_exterior_probes=exterior_probes,
         pressure_sensor_response=pressure_responses,
         pressure_impulse_line=pressure_lines,
         maximum_input_hold_s=_positive(payload, "maximum_input_hold_s", 0.0) if "maximum_input_hold_s" in payload else None,

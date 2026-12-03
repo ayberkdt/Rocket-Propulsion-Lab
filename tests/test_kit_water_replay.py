@@ -68,6 +68,98 @@ class ReplayAdmissionTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.field, "maximum_calorimetry_gap_s")
 
+    def test_exterior_probe_requires_valid_physical_location_and_boundary(self) -> None:
+        channel = "heater.exterior.skin.temperature_k"
+        location = {"piece": 1, "sector": 2, "from_piece_upstream_face_m": 0.52}
+        controls = {"duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                    "samples": [asdict(row) for row in _inputs() + [KITTelemetrySample(0.5, channel, 291.0)]]}
+        exterior = {"heater_exterior": {"heat_transfer_coefficient_w_m2_k": 5.0}}
+        for configuration, message in (
+            ({}, "Unknown KIT telemetry channel"),
+            ({"heater_exterior_probes": {"skin": location}}, "heater_exterior boundary"),
+            (exterior | {"heater_exterior_probes": {"skin": location | {"sector": 7}}}, "sector 1–6"),
+            (exterior | {"heater_exterior_probes": {"skin": location | {"from_piece_upstream_face_m": 0.78}}},
+             "lie on its selected heater piece"),
+            (exterior | {"heater_exterior_probes": {"skin.2": location}}, "Probe identifiers"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(InputError, message):
+                dispatch_calculation(_ENDPOINT, controls | configuration)
+
+    @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
+    def test_exterior_probe_projects_skin_at_a_fixed_location_and_filters_prehistory(self) -> None:
+        dt, prehistory, duration = 0.25, 0.50, 1.5
+        tau, mount_fraction, mount = 0.5, 0.15, 293.15
+        name = "heater.exterior.skin.temperature_k"
+        upstream = "heater.exterior.upstream.temperature_k"
+        downstream = "heater.exterior.downstream.temperature_k"
+        probes = {
+            "skin": {"piece": 1, "sector": 2, "from_piece_upstream_face_m": 0.755 / 3.0},
+            "upstream": {"piece": 1, "sector": 2, "from_piece_upstream_face_m": 0.755},
+            "downstream": {"piece": 2, "sector": 2, "from_piece_upstream_face_m": 0.0},
+        }
+        powers = [0.0, 300.0, 0.0, 0.0, 0.0, 0.0]
+        controls = {
+            "duration_s": duration, "time_step_s": dt, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "heater_axial_conductance_w_k": 4.0,
+            "heater_axial_cells_per_piece": 3, "heater_radial_model": "two_layer",
+            "heater_exterior": {"convection_model": "still_air_horizontal_cylinder", "emissivity": 0.8,
+                                "insulation_thickness_m": 0.02, "insulation_conductivity_w_m_k": 0.04,
+                                "insulation_volumetric_heat_capacity_j_m3_k": 56_725.0},
+            "initial_temperature_profiles": {"heater_by_piece_k": [[318.0, 330.0, 318.0, 318.0, 318.0, 318.0],
+                                                                  [288.0, 280.0, 288.0, 288.0, 288.0, 288.0]]},
+        }
+        reference = dispatch_calculation("/api/v1/kit-water-transient", controls | {
+            "duration_s": duration + prehistory, "sample_interval_s": dt, "heater_input_mode": "electrical",
+            "stages": [{"time_s": 0.0, "inlet_temperature_k": 291.0, "mass_flow_kg_s": 0.12, "heater_powers_w": powers}],
+        })
+        expected = {}
+        samples = _inputs(-prehistory)[:2] + [
+            KITTelemetrySample(-prehistory, channel, watts) for channel, watts in zip(DRIVER_CHANNELS[2:], powers, strict=True)
+        ]
+        decay = exp(-dt / tau)
+        signal = previous = 0.0
+        for frame in reference["frames"]:
+            heater = frame["electrical_heaters"]
+            surface = heater["exterior_surface_temperatures_k"]
+            physical = (surface[0][1] + surface[1][1]) / 2.0
+            equilibrium = (1 - mount_fraction) * physical + mount_fraction * mount
+            if frame["time_s"] == 0:
+                signal = equilibrium
+            else:
+                signal = (decay * signal + (1 - decay) * previous
+                          + (1 - (1 - decay) * tau / dt) * (equilibrium - previous))
+            previous = equilibrium
+            time = frame["time_s"] - prehistory
+            if time >= 0:
+                expected[time] = physical, signal, surface[2][1], surface[3][1]
+                samples.extend((KITTelemetrySample(time - 0.125, name, signal, 0.001),
+                                KITTelemetrySample(time, upstream, surface[2][1]),
+                                KITTelemetrySample(time, downstream, surface[3][1])))
+
+        replay = dispatch_calculation(_ENDPOINT, controls | {
+            "samples": [asdict(sample) for sample in samples],
+            "heater_exterior_probes": probes,
+            "prehistory_duration_s": prehistory, "clock_offsets_s": {name: 0.125},
+            "temperature_sensor_response": {name: {"time_constant_s": tau, "mount_conductance_fraction": mount_fraction,
+                                                    "mount_temperature_k": mount}},
+            "include_diagnostics": True,
+        })
+        self.assertEqual(replay["settings"]["heater_exterior_probes"], probes)
+        reported = {channel["channel"]: channel for channel in replay["channels"]}
+        for key, channel in reported.items():
+            self.assertAlmostEqual(channel["rmse"], 0.0, places=10)
+            for point in channel["points"]:
+                physical, signal, left_face, right_face = expected[point["time_s"]]
+                if key == name:
+                    self.assertAlmostEqual(point["physical_prediction"], physical, places=11)
+                    self.assertAlmostEqual(point["predicted"], signal, places=11)
+                else:
+                    self.assertAlmostEqual(point["predicted"], left_face if key == upstream else right_face, places=11)
+        self.assertEqual(reported[name]["within_reported_uncertainty"], len(expected))
+        self.assertGreater(reported[name]["physical_rmse"], 0.1)
+        self.assertGreater(expected[0.0][2] - expected[0.0][3], 5.0)
+        self.assertLess(replay["largest_energy_residual_j"], 1e-6)
+
     @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
     def test_measured_nickel_bore_does_not_rescale_recorded_power(self) -> None:
         powers = [200.0, 100.0, 0.0, 0.0, 0.0, 0.0]

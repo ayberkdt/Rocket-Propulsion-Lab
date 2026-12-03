@@ -53,6 +53,49 @@ class KITHeaterThermocouplePosition:
 
 
 @dataclass(frozen=True, slots=True)
+class KITHeaterExteriorProbe:
+    """A sensor on the exposed aluminum or outer insulation of one heater piece."""
+
+    piece: int
+    sector: int
+    from_piece_upstream_face_m: float
+
+    def __post_init__(self) -> None:
+        prefix = "heater_exterior_probes"
+        piece = integer(self.piece, f"{prefix}.piece")
+        sector = integer(self.sector, f"{prefix}.sector")
+        offset = real(self.from_piece_upstream_face_m, f"{prefix}.from_piece_upstream_face_m")
+        if not 1 <= piece <= 2 or not 1 <= sector <= 6 or offset < 0.0:
+            raise InputError("Use piece 1–2, sector 1–6 and a nonnegative axial offset.", field=prefix)
+        object.__setattr__(self, "piece", piece)
+        object.__setattr__(self, "sector", sector)
+        object.__setattr__(self, "from_piece_upstream_face_m", offset)
+
+    def _projection(self, drawn: KITHeaterGeometry, cells_per_piece: int) -> _HeaterExteriorProbeProjection:
+        if self.from_piece_upstream_face_m > drawn.piece_length_m:
+            raise InputError("An exterior probe must lie on its selected heater piece.", field="heater_exterior_probes")
+        index = min(cells_per_piece - 1.0, max(0.0, self.from_piece_upstream_face_m / drawn.piece_length_m * cells_per_piece - 0.5))
+        lower = int(index)
+        start = (self.piece - 1) * cells_per_piece
+        return _HeaterExteriorProbeProjection(
+            start + lower, start + min(lower + 1, cells_per_piece - 1), self.sector - 1, index - lower,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class _HeaterExteriorProbeProjection:
+    lower_cell: int
+    upper_cell: int
+    sector: int
+    fraction: float
+
+    def read(self, surface: Sequence[Sequence[float]]) -> float:
+        lower = surface[self.lower_cell][self.sector]
+        upper = surface[self.upper_cell][self.sector]
+        return float(lower + self.fraction * (upper - lower))
+
+
+@dataclass(frozen=True, slots=True)
 class KITHeaterRadialResistance:
     """Aluminum resistance of one axial cell and one circumferential sector."""
 
@@ -296,15 +339,16 @@ class _HeaterExteriorBoundary:
             return np.full(surface.size // 6, self.boundary.heat_transfer_coefficient_w_m2_k)
         return np.asarray([self.still_air.coefficient(float(t)) for t in surface.reshape(-1, 6).mean(axis=1)])
 
-    def heat_loss_at_surface(self, np: Any, surface: Any) -> float:
+    def heat_loss_at_surface(self, np: Any, surface: Any) -> Any:
+        flat = surface.ravel()
         if self.still_air is None:
-            return -self.surface_area_m2 * sum(self.boundary.flux_into_wall(float(t)) for t in surface)
+            return -self.surface_area_m2 * np.asarray([self.boundary.flux_into_wall(float(t)) for t in flat])
         skin = surface.reshape(-1, 6)
-        film = self.film_coefficients(np, surface)
+        film = self.film_coefficients(np, flat)
         air = self.boundary.fluid_temperature_k
         radiant = self.boundary.radiating_temperature_k
         flux = film[:, None] * (skin - air) + self.boundary.emissivity * STEFAN_BOLTZMANN_W_M2_K4 * (skin**4 - radiant**4)
-        return self.surface_area_m2 * float(np.sum(flux))
+        return self.surface_area_m2 * flux.ravel()
 
 
 def _cylindrical_insulation_grid(
@@ -330,8 +374,7 @@ class _HeaterInsulation:
     links: Any
     exterior: _HeaterExteriorBoundary
 
-    def initial_temperatures(self, np: Any, steady: _HeaterExteriorBoundary, heater: Any) -> Any:
-        loss, _, surface = steady.evaluate_cells(np, heater.ravel())
+    def initial_temperatures(self, np: Any, loss: Any, surface: Any) -> Any:
         resistance_from_centers = np.cumsum(1.0 / self.links[:0:-1])[::-1]
         return surface + resistance_from_centers[:, None] * loss
 

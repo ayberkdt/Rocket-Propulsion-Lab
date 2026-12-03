@@ -890,6 +890,18 @@ outlet temperatures, PM9 and an insulation surface temperature on the
 same clock would test this effect on the installed apparatus.
 [Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Thermocouple calibration](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221) · [Exterior sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
 
+Replaying this controlled pulse with a virtual probe halfway along
+piece 1 in sector 2 gives a largest outside-surface difference of
+0.353 K at 30 s between the radial-storage and resistance-only
+models. The corresponding water outlet difference peaks at 0.00244 K
+at 56 s. A 2 s first-order probe would indicate a largest difference
+of 0.336 K. Halving the solver step from 0.5 to 0.25 s changes the
+calculated surface contribution by at most 0.0017 K across the 2 s
+observation cadence. This controlled calculation compares observation
+locations for the same inputs and assumed jacket. It gives the scale of
+the temperature difference to resolve in a physical surface measurement.
+[Replay surface probes](KIT_WATER_REPLAY.md#exterior-surface-probes)
+
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional
 experiment to a lower-half electrical pulse. The last nonzero layout must
