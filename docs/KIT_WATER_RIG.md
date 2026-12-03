@@ -322,6 +322,20 @@ junction readings with separate calibrations would help distinguish that
 offset from local heat redistribution.
 [Thesis §4.2.1, Figs. 4.15–4.17](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Independent water experiment](https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/) · [KIT V&V](../verification/kit_water_rig/summary.md#directional-buoyancy-sensitivity)
 
+The independent forced-flow experiment shows unheated wall temperatures
+below the velocity-weighted bulk temperature. The KIT workbook's
+unheated midpoint exceeds bulk outside its reported temperature band
+in all 126 half-heated runs. A radial fluid diffusion model recovers
+the independent experiment's below-bulk sign under its prescribed
+inner heat-flux idealization. Coupling the model to the drawn KIT
+nickel wall and heater seams reduces the number of below-bulk
+predictions from 84 to 60 among the 84 runs with local Reynolds
+number at least 10,000. Using the existing mean film still gives 72
+below-bulk predictions. The physical wall alone therefore resolves
+some of the difference. The angular fluid closure remains a separate
+source of error for the radial model.
+[Independent and KIT forced-flow comparison](../verification/kit_water_angular_film/summary.md)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

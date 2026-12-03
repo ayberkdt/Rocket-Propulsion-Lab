@@ -1,0 +1,35 @@
+"""Verification of forced-convection harmonic transfer and wall coupling."""
+
+from math import cos, fsum, pi
+
+import pytest
+
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
+from rocket_propulsion.heat_transfer.tube_angular_film import fully_developed_tube_angular_film
+
+
+def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():
+    radius, conductivity = 0.02, 0.61
+    coarse = fully_developed_tube_angular_film(radius, conductivity, 7.0, 0.0, 12, radial_cells=32)
+    fine = fully_developed_tube_angular_film(radius, conductivity, 7.0, 0.0, 12, radial_cells=128)
+    exact = (48.0 / 11.0) * conductivity / (2.0 * radius)
+    assert abs(fine.mean_w_m2_k - exact) < abs(coarse.mean_w_m2_k - exact)
+    assert fine.mean_w_m2_k == pytest.approx(exact, rel=1e-5)
+    assert fine.harmonic_w_m2_k == pytest.approx(tuple(n * conductivity / radius for n in range(1, 13)), rel=1e-13)
+
+
+def test_wall_transmits_conservative_heat_with_the_supplied_fluid_modes():
+    radius, bulk = 0.00855, 300.0
+    film = fully_developed_tube_angular_film(radius, 0.61, 5.85, 600.0, 12)
+    wall = SectorHeatedWall(0.00125, 75.6, (46000.0, 0.0), angular_film_coefficients_w_m2_k=film.harmonic_w_m2_k)
+    angles = tuple(range(0, 360, 5))
+    points = wall.temperatures_at(radius, bulk, film.mean_w_m2_k, angles, depth_from_inner_surface_m=0.0, harmonics=12)
+    flux = wall.inner_heat_fluxes_at(radius, bulk, film.mean_w_m2_k, angles, harmonics=12)
+    assert fsum(flux) / len(flux) == pytest.approx(wall.mean_applied_flux_w_m2, rel=1e-12)
+    for n in (1, 3, 5):
+        # This wall loading has sine-only odd modes because heating spans
+        # 0 to 180 degrees. Shift the projection by a quarter wavelength.
+        basis = tuple(cos(n * point.angle_deg * pi / 180.0 - pi / 2.0) for point in points)
+        temperature_mode = fsum(b * (point.temperature_k - bulk) for b, point in zip(basis, points, strict=True))
+        flux_mode = fsum(b * q for b, q in zip(basis, flux, strict=True))
+        assert flux_mode == pytest.approx(temperature_mode * film.harmonic_w_m2_k[n - 1], rel=1e-10)

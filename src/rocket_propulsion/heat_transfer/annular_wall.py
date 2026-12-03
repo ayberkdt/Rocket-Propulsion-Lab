@@ -60,7 +60,9 @@ class SectorHeatedWall:
     The first sector starts at azimuth 0 degrees and the sector index increases
     with azimuth. Ambient conductance is effective at the outer cylinder. The
     mean film is uniform. The optional inner mixing term adds conservative
-    circumferential diffusion to the fluid-side thermal boundary.
+    circumferential diffusion to the fluid-side thermal boundary. A prescribed
+    harmonic film can instead provide the fluid-side response for each
+    nonzero mode, starting at order one.
     """
 
     thickness_m: float
@@ -71,6 +73,7 @@ class SectorHeatedWall:
     conductivity_curve: LinearWallConductivity | None = None
     sector_gap_degrees: float = 0.0
     angular_fluid_mixing_ratio: float = 0.0
+    angular_film_coefficients_w_m2_k: tuple[float, ...] | None = None
 
     def __post_init__(self) -> None:
         for name in ("thickness_m", "conductivity_w_m_k", "ambient_temperature_k",
@@ -93,6 +96,12 @@ class SectorHeatedWall:
         if not 0.0 <= mixing <= 1.0:
             raise InputError("The angular mixing ratio must lie between zero and one.", field="angular_fluid_mixing_ratio")
         object.__setattr__(self, "angular_fluid_mixing_ratio", mixing)
+        if self.angular_film_coefficients_w_m2_k is not None:
+            field = "angular_film_coefficients_w_m2_k"
+            films = tuple(real(value, field) for value in self.angular_film_coefficients_w_m2_k)
+            if not films or min(films) <= 0.0 or mixing != 0.0:
+                raise InputError("Supply positive harmonic film coefficients with no additional angular mixing.", field=field)
+            object.__setattr__(self, "angular_film_coefficients_w_m2_k", films)
 
     @property
     def mean_applied_flux_w_m2(self) -> float:
@@ -202,10 +211,15 @@ class SectorHeatedWall:
             inner_radius_m, bulk_temperature_k, inner_heat_transfer_coefficient_w_m2_k, azimuths_deg, 0.0, harmonics,
         )
         film = inner_heat_transfer_coefficient_w_m2_k
+        mode_films = tuple((n, self._angular_film(film, n), a, b) for n, a, b in modes)
         return tuple(film * (mean_wall - bulk_temperature_k) + fsum(
-            film * (1.0 + self.angular_fluid_mixing_ratio * n**2) *
-            (a * cos(n * radians(angle)) + b * sin(n * radians(angle))) for n, a, b in modes
+            coefficient * (a * cos(n * radians(angle)) + b * sin(n * radians(angle)))
+            for n, coefficient, a, b in mode_films
         ) for angle in angles)
+
+    def _angular_film(self, mean_film: float, order: int) -> float:
+        films = self.angular_film_coefficients_w_m2_k
+        return mean_film * (1.0 + self.angular_fluid_mixing_ratio * order**2) if films is None else films[order - 1]
 
     def _temperature_spectrum(
         self, inner_radius_m: float, bulk_temperature_k: float, inner_heat_transfer_coefficient_w_m2_k: float,
@@ -216,6 +230,8 @@ class SectorHeatedWall:
         count = integer(harmonics, "harmonics")
         if not 0.0 <= depth <= self.thickness_m or not 8 <= count <= 256:
             raise InputError("Temperature sample depth must be inside the wall. Use 8 to 256 harmonics.")
+        if self.angular_film_coefficients_w_m2_k is not None and len(self.angular_film_coefficients_w_m2_k) < count:
+            raise InputError("Supply a film coefficient for every requested harmonic.", field="angular_film_coefficients_w_m2_k")
         angles = tuple(real(angle, "azimuths_deg") % 360.0 for angle in azimuths_deg)
         radius = inner_radius_m
         outer_radius = radius + self.thickness_m
@@ -229,7 +245,7 @@ class SectorHeatedWall:
             return base, angles, []
         coefficients: list[tuple[int, float, float]] = []
         for n, (cosine_flux, sine_flux) in enumerate(self.applied_flux_modes(count), start=1):
-            mode_film = inner_heat_transfer_coefficient_w_m2_k * (1.0 + self.angular_fluid_mixing_ratio * n**2)
+            mode_film = self._angular_film(inner_heat_transfer_coefficient_w_m2_k, n)
             biot = mode_film * radius / (conductivity * n)
             decay = exp(-2.0 * n * log_wall)
             outside_shape = (1.0 + biot) + (1.0 - biot) * decay
