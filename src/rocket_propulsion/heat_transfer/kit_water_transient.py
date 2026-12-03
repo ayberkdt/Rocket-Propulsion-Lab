@@ -125,10 +125,19 @@ class KITTransientStage:
     mass_flow_kg_s: float
     heater_fluxes_w_m2: tuple[float, ...] = (0.0,) * 6
     heater_powers_by_piece_w: tuple[tuple[float, ...], ...] | None = None
+    heater_air_temperature_k: float | None = None
+    heater_radiating_temperature_k: float | None = None
 
     def __post_init__(self) -> None:
         for name in ("time_s", "inlet_temperature_k", "mass_flow_kg_s"):
             object.__setattr__(self, name, real(getattr(self, name), name))
+        for name in ("heater_air_temperature_k", "heater_radiating_temperature_k"):
+            value = getattr(self, name)
+            if value is not None:
+                temperature = real(value, name)
+                if temperature <= 0.0:
+                    raise InputError("Heater exterior temperatures must be positive in kelvin.", field=name)
+                object.__setattr__(self, name, temperature)
         fluxes = tuple(real(value, "heater_fluxes_w_m2") for value in self.heater_fluxes_w_m2)
         if (self.time_s < 0.0 or self.inlet_temperature_k <= 0.0 or self.mass_flow_kg_s <= 0.0
                 or len(fluxes) != 6 or min(fluxes) < 0.0):
@@ -184,6 +193,8 @@ class KITTransientHeaters:
     insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
     heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     exterior_convection_coefficients_w_m2_k: tuple[float, ...] | None = None
+    exterior_air_temperature_k: float | None = None
+    exterior_radiating_temperature_k: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -686,6 +697,17 @@ class _HeaterCoupling:
     radial_storage: KITHeaterRadialStorage | None
     capacity_fractions: tuple[float, ...]
     separator_fractions: tuple[float, ...]
+
+    def update_exterior_temperatures(self, air: float, radiant: float) -> bool:
+        exterior = self.exterior
+        assert exterior is not None
+        boundary = exterior.boundary
+        if (air, radiant) == (boundary.fluid_temperature_k, boundary.radiating_temperature_k):
+            return False
+        self.exterior = exterior.with_temperatures(air, radiant)
+        if self.insulation is not None:
+            self.insulation = replace(self.insulation, exterior=self.insulation.exterior.with_temperatures(air, radiant))
+        return True
 
 
 def _electrical_bottom_flux_mask(np: Any, grid: _Grid, assembly: _HeaterCoupling, contact_powers: Any) -> Any:
@@ -1476,6 +1498,11 @@ def solve_kit_water_transient(
         raise InputError("Use KITElectricalHeater for the electrical boundary.", field="electrical_heater")
     if electrical_heater is None and any(stage.heater_powers_by_piece_w is not None for stage in phases):
         raise InputError("Heater piece powers require the electrical heater input mode.", field="heater_powers_by_piece_w")
+    timed_exterior = any(
+        stage.heater_air_temperature_k is not None or stage.heater_radiating_temperature_k is not None for stage in phases
+    )
+    if timed_exterior and (electrical_heater is None or electrical_heater.exterior is None):
+        raise InputError("Timed heater surroundings require the geometry-based heater_exterior boundary.", field="heater_exterior")
     if not isinstance(use_steady_angular_calibration, bool):
         raise InputError("use_steady_angular_calibration must be boolean.", field="use_steady_angular_calibration")
     mixing_model = angular_mixing_model if angular_mixing_model is not None else (
@@ -1552,6 +1579,15 @@ def solve_kit_water_transient(
     assembly = None
     if electrical_heater is not None and heater_geometry is not None:
         assembly = _heater_coupling(np, grid, geometry, heater_geometry, electrical_heater, n, ambient)
+
+    def update_heater_environment(stage: KITTransientStage) -> bool:
+        assert assembly is not None and electrical_heater is not None and electrical_heater.exterior is not None
+        air = stage.heater_air_temperature_k or ambient
+        radiant = stage.heater_radiating_temperature_k or electrical_heater.exterior.surroundings_temperature_k or air
+        return assembly.update_exterior_temperatures(air, radiant)
+
+    if timed_exterior:
+        update_heater_environment(phases[0])
     temperature = np.full(len(grid.dx) * grid.order, initial)
     modes = np.zeros((n, len(temperature)), dtype=complex)
     initial_h: Any = initial_properties.enthalpy_j_kg
@@ -1734,6 +1770,19 @@ def solve_kit_water_transient(
             previous_stage = stage
             was_directional = directional
             stage = stage_times[time]
+            if timed_exterior and update_heater_environment(stage):
+                assert assembly is not None and assembly.exterior is not None
+                # At a boundary change the zero-capacity skin can jump, while
+                # insulation, metal and indicated sensor temperatures are continuous.
+                if assembly.insulation is None:
+                    _, _, skin = assembly.exterior.evaluate_cells(np, heater_temperatures[-1].ravel())
+                else:
+                    _, _, skin = assembly.insulation.exterior.evaluate_cells(np, insulation_temperatures[-1])
+                surface_temperatures = skin.reshape(heater_cell_count, 6)
+                for probe in temperature_probes.values():
+                    projection = probe.probe.exterior_projection
+                    if projection is not None:
+                        probe.last_signal = probe.probe.equilibrium_temperature(projection.read(surface_temperatures))
             stage_fluxes = stage.heater_fluxes_w_m2
             if stage.heater_powers_by_piece_w is None:
                 sector_powers = power_area * np.asarray(stage_fluxes)
@@ -1800,10 +1849,13 @@ def solve_kit_water_transient(
                 piece_contact = contact_powers.reshape(piece_count, cells_per_piece, 6).sum(axis=1)
                 exterior_surface = exterior_loss = None
                 exterior_film = None
+                exterior_air = exterior_radiant = None
                 insulation_layers = heat_into_insulation = None
                 stored_insulation = 0.0
                 if assembly.exterior is not None:
                     external = assembly.exterior
+                    exterior_air = external.boundary.fluid_temperature_k
+                    exterior_radiant = external.boundary.radiating_temperature_k
                     if assembly.insulation is not None:
                         inward = assembly.insulation.links[0] * (source_temperatures.ravel() - insulation_temperatures[0])
                         heat_into_insulation = tuple(tuple(row) for row in inward.reshape(heater_cell_count, 6).tolist())
@@ -1851,6 +1903,7 @@ def solve_kit_water_transient(
                     bore_temperatures,
                     layer_temperatures,
                     stored_insulation, insulation_layers, heat_into_insulation, exterior_film,
+                    exterior_air, exterior_radiant,
                 )
             frame = _frame(np, grid, geometry, isobar, sampled_stage, temperature, modes, h, conductivity, mix, initial_wall,
                            initial_h, time, applied_power, heater_j, flow_j, ambient_j, electrical,

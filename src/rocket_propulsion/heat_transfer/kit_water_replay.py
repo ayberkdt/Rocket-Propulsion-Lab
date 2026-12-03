@@ -62,6 +62,10 @@ DRIVER_CHANNELS = ("water.inlet_temperature_k", "water.mass_flow_kg_s", *(f"heat
 PIECE_POWER_CHANNELS = tuple(tuple(f"heater.{sector}.piece.{piece}.power_w" for sector in range(1, 7))
                              for piece in (1, 2))
 _PIECE_DRIVERS = (*DRIVER_CHANNELS[:2], *(channel for row in PIECE_POWER_CHANNELS for channel in row))
+_HEATER_EXTERIOR_DRIVERS = {
+    "heater.exterior.air_temperature_k": "heater_air_temperature_k",
+    "heater.exterior.radiating_temperature_k": "heater_radiating_temperature_k",
+}
 MIXED_OUTLET_CHANNEL = f"water.{_MIXED_OUTLET_FIELD}"
 _NICKEL_OUTLET_CHANNEL = "water.outlet_temperature_k"
 _RAW_PRESSURE = "pressure.raw_taps_pa"
@@ -189,6 +193,7 @@ class KITReplaySettings:
     heater_radial_resistance: KITHeaterRadialResistance | None = None
     heater_radial_storage: KITHeaterRadialStorage | None = None
     heater_exterior_probes: dict[str, KITHeaterExteriorProbe] | None = None
+    heater_exterior_driver_channels: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,6 +301,8 @@ class KITReplayDiagnosticFrame:
     modeled_insulation_temperatures_k: tuple[tuple[tuple[float, ...], ...], ...] | None = None
     modeled_heat_into_insulation_by_axial_cell_w: tuple[tuple[float, ...], ...] | None = None
     modeled_exterior_convection_coefficients_w_m2_k: tuple[float, ...] | None = None
+    heater_exterior_air_temperature_k: float | None = None
+    heater_exterior_radiating_temperature_k: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -444,12 +451,12 @@ def _held_driver(
 def _driver_stages(
     groups: dict[str, list[tuple[float, KITTelemetrySample]]], start: float, duration: float,
     solver_times: Mapping[float, float], max_hold: float | None, geometry: KITGeometry,
-    driver_channels: tuple[str, ...],
+    driver_channels: tuple[str, ...], heater_exterior_channels: tuple[str, ...],
 ) -> tuple[tuple[KITTransientStage, ...], dict[str, float]]:
     active = {}
     updates: dict[float, dict[str, float]] = defaultdict(dict)
     ages = {}
-    for channel in driver_channels:
+    for channel in (*driver_channels, *heater_exterior_channels):
         active[channel], channel_updates, ages[channel] = _held_driver(groups, channel, start, duration, max_hold)
         for time, value in channel_updates.items():
             updates[time][channel] = value
@@ -457,12 +464,13 @@ def _driver_stages(
     for time in sorted({start, *updates}):
         active.update(updates.get(time, {}))
         stage_inputs = (solver_times[time], active[DRIVER_CHANNELS[0]], active[DRIVER_CHANNELS[1]])
+        exterior_inputs = {_HEATER_EXTERIOR_DRIVERS[channel]: active[channel] for channel in heater_exterior_channels}
         if driver_channels == _PIECE_DRIVERS:
             powers = tuple(tuple(active[key] for key in row) for row in PIECE_POWER_CHANNELS)
-            phases.append(KITTransientStage(*stage_inputs, heater_powers_by_piece_w=powers))
+            phases.append(KITTransientStage(*stage_inputs, heater_powers_by_piece_w=powers, **exterior_inputs))
         else:
             fluxes = kit_heater_fluxes_from_power([active[key] for key in DRIVER_CHANNELS[2:]], geometry=geometry)
-            phases.append(KITTransientStage(*stage_inputs, fluxes))
+            phases.append(KITTransientStage(*stage_inputs, fluxes, **exterior_inputs))
     return tuple(phases), ages
 
 
@@ -683,6 +691,8 @@ def _replay_diagnostics(
             heaters.insulation_temperatures_k,
             heaters.heat_into_insulation_by_axial_cell_w,
             heaters.exterior_convection_coefficients_w_m2_k,
+            heaters.exterior_air_temperature_k,
+            heaters.exterior_radiating_temperature_k,
         ))
     return KITReplayDiagnostics(geometry, tuple(commands), tuple(snapshots))
 
@@ -783,7 +793,8 @@ def replay_kit_water(
             raise InputError("Expected KIT telemetry samples.", field="samples")
         channel = sample.channel
         reference_driver = bool(pair_channels) and channel == _UPSTREAM_TAP_ABSOLUTE
-        if channel not in observations and channel not in DRIVER_CHANNELS and channel not in _PIECE_DRIVERS and not reference_driver:
+        if (not reference_driver and channel not in observations and channel not in DRIVER_CHANNELS
+                and channel not in _PIECE_DRIVERS and channel not in _HEATER_EXTERIOR_DRIVERS):
             raise InputError(f"Unknown KIT telemetry channel {channel!r}.", field="channel")
         if ((reference_driver or channel.endswith("temperature_k") or channel == DRIVER_CHANNELS[1]) and sample.value <= 0
                 or channel.endswith("power_w") and sample.value < 0):
@@ -792,6 +803,9 @@ def replay_kit_water(
         groups[channel].append((local_time, sample))
     if offsets.keys() - groups.keys():
         raise InputError("Every clock correction must name a channel present in the recording.", field="clock_offsets_s")
+    heater_exterior_channels = tuple(channel for channel in _HEATER_EXTERIOR_DRIVERS if channel in groups)
+    if heater_exterior_channels and electrical_heater.exterior is None:
+        raise InputError("Recorded heater surroundings require the geometry-based heater_exterior boundary.", field="heater_exterior")
     for channel, series in groups.items():
         series.sort(key=lambda item: item[0])
         if any(a[0] == b[0] for a, b in pairwise(series)):
@@ -813,17 +827,19 @@ def replay_kit_water(
     driver_channels = _PIECE_DRIVERS if piece_telemetry else DRIVER_CHANNELS
     driver_times = sorted({time for channel in driver_channels for time, _ in groups.get(channel, ())
                            if start < time <= duration})
+    exterior_times = {time for channel in heater_exterior_channels for time, _ in groups[channel] if start < time <= duration}
     upstream_tap_trace: dict[float, float] = {}
     if pair_channels:
         first, updates, age = _held_driver(groups, _UPSTREAM_TAP_ABSOLUTE, start, duration, max_hold)
         upstream_tap_trace = {start: first, **updates}
-    aligned_times = sorted({start, 0.0, duration, *requested, *driver_times, *upstream_tap_trace})
+    aligned_times = sorted({start, 0.0, duration, *requested, *driver_times, *exterior_times, *upstream_tap_trace})
     shifted_times = [time + prehistory for time in aligned_times]
     if any(next_time <= time for time, next_time in pairwise(shifted_times)):
         raise InputError("The prehistory length cannot represent distinct telemetry times at the solver clock precision.",
                          field="prehistory_duration_s")
     solver_times = dict(zip(aligned_times, shifted_times, strict=True))
-    phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry, driver_channels)
+    phases, ages = _driver_stages(groups, start, duration, solver_times, max_hold, geometry,
+                                  driver_channels, heater_exterior_channels)
     if pair_channels:
         ages[_UPSTREAM_TAP_ABSOLUTE] = age
     aligned_ramp = solver_ramp = None
@@ -977,6 +993,7 @@ def replay_kit_water(
         run.heater_radial_resistance,
         run.heater_radial_storage,
         exterior_probes or None,
+        heater_exterior_channels,
     )
     start_frame = frames[prehistory]
     assert start_frame.electrical_heaters is not None

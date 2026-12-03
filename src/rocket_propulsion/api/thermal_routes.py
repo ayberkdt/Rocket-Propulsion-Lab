@@ -404,23 +404,25 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         geometry = kit_water_rig.kit_water_geometry(nickel_dimensions)
         required_stage = {"time_s", "inlet_temperature_k", "mass_flow_kg_s"}
         stage_fields = (required_stage | {"heater_powers_w"}, required_stage | {"heater_powers_by_piece_w"})
+        exterior_stage_fields = {"heater_air_temperature_k", "heater_radiating_temperature_k"}
         for row in raw:
-            if not isinstance(row, dict) or row.keys() not in stage_fields:
+            if not isinstance(row, dict) or row.keys() - exterior_stage_fields not in stage_fields:
                 raise InputError("Each stage needs time, inlet temperature, mass flow and one heater power allocation.",
                                  field="stages")
             stage_inputs = (row["time_s"], row["inlet_temperature_k"], row["mass_flow_kg_s"])
+            exterior_inputs = {name: row[name] for name in row.keys() & exterior_stage_fields}
             if "heater_powers_by_piece_w" in row:
                 pieces = row["heater_powers_by_piece_w"]
                 if not isinstance(pieces, list) or any(not isinstance(piece, list) for piece in pieces):
                     raise InputError("Heater piece powers must contain two rows.", field="heater_powers_by_piece_w")
                 stages.append(kit_water_transient.KITTransientStage(
-                    *stage_inputs, heater_powers_by_piece_w=tuple(tuple(piece) for piece in pieces),
+                    *stage_inputs, heater_powers_by_piece_w=tuple(tuple(piece) for piece in pieces), **exterior_inputs,
                 ))
             else:
                 if not isinstance(row["heater_powers_w"], list):
                     raise InputError("Specify six heater powers.", field="heater_powers_w")
                 fluxes = kit_water_rig.kit_heater_fluxes_from_power(row["heater_powers_w"], geometry=geometry)
-                stages.append(kit_water_transient.KITTransientStage(*stage_inputs, fluxes))
+                stages.append(kit_water_transient.KITTransientStage(*stage_inputs, fluxes, **exterior_inputs))
     else:
         inlet = _positive(payload, "inlet_temperature_k", 291.0)
         flow = _positive(payload, "mass_flow_kg_s", 0.12)

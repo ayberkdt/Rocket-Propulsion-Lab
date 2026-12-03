@@ -85,6 +85,94 @@ class ReplayAdmissionTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(InputError, message):
                 dispatch_calculation(_ENDPOINT, controls | configuration)
 
+    def test_recorded_heater_surroundings_require_boundary_and_initial_samples(self) -> None:
+        air = "heater.exterior.air_temperature_k"
+        rows = _inputs() + [KITTelemetrySample(0.5, _OUTLET, 291.0), KITTelemetrySample(0.25, air, 292.0)]
+        controls = {"duration_s": 1, "heater_contact_resistance_m2_k_w": 3.2258e-5,
+                    "samples": [asdict(row) for row in rows]}
+        with self.assertRaisesRegex(InputError, "geometry-based heater_exterior"):
+            dispatch_calculation(_ENDPOINT, controls)
+        exterior = {"heater_exterior": {"heat_transfer_coefficient_w_m2_k": 5.0}}
+        with self.assertRaisesRegex(InputError, "needs a sample at or before the simulation start"):
+            dispatch_calculation(_ENDPOINT, controls | exterior)
+        rows.append(KITTelemetrySample(0.0, air, 292.0))
+        rows.extend(KITTelemetrySample(t, channel, first.value) for first, channel in zip(_inputs(), DRIVER_CHANNELS, strict=True)
+                    for t in (0.25, 0.5, 0.75, 1.0))
+        with self.assertRaisesRegex(InputError, "air_temperature_k exceeds the maximum hold time"):
+            dispatch_calculation(_ENDPOINT, controls | exterior | {
+                "samples": [asdict(row) for row in rows], "maximum_input_hold_s": 0.50,
+            })
+
+    @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
+    def test_heater_surroundings_are_held_independently_at_aligned_times(self) -> None:
+        from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
+
+        initial, dt, tau, prehistory = 293.15, 0.25, 0.5, 0.5
+        air_channel = "heater.exterior.air_temperature_k"
+        radiant_channel = "heater.exterior.radiating_temperature_k"
+        skin_channel = "heater.exterior.skin.temperature_k"
+        location = {"piece": 2, "sector": 1, "from_piece_upstream_face_m": 0.38}
+        controls = {
+            "duration_s": 2.0, "time_step_s": dt, "axial_cells": 8, "radial_cells": 2, "harmonics": 8,
+            "heater_contact_resistance_m2_k_w": 3.2258e-5, "ambient_temperature_k": initial,
+            "heater_exterior": {"convection_model": "still_air_horizontal_cylinder", "emissivity": 0.75,
+                                "insulation_thickness_m": 0.02, "insulation_conductivity_w_m_k": 0.04,
+                                "insulation_volumetric_heat_capacity_j_m3_k": 56_725.0},
+        }
+        environments = [(0.0, initial, initial), (1.5, initial, 278.15), (2.25, 305.15, 278.15),
+                        (2.5, 305.15, 299.15)]
+        stages = [{"time_s": t, "inlet_temperature_k": initial, "mass_flow_kg_s": 0.12, "heater_powers_w": [0.0] * 6,
+                   "heater_air_temperature_k": air, "heater_radiating_temperature_k": radiant}
+                  for t, air, radiant in environments]
+        direct = dispatch_calculation("/api/v1/kit-water-transient", controls | {
+            "duration_s": 2.5, "sample_interval_s": dt, "heater_input_mode": "electrical", "stages": stages,
+        })
+        rows = [replace(row, value=initial) if row.channel == DRIVER_CHANNELS[0] else row for row in _inputs(-prehistory)]
+        rows.extend((KITTelemetrySample(-prehistory, air_channel, initial), KITTelemetrySample(1.75, air_channel, 305.15),
+                     KITTelemetrySample(-prehistory - 0.125, radiant_channel, initial),
+                     KITTelemetrySample(0.875, radiant_channel, 278.15),
+                     KITTelemetrySample(1.875, radiant_channel, 299.15)))
+        rows.extend(KITTelemetrySample(j * dt, skin_channel, initial) for j in range(9))
+        result = dispatch_calculation(_ENDPOINT, controls | {
+            "samples": [asdict(row) for row in rows], "prehistory_duration_s": prehistory,
+            "clock_offsets_s": {radiant_channel: 0.125}, "heater_exterior_probes": {"skin": location},
+            "temperature_sensor_response": {skin_channel: {"time_constant_s": tau}}, "include_diagnostics": True,
+        })
+        self.assertEqual(result["settings"]["heater_exterior_driver_channels"], [air_channel, radiant_channel])
+        self.assertEqual(result["driver_stage_count"], 4)
+        self.assertIn(air_channel, result["maximum_driver_age_s"])
+        self.assertIn(radiant_channel, result["maximum_driver_age_s"])
+        self.assertLess(result["largest_energy_residual_j"], 1e-6)
+        self.assertLess(direct["largest_absolute_energy_residual_j"], 1e-6)
+        (comparison,) = result["channels"]
+        diagnostics = result["diagnostics"]["frames"]
+        frames = direct["frames"][2:]
+        area = (pi / 3.0) * 0.065 * 0.755
+        for point, replay, frame in zip(comparison["points"], diagnostics, frames, strict=True):
+            heater = frame["electrical_heaters"]
+            applied_air, applied_radiant = next((air, rad) for t, air, rad in reversed(environments) if t <= frame["time_s"])
+            self.assertEqual(replay["heater_exterior_air_temperature_k"], applied_air)
+            self.assertEqual(replay["heater_exterior_radiating_temperature_k"], applied_radiant)
+            skin = heater["exterior_surface_temperatures_k"][1][0]
+            hc = heater["exterior_convection_coefficients_w_m2_k"][1]
+            self.assertAlmostEqual(point["physical_prediction"], skin, places=10)
+            self.assertAlmostEqual(
+                heater["exterior_heat_loss_by_axial_cell_w"][1][0],
+                area * (hc * (skin - applied_air) + 0.75 * STEFAN_BOLTZMANN_W_M2_K4 * (skin**4 - applied_radiant**4)),
+                places=9,
+            )
+        points = {point["time_s"]: point for point in comparison["points"]}
+        event, following = points[1.0], points[1.25]
+        self.assertLess(event["physical_prediction"], initial - 0.1)
+        self.assertAlmostEqual(event["predicted"], initial, places=10)
+        self.assertAlmostEqual(frames[4]["ambient_heat_loss_j"], 0.0, places=7)
+        self.assertGreater(frames[5]["ambient_heat_loss_j"], 0.0)
+        self.assertAlmostEqual(
+            following["predicted"],
+            _first_order_response_step(initial, event["physical_prediction"], following["physical_prediction"], dt, tau),
+            places=10,
+        )
+
     @unittest.skipUnless(find_spec("scipy"), "requires the wall-layers extra")
     def test_exterior_probe_projects_skin_at_a_fixed_location_and_filters_prehistory(self) -> None:
         dt, prehistory, duration = 0.25, 0.50, 1.5

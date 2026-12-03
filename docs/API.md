@@ -626,6 +626,13 @@ The exterior closure replaces the lumped
 `heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
 for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
+An electrical transient stage can override the exterior air and radiating
+temperatures with `heater_air_temperature_k` and
+`heater_radiating_temperature_k`. Replay accepts the corresponding recorded
+channels `heater.exterior.air_temperature_k` and
+`heater.exterior.radiating_temperature_k`.
+[Heater surroundings and timestamps](KIT_WATER_REPLAY.md#recorded-heater-surroundings)
+
 Replay also accepts `heater_exterior_probes`, an object keyed by probe
 identifier. Each location defines `piece` (1–2), `sector` (1–6) and
 `from_piece_upstream_face_m`. The corresponding temperature channel is

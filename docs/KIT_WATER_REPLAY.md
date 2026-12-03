@@ -140,6 +140,8 @@ is available. Values and uncertainty use the units in the channel name.
 | `water.mass_flow_kg_s` | kg/s | Required input |
 | `heater.1.power_w` through `heater.6.power_w` | W | Six sector totals, including idle channels |
 | `heater.2.piece.1.power_w` | W | One of twelve axial piece inputs. Use all six sectors and both pieces, including idle channels. |
+| `heater.exterior.air_temperature_k` | K | Optional air temperature at the exterior heater boundary. |
+| `heater.exterior.radiating_temperature_k` | K | Optional effective radiating temperature at the exterior heater boundary. |
 | `water.outlet_temperature_k` | K | Bulk temperature at the modeled nickel outlet |
 | `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
@@ -155,6 +157,26 @@ is available. Values and uncertainty use the units in the channel name.
 PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
 PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
 [Rig geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
+### Recorded heater surroundings
+
+Use either or both exterior temperature input channels with
+`heater_exterior`. Each channel used needs a sample at or before the
+solver start, including prehistory. The channels use the same clock
+offsets and `maximum_input_hold_s` check as the recorded power. Each
+measurement applies from its aligned timestamp until the next sample
+on that channel. The settings list the channels used and diagnostics
+report the air and radiating temperatures applied at each sampled frame.
+
+The air channel drives the exterior's convection and its air properties
+in still-air mode. The radiating channel drives gray-surface radiation.
+Use the equivalent radiating temperature of the surfaces seen by the
+heater. When a channel is omitted, the air uses `ambient_temperature_k`
+and radiation uses `heater_exterior.surroundings_temperature_k` if supplied.
+With no radiating input or fixed radiating temperature, radiation
+uses the current heater air temperature. The nickel tube and the outlet
+mixer use the run-wide ambient setting.
+[Heater exterior balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 ### Exterior surface probes
 

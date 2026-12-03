@@ -277,6 +277,11 @@ class _HeaterExteriorBoundary:
     root: Callable[..., float]
     still_air: _StillAirCylinder | None = None
 
+    def with_temperatures(self, air_k: float, radiant_k: float) -> _HeaterExteriorBoundary:
+        boundary = replace(self.boundary, fluid_temperature_k=air_k, surroundings_temperature_k=radiant_k)
+        still_air = None if self.still_air is None else replace(self.still_air, air_temperature_k=air_k)
+        return replace(self, boundary=boundary, still_air=still_air)
+
     def evaluate(self, heater_temperature_k: float) -> tuple[float, float, float]:
         """Return the outward watts, derivative with body temperature and outside surface temperature."""
         surface = heater_temperature_k

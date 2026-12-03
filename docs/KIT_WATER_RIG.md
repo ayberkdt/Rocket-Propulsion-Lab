@@ -820,6 +820,17 @@ Gray-surface radiation acts toward `surroundings_temperature_k`, which
 defaults to the air temperature. Use a measured or independently estimated
 film coefficient and the emissivity of the actual exterior surface.
 
+An electrical stage can set `heater_air_temperature_k` and
+`heater_radiating_temperature_k`. Each optional value applies until the
+next stage, where an omitted value uses the run's exterior default.
+The default radiating temperature follows the current heater air unless
+the exterior specifies a fixed radiating temperature. At an abrupt
+boundary change the zero-capacity skin and its heat flux can change
+immediately. Stored energy and lagged probe temperatures are continuous.
+The frame at the change reports the new boundary and surface values.
+The integrated heat through that time uses the preceding boundary.
+[Recorded heater surroundings](KIT_WATER_REPLAY.md#recorded-heater-surroundings)
+
 For a horizontal heater in still air, `convection_model: "still_air_horizontal_cylinder"`
 uses the Churchill–Chu circumference average for each axial heater cell.
 The characteristic diameter is 90 mm for bare aluminum and includes the
@@ -901,6 +912,17 @@ observation cadence. This controlled calculation compares observation
 locations for the same inputs and assumed jacket. It gives the scale of
 the temperature difference to resolve in a physical surface measurement.
 [Replay surface probes](KIT_WATER_REPLAY.md#exterior-surface-probes)
+
+For the same 80 s pulse with insulation storage active, changing one
+exterior driver from 293.15 K to 295.15 K at 30 s changes the
+predicted skin trace by up to 0.703 K for the air and 0.649 K for the
+radiating surroundings. The other driver stays at 293.15 K. The outlet
+changes by at most 0.000021 K in either trial. With a 0.5 s solver step,
+the integrated heater exchange with the room changes from +11.6 J
+to −122.1 J and −111.9 J, respectively. Positive values refer to heat
+leaving the heater. This controlled sensitivity exceeds the 0.353 K
+insulation contribution at the surface, so recording the boundary
+temperatures helps distinguish the effects in a physical pulse test.
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional
