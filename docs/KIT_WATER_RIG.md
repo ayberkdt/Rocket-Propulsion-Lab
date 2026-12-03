@@ -337,6 +337,40 @@ location. Telemetry replay includes a post-mixer temperature channel that uses
 the measured liquid hold-up and recorded flow.
 [Liège measurement and comparison, §3](https://doi.org/10.1016/j.enconman.2017.08.072) · [Outlet and dispersion evidence](../verification/water_pipe_ulg/summary.md#outlet-location-and-axial-thermal-dispersion) · [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Post-mixer replay](KIT_WATER_REPLAY.md#post-mixer-outlet)
 
+## Validation priorities
+
+The KIT workbook supplies steady operating points and reduced heated-span
+pressure. Keep this archive as the starting point for model changes. Compare
+the same physical quantity or apply the published reduction explicitly. Track
+signed residuals, reported uncertainty coverage, energy balance and resolution
+error by operating group. Keep steady KIT observations, independent transient
+experiments and synthetic verification in separate evidence records.
+
+| Order | Question | Evidence and decision |
+| :--- | :--- | :--- |
+| 1 | Why is the steady high-flow pressure too high? | Start with the 17 uniformly heated runs at Re ≥ 30,000. Compare single flow-scale and pressure-zero hypotheses against their run-level bands. Obtain an independent flow calibration, stationary zero check, raw differential and bore and tap dimensions to separate the effects. |
+| 2 | Which hydraulic model transfers to other conditions? | Use the surveyed geometry and reproduce the published subtraction. Compare the residual across the isothermal points, other heated layouts and the held-out high-flow conditions. Change the momentum closure when the remaining pattern supports it. |
+| 3 | Which physical term controls the transient heating response? | Compare independently measured heater power, water enthalpy rise and PM9 timing on the same clock. Use changes in energy and lag to distinguish contact, heat capacity and fluid film dynamics. |
+| 4 | How much of a transient residual comes from the instrument? | Compare synchronized tap and sensor signals with installed line geometry and independently characterized sensor response. Use the diagnostic line models where those measurements identify their parameters. |
+
+The first comparison conditions heat input on measured inlet and outlet
+temperatures and still leaves a mean high-flow pressure bias of +138.8 Pa.
+The bore sensitivity study changes individual fitted pressures by at most
+0.315 Pa under axial refinement. The hydraulic evidence therefore takes
+priority over further mesh refinement or a new transient instrument term.
+[Pressure baseline](../verification/kit_water_pressure/summary.md) · [Instrument sensitivity](../verification/kit_water_pressure_transfer/summary.md) · [Bore refinement](../verification/kit_water_bore/summary.md)
+
+At fixed inlet and outlet temperatures, one flow scale reaches the reported
+pressure bands of at most 9 of the 17 runs. A single pressure zero offset
+reaches at most 6. Workbook rows 60 and 63 have nearly the same inlet
+temperature and the same nominal heat command at about 0.345 and 0.489 kg/s.
+Their admissible intervals are disjoint for both hypotheses. Use these two
+conditions for the first repeat with independently checked flow, simultaneous
+raw differential and a documented pre-run and post-run zero. Use the same
+bore and tap survey for both conditions. This pair separates operating-point
+dependence from a shared offset under the recorded thermal conditions.
+[Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json)
+
 ## Reproduce
 
 ```sh

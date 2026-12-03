@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from statistics import mean
 
+from scipy.optimize import brentq
+
 from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_rig import KITWaterRigResult
 from scripts.kit_water_pressure_vv import FIXTURES, ROOT, _condition_on_outlet
@@ -38,6 +40,18 @@ def _heated_case(case: dict, ratio: float, cells: int) -> dict:
     baseline = nominal.heated_span_pressure_drop_pa
     low = pressure_rig(flow - flow_uncertainty).heated_span_pressure_drop_pa
     high = pressure_rig(flow + flow_uncertainty).heated_span_pressure_drop_pa
+    pressure_uncertainty = case["pressure_drop_expanded_uncertainty_pa"]
+    pressure_band = reference - pressure_uncertainty, reference + pressure_uncertainty
+    flow_band = flow - flow_uncertainty, flow + flow_uncertainty
+    shared_flow_interval = None
+    if low <= pressure_band[1] and high >= pressure_band[0]:
+        # Solve the boundaries in flow, with the nominal thermal endpoints held.
+        feasible_low, feasible_high = flow_band
+        if low < pressure_band[0]:
+            feasible_low = brentq(lambda value: pressure_rig(value).heated_span_pressure_drop_pa - pressure_band[0], *flow_band)
+        if high > pressure_band[1]:
+            feasible_high = brentq(lambda value: pressure_rig(value).heated_span_pressure_drop_pa - pressure_band[1], *flow_band)
+        shared_flow_interval = [100.0 * (value / flow - 1.0) for value in (feasible_low, feasible_high)]
     flow_scale = (high - low) / (2.0 * flow_uncertainty)
     equivalent_flow = flow + (reference - baseline) / flow_scale
     equivalent = pressure_rig(equivalent_flow)
@@ -55,6 +69,8 @@ def _heated_case(case: dict, ratio: float, cells: int) -> dict:
         "isothermal_ratio_pressure_pa": baseline + (ratio - 1.0) * friction,
         "reported_flow_kg_s": flow,
         "flow_expanded_uncertainty_kg_s": flow_uncertainty,
+        "flow_scale_interval_percent": shared_flow_interval,
+        "pressure_zero_interval_pa": [baseline - bound for bound in reversed(pressure_band)],
         "equivalent_flow_shift_fraction": equivalent_flow / flow - 1.0,
         "equivalent_flow_verified_pressure_pa": equivalent.heated_span_pressure_drop_pa,
         "equivalent_flow_net_heat_change_w": equivalent_power_change,
@@ -93,6 +109,18 @@ def _group(rows: list[dict]) -> dict:
         "mean_net_heat_change_w_at_equivalent_flow": mean(row["equivalent_flow_net_heat_change_w"] for row in rows),
         "mean_equivalent_bore_change_mm": mean(row["equivalent_bore_change_mm"] for row in rows),
     }
+
+
+def _common_interval(rows: list[dict], key: str) -> dict:
+    intervals = [(row["source_row"], *row[key]) for row in rows if row[key] is not None]
+    if not intervals:
+        return {"compatible_rows": [], "representative_value": None, "individually_compatible_count": 0}
+    endpoints = {bound for _, low, high in intervals for bound in (low, high)}
+    if any(low <= 0.0 <= high for _, low, high in intervals):
+        endpoints.add(0.0)
+    coverage = {point: [row for row, low, high in intervals if low <= point <= high] for point in endpoints}
+    point = min(coverage, key=lambda value: (-len(coverage[value]), abs(value), value))
+    return {"compatible_rows": coverage[point], "representative_value": point, "individually_compatible_count": len(intervals)}
 
 
 def _markdown(report: dict) -> str:
@@ -145,6 +173,23 @@ def _markdown(report: dict) -> str:
         "",
         "Source: [KIT thesis, Fig. 3.10 and pressure reduction in §3.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136).",
     ))
+    flow = report["common_changes"]["flow_scale"]
+    zero = report["common_changes"]["pressure_zero"]
+    flow_value = "—" if flow["representative_value"] is None else f"{flow['representative_value']:+.2f}%"
+    rows.extend((
+        "", "## Can one instrument correction explain the high-flow residual?", "",
+        ("For each run, solve the flow interval that reaches the published pressure band while staying within the "
+         "published flow band. The inlet and outlet temperatures stay at the recorded nominal values. Separately, "
+         "take the pressure-zero interval implied by the nominal prediction and published pressure band. Then find "
+         "the largest set of runs that shares one value. These are sensitivity checks at fixed conditions."), "",
+        "| Hypothesis | Individually compatible | Largest shared subset | Representative value |", "| :--- | ---: | ---: | ---: |",
+        (f"| One multiplicative flow change | {flow['individually_compatible_count']}/{summary['runs']} | "
+         f"{len(flow['compatible_rows'])}/{summary['runs']} | {flow_value} |"),
+        (f"| One pressure offset subtracted from the nominal prediction | {zero['individually_compatible_count']}/{summary['runs']} | "
+         f"{len(zero['compatible_rows'])}/{summary['runs']} | {zero['representative_value']:+.1f} Pa |"), "",
+        ("The representative values describe the interval overlap and are unsuitable as instrument settings without "
+         "an independent calibration. The run-level data identify which conditions share each value."),
+    ))
     return "\n".join(rows) + "\n"
 
 
@@ -174,6 +219,8 @@ def verify(cells: int = 24) -> dict:
             "above_isothermal_range": _group([row for row in runs if row["reported_reynolds"] > maximum_reynolds]),
             "all_high": _group(runs),
         },
+        "common_changes": {"flow_scale": _common_interval(runs, "flow_scale_interval_percent"),
+                           "pressure_zero": _common_interval(runs, "pressure_zero_interval_pa")},
         "runs": runs,
     }
 
