@@ -55,6 +55,8 @@ MODELICA_STEEL_CAPACITY_J_M3_K = 7800.0 * 480.0
 FILM_COEFFICIENT_SCENARIOS = (0.8, 1.0, 1.2)
 GNIELINSKI_SOURCE = "https://doi.org/10.1016/j.ijheatmasstransfer.2013.04.015"
 RIG_SENSITIVITY_SOURCE = "https://doi.org/10.1016/j.energy.2017.02.161"
+PE_FOAM_HEAT_CAPACITY_SOURCE = "https://materials.fsri.org/materialdetail/polyethylene-pe-foam-pipe-insulation"
+PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K = 25.0 * 2269.0
 
 
 class _Measurement(NamedTuple):
@@ -88,6 +90,51 @@ class _SensorResidual(NamedTuple):
 
     def optimal_fraction(self) -> float:
         return min(1.0, max(0.0, -self.cross / self.mount_square)) if self.mount_square else 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class _RadialInsulation:
+    """Radial finite volumes normalized per metre of pipe."""
+
+    capacity: Any
+    matrix: Any
+    inner_link: float
+    air_link: float
+    resistance_to_air: Any
+    total_resistance: float
+
+    @classmethod
+    def build(cls, np: Any, inner: float, outer: float, conductivity: float, air_coefficient: float,
+              volumetric_capacity: float, cells: int) -> _RadialInsulation:
+        radii = np.linspace(inner, outer, cells + 1)
+        centers = np.sqrt(0.5 * (radii[:-1]**2 + radii[1:]**2))
+        scale = 2.0 * pi * conductivity
+        air_resistance = 1.0 / (2.0 * pi * outer * air_coefficient)
+        total_resistance = log(outer / inner) / scale + air_resistance
+        resistance_to_air = np.log(outer / centers) / scale + air_resistance
+        inner_link = scale / log(float(centers[0]) / inner)
+        air_link = 1.0 / float(resistance_to_air[-1])
+        links = scale / np.log(centers[1:] / centers[:-1])
+        matrix = np.diag(np.r_[inner_link, links] + np.r_[links, air_link])
+        matrix -= np.diag(links, k=1) + np.diag(links, k=-1)
+        return cls(pi * np.diff(radii**2) * volumetric_capacity, matrix, inner_link, air_link,
+                   resistance_to_air, total_resistance)
+
+    def initial_temperatures(self, steel: Any, steel_surface_resistance: Any, ambient: float) -> Any:
+        heat_per_length = (steel - ambient) / (steel_surface_resistance + self.total_resistance)
+        return ambient + self.resistance_to_air[:, None] * heat_per_length
+
+    def boundary(self, np: Any, previous: Any, dt: float, ambient: float) -> tuple[float, Any, tuple[Any, Any]]:
+        """Eliminate the insulation nodes for the implicit steel/water step."""
+        storage = self.capacity / dt
+        rhs = np.column_stack((np.zeros(len(storage)), storage[:, None] * previous))
+        rhs[0, 0] = self.inner_link
+        rhs[-1, 1:] += self.air_link * ambient
+        response = np.linalg.solve(self.matrix + np.diag(storage), rhs)
+        surface_gain, free = response[:, 0], response[:, 1:]
+        conductance_per_length = self.inner_link * (1.0 - float(surface_gain[0]))
+        effective_ambient = self.inner_link * free[0] / conductance_per_length
+        return conductance_per_length, effective_ambient, (surface_gain, free)
 
 
 def read_experiment(name: str) -> list[_Measurement]:
@@ -138,7 +185,8 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
            outer_air_coefficient_w_m2_k: float = ASSUMPTIONS["outer_air_coefficient_w_m2_k"],
            steel_capacity_j_m3_k: float = PAPER_STEEL_CAPACITY_J_M3_K, film_multiplier: float = 1.0,
            thermal_entry: bool = False, wall_thickness_m: float = ASSUMPTIONS["wall_thickness_m"],
-           capture_advected_face: bool = False, superbee: bool = False, couple_taylor: bool = False) -> _OutletTrace:
+           capture_advected_face: bool = False, superbee: bool = False, couple_taylor: bool = False,
+           insulation_radial_cells: int = 0) -> _OutletTrace:
     import numpy as np
     from scipy.linalg import solve_banded
 
@@ -172,10 +220,20 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
     initial_h = np.array([isobar.at_temperature(float(t)).enthalpy_j_kg for t in field])
     steel_to_surface = spec["steel_conductivity_w_m_k"] * grid.ro_conduction
     surface_ratio = steel_to_surface / (steel_to_surface + outside)
+    ambient_temperature = spec["ambient_temperature_k"]
+    effective_ambient: Any = ambient_temperature
+    insulation = None
+    if insulation_radial_cells:
+        insulation = _RadialInsulation.build(
+            np, outer, insulated, spec["insulation_conductivity_w_m_k"], outer_air_coefficient_w_m2_k,
+            PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K, insulation_radial_cells,
+        )
+        initial_insulation = insulation.initial_temperatures(initial_wall, grid.dx / steel_to_surface,
+                                                              ambient_temperature)
+        insulation_temperatures = initial_insulation
 
     def pipe_end_temperatures() -> tuple[float, float]:
-        ambient = spec["ambient_temperature_k"]
-        surface = ambient + surface_ratio * (state[grid.wall_nodes[:, -1]] - ambient)
+        surface = effective_ambient + surface_ratio * (state[grid.wall_nodes[:, -1]] - effective_ambient)
         return (_outlet_face_temperature(-grid.x[::-1], grid.dx[::-1], surface[::-1]),
                 _outlet_face_temperature(grid.x, grid.dx, surface))
 
@@ -209,9 +267,15 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
                 dispersion_links = _axial_dispersion_links(np, grid, diffusivity)
                 min_diffusivity = min(min_diffusivity, diffusivity)
                 max_diffusivity = max(max_diffusivity, diffusivity)
+            if insulation is not None:
+                per_length, effective_ambient, (gain, free) = insulation.boundary(
+                    np, insulation_temperatures, dt, ambient_temperature,
+                )
+                outside = grid.dx * per_length
+                surface_ratio = steel_to_surface / (steel_to_surface + outside)
             state, _, _, flowing, ambient, enthalpies = _step_mean(
                 np, solve_banded, grid, isobar, state, stage, dt, adiabatic_source, outside,
-                spec["ambient_temperature_k"], conductivity_override=spec["steel_conductivity_w_m_k"],
+                effective_ambient, conductivity_override=spec["steel_conductivity_w_m_k"],
                 implicit_advection=not use_remap, film_coefficient_multiplier=film_multiplier,
                 axial_dispersion_links=dispersion_links,
             )
@@ -236,10 +300,16 @@ def _solve(rows: list[_Measurement], cells: int, max_dt: float, use_remap: bool,
                     advected_trace.append(isobar.temperature_at_enthalpy(outlet_h))
                 flow_energy += transported
             flow_energy += dt * flowing
+            stored_insulation = 0.0
+            if insulation is not None:
+                steel_surface = effective_ambient + surface_ratio * (state[grid.wall_nodes[:, -1]] - effective_ambient)
+                insulation_temperatures = free + gain[:, None] * steel_surface
+                ambient = insulation.air_link * float(grid.dx @ (insulation_temperatures[-1] - ambient_temperature))
+                stored_insulation = float(insulation.capacity @ ((insulation_temperatures - initial_insulation) @ grid.dx))
             ambient_energy += dt * ambient
             stored_fluid = float(grid.mass @ (enthalpies - initial_h))
             stored_wall = float(np.sum(grid.capacity * (state[grid.wall_nodes] - initial_wall[:, None])))
-            residual = max(residual, abs(flow_energy + ambient_energy + stored_fluid + stored_wall))
+            residual = max(residual, abs(flow_energy + ambient_energy + stored_fluid + stored_wall + stored_insulation))
         bulk = state[grid.bulk_nodes]
         cell_trace.append(float(bulk[-1]))
         face_trace.append(_outlet_face_temperature(grid.x, grid.dx, bulk))

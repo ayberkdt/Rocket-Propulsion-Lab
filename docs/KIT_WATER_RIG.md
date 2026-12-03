@@ -438,6 +438,7 @@ python -m scripts.kit_water_transient_vv
 python -m scripts.jackson_water_ramp_vv --refine --plot
 python -m scripts.kit_water_heater_vv
 python -m scripts.water_pipe_ulg_vv
+python -m scripts.water_pipe_ulg_insulation_vv
 ```
 
 `scripts.sync_coetzee_water_pressure` regenerates the reduced Darcy
@@ -827,6 +828,14 @@ treats the insulation as quasi-steady and neglects end faces, heat bridges
 and insulation storage. The published calibration procedure documents
 insulation during sensor calibration. The installed thermal insulation and
 emissivity for the water heat-transfer series require separate measurements.
+The Liège pipe benchmark evaluates radial storage in its documented
+insulation with independently sourced foam properties. It compares the
+effect on transient water temperature with the resistance-only boundary.
+The 4-cell insulation calculation changes the predicted water outlet by up
+to 0.304 K across the four runs. It reduces outlet RMSE in B and C and
+increases it in A and D. In A, halving the time step from 2 s to 1 s changes
+the calculated insulation contribution by at most 0.0052 K.
+[Insulation storage comparison](../verification/water_pipe_ulg_insulation/summary.md)
 
 Direct responses give `exterior_surface_temperatures_k` and
 `exterior_heat_loss_by_axial_cell_w`, with positive watts leaving the

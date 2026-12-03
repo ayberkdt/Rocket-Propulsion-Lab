@@ -32,9 +32,11 @@ from scripts.water_pipe_ulg_vv import (
     ASSUMPTIONS,
     MODELICA_STEEL_CAPACITY_J_M3_K,
     PAPER_STEEL_CAPACITY_J_M3_K,
+    PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K,
     _disperse_water,
     _front_width,
     _outlet_face_temperature,
+    _RadialInsulation,
     _solve,
     _wall_sensor_holdouts,
     read_experiment,
@@ -42,6 +44,28 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    @unittest.skipUnless(find_spec("numpy"), "The insulation balance requires NumPy")
+    def test_radial_insulation_conserves_transient_and_steady_heat(self) -> None:
+        import numpy as np
+
+        layer = _RadialInsulation.build(np, 0.03, 0.043, 0.04, 5.0, PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K, 4)
+        ambient = 295.0
+        dt = 2.0
+        steel_surface = np.array([330.0, 280.0])
+        previous = np.full((4, 2), ambient)
+        conductance, effective_ambient, (gain, free) = layer.boundary(np, previous, dt, ambient)
+        temperature = free + gain[:, None] * steel_surface
+        from_steel = conductance * (steel_surface - effective_ambient)
+        to_air = layer.air_link * (temperature[-1] - ambient)
+        storage = layer.capacity @ (temperature - previous) / dt
+        np.testing.assert_allclose(from_steel - to_air, storage, rtol=1e-10, atol=1e-10)
+        self.assertAlmostEqual(float(temperature[-1, 0]), ambient, delta=0.1)
+        steady = layer.initial_temperatures(steel_surface, 0.0, ambient)
+        conductance, effective_ambient, (gain, free) = layer.boundary(np, steady, dt, ambient)
+        np.testing.assert_allclose(free + gain[:, None] * steel_surface, steady, atol=1e-10)
+        np.testing.assert_allclose(conductance * (steel_surface - effective_ambient),
+                                   (steel_surface - ambient) / layer.total_resistance, atol=1e-10)
+
     def test_pressure_orientation_pairs_require_one_run_per_nominal_condition(self) -> None:
         top = {"layout": "top", "row": 45, "design_reynolds": 40_000,
                "nominal_inlet_c": 25.0, "nominal_flux_w_m2": 46_000.0}
