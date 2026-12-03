@@ -4,25 +4,166 @@
     {
       "re": 10300.0,
       "pr": 3.6,
-      "predicted_opposing_midpoint_ratio": -0.10662741565118236,
-      "predicted_heated_arc_nusselt": 59.797439798241804,
-      "radial_refinement_max_midpoint_change": 3.289810940917959e-05
+      "predicted_opposing_midpoint_ratio": -0.10662741565118244,
+      "predicted_heated_arc_nusselt": 59.7974397982418,
+      "radial_refinement_max_midpoint_change": 3.289810940929061e-05,
+      "dns_ratio_opposing_midpoint_ratio": -0.09813457871495103,
+      "dns_ratio_heated_arc_nusselt": 60.65023023264149
     },
     {
       "re": 20600.0,
       "pr": 3.6,
-      "predicted_opposing_midpoint_ratio": -0.09944807754492441,
-      "predicted_heated_arc_nusselt": 106.4660696783765,
-      "radial_refinement_max_midpoint_change": 4.7650370547214216e-05
+      "predicted_opposing_midpoint_ratio": -0.09944807754492388,
+      "predicted_heated_arc_nusselt": 106.46606967837654,
+      "radial_refinement_max_midpoint_change": 4.765037054782484e-05,
+      "dns_ratio_opposing_midpoint_ratio": -0.0967094901966,
+      "dns_ratio_heated_arc_nusselt": 107.06198876817153
     },
     {
       "re": 43000.0,
       "pr": 3.6,
-      "predicted_opposing_midpoint_ratio": -0.09464696690407155,
+      "predicted_opposing_midpoint_ratio": -0.09464696690407147,
       "predicted_heated_arc_nusselt": 197.52064008179994,
-      "radial_refinement_max_midpoint_change": 7.788930725642629e-05
+      "radial_refinement_max_midpoint_change": 7.788930725650955e-05,
+      "dns_ratio_opposing_midpoint_ratio": -0.09402081544820437,
+      "dns_ratio_heated_arc_nusselt": 197.89342698866008
     }
   ],
+  "dns_check": {
+    "source": "10.1016/j.ijheatfluidflow.2015.05.007",
+    "case": 2,
+    "friction_reynolds": 180,
+    "prandtl": 4,
+    "observed_wall_temperature_over_friction_temperature": [
+      0.0284,
+      48.9785,
+      91.7,
+      126.0057,
+      134.8888,
+      125.9585,
+      91.5941,
+      48.7106,
+      -0.024,
+      -8.4736,
+      -11.2859,
+      -12.7219,
+      -13.223,
+      -12.72,
+      -11.2765,
+      -8.4588
+    ],
+    "near_wall_curve_crosscheck": {
+      "wall_distance_plus": 2.7000000000000024,
+      "ratio_from_figure_8": 82.01287359064607,
+      "ratio_from_figure_9": 82.57939568297175
+    },
+    "model_results": {
+      "scalar_kays": {
+        "predicted_wall_temperature_over_friction_temperature": [
+          -1.431525439252625,
+          46.705225433104374,
+          90.29995081182885,
+          119.69155032520024,
+          130.04529137937615,
+          119.69155032520025,
+          90.29995081182885,
+          46.705225433104374,
+          -1.4315254392526149,
+          -6.792114582421423,
+          -8.550244156453806,
+          -9.462453491167008,
+          -9.74999498799384,
+          -9.462453491167,
+          -8.550244156453799,
+          -6.792114582421423
+        ],
+        "wall_mae_over_friction_temperature": 2.8790616819239907,
+        "wall_mean_bias_over_friction_temperature": -0.529051612933778,
+        "centered_profile_mae_over_friction_temperature": 2.8129302303072685,
+        "heated_midpoint": 130.04529137937615,
+        "unheated_midpoint": -9.74999498799384,
+        "max_radial_refinement_change": 0.01792302389452516
+      },
+      "dns_ratio_on_kays": {
+        "predicted_wall_temperature_over_friction_temperature": [
+          1.9602519553125042,
+          46.411717698580865,
+          87.36551163441194,
+          115.10738499217776,
+          124.89339488962914,
+          115.10738499217776,
+          87.36551163441194,
+          46.41171769858088,
+          1.9602519553125142,
+          -4.385456302583923,
+          -6.495427103769298,
+          -7.527841411660259,
+          -7.846017650976992,
+          -7.527841411660251,
+          -6.495427103769293,
+          -4.385456302583923
+        ],
+        "wall_mae_over_friction_temperature": 5.161619567728175,
+        "wall_mean_bias_over_friction_temperature": -0.4850774897755401,
+        "centered_profile_mae_over_friction_temperature": 5.222254253950117,
+        "heated_midpoint": 124.89339488962914,
+        "unheated_midpoint": -7.846017650976992,
+        "max_radial_refinement_change": 0.019816462515720445
+      },
+      "dns_radial_profile_only": {
+        "predicted_wall_temperature_over_friction_temperature": [
+          -2.2926821673143536,
+          50.81360957321131,
+          99.46358319258219,
+          132.37594290149636,
+          143.9851907563714,
+          132.37594290149636,
+          99.46358319258219,
+          50.81360957321133,
+          -2.292682167314344,
+          -9.945449483809627,
+          -12.804518962270164,
+          -14.309401510991453,
+          -14.785881932908884,
+          -14.309401510991446,
+          -12.804518962270157,
+          -9.945449483809629
+        ],
+        "wall_mae_over_friction_temperature": 3.549371767039449,
+        "wall_mean_bias_over_friction_temperature": 1.6325359943294422,
+        "centered_profile_mae_over_friction_temperature": 3.7534387663306292,
+        "heated_midpoint": 143.9851907563714,
+        "unheated_midpoint": -14.785881932908884,
+        "max_radial_refinement_change": 0.02201334471808991
+      },
+      "dns_directional_profiles": {
+        "predicted_wall_temperature_over_friction_temperature": [
+          3.5496141807991877,
+          50.21564639968343,
+          94.62455910809568,
+          124.89185096117069,
+          135.58806653635276,
+          124.8918509611707,
+          94.6245591080957,
+          50.21564639968343,
+          3.549614180799198,
+          -6.0982832862496394,
+          -9.430014956130954,
+          -11.062001837133746,
+          -11.567323332232261,
+          -11.06200183713374,
+          -9.430014956130949,
+          -6.098283286249642
+        ],
+        "wall_mae_over_friction_temperature": 2.005223781244191,
+        "wall_mean_bias_over_friction_temperature": 1.7326615215368646,
+        "centered_profile_mae_over_friction_temperature": 0.9533447400917077,
+        "heated_midpoint": 135.58806653635276,
+        "unheated_midpoint": -11.567323332232261,
+        "max_radial_refinement_change": 0.024579874979735905
+      }
+    }
+  },
   "kit": {
     "source": "10.35097/1421",
     "minimum_local_re_for_forced_comparison": 10000.0,
@@ -38,26 +179,51 @@
     },
     "radial_model": {
       "runs": 84,
-      "profile_mae": 0.18537553980529667,
-      "opposing_midpoint_mae": 0.22975675416896557,
+      "profile_mae": 0.18537553980529672,
+      "opposing_midpoint_mae": 0.2297567541689656,
       "midpoint_below_bulk": 60,
       "midpoint_inside_reported_band": 0
     },
     "radial_modes_held_mean": {
       "runs": 84,
-      "profile_mae": 0.21260702609017035,
+      "profile_mae": 0.21260702609017043,
       "opposing_midpoint_mae": 0.26901443386290236,
       "midpoint_below_bulk": 72,
       "midpoint_inside_reported_band": 0
     },
+    "dns_ratio_model": {
+      "runs": 84,
+      "profile_mae": 0.18146994278018833,
+      "opposing_midpoint_mae": 0.22442618603043368,
+      "midpoint_below_bulk": 60,
+      "midpoint_inside_reported_band": 0
+    },
+    "dns_ratio_held_mean": {
+      "runs": 84,
+      "profile_mae": 0.20852654432825504,
+      "opposing_midpoint_mae": 0.2635243552583134,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0
+    },
+    "local_pr_range": [
+      5.2955756467255135,
+      7.48496980826689
+    ],
+    "local_friction_re_range": [
+      316.53036619004473,
+      1104.9555807779593
+    ],
     "radial_model_without_wall_midpoints_below_bulk": 84,
-    "largest_normalized_change_from_radial_refinement": 0.00035958554036619184,
+    "largest_normalized_change_from_radial_refinement": 0.00035958554036685797,
     "largest_normalized_change_from_angular_refinement": 6.547837776427201e-07,
+    "dns_ratio_largest_normalized_change_from_radial_refinement": 0.00034799874045510215,
     "runs": [
       {
         "layout": "top",
         "row": 10,
         "local_re": 10408.771734704413,
+        "local_pr": 7.116328507376561,
+        "local_friction_re": 324.4245914468966,
         "observed_midpoint": 0.32914873292678,
         "observed_midpoint_band": 0.016581067017138514,
         "radial_model_without_wall_midpoint": -0.15679031417043676,
@@ -72,12 +238,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19898557648155385,
           "midpoint": 0.07581773704650076
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1892695790592245,
+          "midpoint": 0.08989399736241482
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19141199224440564,
+          "midpoint": 0.08683842287556483
         }
       },
       {
         "layout": "top",
         "row": 11,
         "local_re": 15591.666850462214,
+        "local_pr": 7.268992043895364,
+        "local_friction_re": 460.05903792301183,
         "observed_midpoint": 0.24130724618660784,
         "observed_midpoint_band": 0.024014135038804865,
         "radial_model_without_wall_midpoint": -0.1481039681680334,
@@ -92,12 +268,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.22063791460565615,
           "midpoint": -0.01746883400500426
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.19688898017651896,
+          "midpoint": 0.015582825788891497
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.21520174704444775,
+          "midpoint": -0.009994480156359446
         }
       },
       {
         "layout": "top",
         "row": 12,
         "local_re": 20604.51865810252,
+        "local_pr": 7.338057631338832,
+        "local_friction_re": 586.4043298873082,
         "observed_midpoint": 0.18910529083759836,
         "observed_midpoint_band": 0.030661738872627162,
         "radial_model_without_wall_midpoint": -0.1439357612070633,
@@ -112,15 +298,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.23352307518731855,
           "midpoint": -0.0665971541003827
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20284214408170662,
+          "midpoint": -0.024741557672914156
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2293608177670973,
+          "midpoint": -0.06117855248733169
         }
       },
       {
         "layout": "top",
         "row": 13,
         "local_re": 25814.18837369273,
+        "local_pr": 7.393406561480595,
+        "local_friction_re": 714.185467753387,
         "observed_midpoint": 0.15309821657903383,
         "observed_midpoint_band": 0.03715762566235323,
-        "radial_model_without_wall_midpoint": -0.14112820366348555,
+        "radial_model_without_wall_midpoint": -0.14112820366348577,
         "existing": {
           "profile_mae": 0.08254064714528364,
           "midpoint": 0.23758767884790974
@@ -130,17 +326,27 @@
           "midpoint": -0.054776283667228295
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.2434214833287257,
+          "profile_mae": 0.24342148332872712,
           "midpoint": -0.09777477375238419
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20850879589644672,
+          "midpoint": -0.0508849094124156
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2401338330012922,
+          "midpoint": -0.09372476565274195
         }
       },
       {
         "layout": "top",
         "row": 14,
         "local_re": 30688.869600282902,
+        "local_pr": 7.452579192998397,
+        "local_friction_re": 831.2631366189522,
         "observed_midpoint": 0.12812074018345385,
         "observed_midpoint_band": 0.042969543618162756,
-        "radial_model_without_wall_midpoint": -0.13904425011406696,
+        "radial_model_without_wall_midpoint": -0.13904425011406674,
         "existing": {
           "profile_mae": 0.09606469161405762,
           "midpoint": 0.22649915067750087
@@ -152,12 +358,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2512667226213387,
           "midpoint": -0.11692729868053485
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21378126891902477,
+          "midpoint": -0.06717804314934181
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2485521284907309,
+          "midpoint": -0.1137451258746965
         }
       },
       {
         "layout": "top",
         "row": 15,
         "local_re": 34483.86687930195,
+        "local_pr": 7.48496980826689,
+        "local_friction_re": 921.0515835467985,
         "observed_midpoint": 0.11428270604787248,
         "observed_midpoint_band": 0.047265376752781085,
         "radial_model_without_wall_midpoint": -0.1378343744693995,
@@ -172,12 +388,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2575320635957561,
           "midpoint": -0.12771050861761185
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21865025562563517,
+          "midpoint": -0.0765157128725095
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2551540051323357,
+          "midpoint": -0.1250237161465111
         }
       },
       {
         "layout": "top",
         "row": 21,
         "local_re": 10438.205637400572,
+        "local_pr": 6.9154603392705924,
+        "local_friction_re": 325.21401651083505,
         "observed_midpoint": 0.32697626002590297,
         "observed_midpoint_band": 0.01437613770428503,
         "radial_model_without_wall_midpoint": -0.15952039600907164,
@@ -192,15 +418,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.20253079070814023,
           "midpoint": 0.06816367780044881
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1880821719505193,
+          "midpoint": 0.08899813696179272
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19482782231652002,
+          "midpoint": 0.07937500291079351
         }
       },
       {
         "layout": "top",
         "row": 22,
         "local_re": 15616.257806942522,
+        "local_pr": 7.136849119138187,
+        "local_friction_re": 460.68885097513754,
         "observed_midpoint": 0.2368729935327794,
         "observed_midpoint_band": 0.020853253380727778,
-        "radial_model_without_wall_midpoint": -0.14976296275939394,
+        "radial_model_without_wall_midpoint": -0.1497629627593935,
         "existing": {
           "profile_mae": 0.04864432112789574,
           "midpoint": 0.2785552448963616
@@ -212,15 +448,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.22209523774648915,
           "midpoint": -0.023602182847215453
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1944956970616995,
+          "midpoint": 0.014834063949471931
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.21659401465030761,
+          "midpoint": -0.01603650166507545
         }
       },
       {
         "layout": "top",
         "row": 23,
         "local_re": 20764.55156703211,
+        "local_pr": 7.2467045539250465,
+        "local_friction_re": 590.3776170429297,
         "observed_midpoint": 0.18258089395017882,
         "observed_midpoint_band": 0.026803268614910458,
-        "radial_model_without_wall_midpoint": -0.14496477317784406,
+        "radial_model_without_wall_midpoint": -0.1449647731778434,
         "existing": {
           "profile_mae": 0.06813371379221679,
           "midpoint": 0.2534274424575701
@@ -232,35 +478,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.23417789039869835,
           "midpoint": -0.07271595093805307
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20011134458180355,
+          "midpoint": -0.026227168382313315
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.23000854022676273,
+          "midpoint": -0.06729549133882301
         }
       },
       {
         "layout": "top",
         "row": 24,
         "local_re": 25769.03533199046,
+        "local_pr": 7.310866096237433,
+        "local_friction_re": 713.0906777383474,
         "observed_midpoint": 0.1467762714191363,
         "observed_midpoint_band": 0.0321968664947079,
-        "radial_model_without_wall_midpoint": -0.14211637701956037,
+        "radial_model_without_wall_midpoint": -0.14211637701955993,
         "existing": {
           "profile_mae": 0.08459815814088133,
           "midpoint": 0.23755766980353893
         },
         "radial_model": {
-          "profile_mae": 0.2088472080347045,
-          "midpoint": -0.05511914560183072
+          "profile_mae": 0.20884720803470425,
+          "midpoint": -0.055119145601830684
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.24336837413237047,
+          "profile_mae": 0.24336837413237344,
           "midpoint": -0.10187981926371908
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20566607813557916,
+          "midpoint": -0.05119661643993215
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.24004626320971825,
+          "midpoint": -0.09778345181366767
         }
       },
       {
         "layout": "top",
         "row": 25,
         "local_re": 31030.003346251127,
+        "local_pr": 7.376206715397292,
+        "local_friction_re": 839.3795597717384,
         "observed_midpoint": 0.12082181394090383,
         "observed_midpoint_band": 0.03761616995137781,
-        "radial_model_without_wall_midpoint": -0.1398374584484794,
+        "radial_model_without_wall_midpoint": -0.1398374584484796,
         "existing": {
           "profile_mae": 0.09892183583381238,
           "midpoint": 0.2257514434298486
@@ -272,12 +538,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2520054497673395,
           "midpoint": -0.12185727906900162
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2119002229087644,
+          "midpoint": -0.06863207889046882
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.24930245644332827,
+          "midpoint": -0.11869728232457351
         }
       },
       {
         "layout": "top",
         "row": 26,
         "local_re": 34754.611728955635,
+        "local_pr": 7.414071703849337,
+        "local_friction_re": 927.4168795443123,
         "observed_midpoint": 0.10660472901808142,
         "observed_midpoint_band": 0.04134298633401658,
         "radial_model_without_wall_midpoint": -0.1385816486182796,
@@ -292,32 +568,52 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.25706608978216683,
           "midpoint": -0.13194159136039801
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21579763058035778,
+          "midpoint": -0.07759639206791298
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.25469294515118773,
+          "midpoint": -0.12926584294701607
         }
       },
       {
         "layout": "top",
         "row": 28,
         "local_re": 10563.792256178776,
+        "local_pr": 6.637363496765638,
+        "local_friction_re": 328.57937392579373,
         "observed_midpoint": 0.3240241079429343,
         "observed_midpoint_band": 0.013151115697975934,
-        "radial_model_without_wall_midpoint": -0.16334000703142193,
+        "radial_model_without_wall_midpoint": -0.16334000703142104,
         "existing": {
           "profile_mae": 0.03156122377794669,
           "midpoint": 0.32182837594036956
         },
         "radial_model": {
-          "profile_mae": 0.195505255590737,
+          "profile_mae": 0.195505255590736,
           "midpoint": 0.07490715616302011
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.20882603020730095,
+          "profile_mae": 0.2088260302073,
           "midpoint": 0.05589997766738452
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1878259084094431,
+          "midpoint": 0.0860776714102656
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.20098890132487596,
+          "midpoint": 0.0673000049885879
         }
       },
       {
         "layout": "top",
         "row": 29,
         "local_re": 15594.872460458479,
+        "local_pr": 6.946088969568466,
+        "local_friction_re": 460.1411449295576,
         "observed_midpoint": 0.23688296983930446,
         "observed_midpoint_band": 0.018985870146926643,
         "radial_model_without_wall_midpoint": -0.1522929361912584,
@@ -332,15 +628,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.22796094389861934,
           "midpoint": -0.03121271669260317
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1952864568410656,
+          "midpoint": 0.01433718402884398
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.22234907814368898,
+          "midpoint": -0.023487222595310626
         }
       },
       {
         "layout": "top",
         "row": 30,
         "local_re": 20817.302469296417,
+        "local_pr": 7.1068643910416816,
+        "local_friction_re": 591.6865831138717,
         "observed_midpoint": 0.18177395567749013,
         "observed_midpoint_band": 0.02454457951811968,
-        "radial_model_without_wall_midpoint": -0.1466783864163228,
+        "radial_model_without_wall_midpoint": -0.14667838641632325,
         "existing": {
           "profile_mae": 0.0685059073265117,
           "midpoint": 0.2529662283818351
@@ -352,35 +658,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.24038251206982852,
           "midpoint": -0.07988228996615589
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20187444186747266,
+          "midpoint": -0.027286766659271114
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2361639699009827,
+          "midpoint": -0.07439714504251406
         }
       },
       {
         "layout": "top",
         "row": 31,
         "local_re": 25998.16381964991,
+        "local_pr": 7.19978837477567,
+        "local_friction_re": 718.6440760746785,
         "observed_midpoint": 0.14525828634147814,
         "observed_midpoint_band": 0.029745200220970238,
-        "radial_model_without_wall_midpoint": -0.1433739502487419,
+        "radial_model_without_wall_midpoint": -0.1433739502487421,
         "existing": {
           "profile_mae": 0.08410794193897647,
           "midpoint": 0.23676360372628327
         },
         "radial_model": {
-          "profile_mae": 0.21108568364795507,
+          "profile_mae": 0.21108568364795574,
           "midpoint": -0.05671834355080472
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.2495886757770546,
+          "profile_mae": 0.249588675777056,
           "midpoint": -0.10885755896501301
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20791131905236565,
+          "midpoint": -0.052810404100814626
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2462576858323712,
+          "midpoint": -0.10475679907421932
         }
       },
       {
         "layout": "top",
         "row": 32,
         "local_re": 30897.50183470676,
+        "local_pr": 7.26666012148847,
+        "local_friction_re": 836.2281297928355,
         "observed_midpoint": 0.1212887702464771,
         "observed_midpoint_band": 0.034383689919176376,
-        "radial_model_without_wall_midpoint": -0.1411515038980622,
+        "radial_model_without_wall_midpoint": -0.1411515038980624,
         "existing": {
           "profile_mae": 0.09637728324330433,
           "midpoint": 0.2258785079679795
@@ -392,35 +718,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.25766137967263975,
           "midpoint": -0.12677964702761896
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2141661390291165,
+          "midpoint": -0.06898549390401407
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.25491602137870684,
+          "midpoint": -0.12356348089174228
         }
       },
       {
         "layout": "top",
         "row": 33,
         "local_re": 35250.178377259785,
+        "local_pr": 7.312828518299181,
+        "local_friction_re": 939.0545961850523,
         "observed_midpoint": 0.10366321543779693,
         "observed_midpoint_band": 0.03830190968999559,
-        "radial_model_without_wall_midpoint": -0.13964704967820385,
+        "radial_model_without_wall_midpoint": -0.1396470496782043,
         "existing": {
           "profile_mae": 0.10710391818692752,
           "midpoint": 0.21847257113822374
         },
         "radial_model": {
-          "profile_mae": 0.22076527806800453,
-          "midpoint": -0.0818849777152743
+          "profile_mae": 0.22076527806800483,
+          "midpoint": -0.08188497771527434
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.26306307452321515,
           "midpoint": -0.13801424316944239
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2185214933207489,
+          "midpoint": -0.07936407628411903
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2607028799983073,
+          "midpoint": -0.13536255487228224
         }
       },
       {
         "layout": "top",
         "row": 39,
         "local_re": 10245.34974803337,
+        "local_pr": 5.723138608834606,
+        "local_friction_re": 320.0368021006581,
         "observed_midpoint": 0.34111164751072304,
         "observed_midpoint_band": 0.015156328581054765,
-        "radial_model_without_wall_midpoint": -0.17947548824211812,
+        "radial_model_without_wall_midpoint": -0.17947548824211834,
         "existing": {
           "profile_mae": 0.0319650716198634,
           "midpoint": 0.3342568380416187
@@ -432,95 +778,145 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1973722959583068,
           "midpoint": 0.08388660412259835
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.18895705503849314,
+          "midpoint": 0.09621642824699145
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18914551268437874,
+          "midpoint": 0.09594639194682414
         }
       },
       {
         "layout": "top",
         "row": 40,
         "local_re": 15300.99808075476,
+        "local_pr": 5.856125731476883,
+        "local_friction_re": 452.6060736950182,
         "observed_midpoint": 0.25140553705115587,
         "observed_midpoint_band": 0.02181258206889841,
-        "radial_model_without_wall_midpoint": -0.16924996737743592,
+        "radial_model_without_wall_midpoint": -0.16924996737743547,
         "existing": {
           "profile_mae": 0.043373290960579534,
           "midpoint": 0.28707977789899447
         },
         "radial_model": {
-          "profile_mae": 0.20368379535387005,
-          "midpoint": 0.009313073093832691
+          "profile_mae": 0.20368379535386982,
+          "midpoint": 0.009313073093832688
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.21983641271918833,
           "midpoint": -0.013377107445402107
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1978418688781947,
+          "midpoint": 0.017443464604417806
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.21386068578362014,
+          "midpoint": -0.005060501656401125
         }
       },
       {
         "layout": "top",
         "row": 41,
         "local_re": 20470.48712791606,
+        "local_pr": 5.921722008607259,
+        "local_friction_re": 583.0740223657305,
         "observed_midpoint": 0.19565102948609583,
         "observed_midpoint_band": 0.028115435154922052,
-        "radial_model_without_wall_midpoint": -0.16404277459100713,
+        "radial_model_without_wall_midpoint": -0.16404277459100736,
         "existing": {
           "profile_mae": 0.06079826820326335,
           "midpoint": 0.2600533128830846
         },
         "radial_model": {
-          "profile_mae": 0.20879453401477652,
-          "midpoint": -0.033951478673581094
+          "profile_mae": 0.20879453401477663,
+          "midpoint": -0.0339514786735811
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.23334217223553183,
           "midpoint": -0.0678660662750472
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20439589590463933,
+          "midpoint": -0.028146730524561108
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.22879925463008902,
+          "midpoint": -0.061870916889929566
         }
       },
       {
         "layout": "top",
         "row": 42,
         "local_re": 25328.97325810428,
+        "local_pr": 5.9578902482416956,
+        "local_friction_re": 702.4100998463985,
         "observed_midpoint": 0.16014999043315042,
         "observed_midpoint_band": 0.03360420628800712,
-        "radial_model_without_wall_midpoint": -0.1610294452683494,
+        "radial_model_without_wall_midpoint": -0.1610294452683485,
         "existing": {
           "profile_mae": 0.07675364812830607,
           "midpoint": 0.24353349715608225
         },
         "radial_model": {
-          "profile_mae": 0.2136148488638909,
-          "midpoint": -0.05971436954642115
+          "profile_mae": 0.21361484886389095,
+          "midpoint": -0.059714369546421155
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.24281142593554073,
           "midpoint": -0.09952877207956888
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21009729488631257,
+          "midpoint": -0.05529275616748579
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.23916171435585745,
+          "midpoint": -0.0949410347902913
         }
       },
       {
         "layout": "top",
         "row": 43,
         "local_re": 30291.744236338287,
+        "local_pr": 5.983297849421183,
+        "local_friction_re": 821.8026496518531,
         "observed_midpoint": 0.13057083042271556,
         "observed_midpoint_band": 0.039018611997209594,
-        "radial_model_without_wall_midpoint": -0.15887291669378034,
+        "radial_model_without_wall_midpoint": -0.1588729166937819,
         "existing": {
           "profile_mae": 0.0921975325674485,
           "midpoint": 0.23150281240758042
         },
         "radial_model": {
-          "profile_mae": 0.2173017919339058,
+          "profile_mae": 0.2173017919339087,
           "midpoint": -0.07770400682892369
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.24957307189405636,
+          "profile_mae": 0.24957307189405936,
           "midpoint": -0.12121189072634135
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21441182110623302,
+          "midpoint": -0.07424087074472055
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.24656643033449377,
+          "midpoint": -0.11760894471128731
         }
       },
       {
         "layout": "top",
         "row": 44,
         "local_re": 35452.37476366271,
+        "local_pr": 6.015990093032728,
+        "local_friction_re": 943.7980529387739,
         "observed_midpoint": 0.1101069206138708,
         "observed_midpoint_band": 0.044301405661680573,
-        "radial_model_without_wall_midpoint": -0.1569954547614092,
+        "radial_model_without_wall_midpoint": -0.15699545476140897,
         "existing": {
           "profile_mae": 0.10397935504702761,
           "midpoint": 0.2221301469559011
@@ -532,12 +928,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.25682722427340343,
           "midpoint": -0.13678483928706192
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21999168295589455,
+          "midpoint": -0.08809683653613586
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.25431000704970835,
+          "midpoint": -0.13390857482246496
         }
       },
       {
         "layout": "top",
         "row": 45,
         "local_re": 40223.49199997656,
+        "local_pr": 6.039909486141435,
+        "local_friction_re": 1054.957624178081,
         "observed_midpoint": 0.09728229195804554,
         "observed_midpoint_band": 0.04903775049336119,
         "radial_model_without_wall_midpoint": -0.15563097203245269,
@@ -552,12 +958,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2638863590181556,
           "midpoint": -0.14716375416289237
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.22601231253653695,
+          "midpoint": -0.09752225868001595
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.26171317118831766,
+          "midpoint": -0.14478243053679024
         }
       },
       {
         "layout": "top",
         "row": 46,
         "local_re": 41562.68344256317,
+        "local_pr": 6.047857079057718,
+        "local_friction_re": 1085.9104096029753,
         "observed_midpoint": 0.09502777558737781,
         "observed_midpoint_band": 0.05034965353602014,
         "radial_model_without_wall_midpoint": -0.15526426375085833,
@@ -572,15 +988,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2661799409318134,
           "midpoint": -0.1495583657624563
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.22807365198869026,
+          "midpoint": -0.09972085714849474
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.264090073178381,
+          "midpoint": -0.14729461161431023
         }
       },
       {
         "layout": "top",
         "row": 52,
         "local_re": 10254.354288814178,
+        "local_pr": 5.542665771949581,
+        "local_friction_re": 320.2787809109736,
         "observed_midpoint": 0.336144121471231,
         "observed_midpoint_band": 0.013089161744142576,
-        "radial_model_without_wall_midpoint": -0.1829636636295915,
+        "radial_model_without_wall_midpoint": -0.18296366362959104,
         "existing": {
           "profile_mae": 0.02937443758962613,
           "midpoint": 0.33383696776861604
@@ -592,75 +1018,115 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19798305672836575,
           "midpoint": 0.07694615411144948
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.18507104431579546,
+          "midpoint": 0.09573252860136774
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18960384303559105,
+          "midpoint": 0.08923509143581267
         }
       },
       {
         "layout": "top",
         "row": 53,
         "local_re": 15286.274506148562,
+        "local_pr": 5.736741104454005,
+        "local_friction_re": 452.22813052328297,
         "observed_midpoint": 0.24832631622835863,
         "observed_midpoint_band": 0.0188647553886435,
-        "radial_model_without_wall_midpoint": -0.17137983943882973,
+        "radial_model_without_wall_midpoint": -0.17137983943883084,
         "existing": {
           "profile_mae": 0.043208772861472844,
           "midpoint": 0.28694807322197724
         },
         "radial_model": {
-          "profile_mae": 0.2012603813354164,
-          "midpoint": 0.008860443181748565
+          "profile_mae": 0.20126038133541654,
+          "midpoint": 0.008860443181748567
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.22100383811552693,
           "midpoint": -0.018884496488028375
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.19536364623760624,
+          "midpoint": 0.01707297308538132
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2149420358902753,
+          "midpoint": -0.010442073482919605
         }
       },
       {
         "layout": "top",
         "row": 54,
         "local_re": 20392.914744091457,
+        "local_pr": 5.829972972488022,
+        "local_friction_re": 581.145483476162,
         "observed_midpoint": 0.1919900475352397,
         "observed_midpoint_band": 0.024285704476095186,
-        "radial_model_without_wall_midpoint": -0.16563582266769483,
+        "radial_model_without_wall_midpoint": -0.1656358226676946,
         "existing": {
           "profile_mae": 0.06187408759205879,
           "midpoint": 0.26021304259738903
         },
         "radial_model": {
-          "profile_mae": 0.20625968281491885,
+          "profile_mae": 0.20625968281491958,
           "midpoint": -0.03406896117077708
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.2337873530636099,
           "midpoint": -0.0721199389695719
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2018156424966598,
+          "midpoint": -0.02819646363821814
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.22917978392296395,
+          "midpoint": -0.0660313492017505
         }
       },
       {
         "layout": "top",
         "row": 55,
         "local_re": 25312.27582063064,
+        "local_pr": 5.885181924463898,
+        "local_friction_re": 702.004456030319,
         "observed_midpoint": 0.1553493793384837,
         "observed_midpoint_band": 0.029151262014936098,
-        "radial_model_without_wall_midpoint": -0.16222396643250248,
+        "radial_model_without_wall_midpoint": -0.16222396643250336,
         "existing": {
           "profile_mae": 0.0782324693565668,
           "midpoint": 0.24345474995103053
         },
         "radial_model": {
-          "profile_mae": 0.21145319672475157,
-          "midpoint": -0.060227796961683185
+          "profile_mae": 0.211453196724752,
+          "midpoint": -0.06022779696168322
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.24334359193558147,
           "midpoint": -0.10372769591077746
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2079142923848171,
+          "midpoint": -0.055776149002575125
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.23965949051477506,
+          "midpoint": -0.09909340207412015
         }
       },
       {
         "layout": "top",
         "row": 56,
         "local_re": 30308.1923225963,
+        "local_pr": 5.922257412421865,
+        "local_friction_re": 822.1947390658984,
         "observed_midpoint": 0.12729793255758504,
         "observed_midpoint_band": 0.03387728327494711,
-        "radial_model_without_wall_midpoint": -0.15984238438339604,
+        "radial_model_without_wall_midpoint": -0.1598423843833967,
         "existing": {
           "profile_mae": 0.09316020808759358,
           "midpoint": 0.23136879631581794
@@ -672,12 +1138,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.25019231596085767,
           "midpoint": -0.1250953252722651
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21258842136002107,
+          "midpoint": -0.07482351712939422
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.24716508379044883,
+          "midpoint": -0.12146632291415677
         }
       },
       {
         "layout": "top",
         "row": 57,
         "local_re": 35420.644132370966,
+        "local_pr": 5.955005814202744,
+        "local_friction_re": 943.0538480619281,
         "observed_midpoint": 0.10587054660242708,
         "observed_midpoint_band": 0.03846202126054647,
         "radial_model_without_wall_midpoint": -0.1579565940818275,
@@ -692,15 +1168,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.25673035927830057,
           "midpoint": -0.14017442026956167
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21772787894619317,
+          "midpoint": -0.08858122370455529
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2541929917916407,
+          "midpoint": -0.13727249462724975
         }
       },
       {
         "layout": "top",
         "row": 58,
         "local_re": 40242.24448337156,
+        "local_pr": 5.982878991818095,
+        "local_friction_re": 1055.3917661345408,
         "observed_midpoint": 0.09083785252541735,
         "observed_midpoint_band": 0.04269197174746017,
-        "radial_model_without_wall_midpoint": -0.15650510982525168,
+        "radial_model_without_wall_midpoint": -0.15650510982525145,
         "existing": {
           "profile_mae": 0.1145405900297336,
           "midpoint": 0.2153151170246737
@@ -712,12 +1198,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2629382414976053,
           "midpoint": -0.15040057670881818
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.22306429455621027,
+          "midpoint": -0.098104036124978
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.26075212260509817,
+          "midpoint": -0.1480038516201689
         }
       },
       {
         "layout": "top",
         "row": 59,
         "local_re": 41870.713699314474,
+        "local_pr": 5.989169394952229,
+        "local_friction_re": 1093.0155034574393,
         "observed_midpoint": 0.08659337132735109,
         "observed_midpoint_band": 0.044134835077478,
         "radial_model_without_wall_midpoint": -0.15610852379857598,
@@ -732,12 +1228,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2647339389428743,
           "midpoint": -0.1532336959172336
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2246403584298164,
+          "midpoint": -0.10078701489640647
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2626478304923727,
+          "midpoint": -0.15097794123047886
         }
       },
       {
         "layout": "top",
         "row": 65,
         "local_re": 10360.695433905305,
+        "local_pr": 5.2965709789794095,
+        "local_friction_re": 323.13461110072683,
         "observed_midpoint": 0.33281866712989944,
         "observed_midpoint_band": 0.011945452177385853,
         "radial_model_without_wall_midpoint": -0.18778309960376638,
@@ -752,12 +1258,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.20340401399270575,
           "midpoint": 0.06526951200704852
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.18422025805452438,
+          "midpoint": 0.09305029309797694
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19486650122991056,
+          "midpoint": 0.07778723999173778
         }
       },
       {
         "layout": "top",
         "row": 66,
         "local_re": 15436.490018228726,
+        "local_pr": 5.576448313019274,
+        "local_friction_re": 456.0821429789741,
         "observed_midpoint": 0.24457067211688738,
         "observed_midpoint_band": 0.017352215857273985,
         "radial_model_without_wall_midpoint": -0.17416459118211391,
@@ -772,35 +1288,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.22668779577661236,
           "midpoint": -0.028616985319728123
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1958767267541996,
+          "midpoint": 0.01459795535117176
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2205689925876516,
+          "midpoint": -0.02010192574956316
         }
       },
       {
         "layout": "top",
         "row": 67,
         "local_re": 20461.918081802334,
+        "local_pr": 5.714489849002099,
+        "local_friction_re": 582.861025114202,
         "observed_midpoint": 0.18889955233739694,
         "observed_midpoint_band": 0.022313057878046137,
-        "radial_model_without_wall_midpoint": -0.16759142160910345,
+        "radial_model_without_wall_midpoint": -0.16759142160910323,
         "existing": {
           "profile_mae": 0.06242780452329159,
           "midpoint": 0.2596824075313535
         },
         "radial_model": {
-          "profile_mae": 0.20722583938870023,
-          "midpoint": -0.03536708573656487
+          "profile_mae": 0.20722583938870012,
+          "midpoint": -0.035367085736564864
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.23906227244096775,
           "midpoint": -0.07938054368104107
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.20275834770636467,
+          "midpoint": -0.029463446281017998
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2344048676737115,
+          "midpoint": -0.07322594049439275
         }
       },
       {
         "layout": "top",
         "row": 68,
         "local_re": 25256.64313551983,
+        "local_pr": 5.79055512327623,
+        "local_friction_re": 700.6527223136837,
         "observed_midpoint": 0.1517116599305812,
         "observed_midpoint_band": 0.026740433686857346,
-        "radial_model_without_wall_midpoint": -0.1638263216774849,
+        "radial_model_without_wall_midpoint": -0.16382632167748468,
         "existing": {
           "profile_mae": 0.0783446569936539,
           "midpoint": 0.2434157635951788
@@ -812,15 +1348,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.24735206752742553,
           "midpoint": -0.10937522932035174
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.2081706674646071,
+          "midpoint": -0.05628239766485255
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.24361594434191072,
+          "midpoint": -0.10466964625712206
         }
       },
       {
         "layout": "top",
         "row": 69,
         "local_re": 30551.771217954516,
+        "local_pr": 5.848987985540494,
+        "local_friction_re": 827.9985754851837,
         "observed_midpoint": 0.12330854701454379,
         "observed_midpoint_band": 0.03135008589093542,
-        "radial_model_without_wall_midpoint": -0.16095741760668747,
+        "radial_model_without_wall_midpoint": -0.1609574176066877,
         "existing": {
           "profile_mae": 0.09319841055110362,
           "midpoint": 0.23070411690565754
@@ -832,12 +1378,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2551912202555585,
           "midpoint": -0.13115212111805752
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21416094753055503,
+          "midpoint": -0.07627898546984321
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2521632886931689,
+          "midpoint": -0.1275288068995173
         }
       },
       {
         "layout": "top",
         "row": 70,
         "local_re": 35347.99292835829,
+        "local_pr": 5.888612928965454,
+        "local_friction_re": 941.3496403424415,
         "observed_midpoint": 0.10323518072296864,
         "observed_midpoint_band": 0.0353419299886461,
         "radial_model_without_wall_midpoint": -0.15902875178617726,
@@ -852,15 +1408,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2614250653750384,
           "midpoint": -0.1447262004952765
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.21938620954623114,
+          "midpoint": -0.08906152751247634
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.25886010615232563,
+          "midpoint": -0.14178912560166437
         }
       },
       {
         "layout": "top",
         "row": 71,
         "local_re": 40490.98311790058,
+        "local_pr": 5.920319903799691,
+        "local_friction_re": 1061.1484152184537,
         "observed_midpoint": 0.08509713902108072,
         "observed_midpoint_band": 0.03952637207931648,
-        "radial_model_without_wall_midpoint": -0.15743473705491362,
+        "radial_model_without_wall_midpoint": -0.15743473705491406,
         "existing": {
           "profile_mae": 0.11526621170861989,
           "midpoint": 0.2149090637550478
@@ -872,32 +1438,52 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2666238972770514,
           "midpoint": -0.1551900184118653
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.22393117490072906,
+          "midpoint": -0.09917496906928913
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2644365587897605,
+          "midpoint": -0.15279549307844245
         }
       },
       {
         "layout": "top",
         "row": 72,
         "local_re": 42388.87374448353,
+        "local_pr": 5.930137902620065,
+        "local_friction_re": 1104.9555807779593,
         "observed_midpoint": 0.07942636228155558,
         "observed_midpoint_band": 0.040967535094462604,
-        "radial_model_without_wall_midpoint": -0.15693372003914474,
+        "radial_model_without_wall_midpoint": -0.15693372003914607,
         "existing": {
           "profile_mae": 0.11895380994545576,
           "midpoint": 0.21264490743091113
         },
         "radial_model": {
-          "profile_mae": 0.22749748177883491,
-          "midpoint": -0.10434903259916797
+          "profile_mae": 0.22749748177883708,
+          "midpoint": -0.104349032599168
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.2683806972817487,
+          "profile_mae": 0.2683806972817497,
           "midpoint": -0.1582818649394259
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.22552255738228544,
+          "midpoint": -0.10222141373241252
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2663093239698463,
+          "midpoint": -0.15605034005361534
         }
       },
       {
         "layout": "bottom",
         "row": 6,
         "local_re": 10408.254106927505,
+        "local_pr": 7.108917363737521,
+        "local_friction_re": 324.4107062022187,
         "observed_midpoint": 0.3446732138418937,
         "observed_midpoint_band": 0.016624900477859687,
         "radial_model_without_wall_midpoint": -0.15689203539882368,
@@ -912,55 +1498,85 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1579075951382583,
           "midpoint": 0.0758503398488341
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14819862969142275,
+          "midpoint": 0.08991709000120053
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.15033102781064278,
+          "midpoint": 0.08687573506359295
         }
       },
       {
         "layout": "bottom",
         "row": 7,
         "local_re": 15600.687436502445,
+        "local_pr": 7.268486713312088,
+        "local_friction_re": 460.29008220795134,
         "observed_midpoint": 0.25847041420702926,
         "observed_midpoint_band": 0.023913416350999472,
-        "radial_model_without_wall_midpoint": -0.14810250184033347,
+        "radial_model_without_wall_midpoint": -0.14810250184033258,
         "existing": {
           "profile_mae": 0.07619839666435667,
           "midpoint": 0.2789467735322949
         },
         "radial_model": {
-          "profile_mae": 0.14813070832572778,
-          "midpoint": 0.008208562772193288
+          "profile_mae": 0.14813070832572764,
+          "midpoint": 0.008208562772193286
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.16659964053094073,
           "midpoint": -0.017583065246300458
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14283484563425003,
+          "midpoint": 0.015489333363838377
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1611660584405567,
+          "midpoint": -0.010112957542295745
         }
       },
       {
         "layout": "bottom",
         "row": 8,
         "local_re": 20622.07329651878,
+        "local_pr": 7.341824617105262,
+        "local_friction_re": 586.8403386631053,
         "observed_midpoint": 0.20968271648051054,
         "observed_midpoint_band": 0.030288427618318462,
-        "radial_model_without_wall_midpoint": -0.1438814909259023,
+        "radial_model_without_wall_midpoint": -0.1438814909259032,
         "existing": {
           "profile_mae": 0.10245836418623164,
           "midpoint": 0.2541905109436376
         },
         "radial_model": {
-          "profile_mae": 0.14632178403583462,
-          "midpoint": -0.030067036807163505
+          "profile_mae": 0.14632178403583476,
+          "midpoint": -0.03006703680716352
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.1718598289868946,
           "midpoint": -0.06672445030427931
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1430617207055558,
+          "midpoint": -0.024841218068130794
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.16770190650867953,
+          "midpoint": -0.06131265823386859
         }
       },
       {
         "layout": "bottom",
         "row": 9,
         "local_re": 25775.175576231377,
+        "local_pr": 7.394922925498264,
+        "local_friction_re": 713.239567340433,
         "observed_midpoint": 0.17842119660041106,
         "observed_midpoint_band": 0.036318362027735474,
-        "radial_model_without_wall_midpoint": -0.1411236147203716,
+        "radial_model_without_wall_midpoint": -0.14112361472037183,
         "existing": {
           "profile_mae": 0.1217574032017444,
           "midpoint": 0.23768541851371508
@@ -972,15 +1588,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1774235119589866,
           "midpoint": -0.09758521968044813
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14900349886115005,
+          "midpoint": -0.05072066670912456
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17469853462283608,
+          "midpoint": -0.09352776756719287
         }
       },
       {
         "layout": "bottom",
         "row": 10,
         "local_re": 30691.835622466064,
+        "local_pr": 7.451263268038634,
+        "local_friction_re": 831.3337461310506,
         "observed_midpoint": 0.1540064402411659,
         "observed_midpoint_band": 0.04172687061700135,
-        "radial_model_without_wall_midpoint": -0.13905851830723837,
+        "radial_model_without_wall_midpoint": -0.13905851830723814,
         "existing": {
           "profile_mae": 0.13665213311283086,
           "midpoint": 0.2264966569303694
@@ -992,12 +1618,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18488833845345876,
           "midpoint": -0.11694135418456875
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15417564007315887,
+          "midpoint": -0.06719302935808157
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18259894624237305,
+          "midpoint": -0.11375935847916464
         }
       },
       {
         "layout": "bottom",
         "row": 11,
         "local_re": 34423.78506201287,
+        "local_pr": 7.4825889416138756,
+        "local_friction_re": 919.6383432216224,
         "observed_midpoint": 0.1414810356733295,
         "observed_midpoint_band": 0.045653188954417494,
         "radial_model_without_wall_midpoint": -0.13787319767520523,
@@ -1012,15 +1648,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19009943607941798,
           "midpoint": -0.1275680437448284
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15813208642367627,
+          "midpoint": -0.07639531031294908
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1880599425147563,
+          "midpoint": -0.12487333763713057
         }
       },
       {
         "layout": "bottom",
         "row": 15,
         "local_re": 10430.17827422391,
+        "local_pr": 6.907992841995163,
+        "local_friction_re": 324.998746314755,
         "observed_midpoint": 0.3455277672334755,
         "observed_midpoint_band": 0.014386266743047165,
-        "radial_model_without_wall_midpoint": -0.1596421839065667,
+        "radial_model_without_wall_midpoint": -0.15964218390656604,
         "existing": {
           "profile_mae": 0.045366493538955534,
           "midpoint": 0.3239175950780313
@@ -1032,12 +1678,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.16494629253022552,
           "midpoint": 0.0683854665194587
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15053446996223407,
+          "midpoint": 0.08916941565233012
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.15723636033587193,
+          "midpoint": 0.07960818373792776
         }
       },
       {
         "layout": "bottom",
         "row": 16,
         "local_re": 15633.307041626886,
+        "local_pr": 7.1372786987196095,
+        "local_friction_re": 461.1254435470595,
         "observed_midpoint": 0.25774023796930656,
         "observed_midpoint_band": 0.020718624152364966,
         "radial_model_without_wall_midpoint": -0.1497425403847472,
@@ -1052,15 +1708,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1714139427280994,
           "midpoint": -0.02381434329084482
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14378567589040467,
+          "midpoint": 0.014658872475485576
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.16591809397454038,
+          "midpoint": -0.01625743298347395
         }
       },
       {
         "layout": "bottom",
         "row": 17,
         "local_re": 20595.84600314369,
+        "local_pr": 7.243602029463116,
+        "local_friction_re": 586.1889101706619,
         "observed_midpoint": 0.20995709580740546,
         "observed_midpoint_band": 0.02616018020527422,
-        "radial_model_without_wall_midpoint": -0.145088934158224,
+        "radial_model_without_wall_midpoint": -0.14508893415822444,
         "existing": {
           "profile_mae": 0.1020301758545086,
           "midpoint": 0.2540788415744972
@@ -1072,15 +1738,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.17563333074698026,
           "midpoint": -0.07148390459561697
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14329714556142206,
+          "midpoint": -0.02518046973726532
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17142725802728584,
+          "midpoint": -0.066005281528536
         }
       },
       {
         "layout": "bottom",
         "row": 18,
         "local_re": 25833.435865226824,
+        "local_pr": 7.3079732632962635,
+        "local_friction_re": 714.6520845603955,
         "observed_midpoint": 0.17639252933206032,
         "observed_midpoint_band": 0.03142689035863865,
-        "radial_model_without_wall_midpoint": -0.14212891207154477,
+        "radial_model_without_wall_midpoint": -0.14212891207154388,
         "existing": {
           "profile_mae": 0.12236320916227784,
           "midpoint": 0.2373986822599361
@@ -1092,15 +1768,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1794002862654588,
           "midpoint": -0.10218655493502887
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1486689101423417,
+          "midpoint": -0.05146992794583819
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1766572831603872,
+          "midpoint": -0.09810251049853276
         }
       },
       {
         "layout": "bottom",
         "row": 19,
         "local_re": 31041.601927503572,
+        "local_pr": 7.3733636744092035,
+        "local_friction_re": 839.6553547530049,
         "observed_midpoint": 0.15514322452338342,
         "observed_midpoint_band": 0.036323014808913104,
-        "radial_model_without_wall_midpoint": -0.1398675212625924,
+        "radial_model_without_wall_midpoint": -0.13986752126259216,
         "existing": {
           "profile_mae": 0.13700148428652742,
           "midpoint": 0.22573666866791406
@@ -1112,15 +1798,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18780548671885364,
           "midpoint": -0.1219024057335237
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15494102086621647,
+          "midpoint": -0.06867876506423358
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18552381968447632,
+          "midpoint": -0.11874341964421116
         }
       },
       {
         "layout": "bottom",
         "row": 20,
         "local_re": 34727.2601433468,
+        "local_pr": 7.408955994381645,
+        "local_friction_re": 926.7740681898499,
         "observed_midpoint": 0.14307954642161153,
         "observed_midpoint_band": 0.039714721213525706,
-        "radial_model_without_wall_midpoint": -0.13864538121123027,
+        "radial_model_without_wall_midpoint": -0.13864538121122982,
         "existing": {
           "profile_mae": 0.1445857770369369,
           "midpoint": 0.21937449361130598
@@ -1132,15 +1828,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19394526333242745,
           "midpoint": -0.13189385619653407
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16000713389956964,
+          "midpoint": -0.07756582115790296
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19191032142074904,
+          "midpoint": -0.12921422190243945
         }
       },
       {
         "layout": "bottom",
         "row": 22,
         "local_re": 10692.78304313255,
+        "local_pr": 6.644437937727376,
+        "local_friction_re": 332.03110025523694,
         "observed_midpoint": 0.34477742064665823,
         "observed_midpoint_band": 0.013345784210919944,
-        "radial_model_without_wall_midpoint": -0.16298264178215094,
+        "radial_model_without_wall_midpoint": -0.16298264178215072,
         "existing": {
           "profile_mae": 0.044626912488386974,
           "midpoint": 0.3203145800360695
@@ -1152,15 +1858,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.17584417323062274,
           "midpoint": 0.05281105092205306
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1544057814404657,
+          "midpoint": 0.08358530089435308
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.16807854875181646,
+          "midpoint": 0.06409162320414559
         }
       },
       {
         "layout": "bottom",
         "row": 23,
         "local_re": 15623.856219609777,
+        "local_pr": 6.950892891557755,
+        "local_friction_re": 460.8834358240536,
         "observed_midpoint": 0.26264233561677597,
         "observed_midpoint_band": 0.018839918260542807,
-        "radial_model_without_wall_midpoint": -0.15220259459495145,
+        "radial_model_without_wall_midpoint": -0.152202594594951,
         "existing": {
           "profile_mae": 0.0722149212399487,
           "midpoint": 0.27815317607567075
@@ -1172,35 +1888,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1798651187738374,
           "midpoint": -0.03157158406369486
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14714000777891728,
+          "midpoint": 0.014042296753359364
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17426382501532844,
+          "midpoint": -0.0238632129536285
         }
       },
       {
         "layout": "bottom",
         "row": 24,
         "local_re": 20696.142773961015,
+        "local_pr": 7.108533910067257,
+        "local_friction_re": 588.6795764018186,
         "observed_midpoint": 0.21281458520638102,
         "observed_midpoint_band": 0.02392029309299344,
-        "radial_model_without_wall_midpoint": -0.14671957488500253,
+        "radial_model_without_wall_midpoint": -0.14671957488500276,
         "existing": {
           "profile_mae": 0.09892197761411144,
           "midpoint": 0.2534137944177926
         },
         "radial_model": {
-          "profile_mae": 0.14943063200768789,
+          "profile_mae": 0.14943063200768733,
           "midpoint": -0.03181135713007929
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.1837898139889027,
+          "profile_mae": 0.18378981398890212,
           "midpoint": -0.0790202835423
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14551838890481475,
+          "midpoint": -0.02652686496031081
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17954531221922357,
+          "midpoint": -0.0734940076392506
         }
       },
       {
         "layout": "bottom",
         "row": 25,
         "local_re": 26084.79686563133,
+        "local_pr": 7.20046910908718,
+        "local_friction_re": 720.7424493418788,
         "observed_midpoint": 0.18065250554359055,
         "observed_midpoint_band": 0.02889851063723633,
-        "radial_model_without_wall_midpoint": -0.14333640269408465,
+        "radial_model_without_wall_midpoint": -0.143336402694084,
         "existing": {
           "profile_mae": 0.11887135604819954,
           "midpoint": 0.23654228911246536
@@ -1212,15 +1948,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18756547434774495,
           "midpoint": -0.1092407948730416
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15184994660026593,
+          "midpoint": -0.05315309785404083
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18424579608173997,
+          "midpoint": -0.10515738491613086
         }
       },
       {
         "layout": "bottom",
         "row": 26,
         "local_re": 31025.14649450354,
+        "local_pr": 7.266117670044599,
+        "local_friction_re": 839.2640687170522,
         "observed_midpoint": 0.16013562450965768,
         "observed_midpoint_band": 0.033157046529031606,
-        "radial_model_without_wall_midpoint": -0.1411263043904527,
+        "radial_model_without_wall_midpoint": -0.14112630439045248,
         "existing": {
           "profile_mae": 0.13258458472289,
           "midpoint": 0.22564063750247512
@@ -1232,15 +1978,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1935411284961709,
           "midpoint": -0.12716774697784564
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15788155470044335,
+          "midpoint": -0.069345087981748
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1912341032083091,
+          "midpoint": -0.1239694735472472
         }
       },
       {
         "layout": "bottom",
         "row": 27,
         "local_re": 35058.48523435207,
+        "local_pr": 7.305157250114889,
+        "local_friction_re": 934.5549533136383,
         "observed_midpoint": 0.14676362047623911,
         "observed_midpoint_band": 0.036484114296896845,
-        "radial_model_without_wall_midpoint": -0.13977421296196524,
+        "radial_model_without_wall_midpoint": -0.13977421296196502,
         "existing": {
           "profile_mae": 0.14270320752592486,
           "midpoint": 0.21877802625472334
@@ -1252,12 +2008,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19857344309815317,
           "midpoint": -0.13760836312853345
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16196930691072273,
+          "midpoint": -0.07900104642924925
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19653704543785783,
+          "midpoint": -0.13493474888038437
         }
       },
       {
         "layout": "bottom",
         "row": 33,
         "local_re": 10114.972157593118,
+        "local_pr": 5.718100975689444,
+        "local_friction_re": 316.53036619004473,
         "observed_midpoint": 0.3617893843024131,
         "observed_midpoint_band": 0.015182371088507176,
         "radial_model_without_wall_midpoint": -0.1798755754735164,
@@ -1272,15 +2038,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.16217886960680944,
           "midpoint": 0.08741490427898348
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15428645507505337,
+          "midpoint": 0.09901340465480094
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.15388084958306741,
+          "midpoint": 0.09959491913485996
         }
       },
       {
         "layout": "bottom",
         "row": 34,
         "local_re": 15193.193371494546,
+        "local_pr": 5.8542350563671555,
+        "local_friction_re": 449.8378606665011,
         "observed_midpoint": 0.27174272875439726,
         "observed_midpoint_band": 0.021807621754197266,
-        "radial_model_without_wall_midpoint": -0.16939608836691766,
+        "radial_model_without_wall_midpoint": -0.16939608836691789,
         "existing": {
           "profile_mae": 0.06801435121591917,
           "midpoint": 0.2878064829259307
@@ -1292,15 +2068,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.17096661718181802,
           "midpoint": -0.011888052496166089
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14916655391984945,
+          "midpoint": 0.01867680874717573
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1649518228128646,
+          "midpoint": -0.0035074457180591634
         }
       },
       {
         "layout": "bottom",
         "row": 35,
         "local_re": 20246.599155580265,
+        "local_pr": 5.921079636267628,
+        "local_friction_re": 577.5057330712552,
         "observed_midpoint": 0.21865226862325823,
         "observed_midpoint_band": 0.02779020191429809,
-        "radial_model_without_wall_midpoint": -0.16419004734831932,
+        "radial_model_without_wall_midpoint": -0.1641900473483191,
         "existing": {
           "profile_mae": 0.09487189119443538,
           "midpoint": 0.26097071553202017
@@ -1312,15 +2098,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.17668413852766274,
           "midpoint": -0.06604427841647106
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.14796195933032585,
+          "midpoint": -0.026602799118611967
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1720940172487459,
+          "midpoint": -0.05997353236115717
         }
       },
       {
         "layout": "bottom",
         "row": 36,
         "local_re": 25190.10191886628,
+        "local_pr": 5.956967186074751,
+        "local_friction_re": 699.0355223528796,
         "observed_midpoint": 0.18425429237427518,
         "observed_midpoint_band": 0.03319657121211298,
-        "radial_model_without_wall_midpoint": -0.1611019106431515,
+        "radial_model_without_wall_midpoint": -0.1611019106431506,
         "existing": {
           "profile_mae": 0.11498951944224582,
           "midpoint": 0.24392905592480865
@@ -1332,32 +2128,52 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1798466521875821,
           "midpoint": -0.09879374416658021
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1514656615381886,
+          "midpoint": -0.05465690514659894
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17617599313696106,
+          "midpoint": -0.09417340913666011
         }
       },
       {
         "layout": "bottom",
         "row": 37,
         "local_re": 30339.230600579285,
+        "local_pr": 5.987434621444266,
+        "local_friction_re": 822.9345688240965,
         "observed_midpoint": 0.1604671805178598,
         "observed_midpoint_band": 0.03847746222680029,
-        "radial_model_without_wall_midpoint": -0.1587930761847396,
+        "radial_model_without_wall_midpoint": -0.1587930761847398,
         "existing": {
           "profile_mae": 0.13053086432527766,
           "midpoint": 0.2313911571629857
         },
         "radial_model": {
-          "profile_mae": 0.15965226965236626,
-          "midpoint": -0.07782133447873152
+          "profile_mae": 0.1596522696523663,
+          "midpoint": -0.07782133447873153
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.1859810446744885,
           "midpoint": -0.12136530526188388
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15723856465245378,
+          "midpoint": -0.07436663866781272
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18346982601750386,
+          "midpoint": -0.11777103977587774
         }
       },
       {
         "layout": "bottom",
         "row": 38,
         "local_re": 35283.247615772896,
+        "local_pr": 6.019268375564686,
+        "local_friction_re": 939.8305802459371,
         "observed_midpoint": 0.14350984209913153,
         "observed_midpoint_band": 0.043261134333624225,
         "radial_model_without_wall_midpoint": -0.15698393372025965,
@@ -1372,35 +2188,55 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19305598252175185,
           "midpoint": -0.136331932927553
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16284322123454023,
+          "midpoint": -0.08768066848334559
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19090050668894573,
+          "midpoint": -0.13343709307658427
         }
       },
       {
         "layout": "bottom",
         "row": 39,
         "local_re": 40296.77792607891,
+        "local_pr": 6.043174829906957,
+        "local_friction_re": 1056.654162358102,
         "observed_midpoint": 0.12869163669100558,
         "observed_midpoint_band": 0.0480166569935669,
-        "radial_model_without_wall_midpoint": -0.15556731557684556,
+        "radial_model_without_wall_midpoint": -0.15556731557684622,
         "existing": {
           "profile_mae": 0.15287159799864927,
           "midpoint": 0.21527697657009903
         },
         "radial_model": {
-          "profile_mae": 0.16890722105071113,
-          "midpoint": -0.0998999233412714
+          "profile_mae": 0.16890722105071124,
+          "midpoint": -0.09989992334127143
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.19836211427769876,
           "midpoint": -0.1472819767366699
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1671034868995606,
+          "midpoint": -0.09762344876276746
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1964806779410608,
+          "midpoint": -0.14490743501792622
         }
       },
       {
         "layout": "bottom",
         "row": 40,
         "local_re": 41578.410443221306,
+        "local_pr": 6.049264612098681,
+        "local_friction_re": 1086.273301025589,
         "observed_midpoint": 0.12604968563456606,
         "observed_midpoint_band": 0.049122869444892255,
-        "radial_model_without_wall_midpoint": -0.15524004494520094,
+        "radial_model_without_wall_midpoint": -0.15524004494520116,
         "existing": {
           "profile_mae": 0.1547398675190583,
           "midpoint": 0.2137024107961475
@@ -1412,55 +2248,85 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1998336415900369,
           "midpoint": -0.14957686219006044
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16862949279186915,
+          "midpoint": -0.09973470672385466
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19801270878509492,
+          "midpoint": -0.147314647429156
         }
       },
       {
         "layout": "bottom",
         "row": 46,
         "local_re": 10149.930531571828,
+        "local_pr": 5.541088600222357,
+        "local_friction_re": 317.47106954822215,
         "observed_midpoint": 0.36383865863695763,
         "observed_midpoint_band": 0.013113511193580979,
-        "radial_model_without_wall_midpoint": -0.1832428986304484,
+        "radial_model_without_wall_midpoint": -0.18324289863044818,
         "existing": {
           "profile_mae": 0.040271222384645575,
           "midpoint": 0.3351777579851839
         },
         "radial_model": {
-          "profile_mae": 0.16680742692863743,
-          "midpoint": 0.0856579509106371
+          "profile_mae": 0.1668074269286372,
+          "midpoint": 0.08565795091063706
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.17094356586822063,
           "midpoint": 0.07972460159347124
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1584248716531461,
+          "midpoint": 0.0979643796669699
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1625066145068561,
+          "midpoint": 0.0921108892392983
         }
       },
       {
         "layout": "bottom",
         "row": 47,
         "local_re": 15203.571358060826,
+        "local_pr": 5.7390693373784805,
+        "local_friction_re": 450.1044425522741,
         "observed_midpoint": 0.27373267552868685,
         "observed_midpoint_band": 0.018821923049626245,
-        "radial_model_without_wall_midpoint": -0.17142601117683154,
+        "radial_model_without_wall_midpoint": -0.17142601117683132,
         "existing": {
           "profile_mae": 0.06697719129144274,
           "midpoint": 0.28748141900061686
         },
         "radial_model": {
-          "profile_mae": 0.15799755902647167,
+          "profile_mae": 0.1579975590264711,
           "midpoint": 0.009763975832092268
         },
         "radial_modes_held_mean": {
-          "profile_mae": 0.17757595214887445,
+          "profile_mae": 0.17757595214887328,
           "midpoint": -0.01775666518900207
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15207116402160661,
+          "midpoint": 0.018024865283401557
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.171484850765431,
+          "midpoint": -0.009266189086070544
         }
       },
       {
         "layout": "bottom",
         "row": 48,
         "local_re": 20268.3084534491,
+        "local_pr": 5.833774752985959,
+        "local_friction_re": 578.0459545608204,
         "observed_midpoint": 0.22208784449536298,
         "observed_midpoint_band": 0.023974695052479726,
-        "radial_model_without_wall_midpoint": -0.16564809222636057,
+        "radial_model_without_wall_midpoint": -0.1656480922263608,
         "existing": {
           "profile_mae": 0.09370886778682805,
           "midpoint": 0.26070300467090396
@@ -1472,15 +2338,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18272995425837602,
           "midpoint": -0.07111064216740508
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15086714689166028,
+          "midpoint": -0.02731932924539481
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17809695973634293,
+          "midpoint": -0.06498126259518826
         }
       },
       {
         "layout": "bottom",
         "row": 49,
         "local_re": 25148.779662872323,
+        "local_pr": 5.8890988879867185,
+        "local_friction_re": 698.0310083388533,
         "observed_midpoint": 0.18776613730438024,
         "observed_midpoint_band": 0.028573562604415317,
-        "radial_model_without_wall_midpoint": -0.16222791157457217,
+        "radial_model_without_wall_midpoint": -0.16222791157457173,
         "existing": {
           "profile_mae": 0.1129487015177164,
           "midpoint": 0.243899334811532
@@ -1492,15 +2368,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18639054603252464,
           "midpoint": -0.10285956188700862
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15392394194337652,
+          "midpoint": -0.054999531385779704
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18268294501489377,
+          "midpoint": -0.09818866255947631
         }
       },
       {
         "layout": "bottom",
         "row": 50,
         "local_re": 30308.134869997102,
+        "local_pr": 5.928763586795229,
+        "local_friction_re": 822.1933695497956,
         "observed_midpoint": 0.16264056188296494,
         "observed_midpoint_band": 0.03314942311813555,
-        "radial_model_without_wall_midpoint": -0.15973782927557423,
+        "radial_model_without_wall_midpoint": -0.15973782927557445,
         "existing": {
           "profile_mae": 0.12896925723945915,
           "midpoint": 0.2313469194309342
@@ -1512,15 +2398,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1899099348663783,
           "midpoint": -0.12506391493397406
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15919285389906043,
+          "midpoint": -0.07478134879775548
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.1873784071423562,
+          "midpoint": -0.12143674668120512
         }
       },
       {
         "layout": "bottom",
         "row": 51,
         "local_re": 35381.159425553036,
+        "local_pr": 5.957153522487894,
+        "local_friction_re": 942.1276845424549,
         "observed_midpoint": 0.14320543376814507,
         "observed_midpoint_band": 0.03742453442922573,
-        "radial_model_without_wall_midpoint": -0.1579320137925222,
+        "radial_model_without_wall_midpoint": -0.15793201379252175,
         "existing": {
           "profile_mae": 0.14197410087187343,
           "midpoint": 0.22217996583110697
@@ -1532,32 +2428,52 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.19586603327612076,
           "midpoint": -0.14006365063352139
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16385098618448277,
+          "midpoint": -0.08847356501022645
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19370165197689113,
+          "midpoint": -0.1371576769746107
         }
       },
       {
         "layout": "bottom",
         "row": 52,
         "local_re": 40265.2253892374,
+        "local_pr": 5.985624751973777,
+        "local_friction_re": 1055.923772973465,
         "observed_midpoint": 0.13395692114920496,
         "observed_midpoint_band": 0.04119830389668718,
-        "radial_model_without_wall_midpoint": -0.15645821333793153,
+        "radial_model_without_wall_midpoint": -0.15645821333793197,
         "existing": {
           "profile_mae": 0.14963699861684304,
           "midpoint": 0.21527879328430588
         },
         "radial_model": {
-          "profile_mae": 0.17174784227483622,
-          "midpoint": -0.10041170354373272
+          "profile_mae": 0.17174784227483617,
+          "midpoint": -0.1004117035437327
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.20282696471274728,
           "midpoint": -0.15042628566048205
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16993560650322548,
+          "midpoint": -0.09812155326900754
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.20093236139222537,
+          "midpoint": -0.14803204624475078
         }
       },
       {
         "layout": "bottom",
         "row": 53,
         "local_re": 41839.978227023574,
+        "local_pr": 5.992671899769813,
+        "local_friction_re": 1092.306790755543,
         "observed_midpoint": 0.12845928591941458,
         "observed_midpoint_band": 0.04254358614561622,
         "radial_model_without_wall_midpoint": -0.15605998345339156,
@@ -1572,15 +2488,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2034392802029436,
           "midpoint": -0.153160048344221
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.17032531434176995,
+          "midpoint": -0.10070802935380906
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.2016184364454834,
+          "midpoint": -0.1509025857254646
         }
       },
       {
         "layout": "bottom",
         "row": 55,
         "local_re": 10312.067883340638,
+        "local_pr": 5.2955756467255135,
+        "local_friction_re": 321.82912789802424,
         "observed_midpoint": 0.3693991856632197,
         "observed_midpoint_band": 0.012003652974377573,
-        "radial_model_without_wall_midpoint": -0.18792015679348184,
+        "radial_model_without_wall_midpoint": -0.18792015679348206,
         "existing": {
           "profile_mae": 0.037831342911974396,
           "midpoint": 0.33280158220286554
@@ -1592,12 +2518,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.18534506774029189,
           "midpoint": 0.0665241372254479
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16632811002875944,
+          "midpoint": 0.09407585726833123
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17677889146659603,
+          "midpoint": 0.07908996488557227
         }
       },
       {
         "layout": "bottom",
         "row": 56,
         "local_re": 15486.508547066162,
+        "local_pr": 5.579781506964943,
+        "local_friction_re": 457.3645119469332,
         "observed_midpoint": 0.2726602339762062,
         "observed_midpoint_band": 0.01741174749216829,
         "radial_model_without_wall_midpoint": -0.17404922304409287,
@@ -1612,55 +2548,85 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1848756910275068,
           "midpoint": -0.029272022504571137
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15398770895281982,
+          "midpoint": 0.01404054850955908
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.17877497913153287,
+          "midpoint": -0.02078649614462037
         }
       },
       {
         "layout": "bottom",
         "row": 57,
         "local_re": 20299.932208589278,
+        "local_pr": 5.711139159321144,
+        "local_friction_re": 578.8327780468863,
         "observed_midpoint": 0.22139860665631683,
         "observed_midpoint_band": 0.021989417893806734,
-        "radial_model_without_wall_midpoint": -0.16775162464590787,
+        "radial_model_without_wall_midpoint": -0.1677516246459072,
         "existing": {
           "profile_mae": 0.09345412274781606,
           "midpoint": 0.2603465154968443
         },
         "radial_model": {
-          "profile_mae": 0.15576347456406592,
-          "midpoint": -0.0343130262182211
+          "profile_mae": 0.15576347456406583,
+          "midpoint": -0.03431302621822109
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.18743679439122693,
           "midpoint": -0.07812192321092061
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.1512607037519683,
+          "midpoint": -0.028353242513735253
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18274330624531696,
+          "midpoint": -0.0719097095903549
         }
       },
       {
         "layout": "bottom",
         "row": 58,
         "local_re": 25381.635029695793,
+        "local_pr": 5.792434017214838,
+        "local_friction_re": 703.6892668222723,
         "observed_midpoint": 0.18530273458544275,
         "observed_midpoint_band": 0.02647851852079016,
-        "radial_model_without_wall_midpoint": -0.1637418646804769,
+        "radial_model_without_wall_midpoint": -0.16374186468047713,
         "existing": {
           "profile_mae": 0.11456127532475763,
           "midpoint": 0.24306229635010654
         },
         "radial_model": {
-          "profile_mae": 0.15566478987115742,
-          "midpoint": -0.061319153022837955
+          "profile_mae": 0.1556647898711575,
+          "midpoint": -0.06131915302283797
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.189389434020945,
           "midpoint": -0.11000002401809066
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15274494111145948,
+          "midpoint": -0.05685041481904367
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18567384503779089,
+          "midpoint": -0.10532631253421294
         }
       },
       {
         "layout": "bottom",
         "row": 59,
         "local_re": 30773.261451828017,
+        "local_pr": 5.850871688907658,
+        "local_friction_re": 833.2719020780161,
         "observed_midpoint": 0.15924915951137666,
         "observed_midpoint_band": 0.030916253452744683,
-        "radial_model_without_wall_midpoint": -0.16085970183231635,
+        "radial_model_without_wall_midpoint": -0.16085970183231568,
         "existing": {
           "profile_mae": 0.13120071196043814,
           "midpoint": 0.23025644019611632
@@ -1672,12 +2638,22 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1918137232506367,
           "midpoint": -0.13188747209271254
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.15825140539327412,
+          "midpoint": -0.07696501113932468
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.18929816027845256,
+          "midpoint": -0.128302516448931
         }
       },
       {
         "layout": "bottom",
         "row": 60,
         "local_re": 35487.416492560995,
+        "local_pr": 5.887783487099814,
+        "local_friction_re": 944.6198360683883,
         "observed_midpoint": 0.1435606293592188,
         "observed_midpoint_band": 0.03453369120619691,
         "radial_model_without_wall_midpoint": -0.15900905218846484,
@@ -1692,15 +2668,25 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.1984552326945791,
           "midpoint": -0.1450677760514844
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16393356517692087,
+          "midpoint": -0.0893915354453443
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.19627879364714773,
+          "midpoint": -0.14214673748799875
         }
       },
       {
         "layout": "bottom",
         "row": 61,
         "local_re": 40387.46041095707,
+        "local_pr": 5.918179072388111,
+        "local_friction_re": 1058.7529893868625,
         "observed_midpoint": 0.1305150771097387,
         "observed_midpoint_band": 0.03811695280855272,
-        "radial_model_without_wall_midpoint": -0.1574881186234025,
+        "radial_model_without_wall_midpoint": -0.15748811862340362,
         "existing": {
           "profile_mae": 0.15165394228397125,
           "midpoint": 0.21504242055250739
@@ -1712,26 +2698,44 @@
         "radial_modes_held_mean": {
           "profile_mae": 0.2043278330129775,
           "midpoint": -0.1550204363949708
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.16913551673955055,
+          "midpoint": -0.09901205265908494
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.20242392856113758,
+          "midpoint": -0.1526154611359141
         }
       },
       {
         "layout": "bottom",
         "row": 62,
         "local_re": 42251.56854816135,
+        "local_pr": 5.928801559142437,
+        "local_friction_re": 1101.7930726933478,
         "observed_midpoint": 0.12671421842115543,
         "observed_midpoint_band": 0.03944202524215807,
-        "radial_model_without_wall_midpoint": -0.156978884721241,
+        "radial_model_without_wall_midpoint": -0.15697888472124166,
         "existing": {
           "profile_mae": 0.15440423983786303,
           "midpoint": 0.21280446815605897
         },
         "radial_model": {
-          "profile_mae": 0.1732357117039427,
-          "midpoint": -0.10415553875266852
+          "profile_mae": 0.1732357117039429,
+          "midpoint": -0.10415553875266857
         },
         "radial_modes_held_mean": {
           "profile_mae": 0.20689110517663786,
           "midpoint": -0.1580738401968934
+        },
+        "dns_ratio_model": {
+          "profile_mae": 0.17156621859476284,
+          "midpoint": -0.10201609769885393
+        },
+        "dns_ratio_held_mean": {
+          "profile_mae": 0.20507428960993043,
+          "midpoint": -0.15582992561230063
         }
       }
     ]

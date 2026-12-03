@@ -18,6 +18,24 @@ def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():
     assert fine.harmonic_w_m2_k == pytest.approx(tuple(n * conductivity / radius for n in range(1, 13)), rel=1e-13)
 
 
+def test_anisotropic_turbulence_keeps_mean_radial_and_changes_harmonic_response():
+    radius, conductivity, prandtl, re_tau = 0.02, 0.61, 4.0, 180.0
+    args = radius, conductivity, prandtl, re_tau, 12
+    isotropic = fully_developed_tube_angular_film(*args, eddy_diffusivity_law=lambda *_: (0.2, 0.2))
+    anisotropic = fully_developed_tube_angular_film(*args, eddy_diffusivity_law=lambda *_: (0.2, 0.9))
+    radial, tangent = 1 + 0.2 * prandtl, 1 + 0.9 * prandtl
+    exact = tuple(n * conductivity / radius * (radial * tangent)**0.5 for n in range(1, 13))
+    assert anisotropic.mean_w_m2_k == isotropic.mean_w_m2_k
+    assert anisotropic.harmonic_w_m2_k == pytest.approx(exact, rel=1e-13)
+
+
+def test_anisotropic_law_recovers_original_model_for_an_equal_diffusivity_ratio():
+    args = 0.015, 0.61, 4.0, 360.0, 12
+    reference = fully_developed_tube_angular_film(*args)
+    symmetric = fully_developed_tube_angular_film(*args, eddy_diffusivity_law=lambda x, y, scalar: (scalar, scalar))
+    assert symmetric == reference
+
+
 def test_wall_transmits_conservative_heat_with_the_supplied_fluid_modes():
     radius, bulk = 0.00855, 300.0
     film = fully_developed_tube_angular_film(radius, 0.61, 5.85, 600.0, 12)

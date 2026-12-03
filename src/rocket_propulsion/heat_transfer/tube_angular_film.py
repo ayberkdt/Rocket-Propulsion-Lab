@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import pairwise
 from math import expm1, fsum, log, sqrt, tanh
@@ -20,14 +21,18 @@ class TubeAngularFilm:
 def fully_developed_tube_angular_film(
     inner_radius_m: float, molecular_conductivity_w_m_k: float, molecular_prandtl: float,
     friction_reynolds: float, harmonics: int, *, radial_cells: int = 128,
+    eddy_diffusivity_law: Callable[[float, float, float], tuple[float, float]] | None = None,
 ) -> TubeAngularFilm:
     """Evaluate the mean and Fourier response to heat flux at the fluid wall.
 
     Pass zero to disable turbulent diffusivity and use the Poiseuille profile.
     For turbulent flow, supply u_tau R / nu from the independently specified wall shear.
     The model uses circular-pipe shear, van Driest damping and the Kays
-    turbulent Prandtl law. It assumes constant molecular properties and scalar
-    turbulent diffusivity, and represents fully developed forced convection.
+    turbulent Prandtl law. An optional law receives r/R, y+ and the Kays
+    eddy diffusivity divided by molecular viscosity, and returns the radial
+    and tangential eddy diffusivities in the same units. It applies in
+    turbulent flow. The model represents fully developed forced convection
+    with constant molecular properties.
     """
     radius = real(inner_radius_m, "inner_radius_m")
     conductivity = real(molecular_conductivity_w_m_k, "molecular_conductivity_w_m_k")
@@ -39,20 +44,34 @@ def fully_developed_tube_angular_film(
         raise InputError("Use positive radius, conductivity and Prandtl number with nonnegative friction Reynolds number.")
     if not (1 <= count <= 256 and 8 <= cells <= 4096):
         raise InputError("Use 1–256 harmonics and 8–4096 radial cells.")
+    if eddy_diffusivity_law is not None and not callable(eddy_diffusivity_law):
+        raise InputError("Supply a callable radial and tangential diffusivity law.", field="eddy_diffusivity_law")
 
     # Refine toward the wall, where the molecular layer controls resistance.
     faces = [1.0 - (1.0 - i / cells)**2 for i in range(cells + 1)]
     widths, centers, diffusivities, velocity_drops = [], [], [], []
+    angular_exponents = []
     for left, right in pairwise(faces):
         x = (left + right) / 2.0
         width = right - left
         distance = 1.0 - x
-        length_plus = 0.41 * distance * re_tau * (-expm1(-distance * re_tau / 26.0))
+        y_plus = distance * re_tau
+        length_plus = 0.41 * y_plus * (-expm1(-y_plus / 26.0))
         stress = x * length_plus**2
         eddy_viscosity_ratio = 2.0 * stress / (1.0 + sqrt(1.0 + 4.0 * stress))
         eddy_peclet = prandtl * eddy_viscosity_ratio
-        # k_eff/k = 1 + Pe_t/Pr_t with Pr_t = 0.85 + 0.7/Pe_t.
-        diffusivities.append(1.0 + eddy_peclet**2 / (0.85 * eddy_peclet + 0.7))
+        # alpha_t/nu = (nu_t/nu)/Pr_t with Pr_t = 0.85 + 0.7/Pe_t.
+        scalar_eddy = eddy_viscosity_ratio * eddy_peclet / (0.85 * eddy_peclet + 0.7)
+        radial_eddy = tangential_eddy = scalar_eddy
+        if eddy_diffusivity_law is not None and re_tau > 0.0:
+            field = "eddy_diffusivity_law"
+            radial_eddy, tangential_eddy = (real(value, field) for value in eddy_diffusivity_law(x, y_plus, scalar_eddy))
+            if min(radial_eddy, tangential_eddy) < 0.0:
+                raise InputError("Eddy diffusivities must be nonnegative.", field=field)
+        radial_diffusivity = 1.0 + prandtl * radial_eddy
+        tangential_diffusivity = 1.0 + prandtl * tangential_eddy
+        diffusivities.append(radial_diffusivity)
+        angular_exponents.append(sqrt(tangential_diffusivity / radial_diffusivity))
         velocity_drops.append(x * width / (1.0 + eddy_viscosity_ratio))
         centers.append(x)
         widths.append(width)
@@ -74,16 +93,17 @@ def fully_developed_tube_angular_film(
         mean_resistance += fraction**2 * width / (x * diffusivity)
         enclosed += mass
 
-    # Each constant-diffusivity ring has the exact r^n and r^-n solution.
-    # Propagate r k T'/T to avoid assembling the large powers explicitly.
-    shells = tuple((log(right / left), diffusivity) for left, right, diffusivity in
-                   zip(faces[1:-1], faces[2:], diffusivities[1:], strict=True))
+    # Each ring has powers of r with exponents +/- n sqrt(k_theta/k_r).
+    # Propagate r k_r T'/T across layers to preserve the radial heat flux.
+    shells = tuple((exponent * log(right / left), diffusivity * exponent)
+                   for left, right, diffusivity, exponent in
+                   zip(faces[1:-1], faces[2:], diffusivities[1:], angular_exponents[1:], strict=True))
     scale = conductivity / radius
     modes = []
     for order in range(1, count + 1):
-        response = order * diffusivities[0]
-        for span, diffusivity in shells:
-            equilibrium = order * diffusivity
+        response = order * diffusivities[0] * angular_exponents[0]
+        for span, admittance in shells:
+            equilibrium = order * admittance
             distance = tanh(order * span)
             response = equilibrium * (response + equilibrium * distance) / (equilibrium + response * distance)
         modes.append(scale * response)

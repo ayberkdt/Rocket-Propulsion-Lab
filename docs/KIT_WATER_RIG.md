@@ -336,6 +336,16 @@ some of the difference. The angular fluid closure remains a separate
 source of error for the radial model.
 [Independent and KIT forced-flow comparison](../verification/kit_water_angular_film/summary.md)
 
+A separate directional-transport check uses published radial and
+circumferential eddy diffusivities from fully developed pipe flow. Both
+fields improve reconstruction of the source DNS wall-temperature profile.
+Transferring their ratio in wall units to KIT only reduces the radial
+model's normalized angular MAE from 0.1854 to 0.1815, and 60 of 84
+unheated midpoints still fall below bulk. The comparison uses KIT's drawn
+nickel wall and prescribed heater geometry. The directional model is
+available in the verification solver.
+[Directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-turbulent-heat-transport)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

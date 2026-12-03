@@ -12,7 +12,7 @@ its reported expanded band in all 126 half-heated runs. Its
 smallest lower bound is +0.0385 in the workbook's normalization.
 [Schmidt–Sparrow experiment, Fig. 7](https://doi.org/10.1115/1.3450822) · [Experiment abstract](https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/) · [KIT workbook](https://doi.org/10.35097/1421)
 
-The candidate computes the mean transfer from a velocity-weighted
+The scalar candidate computes the mean transfer from a velocity-weighted
 radial energy balance and each angular film coefficient from the
 radial diffusion equation of its Fourier harmonic. It uses
 van Driest wall damping, the Kays turbulent Prandtl relation,
@@ -55,13 +55,72 @@ Doubling the radial mesh to 256 layers changes any normalized
 KIT sample by at most 0.00036. Doubling the harmonic count from 64
 to 128 changes it by less than 0.000001.
 
-The radial model is used here as a forced-flow comparison.
-Measurements in an air tube
-show distinct radial and tangential turbulent diffusivities near
-the wall, so the scalar assumption warrants a separate test.
-Those experiments establish the direction of the anisotropy in
-air. Quantitative transport of the result to water remains open.
+## Directional turbulent heat transport
+
+Separate radial and circumferential eddy diffusivities change the harmonic
+response. Radial diffusivity sets the mean film. Molecular diffusion contributes
+the same amount in both directions. Directional measurements in an air tube
+show a larger circumferential turbulent contribution near the wall.
 [Directional diffusivity measurements](https://doi.org/10.1016/0017-9310(72)90049-X)
+
+Antoranz et al. report both diffusivities for a constant-property pipe DNS at
+Pr = 4, bulk Re = 5,260 and friction Re = 180. The reference fixture samples
+the vector curves in their Fig. 8 for the two fields and in Fig. 9 for their
+ratio. At a wall distance of 2.7 wall units, the two figures give ratios of
+82.0 and 82.6. The ratio is interpolated in log coordinates and continued as
+the inverse wall distance below the first sample. For the absolute fields,
+the last resolved point is at r/R = 0.985. The radial field falls quadratically
+from there to the wall, and the circumferential field falls linearly. The
+fields share a common value at the axis.
+[Antoranz et al.](https://doi.org/10.1016/j.ijheatfluidflow.2015.05.007) · [Public preprint](https://e-archivo.uc3m.es/bitstreams/b4c1b8ee-f3c3-4831-8b08-e67c01ff6687/download) · [Reference samples](../../tests/reference_data/thermal_experiment/antoranz_pipe_dns.json)
+
+All four variants use the paper's half-sine wall flux. The wall temperatures
+at 16 angles in Fig. 5 of the same DNS case are a separate comparison output.
+Errors are in friction-temperature units. Centered MAE removes the mean
+temperature bias to isolate the angular shape. The largest temperature
+change between 128 and 256 radial layers is 0.025.
+
+| Fluid transport | Wall profile MAE | Centered MAE | Mean bias |
+| --- | ---: | ---: | ---: |
+| Scalar Kays | 2.879 | 2.813 | −0.529 |
+| Fig. 9 ratio applied to Kays | 5.162 | 5.222 | −0.485 |
+| Fig. 8 radial field in both directions | 3.549 | 3.753 | +1.632 |
+| Both Fig. 8 directional fields | 2.005 | 0.953 | +1.733 |
+
+The two published fields together reproduce the angular shape more closely
+and retain a mean temperature bias. At 2.7 wall units, the published radial
+eddy diffusivity is about 21 times the Kays value. Applying the large
+directional ratio to the smaller Kays eddy field yields a total
+circumferential-to-radial diffusivity ratio of only 1.24 at that location.
+
+The KIT runs have local Pr from 5.30 to 7.48 and friction Re from 317 to
+1,105. For this extrapolation only the Fig. 9 ratio is transferred in wall
+units, with an isotropic ratio at and beyond the DNS axis distance of 180.
+The absolute Fig. 8 fields are evaluated only at their source conditions.
+
+| KIT wall and fluid calculation | Full profile MAE | Unheated midpoint MAE | Midpoints below bulk | Midpoints in reported bands |
+| --- | ---: | ---: | ---: | ---: |
+| Directional ratio on the Kays mean and harmonics | 0.1815 | 0.2244 | 60/84 | 0/84 |
+| Directional ratio on the harmonics with existing KIT mean | 0.2085 | 0.2635 | 72/84 | 0/84 |
+
+The ratio changes the Kays full-profile MAE from 0.1854 to 0.1815. The
+existing KIT closure gives 0.0926. Radial refinement changes any normalized
+sample of the directional comparison by at most 0.00035. The independent
+Schmidt–Sparrow forced-flow sign check remains below bulk at the unheated
+midpoint for all three tested Reynolds numbers. The KIT replay retains the
+directional option as a verification model.
+
+## Criteria for the next comparison
+
+First evaluate the absolute radial and circumferential fields against a
+pipe-flow reference closer to the KIT Prandtl and friction Reynolds range.
+Use the independently reported wall flux and compare the mean wall
+temperature and the centered angular profile separately. Then replay the
+same 84 KIT runs with fixed geometry, power and bulk state. A replacement
+closure needs to reduce the full-profile MAE and correctly place the
+unheated midpoint relative to the measured bulk temperature and expanded
+bands. Keep the lower-Reynolds top/bottom comparisons separate because
+they also test buoyancy-driven circulation.
 
 Reproduce the calculation with `python scripts/kit_water_angular_film_vv.py`
 from the repository root with `src` and the root on `PYTHONPATH`.
