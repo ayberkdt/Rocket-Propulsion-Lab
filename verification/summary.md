@@ -1,6 +1,11 @@
 # Engineering reference verification
 
-Acceptance gate passed.
+Reference gate passed for the evaluated acceptance cases.
+
+Evidence recorded at `2026-11-28T22:59:10.081944+00:00`.
+The acceptance count is **342** (342 passed, 0 failed).
+The observation count is **196**. These cases report discrepancies without an acceptance verdict.
+Skipped cases (0) and calculation errors (0) are listed below when present.
 
 | Dataset | Passed | Failed | Error | Skipped | Observed | Worst error / tolerance |
 |---|---:|---:|---:|---:|---:|---:|
@@ -41,6 +46,6 @@ Acceptance gate passed.
 | janaf-oh-characterization | 0 | 0 | 0 | 0 | 5 | - |
 | coesa1976-geopotential | 39 | 0 | 0 | 0 | 0 | 0.9468 |
 
-Numeric comparisons executed: 1533.
+The run executed 1533 numerical comparisons.
 
-Largest observation is 60.70% in `nist-n2-compressed-acoustics-point-12` (`speed_of_sound_m_s`).
+Largest observational relative discrepancy is 60.70% in `nist-n2-compressed-acoustics-point-12` (`speed_of_sound_m_s`).

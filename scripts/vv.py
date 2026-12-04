@@ -336,10 +336,23 @@ def make_report(catalog: Catalog, *, require_external: bool = False) -> dict:
 
 
 def format_summary(report: dict) -> str:
+    counts = Counter(record["status"] for record in report["cases"])
+    acceptance_count = counts["pass"] + counts["fail"]
+    if not report["gate_passed"]:
+        verdict = "Reference gate failed. See the case outcomes and diagnostics below."
+    elif acceptance_count:
+        verdict = "Reference gate passed for the evaluated acceptance cases."
+    else:
+        verdict = "No acceptance case was evaluated."
     rows = [
         "# Engineering reference verification",
         "",
-        f"Acceptance gate {'passed' if report['gate_passed'] else 'failed'}.",
+        verdict,
+        "",
+        f"Evidence recorded at `{report['generated_at_utc']}`.",
+        f"The acceptance count is **{acceptance_count}** ({counts['pass']} passed, {counts['fail']} failed).",
+        f"The observation count is **{counts['observed']}**. These cases report discrepancies without an acceptance verdict.",
+        f"Skipped cases ({counts['skipped']}) and calculation errors ({counts['error']}) are listed below when present.",
         "",
         "| Dataset | Passed | Failed | Error | Skipped | Observed | Worst error / tolerance |",
         "|---|---:|---:|---:|---:|---:|---:|",
@@ -348,7 +361,7 @@ def format_summary(report: dict) -> str:
     for record in report["cases"]:
         datasets.setdefault(record["dataset"], []).append(record)
     for name, records in datasets.items():
-        counts = Counter(record["status"] for record in records)
+        dataset_counts = Counter(record["status"] for record in records)
         ratios = [
             metric["normalized_error"]
             for record in records for metric in record["metrics"].values()
@@ -356,10 +369,10 @@ def format_summary(report: dict) -> str:
         ]
         worst = f"{max(ratios):.4g}" if ratios else "-"
         rows.append(
-            f"| {name} | {counts['pass']} | {counts['fail']} | {counts['error']} | "
-            f"{counts['skipped']} | {counts['observed']} | {worst} |"
+            f"| {name} | {dataset_counts['pass']} | {dataset_counts['fail']} | {dataset_counts['error']} | "
+            f"{dataset_counts['skipped']} | {dataset_counts['observed']} | {worst} |"
         )
-    rows += ["", f"Numeric comparisons executed: {report['comparison_count']}.", ""]
+    rows += ["", f"The run executed {report['comparison_count']} numerical comparisons.", ""]
     observations = (
         (abs(metric["relative_error"]), record["id"], name)
         for record in report["cases"] if record["status"] == "observed"
@@ -369,7 +382,7 @@ def format_summary(report: dict) -> str:
     largest = max(observations, default=None)
     if largest is not None:
         error, case_id, name = largest
-        rows.append(f"Largest observation is {error:.2%} in `{case_id}` (`{name}`).")
+        rows.append(f"Largest observational relative discrepancy is {error:.2%} in `{case_id}` (`{name}`).")
         rows.append("")
     rows.extend(f"- {message}" for message in report["gate_errors"])
     for record in report["cases"]:
@@ -378,7 +391,7 @@ def format_summary(report: dict) -> str:
         elif record["status"] == "fail":
             failed = [name for name, metric in record["metrics"].items() if not metric["passed"]]
             rows.append(f"- {record['id']} failed {', '.join(failed)}.")
-    return "\n".join(rows) + "\n"
+    return "\n".join(rows).rstrip("\n") + "\n"
 
 
 def main() -> int:

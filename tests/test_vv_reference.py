@@ -120,7 +120,20 @@ class VerificationGateTests(unittest.TestCase):
         self.assertEqual(measurement["reference_coverage"], 0.95)
         self.assertIsNone(measurement["acceptance_limit"])
         self.assertIsNone(measurement["passed"])
-        self.assertIn("Largest observation", format_summary(report))
+        summary = format_summary(report)
+        self.assertIn("No acceptance case was evaluated.", summary)
+        self.assertIn("The observation count is **1**.", summary)
+        self.assertIn("Largest observational relative discrepancy", summary)
+
+    def test_acceptance_summary_keeps_large_observations_visible(self):
+        measurement = next(case for case in CATALOG.cases if case.dataset == "nist-n2-compressed-acoustics")
+        report = make_report(Catalog((self.local, measurement), {}))
+        summary = format_summary(report)
+        self.assertTrue(report["gate_passed"])
+        self.assertIn("Reference gate passed for the evaluated acceptance cases.", summary)
+        self.assertIn("The acceptance count is **1** (1 passed, 0 failed).", summary)
+        self.assertIn("The observation count is **1**.", summary)
+        self.assertIn(measurement.identifier, summary)
 
     def test_missing_external_provider_fails_only_the_strict_gate(self):
         catalog = Catalog((self.local, self.external), {})
