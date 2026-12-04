@@ -391,6 +391,13 @@ paired thermal closure. The KIT PM9 replay evaluates the option with
 two directional closures and reports the remaining angular error.
 [Momentum and thermal closure comparison](../verification/kit_water_angular_film/summary.md#smooth-pipe-momentum-near-the-kit-range)
 
+The `tube_thermal_entry_step` solver advances the mean and angular
+temperature modes from the start of heating. The independent entrance
+benchmark and the KIT PM9 replay quantify how much axial development
+changes the angular profile and where the model still misses the
+unheated-side measurements.
+[Thermal entrance and KIT comparison](../verification/kit_water_angular_film/summary.md#axial-development-of-the-angular-temperature-field)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

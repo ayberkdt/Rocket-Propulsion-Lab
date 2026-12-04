@@ -370,14 +370,64 @@ solver for evaluating candidate fluid models.
 Run `python scripts/pipe_momentum_profile_vv.py` with `src` and the
 repository root on `PYTHONPATH`.
 
+## Axial development of the angular temperature field
+
+The thermal entry solver advances each Fourier mode from a uniform fluid
+temperature at the start of heating. The radial finite-volume balance
+includes convection by the smooth-pipe velocity profile, radial and
+circumferential diffusion, and heat spreading in the annular solid wall.
+The mean mode conserves applied heat in the fluid enthalpy rise. The model
+uses fixed properties, a developed velocity profile and local solid
+conduction in each cross-section. Axial diffusion and buoyancy fall
+outside this formulation. Tests recover the exact fully developed laminar
+Nusselt numbers through order three and check the conjugate wall flux
+balance through order four.
+
+Figure 4 of the independent developing-flow simulation supplies local
+Nusselt curves and the distance to within 1% of the developed value.
+The archived fixture records the digitized vector curves and the 1%
+markers for both Reynolds numbers and Prandtl numbers. Each mode uses the
+wall-to-velocity-weighted temperature difference in the same angular slice.
+The table shows entrance lengths in bore radii. The Cess velocity profile
+is paired with Kays scalar diffusivity, separately published fully
+developed half-sine diffusivities, or published mode-specific thermal
+Prandtl profiles at Re = 5,300.
+[Developing-flow reference](https://doi.org/10.1088/1742-6596/3173/1/012040) · [Straub diffusivities](https://doi.org/10.35097/1167) · [Mode-specific thermal profiles](https://arxiv.org/abs/2610.12709)
+
+| Bulk Re at Pr = 0.71 | Mode | Reference | Kays | Straub | Mode-specific |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5,300 | 0 | 33.5 | 49.6 | 40.9 | 49.6 |
+| 5,300 | 1 | 117.9 | 191.8 | 113.8 | 131.9 |
+| 5,300 | 2 | 36.8 | 80.4 | 41.4 | 50.2 |
+| 19,000 | 1 | 76.8 | 192.6 | 135.4 | |
+
+At Re = 5,300 the Straub field reduces the sampled local Nusselt
+mean absolute relative error for mode one from 8.86% to 0.92%. At
+Re = 19,000 the same transfer procedure still overpredicts the 1%
+entrance length for mode one by 76%. Local Nusselt errors and the entry
+length test different properties of the developing field.
+
+In the 84-run KIT replay, PM9 is 131 bore radii downstream of the heating
+start. Geometry, heater powers and bulk properties stay fixed between the
+PM9 and developed comparisons, using Cess, wall-layer radial diffusivity
+and the published directional ratio. The first wall harmonic reaches
+97.5–99.1% of its developed amplitude at PM9. The normalized profile MAE
+falls from 0.2206 in the developed calculation to 0.2074 at PM9. Both
+calculations put the unheated midpoint below bulk in 72 runs and place
+zero midpoint predictions inside the reported bands. The maximum relative
+enthalpy balance residual is 1.9 × 10⁻¹³. Doubling the radial and angular
+resolutions changes the normalized profile by at most 0.00034 at the four
+checked flow extremes. [Entrance and KIT evidence](thermal_entry_evidence.json)
+
+Run `python scripts/kit_water_thermal_entry_vv.py <straub_archive.tar>`
+from the repository root with `src` and the root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-Use the independently checked momentum model with a water-side
-transport law. The uniform DNS constrains its mean radial response.
-The half-heated KIT replay still needs a physical account of the
-directional response. Evaluate the first angular modes along the
-heating entrance against an independently reported developing-flow
-reference before treating the PM9 section as fully developed.
+Keep the axial model fixed when testing directional water-side transport
+at KIT Prandtl numbers. Check measured wall-junction temperatures against
+reconstructed bore temperatures and verify the applied heater boundary
+condition before attributing the remaining error to the fluid closure.
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

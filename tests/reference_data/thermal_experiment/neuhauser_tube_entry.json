@@ -1,0 +1,229 @@
+{
+  "source": "https://doi.org/10.1088/1742-6596/3173/1/012040",
+  "pdf_sha256": "d97ebd23ee2418c917937a3a201beacdd42a3c548a12167d605211df21be9da3",
+  "public_pdf": "https://publikationen.bibliothek.kit.edu/1000191671/177623896",
+  "pdf_page": 8,
+  "figure": 4,
+  "cases": [
+    {
+      "bulk_reynolds": 5300,
+      "nominal_friction_reynolds": 180.0,
+      "prandtl": 0.025,
+      "modes": [
+        {
+          "order": 0,
+          "vector_curve": 4,
+          "reference_one_percent_entry_z_over_r": 15.0184,
+          "z_over_r_and_local_nusselt": [
+            [5, 7.48883],
+            [10, 6.71299],
+            [20, 6.4657],
+            [35, 6.44831],
+            [50, 6.4487],
+            [75, 6.44937],
+            [100, 6.44911],
+            [125, 6.44349],
+            [145, 6.44815]
+          ]
+        },
+        {
+          "order": 1,
+          "vector_curve": 5,
+          "reference_one_percent_entry_z_over_r": 55.9823,
+          "z_over_r_and_local_nusselt": [
+            [5, 7.71401],
+            [10, 6.81748],
+            [20, 6.12126],
+            [35, 5.72506],
+            [50, 5.59003],
+            [75, 5.52899],
+            [100, 5.52732],
+            [125, 5.51743],
+            [145, 5.52108]
+          ]
+        },
+        {
+          "order": 2,
+          "vector_curve": 6,
+          "reference_one_percent_entry_z_over_r": 17.5821,
+          "z_over_r_and_local_nusselt": [
+            [5, 8.42944],
+            [10, 7.71969],
+            [20, 7.39777],
+            [35, 7.35314],
+            [50, 7.34782],
+            [75, 7.34705],
+            [100, 7.34769],
+            [125, 7.34396],
+            [145, 7.3508]
+          ]
+        }
+      ]
+    },
+    {
+      "bulk_reynolds": 19000,
+      "nominal_friction_reynolds": 550.0,
+      "prandtl": 0.025,
+      "modes": [
+        {
+          "order": 0,
+          "vector_curve": 7,
+          "reference_one_percent_entry_z_over_r": 36.8298,
+          "z_over_r_and_local_nusselt": [
+            [5, 12.74162],
+            [10, 10.58435],
+            [20, 9.29686],
+            [35, 8.84343],
+            [50, 8.75892],
+            [75, 8.73896],
+            [100, 8.73102],
+            [125, 8.72019],
+            [145, 8.73864]
+          ]
+        },
+        {
+          "order": 1,
+          "vector_curve": 8,
+          "reference_one_percent_entry_z_over_r": 98.2386,
+          "z_over_r_and_local_nusselt": [
+            [5, 12.86089],
+            [10, 10.75434],
+            [20, 9.3849],
+            [35, 8.54547],
+            [50, 8.18307],
+            [75, 7.71471],
+            [100, 7.55401],
+            [125, 7.45103],
+            [145, 7.47194]
+          ]
+        },
+        {
+          "order": 2,
+          "vector_curve": 9,
+          "reference_one_percent_entry_z_over_r": 71.7852,
+          "z_over_r_and_local_nusselt": [
+            [5, 13.33454],
+            [10, 11.41491],
+            [20, 10.2003],
+            [35, 9.69108],
+            [50, 9.61386],
+            [75, 9.50787],
+            [100, 9.49477],
+            [125, 9.47553],
+            [145, 9.43106]
+          ]
+        }
+      ]
+    },
+    {
+      "bulk_reynolds": 5300,
+      "nominal_friction_reynolds": 180.0,
+      "prandtl": 0.71,
+      "modes": [
+        {
+          "order": 0,
+          "vector_curve": 27,
+          "reference_one_percent_entry_z_over_r": 33.4745,
+          "z_over_r_and_local_nusselt": [
+            [5, 23.93635],
+            [10, 21.03278],
+            [20, 19.30019],
+            [35, 18.6625],
+            [50, 18.54037],
+            [75, 18.50106],
+            [100, 18.49035],
+            [125, 18.46874],
+            [145, 18.49711]
+          ]
+        },
+        {
+          "order": 1,
+          "vector_curve": 28,
+          "reference_one_percent_entry_z_over_r": 117.8707,
+          "z_over_r_and_local_nusselt": [
+            [5, 24.06866],
+            [10, 21.2496],
+            [20, 19.55117],
+            [35, 18.70268],
+            [50, 18.29355],
+            [75, 17.85578],
+            [100, 17.70879],
+            [125, 17.60455],
+            [145, 17.55288]
+          ]
+        },
+        {
+          "order": 2,
+          "vector_curve": 29,
+          "reference_one_percent_entry_z_over_r": 36.8428,
+          "z_over_r_and_local_nusselt": [
+            [5, 24.4511],
+            [10, 21.84699],
+            [20, 20.34562],
+            [35, 19.75713],
+            [50, 19.58815],
+            [75, 19.50547],
+            [100, 19.45606],
+            [125, 19.47358],
+            [145, 19.49085]
+          ]
+        }
+      ]
+    },
+    {
+      "bulk_reynolds": 19000,
+      "nominal_friction_reynolds": 550.0,
+      "prandtl": 0.71,
+      "modes": [
+        {
+          "order": 0,
+          "vector_curve": 30,
+          "reference_one_percent_entry_z_over_r": 34.0741,
+          "z_over_r_and_local_nusselt": [
+            [5, 60.82811],
+            [10, 55.76893],
+            [20, 52.43382],
+            [35, 50.94731],
+            [50, 50.57867],
+            [75, 50.47818],
+            [100, 50.4922],
+            [125, 50.42279],
+            [145, 50.36946]
+          ]
+        },
+        {
+          "order": 1,
+          "vector_curve": 31,
+          "reference_one_percent_entry_z_over_r": 76.7732,
+          "z_over_r_and_local_nusselt": [
+            [5, 60.85892],
+            [10, 55.90855],
+            [20, 52.6693],
+            [35, 50.7672],
+            [50, 50.12102],
+            [75, 48.97049],
+            [100, 48.52105],
+            [125, 48.17814],
+            [145, 48.24317]
+          ]
+        },
+        {
+          "order": 2,
+          "vector_curve": 32,
+          "reference_one_percent_entry_z_over_r": 71.2147,
+          "z_over_r_and_local_nusselt": [
+            [5, 61.3506],
+            [10, 56.82614],
+            [20, 53.80358],
+            [35, 52.37767],
+            [50, 52.17586],
+            [75, 51.87907],
+            [100, 51.8973],
+            [125, 51.76674],
+            [145, 51.46858]
+          ]
+        }
+      ]
+    }
+  ]
+}
