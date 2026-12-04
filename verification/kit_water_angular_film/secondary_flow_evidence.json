@@ -1,0 +1,3447 @@
+{
+  "reference": "10.35097/1421",
+  "runs": [
+    {
+      "layout": "bottom",
+      "source_row": 33,
+      "local_re": 10114.972157593118,
+      "observed_midpoint": 0.3617893843024131,
+      "observed_midpoint_band": 0.015182371088507176,
+      "observed_first_mode": 0.738452287853019,
+      "forced": {
+        "profile_mae": 0.17174624131727284,
+        "centered_profile_mae": 0.17174624131727284,
+        "midpoint": 0.033484049956711226,
+        "first_mode": 1.0062056513676032
+      },
+      "buoyancy": {
+        "profile_mae": 0.16815463282013962,
+        "centered_profile_mae": 0.16815463282013962,
+        "midpoint": 0.037623670589633854,
+        "first_mode": 0.9996854573104168
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16796378627652914,
+        "centered_profile_mae": 0.16796378627652953,
+        "midpoint": 0.03783737235464679,
+        "first_mode": 0.9993325955493284
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0006708112413480986,
+          "maximum_secondary_speed_over_bulk_speed": 0.0013517650390774362,
+          "maximum_wall_mode_change_over_bore_excess": 0.004036845164857048,
+          "source_balance": 4.912905588651503e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0007061609129617451,
+          "maximum_secondary_speed_over_bulk_speed": 0.0014229988635645829,
+          "maximum_wall_mode_change_over_bore_excess": 0.004256014273321165,
+          "source_balance": 3.262498662157932e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 46,
+      "local_re": 10149.930531571828,
+      "observed_midpoint": 0.36383865863695763,
+      "observed_midpoint_band": 0.013113511193580979,
+      "observed_first_mode": 0.7339367173579564,
+      "forced": {
+        "profile_mae": 0.17482218306666472,
+        "centered_profile_mae": 0.17482218306666472,
+        "midpoint": 0.0323437917387731,
+        "first_mode": 1.0073068101803204
+      },
+      "buoyancy": {
+        "profile_mae": 0.16876230027090222,
+        "centered_profile_mae": 0.16876230027090214,
+        "midpoint": 0.03898352526504473,
+        "first_mode": 0.9968475744430529
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16834082448602458,
+        "centered_profile_mae": 0.16834082448602428,
+        "midpoint": 0.039455929121106244,
+        "first_mode": 0.9960679022434792
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0010470964631139306,
+          "maximum_secondary_speed_over_bulk_speed": 0.002161850815303588,
+          "maximum_wall_mode_change_over_bore_excess": 0.006484936970677149,
+          "source_balance": 2.3626925951609304e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.001126271806687979,
+          "maximum_secondary_speed_over_bulk_speed": 0.0023253173984572307,
+          "maximum_wall_mode_change_over_bore_excess": 0.006970715781548675,
+          "source_balance": 5.099857958828187e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 39,
+      "local_re": 10245.34974803337,
+      "observed_midpoint": 0.34111164751072304,
+      "observed_midpoint_band": 0.015156328581054765,
+      "observed_first_mode": 0.700672069178772,
+      "forced": {
+        "profile_mae": 0.2048781732319392,
+        "centered_profile_mae": 0.2048781732319383,
+        "midpoint": 0.030361738196094494,
+        "first_mode": 1.0095650664706286
+      },
+      "buoyancy": {
+        "profile_mae": 0.2092570235260313,
+        "centered_profile_mae": 0.2092570235260308,
+        "midpoint": 0.026368770537516753,
+        "first_mode": 1.0158658455823097
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.20949273286255876,
+        "centered_profile_mae": 0.2094927328625587,
+        "midpoint": 0.0261657501666972,
+        "first_mode": 1.016201666192033
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0006536468993380106,
+          "maximum_secondary_speed_over_bulk_speed": 0.0012994062886138888,
+          "maximum_wall_mode_change_over_bore_excess": 0.0038779071244602068,
+          "source_balance": 7.8416129726619e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0006874487520910174,
+          "maximum_secondary_speed_over_bulk_speed": 0.001366602109596962,
+          "maximum_wall_mode_change_over_bore_excess": 0.004084210988845471,
+          "source_balance": 2.2583422286508895e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 52,
+      "local_re": 10254.354288814178,
+      "observed_midpoint": 0.336144121471231,
+      "observed_midpoint_band": 0.013089161744142576,
+      "observed_first_mode": 0.7062783690180585,
+      "forced": {
+        "profile_mae": 0.2010922781966008,
+        "centered_profile_mae": 0.20109227819659978,
+        "midpoint": 0.029855220262731942,
+        "first_mode": 1.0099821158047524
+      },
+      "buoyancy": {
+        "profile_mae": 0.20820034715545024,
+        "centered_profile_mae": 0.2082003471554495,
+        "midpoint": 0.023370600968280635,
+        "first_mode": 1.0202120337287195
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.20873111960633658,
+        "centered_profile_mae": 0.20873111960633584,
+        "midpoint": 0.02291279432994917,
+        "first_mode": 1.02096853587087
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0010265979096963718,
+          "maximum_secondary_speed_over_bulk_speed": 0.0020974190880473265,
+          "maximum_wall_mode_change_over_bore_excess": 0.006288174957792408,
+          "source_balance": 3.472268904437272e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0011032271518076943,
+          "maximum_secondary_speed_over_bulk_speed": 0.002253978568237992,
+          "maximum_wall_mode_change_over_bore_excess": 0.006751590847446362,
+          "source_balance": 1.6409531752059787e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 55,
+      "local_re": 10312.067883340638,
+      "observed_midpoint": 0.3693991856632197,
+      "observed_midpoint_band": 0.012003652974377573,
+      "observed_first_mode": 0.7264683951509476,
+      "forced": {
+        "profile_mae": 0.18248158271361806,
+        "centered_profile_mae": 0.18248158271361758,
+        "midpoint": 0.028042671847782946,
+        "first_mode": 1.0117461399430214
+      },
+      "buoyancy": {
+        "profile_mae": 0.172097870650135,
+        "centered_profile_mae": 0.1720978706501353,
+        "midpoint": 0.038988846135572366,
+        "first_mode": 0.9945203663974487
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.17116867002052863,
+        "centered_profile_mae": 0.17116867002052916,
+        "midpoint": 0.040031925457052725,
+        "first_mode": 0.9928014020334142
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0016672641600691644,
+          "maximum_secondary_speed_over_bulk_speed": 0.0035262457817496827,
+          "maximum_wall_mode_change_over_bore_excess": 0.010694303891742344,
+          "source_balance": 2.9456396303378536e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0018442535676480077,
+          "maximum_secondary_speed_over_bulk_speed": 0.003900576476810855,
+          "maximum_wall_mode_change_over_bore_excess": 0.011769878229099567,
+          "source_balance": 1.3642704605194843e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 65,
+      "local_re": 10360.695433905305,
+      "observed_midpoint": 0.33281866712989944,
+      "observed_midpoint_band": 0.011945452177385853,
+      "observed_first_mode": 0.7096653519324716,
+      "forced": {
+        "profile_mae": 0.2003502171172722,
+        "centered_profile_mae": 0.20035021711727244,
+        "midpoint": 0.02689982288639746,
+        "first_mode": 1.012974692625577
+      },
+      "buoyancy": {
+        "profile_mae": 0.212300018108412,
+        "centered_profile_mae": 0.21230001810841223,
+        "midpoint": 0.01597258047124094,
+        "first_mode": 1.0301820346567994
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21351195794468522,
+        "centered_profile_mae": 0.21351195794468555,
+        "midpoint": 0.014923777673954811,
+        "first_mode": 1.0319106177089177
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0016518644256094622,
+          "maximum_secondary_speed_over_bulk_speed": 0.0034767019179223336,
+          "maximum_wall_mode_change_over_bore_excess": 0.010541870075917639,
+          "source_balance": 1.1939410337278008e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0018261386658750133,
+          "maximum_secondary_speed_over_bulk_speed": 0.00384349932331603,
+          "maximum_wall_mode_change_over_bore_excess": 0.011594192861819444,
+          "source_balance": 1.383177183170056e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 6,
+      "local_re": 10408.254106927505,
+      "observed_midpoint": 0.3446732138418937,
+      "observed_midpoint_band": 0.016624900477859687,
+      "observed_first_mode": 0.7630910691788662,
+      "forced": {
+        "profile_mae": 0.16435002604895504,
+        "centered_profile_mae": 0.16435002604895513,
+        "midpoint": 0.022648493283519696,
+        "first_mode": 1.01869383342955
+      },
+      "buoyancy": {
+        "profile_mae": 0.16307060808757967,
+        "centered_profile_mae": 0.16307060808758075,
+        "midpoint": 0.024086492372998095,
+        "first_mode": 1.016340869974676
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1630018480575035,
+        "centered_profile_mae": 0.16300184805750445,
+        "midpoint": 0.024161422254549685,
+        "first_mode": 1.016211832283392
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0003215795291173279,
+          "maximum_secondary_speed_over_bulk_speed": 0.0005199240931031478,
+          "maximum_wall_mode_change_over_bore_excess": 0.0014503972651162213,
+          "source_balance": 5.63206440662718e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0003403189599147325,
+          "maximum_secondary_speed_over_bulk_speed": 0.0005502216732673846,
+          "maximum_wall_mode_change_over_bore_excess": 0.0015300882621423412,
+          "source_balance": 4.05024797185624e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 10,
+      "local_re": 10408.771734704413,
+      "observed_midpoint": 0.32914873292678,
+      "observed_midpoint_band": 0.016581067017138514,
+      "observed_first_mode": 0.7128410620248502,
+      "forced": {
+        "profile_mae": 0.20453562580280063,
+        "centered_profile_mae": 0.20453562580280124,
+        "midpoint": 0.022618372058011153,
+        "first_mode": 1.0187301676453264
+      },
+      "buoyancy": {
+        "profile_mae": 0.20617769333288655,
+        "centered_profile_mae": 0.20617769333288763,
+        "midpoint": 0.021185664838630866,
+        "first_mode": 1.021075450966135
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2062688691418255,
+        "centered_profile_mae": 0.20626886914182568,
+        "midpoint": 0.021110851762019517,
+        "first_mode": 1.0212043292678352
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0003205026328800369,
+          "maximum_secondary_speed_over_bulk_speed": 0.0005176827073312723,
+          "maximum_wall_mode_change_over_bore_excess": 0.001443127469889194,
+          "source_balance": 2.3570594732726108e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0003391783786034061,
+          "maximum_secondary_speed_over_bulk_speed": 0.0005478481712484531,
+          "maximum_wall_mode_change_over_bore_excess": 0.0015224339903830793,
+          "source_balance": 2.260064491147787e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 15,
+      "local_re": 10430.17827422391,
+      "observed_midpoint": 0.3455277672334755,
+      "observed_midpoint_band": 0.014386266743047165,
+      "observed_first_mode": 0.7603385103755472,
+      "forced": {
+        "profile_mae": 0.1663818401651563,
+        "centered_profile_mae": 0.1663818401651563,
+        "midpoint": 0.021888518728292783,
+        "first_mode": 1.0194030238094394
+      },
+      "buoyancy": {
+        "profile_mae": 0.16415672210704224,
+        "centered_profile_mae": 0.1641567221070426,
+        "midpoint": 0.024213791862212754,
+        "first_mode": 1.0155947415857536
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16400275195206038,
+        "centered_profile_mae": 0.16400275195206016,
+        "midpoint": 0.02438181563865889,
+        "first_mode": 1.0153053401309207
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0005104078043606577,
+          "maximum_secondary_speed_over_bulk_speed": 0.0008445109548730568,
+          "maximum_wall_mode_change_over_bore_excess": 0.0023498758263840454,
+          "source_balance": 2.906232069587141e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0005516226494581239,
+          "maximum_secondary_speed_over_bulk_speed": 0.000912704246376123,
+          "maximum_wall_mode_change_over_bore_excess": 0.0025289030752498934,
+          "source_balance": 3.917219941186249e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 21,
+      "local_re": 10438.205637400572,
+      "observed_midpoint": 0.32697626002590297,
+      "observed_midpoint_band": 0.01437613770428503,
+      "observed_first_mode": 0.7149846925273304,
+      "forced": {
+        "profile_mae": 0.20339334880701276,
+        "centered_profile_mae": 0.2033933488070136,
+        "midpoint": 0.021691064030560942,
+        "first_mode": 1.0196197222781027
+      },
+      "buoyancy": {
+        "profile_mae": 0.2060486372560641,
+        "centered_profile_mae": 0.20604863725606515,
+        "midpoint": 0.01937583017708688,
+        "first_mode": 1.023412323654443
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.20625290667649354,
+        "centered_profile_mae": 0.20625290667649457,
+        "midpoint": 0.019208168678739368,
+        "first_mode": 1.0237011269762768
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0005078852104407871,
+          "maximum_secondary_speed_over_bulk_speed": 0.0008388932969066497,
+          "maximum_wall_mode_change_over_bore_excess": 0.0023334492959682204,
+          "source_balance": 1.6712309269703446e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0005488572595416926,
+          "maximum_secondary_speed_over_bulk_speed": 0.0009065683869559336,
+          "maximum_wall_mode_change_over_bore_excess": 0.0025110521519574225,
+          "source_balance": 4.730719057815951e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 28,
+      "local_re": 10563.792256178776,
+      "observed_midpoint": 0.3240241079429343,
+      "observed_midpoint_band": 0.013151115697975934,
+      "observed_first_mode": 0.7182016064945749,
+      "forced": {
+        "profile_mae": 0.20316752692599208,
+        "centered_profile_mae": 0.20316752692599188,
+        "midpoint": 0.018508420262254334,
+        "first_mode": 1.0228877870761894
+      },
+      "buoyancy": {
+        "profile_mae": 0.20763807065841716,
+        "centered_profile_mae": 0.207638070658417,
+        "midpoint": 0.014609091976005373,
+        "first_mode": 1.0292748995204448
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.20810385740649864,
+        "centered_profile_mae": 0.2081038574064982,
+        "midpoint": 0.014226286245258646,
+        "first_mode": 1.0299337507041646
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0008282249536086252,
+          "maximum_secondary_speed_over_bulk_speed": 0.0014014511668517823,
+          "maximum_wall_mode_change_over_bore_excess": 0.003923272397354313,
+          "source_balance": 5.3557838774099266e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0009190019580236767,
+          "maximum_secondary_speed_over_bulk_speed": 0.00155505622089716,
+          "maximum_wall_mode_change_over_bore_excess": 0.00432736292792997,
+          "source_balance": 3.9620407584687223e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 22,
+      "local_re": 10692.78304313255,
+      "observed_midpoint": 0.34477742064665823,
+      "observed_midpoint_band": 0.013345784210919944,
+      "observed_first_mode": 0.760926952548582,
+      "forced": {
+        "profile_mae": 0.17002743394925365,
+        "centered_profile_mae": 0.17002743394925365,
+        "midpoint": 0.015684569131875183,
+        "first_mode": 1.0259320223536545
+      },
+      "buoyancy": {
+        "profile_mae": 0.16652020383476082,
+        "centered_profile_mae": 0.16652020383476127,
+        "midpoint": 0.019406998492372818,
+        "first_mode": 1.0198236531602882
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16619351705295476,
+        "centered_profile_mae": 0.1661935170529552,
+        "midpoint": 0.01976329998623088,
+        "first_mode": 1.0192090636943714
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0008066070529026751,
+          "maximum_secondary_speed_over_bulk_speed": 0.0013471428464992003,
+          "maximum_wall_mode_change_over_bore_excess": 0.0037657367808343017,
+          "source_balance": 6.300934848048143e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.000893385205246299,
+          "maximum_secondary_speed_over_bulk_speed": 0.0014920740949199058,
+          "maximum_wall_mode_change_over_bore_excess": 0.004145989398633011,
+          "source_balance": 3.089131781595795e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 34,
+      "local_re": 15193.193371494546,
+      "observed_midpoint": 0.27174272875439726,
+      "observed_midpoint_band": 0.021807621754197266,
+      "observed_first_mode": 0.8541445509234568,
+      "forced": {
+        "profile_mae": 0.16474107666150362,
+        "centered_profile_mae": 0.16474107666150473,
+        "midpoint": -0.05992471912566784,
+        "first_mode": 1.1066930813291078
+      },
+      "buoyancy": {
+        "profile_mae": 0.16371068031871636,
+        "centered_profile_mae": 0.16371068031871705,
+        "midpoint": -0.05879711548579118,
+        "first_mode": 1.1047948185599095
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16368325006945159,
+        "centered_profile_mae": 0.163683250069452,
+        "midpoint": -0.05876795236663298,
+        "first_mode": 1.1047432327309685
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00029699428219208087,
+          "maximum_secondary_speed_over_bulk_speed": 0.0003902662106631501,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011367903141142732,
+          "source_balance": 6.035815998448269e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0003060425297053452,
+          "maximum_secondary_speed_over_bulk_speed": 0.0004021560869398258,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011677233213252085,
+          "source_balance": 2.0676536004600283e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 47,
+      "local_re": 15203.571358060826,
+      "observed_midpoint": 0.27373267552868685,
+      "observed_midpoint_band": 0.018821923049626245,
+      "observed_first_mode": 0.8510497250391439,
+      "forced": {
+        "profile_mae": 0.1667795259178478,
+        "centered_profile_mae": 0.1667795259178478,
+        "midpoint": -0.06059356361865811,
+        "first_mode": 1.1073247698938817
+      },
+      "buoyancy": {
+        "profile_mae": 0.1649416241991764,
+        "centered_profile_mae": 0.1649416241991764,
+        "midpoint": -0.05884049214594456,
+        "first_mode": 1.1043787249032713
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16487232796810428,
+        "centered_profile_mae": 0.16487232796810428,
+        "midpoint": -0.058777392239178425,
+        "first_mode": 1.1042673355297314
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00044911277613079607,
+          "maximum_secondary_speed_over_bulk_speed": 0.0006001703409404485,
+          "maximum_wall_mode_change_over_bore_excess": 0.0017648514027465093,
+          "source_balance": 5.0080196505618266e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0004682082542865574,
+          "maximum_secondary_speed_over_bulk_speed": 0.000625688518654962,
+          "maximum_wall_mode_change_over_bore_excess": 0.0018317028784497213,
+          "source_balance": 8.101229233923326e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 53,
+      "local_re": 15286.274506148562,
+      "observed_midpoint": 0.24832631622835863,
+      "observed_midpoint_band": 0.0188647553886435,
+      "observed_first_mode": 0.8007922595029936,
+      "forced": {
+        "profile_mae": 0.20960461553541215,
+        "centered_profile_mae": 0.20960461553541204,
+        "midpoint": -0.06175582817976963,
+        "first_mode": 1.1085681913435432
+      },
+      "buoyancy": {
+        "profile_mae": 0.2116577347890688,
+        "centered_profile_mae": 0.2116577347890691,
+        "midpoint": -0.06348799127601083,
+        "first_mode": 1.1114813708327778
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2117355932453944,
+        "centered_profile_mae": 0.21173559324539432,
+        "midpoint": -0.06354986500952294,
+        "first_mode": 1.1115906678014267
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0004451630788581025,
+          "maximum_secondary_speed_over_bulk_speed": 0.0005918852354530238,
+          "maximum_wall_mode_change_over_bore_excess": 0.0017408697551060134,
+          "source_balance": 0.0
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0004639155814733923,
+          "maximum_secondary_speed_over_bulk_speed": 0.0006168184115247128,
+          "maximum_wall_mode_change_over_bore_excess": 0.0018061623909237374,
+          "source_balance": 1.64151674858533e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 40,
+      "local_re": 15300.99808075476,
+      "observed_midpoint": 0.25140553705115587,
+      "observed_midpoint_band": 0.02181258206889841,
+      "observed_first_mode": 0.7975405621680022,
+      "forced": {
+        "profile_mae": 0.21199657303641015,
+        "centered_profile_mae": 0.21199657303640945,
+        "midpoint": -0.06143862526756691,
+        "first_mode": 1.1083162028907443
+      },
+      "buoyancy": {
+        "profile_mae": 0.21330915752912263,
+        "centered_profile_mae": 0.21330915752912252,
+        "midpoint": -0.0625428088286423,
+        "first_mode": 1.110177298370531
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21334480694978603,
+        "centered_profile_mae": 0.21334480694978533,
+        "midpoint": -0.06257104403663513,
+        "first_mode": 1.1102272997724532
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0002928789205995487,
+          "maximum_secondary_speed_over_bulk_speed": 0.00038203814550762983,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011125139979387352,
+          "source_balance": 8.004071863543162e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00030169437884373484,
+          "maximum_secondary_speed_over_bulk_speed": 0.00039353723636918644,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011424014040733264,
+          "source_balance": 1.8083243404859057e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 66,
+      "local_re": 15436.490018228726,
+      "observed_midpoint": 0.24457067211688738,
+      "observed_midpoint_band": 0.017352215857273985,
+      "observed_first_mode": 0.8026323316463445,
+      "forced": {
+        "profile_mae": 0.2102020395735195,
+        "centered_profile_mae": 0.2102020395735197,
+        "midpoint": -0.06460650735468,
+        "first_mode": 1.1114994037118016
+      },
+      "buoyancy": {
+        "profile_mae": 0.2134158066025469,
+        "centered_profile_mae": 0.21341580660254736,
+        "midpoint": -0.06731636302940984,
+        "first_mode": 1.1160594858517379
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21358173970718963,
+        "centered_profile_mae": 0.21358173970719044,
+        "midpoint": -0.06744828221620164,
+        "first_mode": 1.1162924665292067
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0006823251130357506,
+          "maximum_secondary_speed_over_bulk_speed": 0.0009211067966507786,
+          "maximum_wall_mode_change_over_bore_excess": 0.0027222686677226423,
+          "source_balance": 2.836912781158308e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0007214949783493705,
+          "maximum_secondary_speed_over_bulk_speed": 0.0009739842717355635,
+          "maximum_wall_mode_change_over_bore_excess": 0.0028612265453937225,
+          "source_balance": 1.486439128800751e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 56,
+      "local_re": 15486.508547066162,
+      "observed_midpoint": 0.2726602339762062,
+      "observed_midpoint_band": 0.01741174749216829,
+      "observed_first_mode": 0.8527867706050505,
+      "forced": {
+        "profile_mae": 0.16869393439502034,
+        "centered_profile_mae": 0.16869393439502034,
+        "midpoint": -0.06529760201743066,
+        "first_mode": 1.112242015423763
+      },
+      "buoyancy": {
+        "profile_mae": 0.1658916137385666,
+        "centered_profile_mae": 0.1658916137385666,
+        "midpoint": -0.06262884999319777,
+        "first_mode": 1.1077484400515507
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1657501355366868,
+        "centered_profile_mae": 0.1657501355366868,
+        "midpoint": -0.06250012894084887,
+        "first_mode": 1.10752093548864
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0006770685524572322,
+          "maximum_secondary_speed_over_bulk_speed": 0.0009105788550533977,
+          "maximum_wall_mode_change_over_bore_excess": 0.0026906447209737085,
+          "source_balance": 2.346061494306645e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0007157269458872142,
+          "maximum_secondary_speed_over_bulk_speed": 0.00096256992080283,
+          "maximum_wall_mode_change_over_bore_excess": 0.0028272062840739923,
+          "source_balance": 1.753202709768432e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 11,
+      "local_re": 15591.666850462214,
+      "observed_midpoint": 0.24130724618660784,
+      "observed_midpoint_band": 0.024014135038804865,
+      "observed_first_mode": 0.8090385120626717,
+      "forced": {
+        "profile_mae": 0.2101892285405864,
+        "centered_profile_mae": 0.21018922854058747,
+        "midpoint": -0.06556974457906305,
+        "first_mode": 1.1135823787815509
+      },
+      "buoyancy": {
+        "profile_mae": 0.21065694248288985,
+        "centered_profile_mae": 0.2106569424828903,
+        "midpoint": -0.06594614630137682,
+        "first_mode": 1.1142405197536955
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21066976578348612,
+        "centered_profile_mae": 0.21066976578348656,
+        "midpoint": -0.06595581558370447,
+        "first_mode": 1.114258356329387
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00014024093669653826,
+          "maximum_secondary_speed_over_bulk_speed": 0.0001484258700539775,
+          "maximum_wall_mode_change_over_bore_excess": 0.00039366573001733664,
+          "source_balance": 1.1532533321786067e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001444377603148191,
+          "maximum_secondary_speed_over_bulk_speed": 0.00015286763443233674,
+          "maximum_wall_mode_change_over_bore_excess": 0.00040434231364819544,
+          "source_balance": 1.128903864380831e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 29,
+      "local_re": 15594.872460458479,
+      "observed_midpoint": 0.23688296983930446,
+      "observed_midpoint_band": 0.018985870146926643,
+      "observed_first_mode": 0.8114788419245896,
+      "forced": {
+        "profile_mae": 0.20872111360477644,
+        "centered_profile_mae": 0.2087211136047773,
+        "midpoint": -0.0667243711441545,
+        "first_mode": 1.1146453850296032
+      },
+      "buoyancy": {
+        "profile_mae": 0.20991947328751664,
+        "centered_profile_mae": 0.20991947328751748,
+        "midpoint": -0.06769292853598897,
+        "first_mode": 1.1163336646977755
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2099828994897318,
+        "centered_profile_mae": 0.20998289948973237,
+        "midpoint": -0.06774102621807113,
+        "first_mode": 1.1164220269868654
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0003408300037648127,
+          "maximum_secondary_speed_over_bulk_speed": 0.0003753487263780624,
+          "maximum_wall_mode_change_over_bore_excess": 0.0010098258442013362,
+          "source_balance": 2.4595846546595532e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0003605943777208685,
+          "maximum_secondary_speed_over_bulk_speed": 0.0003971148048046096,
+          "maximum_wall_mode_change_over_bore_excess": 0.0010627112693464536,
+          "source_balance": 4.1309754296693144e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 7,
+      "local_re": 15600.687436502445,
+      "observed_midpoint": 0.25847041420702926,
+      "observed_midpoint_band": 0.023913416350999472,
+      "observed_first_mode": 0.8750835530779535,
+      "forced": {
+        "profile_mae": 0.156589587973673,
+        "centered_profile_mae": 0.156589587973673,
+        "midpoint": -0.06568711222380451,
+        "first_mode": 1.1137074533353502
+      },
+      "buoyancy": {
+        "profile_mae": 0.15618022526933795,
+        "centered_profile_mae": 0.15618022526933795,
+        "midpoint": -0.06531138441801439,
+        "first_mode": 1.1130504373482228
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1561691830004907,
+        "centered_profile_mae": 0.1561691830004907,
+        "midpoint": -0.06530174809402027,
+        "first_mode": 1.113032659701207
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00014012948850380537,
+          "maximum_secondary_speed_over_bulk_speed": 0.0001482312210039207,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003931604567583729,
+          "source_balance": 6.927700159627279e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001443186107363871,
+          "maximum_secondary_speed_over_bulk_speed": 0.00015266254170665343,
+          "maximum_wall_mode_change_over_bore_excess": 0.0004038113881674191,
+          "source_balance": 1.1302646912956489e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 22,
+      "local_re": 15616.257806942522,
+      "observed_midpoint": 0.2368729935327794,
+      "observed_midpoint_band": 0.020853253380727778,
+      "observed_first_mode": 0.813038132790491,
+      "forced": {
+        "profile_mae": 0.20784287283785755,
+        "centered_profile_mae": 0.20784287283785752,
+        "midpoint": -0.06634501122244922,
+        "first_mode": 1.1143421148556711
+      },
+      "buoyancy": {
+        "profile_mae": 0.20857648077356863,
+        "centered_profile_mae": 0.20857648077356863,
+        "midpoint": -0.06693668620967036,
+        "first_mode": 1.1153750206599677
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.20860437124546807,
+        "centered_profile_mae": 0.20860437124546763,
+        "midpoint": -0.06695776864089786,
+        "first_mode": 1.1154138453493456
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00021417521861905454,
+          "maximum_secondary_speed_over_bulk_speed": 0.00022999810141159782,
+          "maximum_wall_mode_change_over_bore_excess": 0.0006175289868109001,
+          "source_balance": 3.505585798925232e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00022310647432806618,
+          "maximum_secondary_speed_over_bulk_speed": 0.00023958918234775342,
+          "maximum_wall_mode_change_over_bore_excess": 0.0006407580137080067,
+          "source_balance": 2.7228236057906784e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 23,
+      "local_re": 15623.856219609777,
+      "observed_midpoint": 0.26264233561677597,
+      "observed_midpoint_band": 0.018839918260542807,
+      "observed_first_mode": 0.8691128581119877,
+      "forced": {
+        "profile_mae": 0.16084028928402497,
+        "centered_profile_mae": 0.16084028928402497,
+        "midpoint": -0.06710225917424516,
+        "first_mode": 1.1150515902212323
+      },
+      "buoyancy": {
+        "profile_mae": 0.1597991813291486,
+        "centered_profile_mae": 0.1597991813291486,
+        "midpoint": -0.06614338893401142,
+        "first_mode": 1.113379534572252
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1597451176558683,
+        "centered_profile_mae": 0.1597451176558683,
+        "midpoint": -0.0660959927201002,
+        "first_mode": 1.113292419524153
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00033884487837498504,
+          "maximum_secondary_speed_over_bulk_speed": 0.0003722438819760459,
+          "maximum_wall_mode_change_over_bore_excess": 0.001001194446657946,
+          "source_balance": 1.2393955866698118e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00035843279850412545,
+          "maximum_secondary_speed_over_bulk_speed": 0.00039376252928060624,
+          "maximum_wall_mode_change_over_bore_excess": 0.0010534547117983376,
+          "source_balance": 2.379300160783372e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 16,
+      "local_re": 15633.307041626886,
+      "observed_midpoint": 0.25774023796930656,
+      "observed_midpoint_band": 0.020718624152364966,
+      "observed_first_mode": 0.8744555979673224,
+      "forced": {
+        "profile_mae": 0.15743694106449552,
+        "centered_profile_mae": 0.15743694106449552,
+        "midpoint": -0.06656665640467511,
+        "first_mode": 1.114579019665414
+      },
+      "buoyancy": {
+        "profile_mae": 0.1567959690038715,
+        "centered_profile_mae": 0.1567959690038715,
+        "midpoint": -0.06597754836162083,
+        "first_mode": 1.113550404920422
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15677202072536398,
+        "centered_profile_mae": 0.15677202072536398,
+        "midpoint": -0.06595661648155506,
+        "first_mode": 1.1135118488179234
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0002136855241228592,
+          "maximum_secondary_speed_over_bulk_speed": 0.0002292098428473209,
+          "maximum_wall_mode_change_over_bore_excess": 0.000615371005711989,
+          "source_balance": 2.461786634377189e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00022257939177977947,
+          "maximum_secondary_speed_over_bulk_speed": 0.00023874985271142143,
+          "maximum_wall_mode_change_over_bore_excess": 0.0006384720983247575,
+          "source_balance": 1.3658596130381885e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 35,
+      "local_re": 20246.599155580265,
+      "observed_midpoint": 0.21865226862325823,
+      "observed_midpoint_band": 0.02779020191429809,
+      "observed_first_mode": 0.9246235195728904,
+      "forced": {
+        "profile_mae": 0.16134339618828625,
+        "centered_profile_mae": 0.16134339618828625,
+        "midpoint": -0.11714509381262193,
+        "first_mode": 1.1675559151580088
+      },
+      "buoyancy": {
+        "profile_mae": 0.16083775628924515,
+        "centered_profile_mae": 0.16083775628924515,
+        "midpoint": -0.11668534653488756,
+        "first_mode": 1.1667469471136198
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16082973824078783,
+        "centered_profile_mae": 0.1608297382407878,
+        "midpoint": -0.1166783869530311,
+        "first_mode": 1.1667340829377233
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0001681315137952041,
+          "maximum_secondary_speed_over_bulk_speed": 0.00016414010350167404,
+          "maximum_wall_mode_change_over_bore_excess": 0.00047586087371526587,
+          "source_balance": 8.781666655506783e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001712189249104498,
+          "maximum_secondary_speed_over_bulk_speed": 0.0001671542200617969,
+          "maximum_wall_mode_change_over_bore_excess": 0.0004834351778757921,
+          "source_balance": 0.0
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 48,
+      "local_re": 20268.3084534491,
+      "observed_midpoint": 0.22208784449536298,
+      "observed_midpoint_band": 0.023974695052479726,
+      "observed_first_mode": 0.9216519100762931,
+      "forced": {
+        "profile_mae": 0.16346223614466107,
+        "centered_profile_mae": 0.16346223614466107,
+        "midpoint": -0.11788458724628346,
+        "first_mode": 1.168288669273554
+      },
+      "buoyancy": {
+        "profile_mae": 0.16269343013934054,
+        "centered_profile_mae": 0.16269343013934054,
+        "midpoint": -0.11718516190338962,
+        "first_mode": 1.1670586709459365
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16267649645217228,
+        "centered_profile_mae": 0.16267649645217228,
+        "midpoint": -0.11717045095128997,
+        "first_mode": 1.1670315032455818
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00025124510060922845,
+          "maximum_secondary_speed_over_bulk_speed": 0.0002482456414756708,
+          "maximum_wall_mode_change_over_bore_excess": 0.0007234395497800702,
+          "source_balance": 1.902321556472359e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00025765739595463556,
+          "maximum_secondary_speed_over_bulk_speed": 0.0002545813844115216,
+          "maximum_wall_mode_change_over_bore_excess": 0.0007394357042088583,
+          "source_balance": 1.2458061983737626e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 57,
+      "local_re": 20299.932208589278,
+      "observed_midpoint": 0.22139860665631683,
+      "observed_midpoint_band": 0.021989417893806734,
+      "observed_first_mode": 0.9215670153596435,
+      "forced": {
+        "profile_mae": 0.1639189272838265,
+        "centered_profile_mae": 0.1639189272838265,
+        "midpoint": -0.1189549736747958,
+        "first_mode": 1.1693494208002326
+      },
+      "buoyancy": {
+        "profile_mae": 0.16272030154151632,
+        "centered_profile_mae": 0.16272030154151632,
+        "midpoint": -0.11786265871741969,
+        "first_mode": 1.167431286888971
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16268368855460713,
+        "centered_profile_mae": 0.16268368855460713,
+        "midpoint": -0.11783078204537757,
+        "first_mode": 1.1673725275176006
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0003818888505037367,
+          "maximum_secondary_speed_over_bulk_speed": 0.0003838611920607481,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011283990137900097,
+          "source_balance": 1.744427829949333e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0003954268123277512,
+          "maximum_secondary_speed_over_bulk_speed": 0.00039746907340366846,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011630162807223822,
+          "source_balance": 1.985481031314445e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 54,
+      "local_re": 20392.914744091457,
+      "observed_midpoint": 0.1919900475352397,
+      "observed_midpoint_band": 0.024285704476095186,
+      "observed_first_mode": 0.8629344792840645,
+      "forced": {
+        "profile_mae": 0.21423508926916565,
+        "centered_profile_mae": 0.2142350892691659,
+        "midpoint": -0.11903352083315262,
+        "first_mode": 1.1694928951722616
+      },
+      "buoyancy": {
+        "profile_mae": 0.215099454752877,
+        "centered_profile_mae": 0.21509945475287726,
+        "midpoint": -0.11972329387189304,
+        "first_mode": 1.1707068263492624
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21511854799494268,
+        "centered_profile_mae": 0.21511854799494395,
+        "midpoint": -0.11973764231453038,
+        "first_mode": 1.1707333426796394
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00024890190389668845,
+          "maximum_secondary_speed_over_bulk_speed": 0.00024456814496845393,
+          "maximum_wall_mode_change_over_bore_excess": 0.0007131265289063132,
+          "source_balance": 9.641879799902861e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0002551834637651783,
+          "maximum_secondary_speed_over_bulk_speed": 0.00025074033337076725,
+          "maximum_wall_mode_change_over_bore_excess": 0.0007287068039530342,
+          "source_balance": 2.842033822241087e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 67,
+      "local_re": 20461.918081802334,
+      "observed_midpoint": 0.18889955233739694,
+      "observed_midpoint_band": 0.022313057878046137,
+      "observed_first_mode": 0.8625344884857712,
+      "forced": {
+        "profile_mae": 0.21524371625937547,
+        "centered_profile_mae": 0.21524371625937555,
+        "midpoint": -0.1204285349450931,
+        "first_mode": 1.1708982548826958
+      },
+      "buoyancy": {
+        "profile_mae": 0.21657735447944976,
+        "centered_profile_mae": 0.21657735447944956,
+        "midpoint": -0.12149439477992736,
+        "first_mode": 1.1727721521746262
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21661809056301334,
+        "centered_profile_mae": 0.21661809056301315,
+        "midpoint": -0.12152507057220396,
+        "first_mode": 1.172828761093904
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00037558731084222493,
+          "maximum_secondary_speed_over_bulk_speed": 0.000374344892415116,
+          "maximum_wall_mode_change_over_bore_excess": 0.001100438686627835,
+          "source_balance": 4.4638310001910885e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00038871037991187183,
+          "maximum_secondary_speed_over_bulk_speed": 0.00038742455122472036,
+          "maximum_wall_mode_change_over_bore_excess": 0.0011336855840586744,
+          "source_balance": 5.808558700272453e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 41,
+      "local_re": 20470.48712791606,
+      "observed_midpoint": 0.19565102948609583,
+      "observed_midpoint_band": 0.028115435154922052,
+      "observed_first_mode": 0.8602318638332509,
+      "forced": {
+        "profile_mae": 0.21671809607083672,
+        "centered_profile_mae": 0.21671809607083692,
+        "midpoint": -0.11919012714382521,
+        "first_mode": 1.1697019869391025
+      },
+      "buoyancy": {
+        "profile_mae": 0.21727684088998342,
+        "centered_profile_mae": 0.21727684088998359,
+        "midpoint": -0.119635289481586,
+        "first_mode": 1.1704865082147673
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21728564190649202,
+        "centered_profile_mae": 0.21728564190649147,
+        "midpoint": -0.11964188965220482,
+        "first_mode": 1.170498726336619
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.000164651173768029,
+          "maximum_secondary_speed_over_bulk_speed": 0.00015896913486465933,
+          "maximum_wall_mode_change_over_bore_excess": 0.0004609448558389131,
+          "source_balance": 0.0
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00016761411186754513,
+          "maximum_secondary_speed_over_bulk_speed": 0.0001618298232858741,
+          "maximum_wall_mode_change_over_bore_excess": 0.000468126412856738,
+          "source_balance": 2.7486971427487677e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 17,
+      "local_re": 20595.84600314369,
+      "observed_midpoint": 0.20995709580740546,
+      "observed_midpoint_band": 0.02616018020527422,
+      "observed_first_mode": 0.9408023389697274,
+      "forced": {
+        "profile_mae": 0.15313843653746415,
+        "centered_profile_mae": 0.15313843653746345,
+        "midpoint": -0.11853812321365556,
+        "first_mode": 1.1694913991876539
+      },
+      "buoyancy": {
+        "profile_mae": 0.15282796205339222,
+        "centered_profile_mae": 0.15282796205339153,
+        "midpoint": -0.11830013263944265,
+        "first_mode": 1.169058432787379
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15282102430168276,
+        "centered_profile_mae": 0.15282102430168262,
+        "midpoint": -0.11829514931656102,
+        "first_mode": 1.1690488737897526
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00012059438508232678,
+          "maximum_secondary_speed_over_bulk_speed": 9.691936018983369e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.000254939931178661,
+          "source_balance": 4.741364017765977e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001236314572209333,
+          "maximum_secondary_speed_over_bulk_speed": 9.936019595779393e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002605748676719248,
+          "source_balance": 6.98689724354103e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 12,
+      "local_re": 20604.51865810252,
+      "observed_midpoint": 0.18910529083759836,
+      "observed_midpoint_band": 0.030661738872627162,
+      "observed_first_mode": 0.8672559573614167,
+      "forced": {
+        "profile_mae": 0.21421252179320546,
+        "centered_profile_mae": 0.21421252179320663,
+        "midpoint": -0.11815672380970732,
+        "first_mode": 1.169119944156173
+      },
+      "buoyancy": {
+        "profile_mae": 0.2144142435358253,
+        "centered_profile_mae": 0.21441424353582686,
+        "midpoint": -0.11831138772904921,
+        "first_mode": 1.169401314140216
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21441748386985685,
+        "centered_profile_mae": 0.2144174838698588,
+        "midpoint": -0.11831371451055785,
+        "first_mode": 1.1694057794433776
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.935759178784418e-05,
+          "maximum_secondary_speed_over_bulk_speed": 6.302946606787163e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00016564050566675475,
+          "source_balance": 1.2800633217499968e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.079563256911169e-05,
+          "maximum_secondary_speed_over_bulk_speed": 6.41716245001667e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00016827193146123917,
+          "source_balance": 8.425316451916466e-18
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 8,
+      "local_re": 20622.07329651878,
+      "observed_midpoint": 0.20968271648051054,
+      "observed_midpoint_band": 0.030288427618318462,
+      "observed_first_mode": 0.941711875566924,
+      "forced": {
+        "profile_mae": 0.15251826715820976,
+        "centered_profile_mae": 0.15251826715820604,
+        "midpoint": -0.11830285308964554,
+        "first_mode": 1.1692725846486474
+      },
+      "buoyancy": {
+        "profile_mae": 0.152317604218116,
+        "centered_profile_mae": 0.15231760421811305,
+        "midpoint": -0.11814902143402238,
+        "first_mode": 1.16899269789217
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15231438683256635,
+        "centered_profile_mae": 0.1523143868325634,
+        "midpoint": -0.11814671153288892,
+        "first_mode": 1.168988264325134
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.903461618662026e-05,
+          "maximum_secondary_speed_over_bulk_speed": 6.269122429940365e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00016478835901776172,
+          "source_balance": 8.145546117806584e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.046484673599114e-05,
+          "maximum_secondary_speed_over_bulk_speed": 6.382570066554115e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001674019481313596,
+          "source_balance": 1.6930958937218222e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 24,
+      "local_re": 20696.142773961015,
+      "observed_midpoint": 0.21281458520638102,
+      "observed_midpoint_band": 0.02392029309299344,
+      "observed_first_mode": 0.9363120699059677,
+      "forced": {
+        "profile_mae": 0.15681283476518426,
+        "centered_profile_mae": 0.15681283476518387,
+        "midpoint": -0.12006162087368204,
+        "first_mode": 1.1710374520959859
+      },
+      "buoyancy": {
+        "profile_mae": 0.15632993985946367,
+        "centered_profile_mae": 0.15632993985946328,
+        "midpoint": -0.11969098562730353,
+        "first_mode": 1.1703636753957802
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15631506570514453,
+        "centered_profile_mae": 0.15631506570514406,
+        "midpoint": -0.11968028395348529,
+        "first_mode": 1.1703431659014625
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0001834576195970339,
+          "maximum_secondary_speed_over_bulk_speed": 0.00014917511298253135,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003966323161359181,
+          "source_balance": 1.813651821883436e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00018985262225617588,
+          "maximum_secondary_speed_over_bulk_speed": 0.0001543750891203255,
+          "maximum_wall_mode_change_over_bore_excess": 0.0004087233860624325,
+          "source_balance": 8.494999739008186e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 23,
+      "local_re": 20764.55156703211,
+      "observed_midpoint": 0.18258089395017882,
+      "observed_midpoint_band": 0.026803268614910458,
+      "observed_first_mode": 0.8731894230271089,
+      "forced": {
+        "profile_mae": 0.21146026309896893,
+        "centered_profile_mae": 0.21146026309896893,
+        "midpoint": -0.11997969715709818,
+        "first_mode": 1.1709885303282506
+      },
+      "buoyancy": {
+        "profile_mae": 0.2117630516570962,
+        "centered_profile_mae": 0.21176305165709589,
+        "midpoint": -0.12021147689783283,
+        "first_mode": 1.17141067014119
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2117697121161868,
+        "centered_profile_mae": 0.21176971211618653,
+        "midpoint": -0.12021625463384757,
+        "first_mode": 1.1714198445943633
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0001185500653110514,
+          "maximum_secondary_speed_over_bulk_speed": 9.446672381926825e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002483893622239683,
+          "source_balance": 5.261695214984736e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00012149056754051959,
+          "maximum_secondary_speed_over_bulk_speed": 9.680986560727381e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002537921713175758,
+          "source_balance": 7.954625556218262e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 30,
+      "local_re": 20817.302469296417,
+      "observed_midpoint": 0.18177395567749013,
+      "observed_midpoint_band": 0.02454457951811968,
+      "observed_first_mode": 0.8712996235497731,
+      "forced": {
+        "profile_mae": 0.21326948186922212,
+        "centered_profile_mae": 0.21326948186922323,
+        "midpoint": -0.12109789646785629,
+        "first_mode": 1.1721126601876009
+      },
+      "buoyancy": {
+        "profile_mae": 0.21374526921566434,
+        "centered_profile_mae": 0.21374526921566514,
+        "midpoint": -0.12146277291287907,
+        "first_mode": 1.172776413599623
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21375976213794895,
+        "centered_profile_mae": 0.21375976213795003,
+        "midpoint": -0.12147319204356968,
+        "first_mode": 1.1727963941177197
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00018156054169861155,
+          "maximum_secondary_speed_over_bulk_speed": 0.00014680361404261698,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003904260761802293,
+          "source_balance": 6.994164171617719e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001878207613795556,
+          "maximum_secondary_speed_over_bulk_speed": 0.00015186541252187505,
+          "maximum_wall_mode_change_over_bore_excess": 0.00040219050155465986,
+          "source_balance": 3.233781199926168e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 49,
+      "local_re": 25148.779662872323,
+      "observed_midpoint": 0.18776613730438024,
+      "observed_midpoint_band": 0.028573562604415317,
+      "observed_first_mode": 0.9686899306657283,
+      "forced": {
+        "profile_mae": 0.16188929523849138,
+        "centered_profile_mae": 0.16188929523849002,
+        "midpoint": -0.1564370092305397,
+        "first_mode": 1.208196979324589
+      },
+      "buoyancy": {
+        "profile_mae": 0.161426378528324,
+        "centered_profile_mae": 0.16142637852832142,
+        "midpoint": -0.15608144849329433,
+        "first_mode": 1.2075514221812518
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16141962481357458,
+        "centered_profile_mae": 0.1614196248135726,
+        "midpoint": -0.1560765604999825,
+        "first_mode": 1.2075421117234932
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0001630190993823309,
+          "maximum_secondary_speed_over_bulk_speed": 0.00012873939626152097,
+          "maximum_wall_mode_change_over_bore_excess": 0.00037551004068114683,
+          "source_balance": 1.755191094900584e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001657913612408371,
+          "maximum_secondary_speed_over_bulk_speed": 0.00013092870609880504,
+          "maximum_wall_mode_change_over_bore_excess": 0.000380930242505594,
+          "source_balance": 5.203638021670868e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 36,
+      "local_re": 25190.10191886628,
+      "observed_midpoint": 0.18425429237427518,
+      "observed_midpoint_band": 0.03319657121211298,
+      "observed_first_mode": 0.9733662697839486,
+      "forced": {
+        "profile_mae": 0.15864949682341226,
+        "centered_profile_mae": 0.15864949682341226,
+        "midpoint": -0.15621618259104475,
+        "first_mode": 1.2079761374299895
+      },
+      "buoyancy": {
+        "profile_mae": 0.15838132454968432,
+        "centered_profile_mae": 0.15838132454968434,
+        "midpoint": -0.1559803407089805,
+        "first_mode": 1.2075478603341114
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15837856792497307,
+        "centered_profile_mae": 0.15837856792497307,
+        "midpoint": -0.15597802444402176,
+        "first_mode": 1.2075434453506555
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00010922729570761562,
+          "maximum_secondary_speed_over_bulk_speed": 8.525247082516976e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00024903505030257893,
+          "source_balance": 1.2386336483167984e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00011055807011306442,
+          "maximum_secondary_speed_over_bulk_speed": 8.629114715090339e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00025160447862553455,
+          "source_balance": 1.8422830598806965e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 68,
+      "local_re": 25256.64313551983,
+      "observed_midpoint": 0.1517116599305812,
+      "observed_midpoint_band": 0.026740433686857346,
+      "observed_first_mode": 0.9027732872249256,
+      "forced": {
+        "profile_mae": 0.2190669310131074,
+        "centered_profile_mae": 0.2190669310131077,
+        "midpoint": -0.1579101552647305,
+        "first_mode": 1.2096878346271924
+      },
+      "buoyancy": {
+        "profile_mae": 0.2197715659520621,
+        "centered_profile_mae": 0.2197715659520623,
+        "midpoint": -0.15845171740146358,
+        "first_mode": 1.2106706957529372
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21978576956165896,
+        "centered_profile_mae": 0.2197857695616593,
+        "midpoint": -0.15846200785240264,
+        "first_mode": 1.2106902842361853
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00024299136412330957,
+          "maximum_secondary_speed_over_bulk_speed": 0.00019393766635025976,
+          "maximum_wall_mode_change_over_bore_excess": 0.000571159452497953,
+          "source_balance": 1.0975474979973744e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0002487104577752642,
+          "maximum_secondary_speed_over_bulk_speed": 0.00019850222229857658,
+          "maximum_wall_mode_change_over_bore_excess": 0.0005825468861580808,
+          "source_balance": 2.159525714596016e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 55,
+      "local_re": 25312.27582063064,
+      "observed_midpoint": 0.1553493793384837,
+      "observed_midpoint_band": 0.029151262014936098,
+      "observed_first_mode": 0.9033553702231896,
+      "forced": {
+        "profile_mae": 0.21871837252435863,
+        "centered_profile_mae": 0.21871837252436016,
+        "midpoint": -0.15756666357667412,
+        "first_mode": 1.2093435931560546
+      },
+      "buoyancy": {
+        "profile_mae": 0.21917475962821134,
+        "centered_profile_mae": 0.21917475962821287,
+        "midpoint": -0.15791683123961764,
+        "first_mode": 1.2099799105591758
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21918133253979522,
+        "centered_profile_mae": 0.21918133253979688,
+        "midpoint": -0.15792158363362013,
+        "first_mode": 1.2099889698641186
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00016142487314786653,
+          "maximum_secondary_speed_over_bulk_speed": 0.00012673125625448951,
+          "maximum_wall_mode_change_over_bore_excess": 0.00036985682599434855,
+          "source_balance": 2.9681516917347545e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001641352927013566,
+          "maximum_secondary_speed_over_bulk_speed": 0.00012885914936223807,
+          "maximum_wall_mode_change_over_bore_excess": 0.00037512448230522376,
+          "source_balance": 5.574002896890076e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 42,
+      "local_re": 25328.97325810428,
+      "observed_midpoint": 0.16014999043315042,
+      "observed_midpoint_band": 0.03360420628800712,
+      "observed_first_mode": 0.9001943503415962,
+      "forced": {
+        "profile_mae": 0.22083918667737482,
+        "centered_profile_mae": 0.2208391866773744,
+        "midpoint": -0.15716052225292287,
+        "first_mode": 1.2089341009561325
+      },
+      "buoyancy": {
+        "profile_mae": 0.2211415678103574,
+        "centered_profile_mae": 0.22114156781035524,
+        "midpoint": -0.15739251062006474,
+        "first_mode": 1.2093557196224796
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22114468716925026,
+        "centered_profile_mae": 0.22114468716924898,
+        "midpoint": -0.15739476455350637,
+        "first_mode": 1.209360019063171
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00010804573760203087,
+          "maximum_secondary_speed_over_bulk_speed": 8.385645362091933e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002450271833753659,
+          "source_balance": 5.0307946669355053e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00010934827123439152,
+          "maximum_secondary_speed_over_bulk_speed": 8.486737597247062e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00024752725211371255,
+          "source_balance": 1.2472060052840858e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 58,
+      "local_re": 25381.635029695793,
+      "observed_midpoint": 0.18530273458544275,
+      "observed_midpoint_band": 0.02647851852079016,
+      "observed_first_mode": 0.9719350354921851,
+      "forced": {
+        "profile_mae": 0.16101190305133914,
+        "centered_profile_mae": 0.16101190305133936,
+        "midpoint": -0.15875435023595913,
+        "first_mode": 1.2105449003500046
+      },
+      "buoyancy": {
+        "profile_mae": 0.16031821295521714,
+        "centered_profile_mae": 0.16031821295521825,
+        "midpoint": -0.15822170235145583,
+        "first_mode": 1.2095774792938587
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16030437787373844,
+        "centered_profile_mae": 0.1603043778737391,
+        "midpoint": -0.15821168850111536,
+        "first_mode": 1.2095584027336999
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00024051609828918443,
+          "maximum_secondary_speed_over_bulk_speed": 0.00019096218016234897,
+          "maximum_wall_mode_change_over_bore_excess": 0.0005624283481321025,
+          "source_balance": 8.351297896722849e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0002461232302917827,
+          "maximum_secondary_speed_over_bulk_speed": 0.00019541406575042643,
+          "maximum_wall_mode_change_over_bore_excess": 0.0005735303696675913,
+          "source_balance": 8.217259919036604e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 24,
+      "local_re": 25769.03533199046,
+      "observed_midpoint": 0.1467762714191363,
+      "observed_midpoint_band": 0.0321968664947079,
+      "observed_first_mode": 0.9128514077438107,
+      "forced": {
+        "profile_mae": 0.2153336478116581,
+        "centered_profile_mae": 0.21533364781165776,
+        "midpoint": -0.15667723683332915,
+        "first_mode": 1.2083198489664093
+      },
+      "buoyancy": {
+        "profile_mae": 0.21549075938770296,
+        "centered_profile_mae": 0.21549075938770196,
+        "midpoint": -0.15679317285913802,
+        "first_mode": 1.20853741125772
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21549299690118878,
+        "centered_profile_mae": 0.21549299690118776,
+        "midpoint": -0.1567947215616663,
+        "first_mode": 1.2085404715072103
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.582138132575689e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.8309017489061205e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012673521893431788,
+          "source_balance": 4.545569835146737e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 7.706677327034248e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.910250951175643e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012851967102940338,
+          "source_balance": 3.7446101855606424e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 9,
+      "local_re": 25775.175576231377,
+      "observed_midpoint": 0.17842119660041106,
+      "observed_midpoint_band": 0.036318362027735474,
+      "observed_first_mode": 0.9879583007677843,
+      "forced": {
+        "profile_mae": 0.15106244481398068,
+        "centered_profile_mae": 0.1510624448139835,
+        "midpoint": -0.15627176189654174,
+        "first_mode": 1.2079012927387724
+      },
+      "buoyancy": {
+        "profile_mae": 0.1509589061898921,
+        "centered_profile_mae": 0.15095890618989377,
+        "midpoint": -0.15619524597655599,
+        "first_mode": 1.207757900073068
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1509578521573935,
+        "centered_profile_mae": 0.15095785215739443,
+        "midpoint": -0.1561945159363873,
+        "first_mode": 1.20775645838659
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.003857354603105e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.155546159667224e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.345805938444464e-05,
+          "source_balance": 3.435121938194432e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.062885701239674e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.192770776465938e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.429813581495225e-05,
+          "source_balance": 2.4049178979721698e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 13,
+      "local_re": 25814.18837369273,
+      "observed_midpoint": 0.15309821657903383,
+      "observed_midpoint_band": 0.03715762566235323,
+      "observed_first_mode": 0.9086387575636894,
+      "forced": {
+        "profile_mae": 0.2181231203952287,
+        "centered_profile_mae": 0.21812312039522797,
+        "midpoint": -0.15652387437924967,
+        "first_mode": 1.2081516835758284
+      },
+      "buoyancy": {
+        "profile_mae": 0.21822631811474888,
+        "centered_profile_mae": 0.21822631811474627,
+        "midpoint": -0.15660011904339785,
+        "first_mode": 1.2082945980298332
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21822736551523092,
+        "centered_profile_mae": 0.21822736551522925,
+        "midpoint": -0.15660084432418747,
+        "first_mode": 1.2082960305878494
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.99279841614824e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.144380365760021e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.31670614361635e-05,
+          "source_balance": 0.0
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.0515223898083525e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.18136373548291e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.400161299474327e-05,
+          "source_balance": 8.04346973474605e-18
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 18,
+      "local_re": 25833.435865226824,
+      "observed_midpoint": 0.17639252933206032,
+      "observed_midpoint_band": 0.03142689035863865,
+      "observed_first_mode": 0.9887823310998102,
+      "forced": {
+        "profile_mae": 0.15095679318319993,
+        "centered_profile_mae": 0.1509567931832021,
+        "midpoint": -0.15709444524407593,
+        "first_mode": 1.2087345219237338
+      },
+      "buoyancy": {
+        "profile_mae": 0.15080045056478708,
+        "centered_profile_mae": 0.15080045056478858,
+        "midpoint": -0.156979121899071,
+        "first_mode": 1.208518042773506
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15079823608145182,
+        "centered_profile_mae": 0.15079823608145398,
+        "midpoint": -0.15697758969588504,
+        "first_mode": 1.208515014296968
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.560089947843712e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.806517575908545e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012610858738462742,
+          "source_balance": 6.470182838430679e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 7.683635667498387e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.885064878526e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012787481724519384,
+          "source_balance": 7.525283142485705e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 31,
+      "local_re": 25998.16381964991,
+      "observed_midpoint": 0.14525828634147814,
+      "observed_midpoint_band": 0.029745200220970238,
+      "observed_first_mode": 0.9114670043064997,
+      "forced": {
+        "profile_mae": 0.21757047091178025,
+        "centered_profile_mae": 0.217570470911781,
+        "midpoint": -0.15875349124038812,
+        "first_mode": 1.2104019560678272
+      },
+      "buoyancy": {
+        "profile_mae": 0.2178090017374135,
+        "centered_profile_mae": 0.21780900173741424,
+        "midpoint": -0.1589293895496549,
+        "first_mode": 1.2107321768962944
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.21781363519268118,
+        "centered_profile_mae": 0.21781363519268238,
+        "midpoint": -0.15893259594371845,
+        "first_mode": 1.2107385133270252
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00011351975506785965,
+          "maximum_secondary_speed_over_bulk_speed": 7.266214031111732e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00019220710573344323,
+          "source_balance": 1.7785525760491418e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00011606965262911254,
+          "maximum_secondary_speed_over_bulk_speed": 7.429428807486097e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00019589863296718543,
+          "source_balance": 4.5522349523689243e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 25,
+      "local_re": 26084.79686563133,
+      "observed_midpoint": 0.18065250554359055,
+      "observed_midpoint_band": 0.02889851063723633,
+      "observed_first_mode": 0.9837690692432155,
+      "forced": {
+        "profile_mae": 0.15548334199926933,
+        "centered_profile_mae": 0.15548334199927077,
+        "midpoint": -0.15929748855467807,
+        "first_mode": 1.2109409173551968
+      },
+      "buoyancy": {
+        "profile_mae": 0.15524718257305842,
+        "centered_profile_mae": 0.15524718257305986,
+        "midpoint": -0.15912343789715105,
+        "first_mode": 1.2106140153692417
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15524262771356434,
+        "centered_profile_mae": 0.15524262771356567,
+        "midpoint": -0.15912028765364672,
+        "first_mode": 1.2106077871543115
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00011276403485616076,
+          "maximum_secondary_speed_over_bulk_speed": 7.19327173186469e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.000190289644245889,
+          "source_balance": 3.231649587931845e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00011528038393884084,
+          "maximum_secondary_speed_over_bulk_speed": 7.353790843716578e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00019391920984232299,
+          "source_balance": 3.181662675939914e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 43,
+      "local_re": 30291.744236338287,
+      "observed_midpoint": 0.13057083042271556,
+      "observed_midpoint_band": 0.039018611997209594,
+      "observed_first_mode": 0.9322833562201946,
+      "forced": {
+        "profile_mae": 0.2238991097988425,
+        "centered_profile_mae": 0.22389910979884628,
+        "midpoint": -0.18700402915499872,
+        "first_mode": 1.2385585421244345
+      },
+      "buoyancy": {
+        "profile_mae": 0.22408124602708718,
+        "centered_profile_mae": 0.22408124602709198,
+        "midpoint": -0.18713925203102869,
+        "first_mode": 1.2388109160907201
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22408254408115,
+        "centered_profile_mae": 0.22408254408115377,
+        "midpoint": -0.18714016071131043,
+        "first_mode": 1.2388126937347828
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.620013601765694e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.9266288732776504e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001454938439906561,
+          "source_balance": 4.118375268529422e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 7.684583046698732e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.968375477465457e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00014651922793688417,
+          "source_balance": 1.2794844094945612e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 50,
+      "local_re": 30308.134869997102,
+      "observed_midpoint": 0.16264056188296494,
+      "observed_midpoint_band": 0.03314942311813555,
+      "observed_first_mode": 1.0056528162687006,
+      "forced": {
+        "profile_mae": 0.1609504703707677,
+        "centered_profile_mae": 0.1609504703707709,
+        "midpoint": -0.18754901184124131,
+        "first_mode": 1.239119183493251
+      },
+      "buoyancy": {
+        "profile_mae": 0.16068154504711954,
+        "centered_profile_mae": 0.1606815450471227,
+        "midpoint": -0.18734947781605607,
+        "first_mode": 1.2387465312203412
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1606788669091863,
+        "centered_profile_mae": 0.16067886690918876,
+        "midpoint": -0.18734760332528885,
+        "first_mode": 1.2387428631781268
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00011197124107645741,
+          "maximum_secondary_speed_over_bulk_speed": 7.294050074170837e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002150022020011851,
+          "source_balance": 7.926677146871459e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00011329486441326383,
+          "maximum_secondary_speed_over_bulk_speed": 7.380273775946319e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002171201740055713,
+          "source_balance": 2.948289669345882e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 56,
+      "local_re": 30308.1923225963,
+      "observed_midpoint": 0.12729793255758504,
+      "observed_midpoint_band": 0.03387728327494711,
+      "observed_first_mode": 0.9349324421570365,
+      "forced": {
+        "profile_mae": 0.22212265529137049,
+        "centered_profile_mae": 0.22212265529137137,
+        "midpoint": -0.1875759663169951,
+        "first_mode": 1.2391492059112634
+      },
+      "buoyancy": {
+        "profile_mae": 0.2223930368758398,
+        "centered_profile_mae": 0.22239303687583925,
+        "midpoint": -0.1877765993374012,
+        "first_mode": 1.239523877588019
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22239572959682197,
+        "centered_profile_mae": 0.2223957295968214,
+        "midpoint": -0.18777848431205416,
+        "first_mode": 1.2395275656247213
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00011243595933015812,
+          "maximum_secondary_speed_over_bulk_speed": 7.331397389680056e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00021611465168544787,
+          "source_balance": 2.219287235440512e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00011376457652526608,
+          "maximum_secondary_speed_over_bulk_speed": 7.418029999871036e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0002182430821595648,
+          "source_balance": 5.869902293818485e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 37,
+      "local_re": 30339.230600579285,
+      "observed_midpoint": 0.1604671805178598,
+      "observed_midpoint_band": 0.03847746222680029,
+      "observed_first_mode": 1.0096552390360962,
+      "forced": {
+        "profile_mae": 0.15816856710772467,
+        "centered_profile_mae": 0.15816856710772442,
+        "midpoint": -0.1872424675962209,
+        "first_mode": 1.238787025469994
+      },
+      "buoyancy": {
+        "profile_mae": 0.15805801908818812,
+        "centered_profile_mae": 0.1580580190881889,
+        "midpoint": -0.18710822286136686,
+        "first_mode": 1.238536410310848
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.158057256239965,
+        "centered_profile_mae": 0.15805725623996578,
+        "midpoint": -0.18710732395669077,
+        "first_mode": 1.23853465132079
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.58483184617666e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.893227009062376e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.000144491758765944,
+          "source_balance": 1.0361010376414135e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 7.648895733779005e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.934556751300412e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00014550662731500514,
+          "source_balance": 1.2875965624908897e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 69,
+      "local_re": 30551.771217954516,
+      "observed_midpoint": 0.12330854701454379,
+      "observed_midpoint_band": 0.03135008589093542,
+      "observed_first_mode": 0.9344710945424991,
+      "forced": {
+        "profile_mae": 0.22370183367497998,
+        "centered_profile_mae": 0.22370183367498098,
+        "midpoint": -0.1895178284035565,
+        "first_mode": 1.2410751652870924
+      },
+      "buoyancy": {
+        "profile_mae": 0.22410143115998984,
+        "centered_profile_mae": 0.2241014311599915,
+        "midpoint": -0.1898140832169774,
+        "first_mode": 1.2416287495225091
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2241068795585503,
+        "centered_profile_mae": 0.22410687955855133,
+        "midpoint": -0.18981789548943914,
+        "first_mode": 1.2416362105545125
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00016476502987915447,
+          "maximum_secondary_speed_over_bulk_speed": 0.00010775406655609524,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003191352310496411,
+          "source_balance": 8.78717126346809e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.0001674318435280452,
+          "maximum_secondary_speed_over_bulk_speed": 0.00010949812605480097,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003234382386982305,
+          "source_balance": 6.340916353990966e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 14,
+      "local_re": 30688.869600282902,
+      "observed_midpoint": 0.12812074018345385,
+      "observed_midpoint_band": 0.042969543618162756,
+      "observed_first_mode": 0.9365993419002812,
+      "forced": {
+        "profile_mae": 0.22209713818033927,
+        "centered_profile_mae": 0.2220971381803412,
+        "midpoint": -0.18410739524356542,
+        "first_mode": 1.234793434766561
+      },
+      "buoyancy": {
+        "profile_mae": 0.22215909245127816,
+        "centered_profile_mae": 0.2221590924512801,
+        "midpoint": -0.1841518074592003,
+        "first_mode": 1.2348787130055539
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.222159528285326,
+        "centered_profile_mae": 0.2221595282853268,
+        "midpoint": -0.18415210071044344,
+        "first_mode": 1.2348793053078309
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 3.5201607138365994e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8517774851124882e-05,
+          "maximum_wall_mode_change_over_bore_excess": 4.924737317946344e-05,
+          "source_balance": 3.31541145697197e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 3.549375702381997e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8671460044541017e-05,
+          "maximum_wall_mode_change_over_bore_excess": 4.9589716636666034e-05,
+          "source_balance": 2.966786282964632e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 10,
+      "local_re": 30691.835622466064,
+      "observed_midpoint": 0.1540064402411659,
+      "observed_midpoint_band": 0.04172687061700135,
+      "observed_first_mode": 1.021649375632331,
+      "forced": {
+        "profile_mae": 0.1538120847304748,
+        "centered_profile_mae": 0.15381208473047256,
+        "midpoint": -0.1841262869675076,
+        "first_mode": 1.234812146431678
+      },
+      "buoyancy": {
+        "profile_mae": 0.153766177219686,
+        "centered_profile_mae": 0.15376617721968378,
+        "midpoint": -0.1840818625829142,
+        "first_mode": 1.2347268447748332
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15376585661939784,
+        "centered_profile_mae": 0.15376585661939784,
+        "midpoint": -0.1840815693173967,
+        "first_mode": 1.2347262524440714
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 3.5208667437370135e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.852257302476363e-05,
+          "maximum_wall_mode_change_over_bore_excess": 4.926364564200028e-05,
+          "source_balance": 8.618053368358099e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 3.550082950071257e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8676273620304547e-05,
+          "maximum_wall_mode_change_over_bore_excess": 4.9606044812668786e-05,
+          "source_balance": 5.602623301250377e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 59,
+      "local_re": 30773.261451828017,
+      "observed_midpoint": 0.15924915951137666,
+      "observed_midpoint_band": 0.030916253452744683,
+      "observed_first_mode": 1.0101106971437954,
+      "forced": {
+        "profile_mae": 0.1600102031760749,
+        "centered_profile_mae": 0.1600102031760744,
+        "midpoint": -0.19068234379714227,
+        "first_mode": 1.24219983261781
+      },
+      "buoyancy": {
+        "profile_mae": 0.15961914152664694,
+        "centered_profile_mae": 0.15961914152664644,
+        "midpoint": -0.19039281328471636,
+        "first_mode": 1.2416582135312002
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15961389121319655,
+        "centered_profile_mae": 0.15961389121319655,
+        "midpoint": -0.19038914450550606,
+        "first_mode": 1.2416510257087432
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00016237026858044614,
+          "maximum_secondary_speed_over_bulk_speed": 0.00010539373537277199,
+          "maximum_wall_mode_change_over_bore_excess": 0.0003122627144351294,
+          "source_balance": 4.848927764868679e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00016496062825680315,
+          "maximum_secondary_speed_over_bulk_speed": 0.00010707512498083936,
+          "maximum_wall_mode_change_over_bore_excess": 0.000316410008144226,
+          "source_balance": 7.19363603905097e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 32,
+      "local_re": 30897.50183470676,
+      "observed_midpoint": 0.1212887702464771,
+      "observed_midpoint_band": 0.034383689919176376,
+      "observed_first_mode": 0.9377153137248114,
+      "forced": {
+        "profile_mae": 0.22253427557043065,
+        "centered_profile_mae": 0.2225342755704312,
+        "midpoint": -0.18621303128830188,
+        "first_mode": 1.2369107694778398
+      },
+      "buoyancy": {
+        "profile_mae": 0.22267454061325093,
+        "centered_profile_mae": 0.22267454061325107,
+        "midpoint": -0.18631333703839564,
+        "first_mode": 1.2371038144030093
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22267644132467046,
+        "centered_profile_mae": 0.2226764413246717,
+        "midpoint": -0.18631461459768237,
+        "first_mode": 1.237106397791963
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.894367485055141e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.217390364009577e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00011161765323967493,
+          "source_balance": 5.92897591383307e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.019998992751089e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.284506204635938e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00011311271406980789,
+          "source_balance": 6.450005157811297e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 26,
+      "local_re": 31025.14649450354,
+      "observed_midpoint": 0.16013562450965768,
+      "observed_midpoint_band": 0.033157046529031606,
+      "observed_first_mode": 1.0151186029277135,
+      "forced": {
+        "profile_mae": 0.1574958844872117,
+        "centered_profile_mae": 0.15749588448720833,
+        "midpoint": -0.18685967195568337,
+        "first_mode": 1.237517652662522
+      },
+      "buoyancy": {
+        "profile_mae": 0.15739324191240597,
+        "centered_profile_mae": 0.15739324191240264,
+        "midpoint": -0.18676054490491334,
+        "first_mode": 1.2373267690738488
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15739187301492477,
+        "centered_profile_mae": 0.15739187301492252,
+        "midpoint": -0.1867592935334838,
+        "first_mode": 1.2373242373242108
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 7.834929105350112e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.168689582228079e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00011036429048309379,
+          "source_balance": 8.989689823208397e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 7.958574087600699e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.2344767185852965e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00011182960295216648,
+          "source_balance": 8.891466084716033e-18
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 25,
+      "local_re": 31030.003346251127,
+      "observed_midpoint": 0.12082181394090383,
+      "observed_midpoint_band": 0.03761616995137781,
+      "observed_first_mode": 0.9420522902466634,
+      "forced": {
+        "profile_mae": 0.22017849880088144,
+        "centered_profile_mae": 0.22017849880088283,
+        "midpoint": -0.18626442240059965,
+        "first_mode": 1.2368735461839826
+      },
+      "buoyancy": {
+        "profile_mae": 0.22026769653807243,
+        "centered_profile_mae": 0.2202676965380736,
+        "midpoint": -0.1863281786141611,
+        "first_mode": 1.2369963184828763
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2202685569531247,
+        "centered_profile_mae": 0.2202685569531243,
+        "midpoint": -0.18632875620232725,
+        "first_mode": 1.2369974880191146
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.089828272147447e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.672143428154506e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.094678962665296e-05,
+          "source_balance": 3.9253593615349255e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.1477188475028446e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.70253579351868e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.1623429329995e-05,
+          "source_balance": 9.736175437263215e-18
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 19,
+      "local_re": 31041.601927503572,
+      "observed_midpoint": 0.15514322452338342,
+      "observed_midpoint_band": 0.036323014808913104,
+      "observed_first_mode": 1.0220819693354104,
+      "forced": {
+        "profile_mae": 0.15450444619354817,
+        "centered_profile_mae": 0.15450444619354858,
+        "midpoint": -0.18633121410834785,
+        "first_mode": 1.2369382820844075
+      },
+      "buoyancy": {
+        "profile_mae": 0.15443836396497304,
+        "centered_profile_mae": 0.15443836396497343,
+        "midpoint": -0.18626741456884344,
+        "first_mode": 1.2368154188581835
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15443773161434216,
+        "centered_profile_mae": 0.15443773161434254,
+        "midpoint": -0.18626683707059777,
+        "first_mode": 1.2368142494557688
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.094922620039166e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.6747245499361142e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.100608795941226e-05,
+          "source_balance": 4.576457610270847e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.1528213665103905e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.705120143774578e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.168276937654294e-05,
+          "source_balance": 8.432301898153737e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 11,
+      "local_re": 34423.78506201287,
+      "observed_midpoint": 0.1414810356733295,
+      "observed_midpoint_band": 0.045653188954417494,
+      "observed_first_mode": 1.0417634462053191,
+      "forced": {
+        "profile_mae": 0.15668370959174194,
+        "centered_profile_mae": 0.1566837095917468,
+        "midpoint": -0.20178794183094112,
+        "first_mode": 1.250986708905868
+      },
+      "buoyancy": {
+        "profile_mae": 0.15665070041451787,
+        "centered_profile_mae": 0.15665070041452517,
+        "midpoint": -0.20175665828155848,
+        "first_mode": 1.2509256349880657
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.15665052050600997,
+        "centered_profile_mae": 0.15665052050601236,
+        "midpoint": -0.20175649689585828,
+        "first_mode": 1.2509253040406696
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 2.8087415182267053e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.3125829150875028e-05,
+          "maximum_wall_mode_change_over_bore_excess": 3.512001385472817e-05,
+          "source_balance": 2.2830379545160467e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 2.8271408425719708e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.3211812993204517e-05,
+          "maximum_wall_mode_change_over_bore_excess": 3.5310481655180765e-05,
+          "source_balance": 2.954596777220806e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 15,
+      "local_re": 34483.86687930195,
+      "observed_midpoint": 0.11428270604787248,
+      "observed_midpoint_band": 0.047265376752781085,
+      "observed_first_mode": 0.9524726538800937,
+      "forced": {
+        "profile_mae": 0.22612343837203172,
+        "centered_profile_mae": 0.2261234383720351,
+        "midpoint": -0.20204707855217688,
+        "first_mode": 1.2512156329989428
+      },
+      "buoyancy": {
+        "profile_mae": 0.22616773263441328,
+        "centered_profile_mae": 0.2261677326344191,
+        "midpoint": -0.20207817060649233,
+        "first_mode": 1.2512763495907677
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22616797484557188,
+        "centered_profile_mae": 0.2261679748455765,
+        "midpoint": -0.20207833039467277,
+        "first_mode": 1.251276677343899
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 2.797686227406927e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.3047738234713447e-05,
+          "maximum_wall_mode_change_over_bore_excess": 3.491089067984317e-05,
+          "source_balance": 4.591503915373855e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 2.815945457469597e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.3132894908786202e-05,
+          "maximum_wall_mode_change_over_bore_excess": 3.509949220659953e-05,
+          "source_balance": 5.0280174894593996e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 20,
+      "local_re": 34727.2601433468,
+      "observed_midpoint": 0.14307954642161153,
+      "observed_midpoint_band": 0.039714721213525706,
+      "observed_first_mode": 1.039579141295471,
+      "forced": {
+        "profile_mae": 0.15850870223641095,
+        "centered_profile_mae": 0.15850870223641134,
+        "midpoint": -0.20354722709644932,
+        "first_mode": 1.2526492756622367
+      },
+      "buoyancy": {
+        "profile_mae": 0.15846131227993418,
+        "centered_profile_mae": 0.15846131227993807,
+        "midpoint": -0.20350237535274202,
+        "first_mode": 1.2525615554238965
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1584609563117481,
+        "centered_profile_mae": 0.1584609563117485,
+        "midpoint": -0.2035020562987974,
+        "first_mode": 1.2525609000983382
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.028131977875735e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8822653497822537e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.046319867268107e-05,
+          "source_balance": 3.164166286248431e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.0645073311780333e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.899262823420918e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.084063532332895e-05,
+          "source_balance": 2.919897758095132e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 26,
+      "local_re": 34754.611728955635,
+      "observed_midpoint": 0.10660472901808142,
+      "observed_midpoint_band": 0.04134298633401658,
+      "observed_first_mode": 0.958619012826661,
+      "forced": {
+        "profile_mae": 0.22325511405970244,
+        "centered_profile_mae": 0.22325511405970092,
+        "midpoint": -0.2036508671525632,
+        "first_mode": 1.2527353322405592
+      },
+      "buoyancy": {
+        "profile_mae": 0.22331878356226548,
+        "centered_profile_mae": 0.22331878356226395,
+        "midpoint": -0.2036954904064234,
+        "first_mode": 1.2528226134648053
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22331926439385003,
+        "centered_profile_mae": 0.2233192643938485,
+        "midpoint": -0.2036958072559702,
+        "first_mode": 1.2528232643165313
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.012707634643095e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8724460889887282e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.020376411309038e-05,
+          "source_balance": 4.5413377840082446e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.048880195694202e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.8893252580276346e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.0578545171529566e-05,
+          "source_balance": 5.641469414230146e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 27,
+      "local_re": 35058.48523435207,
+      "observed_midpoint": 0.14676362047623911,
+      "observed_midpoint_band": 0.036484114296896845,
+      "observed_first_mode": 1.0365711004433171,
+      "forced": {
+        "profile_mae": 0.16043099014393603,
+        "centered_profile_mae": 0.16043099014393694,
+        "midpoint": -0.205595228475959,
+        "first_mode": 1.2546069826864885
+      },
+      "buoyancy": {
+        "profile_mae": 0.16035999524169522,
+        "centered_profile_mae": 0.16035999524169614,
+        "midpoint": -0.20552814974846328,
+        "first_mode": 1.2544755073511145
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16035926480817703,
+        "centered_profile_mae": 0.1603592648081792,
+        "midpoint": -0.2055274955488034,
+        "first_mode": 1.2544741620667537
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 6.065604731320123e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.8425873438385017e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.569571856899097e-05,
+          "source_balance": 2.143000596995626e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 6.140314576984957e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.87759939476401e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.647110518412364e-05,
+          "source_balance": 3.612100993956447e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 33,
+      "local_re": 35250.178377259785,
+      "observed_midpoint": 0.10366321543779693,
+      "observed_midpoint_band": 0.03830190968999559,
+      "observed_first_mode": 0.9571643598286227,
+      "forced": {
+        "profile_mae": 0.22594077156385836,
+        "centered_profile_mae": 0.22594077156385756,
+        "midpoint": -0.20640040202587878,
+        "first_mode": 1.255312448693805
+      },
+      "buoyancy": {
+        "profile_mae": 0.22603471336094375,
+        "centered_profile_mae": 0.22603471336094294,
+        "midpoint": -0.20646601809382198,
+        "first_mode": 1.2554411694940104
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22603567586159107,
+        "centered_profile_mae": 0.22603567586159026,
+        "midpoint": -0.20646665086708677,
+        "first_mode": 1.2554424717948975
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.9746928711792576e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.7821881241005597e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.409120100673175e-05,
+          "source_balance": 7.215766292985678e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 6.047490381404902e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.8160871667427133e-05,
+          "maximum_wall_mode_change_over_bore_excess": 7.484157743918232e-05,
+          "source_balance": 2.1681921798724454e-18
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 38,
+      "local_re": 35283.247615772896,
+      "observed_midpoint": 0.14350984209913153,
+      "observed_midpoint_band": 0.043261134333624225,
+      "observed_first_mode": 1.0354580062130387,
+      "forced": {
+        "profile_mae": 0.1621618631809244,
+        "centered_profile_mae": 0.1621618631809296,
+        "midpoint": -0.2111986805692091,
+        "first_mode": 1.2613730200272137
+      },
+      "buoyancy": {
+        "profile_mae": 0.16207445028574088,
+        "centered_profile_mae": 0.16207445028574374,
+        "midpoint": -0.21111374871837862,
+        "first_mode": 1.2612107427268486
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16207400285143134,
+        "centered_profile_mae": 0.16207400285143417,
+        "midpoint": -0.2111133356172872,
+        "first_mode": 1.2612099165918578
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.643439895474196e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.116023637088146e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.300984759346834e-05,
+          "source_balance": 9.650008326948017e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.678497654037983e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.135380767911085e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.348363132160322e-05,
+          "source_balance": 1.0981676919598378e-16
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 70,
+      "local_re": 35347.99292835829,
+      "observed_midpoint": 0.10323518072296864,
+      "observed_midpoint_band": 0.0353419299886461,
+      "observed_first_mode": 0.9561600897132979,
+      "forced": {
+        "profile_mae": 0.2279405594399904,
+        "centered_profile_mae": 0.22794055943999314,
+        "midpoint": -0.212585703434728,
+        "first_mode": 1.2628221923926521
+      },
+      "buoyancy": {
+        "profile_mae": 0.2282007291009414,
+        "centered_profile_mae": 0.22820072910094463,
+        "midpoint": -0.21277327377862817,
+        "first_mode": 1.263180723507265
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22820334278736418,
+        "centered_profile_mae": 0.22820334278736737,
+        "midpoint": -0.21277505435314203,
+        "first_mode": 1.2631842832861968
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.00012247909377456487,
+          "maximum_secondary_speed_over_bulk_speed": 6.882063498269465e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00020561330947324672,
+          "source_balance": 5.051183102899597e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00012395819308872694,
+          "maximum_secondary_speed_over_bulk_speed": 6.965173644553254e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00020765579172000472,
+          "source_balance": 7.871830274156438e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 51,
+      "local_re": 35381.159425553036,
+      "observed_midpoint": 0.14320543376814507,
+      "observed_midpoint_band": 0.03742453442922573,
+      "observed_first_mode": 1.034687406674859,
+      "forced": {
+        "profile_mae": 0.16318941041975243,
+        "centered_profile_mae": 0.16318941041974916,
+        "midpoint": -0.212122264482423,
+        "first_mode": 1.2623037747096506
+      },
+      "buoyancy": {
+        "profile_mae": 0.16306144274013645,
+        "centered_profile_mae": 0.16306144274013482,
+        "midpoint": -0.2119979525646587,
+        "first_mode": 1.2620660729111635
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.1630605288625443,
+        "centered_profile_mae": 0.16306052886254307,
+        "midpoint": -0.21199710862306823,
+        "first_mode": 1.2620643842400343
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 8.205044625722233e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.5593469075674864e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001363128649036761,
+          "source_balance": 4.5904767793791044e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.276116850617073e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.5988400418000997e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00013728203896276264,
+          "source_balance": 2.6618720886787042e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 57,
+      "local_re": 35420.644132370966,
+      "observed_midpoint": 0.10587054660242708,
+      "observed_midpoint_band": 0.03846202126054647,
+      "observed_first_mode": 0.9587213601235889,
+      "forced": {
+        "profile_mae": 0.2262113198125506,
+        "centered_profile_mae": 0.22621131981255083,
+        "midpoint": -0.21230710790692336,
+        "first_mode": 1.2624762257639064
+      },
+      "buoyancy": {
+        "profile_mae": 0.22638356947792693,
+        "centered_profile_mae": 0.2263835694779255,
+        "midpoint": -0.21243122544711524,
+        "first_mode": 1.2627135933631675
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.22638480492659385,
+        "centered_profile_mae": 0.22638480492659327,
+        "midpoint": -0.2124320662400072,
+        "first_mode": 1.262715275947425
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 8.197530957689546e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.551539542255326e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001360966829161215,
+          "source_balance": 1.3411257448175839e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.26837440333538e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.590874159694515e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001370620377843994,
+          "source_balance": 4.761347972791175e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 44,
+      "local_re": 35452.37476366271,
+      "observed_midpoint": 0.1101069206138708,
+      "observed_midpoint_band": 0.044301405661680573,
+      "observed_first_mode": 0.9557137382874934,
+      "forced": {
+        "profile_mae": 0.22841593043752112,
+        "centered_profile_mae": 0.2284159304375197,
+        "midpoint": -0.21196291222894642,
+        "first_mode": 1.2620778819954142
+      },
+      "buoyancy": {
+        "profile_mae": 0.22853241009142758,
+        "centered_profile_mae": 0.2285324100914238,
+        "midpoint": -0.21204683717560213,
+        "first_mode": 1.2622383444740441
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2285330041885464,
+        "centered_profile_mae": 0.22853300418854383,
+        "midpoint": -0.2120472413229974,
+        "first_mode": 1.2622391532017698
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.599071929419031e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.0782544170148684e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.194454532503064e-05,
+          "source_balance": 6.772237842531079e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.633517466812642e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.0971918639641053e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.240817149825074e-05,
+          "source_balance": 1.1503988883182126e-16
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 60,
+      "local_re": 35487.416492560995,
+      "observed_midpoint": 0.1435606293592188,
+      "observed_midpoint_band": 0.03453369120619691,
+      "observed_first_mode": 1.0338687880455342,
+      "forced": {
+        "profile_mae": 0.16329381264705686,
+        "centered_profile_mae": 0.1632938126470554,
+        "midpoint": -0.21320611150177182,
+        "first_mode": 1.2633928717234588
+      },
+      "buoyancy": {
+        "profile_mae": 0.16310282155445466,
+        "centered_profile_mae": 0.16310282155445435,
+        "midpoint": -0.21302059393540632,
+        "first_mode": 1.2630380598360509
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16310093158757524,
+        "centered_profile_mae": 0.16310093158757494,
+        "midpoint": -0.21301884796224163,
+        "first_mode": 1.2630345673308059
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 0.0001216287488430151,
+          "maximum_secondary_speed_over_bulk_speed": 6.80827714962576e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00020349913125061793,
+          "source_balance": 3.09760502887099e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 0.00012308578726744396,
+          "maximum_secondary_speed_over_bulk_speed": 6.889836168406504e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00020550366817473635,
+          "source_balance": 1.0842909458035073e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 45,
+      "local_re": 40223.49199997656,
+      "observed_midpoint": 0.09728229195804554,
+      "observed_midpoint_band": 0.04903775049336119,
+      "observed_first_mode": 0.9708532103819618,
+      "forced": {
+        "profile_mae": 0.23360840080138898,
+        "centered_profile_mae": 0.23360840080138934,
+        "midpoint": -0.23137645586205932,
+        "first_mode": 1.2793233443848988
+      },
+      "buoyancy": {
+        "profile_mae": 0.23369005435782822,
+        "centered_profile_mae": 0.23369005435782728,
+        "midpoint": -0.23143387568124865,
+        "first_mode": 1.2794352958792856
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.23369037122643427,
+        "centered_profile_mae": 0.23369037122643366,
+        "midpoint": -0.23143408631641338,
+        "first_mode": 1.2794357251151756
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.3802636813678136e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.115126403404479e-05,
+          "maximum_wall_mode_change_over_bore_excess": 6.387740954072659e-05,
+          "source_balance": 1.9766278533199422e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.4009940157062836e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.1251365947309077e-05,
+          "maximum_wall_mode_change_over_bore_excess": 6.412244212756353e-05,
+          "source_balance": 2.2517152336420066e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 58,
+      "local_re": 40242.24448337156,
+      "observed_midpoint": 0.09083785252541735,
+      "observed_midpoint_band": 0.04269197174746017,
+      "observed_first_mode": 0.975453833656678,
+      "forced": {
+        "profile_mae": 0.230709750404889,
+        "centered_profile_mae": 0.23070975040488964,
+        "midpoint": -0.2319117783947342,
+        "first_mode": 1.2799075027742557
+      },
+      "buoyancy": {
+        "profile_mae": 0.23082913293573526,
+        "centered_profile_mae": 0.23082913293573593,
+        "midpoint": -0.23199575133690145,
+        "first_mode": 1.2800712289922416
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.23082978338450832,
+        "centered_profile_mae": 0.23082978338451082,
+        "midpoint": -0.23199618393183774,
+        "first_mode": 1.280072110498637
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 6.338413856224512e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.0849175573856434e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.344839802863039e-05,
+          "source_balance": 1.0990818354399218e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 6.380515488845719e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.1054084985917336e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.395186258989207e-05,
+          "source_balance": 5.4705037727703864e-18
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 52,
+      "local_re": 40265.2253892374,
+      "observed_midpoint": 0.13395692114920496,
+      "observed_midpoint_band": 0.04119830389668718,
+      "observed_first_mode": 1.0532789975500907,
+      "forced": {
+        "profile_mae": 0.16810840848070996,
+        "centered_profile_mae": 0.16810840848071182,
+        "midpoint": -0.23198508060484144,
+        "first_mode": 1.2799650011075545
+      },
+      "buoyancy": {
+        "profile_mae": 0.16802012542292594,
+        "centered_profile_mae": 0.16802012542292777,
+        "midpoint": -0.23190140341835536,
+        "first_mode": 1.27980183576888
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16801964825341353,
+        "centered_profile_mae": 0.16801964825341167,
+        "midpoint": -0.2319009729532428,
+        "first_mode": 1.2798009585151537
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 6.323725439076144e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.074769050966041e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.313457173284e-05,
+          "source_balance": 7.165793370046087e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 6.365677894059023e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.095167487210017e-05,
+          "maximum_wall_mode_change_over_bore_excess": 9.363569151640846e-05,
+          "source_balance": 0.0
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 39,
+      "local_re": 40296.77792607891,
+      "observed_midpoint": 0.12869163669100558,
+      "observed_midpoint_band": 0.0480166569935669,
+      "observed_first_mode": 1.0593739693518374,
+      "forced": {
+        "profile_mae": 0.1652271578853095,
+        "centered_profile_mae": 0.16522715788530046,
+        "midpoint": -0.23163853095899667,
+        "first_mode": 1.2795426304296673
+      },
+      "buoyancy": {
+        "profile_mae": 0.1651669641693327,
+        "centered_profile_mae": 0.1651669641693243,
+        "midpoint": -0.23158151961182155,
+        "first_mode": 1.2794314386457697
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16516673307031512,
+        "centered_profile_mae": 0.16516673307030677,
+        "midpoint": -0.2315813113407395,
+        "first_mode": 1.2794310140910918
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.360832555766813e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.1009135460945227e-05,
+          "maximum_wall_mode_change_over_bore_excess": 6.344506806983247e-05,
+          "source_balance": 5.683102883733746e-18
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.381389929384649e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.1108174495701846e-05,
+          "maximum_wall_mode_change_over_bore_excess": 6.368745005751002e-05,
+          "source_balance": 7.364294000379504e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 61,
+      "local_re": 40387.46041095707,
+      "observed_midpoint": 0.1305150771097387,
+      "observed_midpoint_band": 0.03811695280855272,
+      "observed_first_mode": 1.054906213825298,
+      "forced": {
+        "profile_mae": 0.16733099482173938,
+        "centered_profile_mae": 0.167330994821741,
+        "midpoint": -0.23304561025957735,
+        "first_mode": 1.2810273984756355
+      },
+      "buoyancy": {
+        "profile_mae": 0.16719991352833388,
+        "centered_profile_mae": 0.1671999135283368,
+        "midpoint": -0.23292139096849812,
+        "first_mode": 1.2807850229825313
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16719892892540317,
+        "centered_profile_mae": 0.16719892892540478,
+        "midpoint": -0.23292050243176748,
+        "first_mode": 1.2807832120202116
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 9.352779146978149e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.579301904345206e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00013842345191973746,
+          "source_balance": 0.0
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 9.438720230913077e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.621380324367757e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00013945849534482106,
+          "source_balance": 1.5719086223889414e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 71,
+      "local_re": 40490.98311790058,
+      "observed_midpoint": 0.08509713902108072,
+      "observed_midpoint_band": 0.03952637207931648,
+      "observed_first_mode": 0.9754225060218905,
+      "forced": {
+        "profile_mae": 0.23159486840716081,
+        "centered_profile_mae": 0.23159486840716276,
+        "midpoint": -0.23342566678016985,
+        "first_mode": 1.281350937433023
+      },
+      "buoyancy": {
+        "profile_mae": 0.2317701026179727,
+        "centered_profile_mae": 0.2317701026179745,
+        "midpoint": -0.23354876515705805,
+        "first_mode": 1.2815912278419241
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.23177142057037695,
+        "centered_profile_mae": 0.2317714205703781,
+        "midpoint": -0.23354964106654427,
+        "first_mode": 1.28159301378127
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 9.295656751512027e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.538251063222883e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00013720103622633678,
+          "source_balance": 2.6587043641532794e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 9.380629243808443e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.579735652619558e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00013822138921082752,
+          "source_balance": 5.0199520430930407e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 46,
+      "local_re": 41562.68344256317,
+      "observed_midpoint": 0.09502777558737781,
+      "observed_midpoint_band": 0.05034965353602014,
+      "observed_first_mode": 0.9737536081212259,
+      "forced": {
+        "profile_mae": 0.23545542556217622,
+        "centered_profile_mae": 0.23545542556217422,
+        "midpoint": -0.2363359056065915,
+        "first_mode": 1.2835522801884467
+      },
+      "buoyancy": {
+        "profile_mae": 0.23552984048639242,
+        "centered_profile_mae": 0.23552984048639175,
+        "midpoint": -0.23638790426802997,
+        "first_mode": 1.2836541788575269
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.23553010931385798,
+        "centered_profile_mae": 0.23553010931385868,
+        "midpoint": -0.2363880818943827,
+        "first_mode": 1.2836545425447632
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.1080490651846714e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.917541918494863e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.808282357243589e-05,
+          "source_balance": 2.474962221275221e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.126198379264515e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.926013596896899e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.82902291666849e-05,
+          "source_balance": 1.5421983319920116e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 40,
+      "local_re": 41578.410443221306,
+      "observed_midpoint": 0.12604968563456606,
+      "observed_midpoint_band": 0.049122869444892255,
+      "observed_first_mode": 1.0641661961031819,
+      "forced": {
+        "profile_mae": 0.16620333005855112,
+        "centered_profile_mae": 0.1662033300585426,
+        "midpoint": -0.23638634409929693,
+        "first_mode": 1.2835917956606897
+      },
+      "buoyancy": {
+        "profile_mae": 0.16614820410009523,
+        "centered_profile_mae": 0.16614820410008674,
+        "midpoint": -0.2363344457768506,
+        "first_mode": 1.283490085494887
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16614800645019462,
+        "centered_profile_mae": 0.1661480064501834,
+        "midpoint": -0.23633426866031046,
+        "first_mode": 1.2834897228219742
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 4.103339105037479e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.914226548451879e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.797860642060834e-05,
+          "source_balance": 1.5493531440991914e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 4.1214522924558454e-05,
+          "maximum_secondary_speed_over_bulk_speed": 1.922676433617537e-05,
+          "maximum_wall_mode_change_over_bore_excess": 5.818545866312029e-05,
+          "source_balance": 1.8536359279295818e-17
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 53,
+      "local_re": 41839.978227023574,
+      "observed_midpoint": 0.12845928591941458,
+      "observed_midpoint_band": 0.04254358614561622,
+      "observed_first_mode": 1.0614325475298683,
+      "forced": {
+        "profile_mae": 0.1681580711605082,
+        "centered_profile_mae": 0.16815807116051013,
+        "midpoint": -0.23780177459225657,
+        "first_mode": 1.2849261096103834
+      },
+      "buoyancy": {
+        "profile_mae": 0.16807887406464714,
+        "centered_profile_mae": 0.16807887406464717,
+        "midpoint": -0.23772725331217046,
+        "first_mode": 1.2847799576870567
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16807848030588377,
+        "centered_profile_mae": 0.1680784803058838,
+        "midpoint": -0.2377269005274297,
+        "first_mode": 1.284779234893133
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.861093210618006e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.7397230223710154e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.331669787464329e-05,
+          "source_balance": 3.068204244426932e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.8969806352819596e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.7564983235020944e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.372904697234481e-05,
+          "source_balance": 1.83324366148204e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 59,
+      "local_re": 41870.713699314474,
+      "observed_midpoint": 0.08659337132735109,
+      "observed_midpoint_band": 0.044134835077478,
+      "observed_first_mode": 0.9804015963291383,
+      "forced": {
+        "profile_mae": 0.2320314200007691,
+        "centered_profile_mae": 0.23203142000076862,
+        "midpoint": -0.23793177344364663,
+        "first_mode": 1.2850446002348161
+      },
+      "buoyancy": {
+        "profile_mae": 0.2321381694845008,
+        "centered_profile_mae": 0.23213816948450056,
+        "midpoint": -0.23800630181449872,
+        "first_mode": 1.2851907785347387
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.2321387030397736,
+        "centered_profile_mae": 0.23213870303977313,
+        "midpoint": -0.2380066541648911,
+        "first_mode": 1.2851915004900198
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 5.8610787074397854e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.73911541786828e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.332344374005498e-05,
+          "source_balance": 1.5344237780157114e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 5.8969161605138834e-05,
+          "maximum_secondary_speed_over_bulk_speed": 2.7558636864297975e-05,
+          "maximum_wall_mode_change_over_bore_excess": 8.373523809676515e-05,
+          "source_balance": 0.0
+        }
+      }
+    },
+    {
+      "layout": "bottom",
+      "source_row": 62,
+      "local_re": 42251.56854816135,
+      "observed_midpoint": 0.12671421842115543,
+      "observed_midpoint_band": 0.03944202524215807,
+      "observed_first_mode": 1.0609489676600474,
+      "forced": {
+        "profile_mae": 0.16929854235922182,
+        "centered_profile_mae": 0.1692985423592248,
+        "midpoint": -0.23986565977568566,
+        "first_mode": 1.2868271556233761
+      },
+      "buoyancy": {
+        "profile_mae": 0.16918355141955768,
+        "centered_profile_mae": 0.16918355141955965,
+        "midpoint": -0.23975762170631898,
+        "first_mode": 1.2866148897224559
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.16918276775809934,
+        "centered_profile_mae": 0.16918276775810098,
+        "midpoint": -0.23975692025351644,
+        "first_mode": 1.2866134507495421
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 8.52958640844934e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.985695772563481e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001210568650343122,
+          "source_balance": 6.298972688551596e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.600987881628292e-05,
+          "maximum_secondary_speed_over_bulk_speed": 4.0190601745610087e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012187816957154134,
+          "source_balance": 6.262953962275889e-17
+        }
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 72,
+      "local_re": 42388.87374448353,
+      "observed_midpoint": 0.07942636228155558,
+      "observed_midpoint_band": 0.040967535094462604,
+      "observed_first_mode": 0.9816020596543806,
+      "forced": {
+        "profile_mae": 0.23289136211237843,
+        "centered_profile_mae": 0.23289136211237843,
+        "midpoint": -0.2403513927171123,
+        "first_mode": 1.287233253742821
+      },
+      "buoyancy": {
+        "profile_mae": 0.2330449017301833,
+        "centered_profile_mae": 0.23304490173018297,
+        "midpoint": -0.24045831714812516,
+        "first_mode": 1.2874434376359303
+      },
+      "buoyancy_radial_molecular_viscosity": {
+        "profile_mae": 0.23304594785435995,
+        "centered_profile_mae": 0.23304594785435997,
+        "midpoint": -0.24045900665384964,
+        "first_mode": 1.2874448527681965
+      },
+      "diagnostics": {
+        "buoyancy": {
+          "maximum_secondary_speed_m_s": 8.470130340033867e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.9443095861160333e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.0001198411636993831,
+          "source_balance": 4.543045358732295e-17
+        },
+        "buoyancy_radial_molecular_viscosity": {
+          "maximum_secondary_speed_m_s": 8.540562086741168e-05,
+          "maximum_secondary_speed_over_bulk_speed": 3.9771077370950646e-05,
+          "maximum_wall_mode_change_over_bore_excess": 0.00012064856358452216,
+          "source_balance": 1.50574780063669e-17
+        }
+      }
+    }
+  ],
+  "scores": {
+    "forced": {
+      "runs": 84,
+      "profile_mae": 0.19009703652371665,
+      "centered_profile_mae": 0.19009703652371682,
+      "opposing_midpoint_mae": 0.327027855161397,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "first_mode": 1.1834645388421943,
+      "midpoint_shift_relative_to_forced": 0.0,
+      "maximum_abs_midpoint_shift": 0.0
+    },
+    "buoyancy": {
+      "runs": 84,
+      "profile_mae": 0.19018298430049074,
+      "centered_profile_mae": 0.19018298430049094,
+      "opposing_midpoint_mae": 0.3270254512269195,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "first_mode": 1.1834611919205476,
+      "midpoint_shift_relative_to_forced": 2.4039344774445483e-06,
+      "maximum_abs_midpoint_shift": 0.01094617428778942
+    },
+    "buoyancy_radial_molecular_viscosity": {
+      "runs": 84,
+      "profile_mae": 0.19019151300565718,
+      "centered_profile_mae": 0.19019151300565726,
+      "opposing_midpoint_mae": 0.3270255264511763,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "first_mode": 1.183461341314803,
+      "midpoint_shift_relative_to_forced": 2.3287102206855017e-06,
+      "maximum_abs_midpoint_shift": 0.011989253609269779
+    }
+  },
+  "mean_bottom_minus_top_first_mode": {
+    "forced": -0.0003222944167414807,
+    "buoyancy": -0.003687886432326738,
+    "buoyancy_radial_molecular_viscosity": -0.003908477297140308,
+    "observed": 0.06745329676435942
+  },
+  "number_of_orientation_pairs": 42,
+  "refinement": [
+    {
+      "row": 33,
+      "layout": "bottom",
+      "model": "buoyancy",
+      "maximum_temperature_correction_change": 0.0003584540512355794
+    },
+    {
+      "row": 33,
+      "layout": "bottom",
+      "model": "buoyancy_radial_molecular_viscosity",
+      "maximum_temperature_correction_change": 0.0005289968912618459
+    },
+    {
+      "row": 72,
+      "layout": "top",
+      "model": "buoyancy",
+      "maximum_temperature_correction_change": 6.277731748660642e-05
+    },
+    {
+      "row": 72,
+      "layout": "top",
+      "model": "buoyancy_radial_molecular_viscosity",
+      "maximum_temperature_correction_change": 6.684138773183079e-05
+    }
+  ],
+  "max_diagnostic_by_variant": {
+    "buoyancy": {
+      "maximum_secondary_speed_m_s": 0.0016672641600691644,
+      "maximum_secondary_speed_over_bulk_speed": 0.0035262457817496827,
+      "maximum_wall_mode_change_over_bore_excess": 0.010694303891742344,
+      "source_balance": 9.650008326948017e-17
+    },
+    "buoyancy_radial_molecular_viscosity": {
+      "maximum_secondary_speed_m_s": 0.0018442535676480077,
+      "maximum_secondary_speed_over_bulk_speed": 0.003900576476810855,
+      "maximum_wall_mode_change_over_bore_excess": 0.011769878229099567,
+      "source_balance": 1.1503988883182126e-16
+    }
+  }
+}

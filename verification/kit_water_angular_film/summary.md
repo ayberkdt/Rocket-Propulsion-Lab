@@ -587,14 +587,74 @@ Run `python scripts/kit_water_radial_flux_vv.py` from the repository
 root with `src` and the root on `PYTHONPATH`.
 [Radial transport and water-rig evidence](radial_flux_transfer_evidence.json)
 
+## Weak secondary circulation from buoyancy
+
+The local cross-sectional calculation uses the thermal entrance solution
+to evaluate water density in the bore. The upward body force is
+`g (rho_bulk - rho(T)) / rho_bulk`. A clamped Fourier–Jacobi streamfunction
+solves the incompressible Stokes balance with Cess turbulent viscosity.
+The wall has zero normal and tangential velocity. The comparison
+evaluates molecular viscosity at the bulk temperature or at the local
+radial mean temperature, with the same turbulent viscosity in both.
+This separates changes in molecular stress from the density variation
+that drives buoyancy.
+
+The volume fluxes from the streamfunction carry the baseline temperature
+through the radial and circumferential cell faces. Each internal face
+has one heat flux shared by its two cells. The first-order temperature
+response solves the same radial conduction operator and conducting
+annulus as the baseline while fixing the outer heat flux and the
+velocity-weighted bulk temperature. The virtual thermocouples use the
+same five-mode observation as the preceding nickel comparisons.
+There is no feedback of the perturbation on the crossflow in this
+local response. The model omits axial development of the secondary flow
+and the transverse force from anisotropic Reynolds stress gradients.
+Variable-property simulations show that these stresses can drive
+secondary circulation even without buoyancy.
+[Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
+
+The analytical check uses a linear horizontal variation in the upward
+body force on a disk and recovers the clamped polynomial streamfunction.
+A force depending only on height produces the hydrostatic solution.
+With the polynomial circulation and a harmonic bore temperature,
+the temperature solver recovers the analytical orthogonal Fourier
+response while conserving the section's heat.
+
+| Hydrothermal model at PM9 | Reduced profile MAE | Unheated midpoint MAE | Midpoints below bulk | Midpoints in band |
+| --- | ---: | ---: | ---: | ---: |
+| Forced flow | 0.19010 | 0.32703 | 72/84 | 0/84 |
+| Buoyancy at bulk molecular viscosity | 0.19018 | 0.32703 | 72/84 | 0/84 |
+| Buoyancy with radial-mean molecular viscosity | 0.19019 | 0.32703 | 72/84 | 0/84 |
+
+The peak transverse speed in the last variant is 1.84 mm/s and the
+largest speed relative to bulk axial velocity is 0.39%. The largest
+wall harmonic correction is 1.18% of the mean bore-to-bulk temperature
+difference. The largest change in the normalized unheated midpoint is
+0.012. The ratio of net cross-sectional heat source to the sum of
+absolute sources stays below 1.2 × 10⁻¹⁶. Refining the radial and angular
+meshes and the Stokes basis changes any normalized temperature correction
+in the two checked flow extremes by at most 0.00053.
+
+Across 42 nominally matched upper and lower heating pairs, the mean
+lower-minus-upper difference in the first heated-aligned cosine
+coefficient is +0.0675 in the experiment. The calculation with density
+and radial viscosity variation gives −0.0039. Weak buoyancy of this
+form is too small to account for the residual in the tested turbulent
+range. The local calculation remains a verification option.
+
+Run `python scripts/kit_water_secondary_flow_vv.py` from the repository
+root with `src` and the root on `PYTHONPATH`.
+[Secondary-flow evidence](secondary_flow_evidence.json)
+
 ## Criteria for the next comparison
 
 Keep the axial model and observation fixed when checking the amplitude
 of the first angular mode. Independently resolve the near-wall heat
-balance at the relevant friction Reynolds numbers, and quantify whether
-the measured viscosity variation produces appreciable transverse
-advection. Direct junction and per-heater temperature and power
-measurements would allow an independent check of local contact and heat loss.
+balance at the relevant friction Reynolds numbers. A variable-property
+crossflow test should include the transverse Reynolds-stress force and
+check it separately from gravity. Direct junction and per-heater
+temperature and power measurements would allow an independent check
+of local contact and heat loss.
 [Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
 
 For a KIT replacement, require lower full-profile MAE than the existing
