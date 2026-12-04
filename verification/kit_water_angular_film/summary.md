@@ -646,6 +646,71 @@ Run `python scripts/kit_water_secondary_flow_vv.py` from the repository
 root with `src` and the root on `PYTHONPATH`.
 [Secondary-flow evidence](secondary_flow_evidence.json)
 
+## Axial momentum with temperature-dependent molecular viscosity
+
+The parallel-flow section solver balances an imposed axial pressure
+gradient with the divergence of radial and circumferential shear
+stress. It integrates positive dynamic viscosity over the half-cell
+resistances on both sides of each face. The bore wall enforces no slip.
+The pressure gradient can be prescribed directly or found from the
+specified bulk velocity. The wall shear integrated around the bore
+closes against the section pressure force.
+
+Verification recovers the constant-viscosity Poiseuille profile and
+the logarithmic radial profile for `mu / mu_0 = 1 + b (r/R)^2`. A
+rotation of the viscosity distribution rotates the local wall shear
+and gives the same pressure gradient at fixed bulk velocity. A
+nonuniform viscosity field gives the same velocity and shear when
+driven by a pressure gradient or by its corresponding bulk speed.
+
+The independent DNS comparison uses the prescribed sinusoidal heat
+flux and the molecular viscosity exponent of −3. The unperturbed
+temperature is solved with the constant-property thermal model and
+its wall amplitude is 85.3 friction-temperature units. The DNS
+reports about 65. The test therefore compares shear response with a
+known difference in the driving temperature field. Cess eddy viscosity
+is held at the reference state. The DNS values below are the approximate
+changes given in the discussion of Fig. 4(a).
+[Antoranz et al., Table 1 and Fig. 4](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
+
+| Reference temperature / friction temperature | DNS hot / cool friction velocity change | Computed hot / cool change |
+| ---: | ---: | ---: |
+| 1,000 | −2.5% / +2.5% | −3.3% / +3.4% |
+| 500 | −6.0% / +6.0% | −6.6% / +6.7% |
+| 250 | −12% / +14% | −13.0% / +13.4% |
+
+The KIT replay uses the previous thermal entrance field and evaluates
+water viscosity at the predicted temperature. It fixes the bulk speed
+and Cess eddy viscosity. The three profiles use bulk molecular
+viscosity, its circumferential average at each radius, and the full
+radial and angular viscosity field. The results represent a local
+PM9 pressure gradient. An axial integral with the complete temperature
+and geometry history is required before comparing it to the measured
+pressure drop between the test taps.
+
+At fixed bulk speed, the full viscosity field reduces the predicted
+local pressure gradient by 1.25–8.41% relative to bulk viscosity.
+The radial average alone gives a 1.23–7.81% reduction. Resolving the
+angular viscosity variation adds a 0.03–0.69% reduction relative to
+the radial-average calculation, while the hot and unheated crowns
+differ in wall shear by 2.0–10.6% of the circumferential mean.
+The relative pressure-force residual is below 2.6 × 10⁻¹³.
+Doubling both mesh dimensions at the two flow extremes changes
+the pressure-gradient ratio by at most 0.000061 and the shear span
+by at most 0.00021.
+
+At fixed thermal field the changed velocity weighting raises the mixed
+water temperature by 0.002–0.079 K. The reduced normalized wall-profile
+MAE moves from 0.1901 to 0.1915. The first harmonic moves from 1.1835
+to 1.1857, against 0.9134 measured. The 72 below-bulk midpoint
+predictions persist. This comparison isolates the change in the
+temperature averaging. A coupled temperature solve is still needed to
+predict changes in the wall temperature and the turbulent heat flux.
+
+Run `python scripts/kit_water_viscosity_momentum_vv.py` from the
+repository root with `src` and the root on `PYTHONPATH`.
+[Axial momentum and reweighting evidence](viscosity_momentum_evidence.json)
+
 ## Criteria for the next comparison
 
 Keep the axial model and observation fixed when checking the amplitude

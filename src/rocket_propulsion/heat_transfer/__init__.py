@@ -20,6 +20,7 @@ from . import (
     radiation,
     regen_chamber,
     transpiration,
+    tube_axial_momentum,
     tube_secondary_flow,
     tube_thermal_entry,
     wall_layer,
@@ -29,5 +30,5 @@ from . import (
 __all__ = [
     "annular_wall", "conduction", "convection", "kit_heater", "kit_water_replay", "kit_water_rig", "kit_water_transient",
     "radiation", "regen_chamber",
-    "transpiration", "tube_secondary_flow", "tube_thermal_entry", "wall_layer", "wall_tube",
+    "transpiration", "tube_axial_momentum", "tube_secondary_flow", "tube_thermal_entry", "wall_layer", "wall_tube",
 ]

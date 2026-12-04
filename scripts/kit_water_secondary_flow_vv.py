@@ -82,31 +82,39 @@ def _temperature_field(point: TubeThermalEntryPoint, wall: SectorHeatedWall, bul
     return evaluate, lo, hi
 
 
+def _forced_kit_field(geometry: KITGeometry, fluid: WallFluidProperties, re: float, source: dict, prior: dict,
+                      variance: RatioProfiles, harmonics: int, radial_cells: int) -> tuple[SectorHeatedWall, TubeThermalEntryPoint]:
+    radius = geometry.inner_diameter_m / 2.0
+    re_tau = _friction_reynolds(re)
+    pr = fluid.prandtl_number
+    wall = SectorHeatedWall(
+        geometry.wall_thickness_m, prior["pm9_wall_conductivity_w_m_k"],
+        kit_heater_fluxes(source["layout"], source["nominal_flux_w_m2"]),
+        sector_gap_degrees=geometry.nominal_heater_gap_degrees,
+    )
+    radial = tube_constant_wall_flux_radial_diffusivity(re_tau, pr)
+    law = _radial_law(radial, _velocity_variance_law(re_tau, variance))
+    point, = tube_thermal_entry_step(
+        radius, fluid.conductivity_w_m_k, pr, re, re_tau, (geometry.wall_planes[8].from_heating_start_m,),
+        harmonics=harmonics, radial_cells=radial_cells, momentum_model="cess",
+        wall_thickness_m=wall.thickness_m, wall_conductivity_w_m_k=wall.conductivity_w_m_k,
+        wall_probe_depth_m=geometry.nominal_thermocouple_depth_from_inner_m, eddy_diffusivity_law=law, include_fluid_field=True,
+    )
+    return wall, point
+
+
 def _run(geometry: KITGeometry, water: WallFluidIsobar, fluid: WallFluidProperties, re: float, source: dict, prior: dict,
          variance: RatioProfiles, refined: bool = False) -> dict:
     radius = geometry.inner_diameter_m / 2.0
     depth = geometry.nominal_thermocouple_depth_from_inner_m
     bulk = prior["pm9_model_bulk_temperature_k"]
-    conductivity = fluid.conductivity_w_m_k
-    nu = fluid.viscosity_pa_s / fluid.density_kg_m3
+    nu, pr = fluid.kinematic_viscosity_m2_s, fluid.prandtl_number
     re_tau = _friction_reynolds(re)
-    pr = fluid.prandtl_number
     active_q = source["nominal_flux_w_m2"]
     layout = source["layout"]
-    wall = SectorHeatedWall(
-        geometry.wall_thickness_m, prior["pm9_wall_conductivity_w_m_k"], kit_heater_fluxes(layout, active_q),
-        sector_gap_degrees=geometry.nominal_heater_gap_degrees,
-    )
-    reduction = replace(wall, sector_heat_flux_inner_reference_w_m2=(active_q, 0.0) if layout == "top" else (0.0, active_q))
-    radial = tube_constant_wall_flux_radial_diffusivity(re_tau, pr)
-    law = _radial_law(radial, _velocity_variance_law(re_tau, variance))
     harmonics, radial_cells = (COUNT * 2, 256) if refined else (COUNT, 128)
-    point, = tube_thermal_entry_step(
-        radius, conductivity, pr, re, re_tau, (geometry.wall_planes[8].from_heating_start_m,),
-        harmonics=harmonics, radial_cells=radial_cells, momentum_model="cess",
-        wall_thickness_m=wall.thickness_m, wall_conductivity_w_m_k=wall.conductivity_w_m_k,
-        wall_probe_depth_m=depth, eddy_diffusivity_law=law, include_fluid_field=True,
-    )
+    wall, point = _forced_kit_field(geometry, fluid, re, source, prior, variance, harmonics, radial_cells)
+    reduction = replace(wall, sector_heat_flux_inner_reference_w_m2=(active_q, 0.0) if layout == "top" else (0.0, active_q))
     temperatures, lo, hi = _temperature_field(point, wall, bulk)
     t_samples = np.linspace(lo, hi, 80)
     properties = [water.at_temperature(float(temp)) for temp in t_samples]

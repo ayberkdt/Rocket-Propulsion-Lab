@@ -425,6 +425,12 @@ weak buoyancy and radial molecular viscosity variation on the PM9
 virtual observations.
 [Secondary-flow validation](../verification/kit_water_angular_film/summary.md#weak-secondary-circulation-from-buoyancy)
 
+The `tube_axial_momentum` function resolves circumferential wall shear
+from a prescribed viscosity field at fixed bulk speed or pressure
+gradient. The KIT comparison uses the thermal entrance field to
+evaluate molecular viscosity and quantify the local momentum effect.
+[Variable-viscosity momentum comparison](../verification/kit_water_angular_film/summary.md#axial-momentum-with-temperature-dependent-molecular-viscosity)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the
