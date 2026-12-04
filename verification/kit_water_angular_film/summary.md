@@ -520,15 +520,81 @@ extremes. [Directional transport results](directional_water_transfer_evidence.js
 Run `python scripts/kit_water_directional_transfer_vv.py` from the
 repository root with `src` and the root on `PYTHONPATH`.
 
+## Radial transport with tabulated heat flux and wall heating
+
+The constant-wall-flux core law retains the Pirozzoli inner scaling
+and uses the core curvature of 7 for wall heating with the
+centreline-to-bulk velocity ratio from the selected momentum model.
+The cylindrical heat balance gives total core diffusivity in viscosity
+units as `Re_tau * (U_center / U_bulk) / (2 * C_w)`. The molecular
+part is then removed to obtain the turbulent contribution.
+[Pirozzoli and Wei, Table 2 and Eq. 4.16](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/effects-of-thermal-forcing-on-turbulent-heat-transfer-in-pipe-flow/53E5427CB7DEFFAABF39C6F5222DCB59)
+
+The second calculation derives the radial eddy diffusivity directly from
+the DNS. With `q_t` and `q_m` the colocated turbulent and molecular
+radial fluxes, `alpha_t / nu = q_t / (Pr * q_m)`. The six profiles
+span nominal friction Re of 180, 500 and 1,140 at Pr of 4 and 16.
+The samples stop near `y/R = 0.85`, where the molecular gradient
+still resolves the flux ratio. The analytic wall limit has cubic
+scaling and the core approaches constant diffusivity. The
+first interpolation uses log Pr and log friction Re at fixed `y/R`.
+The second transfers the inner profile at equal `y+` and the core
+at equal `y/R`. The blend spans the inner damping scale
+`y+ = 10 / 0.459` and the start of the measured core `y/R = 0.20`.
+Both friction Re = 500 cases are omitted when testing the
+interpolations against their radial fluxes and Nusselt numbers.
+[DNS archive](https://newton.dma.uniroma1.it/pipe_prandtl/) · [Checksummed flux samples](../../tests/reference_data/thermal_experiment/pirozzoli_wei_pipe_chf_transfer.json)
+
+| Radial transport | Held-out Nu at Pr = 4 | Held-out Nu at Pr = 16 | Copper reduced profile MAE | Nickel reduced profile MAE |
+| --- | ---: | ---: | ---: | ---: |
+| Published reference Nu | 103.30 | 182.10 | | |
+| Uniform-source core law | 107.04 | 187.28 | 0.0835 | 0.1918 |
+| Constant-wall-flux core law | 107.36 | 187.54 | 0.0834 | 0.1901 |
+| Geometric flux interpolation | 85.08 | 150.71 | 0.0605 | 0.1717 |
+| Inner and outer flux interpolation | 93.02 | 165.57 | 0.0640 | 0.1746 |
+
+As a separate source check, integrating the archived velocity and
+temperature profiles recovers the six published Nusselt numbers within
+0.03%. Using the radial flux ratio from the matching run in the
+reduced solver gives Nusselt numbers 5.1–5.3% low. The archived
+temperature profiles and the model reconstructed from archived fluxes
+provide two distinct references for judging the interpolation.
+
+At the held-out Reynolds number the two-scale interpolation reduces the
+near-wall log diffusivity MAE from 0.260 to 0.111 at Pr = 4 and from
+0.292 to 0.110 at Pr = 16 compared with geometric interpolation. Its
+Nusselt errors are still −10.0% and −9.1%, respectively.
+
+The copper and nickel replays use the same velocity-variance ratio
+for circumferential transport, wall geometry, total heat and sensor
+reduction in all four variants. Measured angular temperatures enter
+only the error assessment. The two-scale interpolation brings the
+first nickel cosine coefficient from 1.186 to 1.161, against 0.913
+measured. It computes 72 of 84 reduced unheated midpoints below bulk
+and places zero inside the measured bands. The maximum profile change
+under joint radial and angular refinement at the two nickel flow
+extremes is 0.00133. Both flux interpolations remain candidates for
+verification because of their independent heat-transfer errors and
+the unheated-side mismatch.
+
+Evaluating water properties at the reduced bore temperature extremes
+gives wall spans of 4.1–21.2 K. At the hot wall the kinematic viscosity
+is 8.4–31.9% lower and molecular thermal diffusivity is 1.2–5.2% higher
+than at the cool wall. These ranges quantify the input to a variable-
+property test. They give no direct estimate of a secondary-flow speed.
+
+Run `python scripts/kit_water_radial_flux_vv.py` from the repository
+root with `src` and the root on `PYTHONPATH`.
+[Radial transport and water-rig evidence](radial_flux_transfer_evidence.json)
+
 ## Criteria for the next comparison
 
 Keep the axial model and observation fixed when checking the amplitude
-of the first angular mode. Constrain the radial law with independent
-high-Pr radial fluxes and check whether temperature-dependent properties
-produce an appreciable cross-sectional transport term under water-rig
-conditions. Direct junction and per-heater temperature and power
-measurements would allow an independent check of local contact and
-heat loss.
+of the first angular mode. Independently resolve the near-wall heat
+balance at the relevant friction Reynolds numbers, and quantify whether
+the measured viscosity variation produces appreciable transverse
+advection. Direct junction and per-heater temperature and power
+measurements would allow an independent check of local contact and heat loss.
 [Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
 
 For a KIT replacement, require lower full-profile MAE than the existing

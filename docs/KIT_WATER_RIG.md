@@ -412,6 +412,12 @@ through their respective thermocouple reductions. The nickel midpoint
 results and the first angular mode remain outside the replacement
 criteria. [Cross-rig directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-heat-transport-from-transverse-velocity-variance)
 
+The radial diffusivity comparison tests a constant-wall-flux core
+balance and profiles reconstructed from colocated turbulent and
+molecular fluxes. The DNS holdout reports Nusselt accuracy independently
+of the angular wall-temperature scores in the water rigs.
+[Radial flux validation](../verification/kit_water_angular_film/summary.md#radial-transport-with-tabulated-heat-flux-and-wall-heating)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

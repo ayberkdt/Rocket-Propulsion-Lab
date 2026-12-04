@@ -136,15 +136,91 @@ def _kays_eddy_diffusivity_ratio(eddy_viscosity_ratio: float, prandtl: float) ->
     return eddy_viscosity_ratio * eddy_peclet / (0.85 * eddy_peclet + 0.7)
 
 
+def _pipe_inner_eddy_diffusivity_ratio(wall_distance_plus: float) -> float:
+    wall_coordinate = 0.459 * wall_distance_plus
+    return wall_coordinate**3 / (wall_coordinate**2 + 10.0**2)
+
+
 def _pipe_wall_layer_eddy_diffusivity_ratio(wall_distance_plus: float, friction_reynolds: float) -> float:
     """Return radial alpha_t / nu for a thermally developed smooth pipe.
 
     Use the Pirozzoli wall law and cap it at the core diffusivity from
     the uniform-source curvature Cw = 6 in Pirozzoli and Modesti (2024).
     """
-    wall_coordinate = 0.459 * wall_distance_plus
-    inner = wall_coordinate**3 / (wall_coordinate**2 + 10.0**2)
-    return min(inner, friction_reynolds / (2.0 * 6.0))
+    return min(_pipe_inner_eddy_diffusivity_ratio(wall_distance_plus), friction_reynolds / (2.0 * 6.0))
+
+
+@numeric_range_guard("friction_reynolds")
+def tube_constant_wall_flux_radial_diffusivity(
+    friction_reynolds: float, molecular_prandtl: float, *, momentum_model: str = "cess",
+) -> Callable[[float], float]:
+    """Return radial eddy diffusivity over viscosity as a function of y/R.
+
+    Match the Pirozzoli inner wall law to the constant-mean-wall-flux core
+    curvature Cw = 7 (Pirozzoli and Wei, JFM 1047, A7, Table 2). The core
+    conductive plus turbulent diffusivity follows from the centreline
+    velocity divided by bulk velocity in the cylindrical heat balance.
+    This model assumes a smooth, hydrodynamically developed turbulent pipe.
+    """
+    tau = real(friction_reynolds, "friction_reynolds")
+    pr = real(molecular_prandtl, "molecular_prandtl")
+    if pr <= 0.0:
+        raise InputError("Use a positive molecular Prandtl number.", field="molecular_prandtl")
+    momentum = fully_developed_tube_momentum_profile(tau, momentum_model=momentum_model, radial_cells=256)
+    center_to_bulk = momentum.axial_velocity_plus[0] / momentum.bulk_velocity_plus
+    core = tau * center_to_bulk / (2.0 * 7.0) - 1.0 / pr
+    if core <= 0.0:
+        raise InputError("The friction Péclet number is too small for a turbulent core.")
+
+    def evaluate(wall_distance_over_radius: float) -> float:
+        distance = real(wall_distance_over_radius, "wall_distance_over_radius")
+        if not 0.0 <= distance <= 1.0:
+            raise InputError("Use a normalized wall distance in [0, 1].", field="wall_distance_over_radius")
+        return min(_pipe_inner_eddy_diffusivity_ratio(distance * tau), core)
+
+    return evaluate
+
+
+def tube_radial_diffusivity_from_fluxes(
+    molecular_prandtl: float, samples: Sequence[tuple[float, float, float]],
+) -> Callable[[float], float]:
+    """Reconstruct radial eddy diffusivity over viscosity from colocated fluxes.
+
+    Samples contain increasing interior wall distance y/R followed by the
+    turbulent and molecular radial heat fluxes, with the same units and
+    positive in the same direction. The profile uses logarithmic
+    interpolation and a constant core beyond the innermost sample. At the
+    wall it follows cubic scaling for a fixed fluctuation temperature.
+    """
+    pr = real(molecular_prandtl, "molecular_prandtl")
+    rows = tuple(tuple(real(value, "radial_heat_flux_profile") for value in row) for row in samples)
+    if pr <= 0.0:
+        raise InputError("Use a positive molecular Prandtl number.", field="molecular_prandtl")
+    if len(rows) < 2 or any(len(row) != 3 or not 0.0 < row[0] < 1.0 or min(row[1:]) <= 0.0 for row in rows):
+        raise InputError("Supply at least two interior wall distances with positive turbulent and molecular fluxes.")
+    distances = tuple(log(row[0]) for row in rows)
+    if any(left >= right for left, right in pairwise(distances)):
+        raise InputError("Wall distances must increase strictly from the wall to the axis.")
+    log_pr = log(pr)
+    log_diffusivities = tuple(log(row[1]) - log(row[2]) - log_pr for row in rows)
+
+    @numeric_range_guard("wall_distance_over_radius")
+    def evaluate(wall_distance_over_radius: float) -> float:
+        distance = real(wall_distance_over_radius, "wall_distance_over_radius")
+        if not 0.0 <= distance <= 1.0:
+            raise InputError("Use a normalized wall distance in [0, 1].", field="wall_distance_over_radius")
+        if distance == 0.0:
+            return 0.0
+        coordinate = log(distance)
+        index = bisect_right(distances, coordinate)
+        if index == 0:
+            return exp(log_diffusivities[0] + 3.0 * (coordinate - distances[0]))
+        if index == len(distances):
+            return exp(log_diffusivities[-1])
+        weight = (coordinate - distances[index - 1]) / (distances[index] - distances[index - 1])
+        return exp(log_diffusivities[index - 1] + weight * (log_diffusivities[index] - log_diffusivities[index - 1]))
+
+    return evaluate
 
 
 def _conductivities(eddy: tuple[float, float], prandtl: float, field: str) -> tuple[float, float]:

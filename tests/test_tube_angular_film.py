@@ -11,6 +11,8 @@ from rocket_propulsion.heat_transfer.tube_angular_film import (
     _pipe_wall_layer_eddy_diffusivity_ratio,
     fully_developed_tube_angular_film,
     fully_developed_tube_momentum_profile,
+    tube_constant_wall_flux_radial_diffusivity,
+    tube_radial_diffusivity_from_fluxes,
     tube_transverse_variance_ratio,
 )
 
@@ -30,6 +32,30 @@ def test_transverse_variance_ratio_rejects_nonphysical_and_unsorted_data():
         tube_transverse_variance_ratio(((0.02, 0.0, 9.0), (0.2, 2.0, 6.0)))
     with pytest.raises(InputError, match="increase strictly"):
         tube_transverse_variance_ratio(((0.2, 1.0, 9.0), (0.02, 2.0, 6.0)))
+
+
+def test_radial_heat_flux_profile_recovers_diffusivity_from_colocated_fluxes():
+    profile = tube_radial_diffusivity_from_fluxes(4.0, ((0.04, 0.18, 0.9), (0.36, 0.36, 0.6)))
+    assert profile(0.0) == 0.0
+    assert profile(0.04) == pytest.approx(0.05)
+    assert profile(0.02) == pytest.approx(0.05 / 8)
+    assert profile(0.12) == pytest.approx((0.05 * 0.15)**0.5)
+    assert profile(1.0) == pytest.approx(0.15)
+    with pytest.raises(InputError, match="positive turbulent and molecular"):
+        tube_radial_diffusivity_from_fluxes(4.0, ((0.04, 0.18, 0.0), (0.36, 0.36, 0.6)))
+
+
+def test_constant_wall_flux_core_recovers_energy_balance_curvature():
+    tau, pr = 500.0, 7.0
+    profile = tube_constant_wall_flux_radial_diffusivity(tau, pr)
+    momentum = fully_developed_tube_momentum_profile(tau, momentum_model="cess", radial_cells=256)
+    velocity_ratio = momentum.axial_velocity_plus[0] / momentum.bulk_velocity_plus
+    assert profile(0.0) == 0.0
+    inner = _pipe_wall_layer_eddy_diffusivity_ratio(5.0, tau)
+    assert profile(5.0 / tau) == pytest.approx(inner)
+    assert tau * velocity_ratio / (2 * (profile(1.0) + 1.0 / pr)) == pytest.approx(7.0)
+    with pytest.raises(InputError, match="Péclet"):
+        tube_constant_wall_flux_radial_diffusivity(tau, 1e-5)
 
 
 def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():

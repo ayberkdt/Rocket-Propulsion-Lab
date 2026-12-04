@@ -44,6 +44,7 @@ VARIANCE_FIXTURE = FIXTURES / "pirozzoli_wei_pipe_transverse_variance.json"
 OUTPUT = ROOT / "verification/kit_water_angular_film/directional_water_transfer_evidence.json"
 ANGULAR_STATIONS = tuple(map(radians, RING_ANGLES))
 RatioProfiles = tuple[tuple[float, Callable[[float], float]], ...]
+ClosureSet = Callable[[float, float], dict[str, EddyLaw]]
 
 
 def _velocity_variance_law(re_tau: float, profiles: RatioProfiles) -> EddyLaw:
@@ -98,10 +99,10 @@ def _reference_dns(reference: dict, thermal_ratio: EddyLaw, profiles: RatioProfi
 
 def _rig_predictions(radius: float, distance: float, depth: float, re: float, pr: float, bulk: float,
                      conductivity: float, wall: SectorHeatedWall, reducer: SectorHeatedWall, order: int,
-                     profiles: RatioProfiles, thermal_ratio: EddyLaw, cells: int = 128, harmonics: int = COUNT) -> dict:
+                     closures: ClosureSet, cells: int = 128, harmonics: int = COUNT) -> dict:
     re_tau = _friction_reynolds(re)
     predictions = {}
-    for name, law in _closures(re_tau, profiles, thermal_ratio).items():
+    for name, law in closures(re_tau, pr).items():
         point, = tube_thermal_entry_step(
             radius, conductivity, pr, re, re_tau, (distance,), harmonics=harmonics, radial_cells=cells,
             momentum_model="cess", wall_thickness_m=wall.thickness_m, wall_conductivity_w_m_k=wall.conductivity_w_m_k,
@@ -118,7 +119,7 @@ def _rig_predictions(radius: float, distance: float, depth: float, re: float, pr
     return predictions
 
 
-def _copper(profiles: RatioProfiles, thermal_ratio: EddyLaw) -> dict:
+def _copper(closures: ClosureSet) -> dict:
     fixture = json.loads(COPPER_FIXTURE.read_text(encoding="utf-8"))
     base = json.loads((COPPER_BASELINE / "evidence.json").read_text(encoding="utf-8"))
     radius = fixture["inner_diameter_m"] / 2.0
@@ -137,7 +138,7 @@ def _copper(profiles: RatioProfiles, thermal_ratio: EddyLaw) -> dict:
         )
         reducer = replace(wall, sector_gap_degrees=0.0)
         inputs = (radius, distance, depth, row["reynolds"], row["prandtl"], bulk, fluid.conductivity_w_m_k,
-                  wall, reducer, 4, profiles, thermal_ratio)
+                  wall, reducer, 4, closures)
         predictions = _rig_predictions(*inputs)
         refined = _rig_predictions(*inputs, cells=256, harmonics=COUNT * 2)
         indices = tuple(angle // 30 for angle in obs["model_angles_deg"])
@@ -164,7 +165,7 @@ def _heated_cosine_modes(temperatures: tuple[float, ...] | list[float], midpoint
                             for value, angle in zip(temperatures, ANGULAR_STATIONS, strict=True)) for n in (1, 2, 3))
 
 
-def _nickel(profiles: RatioProfiles, thermal_ratio: EddyLaw) -> dict:
+def _nickel(closures: ClosureSet) -> dict:
     fixture = json.loads((FIXTURES / "kit_sector_water.json").read_text(encoding="utf-8"))
     geometry = kit_water_geometry()
     radius = geometry.inner_diameter_m / 2.0
@@ -183,7 +184,7 @@ def _nickel(profiles: RatioProfiles, thermal_ratio: EddyLaw) -> dict:
         two_halves = (nominal, 0.0) if layout == "top" else (0.0, nominal)
         reducer = replace(wall, sector_heat_flux_inner_reference_w_m2=two_halves)
         args = (radius, distance, depth, re, fluid.prandtl_number, prior["pm9_model_bulk_temperature_k"],
-                fluid.conductivity_w_m_k, wall, reducer, 5, profiles, thermal_ratio)
+                fluid.conductivity_w_m_k, wall, reducer, 5, closures)
         predictions = _rig_predictions(*args)
         if index in (0, len(inputs) - 1):
             fine = _rig_predictions(*args, cells=256, harmonics=COUNT * 2)
@@ -213,16 +214,24 @@ def _nickel(profiles: RatioProfiles, thermal_ratio: EddyLaw) -> dict:
                               for kind in ("direct", "reduced")} for name in names}}
 
 
+def _variance_profiles(reference: dict) -> RatioProfiles:
+    return tuple((log(case["friction_reynolds"]), tube_transverse_variance_ratio(
+        tuple((y / case["friction_reynolds"], radial, tangential) for y, radial, tangential in case["samples"]),
+    )) for case in reference["cases"])
+
+
 def verify() -> dict:
     variances = json.loads(VARIANCE_FIXTURE.read_text(encoding="utf-8"))
-    profiles = tuple((log(case["friction_reynolds"]), tube_transverse_variance_ratio(
-        tuple((y / case["friction_reynolds"], radial, tangential) for y, radial, tangential in case["samples"]),
-    )) for case in variances["cases"])
+    profiles = _variance_profiles(variances)
     thermal_dns = json.loads(DNS_FIXTURE.read_text(encoding="utf-8"))
     thermal_ratio = _dns_ratio_law(thermal_dns)
+
+    def closures(re_tau: float, _pr: float) -> dict[str, EddyLaw]:
+        return _closures(re_tau, profiles, thermal_ratio)
+
     return {"velocity_variance_source": variances["source"], "variance_scaling_source": "https://doi.org/10.1115/1.3246661",
             "thermal_dns": _reference_dns(thermal_dns, thermal_ratio, profiles),
-            "copper": _copper(profiles, thermal_ratio), "nickel": _nickel(profiles, thermal_ratio)}
+            "copper": _copper(closures), "nickel": _nickel(closures)}
 
 
 if __name__ == "__main__":
