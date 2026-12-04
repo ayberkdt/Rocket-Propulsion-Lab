@@ -58,6 +58,7 @@ from .kit_pressure_sensor import (
 from .kit_water_rig import (
     _BOTTOM_SCREEN_ANGLES_DEG,
     _KIT_CONDUCTIVITY,
+    _NICKEL_VOLUMETRIC_HEAT_CAPACITY,
     KIT_BUOYANCY_GAIN,
     KITGeometry,
     KITNickelDimensions,
@@ -79,7 +80,6 @@ from .kit_water_rig import (
 )
 from .wall_tube import TubeBulkState, _mean_thermal_entry_factor, _select_pressure_friction
 
-_NICKEL_VOLUMETRIC_HEAT_CAPACITY = 8890.0 * 456.0  # Special Metals Nickel 201, Table 29.
 _SEPARATOR_CELLS = 8
 _MIXED_OUTLET_FIELD = "mixed_outlet_temperature_k"
 

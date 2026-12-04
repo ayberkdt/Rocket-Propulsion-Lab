@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import cmath
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from math import cos, cosh, exp, fsum, log1p, pi, radians, sin, sinh
+from itertools import pairwise
+from math import cos, cosh, exp, fsum, isfinite, log1p, pi, radians, sin, sinh
 
-from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.validation import integer, real
+from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +34,71 @@ class AnnularWallPoint:
 class AnnularWallObservation:
     inner_surfaces_k: tuple[float, ...]
     inner_heat_fluxes_w_m2: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AnnularWallFrequencyResponse:
+    heat_flux_into_wall_per_inner_temperature_w_m2_k: complex
+    sample_temperature_per_inner_temperature: complex
+
+
+@numeric_range_guard("frequency_hz")
+def annular_wall_frequency_response(
+    inner_radius_m: float, thickness_m: float, conductivity_w_m_k: float, volumetric_heat_capacity_j_m3_k: float,
+    frequency_hz: float, *, sample_depth_m: float, angular_order: int = 0,
+    axial_wavenumber_rad_m: float = 0.0, outside_heat_transfer_w_m2_k: float = 0.0, radial_cells: int = 128,
+) -> AnnularWallFrequencyResponse:
+    """Linearized response to an imposed inner-surface temperature mode.
+
+    Amplitudes use exp(i*omega*t). The outer surface exchanges heat with a
+    fixed environment through the specified coefficient. The default models
+    a fixed outer heat flux, with zero perturbation about its mean. Positive
+    inner flux enters the wall. Sample depth is measured from the bore.
+    """
+    radius = real(inner_radius_m, "inner_radius_m")
+    thickness = real(thickness_m, "thickness_m")
+    conductivity = real(conductivity_w_m_k, "conductivity_w_m_k")
+    heat_capacity = real(volumetric_heat_capacity_j_m3_k, "volumetric_heat_capacity_j_m3_k")
+    frequency = real(frequency_hz, "frequency_hz")
+    depth = real(sample_depth_m, "sample_depth_m")
+    order = integer(angular_order, "angular_order")
+    axial = real(axial_wavenumber_rad_m, "axial_wavenumber_rad_m")
+    exterior = real(outside_heat_transfer_w_m2_k, "outside_heat_transfer_w_m2_k")
+    cells = integer(radial_cells, "radial_cells")
+    if min(radius, thickness, conductivity, heat_capacity) <= 0.0:
+        raise InputError("Use positive wall dimensions, conductivity and volumetric heat capacity.")
+    if not 0.0 <= depth <= thickness or min(frequency, order, axial, exterior) < 0 or not 2 <= cells <= 4096:
+        raise InputError("Use an in-wall sample, nonnegative mode and boundary inputs, and 2–4096 radial cells.")
+
+    wall_span = log1p(thickness / radius)
+    sample = log1p(depth / radius)
+    admittance = complex((radius + thickness) * exterior)
+    if not (isfinite(wall_span) and cmath.isfinite(admittance)):
+        raise DomainError("The outer wall condition is outside the numerical range.", code="numeric_range")
+    if frequency == order == axial == 0:
+        inner = admittance / (1.0 + wall_span * admittance / conductivity)
+        return AnnularWallFrequencyResponse(inner / radius, 1.0 - sample * inner / conductivity)
+
+    rate = complex(axial**2, 2.0 * pi * frequency * heat_capacity / conductivity)
+    faces = sorted({i * wall_span / cells for i in range(cells)} | {sample, wall_span})
+    amplitude = 1.0 + 0j
+    for left, right in reversed(tuple(pairwise(faces))):
+        # In log radius the flux variable is -k dT/dlog(r), continuous
+        # across rings. Constant coefficients within each ring give an
+        # exact two-point transfer with the midpoint value of r squared.
+        decay = cmath.sqrt(order**2 + rate * radius**2 * exp(left + right))
+        characteristic = conductivity * decay
+        span = decay * (right - left)
+        load = admittance / characteristic
+        if left < sample:
+            forward = cmath.exp(-span)
+            amplitude *= 2.0 * forward / ((1.0 + load) + (1.0 - load) * forward**2)
+        reflection = cmath.tanh(span)
+        admittance = (admittance + characteristic * reflection) / (1.0 + load * reflection)
+    inner = admittance / radius
+    if not (cmath.isfinite(inner) and cmath.isfinite(amplitude)):
+        raise DomainError("The wall frequency response is outside the numerical range.", code="numeric_range")
+    return AnnularWallFrequencyResponse(inner, amplitude)
 
 
 @dataclass(frozen=True, slots=True)

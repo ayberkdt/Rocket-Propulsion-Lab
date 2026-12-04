@@ -224,16 +224,58 @@ To reproduce the comparison, download the original TAR from RADAR and run
 `python scripts/straub_pipe_angular_film_vv.py <archive.tar> --output <evidence.json>`
 with `src` and the repository root on `PYTHONPATH`.
 
+## Nickel wall and thermocouple response
+
+The cylindrical conduction solver relates an imposed bore-temperature
+mode to the heat flux entering the nickel and the temperature at the
+drawn junction depth. It uses the 17.1 mm bore, the 1.25 mm nickel wall,
+temperature-dependent conductivity evaluated at the local mean, and
+the nickel heat capacity used in the transient solver. Radial transfer
+preserves heat flux at ring interfaces in logarithmic radius. The
+steady radial and circumferential limits and the complex transient
+solution were checked against closed-form solutions.
+
+The table uses the 84 higher-Reynolds PM9 cases, a fixed outer heat flux
+and prescribed sinusoidal temperature modes. Junction amplitude is
+relative to the bore amplitude. The short circumferential wave has an
+illustrative wavelength of approximately 100 viscous wall units. It is
+resolved as the nearest full circumferential mode of the drawn bore.
+
+| Frequency [Hz] | Uniform around the bore | Short circumferential wave |
+| ---: | ---: | ---: |
+| 0.1 | 0.9997–0.9998 | 0.0021–0.192 |
+| 1 | 0.974–0.976 | 0.0021–0.192 |
+| 10 | 0.400–0.408 | 0.0021–0.167 |
+| 100 | 0.0338–0.0351 | 0.0016–0.0271 |
+
+Changing the outer boundary from fixed flux to a specified coefficient
+of 30,000 W/(m²·K) changes the uniform-mode junction amplitude by up to
+0.231 at 0.1 Hz and 0.0014 at 10 Hz. This coefficient tests sensitivity
+to the outer boundary. Doubling the radial resolution from 128 to 256
+changes the calculated admittance by at most 0.000008 relatively.
+
+The water-to-nickel effusivity ratio ranges from 0.090 to 0.093. The
+wall thickness adjusted for diffusivity using the conjugate channel
+DNS convention ranges from 4.13 to 14.37. For specified uniform modes
+at 10 and 100 Hz, a molecular water half-space coupled to this wall
+gives bore temperature amplitudes of roughly 8% of its wall-free
+conductive response to the same source. This is a single-mode
+comparison. Tiselj et al. show that RMS wall-temperature fluctuations
+depend on the turbulent spectrum as well as thickness and effusivity.
+The KIT replay does not supply that spectrum.
+[Tiselj et al., Pr = 5 and 7 conjugate channel DNS](https://doi.org/10.1115/1.1389060) · [Per-mode results](wall_frequency_evidence.json)
+
+Run `python scripts/kit_water_wall_frequency_vv.py` from the repository
+root with `src` and the root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-The half-heated benchmark verifies directional transport for the prescribed
-flux boundary at Pr = 0.71. The high-Pr radial benchmark prescribes zero
-wall temperature fluctuations and uniform mean heating. The KIT nickel
-wall conducts heat laterally and stores heat, so the thermal boundary for
-turbulent fluctuations needs a separate check. Compare water-side
-temperature and heat-flux fluctuations for an independently characterized
-conducting wall before transferring either set of diffusivities to KIT.
-[Conjugate wall DNS at water-like Prandtl numbers](https://doi.org/10.1080/104077890504005)
+Use a conducting-wall, high-Pr reference with independently reported
+fluid temperature or heat-flux statistics. Compare the source and sensor
+scales against the wall transfer before using the fully developed
+directional diffusivities in a water model. The half-heated low-Pr
+benchmark and high-Pr uniform mean heating constrain different parts of
+that comparison.
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

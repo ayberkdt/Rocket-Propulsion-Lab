@@ -363,6 +363,16 @@ flux. Transfer to the conducting nickel wall with water requires an
 additional conjugate heat-transfer check.
 [Straub pipe benchmark](../verification/kit_water_angular_film/summary.md#half-heated-pipe-across-reynolds-numbers)
 
+For a prescribed sinusoidal bore-temperature disturbance, the Python
+`KITGeometry.thermocouple_wall_response` method returns the complex heat
+flux into nickel per unit bore-temperature amplitude and the corresponding
+transfer to the embedded junction. It uses the same nickel heat capacity
+as the transient solver. Pass an angular order, axial wavenumber and
+outside coefficient to specify the mode and its outer boundary. An
+outside coefficient of zero represents a fixed exterior heat flux.
+The response describes conduction through nickel to the junction depth.
+[Frequency response and PM9 comparisons](../verification/kit_water_angular_film/summary.md#nickel-wall-and-thermocouple-response)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the
