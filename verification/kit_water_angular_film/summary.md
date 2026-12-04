@@ -711,15 +711,71 @@ Run `python scripts/kit_water_viscosity_momentum_vv.py` from the
 repository root with `src` and the root on `PYTHONPATH`.
 [Axial momentum and reweighting evidence](viscosity_momentum_evidence.json)
 
+## Axial energy balance with the resolved velocity field
+
+The reported pressure-gradient reduction is relative to the
+constant-viscosity prediction at the same flow. Warmer water near the
+wall has lower molecular viscosity, so less pressure gradient is
+required to maintain the prescribed flow rate. PM9 supplies a local
+comparison. The experimental pressure taps integrate over a test span.
+
+The earlier temperature calculation held the wall temperatures fixed
+while recomputing the mixed mean using the new velocity weights. The
+weighted mixed temperature rises. For a fixed wall, the normalized
+deviation from one is `(T_wall - mean(T_wall)) / (mean(T_wall) - T_bulk)`.
+Raising the mixed temperature shrinks the denominator and amplifies the
+angular contrast. The first cosine amplitude was already too large,
+so this reweighting increases the profile error.
+
+The developed section energy solver uses the resolved velocity inside
+the energy equation. The imposed total heat flux fixes the axial
+gradient of mixed-mean temperature. Each cell receives its own share
+of this axial heat transport from the local velocity. The same
+radial and circumferential thermal diffusivities, nickel geometry,
+heating boundary and thermocouple reduction are used throughout.
+An analytical comparison checks the colder wall harmonic produced
+by faster flow on one side under uniform heating.
+[Constant-wall-flux energy balance](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/effects-of-thermal-forcing-on-turbulent-heat-transfer-in-pipe-flow/53E5427CB7DEFFAABF39C6F5222DCB59)
+
+The comparison includes two fully developed calculations and a
+finite-entry estimate formed by adding their matched difference to
+the original PM9 prediction. The latter estimates the developed
+velocity effect on the PM9 field. The closure keeps turbulent heat
+transport fixed and does not develop the changed velocity from the
+heating entrance.
+
+| KIT calculation | Normalized profile MAE | Mean first cosine amplitude | Unheated midpoint below bulk |
+| --- | ---: | ---: | ---: |
+| Existing finite entrance field | 0.19010 | 1.18346 | 72/84 |
+| Fixed wall with reweighted mixed temperature | 0.19150 | 1.18569 | 72/84 |
+| Fully developed with constant-viscosity velocity | 0.19751 | 1.19610 | 72/84 |
+| Fully developed with variable-viscosity velocity | 0.19789 | 1.19660 | 72/84 |
+| Finite entrance with developed velocity correction | 0.19046 | 1.18394 | 72/84 |
+
+The observed mean first amplitude is 0.91345. Resolving the axial
+energy balance cuts roughly three quarters of the earlier score
+increase, while the first amplitude remains 30% too high. The
+developed mean bore-to-bulk excess falls by 0.002–0.106 K after
+changing the velocity field. No unheated midpoint enters its reported
+band. The net heat balance closes to 3.6 × 10⁻¹⁶ relative to the
+imposed input. Mesh refinement at the two flow extremes changes the
+corrected normalized midpoint by up to 0.00027.
+
+Run `python scripts/kit_water_viscosity_momentum_vv.py --energy-check`
+from the repository root with `src` and the root on `PYTHONPATH`.
+[Energy coupling and PM9 evidence](viscosity_energy_evidence.json)
+
 ## Criteria for the next comparison
 
-Keep the axial model and observation fixed when checking the amplitude
-of the first angular mode. Independently resolve the near-wall heat
-balance at the relevant friction Reynolds numbers. A variable-property
-crossflow test should include the transverse Reynolds-stress force and
-check it separately from gravity. Direct junction and per-heater
-temperature and power measurements would allow an independent check
-of local contact and heat loss.
+Use the conservative axial energy balance while testing the first
+angular mode. The matched flows leave a first-mode discrepancy of
+about 0.27, which is much larger than the local effect of updating
+axial velocity. Turbulent radial and circumferential heat fluxes at
+the relevant Prandtl numbers remain an independent validation target.
+A variable-property crossflow test should include the transverse
+Reynolds-stress force and check it separately from gravity. Direct
+junction and per-heater temperature and power measurements would allow
+an independent check of local contact and heat loss.
 [Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
 
 For a KIT replacement, require lower full-profile MAE than the existing
