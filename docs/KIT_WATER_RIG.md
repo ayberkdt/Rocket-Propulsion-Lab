@@ -398,6 +398,13 @@ changes the angular profile and where the model still misses the
 unheated-side measurements.
 [Thermal entrance and KIT comparison](../verification/kit_water_angular_film/summary.md#axial-development-of-the-angular-temperature-field)
 
+Set `wall_probe_depth_m` in the entrance solver to sample the solid
+temperature at a specified depth from the bore. In the PM9 replay, the
+same five-mode reduction as the experiment is applied to the 0.80 mm
+virtual junctions. The two tested contact layouts and calorimetric heat
+still give below-bulk temperatures at the unheated midpoint in 72 of
+84 runs. [Observation and applied heat comparison](../verification/kit_water_angular_film/summary.md#pm9-observation-and-applied-heat-flux)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

@@ -422,12 +422,56 @@ checked flow extremes. [Entrance and KIT evidence](thermal_entry_evidence.json)
 Run `python scripts/kit_water_thermal_entry_vv.py <straub_archive.tar>`
 from the repository root with `src` and the root on `PYTHONPATH`.
 
+## PM9 observation and applied heat flux
+
+The thermal entrance solver samples the steady annulus solution at the
+0.80 mm junction depth. The virtual ring has the same 12 angular positions
+as PM9. Appendix B.4 uses a fifth-order fit to that ring and a prescribed
+outer flux to reconstruct the bore. The published archive contains a
+workbook and its methods document. The two half-heated workbook sheets
+give the reduced bore distribution and its expanded uncertainty. A
+comparison to measured junction temperatures or local delivered heater
+powers requires additional channels.
+[Published archive and workbook](https://doi.org/10.35097/1421) · [Reduction, Appendix B.4](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=216)
+
+The 84-run comparison holds fluid properties, the directional diffusivity
+and the nominal sector powers fixed. The alternate forward boundary
+uses two edge gaps instead of six seams at equal total power. The
+reduction variants all use the same virtual junction temperatures from
+the six-seam run. This isolates the Fourier truncation, the assumed
+contact layout, and the replacement of nominal power by the sheet's
+calorimetric heat in the inverse problem.
+
+| PM9 prediction | Normalized profile MAE | Unheated midpoint MAE | Midpoint below bulk | Inside the midpoint band |
+| --- | ---: | ---: | ---: | ---: |
+| Direct bore, six seams | 0.2074 | 0.2642 | 72 | 0 |
+| Direct bore, two edge gaps | 0.2545 | 0.2736 | 72 | 0 |
+| Reduced junctions, six seams and nominal heat | 0.2024 | 0.3295 | 72 | 0 |
+| Reduced junctions, two edge gaps and nominal heat | 0.1991 | 0.3418 | 72 | 0 |
+| Reduced junctions, two edge gaps and calorimetric heat | 0.1987 | 0.3419 | 72 | 0 |
+
+The five-mode reduction increases the unheated-midpoint error even as
+the full-profile score falls. Within that reduction the change from
+six seams to two edge gaps moves the normalized midpoint by up to
+0.0188. Substituting calorimetric flux in the inverse step moves it by
+at most 0.00050 at fixed junction temperatures. Calorimetric heat
+ranges from 1.0% below to 6.9% above nominal. The normalized shape is
+invariant under a common heat scaling in the forward and inverse steps
+of this fixed-property linear model. At a common local bulk
+temperature, scaling the forward heat increases the mean bore
+temperature-rise MAE from 0.132 K to 0.324 K.
+[PM9 observation evidence](thermal_entry_observation_evidence.json)
+
+Run `python scripts/kit_water_thermal_entry_vv.py --kit-observation`
+with `src` and the repository root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
 Keep the axial model fixed when testing directional water-side transport
-at KIT Prandtl numbers. Check measured wall-junction temperatures against
-reconstructed bore temperatures and verify the applied heater boundary
-condition before attributing the remaining error to the fluid closure.
+at KIT Prandtl numbers. Compare candidates through the same virtual
+observation and retain the midpoint sign as a separate check. Direct
+junction and per-heater temperature and power measurements would allow an
+independent check of local contact and heat loss.
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from math import cos, fsum, pi, radians, sin
 from pathlib import Path
 from statistics import mean
@@ -36,6 +37,7 @@ from scripts.straub_pipe_angular_film_vv import _diffusivity_law, _open_archive,
 
 REFERENCE = FIXTURES / "neuhauser_tube_entry.json"
 OUTPUT = ROOT / "verification/kit_water_angular_film/thermal_entry_evidence.json"
+OBSERVATION_OUTPUT = OUTPUT.with_name("thermal_entry_observation_evidence.json")
 COUNT = 32
 
 
@@ -104,18 +106,78 @@ def _external(reference: dict, thermal_profiles: dict, straub_fields: dict[int, 
     return cases
 
 
-def _profile(point: TubeThermalEntryPoint, mean_flux: float, coefficients: tuple[tuple[float, float], ...],
-             angles: tuple[float, ...]) -> tuple[float, ...]:
-    wall = point.wall_temperature_per_outer_flux_m2_k_w
-    mean_excess = mean_flux * (wall[0] - point.flow_weighted_temperature_per_outer_flux_m2_k_w[0])
+def _angular_temperature(response: tuple[float, ...], coefficients: tuple[tuple[float, float], ...],
+                         angles: tuple[float, ...]) -> tuple[float, ...]:
     return tuple(
-        1.0 + fsum((a * cos(order * angle) + b * sin(order * angle)) * wall[order]
-                   for order, (a, b) in enumerate(coefficients, 1)) / mean_excess
+        fsum((a * cos(order * angle) + b * sin(order * angle)) * response[order]
+             for order, (a, b) in enumerate(coefficients, 1))
         for angle in angles
     )
 
 
-def _kit(ratio: EddyLaw) -> dict:
+def _profile(point: TubeThermalEntryPoint, mean_flux: float, coefficients: tuple[tuple[float, float], ...],
+             angles: tuple[float, ...]) -> tuple[float, ...]:
+    wall = point.wall_temperature_per_outer_flux_m2_k_w
+    mean_excess = mean_flux * (wall[0] - point.flow_weighted_temperature_per_outer_flux_m2_k_w[0])
+    return tuple(1.0 + value / mean_excess for value in _angular_temperature(wall, coefficients, angles))
+
+
+def _profile_error(predicted: tuple[float, ...], measured: list[float], index: int) -> dict:
+    error = tuple(a - b for a, b in zip(predicted, measured, strict=True))
+    bias = mean(error)
+    return {"profile_mae": mean(map(abs, error)),
+            "centered_profile_mae": mean(abs(value - bias) for value in error), "midpoint": predicted[index]}
+
+
+def _reduced_profile(reducer: SectorHeatedWall, radius: float, depth: float, junction: tuple[float, ...],
+                     bulk: float) -> tuple[float, ...]:
+    inner = reducer.reduce_uniform_sensor_ring(radius, depth, junction, modes=5).inner_surfaces_k
+    excess = mean(inner) - bulk
+    return tuple((temperature - bulk) / excess for temperature in inner)
+
+
+def _observation(point: TubeThermalEntryPoint, wall: SectorHeatedWall, radius: float, depth: float, source: dict,
+                 bulk: float, angles: tuple[float, ...], direct: tuple[float, ...], midpoint: int) -> dict:
+    probe = point.probe_temperature_per_outer_flux_m2_k_w
+    assert probe is not None
+    mean_flux = wall.mean_applied_flux_w_m2
+    mean_bulk_response = point.flow_weighted_temperature_per_outer_flux_m2_k_w[0]
+    junction = tuple(bulk + mean_flux * (probe[0] - mean_bulk_response) + value
+                     for value in _angular_temperature(probe, wall.applied_flux_modes(COUNT), angles))
+    nominal = source["nominal_flux_w_m2"]
+    calorimetric = source["calorimetric_flux_w_m2"]
+    scale = calorimetric / mean_flux
+    half = (nominal, 0.0) if source["layout"] == "top" else (0.0, nominal)
+    two_edges = replace(wall, sector_heat_flux_inner_reference_w_m2=half)
+    two_edges_calorimetry = replace(two_edges, sector_heat_flux_inner_reference_w_m2=tuple(q * scale for q in half))
+    profiles = {
+        "direct": direct,
+        "direct_two_edges": _profile(point, mean_flux, two_edges.applied_flux_modes(COUNT), angles),
+        "matched_geometry_five_modes": _reduced_profile(wall, radius, depth, junction, bulk),
+        "two_edges_nominal_flux": _reduced_profile(two_edges, radius, depth, junction, bulk),
+        "two_edges_calorimetric_flux": _reduced_profile(two_edges_calorimetry, radius, depth, junction, bulk),
+    }
+    nominal_midpoint = profiles["two_edges_nominal_flux"][midpoint]
+    excess = mean_flux * (point.wall_temperature_per_outer_flux_m2_k_w[0] - mean_bulk_response)
+    return {
+        "nominal_mean_flux_w_m2": mean_flux,
+        "calorimetric_mean_flux_w_m2": calorimetric,
+        "virtual_junction_k": junction,
+        "mean_bore_excess_k": excess,
+        "observed_mean_bore_excess_k": source["inner_wall_mean_k"] - source["reconstructed_bulk_pm9_k"],
+        "calorimetric_forward_mean_bore_excess_k": scale * excess,
+        "reduction_geometry_midpoint_shift": nominal_midpoint - profiles["matched_geometry_five_modes"][midpoint],
+        "reduction_calorimetric_midpoint_shift": profiles["two_edges_calorimetric_flux"][midpoint] - nominal_midpoint,
+        "profiles": {
+            name: {**_profile_error(profile, source["wall_theta"], midpoint),
+                   "mean_absolute_shift_from_direct": mean(abs(a - b) for a, b in zip(profile, direct, strict=True)),
+                   "midpoint_shift_from_direct": profile[midpoint] - direct[midpoint]}
+            for name, profile in profiles.items()
+        },
+    }
+
+
+def _kit(ratio: EddyLaw, *, observation_only: bool = False) -> dict:
     reference = json.loads((FIXTURES / "kit_sector_water.json").read_text(encoding="utf-8"))
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     old = {(row["layout"], row["source_row"]): row for row in baseline["runs"]}
@@ -123,6 +185,7 @@ def _kit(ratio: EddyLaw) -> dict:
     radius = geometry.inner_diameter_m / 2.0
     water = wall_fluid_isobar("water", baseline["inlet_pressure_assumption_pa"])
     pm9 = geometry.wall_planes[8].from_heating_start_m
+    depth = geometry.nominal_thermocouple_depth_from_inner_m
     far = 1600.0 * radius
     inputs = []
     for reference_row in reference["runs"]:
@@ -141,9 +204,11 @@ def _kit(ratio: EddyLaw) -> dict:
             geometry.wall_thickness_m, prior["pm9_wall_conductivity_w_m_k"], kit_heater_fluxes(source["layout"], source["nominal_flux_w_m2"]),
             sector_gap_degrees=geometry.nominal_heater_gap_degrees,
         )
-        args = radius, fluid.conductivity_w_m_k, fluid.prandtl_number, reynolds, re_tau, (pm9, far)
+        stations = (pm9,) if observation_only else (pm9, far)
+        args = radius, fluid.conductivity_w_m_k, fluid.prandtl_number, reynolds, re_tau, stations
         options = {"momentum_model": "cess", "wall_thickness_m": wall.thickness_m,
-                   "wall_conductivity_w_m_k": wall.conductivity_w_m_k, "eddy_diffusivity_law": law}
+                   "wall_conductivity_w_m_k": wall.conductivity_w_m_k, "eddy_diffusivity_law": law,
+                   "wall_probe_depth_m": depth if observation_only else None}
         points = tube_thermal_entry_step(*args, **options, harmonics=COUNT)
         angles = tuple(radians(point["angle_deg"]) for point in prior["angles"])
         modes = wall.applied_flux_modes(COUNT)
@@ -151,6 +216,13 @@ def _kit(ratio: EddyLaw) -> dict:
         profiles = tuple(_profile(point, mean_flux, modes, angles) for point in points)
         index = 9 if source["layout"] == "top" else 3
         measured = source["wall_theta"]
+        if observation_only:
+            record = _observation(points[0], wall, radius, depth, source, prior["pm9_model_bulk_temperature_k"],
+                                  angles, profiles[0], index)
+            records.append({"layout": source["layout"], "row": source["row"], "local_re": reynolds,
+                            "observed_midpoint": measured[index],
+                            "observed_midpoint_band": source["wall_theta_expanded_uncertainty"][index], **record})
+            continue
         developing, fully_developed = points
         from_key = source["layout"], source["row"]
         row = {
@@ -162,15 +234,14 @@ def _kit(ratio: EddyLaw) -> dict:
             "observed_midpoint": measured[index], "observed_midpoint_band": source["wall_theta_expanded_uncertainty"][index],
         }
         for key, predicted in zip(("developing", "fully_developed"), profiles, strict=True):
-            error = tuple(a - b for a, b in zip(predicted, measured, strict=True))
-            bias = mean(error)
-            row[key] = {"profile_mae": mean(map(abs, error)),
-                        "centered_profile_mae": mean(abs(value - bias) for value in error), "midpoint": predicted[index]}
+            row[key] = _profile_error(predicted, measured, index)
         if from_key in refinement_cases:
             refined = tube_thermal_entry_step(*args, **options, harmonics=COUNT * 2, radial_cells=256)[0]
             profile = _profile(refined, mean_flux, wall.applied_flux_modes(COUNT * 2), angles)
             row["maximum_refined_profile_change"] = max(abs(a - b) for a, b in zip(profile, profiles[0], strict=True))
         records.append(row)
+    if observation_only:
+        return _observation_summary(records, depth, reference["source"])
     fractions = [row["first_wall_harmonic_fraction_of_developed"] for row in records]
     return {
         "source": reference["source"]["doi"], "pm9_distance_over_radius": pm9 / radius, "asymptote_distance_over_radius": far / radius,
@@ -178,6 +249,37 @@ def _kit(ratio: EddyLaw) -> dict:
         "developing": _metrics(records, "developing"), "fully_developed": _metrics(records, "fully_developed"),
         "maximum_relative_bulk_energy_residual": max(row["relative_bulk_energy_residual"] for row in records),
         "maximum_refined_profile_change": max(row.get("maximum_refined_profile_change", 0.0) for row in records),
+        "runs": records,
+    }
+
+
+def _observation_summary(records: list[dict], depth: float, source: dict) -> dict:
+    profiles = records[0]["profiles"]
+    flux_changes = [row["calorimetric_mean_flux_w_m2"] / row["nominal_mean_flux_w_m2"] - 1.0 for row in records]
+    return {
+        "source": source["doi"],
+        "workbook_sha256": source["workbook_sha256"],
+        "probe_depth_m": depth,
+        "fourier_reduction_order": 5,
+        "calorimetric_relative_to_nominal_flux_change_range": [min(flux_changes), max(flux_changes)],
+        "maximum_reduction_midpoint_shift": {
+            key: max(abs(row[key]) for row in records)
+            for key in ("reduction_geometry_midpoint_shift", "reduction_calorimetric_midpoint_shift")
+        },
+        "mean_bore_excess_mae_k": {
+            key: mean(abs(row[key] - row["observed_mean_bore_excess_k"]) for row in records)
+            for key in ("mean_bore_excess_k", "calorimetric_forward_mean_bore_excess_k")
+        },
+        "profiles": {
+            name: {
+                **_metrics([{**row, name: row["profiles"][name]} for row in records], name),
+                "mean_absolute_shift_from_direct": mean(row["profiles"][name]["mean_absolute_shift_from_direct"]
+                                                        for row in records),
+                "maximum_absolute_midpoint_shift_from_direct": max(
+                    abs(row["profiles"][name]["midpoint_shift_from_direct"]) for row in records),
+            }
+            for name in profiles
+        },
         "runs": records,
     }
 
@@ -194,7 +296,16 @@ def verify(straub_archive: Path) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("straub_archive", type=Path, help="original Straub et al. RADAR tar archive")
-    result = verify(parser.parse_args().straub_archive)
-    OUTPUT.write_text(json.dumps(result, allow_nan=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({key: val for key, val in result["kit"].items() if key != "runs"}, indent=2))
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("straub_archive", type=Path, nargs="?", help="original Straub et al. RADAR tar archive")
+    modes.add_argument("--kit-observation", action="store_true", help="evaluate the PM9 virtual thermocouple reduction")
+    args = parser.parse_args()
+    if args.kit_observation:
+        ratio = _dns_ratio_law(json.loads(DNS_FIXTURE.read_text(encoding="utf-8")))
+        result = _kit(ratio, observation_only=True)
+        output, summary = OBSERVATION_OUTPUT, result
+    else:
+        result = verify(args.straub_archive)
+        output, summary = OUTPUT, result["kit"]
+    output.write_text(json.dumps(result, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({key: val for key, val in summary.items() if key != "runs"}, indent=2))
