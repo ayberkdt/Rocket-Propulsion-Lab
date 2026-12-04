@@ -1,0 +1,421 @@
+{
+  "source": "https://arxiv.org/abs/2610.12709",
+  "dataset": "https://doi.org/10.35097/26za20q32xsz43yk",
+  "pdf_sha256": "584f4d986406268f0f3dfaa0450fd46b4ab971ffdfd3e445f1b5b5a21710efa7",
+  "bulk_reynolds": 5300,
+  "nominal_friction_reynolds": 180,
+  "outer_to_inner_radius_ratio": 1.2,
+  "figure_5_pages_and_samples": {
+    "pdf_page": 14,
+    "cases": [
+      {
+        "prandtl": 0.025,
+        "harmonic": 1,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 4.019898,
+            "vector_curve": 9
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 3.435278,
+            "vector_curve": 10,
+            "solid_gain_plus_at_y_minus_5": 3.540949
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 3.684841,
+            "vector_curve": 11,
+            "solid_gain_plus_at_y_minus_5": 3.910512
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 3.429659,
+            "vector_curve": 12,
+            "solid_gain_plus_at_y_minus_5": 3.535398
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 3.011459,
+            "vector_curve": 13,
+            "solid_gain_plus_at_y_minus_5": 3.058531
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 3.418406,
+            "vector_curve": 14,
+            "solid_gain_plus_at_y_minus_5": 3.524198
+          }
+        ]
+      },
+      {
+        "prandtl": 0.025,
+        "harmonic": 2,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 2.076712,
+            "vector_curve": 15
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 1.487475,
+            "vector_curve": 16,
+            "solid_gain_plus_at_y_minus_5": 1.576989
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 1.690251,
+            "vector_curve": 17,
+            "solid_gain_plus_at_y_minus_5": 1.891626
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 1.484184,
+            "vector_curve": 18,
+            "solid_gain_plus_at_y_minus_5": 1.573755
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 1.192928,
+            "vector_curve": 19,
+            "solid_gain_plus_at_y_minus_5": 1.229871
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 1.479266,
+            "vector_curve": 20,
+            "solid_gain_plus_at_y_minus_5": 1.568923
+          }
+        ]
+      },
+      {
+        "prandtl": 0.025,
+        "harmonic": 6,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 0.729948,
+            "vector_curve": 21
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 0.249647,
+            "vector_curve": 22,
+            "solid_gain_plus_at_y_minus_5": 0.294899
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 0.319078,
+            "vector_curve": 23,
+            "solid_gain_plus_at_y_minus_5": 0.430673
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 0.249284,
+            "vector_curve": 24,
+            "solid_gain_plus_at_y_minus_5": 0.294575
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 0.173412,
+            "vector_curve": 25,
+            "solid_gain_plus_at_y_minus_5": 0.190348
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 0.248847,
+            "vector_curve": 26,
+            "solid_gain_plus_at_y_minus_5": 0.294189
+          }
+        ]
+      },
+      {
+        "prandtl": 0.71,
+        "harmonic": 1,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 21.121494,
+            "vector_curve": 41
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 20.236688,
+            "vector_curve": 42,
+            "solid_gain_plus_at_y_minus_5": 23.579926
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 20.553678,
+            "vector_curve": 43,
+            "solid_gain_plus_at_y_minus_5": 27.341233
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 20.256724,
+            "vector_curve": 44,
+            "solid_gain_plus_at_y_minus_5": 23.609018
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 19.69059,
+            "vector_curve": 45,
+            "solid_gain_plus_at_y_minus_5": 21.326513
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 20.226443,
+            "vector_curve": 46,
+            "solid_gain_plus_at_y_minus_5": 23.579454
+          }
+        ]
+      },
+      {
+        "prandtl": 0.71,
+        "harmonic": 2,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 15.695452,
+            "vector_curve": 47
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 13.622187,
+            "vector_curve": 48,
+            "solid_gain_plus_at_y_minus_5": 16.65673
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 14.189056,
+            "vector_curve": 49,
+            "solid_gain_plus_at_y_minus_5": 20.498635
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 13.627502,
+            "vector_curve": 50,
+            "solid_gain_plus_at_y_minus_5": 16.671196
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 12.631182,
+            "vector_curve": 51,
+            "solid_gain_plus_at_y_minus_5": 14.053641
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 13.595839,
+            "vector_curve": 52,
+            "solid_gain_plus_at_y_minus_5": 16.640263
+          }
+        ]
+      },
+      {
+        "prandtl": 0.71,
+        "harmonic": 6,
+        "curves": [
+          {
+            "case": "isoflux",
+            "conductivity_ratio": null,
+            "thermal_activity_ratio": null,
+            "interface_gain_plus": 9.953846,
+            "vector_curve": 53
+          },
+          {
+            "case": "k0.25",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 0.25,
+            "interface_gain_plus": 4.449149,
+            "vector_curve": 54,
+            "solid_gain_plus_at_y_minus_5": 6.047531
+          },
+          {
+            "case": "lambda0.5",
+            "conductivity_ratio": 0.5,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 5.123332,
+            "vector_curve": 55,
+            "solid_gain_plus_at_y_minus_5": 8.755647
+          },
+          {
+            "case": "base",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 4.421869,
+            "vector_curve": 56,
+            "solid_gain_plus_at_y_minus_5": 6.02048
+          },
+          {
+            "case": "lambda2",
+            "conductivity_ratio": 2.0,
+            "thermal_activity_ratio": 1.0,
+            "interface_gain_plus": 3.474018,
+            "vector_curve": 57,
+            "solid_gain_plus_at_y_minus_5": 4.125792
+          },
+          {
+            "case": "k4",
+            "conductivity_ratio": 1.0,
+            "thermal_activity_ratio": 4.0,
+            "interface_gain_plus": 4.40235,
+            "vector_curve": 58,
+            "solid_gain_plus_at_y_minus_5": 6.003236
+          }
+        ]
+      }
+    ],
+    "description": "Positive heated-side temperature gain under unit outer flux harmonic, evaluated at the interface (y+=0) and within the solid (y+=-5)."
+  },
+  "figure_7_isoflux_turbulent_prandtl_radial_and_tangential": {
+    "pdf_page": 15,
+    "prandtl": 0.71,
+    "modes": {
+      "1": {
+        "vector_curves": [292, 298],
+        "rows": [
+          [1.0, 0.498107, 0.0043711],
+          [1.5, 0.5841355, 0.00664],
+          [2, 0.6552488, 0.0092404],
+          [3, 0.7570633, 0.0152962],
+          [4, 0.8222608, 0.0221271],
+          [6, 0.8925039, 0.0371727],
+          [8, 0.9269231, 0.0534375],
+          [10, 0.9469767, 0.0709692],
+          [13, 0.9658103, 0.1005214],
+          [16, 0.9784842, 0.135164],
+          [20, 0.9922493, 0.1903928],
+          [25, 1.0101136, 0.272489],
+          [30, 1.0291575, 0.3618249],
+          [40, 1.0523732, 0.5225782],
+          [50, 1.0384858, 0.6276433],
+          [60, 0.9957424, 0.6827517],
+          [70, 0.9433936, 0.7079877],
+          [80, 0.8922083, 0.7170932],
+          [100, 0.8068157, 0.7145588],
+          [120, 0.744739, 0.7028416],
+          [140, 0.7092692, 0.694581],
+          [170, 0.6969136, 0.6969556]
+        ]
+      },
+      "2": {
+        "vector_curves": [309, 315],
+        "rows": [
+          [1.0, 0.5370355, 0.0049814],
+          [1.5, 0.6271012, 0.0075315],
+          [2, 0.7007623, 0.0104393],
+          [3, 0.8046282, 0.0171682],
+          [4, 0.8700246, 0.024718],
+          [6, 0.9395286, 0.0412812],
+          [8, 0.9737492, 0.0591342],
+          [10, 0.9943538, 0.0783308],
+          [13, 1.0148964, 0.1105983],
+          [16, 1.0297529, 0.1483356],
+          [20, 1.0466288, 0.2083278],
+          [25, 1.0686036, 0.2969249],
+          [30, 1.091639, 0.3921908],
+          [40, 1.11938, 0.5585126],
+          [50, 1.1038908, 0.660351],
+          [60, 1.0526624, 0.7072176],
+          [70, 0.9897777, 0.7214276],
+          [80, 0.9272784, 0.7188882],
+          [100, 0.8223946, 0.695786],
+          [120, 0.7425455, 0.6722781],
+          [140, 0.6856655, 0.6520333],
+          [145, 0.6747639, 0.6475987]
+        ]
+      },
+      "4": {
+        "vector_curves": [326, 332],
+        "rows": [
+          [1.0, 0.6643967, 0.0057577],
+          [1.5, 0.7650865, 0.0086616],
+          [2, 0.8444868, 0.0119574],
+          [3, 0.9505436, 0.0195394],
+          [4, 1.0131768, 0.0280127],
+          [6, 1.0755876, 0.0465727],
+          [8, 1.1057678, 0.0665815],
+          [10, 1.1252561, 0.0880924],
+          [13, 1.147152, 0.1242073],
+          [16, 1.1649434, 0.1664687],
+          [20, 1.1862091, 0.2338964],
+          [25, 1.2127509, 0.3338347],
+          [30, 1.2379047, 0.4412186],
+          [40, 1.2633909, 0.6240809],
+          [50, 1.2333917, 0.7297063],
+          [60, 1.1640114, 0.7709129],
+          [70, 1.0906329, 0.7746341],
+          [78, 1.0304864, 0.764719]
+        ]
+      }
+    },
+    "row_columns": [
+      "wall_distance_plus",
+      "radial_turbulent_prandtl",
+      "tangential_turbulent_prandtl"
+    ]
+  },
+  "figure_5_friction_reynolds_from_radius_axis": 181.2246
+}

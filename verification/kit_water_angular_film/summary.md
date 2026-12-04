@@ -268,14 +268,68 @@ The KIT replay does not supply that spectrum.
 Run `python scripts/kit_water_wall_frequency_vv.py` from the repository
 root with `src` and the root on `PYTHONPATH`.
 
+## Separating wall conduction from the fluid response
+
+Neuhauser et al. report isoflux and conducting-wall simulations at the
+same bulk Re = 5,300. The ratio of outer to inner radius is 1.2.
+The plotted centerline distance gives friction Re = 181.22 in wall units.
+Figure 5 supplies the temperature amplitude at the interface and five
+viscous wall units into the solid for Fourier orders 1, 2 and 6. The
+fixture contains selected points from the published vector curves.
+[Neuhauser et al., Figs. 5 and 7](https://arxiv.org/abs/2610.12709) · [Source dataset](https://doi.org/10.35097/26za20q32xsz43yk)
+
+Using the isoflux temperature amplitude to determine the fluid
+admittance, the cylindrical wall calculation predicts the separate
+conducting-wall cases. The mean absolute relative error across
+15 interface amplitudes is 0.56% at Pr = 0.025 and 0.65% at Pr = 0.71.
+At five wall units inside the solid the corresponding errors are 0.50%
+and 0.46%. At Pr = 0.71 for equal solid and fluid conductivities, roughly
+96% of the order-one outer flux amplitude reaches the fluid. For order
+six the fraction is 44%. The comparison checks mean temperature modes.
+
+Figure 7 provides separate radial and circumferential turbulent
+Prandtl numbers for orders 1 and 2 at Pr = 0.71. The solver can now
+use these two coefficients for each angular order while retaining a
+separate radial law for the mean. At distances below the first sampled
+point the Prandtl curves continue as linear and quadratic functions of
+wall distance, respectively. Beyond the plotted region they approach
+a common value at the pipe axis. Eddy diffusivity in each direction
+is calculated as eddy viscosity divided by the corresponding
+turbulent Prandtl number. Varying the eddy viscosity independently
+separates momentum closure from thermal closure. The published
+viscosity comes from the Straub smooth-pipe DNS at the same bulk Re.
+[Straub et al. DNS](https://doi.org/10.35097/1167)
+
+| Mode closure, Pr = 0.71, orders 1 and 2 | Interface mean absolute relative error | Solid mean absolute relative error |
+| --- | ---: | ---: |
+| Isoflux reference admittance and conducting wall | 0.42% | 0.33% |
+| Kays and modeled viscosity | 4.46% | 3.63% |
+| Kays and DNS viscosity | 21.11% | 17.29% |
+| Mode-specific Prandtl profiles and modeled viscosity | 14.64% | 12.05% |
+| Shared order-one Prandtl profiles and DNS viscosity | 1.02% | 0.81% |
+| Mode-specific Prandtl profiles and DNS viscosity | 0.65% | 0.54% |
+
+At a distance of 90 wall units, the modeled eddy viscosity is
+24.86 times molecular viscosity. The DNS gives 14.10. The gain of
+the mode-specific model here depends on the momentum profile as
+well as the directional thermal data. Validation at Pr = 0.71 and
+one Reynolds number supports the independent wall calculation and
+the mode-resolved representation. The high-Pr water closure still
+requires its own momentum and thermal comparisons.
+[Per-mode comparison](neuhauser_conjugate_evidence.json)
+
+To reproduce the result, use the same Straub RADAR TAR as in the half-heated
+benchmark. Run `python scripts/neuhauser_conjugate_pipe_vv.py <archive.tar>`
+with `src` and the repository root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-Use a conducting-wall, high-Pr reference with independently reported
-fluid temperature or heat-flux statistics. Compare the source and sensor
-scales against the wall transfer before using the fully developed
-directional diffusivities in a water model. The half-heated low-Pr
-benchmark and high-Pr uniform mean heating constrain different parts of
-that comparison.
+First check candidate momentum profiles against independently reported
+viscosity or velocity and radial stress at the KIT Reynolds range. Then
+evaluate radial and circumferential thermal transport for water with
+that momentum profile fixed. For frequency-dependent sensor validation
+use a conducting-wall reference with independently reported fluid
+temperature or heat-flux spectra.
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

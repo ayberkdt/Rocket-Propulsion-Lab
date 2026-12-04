@@ -1,0 +1,1399 @@
+{
+  "source": "https://arxiv.org/abs/2610.12709",
+  "dataset": "https://doi.org/10.35097/26za20q32xsz43yk",
+  "momentum_dataset": "https://doi.org/10.35097/1167",
+  "momentum_archive_sha256": "08a4779872189e729c0a8c040d666659d675f9834bc8d592146afc17128456e2",
+  "figure_5_friction_reynolds": 181.2246,
+  "scores": {
+    "0.025": {
+      "isoflux_reference": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.005610507328204591,
+        "solid_mean_absolute_relative_error": 0.0049580466137575385
+      },
+      "kays": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.011470462233985868,
+        "solid_mean_absolute_relative_error": 0.01047840452478559
+      },
+      "kays_dns_momentum": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.023852379286786643,
+        "solid_mean_absolute_relative_error": 0.02191060052226863
+      }
+    },
+    "0.71": {
+      "isoflux_reference": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.006529886793636427,
+        "solid_mean_absolute_relative_error": 0.0045805914977099516
+      },
+      "kays": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.07167434377136686,
+        "solid_mean_absolute_relative_error": 0.05067013451549671
+      },
+      "kays_dns_momentum": {
+        "compared_cases": 15,
+        "interface_mean_absolute_relative_error": 0.20915555854706722,
+        "solid_mean_absolute_relative_error": 0.15838177057969
+      },
+      "published_mode_1": {
+        "compared_cases": 10,
+        "interface_mean_absolute_relative_error": 0.15791769581219417,
+        "solid_mean_absolute_relative_error": 0.1296662174012803
+      },
+      "published_mode_specific": {
+        "compared_cases": 10,
+        "interface_mean_absolute_relative_error": 0.1463602549569574,
+        "solid_mean_absolute_relative_error": 0.12050351391164509
+      },
+      "published_mode_1_dns_momentum": {
+        "compared_cases": 10,
+        "interface_mean_absolute_relative_error": 0.010165402074893404,
+        "solid_mean_absolute_relative_error": 0.008146862971513125
+      },
+      "published_mode_specific_dns_momentum": {
+        "compared_cases": 10,
+        "interface_mean_absolute_relative_error": 0.006464882978679354,
+        "solid_mean_absolute_relative_error": 0.005374669864076642
+      }
+    }
+  },
+  "scores_on_modes_with_prandtl_profiles": {
+    "isoflux_reference": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.004204678455084809,
+      "solid_mean_absolute_relative_error": 0.0032748696010479806
+    },
+    "kays": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.04456730965530701,
+      "solid_mean_absolute_relative_error": 0.036329843055007895
+    },
+    "kays_dns_momentum": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.21106084508408113,
+      "solid_mean_absolute_relative_error": 0.17288341685149944
+    },
+    "published_mode_1": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.15791769581219417,
+      "solid_mean_absolute_relative_error": 0.1296662174012803
+    },
+    "published_mode_specific": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.1463602549569574,
+      "solid_mean_absolute_relative_error": 0.12050351391164509
+    },
+    "published_mode_1_dns_momentum": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.010165402074893404,
+      "solid_mean_absolute_relative_error": 0.008146862971513125
+    },
+    "published_mode_specific_dns_momentum": {
+      "compared_cases": 10,
+      "interface_mean_absolute_relative_error": 0.006464882978679354,
+      "solid_mean_absolute_relative_error": 0.005374669864076642
+    }
+  },
+  "momentum_comparison": [
+    {
+      "y_plus": 5.0,
+      "modeled_eddy_viscosity_over_molecular": 0.11243361280604473,
+      "dns_eddy_viscosity_over_molecular": 0.08566797623556636
+    },
+    {
+      "y_plus": 15.0,
+      "modeled_eddy_viscosity_over_molecular": 2.1299953439077046,
+      "dns_eddy_viscosity_over_molecular": 1.4117541054252472
+    },
+    {
+      "y_plus": 30.0,
+      "modeled_eddy_viscosity_over_molecular": 7.208090035680547,
+      "dns_eddy_viscosity_over_molecular": 6.164462673615806
+    },
+    {
+      "y_plus": 60.0,
+      "modeled_eddy_viscosity_over_molecular": 17.62489443040115,
+      "dns_eddy_viscosity_over_molecular": 13.837811302372058
+    },
+    {
+      "y_plus": 90.0,
+      "modeled_eddy_viscosity_over_molecular": 24.863603872649712,
+      "dns_eddy_viscosity_over_molecular": 14.095900491609033
+    },
+    {
+      "y_plus": 120.0,
+      "modeled_eddy_viscosity_over_molecular": 27.818287410544016,
+      "dns_eddy_viscosity_over_molecular": 12.592217673076004
+    },
+    {
+      "y_plus": 160.0,
+      "modeled_eddy_viscosity_over_molecular": 21.907798024446553,
+      "dns_eddy_viscosity_over_molecular": 11.01454449564093
+    }
+  ],
+  "mode_responses": [
+    {
+      "prandtl": 0.025,
+      "harmonic": 1,
+      "isoflux_reference_gain_plus": 4.019898,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 4.019898,
+        "kays": 3.9239251348642603,
+        "kays_dns_momentum": 4.230379186811678
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 3.435278,
+          "reference_solid_gain_plus": 3.540949,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 3.4086181899685317,
+              "solid_gain_plus": 3.514449852712452,
+              "interface_to_external_flux_mode": 0.8479364874353856,
+              "interface_relative_error": -0.007760597550319992,
+              "solid_relative_error": -0.0074836286225946624
+            },
+            "kays": {
+              "interface_gain_plus": 3.3382322040530514,
+              "solid_gain_plus": 3.444383284098463,
+              "interface_to_external_flux_mode": 0.8507379955832236,
+              "interface_relative_error": -0.02824976492352249,
+              "solid_relative_error": -0.027271139997084637
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 3.5613724351126095,
+              "solid_gain_plus": 3.6665108867273446,
+              "interface_to_external_flux_mode": 0.841856551822892,
+              "interface_relative_error": 0.03670574408027805,
+              "solid_relative_error": 0.03545995345523045
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 3.684841,
+          "reference_solid_gain_plus": 3.910512,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 3.6611088259638307,
+              "solid_gain_plus": 3.8870949137649564,
+              "interface_to_external_flux_mode": 0.9107466970464999,
+              "interface_relative_error": -0.006440487944030515,
+              "solid_relative_error": -0.005988240474660067
+            },
+            "kays": {
+              "interface_gain_plus": 3.580033075743468,
+              "solid_gain_plus": 3.806387091861786,
+              "interface_to_external_flux_mode": 0.9123601885098941,
+              "interface_relative_error": -0.02844299774577297,
+              "solid_relative_error": -0.026626924591514833
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 3.837918457825108,
+              "solid_gain_plus": 4.063102169204957,
+              "interface_to_external_flux_mode": 0.9072280021114709,
+              "interface_relative_error": 0.041542486589002836,
+              "solid_relative_error": 0.03902050913152988
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 3.429659,
+          "reference_solid_gain_plus": 3.535398,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 3.4086181899685317,
+              "solid_gain_plus": 3.514449852712452,
+              "interface_to_external_flux_mode": 0.8479364874353856,
+              "interface_relative_error": -0.006134956866402308,
+              "solid_relative_error": -0.005925258567082925
+            },
+            "kays": {
+              "interface_gain_plus": 3.3382322040530514,
+              "solid_gain_plus": 3.444383284098463,
+              "interface_to_external_flux_mode": 0.8507379955832236,
+              "interface_relative_error": -0.02665769277556418,
+              "solid_relative_error": -0.02574383871392605
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 3.5613724351126095,
+              "solid_gain_plus": 3.6665108867273446,
+              "interface_to_external_flux_mode": 0.841856551822892,
+              "interface_relative_error": 0.03840423643068003,
+              "solid_relative_error": 0.0370857500986721
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 3.011459,
+          "reference_solid_gain_plus": 3.058531,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 2.995451813623056,
+              "solid_gain_plus": 3.0425083348260373,
+              "interface_to_external_flux_mode": 0.745156174018111,
+              "interface_relative_error": -0.005315425638185212,
+              "solid_relative_error": -0.005238679998326834
+            },
+            "kays": {
+              "interface_gain_plus": 2.9409585843634782,
+              "solid_gain_plus": 2.988262400251804,
+              "interface_to_external_flux_mode": 0.7494940609933971,
+              "interface_relative_error": -0.023410717408578918,
+              "solid_relative_error": -0.022974624010087208
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 3.112781669228841,
+              "solid_gain_plus": 3.1593057380497953,
+              "interface_to_external_flux_mode": 0.7358162310681327,
+              "interface_relative_error": 0.033645707688147564,
+              "solid_relative_error": 0.03294873847928814
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 3.418406,
+          "reference_solid_gain_plus": 3.524198,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 3.4086181899685317,
+              "solid_gain_plus": 3.514449852712452,
+              "interface_to_external_flux_mode": 0.8479364874353856,
+              "interface_relative_error": -0.0028632672747088694,
+              "solid_relative_error": -0.0027660611825862658
+            },
+            "kays": {
+              "interface_gain_plus": 3.3382322040530514,
+              "solid_gain_plus": 3.444383284098463,
+              "interface_to_external_flux_mode": 0.8507379955832236,
+              "interface_relative_error": -0.023453561673759227,
+              "solid_relative_error": -0.022647625332497534
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 3.5613724351126095,
+              "solid_gain_plus": 3.6665108867273446,
+              "interface_to_external_flux_mode": 0.841856551822892,
+              "interface_relative_error": 0.04182254393205764,
+              "solid_relative_error": 0.04038163767397407
+            }
+          }
+        }
+      ]
+    },
+    {
+      "prandtl": 0.025,
+      "harmonic": 2,
+      "isoflux_reference_gain_plus": 2.076712,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 2.076712,
+        "kays": 2.093751979233954,
+        "kays_dns_momentum": 2.1633732599511837
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 1.487475,
+          "reference_solid_gain_plus": 1.576989,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 1.4739274969843683,
+              "solid_gain_plus": 1.5636706276333128,
+              "interface_to_external_flux_mode": 0.7097409255517222,
+              "interface_relative_error": -0.009107718123418374,
+              "solid_relative_error": -0.008445444049823614
+            },
+            "kays": {
+              "interface_gain_plus": 1.4830698956205317,
+              "solid_gain_plus": 1.5726526618038708,
+              "interface_to_external_flux_mode": 0.7083312208560376,
+              "interface_relative_error": -0.002961464481398557,
+              "solid_relative_error": -0.002749758049123474
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 1.520049261326711,
+              "solid_gain_plus": 1.6089833819569628,
+              "interface_to_external_flux_mode": 0.7026292177435025,
+              "interface_relative_error": 0.021899031127723623,
+              "solid_relative_error": 0.020288272116649297
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 1.690251,
+          "reference_solid_gain_plus": 1.891626,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 1.6773466294535435,
+              "solid_gain_plus": 1.8791185515534807,
+              "interface_to_external_flux_mode": 0.8076934256909688,
+              "interface_relative_error": -0.007634588322359526,
+              "solid_relative_error": -0.006612009163819543
+            },
+            "kays": {
+              "interface_gain_plus": 1.6891968242701871,
+              "solid_gain_plus": 1.890760885147406,
+              "interface_to_external_flux_mode": 0.8067798101321522,
+              "interface_relative_error": -0.0006236799917958002,
+              "solid_relative_error": -0.00045733926928159807
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 1.7373366385385547,
+              "solid_gain_plus": 1.9380562913018078,
+              "interface_to_external_flux_mode": 0.8030683704474362,
+              "interface_relative_error": 0.027857187209801904,
+              "solid_relative_error": 0.024545175051414958
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 1.484184,
+          "reference_solid_gain_plus": 1.573755,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 1.4739274969843683,
+              "solid_gain_plus": 1.5636706276333128,
+              "interface_to_external_flux_mode": 0.7097409255517222,
+              "interface_relative_error": -0.0069105333406314084,
+              "solid_relative_error": -0.006407841351854127
+            },
+            "kays": {
+              "interface_gain_plus": 1.4830698956205317,
+              "solid_gain_plus": 1.5726526618038708,
+              "interface_to_external_flux_mode": 0.7083312208560376,
+              "interface_relative_error": -0.0007506511183709152,
+              "solid_relative_error": -0.0007004509571879591
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 1.520049261326711,
+              "solid_gain_plus": 1.6089833819569628,
+              "interface_to_external_flux_mode": 0.7026292177435025,
+              "interface_relative_error": 0.024164969657880064,
+              "solid_relative_error": 0.022384921386723322
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 1.192928,
+          "reference_solid_gain_plus": 1.229871,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 1.1862130494170826,
+              "solid_gain_plus": 1.2232044481754814,
+              "interface_to_external_flux_mode": 0.5711976669933445,
+              "interface_relative_error": -0.005628965522577523,
+              "solid_relative_error": -0.0054205293274811606
+            },
+            "kays": {
+              "interface_gain_plus": 1.1921274098052481,
+              "solid_gain_plus": 1.2290150662875994,
+              "interface_to_external_flux_mode": 0.5693737470478306,
+              "interface_relative_error": -0.0006711135917271127,
+              "solid_relative_error": -0.0006959540572959444
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 1.2159047015654525,
+              "solid_gain_plus": 1.2523752866819169,
+              "interface_to_external_flux_mode": 0.562041106855915,
+              "interface_relative_error": 0.01926076139167865,
+              "solid_relative_error": 0.018298087101750404
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 1.479266,
+          "reference_solid_gain_plus": 1.568923,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 1.4739274969843683,
+              "solid_gain_plus": 1.5636706276333128,
+              "interface_to_external_flux_mode": 0.7097409255517222,
+              "interface_relative_error": -0.0036088864447851865,
+              "solid_relative_error": -0.003347756624568099
+            },
+            "kays": {
+              "interface_gain_plus": 1.4830698956205317,
+              "solid_gain_plus": 1.5726526618038708,
+              "interface_to_external_flux_mode": 0.7083312208560376,
+              "interface_relative_error": 0.0025714750562317867,
+              "solid_relative_error": 0.0023772115036051478
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 1.520049261326711,
+              "solid_gain_plus": 1.6089833819569628,
+              "interface_to_external_flux_mode": 0.7026292177435025,
+              "interface_relative_error": 0.027569930848617474,
+              "solid_relative_error": 0.02553368263258471
+            }
+          }
+        }
+      ]
+    },
+    {
+      "prandtl": 0.025,
+      "harmonic": 6,
+      "isoflux_reference_gain_plus": 0.729948,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 0.729948,
+        "kays": 0.744967758702938,
+        "kays_dns_momentum": 0.7478018400388047
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 0.249647,
+          "reference_solid_gain_plus": 0.294899,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 0.24812747386627867,
+              "solid_gain_plus": 0.2935446892462693,
+              "interface_to_external_flux_mode": 0.3399248629577431,
+              "interface_relative_error": -0.0060866989538080896,
+              "solid_relative_error": -0.004592456243428189
+            },
+            "kays": {
+              "interface_gain_plus": 0.250983598776864,
+              "solid_gain_plus": 0.29606499265110775,
+              "interface_to_external_flux_mode": 0.33690531683391384,
+              "interface_relative_error": 0.005353954891763157,
+              "solid_relative_error": 0.003953871159643629
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 0.25151684054500995,
+              "solid_gain_plus": 0.2965355361623105,
+              "interface_to_external_flux_mode": 0.33634156413944943,
+              "interface_relative_error": 0.007489937972456895,
+              "solid_relative_error": 0.005549480202748924
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 0.319078,
+          "reference_solid_gain_plus": 0.430673,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 0.3172123253527906,
+              "solid_gain_plus": 0.42909848351363217,
+              "interface_to_external_flux_mode": 0.4345683875464973,
+              "interface_relative_error": -0.005847080172275643,
+              "solid_relative_error": -0.003655944269475464
+            },
+            "kays": {
+              "interface_gain_plus": 0.3218952987232707,
+              "solid_gain_plus": 0.4332308355990212,
+              "interface_to_external_flux_mode": 0.4320929261203493,
+              "interface_relative_error": 0.00882949850278214,
+              "solid_relative_error": 0.005939159406373795
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 0.32277295309034815,
+              "solid_gain_plus": 0.43400529587609754,
+              "interface_to_external_flux_mode": 0.431628990206281,
+              "interface_relative_error": 0.011580093551884385,
+              "solid_relative_error": 0.007737415338545883
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 0.249284,
+          "reference_solid_gain_plus": 0.294575,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 0.24812747386627867,
+              "solid_gain_plus": 0.2935446892462693,
+              "interface_to_external_flux_mode": 0.3399248629577431,
+              "interface_relative_error": -0.00463939175286554,
+              "solid_relative_error": -0.0034976177670564823
+            },
+            "kays": {
+              "interface_gain_plus": 0.250983598776864,
+              "solid_gain_plus": 0.29606499265110775,
+              "interface_to_external_flux_mode": 0.33690531683391384,
+              "interface_relative_error": 0.006817921635018598,
+              "solid_relative_error": 0.005058109653255594
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 0.25151684054500995,
+              "solid_gain_plus": 0.2965355361623105,
+              "interface_to_external_flux_mode": 0.33634156413944943,
+              "interface_relative_error": 0.008957015071203722,
+              "solid_relative_error": 0.006655473690267311
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 0.173412,
+          "reference_solid_gain_plus": 0.190348,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 0.17284189553638168,
+              "solid_gain_plus": 0.18981519570919098,
+              "interface_to_external_flux_mode": 0.23678658690260357,
+              "interface_relative_error": -0.0032875721612017905,
+              "solid_relative_error": -0.0027991063253042237
+            },
+            "kays": {
+              "interface_gain_plus": 0.17422295185428155,
+              "solid_gain_plus": 0.19103386822851132,
+              "interface_to_external_flux_mode": 0.23386643223006165,
+              "interface_relative_error": 0.004676446003053725,
+              "solid_relative_error": 0.003603233175611731
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 0.17447973239130765,
+              "solid_gain_plus": 0.19126045665934802,
+              "interface_to_external_flux_mode": 0.23332348631591174,
+              "interface_relative_error": 0.006157200143632746,
+              "solid_relative_error": 0.0047936235702399355
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 0.248847,
+          "reference_solid_gain_plus": 0.294189,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 0.24812747386627867,
+              "solid_gain_plus": 0.2935446892462693,
+              "interface_to_external_flux_mode": 0.3399248629577431,
+              "interface_relative_error": -0.0028914398554988896,
+              "solid_relative_error": -0.0021901252383014214
+            },
+            "kays": {
+              "interface_gain_plus": 0.250983598776864,
+              "solid_gain_plus": 0.29606499265110775,
+              "interface_to_external_flux_mode": 0.33690531683391384,
+              "interface_relative_error": 0.008585993710448436,
+              "solid_relative_error": 0.006376827995294709
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 0.25151684054500995,
+              "solid_gain_plus": 0.2965355361623105,
+              "interface_to_external_flux_mode": 0.33634156413944943,
+              "interface_relative_error": 0.01072884360675408,
+              "solid_relative_error": 0.007976287904410073
+            }
+          }
+        }
+      ]
+    },
+    {
+      "prandtl": 0.71,
+      "harmonic": 1,
+      "isoflux_reference_gain_plus": 21.121494,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 21.121494,
+        "kays": 20.362295001632635,
+        "kays_dns_momentum": 25.843816718564625,
+        "published_mode_1": 17.360792195532603,
+        "published_mode_specific": 17.360792195532603,
+        "published_mode_1_dns_momentum": 21.28398138323815,
+        "published_mode_specific_dns_momentum": 21.28398138323815
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 20.236688,
+          "reference_solid_gain_plus": 23.579926,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 20.177944945999748,
+              "solid_gain_plus": 23.53130284176278,
+              "interface_to_external_flux_mode": 0.9553275419816301,
+              "interface_relative_error": -0.0029027998059886206,
+              "solid_relative_error": -0.002062057287084751
+            },
+            "kays": {
+              "interface_gain_plus": 19.472784659080087,
+              "solid_gain_plus": 22.829342629304502,
+              "interface_to_external_flux_mode": 0.9563158110379392,
+              "interface_relative_error": -0.03774843694382768,
+              "solid_relative_error": -0.0318314557346574
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 24.53162135450866,
+              "solid_gain_plus": 27.86522191432071,
+              "interface_to_external_flux_mode": 0.9492259452872003,
+              "interface_relative_error": 0.21223499391346334,
+              "solid_relative_error": 0.18173491784158724
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.17621994133141805,
+              "solid_relative_error": -0.15013072434733254
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.17621994133141805,
+              "solid_relative_error": -0.15013072434733254
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.004545674871348826,
+              "solid_relative_error": 0.004301339359077838
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.004545674871348826,
+              "solid_relative_error": 0.004301339359077838
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 20.553678,
+          "reference_solid_gain_plus": 27.341233,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 20.472236750947932,
+              "solid_gain_plus": 27.269186169914235,
+              "interface_to_external_flux_mode": 0.9692608274276399,
+              "interface_relative_error": -0.00396236863553423,
+              "solid_relative_error": -0.002635098061808838
+            },
+            "kays": {
+              "interface_gain_plus": 19.746726975174557,
+              "solid_gain_plus": 26.54696881622985,
+              "interface_to_external_flux_mode": 0.9697692216712939,
+              "interface_relative_error": -0.039260662973578,
+              "solid_relative_error": -0.029050049928989963
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 24.967982061689362,
+              "solid_gain_plus": 31.744529424526554,
+              "interface_to_external_flux_mode": 0.966110475615387,
+              "interface_relative_error": 0.21476954449171393,
+              "solid_relative_error": 0.1610496653361082
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 16.870946989295224,
+              "solid_gain_plus": 23.684239352707003,
+              "interface_to_external_flux_mode": 0.9717843978131695,
+              "interface_relative_error": -0.17917625306306628,
+              "solid_relative_error": -0.13375379403309995
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 16.870946989295224,
+              "solid_gain_plus": 23.684239352707003,
+              "interface_to_external_flux_mode": 0.9717843978131695,
+              "interface_relative_error": -0.17917625306306628,
+              "solid_relative_error": -0.13375379403309995
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 20.627414992447065,
+              "solid_gain_plus": 27.42366019999251,
+              "interface_to_external_flux_mode": 0.9691520877147471,
+              "interface_relative_error": 0.0035875327251435607,
+              "solid_relative_error": 0.003014757966201209
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 20.627414992447065,
+              "solid_gain_plus": 27.42366019999251,
+              "interface_to_external_flux_mode": 0.9691520877147471,
+              "interface_relative_error": 0.0035875327251435607,
+              "solid_relative_error": 0.003014757966201209
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 20.256724,
+          "reference_solid_gain_plus": 23.609018,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 20.177944945999748,
+              "solid_gain_plus": 23.53130284176278,
+              "interface_to_external_flux_mode": 0.9553275419816301,
+              "interface_relative_error": -0.003889032303557638,
+              "solid_relative_error": -0.0032917573376927134
+            },
+            "kays": {
+              "interface_gain_plus": 19.472784659080087,
+              "solid_gain_plus": 22.829342629304502,
+              "interface_to_external_flux_mode": 0.9563158110379392,
+              "interface_relative_error": -0.038700203493907015,
+              "solid_relative_error": -0.03302447271188902
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 24.53162135450866,
+              "solid_gain_plus": 27.86522191432071,
+              "interface_to_external_flux_mode": 0.9492259452872003,
+              "interface_relative_error": 0.21103596783510792,
+              "solid_relative_error": 0.18027873562215557
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.17703474520866314,
+              "solid_relative_error": -0.15117796811525575
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.17703474520866314,
+              "solid_relative_error": -0.15117796811525575
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.003552075060159199,
+              "solid_relative_error": 0.0030637980702097334
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.003552075060159199,
+              "solid_relative_error": 0.0030637980702097334
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 19.69059,
+          "reference_solid_gain_plus": 21.326513,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 19.614034923829525,
+              "solid_gain_plus": 21.247488367301163,
+              "interface_to_external_flux_mode": 0.9286291454491584,
+              "interface_relative_error": -0.0038879015900730174,
+              "solid_relative_error": -0.0037054643062762738
+            },
+            "kays": {
+              "interface_gain_plus": 18.947086524666737,
+              "solid_gain_plus": 20.583566633960046,
+              "interface_to_external_flux_mode": 0.9304985770586063,
+              "interface_relative_error": -0.037759329473279535,
+              "solid_relative_error": -0.03483674832542727
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 23.703111739631982,
+              "solid_gain_plus": 25.3180086215224,
+              "interface_to_external_flux_mode": 0.9171676148981938,
+              "interface_relative_error": 0.2037786445013574,
+              "solid_relative_error": 0.1871611932772319
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 16.283792721911308,
+              "solid_gain_plus": 17.932359074062347,
+              "interface_to_external_flux_mode": 0.937963690741115,
+              "interface_relative_error": -0.17301651591388034,
+              "solid_relative_error": -0.15915184662104165
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 16.283792721911308,
+              "solid_gain_plus": 17.932359074062347,
+              "interface_to_external_flux_mode": 0.937963690741115,
+              "interface_relative_error": -0.17301651591388034,
+              "solid_relative_error": -0.15915184662104165
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 19.75643038534403,
+              "solid_gain_plus": 21.389237626685087,
+              "interface_to_external_flux_mode": 0.9282300162554586,
+              "interface_relative_error": 0.003343748731959195,
+              "solid_relative_error": 0.0029411571730029173
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 19.75643038534403,
+              "solid_gain_plus": 21.389237626685087,
+              "interface_to_external_flux_mode": 0.9282300162554586,
+              "interface_relative_error": 0.003343748731959195,
+              "solid_relative_error": 0.0029411571730029173
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 20.226443,
+          "reference_solid_gain_plus": 23.579454,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 20.177944945999748,
+              "solid_gain_plus": 23.53130284176278,
+              "interface_to_external_flux_mode": 0.9553275419816301,
+              "interface_relative_error": -0.002397754958706866,
+              "solid_relative_error": -0.00204208113712967
+            },
+            "kays": {
+              "interface_gain_plus": 19.472784659080087,
+              "solid_gain_plus": 22.829342629304502,
+              "interface_to_external_flux_mode": 0.9563158110379392,
+              "interface_relative_error": -0.03726104193999469,
+              "solid_relative_error": -0.0318120754914637
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 24.53162135450866,
+              "solid_gain_plus": 27.86522191432071,
+              "interface_to_external_flux_mode": 0.9492259452872003,
+              "interface_relative_error": 0.21284900931462136,
+              "solid_relative_error": 0.1817585731340816
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.1758026842437007,
+              "solid_relative_error": -0.1501137121511168
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 16.67058002789779,
+              "solid_gain_plus": 20.0398546295635,
+              "interface_to_external_flux_mode": 0.9602430488274362,
+              "interface_relative_error": -0.1758026842437007,
+              "solid_relative_error": -0.1501137121511168
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.005054492483969053,
+              "solid_relative_error": 0.004321442887861071
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 20.328677404120928,
+              "solid_gain_plus": 23.681351263787946,
+              "interface_to_external_flux_mode": 0.9551162932387474,
+              "interface_relative_error": 0.005054492483969053,
+              "solid_relative_error": 0.004321442887861071
+            }
+          }
+        }
+      ]
+    },
+    {
+      "prandtl": 0.71,
+      "harmonic": 2,
+      "isoflux_reference_gain_plus": 15.695452,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 15.695452,
+        "kays": 16.6650400002565,
+        "kays_dns_momentum": 19.494859498773696,
+        "published_mode_1": 13.404939859502953,
+        "published_mode_specific": 13.794359740975596,
+        "published_mode_1_dns_momentum": 15.50074966329191,
+        "published_mode_specific_dns_momentum": 15.935484743915847
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 13.622187,
+          "reference_solid_gain_plus": 16.65673,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 13.551975124002167,
+              "solid_gain_plus": 16.597215773160848,
+              "interface_to_external_flux_mode": 0.8634332495809721,
+              "interface_relative_error": -0.005154229346420847,
+              "solid_relative_error": -0.0035729838233046207
+            },
+            "kays": {
+              "interface_gain_plus": 14.319686563610164,
+              "solid_gain_plus": 17.35146098364765,
+              "interface_to_external_flux_mode": 0.8592650580730536,
+              "interface_relative_error": 0.051203199868726124,
+              "solid_relative_error": 0.041708725761157917
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 16.518516715569948,
+              "solid_gain_plus": 19.511722020836917,
+              "interface_to_external_flux_mode": 0.8473267897421383,
+              "interface_relative_error": 0.21261855497725501,
+              "solid_relative_error": 0.17140171095028367
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 11.708443759452543,
+              "solid_gain_plus": 14.786021318635399,
+              "interface_to_external_flux_mode": 0.8734424683861792,
+              "interface_relative_error": -0.14048722430160865,
+              "solid_relative_error": -0.11230947979372907
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 12.024880203187806,
+              "solid_gain_plus": 15.09690723201018,
+              "interface_to_external_flux_mode": 0.8717244170070741,
+              "interface_relative_error": -0.11725773525295125,
+              "solid_relative_error": -0.09364519734604693
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 13.396912612373686,
+              "solid_gain_plus": 16.444873173210073,
+              "interface_to_external_flux_mode": 0.8642751417436008,
+              "interface_relative_error": -0.016537314281936832,
+              "solid_relative_error": -0.01271899267082588
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 13.74272385583108,
+              "solid_gain_plus": 16.78461863049205,
+              "interface_to_external_flux_mode": 0.8623976036297258,
+              "interface_relative_error": 0.00884856857647609,
+              "solid_relative_error": 0.00767789539075503
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 14.189056,
+          "reference_solid_gain_plus": 20.498635,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 14.105803152772266,
+              "solid_gain_plus": 20.424281609793898,
+              "interface_to_external_flux_mode": 0.8987191418744912,
+              "interface_relative_error": -0.0058673985942218065,
+              "solid_relative_error": -0.003627236165047232
+            },
+            "kays": {
+              "interface_gain_plus": 14.939474843944597,
+              "solid_gain_plus": 21.243330080018897,
+              "interface_to_external_flux_mode": 0.8964559847269887,
+              "interface_relative_error": 0.05288715781688347,
+              "solid_relative_error": 0.03632900824951979
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 17.34877733010766,
+              "solid_gain_plus": 23.610371610271883,
+              "interface_to_external_flux_mode": 0.8899154841920746,
+              "interface_relative_error": 0.22268721260298485,
+              "solid_relative_error": 0.15180213757022765
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 12.11955599281817,
+              "solid_gain_plus": 18.472874700964525,
+              "interface_to_external_flux_mode": 0.9041111798965994,
+              "interface_relative_error": -0.145851845759283,
+              "solid_relative_error": -0.0988241558052756
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 12.458926337886448,
+              "solid_gain_plus": 18.80629223800123,
+              "interface_to_external_flux_mode": 0.9031898958585011,
+              "interface_relative_error": -0.12193409217030038,
+              "solid_relative_error": -0.0825588026714349
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 13.937886321216078,
+              "solid_gain_plus": 20.259310164238723,
+              "interface_to_external_flux_mode": 0.8991749834024528,
+              "interface_relative_error": -0.017701648283291127,
+              "solid_relative_error": -0.011675159627032583
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 14.312580038847063,
+              "solid_gain_plus": 20.627431475635326,
+              "interface_to_external_flux_mode": 0.8981578074875691,
+              "interface_relative_error": 0.008705585406602268,
+              "solid_relative_error": 0.006283173276431686
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 13.627502,
+          "reference_solid_gain_plus": 16.671196,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 13.551975124002167,
+              "solid_gain_plus": 16.597215773160848,
+              "interface_to_external_flux_mode": 0.8634332495809721,
+              "interface_relative_error": -0.00554223921580288,
+              "solid_relative_error": -0.004437607646095132
+            },
+            "kays": {
+              "interface_gain_plus": 14.319686563610164,
+              "solid_gain_plus": 17.35146098364765,
+              "interface_to_external_flux_mode": 0.8592650580730536,
+              "interface_relative_error": 0.05079320946789534,
+              "solid_relative_error": 0.04080480990371971
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 16.518516715569948,
+              "solid_gain_plus": 19.511722020836917,
+              "interface_to_external_flux_mode": 0.8473267897421383,
+              "interface_relative_error": 0.2121456093398444,
+              "solid_relative_error": 0.17038525735267696
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 11.708443759452543,
+              "solid_gain_plus": 14.786021318635399,
+              "interface_to_external_flux_mode": 0.8734424683861792,
+              "interface_relative_error": -0.14082245157971407,
+              "solid_relative_error": -0.11307975032892659
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 12.024880203187806,
+              "solid_gain_plus": 15.09690723201018,
+              "interface_to_external_flux_mode": 0.8717244170070741,
+              "interface_relative_error": -0.11760202249922214,
+              "solid_relative_error": -0.09443166333056241
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 13.396912612373686,
+              "solid_gain_plus": 16.444873173210073,
+              "interface_to_external_flux_mode": 0.8642751417436008,
+              "interface_relative_error": -0.016920884519137314,
+              "solid_relative_error": -0.013575680280522473
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 13.74272385583108,
+              "solid_gain_plus": 16.78461863049205,
+              "interface_to_external_flux_mode": 0.8623976036297258,
+              "interface_relative_error": 0.008455097334132189,
+              "solid_relative_error": 0.006803508907942346
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 12.631182,
+          "reference_solid_gain_plus": 14.053641,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 12.565287801268896,
+              "solid_gain_plus": 13.986359497742377,
+              "interface_to_external_flux_mode": 0.8005687125970566,
+              "interface_relative_error": -0.005216788003775452,
+              "solid_relative_error": -0.004787478366469089
+            },
+            "kays": {
+              "interface_gain_plus": 13.222567370619993,
+              "solid_gain_plus": 14.632109895036221,
+              "interface_to_external_flux_mode": 0.7934314811375477,
+              "interface_relative_error": 0.04681947980956913,
+              "solid_relative_error": 0.04116149651440648
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 15.075573011274743,
+              "solid_gain_plus": 16.452612439823774,
+              "interface_to_external_flux_mode": 0.7733101647756454,
+              "interface_relative_error": 0.1935203697702037,
+              "solid_relative_error": 0.17070106172654986
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 10.964576332829237,
+              "solid_gain_plus": 12.413725697914689,
+              "interface_to_external_flux_mode": 0.8179504307925927,
+              "interface_relative_error": -0.13194376165039534,
+              "solid_relative_error": -0.11668971066539346
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 11.241606325329588,
+              "solid_gain_plus": 12.685896378491332,
+              "interface_to_external_flux_mode": 0.8149422326530201,
+              "interface_relative_error": -0.11001153135711395,
+              "solid_relative_error": -0.09732315074141062
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 12.43187163669594,
+              "solid_gain_plus": 13.855283551834818,
+              "interface_to_external_flux_mode": 0.802017444752138,
+              "interface_relative_error": -0.01577923295730055,
+              "solid_relative_error": -0.01411431017521958
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 12.729103875632696,
+              "solid_gain_plus": 14.147302116433504,
+              "interface_to_external_flux_mode": 0.7987898755632555,
+              "interface_relative_error": 0.007752392106510353,
+              "solid_relative_error": 0.006664544542834383
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 13.595839,
+          "reference_solid_gain_plus": 16.640263,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 13.551975124002167,
+              "solid_gain_plus": 16.597215773160848,
+              "interface_to_external_flux_mode": 0.8634332495809721,
+              "interface_relative_error": -0.0032262720967667358,
+              "solid_relative_error": -0.0025869318795714857
+            },
+            "kays": {
+              "interface_gain_plus": 14.319686563610164,
+              "solid_gain_plus": 17.35146098364765,
+              "interface_to_external_flux_mode": 0.8592650580730536,
+              "interface_relative_error": 0.053240374765409104,
+              "solid_relative_error": 0.04273958792884769
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 16.518516715569948,
+              "solid_gain_plus": 19.511722020836917,
+              "interface_to_external_flux_mode": 0.8473267897421383,
+              "interface_relative_error": 0.21496854409425925,
+              "solid_relative_error": 0.1725609157040917
+            },
+            "published_mode_1": {
+              "interface_gain_plus": 11.708443759452543,
+              "solid_gain_plus": 14.786021318635399,
+              "interface_to_external_flux_mode": 0.8734424683861792,
+              "interface_relative_error": -0.1388215350702121,
+              "solid_relative_error": -0.11143103215163142
+            },
+            "published_mode_specific": {
+              "interface_gain_plus": 12.024880203187806,
+              "solid_gain_plus": 15.09690723201018,
+              "interface_to_external_flux_mode": 0.8717244170070741,
+              "interface_relative_error": -0.11554702852925769,
+              "solid_relative_error": -0.09274827975914934
+            },
+            "published_mode_1_dns_momentum": {
+              "interface_gain_plus": 13.396912612373686,
+              "solid_gain_plus": 16.444873173210073,
+              "interface_to_external_flux_mode": 0.8642751417436008,
+              "interface_relative_error": -0.014631416834688382,
+              "solid_relative_error": -0.011741991505177962
+            },
+            "published_mode_specific_dns_momentum": {
+              "interface_gain_plus": 13.74272385583108,
+              "solid_gain_plus": 16.78461863049205,
+              "interface_to_external_flux_mode": 0.8623976036297258,
+              "interface_relative_error": 0.010803662490492805,
+              "solid_relative_error": 0.008675081066450208
+            }
+          }
+        }
+      ]
+    },
+    {
+      "prandtl": 0.71,
+      "harmonic": 6,
+      "isoflux_reference_gain_plus": 9.953846,
+      "isoflux_models_gain_plus": {
+        "isoflux_reference": 9.953846,
+        "kays": 11.970359926121015,
+        "kays_dns_momentum": 13.241678770139705
+      },
+      "solid_cases": [
+        {
+          "case": "k0.25",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 0.25,
+          "reference_interface_gain_plus": 4.449149,
+          "reference_solid_gain_plus": 6.047531,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 4.373964251139156,
+              "solid_gain_plus": 5.978086022551364,
+              "interface_to_external_flux_mode": 0.43942454515964535,
+              "interface_relative_error": -0.016898680817577616,
+              "solid_relative_error": -0.011483194951565578
+            },
+            "kays": {
+              "interface_gain_plus": 4.986928130676503,
+              "solid_gain_plus": 6.51897796565771,
+              "interface_to_external_flux_mode": 0.41660636450824856,
+              "interface_relative_error": 0.12087235798947238,
+              "solid_relative_error": 0.07795693245023627
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 5.341692211958557,
+              "solid_gain_plus": 6.832029092608002,
+              "interface_to_external_flux_mode": 0.40339992418515674,
+              "interface_relative_error": 0.20060987212578318,
+              "solid_relative_error": 0.12972204567583057
+            }
+          }
+        },
+        {
+          "case": "lambda0.5",
+          "conductivity_ratio": 0.5,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 5.123332,
+          "reference_solid_gain_plus": 8.755647,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 5.057662841366092,
+              "solid_gain_plus": 8.699805674190285,
+              "interface_to_external_flux_mode": 0.5081114215918241,
+              "interface_relative_error": -0.012817666048951848,
+              "solid_relative_error": -0.006377749789331921
+            },
+            "kays": {
+              "interface_gain_plus": 5.895584211125416,
+              "solid_gain_plus": 9.43920473666284,
+              "interface_to_external_flux_mode": 0.49251519983625713,
+              "interface_relative_error": 0.1507324161552317,
+              "solid_relative_error": 0.07807049972010516
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 6.397919001576043,
+              "solid_gain_plus": 9.882475294630854,
+              "interface_to_external_flux_mode": 0.48316524759711743,
+              "interface_relative_error": 0.24878087181858266,
+              "solid_relative_error": 0.12869731895665226
+            }
+          }
+        },
+        {
+          "case": "base",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 4.421869,
+          "reference_solid_gain_plus": 6.02048,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 4.373964251139156,
+              "solid_gain_plus": 5.978086022551364,
+              "interface_to_external_flux_mode": 0.43942454515964535,
+              "interface_relative_error": -0.010833597481256119,
+              "solid_relative_error": -0.007041627486286228
+            },
+            "kays": {
+              "interface_gain_plus": 4.986928130676503,
+              "solid_gain_plus": 6.51897796565771,
+              "interface_to_external_flux_mode": 0.41660636450824856,
+              "interface_relative_error": 0.12778739729207333,
+              "solid_relative_error": 0.08280036901670784
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 5.341692211958557,
+              "solid_gain_plus": 6.832029092608002,
+              "interface_to_external_flux_mode": 0.40339992418515674,
+              "interface_relative_error": 0.20801683902407708,
+              "solid_relative_error": 0.13479807135112187
+            }
+          }
+        },
+        {
+          "case": "lambda2",
+          "conductivity_ratio": 2.0,
+          "thermal_activity_ratio": 1.0,
+          "reference_interface_gain_plus": 3.474018,
+          "reference_solid_gain_plus": 4.125792,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 3.4430863505277993,
+              "solid_gain_plus": 4.097455232065193,
+              "interface_to_external_flux_mode": 0.3459051255693326,
+              "interface_relative_error": -0.008903710191542125,
+              "solid_relative_error": -0.006868200804792557
+            },
+            "kays": {
+              "interface_gain_plus": 3.8119084363532236,
+              "solid_gain_plus": 4.422911431561357,
+              "interface_to_external_flux_mode": 0.3184455989527183,
+              "interface_relative_error": 0.09726214324543614,
+              "solid_relative_error": 0.07201512620155293
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 4.015771786598274,
+              "solid_gain_plus": 4.602804647659904,
+              "interface_to_external_flux_mode": 0.3032675732667623,
+              "interface_relative_error": 0.15594443857178453,
+              "solid_relative_error": 0.11561723122733891
+            }
+          }
+        },
+        {
+          "case": "k4",
+          "conductivity_ratio": 1.0,
+          "thermal_activity_ratio": 4.0,
+          "reference_interface_gain_plus": 4.40235,
+          "reference_solid_gain_plus": 6.003236,
+          "models": {
+            "isoflux_reference": {
+              "interface_gain_plus": 4.373964251139156,
+              "solid_gain_plus": 5.978086022551364,
+              "interface_to_external_flux_mode": 0.43942454515964535,
+              "interface_relative_error": -0.006447862814370597,
+              "solid_relative_error": -0.004189403423193183
+            },
+            "kays": {
+              "interface_gain_plus": 4.986928130676503,
+              "solid_gain_plus": 6.51897796565771,
+              "interface_to_external_flux_mode": 0.41660636450824856,
+              "interface_relative_error": 0.1327877453352193,
+              "solid_relative_error": 0.08591065979376955
+            },
+            "kays_dns_momentum": {
+              "interface_gain_plus": 5.341692211958557,
+              "solid_gain_plus": 6.832029092608002,
+              "interface_to_external_flux_mode": 0.40339992418515674,
+              "interface_relative_error": 0.21337290582496982,
+              "solid_relative_error": 0.138057722969412
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

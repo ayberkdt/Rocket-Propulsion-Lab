@@ -373,6 +373,16 @@ outside coefficient of zero represents a fixed exterior heat flux.
 The response describes conduction through nickel to the junction depth.
 [Frequency response and PM9 comparisons](../verification/kit_water_angular_film/summary.md#nickel-wall-and-thermocouple-response)
 
+The same cylindrical wall response reproduces independently simulated
+conducting-wall temperature modes to within 0.7% mean absolute relative
+error when supplied with the reference fluid response at Pr = 0.025
+and 0.71. The fluid solver also accepts a directional eddy diffusivity
+law for each Fourier order. At Pr = 0.71, using independently reported
+momentum and directional thermal profiles gives a 0.65% interface
+error for the two tested modes. The water-side momentum and thermal
+profiles need their own comparison before transfer to KIT.
+[Conducting-wall benchmark](../verification/kit_water_angular_film/summary.md#separating-wall-conduction-from-the-fluid-response)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

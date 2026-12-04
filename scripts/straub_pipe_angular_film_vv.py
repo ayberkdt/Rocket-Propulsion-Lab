@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from hashlib import sha256
 from io import BytesIO
 from itertools import pairwise
@@ -153,7 +155,8 @@ def _case_results(source: ZipFile, folder: str, reynolds: int, ratio: EddyLaw) -
             "diffusivity_ratios_by_wall_distance_plus": ratios, "heating_cases": cases}
 
 
-def verify(archive: Path) -> dict:
+@contextmanager
+def _open_archive(archive: Path) -> Iterator[ZipFile]:
     with archive.open("rb") as handle:
         checksum = sha256(handle.read()).hexdigest()
         if checksum != SHA256:
@@ -164,11 +167,16 @@ def verify(archive: Path) -> dict:
             if member is None:
                 raise ValueError("RADAR archive does not contain database.zip")
             with member, ZipFile(BytesIO(member.read())) as source:
-                ratio = _dns_ratio_law(json.loads(DNS_FIXTURE.read_text(encoding="utf-8")))
-                cases = [_case_results(source, folder, reynolds, ratio) for reynolds, folder in REYNOLDS_CASES]
+                yield source
+
+
+def verify(archive: Path) -> dict:
+    with _open_archive(archive) as source:
+        ratio = _dns_ratio_law(json.loads(DNS_FIXTURE.read_text(encoding="utf-8")))
+        cases = [_case_results(source, folder, reynolds, ratio) for reynolds, folder in REYNOLDS_CASES]
     comparisons = [model for case in cases for model in case["heating_cases"].values()]
     return {
-        "doi": DOI, "archive_sha256": checksum, "prandtl": PRANDTL,
+        "doi": DOI, "archive_sha256": SHA256, "prandtl": PRANDTL,
         "mean_centered_wall_mae_plus": {
             name: mean(case["models"][name]["centered_wall_profile_mae_plus"] for case in comparisons)
             for name in comparisons[0]["models"]

@@ -44,6 +44,22 @@ def test_anisotropic_law_recovers_original_model_for_an_equal_diffusivity_ratio(
     assert symmetric == reference
 
 
+def test_harmonic_diffusivity_depends_on_order_and_preserves_the_mean_response():
+    args = (1.0, 1.0, 4.0, 180.0, 8)
+
+    def mean_law(*_):
+        return 0.2, 0.2
+
+    shared = fully_developed_tube_angular_film(*args, eddy_diffusivity_law=mean_law)
+    modal = fully_developed_tube_angular_film(
+        *args, eddy_diffusivity_law=mean_law,
+        harmonic_eddy_diffusivity_law=lambda order, *_: (0.2, 0.2 * order),
+    )
+    exact = tuple(order * (1.8 * (1 + 0.8 * order))**0.5 for order in range(1, 9))
+    assert modal.mean_w_m2_k == shared.mean_w_m2_k
+    assert modal.harmonic_w_m2_k == pytest.approx(exact, rel=1e-13)
+
+
 def test_pipe_wall_layer_recovers_cubic_wall_scaling_and_constant_core_diffusivity():
     re_tau = 500.0
     wall_layer = _pipe_wall_layer_eddy_diffusivity_ratio
