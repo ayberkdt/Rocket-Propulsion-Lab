@@ -63,21 +63,20 @@ states and case-defined gas species. [CEA setup and input formats](docs/API.md#g
 
 ## Verification
 
-The reference suite runs **538 cases** and makes **1,533 numerical comparisons**
-when the NASA CEA executable is configured. Its sources include published
-NASA and NACA tables, NIST laboratory data, and independent Cantera results.
+The recorded reference run includes **538 cases** and **1,533 numerical
+comparisons**. It contains 342 cases assessed against acceptance limits
+and 196 observations that characterize discrepancies.
+[Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
 | Evidence | What it checks |
 | --- | --- |
 | **Reference tables** | Compressible flow, atmospheric pressure, NASA9 heat capacity, and thermally perfect nitrogen flow. |
-| **Independent solvers** | NASA CEA rocket performance across nine cases and gas equilibrium against Cantera across 12 matched-species cases. |
-| **Laboratory measurements** | Low-pressure CO and CO₂ acoustic tests, compressed nitrogen observations, and published hot-fire heat-transfer comparisons. |
+| **Independent solvers** | NASA CEA and Cantera comparisons assess numerical agreement for the stated inputs and assumptions. |
+| **Laboratory measurements** | Acoustic measurements, the KIT water-loop replay, and heat-transfer observations from published firings. Each comparison applies to its reported observable and configuration. |
 
-The reports retain units, numerical errors, acceptance limits, and available
-measurement uncertainties. The experimental record also identifies model limits.
-At about 100 MPa, the ideal-gas sound speed for nitrogen differed from the
-measured value by up to 60.7%. The intended use is preliminary engineering
-analysis. [Validation report](docs/VALIDATION_REPORT.md) · [Tolerance matrix](docs/TOLERANCES.md)
+The intended use is preliminary engineering analysis. Model confidence is
+reported by observable, configuration and operating range.
+[Evidence and limits](docs/VALIDATION_REPORT.md#what-the-evidence-establishes) · [Tolerance matrix](docs/TOLERANCES.md)
 
 ```sh
 python -m scripts.vv --json verification/evidence.json --markdown verification/summary.md

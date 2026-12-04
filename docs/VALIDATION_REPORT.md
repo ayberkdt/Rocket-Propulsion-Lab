@@ -15,6 +15,31 @@ adequacy of every check or a universal correctness guarantee. The table's
 scope labels must be read within these limits. See
 [motor/feed assurance gaps](PROPULSION_ASSURANCE.md).
 
+## What the evidence establishes
+
+A validation statement applies to a specified model revision, configuration,
+observable and operating range.
+
+| Evidence | Supported conclusion | Where to review it |
+| --- | --- | --- |
+| Analytical limits, conservation and grid refinement | Numerical behavior for the equations and conditions exercised. | [Tolerance matrix](TOLERANCES.md) and the capability table below |
+| Independent reference solvers | Agreement in the selected cases under the shared physical assumptions and data. | [Release decision](#release-decision) |
+| Drawings and geometry export | Drawing references trace nominal dimensions to their source. Export checks cover the software representation. As-built dimensions require inspection evidence. | [KIT drawing and observations](KIT_WATER_RIG.md#geometry-and-observations) |
+| Published experimental observations | Comparison for the measured quantity, the test geometry and the reported conditions. Quantities reconstructed from sensors carry the assumptions of the measurement reduction. | [Heated-water experiment](THERMAL_EXPERIMENT_VALIDATION.md#matched-observations) and the hot-fire rows below |
+
+The KIT PM9 replay illustrates the distinction. Its section heat balance
+closes to within a relative residual of `3.6e-16`. The model still places
+the unheated wall below the mixed water temperature in 72 of 84 cases.
+None of the predictions enters the published band for that point. This
+result applies to the single-phase water test section.
+[PM9 energy and measurement comparison](../verification/kit_water_angular_film/summary.md#axial-energy-balance-with-the-resolved-velocity-field)
+
+The project is an engineering preview. A digital-twin claim requires
+evidence tied to the selected physical configuration, its measurement
+chain and observations reserved for independent validation. Those
+configuration-specific evidence requirements remain open.
+[Hardware evidence status](PROPULSION_ASSURANCE.md#kabul-temeli-ve-açık-kapılar)
+
 | Capability | Listed software evidence | Verification scope / open work |
 |---|---|---|
 | Shared bisection | exact-rational residual decisions, owned callback trace, finite extremes, independent nonlinear roots and curated faults; see [shared-root review](SHARED_ROOT_REVIEW.md) | sampled numerical protocol only; model-specific root enclosures, conditioning, thermochemical interval gaps and physical validation remain open; current run status must be read from the source-bound reports |
