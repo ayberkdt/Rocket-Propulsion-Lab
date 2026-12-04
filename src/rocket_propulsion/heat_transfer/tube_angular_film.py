@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from bisect import bisect_right
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
-from math import expm1, fsum, log, sqrt, tanh
+from math import exp, expm1, fsum, log, sqrt, tanh
 
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, numeric_range_guard, real
@@ -28,6 +29,44 @@ class TubeMomentumProfile:
     @property
     def darcy_friction_factor(self) -> float:
         return 8.0 / self.bulk_velocity_plus**2
+
+
+def tube_transverse_variance_ratio(
+    samples: Sequence[tuple[float, float, float]],
+) -> Callable[[float], float]:
+    """Prepare the Baughn–Launder circumferential/radial diffusivity ratio.
+
+    Samples provide increasing wall distance divided by radius (strictly
+    between zero and one), radial velocity variance and circumferential
+    velocity variance, in common units. The closure assumes that transverse
+    scalar transport in both directions has the same turbulent time scale.
+    Near the no-slip wall, the radial fluctuations decay quadratically and
+    the circumferential fluctuations linearly. The two variances are equal
+    at the axis by symmetry. The ratio is defined at interior fluid points.
+    """
+    rows = tuple(tuple(real(value, "velocity_variance_profile") for value in row) for row in samples)
+    if len(rows) < 2 or any(len(row) != 3 or not 0.0 < row[0] < 1.0 or min(row[1:]) <= 0 for row in rows):
+        raise InputError("Supply at least two interior wall distances with positive transverse variances.")
+    distances = tuple(log(row[0]) for row in rows) + (0.0,)
+    if any(left >= right for left, right in pairwise(distances)):
+        raise InputError("Wall distances must increase strictly from the wall to the axis.")
+    ratios = tuple(log(row[2]) - log(row[1]) for row in rows) + (0.0,)
+
+    @numeric_range_guard("wall_distance_over_radius")
+    def evaluate(wall_distance_over_radius: float) -> float:
+        distance = real(wall_distance_over_radius, "wall_distance_over_radius")
+        if not 0.0 < distance <= 1.0:
+            raise InputError("Use a normalized wall distance in (0, 1].", field="wall_distance_over_radius")
+        coordinate = log(distance)
+        index = bisect_right(distances, coordinate)
+        if index == 0:
+            return exp(ratios[0] + 2.0 * (distances[0] - coordinate))
+        if index == len(distances):
+            return 1.0
+        weight = (coordinate - distances[index - 1]) / (distances[index] - distances[index - 1])
+        return exp(ratios[index - 1] + weight * (ratios[index] - ratios[index - 1]))
+
+    return evaluate
 
 
 def _pipe_eddy_viscosity_ratio(radius_fraction: float, wall_distance_plus: float) -> float:

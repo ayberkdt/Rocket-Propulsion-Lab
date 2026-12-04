@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from math import cos, fsum, pi, radians, sin
 from pathlib import Path
 from statistics import mean
 
 from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_heater_fluxes, kit_water_geometry
+from rocket_propulsion.heat_transfer.kit_water_rig import (
+    KITGeometry,
+    kit_heater_fluxes,
+    kit_water_geometry,
+)
 from rocket_propulsion.heat_transfer.tube_angular_film import _cess_pipe_eddy_viscosity_ratio
 from rocket_propulsion.heat_transfer.tube_thermal_entry import (
     TubeThermalEntryPoint,
@@ -122,7 +126,7 @@ def _profile(point: TubeThermalEntryPoint, mean_flux: float, coefficients: tuple
     return tuple(1.0 + value / mean_excess for value in _angular_temperature(wall, coefficients, angles))
 
 
-def _profile_error(predicted: tuple[float, ...], measured: list[float], index: int) -> dict:
+def _profile_error(predicted: tuple[float, ...], measured: Sequence[float], index: int) -> dict:
     error = tuple(a - b for a, b in zip(predicted, measured, strict=True))
     bias = mean(error)
     return {"profile_mae": mean(map(abs, error)),
@@ -130,20 +134,25 @@ def _profile_error(predicted: tuple[float, ...], measured: list[float], index: i
 
 
 def _reduced_profile(reducer: SectorHeatedWall, radius: float, depth: float, junction: tuple[float, ...],
-                     bulk: float) -> tuple[float, ...]:
-    inner = reducer.reduce_uniform_sensor_ring(radius, depth, junction, modes=5).inner_surfaces_k
+                     bulk: float, *, modes: int = 5) -> tuple[float, ...]:
+    inner = reducer.reduce_uniform_sensor_ring(radius, depth, junction, modes=modes).inner_surfaces_k
     excess = mean(inner) - bulk
     return tuple((temperature - bulk) / excess for temperature in inner)
 
 
-def _observation(point: TubeThermalEntryPoint, wall: SectorHeatedWall, radius: float, depth: float, source: dict,
-                 bulk: float, angles: tuple[float, ...], direct: tuple[float, ...], midpoint: int) -> dict:
+def _virtual_junction(point: TubeThermalEntryPoint, wall: SectorHeatedWall, bulk: float,
+                      angles: tuple[float, ...]) -> tuple[float, ...]:
     probe = point.probe_temperature_per_outer_flux_m2_k_w
     assert probe is not None
+    excess = wall.mean_applied_flux_w_m2 * (probe[0] - point.flow_weighted_temperature_per_outer_flux_m2_k_w[0])
+    return tuple(bulk + excess + value for value in
+                 _angular_temperature(probe, wall.applied_flux_modes(len(probe) - 1), angles))
+
+
+def _observation(point: TubeThermalEntryPoint, wall: SectorHeatedWall, radius: float, depth: float, source: dict,
+                 bulk: float, angles: tuple[float, ...], direct: tuple[float, ...], midpoint: int) -> dict:
     mean_flux = wall.mean_applied_flux_w_m2
-    mean_bulk_response = point.flow_weighted_temperature_per_outer_flux_m2_k_w[0]
-    junction = tuple(bulk + mean_flux * (probe[0] - mean_bulk_response) + value
-                     for value in _angular_temperature(probe, wall.applied_flux_modes(COUNT), angles))
+    junction = _virtual_junction(point, wall, bulk, angles)
     nominal = source["nominal_flux_w_m2"]
     calorimetric = source["calorimetric_flux_w_m2"]
     scale = calorimetric / mean_flux
@@ -158,7 +167,8 @@ def _observation(point: TubeThermalEntryPoint, wall: SectorHeatedWall, radius: f
         "two_edges_calorimetric_flux": _reduced_profile(two_edges_calorimetry, radius, depth, junction, bulk),
     }
     nominal_midpoint = profiles["two_edges_nominal_flux"][midpoint]
-    excess = mean_flux * (point.wall_temperature_per_outer_flux_m2_k_w[0] - mean_bulk_response)
+    excess = mean_flux * (point.wall_temperature_per_outer_flux_m2_k_w[0]
+                          - point.flow_weighted_temperature_per_outer_flux_m2_k_w[0])
     return {
         "nominal_mean_flux_w_m2": mean_flux,
         "calorimetric_mean_flux_w_m2": calorimetric,
@@ -177,16 +187,11 @@ def _observation(point: TubeThermalEntryPoint, wall: SectorHeatedWall, radius: f
     }
 
 
-def _kit(ratio: EddyLaw, *, observation_only: bool = False) -> dict:
-    reference = json.loads((FIXTURES / "kit_sector_water.json").read_text(encoding="utf-8"))
+def _kit_inputs(reference: dict, geometry: KITGeometry) -> list[tuple]:
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     old = {(row["layout"], row["source_row"]): row for row in baseline["runs"]}
-    geometry = kit_water_geometry()
     radius = geometry.inner_diameter_m / 2.0
     water = wall_fluid_isobar("water", baseline["inlet_pressure_assumption_pa"])
-    pm9 = geometry.wall_planes[8].from_heating_start_m
-    depth = geometry.nominal_thermocouple_depth_from_inner_m
-    far = 1600.0 * radius
     inputs = []
     for reference_row in reference["runs"]:
         prior = old[reference_row["layout"], reference_row["row"]]
@@ -194,6 +199,17 @@ def _kit(ratio: EddyLaw, *, observation_only: bool = False) -> dict:
         reynolds = 2.0 * reference_row["mass_flow_kg_s"] / (pi * radius * fluid.viscosity_pa_s)
         if reynolds >= HIGH_RE:
             inputs.append((reynolds, fluid, reference_row, prior))
+    return inputs
+
+
+def _kit(ratio: EddyLaw, *, observation_only: bool = False) -> dict:
+    reference = json.loads((FIXTURES / "kit_sector_water.json").read_text(encoding="utf-8"))
+    geometry = kit_water_geometry()
+    radius = geometry.inner_diameter_m / 2.0
+    pm9 = geometry.wall_planes[8].from_heating_start_m
+    depth = geometry.nominal_thermocouple_depth_from_inner_m
+    far = 1600.0 * radius
+    inputs = _kit_inputs(reference, geometry)
     by_flow = sorted(inputs, key=lambda item: item[0])
     refinement_cases = {(item[2]["layout"], item[2]["row"]) for item in (*by_flow[:2], *by_flow[-2:])}
     records = []

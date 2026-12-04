@@ -405,6 +405,13 @@ virtual junctions. The two tested contact layouts and calorimetric heat
 still give below-bulk temperatures at the unheated midpoint in 72 of
 84 runs. [Observation and applied heat comparison](../verification/kit_water_angular_film/summary.md#pm9-observation-and-applied-heat-flux)
 
+The Python function `tube_transverse_variance_ratio` prepares a
+circumferential-to-radial diffusivity ratio from an independent pipe
+velocity profile. The copper and nickel replays compare this closure
+through their respective thermocouple reductions. The nickel midpoint
+results and the first angular mode remain outside the replacement
+criteria. [Cross-rig directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-heat-transport-from-transverse-velocity-variance)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

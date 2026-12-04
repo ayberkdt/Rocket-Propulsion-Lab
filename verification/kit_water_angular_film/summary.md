@@ -465,13 +465,71 @@ temperature-rise MAE from 0.132 K to 0.324 K.
 Run `python scripts/kit_water_thermal_entry_vv.py --kit-observation`
 with `src` and the repository root on `PYTHONPATH`.
 
+## Directional heat transport from transverse velocity variance
+
+The Baughn–Launder closure uses the circumferential-to-radial velocity
+variance ratio as the turbulent diffusivity ratio. It assumes a common
+transport time scale for the two directions. The pipe implementation
+enforces the no-slip scaling of the fluctuations at the wall and
+equality of the transverse variances at the axis. The Pirozzoli–Wei
+samples at friction Re of 180, 495 and 1,133 supply the velocity fields.
+Radial RMS is interpolated to the circumferential RMS location before
+squaring. The calculation interpolates the logarithm of the ratio in
+logarithmic wall distance and friction Re at fixed geometric position.
+The turbulent radial diffusivity and smooth-pipe momentum model are
+fixed across the three water-rig variants.
+[Baughn et al.](https://doi.org/10.1115/1.3246661) · [Velocity statistics](https://newton.dma.uniroma1.it/pipe_prandtl/) · [Reference samples](../../tests/reference_data/thermal_experiment/pirozzoli_wei_pipe_transverse_variance.json)
+
+In the Antoranz half-sine DNS at Pr = 4, the velocity-variance model
+gives a diffusivity ratio of 592 at one wall unit and 8.93 at ten
+wall units. The scalar-flux DNS gives 267 and 17.15 at those locations.
+With the same published local radial field, the velocity-variance
+closure gives a centered wall-temperature MAE of 0.976 friction
+temperature units. Both published thermal fields give 0.959.
+Pairing the velocity-variance ratio with the wall-layer radial law
+raises the centered MAE to 5.211. Testing the directional ratio needs
+an independent constraint on the absolute radial transport.
+[Half-sine thermal DNS](https://doi.org/10.1016/j.ijheatfluidflow.2015.05.007)
+
+The earlier copper tube provides four angular temperature profiles at
+Pr = 7.31–7.59 in a different conducting wall. Its comparison uses the
+drawn 16 mm bore, 1.8 mm copper wall, 0.75 mm junction depth and
+station at 60 diameters. The virtual copper sensor ring is reduced to
+four Fourier modes. The 84 nickel cases use the same PM9 observation as
+above with two edge gaps and nominal power for the inverse step. Neither
+set of wall temperatures supplies transport coefficients.
+[Copper tube experiment](https://doi.org/10.1016/j.ijheatmasstransfer.2022.122734)
+
+| Circumferential turbulent closure | Copper reduced profile MAE | Nickel reduced profile MAE | Nickel unheated midpoint MAE | Nickel midpoint below bulk |
+| --- | ---: | ---: | ---: | ---: |
+| Equal to radial diffusivity | 0.0875 | 0.2051 | 0.3504 | 80/84 |
+| Transferred temperature-based ratio | 0.0858 | 0.1991 | 0.3418 | 72/84 |
+| Transverse velocity-variance ratio | 0.0835 | 0.1918 | 0.3299 | 72/84 |
+
+All four copper unheated midpoints have the measured positive sign.
+The velocity-variance calculation still underpredicts those dimensionless
+temperatures by 0.075–0.113. At PM9, no unheated-midpoint prediction is
+within the reported band. The first cosine coefficient measured from the
+heated crown averages 1.186 in the velocity-variance prediction and
+0.913 in the nickel experiment. The modeled heated-to-unheated contrast
+is therefore already too large at the lowest angular order. Doubling
+radial and angular resolution changes the normalized temperature by at
+most 0.00041 at the copper stations and 0.00137 at the two nickel flow
+extremes. [Directional transport results](directional_water_transfer_evidence.json)
+
+Run `python scripts/kit_water_directional_transfer_vv.py` from the
+repository root with `src` and the root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-Keep the axial model fixed when testing directional water-side transport
-at KIT Prandtl numbers. Compare candidates through the same virtual
-observation and retain the midpoint sign as a separate check. Direct
-junction and per-heater temperature and power measurements would allow an
-independent check of local contact and heat loss.
+Keep the axial model and observation fixed when checking the amplitude
+of the first angular mode. Constrain the radial law with independent
+high-Pr radial fluxes and check whether temperature-dependent properties
+produce an appreciable cross-sectional transport term under water-rig
+conditions. Direct junction and per-heater temperature and power
+measurements would allow an independent check of local contact and
+heat loss.
+[Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

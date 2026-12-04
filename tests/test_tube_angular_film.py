@@ -4,13 +4,32 @@ from math import cos, fsum, pi
 
 import pytest
 
+from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.heat_transfer.tube_angular_film import (
     _cess_pipe_eddy_viscosity_ratio,
     _pipe_wall_layer_eddy_diffusivity_ratio,
     fully_developed_tube_angular_film,
     fully_developed_tube_momentum_profile,
+    tube_transverse_variance_ratio,
 )
+
+
+def test_transverse_variance_ratio_interpolates_and_recovers_pipe_limits():
+    ratio = tube_transverse_variance_ratio(((0.02, 1.0, 9.0), (0.2, 2.0, 6.0)))
+    assert ratio(0.02) == pytest.approx(9.0)
+    assert ratio(0.02 / 4) == pytest.approx(144.0)
+    assert ratio((0.02 * 0.2)**0.5) == pytest.approx((9.0 * 3.0)**0.5)
+    assert ratio(1.0) == 1.0
+    with pytest.raises(InputError, match="wall distance"):
+        ratio(0.0)
+
+
+def test_transverse_variance_ratio_rejects_nonphysical_and_unsorted_data():
+    with pytest.raises(InputError, match="positive transverse"):
+        tube_transverse_variance_ratio(((0.02, 0.0, 9.0), (0.2, 2.0, 6.0)))
+    with pytest.raises(InputError, match="increase strictly"):
+        tube_transverse_variance_ratio(((0.2, 1.0, 9.0), (0.02, 2.0, 6.0)))
 
 
 def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():
