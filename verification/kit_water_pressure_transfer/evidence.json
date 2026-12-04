@@ -124,6 +124,52 @@
       "mean_equivalent_bore_change_mm": 0.13595460543513463
     }
   },
+  "common_changes": {
+    "flow_scale": {
+      "compatible_rows": [
+        15,
+        26,
+        35,
+        42,
+        54,
+        55,
+        61,
+        62,
+        63
+      ],
+      "representative_value": -2.22721603756435,
+      "individually_compatible_count": 16
+    },
+    "pressure_zero": {
+      "compatible_rows": [
+        14,
+        25,
+        34,
+        42,
+        53,
+        61
+      ],
+      "representative_value": 106.62693331019955,
+      "individually_compatible_count": 17
+    },
+    "velocity_head": {
+      "compatible_rows": [
+        14,
+        15,
+        25,
+        26,
+        34,
+        42,
+        53,
+        54,
+        61,
+        62,
+        63
+      ],
+      "representative_value": 0.071182233632585,
+      "individually_compatible_count": 17
+    }
+  },
   "runs": [
     {
       "source_row": 14,
@@ -135,6 +181,19 @@
       "isothermal_ratio_pressure_pa": 3474.6656949633348,
       "reported_flow_kg_s": 0.43049012173668666,
       "flow_expanded_uncertainty_kg_s": 0.010558600323928878,
+      "flow_scale_interval_percent": [
+        -2.033489075736261,
+        -1.5707308841620193
+      ],
+      "pressure_zero_interval_pa": [
+        97.64800898300473,
+        126.18902835430345
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1759.001007289819,
+      "velocity_head_multiplier_interval": [
+        0.05551333318077851,
+        0.07173903132024308
+      ],
       "equivalent_flow_shift_fraction": -0.017893979099535273,
       "equivalent_flow_verified_pressure_pa": 3453.624715527025,
       "equivalent_flow_net_heat_change_w": -65.08710155028484,
@@ -150,6 +209,19 @@
       "isothermal_ratio_pressure_pa": 4427.48689962674,
       "reported_flow_kg_s": 0.49307344928748864,
       "flow_expanded_uncertainty_kg_s": 0.012030307993218501,
+      "flow_scale_interval_percent": [
+        -2.439861243918695,
+        -2.07286943243733
+      ],
+      "pressure_zero_interval_pa": [
+        164.26015549261137,
+        194.38187227944763
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2307.6004658754937,
+      "velocity_head_multiplier_interval": [
+        0.071182233632585,
+        0.08423549706890009
+      ],
       "equivalent_flow_shift_fraction": -0.022447711169802487,
       "equivalent_flow_verified_pressure_pa": 4364.544783442136,
       "equivalent_flow_net_heat_change_w": -81.7483167164778,
@@ -165,6 +237,19 @@
       "isothermal_ratio_pressure_pa": 3358.243715265939,
       "reported_flow_kg_s": 0.42534064548044814,
       "flow_expanded_uncertainty_kg_s": 0.010464073533121152,
+      "flow_scale_interval_percent": [
+        -2.0637953416774435,
+        -1.5878593389035411
+      ],
+      "pressure_zero_interval_pa": [
+        95.32287469106359,
+        123.66568903762709
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1717.172006796162,
+      "velocity_head_multiplier_interval": [
+        0.05551154707495704,
+        0.07201706558701601
+      ],
       "equivalent_flow_shift_fraction": -0.018128004616032034,
       "equivalent_flow_verified_pressure_pa": 3336.582799888216,
       "equivalent_flow_net_heat_change_w": -93.76671453232666,
@@ -180,6 +265,19 @@
       "isothermal_ratio_pressure_pa": 4389.389379223836,
       "reported_flow_kg_s": 0.4938113440483065,
       "flow_expanded_uncertainty_kg_s": 0.012043554784801328,
+      "flow_scale_interval_percent": [
+        -2.4388979576830505,
+        -2.0765815919956965
+      ],
+      "pressure_zero_interval_pa": [
+        163.05565059365836,
+        193.11031006226767
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2314.5336005143226,
+      "velocity_head_multiplier_interval": [
+        0.0704485994748251,
+        0.08343378986563676
+      ],
       "equivalent_flow_shift_fraction": -0.02249758005748259,
       "equivalent_flow_verified_pressure_pa": 4326.668710478698,
       "equivalent_flow_net_heat_change_w": -116.60709967604362,
@@ -195,6 +293,19 @@
       "isothermal_ratio_pressure_pa": 3216.7190347299966,
       "reported_flow_kg_s": 0.41923510165103745,
       "flow_expanded_uncertainty_kg_s": 0.010353075109406938,
+      "flow_scale_interval_percent": [
+        -2.1018518568864275,
+        -1.608536038716868
+      ],
+      "pressure_zero_interval_pa": [
+        92.38739637765912,
+        120.49097739914168
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1668.235856114099,
+      "velocity_head_multiplier_interval": [
+        0.055380296520458124,
+        0.07222658412330678
+      ],
       "equivalent_flow_shift_fraction": -0.018417746932386847,
       "equivalent_flow_verified_pressure_pa": 3194.409004428744,
       "equivalent_flow_net_heat_change_w": -133.2570318430553,
@@ -210,6 +321,19 @@
       "isothermal_ratio_pressure_pa": 4328.369602787018,
       "reported_flow_kg_s": 0.49387377888119294,
       "flow_expanded_uncertainty_kg_s": 0.012044527796263587,
+      "flow_scale_interval_percent": [
+        -2.4387866518341794,
+        -2.22721603756435
+      ],
+      "pressure_zero_interval_pa": [
+        172.2182664275124,
+        202.14620324516818
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2315.0819262035548,
+      "velocity_head_multiplier_interval": [
+        0.07438970711068046,
+        0.08731708409847193
+      ],
       "equivalent_flow_shift_fraction": -0.023999392549457155,
       "equivalent_flow_verified_pressure_pa": 4255.126899653405,
       "equivalent_flow_net_heat_change_w": -173.64123684299557,
@@ -225,6 +349,19 @@
       "isothermal_ratio_pressure_pa": 2320.5956600966733,
       "reported_flow_kg_s": 0.3506592567811831,
       "flow_expanded_uncertainty_kg_s": 0.009120541787851313,
+      "flow_scale_interval_percent": [
+        -1.8821512720001654,
+        -1.2357811217504788
+      ],
+      "pressure_zero_interval_pa": [
+        51.36589965760231,
+        78.03645603194764
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1169.0973197955786,
+      "velocity_head_multiplier_interval": [
+        0.04393637620055775,
+        0.06674932420988924
+      ],
       "equivalent_flow_shift_fraction": -0.01549214970755275,
       "equivalent_flow_verified_pressure_pa": 2316.441211909725,
       "equivalent_flow_net_heat_change_w": -56.06068126749324,
@@ -240,6 +377,19 @@
       "isothermal_ratio_pressure_pa": 3094.3720632293484,
       "reported_flow_kg_s": 0.41209011625070663,
       "flow_expanded_uncertainty_kg_s": 0.01021854542378642,
+      "flow_scale_interval_percent": [
+        -2.431294479674384,
+        -1.9236500962938718
+      ],
+      "pressure_zero_interval_pa": [
+        106.62693331019955,
+        134.49757412677673
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1614.6049719115106,
+      "velocity_head_multiplier_interval": [
+        0.06603902203024016,
+        0.08330060693888905
+      ],
       "equivalent_flow_shift_fraction": -0.021588571591362737,
       "equivalent_flow_verified_pressure_pa": 3055.0458811015997,
       "equivalent_flow_net_heat_change_w": -78.22668181036624,
@@ -255,6 +405,19 @@
       "isothermal_ratio_pressure_pa": 3887.6225620208684,
       "reported_flow_kg_s": 0.46829891603564905,
       "flow_expanded_uncertainty_kg_s": 0.011251026205633688,
+      "flow_scale_interval_percent": [
+        -2.4025309092915337,
+        -2.3681054360452425
+      ],
+      "pressure_zero_interval_pa": [
+        164.97135476041103,
+        194.12268118927977
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2085.1069417794192,
+      "velocity_head_multiplier_interval": [
+        0.0791188938345893,
+        0.09309962827307865
+      ],
       "equivalent_flow_shift_fraction": -0.025535842482645843,
       "equivalent_flow_verified_pressure_pa": 3810.6608968988876,
       "equivalent_flow_net_heat_change_w": -92.25931107376255,
@@ -270,6 +433,16 @@
       "isothermal_ratio_pressure_pa": 4243.920809094997,
       "reported_flow_kg_s": 0.49187311867915956,
       "flow_expanded_uncertainty_kg_s": 0.01200281104504881,
+      "flow_scale_interval_percent": null,
+      "pressure_zero_interval_pa": [
+        190.98811922004097,
+        220.73069871481493
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2300.32446381486,
+      "velocity_head_multiplier_interval": [
+        0.08302660004028567,
+        0.09595633232920324
+      ],
       "equivalent_flow_shift_fraction": -0.026798453221450136,
       "equivalent_flow_verified_pressure_pa": 4150.253817678167,
       "equivalent_flow_net_heat_change_w": -96.58399055086511,
@@ -285,6 +458,19 @@
       "isothermal_ratio_pressure_pa": 2954.787305936578,
       "reported_flow_kg_s": 0.40389729826037196,
       "flow_expanded_uncertainty_kg_s": 0.01006966604370481,
+      "flow_scale_interval_percent": [
+        -2.1316517519144873,
+        -1.6047096283941853
+      ],
+      "pressure_zero_interval_pa": [
+        84.96879065992516,
+        112.63822649631811
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1551.0207529083762,
+      "velocity_head_multiplier_interval": [
+        0.054782497591084486,
+        0.07262199830989109
+      ],
       "equivalent_flow_shift_fraction": -0.018544302025401138,
       "equivalent_flow_verified_pressure_pa": 2933.278616915195,
       "equivalent_flow_net_heat_change_w": -95.53814660759963,
@@ -300,6 +486,19 @@
       "isothermal_ratio_pressure_pa": 3762.558004280026,
       "reported_flow_kg_s": 0.46216881252678654,
       "flow_expanded_uncertainty_kg_s": 0.011137143414260723,
+      "flow_scale_interval_percent": [
+        -2.4097565894529493,
+        -2.0295362617296253
+      ],
+      "pressure_zero_interval_pa": [
+        136.92383638719275,
+        165.9023567301365
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2030.8435877814265,
+      "velocity_head_multiplier_interval": [
+        0.06742214772767101,
+        0.08169135118444781
+      ],
       "equivalent_flow_shift_fraction": -0.02226616995312458,
       "equivalent_flow_verified_pressure_pa": 3709.987542428571,
       "equivalent_flow_net_heat_change_w": -114.72604275806134,
@@ -315,6 +514,19 @@
       "isothermal_ratio_pressure_pa": 4197.9651737875265,
       "reported_flow_kg_s": 0.4912620597489031,
       "flow_expanded_uncertainty_kg_s": 0.011990417478177287,
+      "flow_scale_interval_percent": [
+        -2.440737533101156,
+        -2.2200285838241296
+      ],
+      "pressure_zero_interval_pa": [
+        167.15083267343198,
+        196.85252502126696
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2294.573688686115,
+      "velocity_head_multiplier_interval": [
+        0.0728461384777507,
+        0.08579045684690377
+      ],
       "equivalent_flow_shift_fraction": -0.023963880566882922,
       "equivalent_flow_verified_pressure_pa": 4126.485470891901,
       "equivalent_flow_net_heat_change_w": -123.29345152037968,
@@ -330,6 +542,19 @@
       "isothermal_ratio_pressure_pa": 2194.989506062878,
       "reported_flow_kg_s": 0.34526763434000846,
       "flow_expanded_uncertainty_kg_s": 0.009032286084157588,
+      "flow_scale_interval_percent": [
+        -1.6756953790494578,
+        -0.9971682589842046
+      ],
+      "pressure_zero_interval_pa": [
+        39.1773979298664,
+        65.66349846188541
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1133.4127214407363,
+      "velocity_head_multiplier_interval": [
+        0.03456587100951725,
+        0.05793432279321634
+      ],
       "equivalent_flow_shift_fraction": -0.013291544221502472,
       "equivalent_flow_verified_pressure_pa": 2199.696519556397,
       "equivalent_flow_net_heat_change_w": -95.51349365643637,
@@ -345,6 +570,19 @@
       "isothermal_ratio_pressure_pa": 2949.0157592683804,
       "reported_flow_kg_s": 0.4065638723998199,
       "flow_expanded_uncertainty_kg_s": 0.01012637206296115,
+      "flow_scale_interval_percent": [
+        -2.254151565719553,
+        -1.7257477721157155
+      ],
+      "pressure_zero_interval_pa": [
+        91.10230637041695,
+        118.75181096217693
+      ],
+      "heated_inlet_dynamic_pressure_pa": 1571.5513898374916,
+      "velocity_head_multiplier_interval": [
+        0.0579696642181313,
+        0.07556342842498878
+      ],
       "equivalent_flow_shift_fraction": -0.019744057601940868,
       "equivalent_flow_verified_pressure_pa": 2921.2964333025448,
       "equivalent_flow_net_heat_change_w": -142.06192148784612,
@@ -360,6 +598,19 @@
       "isothermal_ratio_pressure_pa": 3723.916580800076,
       "reported_flow_kg_s": 0.46263785215753267,
       "flow_expanded_uncertainty_kg_s": 0.01115752709863456,
+      "flow_scale_interval_percent": [
+        -2.4117194575845713,
+        -2.053210586290799
+      ],
+      "pressure_zero_interval_pa": [
+        136.99986403668254,
+        165.9101009655392
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2034.9353085959342,
+      "velocity_head_multiplier_interval": [
+        0.06732394069628178,
+        0.08153089696006795
+      ],
       "equivalent_flow_shift_fraction": -0.02251782557851123,
       "equivalent_flow_verified_pressure_pa": 3670.28331493921,
       "equivalent_flow_net_heat_change_w": -161.862698309219,
@@ -375,6 +626,19 @@
       "isothermal_ratio_pressure_pa": 4116.79409759448,
       "reported_flow_kg_s": 0.48906493275246515,
       "flow_expanded_uncertainty_kg_s": 0.011654828905349593,
+      "flow_scale_interval_percent": [
+        -2.383084151986936,
+        -2.171080439020856
+      ],
+      "pressure_zero_interval_pa": [
+        160.22523284740328,
+        189.7932535770151
+      ],
+      "heated_inlet_dynamic_pressure_pa": 2274.0623013865065,
+      "velocity_head_multiplier_interval": [
+        0.07045771470276482,
+        0.08346000611385944
+      ],
       "equivalent_flow_shift_fraction": -0.023514059336074977,
       "equivalent_flow_verified_pressure_pa": 4050.069718875544,
       "equivalent_flow_net_heat_change_w": -168.50302829581233,

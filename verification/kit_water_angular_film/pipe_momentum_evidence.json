@@ -1,0 +1,1287 @@
+{
+  "reference": "https://doi.org/10.1017/jfm.2026.12214",
+  "cess_equation_reference": "https://arxiv.org/abs/2604.09454",
+  "pipe_karman_constant_reference": "https://doi.org/10.1017/jfm.2021.727",
+  "momentum": [
+    {
+      "reference_bulk_reynolds": 5300.0,
+      "friction_reynolds": 179.57,
+      "reference_darcy_friction_factor": 0.03673379554289783,
+      "maximum_reference_total_shear_residual": 0.0008370607614690551,
+      "models": {
+        "mixing_length": {
+          "bulk_velocity_plus": 12.931246259372532,
+          "bulk_reynolds_relative_error": -0.12374947517149981,
+          "darcy_friction_factor": 0.0478419884887745,
+          "darcy_relative_error_at_fixed_wall_shear": 0.3023970918797241,
+          "velocity_rmse_plus": 1.9012386746972154,
+          "buffer_total_viscosity_log_mae": 0.22574566028004991,
+          "outer_total_viscosity_log_mae": 0.505357211064541,
+          "bulk_velocity_radial_refinement_change": 0.0003201960537371207,
+          "samples": [
+            {
+              "face_y_plus": 1.04894902,
+              "cell_y_plus": 0.9201594508,
+              "reference_axial_velocity_plus": 0.9177507946,
+              "modeled_axial_velocity_plus": 0.9177673728910679,
+              "reference_eddy_viscosity_over_molecular": 0.0007610258609786676,
+              "modeled_eddy_viscosity_over_molecular": 0.0002874134166170133,
+              "total_viscosity_log_absolute_error": 0.0004733643063396159
+            },
+            {
+              "face_y_plus": 3.278534671,
+              "cell_y_plus": 2.984997859,
+              "reference_axial_velocity_plus": 2.947535661,
+              "modeled_axial_velocity_plus": 2.9499088239171174,
+              "reference_eddy_viscosity_over_molecular": 0.024074466819947755,
+              "modeled_eddy_viscosity_over_molecular": 0.02430634863723675,
+              "total_viscosity_log_absolute_error": 0.0002264049892771428
+            },
+            {
+              "face_y_plus": 4.690314902,
+              "cell_y_plus": 4.317079082,
+              "reference_axial_velocity_plus": 4.210587193,
+              "modeled_axial_velocity_plus": 4.207052985508452,
+              "reference_eddy_viscosity_over_molecular": 0.06810687570760679,
+              "modeled_eddy_viscosity_over_molecular": 0.09001871266364207,
+              "total_viscosity_log_absolute_error": 0.020307057256495842
+            },
+            {
+              "face_y_plus": 8.528592995,
+              "cell_y_plus": 7.983452212,
+              "reference_axial_velocity_plus": 7.296230992,
+              "modeled_axial_velocity_plus": 7.090130398312053,
+              "reference_eddy_viscosity_over_molecular": 0.3410969481985186,
+              "modeled_eddy_viscosity_over_molecular": 0.577411281938436,
+              "total_viscosity_log_absolute_error": 0.1622971770566421
+            },
+            {
+              "face_y_plus": 12.32985004,
+              "cell_y_plus": 11.65213611,
+              "reference_axial_velocity_plus": 9.637396459,
+              "modeled_axial_velocity_plus": 9.00403630819949,
+              "reference_eddy_viscosity_over_molecular": 0.8472963978225269,
+              "modeled_eddy_viscosity_over_molecular": 1.408962509088448,
+              "total_viscosity_log_absolute_error": 0.26547299704748717
+            },
+            {
+              "face_y_plus": 15.30289738,
+              "cell_y_plus": 14.53793115,
+              "reference_axial_velocity_plus": 10.99501857,
+              "modeled_axial_velocity_plus": 10.036544966777479,
+              "reference_eddy_viscosity_over_molecular": 1.4096340105722374,
+              "modeled_eddy_viscosity_over_molecular": 2.2161027120525683,
+              "total_viscosity_log_absolute_error": 0.28869541549686994
+            },
+            {
+              "face_y_plus": 18.61847274,
+              "cell_y_plus": 17.76849548,
+              "reference_axial_velocity_plus": 12.13215546,
+              "modeled_axial_velocity_plus": 10.889567999157087,
+              "reference_eddy_viscosity_over_molecular": 2.208367606167275,
+              "modeled_eddy_viscosity_over_molecular": 3.2291541780394244,
+              "total_viscosity_log_absolute_error": 0.27623974126320733
+            },
+            {
+              "face_y_plus": 22.26503326,
+              "cell_y_plus": 21.33312357,
+              "reference_axial_velocity_plus": 13.0534113,
+              "modeled_axial_velocity_plus": 11.594449372624277,
+              "reference_eddy_viscosity_over_molecular": 3.2877909149612403,
+              "modeled_eddy_viscosity_over_molecular": 4.440641946978293,
+              "total_viscosity_log_absolute_error": 0.23812539678883202
+            },
+            {
+              "face_y_plus": 26.22843894,
+              "cell_y_plus": 25.2182646,
+              "reference_axial_velocity_plus": 13.78867449,
+              "modeled_axial_velocity_plus": 12.181129538801637,
+              "reference_eddy_viscosity_over_molecular": 4.665815150204276,
+              "modeled_eddy_viscosity_over_molecular": 5.833332051290229,
+              "total_viscosity_log_absolute_error": 0.18736163337438358
+            },
+            {
+              "face_y_plus": 28.32405256,
+              "cell_y_plus": 27.27624575,
+              "reference_axial_velocity_plus": 14.09854995,
+              "modeled_axial_velocity_plus": 12.438342941310127,
+              "reference_eddy_viscosity_over_molecular": 5.454563702881855,
+              "modeled_eddy_viscosity_over_molecular": 6.589871737456571,
+              "total_viscosity_log_absolute_error": 0.16202726093292724
+            },
+            {
+              "face_y_plus": 35.0414542,
+              "cell_y_plus": 33.88707445,
+              "reference_axial_velocity_plus": 14.85526365,
+              "modeled_axial_velocity_plus": 13.09533583144104,
+              "reference_eddy_viscosity_over_molecular": 8.010211817101407,
+              "modeled_eddy_viscosity_over_molecular": 9.053359978105457,
+              "total_viscosity_log_absolute_error": 0.10954832435402263
+            },
+            {
+              "face_y_plus": 39.85711084,
+              "cell_y_plus": 38.6370423,
+              "reference_axial_velocity_plus": 15.25758441,
+              "modeled_axial_velocity_plus": 13.457345736609836,
+              "reference_eddy_viscosity_over_molecular": 9.647416189800827,
+              "modeled_eddy_viscosity_over_molecular": 10.813321325680487,
+              "total_viscosity_log_absolute_error": 0.10391056918483738
+            },
+            {
+              "face_y_plus": 50.22186423,
+              "cell_y_plus": 48.88300847,
+              "reference_axial_velocity_plus": 15.92331532,
+              "modeled_axial_velocity_plus": 14.048986248921954,
+              "reference_eddy_viscosity_over_molecular": 12.123435430232925,
+              "modeled_eddy_viscosity_over_molecular": 14.451759591049166,
+              "total_viscosity_log_absolute_error": 0.16332329019056346
+            },
+            {
+              "face_y_plus": 67.36528501,
+              "cell_y_plus": 65.8770193,
+              "reference_axial_velocity_plus": 16.75176607,
+              "modeled_axial_velocity_plus": 14.708326397383617,
+              "reference_eddy_viscosity_over_molecular": 13.770914632473097,
+              "modeled_eddy_viscosity_over_molecular": 19.702647183132296,
+              "total_viscosity_log_absolute_error": 0.33760155569694605
+            },
+            {
+              "face_y_plus": 86.09336784,
+              "cell_y_plus": 84.48451037,
+              "reference_axial_velocity_plus": 17.47908489,
+              "modeled_axial_velocity_plus": 15.189088202661571,
+              "reference_eddy_viscosity_over_molecular": 13.85466876347876,
+              "modeled_eddy_viscosity_over_molecular": 24.04391653587431,
+              "total_viscosity_log_absolute_error": 0.5223167344939745
+            },
+            {
+              "face_y_plus": 102.6920361,
+              "cell_y_plus": 100.9999974,
+              "reference_axial_velocity_plus": 18.02398571,
+              "modeled_axial_velocity_plus": 15.495285117580744,
+              "reference_eddy_viscosity_over_molecular": 13.31148078222697,
+              "modeled_eddy_viscosity_over_molecular": 26.522942866652286,
+              "total_viscosity_log_absolute_error": 0.653957875852786
+            },
+            {
+              "face_y_plus": 123.5986108,
+              "cell_y_plus": 121.8226649,
+              "reference_axial_velocity_plus": 18.5938,
+              "modeled_axial_velocity_plus": 15.77635981238692,
+              "reference_eddy_viscosity_over_molecular": 12.287103820985068,
+              "modeled_eddy_viscosity_over_molecular": 27.552605784719713,
+              "total_viscosity_log_absolute_error": 0.7649542755502373
+            },
+            {
+              "face_y_plus": 141.7227949,
+              "cell_y_plus": 139.8871314,
+              "reference_axial_velocity_plus": 18.97109926,
+              "modeled_axial_velocity_plus": 15.950166227512758,
+              "reference_eddy_viscosity_over_molecular": 11.59853073656659,
+              "modeled_eddy_viscosity_over_molecular": 26.066373472652145,
+              "total_viscosity_log_absolute_error": 0.7647119272005103
+            },
+            {
+              "face_y_plus": 149.1311136,
+              "cell_y_plus": 147.2736518,
+              "reference_axial_velocity_plus": 19.08963319,
+              "modeled_axial_velocity_plus": 16.00551716574905,
+              "reference_eddy_viscosity_over_molecular": 11.310045392393388,
+              "modeled_eddy_viscosity_over_molecular": 24.597561370329895,
+              "total_viscosity_log_absolute_error": 0.7320814603464733
+            },
+            {
+              "face_y_plus": 152.8670527,
+              "cell_y_plus": 150.9990831,
+              "reference_axial_velocity_plus": 19.14107772,
+              "modeled_axial_velocity_plus": 16.03018927147926,
+              "reference_eddy_viscosity_over_molecular": 11.206266082386689,
+              "modeled_eddy_viscosity_over_molecular": 23.606703554423508,
+              "total_viscosity_log_absolute_error": 0.7010694748332457
+            }
+          ]
+        },
+        "cess": {
+          "bulk_velocity_plus": 14.400051094723043,
+          "bulk_reynolds_relative_error": -0.0242199339322956,
+          "darcy_friction_factor": 0.038579973130727564,
+          "darcy_relative_error_at_fixed_wall_shear": 0.0502582856071534,
+          "velocity_rmse_plus": 0.49083733201345,
+          "buffer_total_viscosity_log_mae": 0.10067037651541591,
+          "outer_total_viscosity_log_mae": 0.11480218922376928,
+          "bulk_velocity_radial_refinement_change": 0.00030741356927066477,
+          "samples": [
+            {
+              "face_y_plus": 1.04894902,
+              "cell_y_plus": 0.9201594508,
+              "reference_axial_velocity_plus": 0.9177507946,
+              "modeled_axial_velocity_plus": 0.9177705434327423,
+              "reference_eddy_viscosity_over_molecular": 0.0007610258609786676,
+              "modeled_eddy_viscosity_over_molecular": 0.0002577225719434235,
+              "total_viscosity_log_absolute_error": 0.0005030470604467448
+            },
+            {
+              "face_y_plus": 3.278534671,
+              "cell_y_plus": 2.984997859,
+              "reference_axial_velocity_plus": 2.947535661,
+              "modeled_axial_velocity_plus": 2.9511476847992806,
+              "reference_eddy_viscosity_over_molecular": 0.024074466819947755,
+              "modeled_eddy_viscosity_over_molecular": 0.0211295059261239,
+              "total_viscosity_log_absolute_error": 0.0028798720992563166
+            },
+            {
+              "face_y_plus": 4.690314902,
+              "cell_y_plus": 4.317079082,
+              "reference_axial_velocity_plus": 4.210587193,
+              "modeled_axial_velocity_plus": 4.214528895863596,
+              "reference_eddy_viscosity_over_molecular": 0.06810687570760679,
+              "modeled_eddy_viscosity_over_molecular": 0.07724797035298678,
+              "total_viscosity_log_absolute_error": 0.008521806993249566
+            },
+            {
+              "face_y_plus": 8.528592995,
+              "cell_y_plus": 7.983452212,
+              "reference_axial_velocity_plus": 7.296230992,
+              "modeled_axial_velocity_plus": 7.176243172400785,
+              "reference_eddy_viscosity_over_molecular": 0.3410969481985186,
+              "modeled_eddy_viscosity_over_molecular": 0.4891119324774261,
+              "total_viscosity_log_absolute_error": 0.10469202665982222
+            },
+            {
+              "face_y_plus": 12.32985004,
+              "cell_y_plus": 11.65213611,
+              "reference_axial_velocity_plus": 9.637396459,
+              "modeled_axial_velocity_plus": 9.232157253902946,
+              "reference_eddy_viscosity_over_molecular": 0.8472963978225269,
+              "modeled_eddy_viscosity_over_molecular": 1.1764770400504883,
+              "total_viscosity_log_absolute_error": 0.16398436931944183
+            },
+            {
+              "face_y_plus": 15.30289738,
+              "cell_y_plus": 14.53793115,
+              "reference_axial_velocity_plus": 10.99501857,
+              "modeled_axial_velocity_plus": 10.38305018200021,
+              "reference_eddy_viscosity_over_molecular": 1.4096340105722374,
+              "modeled_eddy_viscosity_over_molecular": 1.821075163287025,
+              "total_viscosity_log_absolute_error": 0.15764320272735285
+            },
+            {
+              "face_y_plus": 18.61847274,
+              "cell_y_plus": 17.76849548,
+              "reference_axial_velocity_plus": 12.13215546,
+              "modeled_axial_velocity_plus": 11.362496760891942,
+              "reference_eddy_viscosity_over_molecular": 2.208367606167275,
+              "modeled_eddy_viscosity_over_molecular": 2.5994250000891963,
+              "total_viscosity_log_absolute_error": 0.11501183661724079
+            },
+            {
+              "face_y_plus": 22.26503326,
+              "cell_y_plus": 21.33312357,
+              "reference_axial_velocity_plus": 13.0534113,
+              "modeled_axial_velocity_plus": 12.19682629922243,
+              "reference_eddy_viscosity_over_molecular": 3.2877909149612403,
+              "modeled_eddy_viscosity_over_molecular": 3.488017467378277,
+              "total_viscosity_log_absolute_error": 0.04563939815492729
+            },
+            {
+              "face_y_plus": 26.22843894,
+              "cell_y_plus": 25.2182646,
+              "reference_axial_velocity_plus": 13.78867449,
+              "modeled_axial_velocity_plus": 12.913557760596508,
+              "reference_eddy_viscosity_over_molecular": 4.665815150204276,
+              "modeled_eddy_viscosity_over_molecular": 4.455884293433875,
+              "total_viscosity_log_absolute_error": 0.0377560633847018
+            },
+            {
+              "face_y_plus": 28.32405256,
+              "cell_y_plus": 27.27624575,
+              "reference_axial_velocity_plus": 14.09854995,
+              "modeled_axial_velocity_plus": 13.235694690990568,
+              "reference_eddy_viscosity_over_molecular": 5.454563702881855,
+              "modeled_eddy_viscosity_over_molecular": 4.958517405714667,
+              "total_viscosity_log_absolute_error": 0.07996573874442454
+            },
+            {
+              "face_y_plus": 35.0414542,
+              "cell_y_plus": 33.88707445,
+              "reference_axial_velocity_plus": 14.85526365,
+              "modeled_axial_velocity_plus": 14.08652504560396,
+              "reference_eddy_viscosity_over_molecular": 8.010211817101407,
+              "modeled_eddy_viscosity_over_molecular": 6.485933723648349,
+              "total_viscosity_log_absolute_error": 0.18533282438630297
+            },
+            {
+              "face_y_plus": 39.85711084,
+              "cell_y_plus": 38.6370423,
+              "reference_axial_velocity_plus": 15.25758441,
+              "modeled_axial_velocity_plus": 14.577020284853843,
+              "reference_eddy_viscosity_over_molecular": 9.647416189800827,
+              "modeled_eddy_viscosity_over_molecular": 7.476476663003676,
+              "total_viscosity_log_absolute_error": 0.22802237582277018
+            },
+            {
+              "face_y_plus": 50.22186423,
+              "cell_y_plus": 48.88300847,
+              "reference_axial_velocity_plus": 15.92331532,
+              "modeled_axial_velocity_plus": 15.424522447267405,
+              "reference_eddy_viscosity_over_molecular": 12.123435430232925,
+              "modeled_eddy_viscosity_over_molecular": 9.258244337410657,
+              "total_viscosity_log_absolute_error": 0.24631788816761632
+            },
+            {
+              "face_y_plus": 67.36528501,
+              "cell_y_plus": 65.8770193,
+              "reference_axial_velocity_plus": 16.75176607,
+              "modeled_axial_velocity_plus": 16.466248495692078,
+              "reference_eddy_viscosity_over_molecular": 13.770914632473097,
+              "modeled_eddy_viscosity_over_molecular": 11.168699075365078,
+              "total_viscosity_log_absolute_error": 0.19379301438134705
+            },
+            {
+              "face_y_plus": 86.09336784,
+              "cell_y_plus": 84.48451037,
+              "reference_axial_velocity_plus": 17.47908489,
+              "modeled_axial_velocity_plus": 17.32430543482477,
+              "reference_eddy_viscosity_over_molecular": 13.85466876347876,
+              "modeled_eddy_viscosity_over_molecular": 12.072379890349584,
+              "total_viscosity_log_absolute_error": 0.1278126116094339
+            },
+            {
+              "face_y_plus": 102.6920361,
+              "cell_y_plus": 100.9999974,
+              "reference_axial_velocity_plus": 18.02398571,
+              "modeled_axial_velocity_plus": 17.931256707836518,
+              "reference_eddy_viscosity_over_molecular": 13.31148078222697,
+              "modeled_eddy_viscosity_over_molecular": 12.198672738131918,
+              "total_viscosity_log_absolute_error": 0.0809457926613508
+            },
+            {
+              "face_y_plus": 123.5986108,
+              "cell_y_plus": 121.8226649,
+              "reference_axial_velocity_plus": 18.5938,
+              "modeled_axial_velocity_plus": 18.534367310005017,
+              "reference_eddy_viscosity_over_molecular": 12.287103820985068,
+              "modeled_eddy_viscosity_over_molecular": 11.896952939602622,
+              "total_viscosity_log_absolute_error": 0.029802850071038053
+            },
+            {
+              "face_y_plus": 141.7227949,
+              "cell_y_plus": 139.8871314,
+              "reference_axial_velocity_plus": 18.97109926,
+              "modeled_axial_velocity_plus": 18.918603839421323,
+              "reference_eddy_viscosity_over_molecular": 11.59853073656659,
+              "modeled_eddy_viscosity_over_molecular": 11.512828517329881,
+              "total_viscosity_log_absolute_error": 0.00682579952122742
+            },
+            {
+              "face_y_plus": 149.1311136,
+              "cell_y_plus": 147.2736518,
+              "reference_axial_velocity_plus": 19.08963319,
+              "modeled_axial_velocity_plus": 19.03724599506182,
+              "reference_eddy_viscosity_over_molecular": 11.310045392393388,
+              "modeled_eddy_viscosity_over_molecular": 11.370477773028671,
+              "total_viscosity_log_absolute_error": 0.004897181555370477
+            },
+            {
+              "face_y_plus": 152.8670527,
+              "cell_y_plus": 150.9990831,
+              "reference_axial_velocity_plus": 19.14107772,
+              "modeled_axial_velocity_plus": 19.08829403012044,
+              "reference_eddy_viscosity_over_molecular": 11.206266082386689,
+              "modeled_eddy_viscosity_over_molecular": 11.306701686448108,
+              "total_viscosity_log_absolute_error": 0.008194533361442845
+            }
+          ]
+        }
+      }
+    },
+    {
+      "reference_bulk_reynolds": 17000.0,
+      "friction_reynolds": 495.26,
+      "reference_darcy_friction_factor": 0.027159304370934258,
+      "maximum_reference_total_shear_residual": 0.0004911173446162358,
+      "models": {
+        "mixing_length": {
+          "bulk_velocity_plus": 15.968066070100722,
+          "bulk_reynolds_relative_error": -0.06960654095551955,
+          "darcy_friction_factor": 0.031375116363053755,
+          "darcy_relative_error_at_fixed_wall_shear": 0.15522533031557462,
+          "velocity_rmse_plus": 1.403914805061286,
+          "buffer_total_viscosity_log_mae": 0.07765696574311856,
+          "outer_total_viscosity_log_mae": 0.7242348377751682,
+          "bulk_velocity_radial_refinement_change": 0.0009246395625570614,
+          "samples": [
+            {
+              "face_y_plus": 1.063586148,
+              "cell_y_plus": 0.9329994634,
+              "reference_axial_velocity_plus": 0.9320513187,
+              "modeled_axial_velocity_plus": 0.9320823853907263,
+              "reference_eddy_viscosity_over_molecular": 0.0011922053529251641,
+              "modeled_eddy_viscosity_over_molecular": 0.00030474775952066355,
+              "total_viscosity_log_absolute_error": 0.0008867939071131671
+            },
+            {
+              "face_y_plus": 2.72901796,
+              "cell_y_plus": 2.469300125,
+              "reference_axial_velocity_plus": 2.45444211,
+              "modeled_axial_velocity_plus": 2.4589387895794053,
+              "reference_eddy_viscosity_over_molecular": 0.02064483730717128,
+              "modeled_eddy_viscosity_over_molecular": 0.012212077353776702,
+              "total_viscosity_log_absolute_error": 0.008296509471848925
+            },
+            {
+              "face_y_plus": 4.755764013,
+              "cell_y_plus": 4.377319997,
+              "reference_axial_velocity_plus": 4.273819135,
+              "modeled_axial_velocity_plus": 4.294223766245505,
+              "reference_eddy_viscosity_over_molecular": 0.1018376896483564,
+              "modeled_eddy_viscosity_over_molecular": 0.09600038905166267,
+              "total_viscosity_log_absolute_error": 0.005311869312554341
+            },
+            {
+              "face_y_plus": 7.542106306,
+              "cell_y_plus": 7.033899874,
+              "reference_axial_velocity_plus": 6.522279317,
+              "modeled_axial_velocity_plus": 6.513965706727204,
+              "reference_eddy_viscosity_over_molecular": 0.3453332117378866,
+              "modeled_eddy_viscosity_over_molecular": 0.4203375202897364,
+              "total_viscosity_log_absolute_error": 0.05425281027406762
+            },
+            {
+              "face_y_plus": 12.50190191,
+              "cell_y_plus": 11.81473107,
+              "reference_axial_velocity_plus": 9.472257046,
+              "modeled_axial_velocity_plus": 9.205578028074571,
+              "reference_eddy_viscosity_over_molecular": 1.1809404071569944,
+              "modeled_eddy_viscosity_over_molecular": 1.4955046924413415,
+              "total_viscosity_log_absolute_error": 0.13473482707349085
+            },
+            {
+              "face_y_plus": 15.51643546,
+              "cell_y_plus": 14.74079482,
+              "reference_axial_velocity_plus": 10.68595522,
+              "modeled_axial_velocity_plus": 10.26448640239051,
+              "reference_eddy_viscosity_over_molecular": 1.9409301177352332,
+              "modeled_eddy_viscosity_over_molecular": 2.358035065144048,
+              "total_viscosity_log_absolute_error": 0.13263010297739522
+            },
+            {
+              "face_y_plus": 22.57572162,
+              "cell_y_plus": 21.63080796,
+              "reference_axial_velocity_plus": 12.48841787,
+              "modeled_axial_velocity_plus": 11.872750434889648,
+              "reference_eddy_viscosity_over_molecular": 4.40385695982952,
+              "modeled_eddy_viscosity_over_molecular": 4.7715110960706495,
+              "total_viscosity_log_absolute_error": 0.06582098419961262
+            },
+            {
+              "face_y_plus": 28.71928905,
+              "cell_y_plus": 27.65686103,
+              "reference_axial_velocity_plus": 13.41134772,
+              "modeled_axial_velocity_plus": 12.755104718852083,
+              "reference_eddy_viscosity_over_molecular": 7.151075086171867,
+              "modeled_eddy_viscosity_over_molecular": 7.157974663432655,
+              "total_viscosity_log_absolute_error": 0.0008461041910264611
+            },
+            {
+              "face_y_plus": 40.41328069,
+              "cell_y_plus": 39.17618721,
+              "reference_axial_velocity_plus": 14.46611358,
+              "modeled_axial_velocity_plus": 13.840813245598149,
+              "reference_eddy_viscosity_over_molecular": 12.86939186640008,
+              "modeled_eddy_viscosity_over_molecular": 12.033364812862716,
+              "total_viscosity_log_absolute_error": 0.06217179448732336
+            },
+            {
+              "face_y_plus": 48.20758825,
+              "cell_y_plus": 46.87860996,
+              "reference_axial_velocity_plus": 14.93514428,
+              "modeled_axial_velocity_plus": 14.340543234007454,
+              "reference_eddy_viscosity_over_molecular": 16.323062091342443,
+              "modeled_eddy_viscosity_over_molecular": 15.345940180745421,
+              "total_viscosity_log_absolute_error": 0.058059123098094786
+            },
+            {
+              "face_y_plus": 74.4732215,
+              "cell_y_plus": 72.92052078,
+              "reference_axial_velocity_plus": 16.02493503,
+              "modeled_axial_velocity_plus": 15.447501220103511,
+              "reference_eddy_viscosity_over_molecular": 24.359081920712637,
+              "modeled_eddy_viscosity_over_molecular": 26.044710393490508,
+              "total_viscosity_log_absolute_error": 0.064354509897159
+            },
+            {
+              "face_y_plus": 100.6937114,
+              "cell_y_plus": 98.99384051,
+              "reference_axial_velocity_plus": 16.81008105,
+              "modeled_axial_velocity_plus": 16.142068686583023,
+              "reference_eddy_viscosity_over_molecular": 28.845040442476527,
+              "modeled_eddy_viscosity_over_molecular": 35.58635072427087,
+              "total_viscosity_log_absolute_error": 0.20365656311688726
+            },
+            {
+              "face_y_plus": 139.977851,
+              "cell_y_plus": 138.1280477,
+              "reference_axial_velocity_plus": 17.75058291,
+              "modeled_axial_velocity_plus": 16.851605763114012,
+              "reference_eddy_viscosity_over_molecular": 32.5066784612277,
+              "modeled_eddy_viscosity_over_molecular": 47.888059696209766,
+              "total_viscosity_log_absolute_error": 0.37778841265928886
+            },
+            {
+              "face_y_plus": 189.9771195,
+              "cell_y_plus": 187.9970596,
+              "reference_axial_velocity_plus": 18.72247151,
+              "modeled_axial_velocity_plus": 17.464109758851915,
+              "reference_eddy_viscosity_over_molecular": 33.953155593931825,
+              "modeled_eddy_viscosity_over_molecular": 60.6142941924402,
+              "total_viscosity_log_absolute_error": 0.5668851387842729
+            },
+            {
+              "face_y_plus": 238.7666763,
+              "cell_y_plus": 236.6918079,
+              "reference_axial_velocity_plus": 19.52159346,
+              "modeled_axial_velocity_plus": 17.88617654804173,
+              "reference_eddy_viscosity_over_molecular": 33.42027149845763,
+              "modeled_eddy_viscosity_over_molecular": 69.9442088508058,
+              "total_viscosity_log_absolute_error": 0.723248098748776
+            },
+            {
+              "face_y_plus": 285.3226676,
+              "cell_y_plus": 283.1734821,
+              "reference_axial_velocity_plus": 20.17701447,
+              "modeled_axial_velocity_plus": 18.185913061122783,
+              "reference_eddy_viscosity_over_molecular": 31.671950566194987,
+              "modeled_eddy_viscosity_over_molecular": 75.66408982167717,
+              "total_viscosity_log_absolute_error": 0.8529164797202297
+            },
+            {
+              "face_y_plus": 337.8578263,
+              "cell_y_plus": 335.6363429,
+              "reference_axial_velocity_plus": 20.79763493,
+              "modeled_axial_velocity_plus": 18.43853678972491,
+              "reference_eddy_viscosity_over_molecular": 29.670421254773718,
+              "modeled_eddy_viscosity_over_molecular": 77.59342872657963,
+              "total_viscosity_log_absolute_error": 0.9409893788450161
+            },
+            {
+              "face_y_plus": 387.4670779,
+              "cell_y_plus": 385.1848876,
+              "reference_axial_velocity_plus": 21.25475282,
+              "modeled_axial_velocity_plus": 18.61276564414103,
+              "reference_eddy_viscosity_over_molecular": 27.047167687686116,
+              "modeled_eddy_viscosity_over_molecular": 73.61513375677643,
+              "total_viscosity_log_absolute_error": 0.978455698838168
+            },
+            {
+              "face_y_plus": 410.4470181,
+              "cell_y_plus": 408.1385891,
+              "reference_axial_velocity_plus": 21.42011015,
+              "modeled_axial_velocity_plus": 18.675319136512822,
+              "reference_eddy_viscosity_over_molecular": 26.13489064343675,
+              "modeled_eddy_viscosity_over_molecular": 69.14126229409628,
+              "total_viscosity_log_absolute_error": 0.9496908639147102
+            },
+            {
+              "face_y_plus": 419.7116343,
+              "cell_y_plus": 417.3929145,
+              "reference_axial_velocity_plus": 21.47710205,
+              "modeled_axial_velocity_plus": 18.69747468966861,
+              "reference_eddy_viscosity_over_molecular": 25.863573195288797,
+              "modeled_eddy_viscosity_over_molecular": 66.71137035946657,
+              "total_viscosity_log_absolute_error": 0.924482905349164
+            }
+          ]
+        },
+        "cess": {
+          "bulk_velocity_plus": 17.572042281050024,
+          "bulk_reynolds_relative_error": 0.023850548248568693,
+          "darcy_friction_factor": 0.025908693172612695,
+          "darcy_relative_error_at_fixed_wall_shear": -0.0460472470590948,
+          "velocity_rmse_plus": 0.37114832769326433,
+          "buffer_total_viscosity_log_mae": 0.0618843636497181,
+          "outer_total_viscosity_log_mae": 0.11949223691048894,
+          "bulk_velocity_radial_refinement_change": 0.0009120010100716058,
+          "samples": [
+            {
+              "face_y_plus": 1.063586148,
+              "cell_y_plus": 0.9329994634,
+              "reference_axial_velocity_plus": 0.9320513187,
+              "modeled_axial_velocity_plus": 0.9320856444893819,
+              "reference_eddy_viscosity_over_molecular": 0.0011922053529251641,
+              "modeled_eddy_viscosity_over_molecular": 0.00027597088984429233,
+              "total_viscosity_log_absolute_error": 0.0009155624235844732
+            },
+            {
+              "face_y_plus": 2.72901796,
+              "cell_y_plus": 2.469300125,
+              "reference_axial_velocity_plus": 2.45444211,
+              "modeled_axial_velocity_plus": 2.459353594283543,
+              "reference_eddy_viscosity_over_molecular": 0.02064483730717128,
+              "modeled_eddy_viscosity_over_molecular": 0.010965595690811484,
+              "total_viscosity_log_absolute_error": 0.00952871150460731
+            },
+            {
+              "face_y_plus": 4.755764013,
+              "cell_y_plus": 4.377319997,
+              "reference_axial_velocity_plus": 4.273819135,
+              "modeled_axial_velocity_plus": 4.300630566385524,
+              "reference_eddy_viscosity_over_molecular": 0.1018376896483564,
+              "modeled_eddy_viscosity_over_molecular": 0.08588173901704065,
+              "total_viscosity_log_absolute_error": 0.014587093163052416
+            },
+            {
+              "face_y_plus": 7.542106306,
+              "cell_y_plus": 7.033899874,
+              "reference_axial_velocity_plus": 6.522279317,
+              "modeled_axial_velocity_plus": 6.555785227420971,
+              "reference_eddy_viscosity_over_molecular": 0.3453332117378866,
+              "modeled_eddy_viscosity_over_molecular": 0.37788939706654934,
+              "total_viscosity_log_absolute_error": 0.02391118255311783
+            },
+            {
+              "face_y_plus": 12.50190191,
+              "cell_y_plus": 11.81473107,
+              "reference_axial_velocity_plus": 9.472257046,
+              "modeled_axial_velocity_plus": 9.362112994470882,
+              "reference_eddy_viscosity_over_molecular": 1.1809404071569944,
+              "modeled_eddy_viscosity_over_molecular": 1.3474153568244673,
+              "total_viscosity_log_absolute_error": 0.07355871150597523
+            },
+            {
+              "face_y_plus": 15.51643546,
+              "cell_y_plus": 14.74079482,
+              "reference_axial_velocity_plus": 10.68595522,
+              "modeled_axial_velocity_plus": 10.491487350618558,
+              "reference_eddy_viscosity_over_molecular": 1.9409301177352332,
+              "modeled_eddy_viscosity_over_molecular": 2.1163655244422337,
+              "total_viscosity_log_absolute_error": 0.05794152889670445
+            },
+            {
+              "face_y_plus": 22.57572162,
+              "cell_y_plus": 21.63080796,
+              "reference_axial_velocity_plus": 12.48841787,
+              "modeled_axial_velocity_plus": 12.240064790547281,
+              "reference_eddy_viscosity_over_molecular": 4.40385695982952,
+              "modeled_eddy_viscosity_over_molecular": 4.219838329318044,
+              "total_viscosity_log_absolute_error": 0.03464652041416053
+            },
+            {
+              "face_y_plus": 28.71928905,
+              "cell_y_plus": 27.65686103,
+              "reference_axial_velocity_plus": 13.41134772,
+              "modeled_axial_velocity_plus": 13.22169439351109,
+              "reference_eddy_viscosity_over_molecular": 7.151075086171867,
+              "modeled_eddy_viscosity_over_molecular": 6.233955312524634,
+              "total_viscosity_log_absolute_error": 0.11936387487863245
+            },
+            {
+              "face_y_plus": 40.41328069,
+              "cell_y_plus": 39.17618721,
+              "reference_axial_velocity_plus": 14.46611358,
+              "modeled_axial_velocity_plus": 14.461931195023062,
+              "reference_eddy_viscosity_over_molecular": 12.86939186640008,
+              "modeled_eddy_viscosity_over_molecular": 10.157892104546635,
+              "total_viscosity_log_absolute_error": 0.2175373285245059
+            },
+            {
+              "face_y_plus": 48.20758825,
+              "cell_y_plus": 46.87860996,
+              "reference_axial_velocity_plus": 14.93514428,
+              "modeled_axial_velocity_plus": 15.04984766089403,
+              "reference_eddy_viscosity_over_molecular": 16.323062091342443,
+              "modeled_eddy_viscosity_over_molecular": 12.680874448980726,
+              "total_viscosity_log_absolute_error": 0.23603985075940892
+            },
+            {
+              "face_y_plus": 74.4732215,
+              "cell_y_plus": 72.92052078,
+              "reference_axial_velocity_plus": 16.02493503,
+              "modeled_axial_velocity_plus": 16.412562139078307,
+              "reference_eddy_viscosity_over_molecular": 24.359081920712637,
+              "modeled_eddy_viscosity_over_molecular": 20.019371592673792,
+              "total_viscosity_log_absolute_error": 0.18769245773346677
+            },
+            {
+              "face_y_plus": 100.6937114,
+              "cell_y_plus": 98.99384051,
+              "reference_axial_velocity_plus": 16.81008105,
+              "modeled_axial_velocity_plus": 17.33314181910737,
+              "reference_eddy_viscosity_over_molecular": 28.845040442476527,
+              "modeled_eddy_viscosity_over_molecular": 25.459377190622604,
+              "total_viscosity_log_absolute_error": 0.12040805606308536
+            },
+            {
+              "face_y_plus": 139.977851,
+              "cell_y_plus": 138.1280477,
+              "reference_axial_velocity_plus": 17.75058291,
+              "modeled_axial_velocity_plus": 18.35943672620074,
+              "reference_eddy_viscosity_over_molecular": 32.5066784612277,
+              "modeled_eddy_viscosity_over_molecular": 30.83190980172613,
+              "total_viscosity_log_absolute_error": 0.05127553646531767
+            },
+            {
+              "face_y_plus": 189.9771195,
+              "cell_y_plus": 187.9970596,
+              "reference_axial_velocity_plus": 18.72247151,
+              "modeled_axial_velocity_plus": 19.354256544435945,
+              "reference_eddy_viscosity_over_molecular": 33.953155593931825,
+              "modeled_eddy_viscosity_over_molecular": 34.34029434687498,
+              "total_viscosity_log_absolute_error": 0.011015042442619482
+            },
+            {
+              "face_y_plus": 238.7666763,
+              "cell_y_plus": 236.6918079,
+              "reference_axial_velocity_plus": 19.52159346,
+              "modeled_axial_velocity_plus": 20.127716056780233,
+              "reference_eddy_viscosity_over_molecular": 33.42027149845763,
+              "modeled_eddy_viscosity_over_molecular": 35.4162563784365,
+              "total_viscosity_log_absolute_error": 0.0563696001847273
+            },
+            {
+              "face_y_plus": 285.3226676,
+              "cell_y_plus": 283.1734821,
+              "reference_axial_velocity_plus": 20.17701447,
+              "modeled_axial_velocity_plus": 20.735053492440557,
+              "reference_eddy_viscosity_over_molecular": 31.671950566194987,
+              "modeled_eddy_viscosity_over_molecular": 35.12439932408498,
+              "total_viscosity_log_absolute_error": 0.10045158963897345
+            },
+            {
+              "face_y_plus": 337.8578263,
+              "cell_y_plus": 335.6363429,
+              "reference_axial_velocity_plus": 20.79763493,
+              "modeled_axial_velocity_plus": 21.286825124076014,
+              "reference_eddy_viscosity_over_molecular": 29.670421254773718,
+              "modeled_eddy_viscosity_over_molecular": 34.02261616451298,
+              "total_viscosity_log_absolute_error": 0.13269531582885327
+            },
+            {
+              "face_y_plus": 387.4670779,
+              "cell_y_plus": 385.1848876,
+              "reference_axial_velocity_plus": 21.25475282,
+              "modeled_axial_velocity_plus": 21.677848634266528,
+              "reference_eddy_viscosity_over_molecular": 27.047167687686116,
+              "modeled_eddy_viscosity_over_molecular": 32.817881882506185,
+              "total_viscosity_log_absolute_error": 0.18710205920028003
+            },
+            {
+              "face_y_plus": 410.4470181,
+              "cell_y_plus": 408.1385891,
+              "reference_axial_velocity_plus": 21.42011015,
+              "modeled_axial_velocity_plus": 21.813730157913465,
+              "reference_eddy_viscosity_over_molecular": 26.13489064343675,
+              "modeled_eddy_viscosity_over_molecular": 32.32993664467594,
+              "total_viscosity_log_absolute_error": 0.20563561405340786
+            },
+            {
+              "face_y_plus": 419.7116343,
+              "cell_y_plus": 417.3929145,
+              "reference_axial_velocity_plus": 21.47710205,
+              "modeled_axial_velocity_plus": 21.860032750022214,
+              "reference_eddy_viscosity_over_molecular": 25.863573195288797,
+              "modeled_eddy_viscosity_over_molecular": 32.15682344573387,
+              "total_viscosity_log_absolute_error": 0.21047731831713595
+            }
+          ]
+        }
+      }
+    },
+    {
+      "reference_bulk_reynolds": 44000.0,
+      "friction_reynolds": 1133.25,
+      "reference_darcy_friction_factor": 0.021227364669421492,
+      "maximum_reference_total_shear_residual": 0.0005496039774696183,
+      "models": {
+        "mixing_length": {
+          "bulk_velocity_plus": 18.180866495806512,
+          "bulk_reynolds_relative_error": -0.06347877471033048,
+          "darcy_friction_factor": 0.02420253358708363,
+          "darcy_relative_error_at_fixed_wall_shear": 0.14015724344472846,
+          "velocity_rmse_plus": 1.5210538077628855,
+          "buffer_total_viscosity_log_mae": 0.06249090215055473,
+          "outer_total_viscosity_log_mae": 0.8552604451657835,
+          "bulk_velocity_radial_refinement_change": 0.002142285106423003,
+          "samples": [
+            {
+              "face_y_plus": 1.076694771,
+              "cell_y_plus": 0.9444986338,
+              "reference_axial_velocity_plus": 0.944032599,
+              "modeled_axial_velocity_plus": 0.9440629358429443,
+              "reference_eddy_viscosity_over_molecular": 0.0013772552119429864,
+              "modeled_eddy_viscosity_over_molecular": 0.00032027046822787276,
+              "total_viscosity_log_absolute_error": 0.001056088473303098
+            },
+            {
+              "face_y_plus": 2.76265299,
+              "cell_y_plus": 2.499734161,
+              "reference_axial_velocity_plus": 2.486843009,
+              "modeled_axial_velocity_plus": 2.4924191133738267,
+              "reference_eddy_viscosity_over_molecular": 0.023660945483657842,
+              "modeled_eddy_viscosity_over_molecular": 0.012840662905965918,
+              "total_viscosity_log_absolute_error": 0.010626443262261583
+            },
+            {
+              "face_y_plus": 4.814378634,
+              "cell_y_plus": 4.431270288,
+              "reference_axial_velocity_plus": 4.325755456,
+              "modeled_axial_velocity_plus": 4.354140600124033,
+              "reference_eddy_viscosity_over_molecular": 0.11481648633698942,
+              "modeled_eddy_viscosity_over_molecular": 0.10071222409948627,
+              "total_viscosity_log_absolute_error": 0.012732358385467527
+            },
+            {
+              "face_y_plus": 7.635062516,
+              "cell_y_plus": 7.120592441,
+              "reference_axial_velocity_plus": 6.578607471,
+              "modeled_axial_velocity_plus": 6.60015688296364,
+              "reference_eddy_viscosity_over_molecular": 0.38282810513991045,
+              "modeled_eddy_viscosity_over_molecular": 0.4382226235746412,
+              "total_viscosity_log_absolute_error": 0.039277308377889925
+            },
+            {
+              "face_y_plus": 12.65598737,
+              "cell_y_plus": 11.96034716,
+              "reference_axial_velocity_plus": 9.490734677,
+              "modeled_axial_velocity_plus": 9.309405460827206,
+              "reference_eddy_viscosity_over_molecular": 1.2901872701264485,
+              "modeled_eddy_viscosity_over_molecular": 1.5504734753728395,
+              "total_viscosity_log_absolute_error": 0.10764542698100754
+            },
+            {
+              "face_y_plus": 15.70767494,
+              "cell_y_plus": 14.92247457,
+              "reference_axial_velocity_plus": 10.67647003,
+              "modeled_axial_velocity_plus": 10.37292498374774,
+              "reference_eddy_viscosity_over_molecular": 2.1105377947989203,
+              "modeled_eddy_viscosity_over_molecular": 2.4428042749603716,
+              "total_viscosity_log_absolute_error": 0.10149069988866526
+            },
+            {
+              "face_y_plus": 22.85396655,
+              "cell_y_plus": 21.8974069,
+              "reference_axial_velocity_plus": 12.432435,
+              "modeled_axial_velocity_plus": 11.99143834385954,
+              "reference_eddy_viscosity_over_molecular": 4.756744062935727,
+              "modeled_eddy_viscosity_over_molecular": 4.947126007470836,
+              "total_viscosity_log_absolute_error": 0.03253603087658251
+            },
+            {
+              "face_y_plus": 29.07325322,
+              "cell_y_plus": 27.99773079,
+              "reference_axial_velocity_plus": 13.33419991,
+              "modeled_axial_velocity_plus": 12.882851280733771,
+              "reference_eddy_viscosity_over_molecular": 7.705948455878418,
+              "modeled_eddy_viscosity_over_molecular": 7.435942764792867,
+              "total_viscosity_log_absolute_error": 0.0315050446286284
+            },
+            {
+              "face_y_plus": 40.91137283,
+              "cell_y_plus": 39.65903227,
+              "reference_axial_velocity_plus": 14.3708783,
+              "modeled_axial_velocity_plus": 13.98525877031178,
+              "reference_eddy_viscosity_over_molecular": 13.955199730145905,
+              "modeled_eddy_viscosity_over_molecular": 12.563588490464808,
+              "total_viscosity_log_absolute_error": 0.09767016196032782
+            },
+            {
+              "face_y_plus": 112.4474089,
+              "cell_y_plus": 110.6801455,
+              "reference_axial_velocity_plus": 16.88328189,
+              "modeled_axial_velocity_plus": 16.607274336309793,
+              "reference_eddy_viscosity_over_molecular": 38.94310154601387,
+              "modeled_eddy_viscosity_over_molecular": 42.68015922025072,
+              "total_viscosity_log_absolute_error": 0.08943799647655436
+            },
+            {
+              "face_y_plus": 168.5393464,
+              "cell_y_plus": 166.5910691,
+              "reference_axial_velocity_plus": 17.96277667,
+              "modeled_axial_velocity_plus": 17.53929505277561,
+              "reference_eddy_viscosity_over_molecular": 50.75279182372602,
+              "modeled_eddy_viscosity_over_molecular": 63.160363708950015,
+              "total_viscosity_log_absolute_error": 0.2149072533477017
+            },
+            {
+              "face_y_plus": 224.9949893,
+              "cell_y_plus": 222.9245836,
+              "reference_axial_velocity_plus": 18.79736026,
+              "modeled_axial_velocity_plus": 18.182239807817066,
+              "reference_eddy_viscosity_over_molecular": 59.522894254689874,
+              "modeled_eddy_viscosity_over_molecular": 82.07145111010404,
+              "total_viscosity_log_absolute_error": 0.31667938333231715
+            },
+            {
+              "face_y_plus": 315.2121394,
+              "cell_y_plus": 312.9989265,
+              "reference_axial_velocity_plus": 19.85615981,
+              "modeled_axial_velocity_plus": 18.902714041692462,
+              "reference_eddy_viscosity_over_molecular": 68.43110349467153,
+              "modeled_eddy_viscosity_over_molecular": 109.30263796909017,
+              "total_viscosity_log_absolute_error": 0.4628928980163228
+            },
+            {
+              "face_y_plus": 429.5894938,
+              "cell_y_plus": 427.237029,
+              "reference_axial_velocity_plus": 20.91408682,
+              "modeled_axial_velocity_plus": 19.523993560184888,
+              "reference_eddy_viscosity_over_molecular": 74.41336412025444,
+              "modeled_eddy_viscosity_over_molecular": 138.29027039870996,
+              "total_viscosity_log_absolute_error": 0.6135755296799691
+            },
+            {
+              "face_y_plus": 545.4810291,
+              "cell_y_plus": 543.011646,
+              "reference_axial_velocity_plus": 21.78806443,
+              "modeled_axial_velocity_plus": 19.965456549627834,
+              "reference_eddy_viscosity_over_molecular": 74.23844023389894,
+              "modeled_eddy_viscosity_over_molecular": 160.56681244172094,
+              "total_viscosity_log_absolute_error": 0.7642564827679378
+            },
+            {
+              "face_y_plus": 656.4106909,
+              "cell_y_plus": 653.84353,
+              "reference_axial_velocity_plus": 22.49722154,
+              "modeled_axial_velocity_plus": 20.27609654536589,
+              "reference_eddy_viscosity_over_molecular": 70.66209108622432,
+              "modeled_eddy_viscosity_over_molecular": 174.07596239759306,
+              "total_viscosity_log_absolute_error": 0.8932580584725509
+            },
+            {
+              "face_y_plus": 771.4803359,
+              "cell_y_plus": 768.8222064,
+              "reference_axial_velocity_plus": 23.11619724,
+              "modeled_axial_velocity_plus": 20.51675582949215,
+              "reference_eddy_viscosity_over_molecular": 64.57029148225952,
+              "modeled_eddy_viscosity_over_molecular": 178.21607868347763,
+              "total_viscosity_log_absolute_error": 1.00546950168628
+            },
+            {
+              "face_y_plus": 884.9337917,
+              "cell_y_plus": 882.1940378,
+              "reference_axial_velocity_plus": 23.60311643,
+              "modeled_axial_velocity_plus": 20.691209160568974,
+              "reference_eddy_viscosity_over_molecular": 58.99864188030845,
+              "modeled_eddy_viscosity_over_molecular": 169.33851666175752,
+              "total_viscosity_log_absolute_error": 1.0434658049344263
+            },
+            {
+              "face_y_plus": 940.1408065,
+              "cell_y_plus": 937.363746,
+              "reference_axial_velocity_plus": 23.78810401,
+              "modeled_axial_velocity_plus": 20.756711000706762,
+              "reference_eddy_viscosity_over_molecular": 55.73326166518949,
+              "modeled_eddy_viscosity_over_molecular": 158.61734204798594,
+              "total_viscosity_log_absolute_error": 1.0344186743366441
+            },
+            {
+              "face_y_plus": 962.4306928,
+              "cell_y_plus": 959.63897,
+              "reference_axial_velocity_plus": 23.85264798,
+              "modeled_axial_velocity_plus": 20.779761783557884,
+              "reference_eddy_viscosity_over_molecular": 54.1613065035176,
+              "modeled_eddy_viscosity_over_molecular": 152.70087597533472,
+              "total_viscosity_log_absolute_error": 1.024746611432137
+            }
+          ]
+        },
+        "cess": {
+          "bulk_velocity_plus": 19.887971606114274,
+          "bulk_reynolds_relative_error": 0.024456537392227196,
+          "darcy_friction_factor": 0.020225953501005638,
+          "darcy_relative_error_at_fixed_wall_shear": -0.0471754824025995,
+          "velocity_rmse_plus": 0.36660602744357007,
+          "buffer_total_viscosity_log_mae": 0.053579549857910545,
+          "outer_total_viscosity_log_mae": 0.1700618495103847,
+          "bulk_velocity_radial_refinement_change": 0.0021295660235978175,
+          "samples": [
+            {
+              "face_y_plus": 1.076694771,
+              "cell_y_plus": 0.9444986338,
+              "reference_axial_velocity_plus": 0.944032599,
+              "modeled_axial_velocity_plus": 0.9440664670555522,
+              "reference_eddy_viscosity_over_molecular": 0.0013772552119429864,
+              "modeled_eddy_viscosity_over_molecular": 0.000290954132636384,
+              "total_viscosity_log_absolute_error": 0.00108539585220134
+            },
+            {
+              "face_y_plus": 2.76265299,
+              "cell_y_plus": 2.499734161,
+              "reference_axial_velocity_plus": 2.486843009,
+              "modeled_axial_velocity_plus": 2.492843371911446,
+              "reference_eddy_viscosity_over_molecular": 0.023660945483657842,
+              "modeled_eddy_viscosity_over_molecular": 0.011624412373140026,
+              "total_viscosity_log_absolute_error": 0.011827995903505563
+            },
+            {
+              "face_y_plus": 4.814378634,
+              "cell_y_plus": 4.431270288,
+              "reference_axial_velocity_plus": 4.325755456,
+              "modeled_axial_velocity_plus": 4.360371376061077,
+              "reference_eddy_viscosity_over_molecular": 0.11481648633698942,
+              "modeled_eddy_viscosity_over_molecular": 0.09132664282774876,
+              "total_viscosity_log_absolute_error": 0.02129574543872405
+            },
+            {
+              "face_y_plus": 7.635062516,
+              "cell_y_plus": 7.120592441,
+              "reference_axial_velocity_plus": 6.578607471,
+              "modeled_axial_velocity_plus": 6.638355654970152,
+              "reference_eddy_viscosity_over_molecular": 0.38282810513991045,
+              "modeled_eddy_viscosity_over_molecular": 0.4012591818085435,
+              "total_viscosity_log_absolute_error": 0.013240494303451067
+            },
+            {
+              "face_y_plus": 12.65598737,
+              "cell_y_plus": 11.96034716,
+              "reference_axial_velocity_plus": 9.490734677,
+              "modeled_axial_velocity_plus": 9.442434780741348,
+              "reference_eddy_viscosity_over_molecular": 1.2901872701264485,
+              "modeled_eddy_viscosity_over_molecular": 1.431254271027753,
+              "total_viscosity_log_absolute_error": 0.05977369353364559
+            },
+            {
+              "face_y_plus": 15.70767494,
+              "cell_y_plus": 14.92247457,
+              "reference_axial_velocity_plus": 10.67647003,
+              "modeled_axial_velocity_plus": 10.560363206315973,
+              "reference_eddy_viscosity_over_molecular": 2.1105377947989203,
+              "modeled_eddy_viscosity_over_molecular": 2.2549095115096884,
+              "total_viscosity_log_absolute_error": 0.04536883981660601
+            },
+            {
+              "face_y_plus": 22.85396655,
+              "cell_y_plus": 21.8974069,
+              "reference_axial_velocity_plus": 12.432435,
+              "modeled_axial_velocity_plus": 12.280922848854297,
+              "reference_eddy_viscosity_over_molecular": 4.756744062935727,
+              "modeled_eddy_viscosity_over_molecular": 4.543582880368695,
+              "total_viscosity_log_absolute_error": 0.03773102700448043
+            },
+            {
+              "face_y_plus": 29.07325322,
+              "cell_y_plus": 27.99773079,
+              "reference_axial_velocity_plus": 13.33419991,
+              "modeled_axial_velocity_plus": 13.240228596048404,
+              "reference_eddy_viscosity_over_molecular": 7.705948455878418,
+              "modeled_eddy_viscosity_over_molecular": 6.785187018706556,
+              "total_viscosity_log_absolute_error": 0.11178369463136961
+            },
+            {
+              "face_y_plus": 40.91137283,
+              "cell_y_plus": 39.65903227,
+              "reference_axial_velocity_plus": 14.3708783,
+              "modeled_axial_velocity_plus": 14.442318307460779,
+              "reference_eddy_viscosity_over_molecular": 13.955199730145905,
+              "modeled_eddy_viscosity_over_molecular": 11.305921056241155,
+              "total_viscosity_log_absolute_error": 0.19497851416677214
+            },
+            {
+              "face_y_plus": 112.4474089,
+              "cell_y_plus": 110.6801455,
+              "reference_axial_velocity_plus": 16.88328189,
+              "modeled_axial_velocity_plus": 17.435917070175083,
+              "reference_eddy_viscosity_over_molecular": 38.94310154601387,
+              "modeled_eddy_viscosity_over_molecular": 35.20563281682237,
+              "total_viscosity_log_absolute_error": 0.09824127070417565
+            },
+            {
+              "face_y_plus": 168.5393464,
+              "cell_y_plus": 166.5910691,
+              "reference_axial_velocity_plus": 17.96277667,
+              "modeled_axial_velocity_plus": 18.593633130613856,
+              "reference_eddy_viscosity_over_molecular": 50.75279182372602,
+              "modeled_eddy_viscosity_over_molecular": 48.72518441063259,
+              "total_viscosity_log_absolute_error": 0.03996684563171694
+            },
+            {
+              "face_y_plus": 224.9949893,
+              "cell_y_plus": 222.9245836,
+              "reference_axial_velocity_plus": 18.79736026,
+              "modeled_axial_velocity_plus": 19.448047185448083,
+              "reference_eddy_viscosity_over_molecular": 59.522894254689874,
+              "modeled_eddy_viscosity_over_molecular": 59.2212222503761,
+              "total_viscosity_log_absolute_error": 0.004996891620852028
+            },
+            {
+              "face_y_plus": 315.2121394,
+              "cell_y_plus": 312.9989265,
+              "reference_axial_velocity_plus": 19.85615981,
+              "modeled_axial_velocity_plus": 20.490020228624875,
+              "reference_eddy_viscosity_over_molecular": 68.43110349467153,
+              "modeled_eddy_viscosity_over_molecular": 70.99109935308115,
+              "total_viscosity_log_absolute_error": 0.036207547010341845
+            },
+            {
+              "face_y_plus": 429.5894938,
+              "cell_y_plus": 427.237029,
+              "reference_axial_velocity_plus": 20.91408682,
+              "modeled_axial_velocity_plus": 21.49918930252344,
+              "reference_eddy_viscosity_over_molecular": 74.41336412025444,
+              "modeled_eddy_viscosity_over_molecular": 79.04717213859912,
+              "total_viscosity_log_absolute_error": 0.05963161034766909
+            },
+            {
+              "face_y_plus": 545.4810291,
+              "cell_y_plus": 543.011646,
+              "reference_axial_velocity_plus": 21.78806443,
+              "modeled_axial_velocity_plus": 22.310331890561002,
+              "reference_eddy_viscosity_over_molecular": 74.23844023389894,
+              "modeled_eddy_viscosity_over_molecular": 81.68016686527625,
+              "total_viscosity_log_absolute_error": 0.09431747934324029
+            },
+            {
+              "face_y_plus": 656.4106909,
+              "cell_y_plus": 653.84353,
+              "reference_axial_velocity_plus": 22.49722154,
+              "modeled_axial_velocity_plus": 22.944036642384173,
+              "reference_eddy_viscosity_over_molecular": 70.66209108622432,
+              "modeled_eddy_viscosity_over_molecular": 80.95498345481506,
+              "total_viscosity_log_absolute_error": 0.13420822214710976
+            },
+            {
+              "face_y_plus": 771.4803359,
+              "cell_y_plus": 768.8222064,
+              "reference_axial_velocity_plus": 23.11619724,
+              "modeled_axial_velocity_plus": 23.47300252443122,
+              "reference_eddy_viscosity_over_molecular": 64.57029148225952,
+              "modeled_eddy_viscosity_over_molecular": 78.52696960880836,
+              "total_viscosity_log_absolute_error": 0.19297348486794075
+            },
+            {
+              "face_y_plus": 884.9337917,
+              "cell_y_plus": 882.1940378,
+              "reference_axial_velocity_plus": 23.60311643,
+              "modeled_axial_velocity_plus": 23.866310568422996,
+              "reference_eddy_viscosity_over_molecular": 58.99864188030845,
+              "modeled_eddy_viscosity_over_molecular": 75.76875262955478,
+              "total_viscosity_log_absolute_error": 0.2464757639204737
+            },
+            {
+              "face_y_plus": 940.1408065,
+              "cell_y_plus": 937.363746,
+              "reference_axial_velocity_plus": 23.78810401,
+              "modeled_axial_velocity_plus": 24.008993394372723,
+              "reference_eddy_viscosity_over_molecular": 55.73326166518949,
+              "modeled_eddy_viscosity_over_molecular": 74.59549077347522,
+              "total_viscosity_log_absolute_error": 0.2870359713285128
+            },
+            {
+              "face_y_plus": 962.4306928,
+              "cell_y_plus": 959.63897,
+              "reference_axial_velocity_plus": 23.85264798,
+              "modeled_axial_velocity_plus": 24.05711882640926,
+              "reference_eddy_viscosity_over_molecular": 54.1613065035176,
+              "modeled_eddy_viscosity_over_molecular": 74.1815951359342,
+              "total_viscosity_log_absolute_error": 0.30964471711778924
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "thermal": [
+    {
+      "bulk_reynolds": 17000.0,
+      "friction_reynolds": 495.26,
+      "prandtl": 4.0,
+      "reference_nusselt": 103.3,
+      "models": {
+        "mixing_length_kays": {
+          "nusselt": 103.02555243307188,
+          "nusselt_relative_error": -0.002656801228733019
+        },
+        "mixing_length_wall_layer": {
+          "nusselt": 107.60113280467012,
+          "nusselt_relative_error": 0.04163729723785203
+        },
+        "cess_kays": {
+          "nusselt": 95.81976208938127,
+          "nusselt_relative_error": -0.0724127580892423
+        },
+        "cess_wall_layer": {
+          "nusselt": 107.03378250047746,
+          "nusselt_relative_error": 0.036145038726790535
+        }
+      }
+    },
+    {
+      "bulk_reynolds": 17000.0,
+      "friction_reynolds": 497.69,
+      "prandtl": 16.0,
+      "reference_nusselt": 182.1,
+      "models": {
+        "mixing_length_kays": {
+          "nusselt": 174.35956600055638,
+          "nusselt_relative_error": -0.042506501918965434
+        },
+        "mixing_length_wall_layer": {
+          "nusselt": 187.70525708729593,
+          "nusselt_relative_error": 0.030781203115298972
+        },
+        "cess_kays": {
+          "nusselt": 165.96486983370477,
+          "nusselt_relative_error": -0.08860587680557508
+        },
+        "cess_wall_layer": {
+          "nusselt": 187.24662845058128,
+          "nusselt_relative_error": 0.02826264937167111
+        }
+      }
+    },
+    {
+      "bulk_reynolds": 44000.0,
+      "friction_reynolds": 1133.25,
+      "prandtl": 4.0,
+      "reference_nusselt": 229.7,
+      "models": {
+        "mixing_length_kays": {
+          "nusselt": 226.6892566272401,
+          "nusselt_relative_error": -0.013107285035959482
+        },
+        "mixing_length_wall_layer": {
+          "nusselt": 235.265291157785,
+          "nusselt_relative_error": 0.024228520495363615
+        },
+        "cess_kays": {
+          "nusselt": 212.51998548284345,
+          "nusselt_relative_error": -0.07479327173337635
+        },
+        "cess_wall_layer": {
+          "nusselt": 234.26325849389403,
+          "nusselt_relative_error": 0.01986616671264274
+        }
+      }
+    },
+    {
+      "bulk_reynolds": 44000.0,
+      "friction_reynolds": 1141.26,
+      "prandtl": 16.0,
+      "reference_nusselt": 419.3,
+      "models": {
+        "mixing_length_kays": {
+          "nusselt": 393.86190196043844,
+          "nusselt_relative_error": -0.0606680134499441
+        },
+        "mixing_length_wall_layer": {
+          "nusselt": 422.1844979989639,
+          "nusselt_relative_error": 0.006879317908332627
+        },
+        "cess_kays": {
+          "nusselt": 376.93111940936,
+          "nusselt_relative_error": -0.10104669828437873
+        },
+        "cess_wall_layer": {
+          "nusselt": 421.35911775300775,
+          "nusselt_relative_error": 0.004910846060118601
+        }
+      }
+    }
+  ],
+  "mean_absolute_nusselt_relative_error": {
+    "mixing_length_kays": 0.02973465040840051,
+    "mixing_length_wall_layer": 0.025881584689211812,
+    "cess_kays": 0.08421465122814312,
+    "cess_wall_layer": 0.022296175217805747
+  }
+}

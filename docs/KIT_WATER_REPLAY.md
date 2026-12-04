@@ -56,8 +56,14 @@ Use `heater_exterior` to account for geometry-based convection, radiation
 and optional radial insulation. Diagnostic frames then report
 `modeled_heater_exterior_surface_temperatures_k` and
 `modeled_heater_exterior_heat_loss_by_axial_cell_w` from inlet to outlet,
-with six sectors per cell. The modeled ambient energy includes this
-exchange. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+with six sectors per cell. With insulation storage enabled, diagnostic
+frames also report `modeled_insulation_temperatures_k`,
+`modeled_heat_into_insulation_by_axial_cell_w`, and
+`modeled_stored_insulation_energy_j`. Modeled calorimetry includes the
+outward exchange in ambient energy and the change in jacket energy
+in modeled storage. Diagnostic frames provide one
+`modeled_exterior_convection_coefficients_w_m2_k` value per axial heater
+cell. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 With a resolved heater radial model, replay settings include
 `heater_radial_resistance`. Diagnostics report
@@ -134,11 +140,14 @@ is available. Values and uncertainty use the units in the channel name.
 | `water.mass_flow_kg_s` | kg/s | Required input |
 | `heater.1.power_w` through `heater.6.power_w` | W | Six sector totals, including idle channels |
 | `heater.2.piece.1.power_w` | W | One of twelve axial piece inputs. Use all six sectors and both pieces, including idle channels. |
+| `heater.exterior.air_temperature_k` | K | Optional air temperature at the exterior heater boundary. |
+| `heater.exterior.radiating_temperature_k` | K | Optional effective radiating temperature at the exterior heater boundary. |
 | `water.outlet_temperature_k` | K | Bulk temperature at the modeled nickel outlet |
 | `water.mixed_outlet_temperature_k` | K | Bulk temperature at the probe after the static mixer. Requires `outlet_hold_up_volume_m3`. |
 | `pm.9.90.junction_temperature_k` | K | Embedded thermocouple at PM9, 90°. Use any documented plane and a listed angle. |
 | `heater.2.piece.1.temperature_k` | K | Sector 2, upstream aluminum piece. Pieces 1 and 2 refer to upstream and downstream halves. |
 | `heater.2.piece.1.bore.b.temperature_k` | K | Sector 2, upstream piece, drawn heater bore B–B. Bores `b` and `e` require `heater_thermocouple_datum_edges`. |
+| `heater.exterior.skin_mid.temperature_k` | K | Exposed heater surface at the installed probe named `skin_mid`. Requires `heater_exterior` and a location in `heater_exterior_probes`. |
 | `pressure.heated_span_pa` | Pa | Physical heated-span pressure drop |
 | `pressure.nickel_span_pa` | Pa | Physical full nickel-span pressure drop |
 | `pressure.raw_taps_pa` | Pa | Tap differential before experimental correction. Requires both pressure adapters. |
@@ -148,6 +157,54 @@ is available. Values and uncertainty use the units in the channel name.
 PM4, PM6, PM8, PM9 and PM10 accept angles 0° through 330° in 30° increments.
 PM1, PM2, PM3, PM5 and PM7 accept 90° and 270°.
 [Rig geometry](KIT_WATER_RIG.md#geometry-and-observations)
+
+### Recorded heater surroundings
+
+Use either or both exterior temperature input channels with
+`heater_exterior`. Each channel used needs a sample at or before the
+solver start, including prehistory. The channels use the same clock
+offsets and `maximum_input_hold_s` check as the recorded power. Each
+measurement applies from its aligned timestamp until the next sample
+on that channel. The settings list the channels used and diagnostics
+report the air and radiating temperatures applied at each sampled frame.
+
+The air channel drives the exterior's convection and its air properties
+in still-air mode. The radiating channel drives gray-surface radiation.
+Use the equivalent radiating temperature of the surfaces seen by the
+heater. When a channel is omitted, the air uses `ambient_temperature_k`
+and radiation uses `heater_exterior.surroundings_temperature_k` if supplied.
+With no radiating input or fixed radiating temperature, radiation
+uses the current heater air temperature. The nickel tube and the outlet
+mixer use the run-wide ambient setting.
+[Heater exterior balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
+### Exterior surface probes
+
+Register contact temperature sensors at their measured locations in
+`heater_exterior_probes`. The identifier in the settings must match the
+identifier in the recorded channel `heater.exterior.<id>.temperature_k`.
+Use a lowercase letter followed by lowercase letters, digits or underscores.
+For example, this location is 0.38 m from the upstream face of the second
+piece in sector 2.
+
+```json
+{
+  "heater_exterior_probes": {
+    "skin_mid": {"piece": 2, "sector": 2, "from_piece_upstream_face_m": 0.38}
+  }
+}
+```
+
+Replay reads the outermost surface, either bare aluminum or the outside
+of the insulation. The probe location stays in metres when the heater
+mesh changes. The model interpolates between cell centres within the
+specified piece and uses the nearest cell centre at a piece edge.
+Probes on either side of a piece joint therefore retain their own piece
+identity. Record the timestamp and temperature in kelvin with the same
+clock alignment rules as PM9 and heater power. The standard sensor
+response settings apply to these channels at every integration step,
+including prehistory.
+[Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
 
 Use one heater power format for each recording. Sector totals split evenly.
 Piece channels drive the corresponding aluminum body. Each required power
@@ -243,7 +300,8 @@ the tube and mixer over the accepted post-mixer observation intervals.
 ## Temperature sensor response
 
 Add `temperature_sensor_response` to the JSON settings for any recorded outlet,
-embedded junction or heater body temperature channel. Supply a positive, independently
+embedded junction, heater body, heater bore or exterior temperature channel.
+Supply a positive, independently
 characterized time constant for the installed sensor. The synthetic fixture illustrates
 an effective 2 s time constant.
 
@@ -257,8 +315,8 @@ an effective 2 s time constant.
 
 An optional `initial_temperature_k` initializes the indicated temperature for the
 selected sensor at the start of the physical solve, including any prehistory.
-Otherwise the indicated temperature starts at the sensor equilibrium for the
-uniform physical run temperature.
+Otherwise the indicated temperature starts at the sensor equilibrium for
+the modeled temperature at its observation location.
 The first-order model advances on each internal solver step using
 the linear equilibrium temperature trace between the endpoints. A clock offset aligns
 timestamps before comparison. The sensor response models the rise and decay of the
@@ -316,6 +374,7 @@ Set `pressure_impulse_line` on a measured `pressure.raw_taps_pa` or
 lines between the taps and detector. Supply `length_m` and
 `inner_diameter_m` for each matching leg through one shared configuration.
 Optional inputs include `liquid_temperature_k`, `axial_cells` (1–32),
+`viscous_radial_modes` (0–16),
 `terminal_liquid_volume_m3` and `trapped_gas_volume_m3` per leg, and the
 shared differential `diaphragm_compliance_m3_pa`. The trapped gas uses
 `gas_compression_exponent` (default 1) and the run's absolute reference
@@ -331,13 +390,101 @@ advances the pressure and flow states during every replay substep. For
 a reduced tap channel the current adapter reduction is applied after
 the predicted transmission.
 
-Use one response description per channel. The geometric model represents
-uniform, matched lines with linearized compliance and Poiseuille
-resistance. Separate line geometries, frequency-dependent viscous and
-wall losses and the transmitter electronics need independent data.
-The comparison reports the derived line rates and both the tap and
-indicated pressures.
+`upstream_sections` and `downstream_sections` are ordered from the tap
+toward the detector and describe the straight round segments before and
+after the main tube. Each object requires `length_m` and
+`inner_diameter_m`. It accepts `axial_cells` (default 2) and the same wave
+speed or wall-property options as the main tube. Use up to 40 axial cells
+across the full path. Each interface shares one pressure node and
+conserves volume flow. The reported travel time is the sum of each
+segment's length divided by its wave speed. The effective speed is the
+total length divided by this travel time.
+
+For each section, `instantaneous_wall_area_compliance_m2_pa` specifies
+the immediate change in internal cross-sectional area per pascal of
+transmural pressure. It is an alternative to the section's elastic
+wave-speed or Young's modulus inputs. Supply up to four `wall_creep_terms`
+with `area_compliance_m2_pa` and `retardation_time_s` to describe the
+additional delayed area change. For a pressure step each contribution
+approaches its relaxed area change exponentially. The fluid continuity
+equation accounts for the corresponding changing wall volume during
+each replay step. Use the high-frequency wave speed if retardation is
+enabled with `effective_wave_speed_m_s`.
+
+`line_compliance_m3_pa` describes instantaneous fluid and wall storage.
+Add `retarded_wall_compliance_m3_pa` for the relaxed line compliance.
+Both values describe the line before adding terminal loads. Use
+pressure–area creep measurements taken at the installed tube's operating
+temperature and pressure to determine the wall terms.
+
+Use one response description per channel. With `viscous_radial_modes`
+equal to zero (default), the model applies steady Poiseuille resistance.
+With a positive value, the model resolves transient laminar wall shear
+using the circular-tube Womersley impedance. Each mode relaxes at a rate
+set by kinematic viscosity, radius and a Bessel root. One relaxation
+represents the omitted fast modes using their two exact low-frequency
+impedance moments. The zero-frequency resistance remains Poiseuille.
+Increase axial resolution and the modal count to check convergence over
+the measurement bandwidth.
+
+The geometric model assumes uniform sections and linearized compliance.
+Abrupt transitions impose pressure and volume-flow continuity. Local
+three-dimensional losses and transmitter electronics need independent data. Replay reports
+the derived line properties and both the tap and indicated pressures.
 [Impulse-line V&V](../verification/kit_pressure_impulse_line/summary.md) · [Transmitter impulse-piping manual](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60)
+
+### Separate upstream and downstream lines
+
+To model unequal pressure legs, use a pair object in the selected
+`pressure_impulse_line` channel with `upstream` and `downstream` line
+geometries and optional shared `diaphragm_compliance_m3_pa`. Each leg
+has its own tube geometry, fill liquid temperature and terminal liquid
+or gas volume. The diaphragm transfers equal and opposite volume
+between the terminals. The reported line properties are keyed by leg.
+
+Include `pressure.upstream_tap_absolute_pa` in the replay telemetry,
+with a positive absolute value at or before the simulation start. Replay
+aligns this channel with its clock offset and holds its values between
+samples. The downstream absolute boundary is the upstream sample minus
+the modeled raw tap differential. This pressure input drives the
+measurement chain at the taps. The process flow and heat transfer keep
+their specified inlet reference pressure. Trapped gas compliance is
+linearized at each sensor port's initial absolute pressure.
+
+The pair also accepts `terminal_gas_model="polytropic"`. Supply each
+pocket's `trapped_gas_volume_m3` at its initial port pressure and its
+`gas_compression_exponent`. Replay imposes `p * V**k = constant` and
+updates the cavity's volume balance at the instantaneous absolute
+pressure. The two cavities still exchange equal and opposite diaphragm
+volume. The model assumes a trapped gas pocket of fixed mass. The
+default `linearized` mode uses a cached matrix step. The polytropic
+mode uses adaptive integration when a pocket is present.
+
+Set `elevation_change_m` on the main tube or an added section to describe
+its signed vertical change from tap toward sensor. Positive elevation
+raises the conduit and decreases the pressure. Each section may have an
+independent constant `liquid_temperature_k`. By default, sections use
+the main tube's liquid temperature. Replay sums `-rho * g * elevation`
+over each leg and reports both the per-leg pressure change and the pair's
+`hydrostatic_differential_pa`. This contribution enters the virtual
+indication. The physical comparison continues to use the process tap
+differential, with the published pipe-friction subtraction on reduced
+channels. Matching water columns cancel in the differential. The shared
+matched-line configuration uses `inlet_pressure_pa` as its nominal tap
+pressure for the terminal load. The
+linearized model assumes liquid-filled pipes with fixed fill temperatures
+and treats any specified trapped gas as a terminal load.
+[Transmitter installation guidance](https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35)
+
+The pressure pair advances at each change in the held absolute input and
+reports at every paired pressure observation timestamp. The instrument
+uses its own time grid. Other observations still define thermal frames
+and diagnostics. Within each thermal step, replay interpolates the
+modeled tap differential and the straight-pipe subtraction between the
+two physical predictions. At a process stage change the reported values
+use the new physical conditions and the continuous instrument state.
+Use `time_step_s` to refine the physical prediction during rapid flow or
+temperature changes.
 
 The [pressure transducer V&V](../verification/kit_pressure_sensor/summary.md)
 compares the delay and second-order options to digitized time and frequency

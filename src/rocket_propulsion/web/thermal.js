@@ -107,8 +107,14 @@
       byId("kit-water-replay-response-result").textContent =
         `Doğal frekans ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, sönüm oranı ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} Fiziksel basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, sensör tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
     } else if (impulseLine) {
+      const waveSpeed = (line) => formatValue(line.effective_wave_speed_m_s, "velocity_m_s");
+      const description = impulseLine.upstream
+        ? `Giriş hattında dalga hızı ${waveSpeed(impulseLine.upstream)} m/s, çıkış hattında ${waveSpeed(impulseLine.downstream)} m/s.`
+        : `Ölçüm hattında dalga hızı ${waveSpeed(impulseLine)} m/s.`;
+      const head = impulseLine.hydrostatic_differential_pa
+        ? ` Hidrostatik katkı ${impulseLine.hydrostatic_differential_pa.toFixed(2)} Pa.` : "";
       byId("kit-water-replay-response-result").textContent =
-        `Ölçüm hattında dalga hızı ${formatValue(impulseLine.effective_wave_speed_m_s, "velocity_m_s")} m/s. Tapadaki basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, hat tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+        `${description}${head} Tapadaki basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, hat tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
     } else if (hasResponse) {
       const response = channel.sensor_response;
       const mount = response.mount_conductance_fraction > 0

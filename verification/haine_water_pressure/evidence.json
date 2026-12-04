@@ -1,0 +1,686 @@
+{
+  "source": "https://mspace.lib.umanitoba.ca/server/api/core/bitstreams/a88e79a5-c29f-4c04-9c34-6ef905eec75b/content",
+  "inner_diameter_m": 0.0159,
+  "heated_pressure_span_m": 2.25,
+  "assumed_inlet_pressure_pa": 101325.0,
+  "cells": 48,
+  "scored_runs": 11,
+  "scores": {
+    "filonenko": {
+      "mean_signed_error_pa": -14.713326648357883,
+      "mean_absolute_error_pa": 30.736190657747574,
+      "mean_absolute_error_percent": 5.742804469308284,
+      "underpredictions": 10,
+      "max_outlet_error_k": 0.1977784258428983
+    },
+    "blasius": {
+      "mean_signed_error_pa": -14.28412292051042,
+      "mean_absolute_error_pa": 34.56970605338415,
+      "mean_absolute_error_percent": 6.827775225303854,
+      "underpredictions": 10,
+      "max_outlet_error_k": 0.1977775770402559
+    },
+    "colebrook": {
+      "mean_signed_error_pa": -23.42438086908208,
+      "mean_absolute_error_pa": 36.13404535663827,
+      "mean_absolute_error_percent": 7.768338167979564,
+      "underpredictions": 10,
+      "max_outlet_error_k": 0.19777741200095988
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "source_pdf_page": 132,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 299.34999999999997,
+      "outlet_temperature_k": 312.04999999999995,
+      "power_to_water_w": 1879.9,
+      "pressure_drop_pa": 558.0,
+      "reported_mean_reynolds": 3643.0,
+      "reported_heat_balance_error_percent": 10.5,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 2,
+      "source_pdf_page": 133,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 297.45,
+      "outlet_temperature_k": 305.45,
+      "power_to_water_w": 2184.6,
+      "pressure_drop_pa": 277.4,
+      "reported_mean_reynolds": 6239.2,
+      "reported_heat_balance_error_percent": 1.8,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 262.466550443467,
+          "pressure_error_pa": -14.933449556532992,
+          "pressure_error_percent": -5.383363214323356,
+          "acceleration_pressure_drop_pa": 0.24851645963416022,
+          "outlet_pressure_pa": 101062.53344955653,
+          "outlet_error_k": 0.05712391774926573,
+          "energy_residual_w": -4.547473508864641e-12,
+          "momentum_residual_pa": -1.4793776845212214e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 259.28835656239244,
+          "pressure_error_pa": -18.11164343760754,
+          "pressure_error_percent": -6.52907117433581,
+          "acceleration_pressure_drop_pa": 0.24851628403234924,
+          "outlet_pressure_pa": 101065.71164343761,
+          "outlet_error_k": 0.05712322908038914,
+          "energy_residual_w": -8.185452315956354e-12,
+          "momentum_residual_pa": -1.467677189503913e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 255.728473823081,
+          "pressure_error_pa": -21.671526176918974,
+          "pressure_error_percent": -7.81237425267447,
+          "acceleration_pressure_drop_pa": 0.2485160873414242,
+          "outlet_pressure_pa": 101069.27152617692,
+          "outlet_error_k": 0.05712245770507707,
+          "energy_residual_w": 1.3642420526593924e-12,
+          "momentum_residual_pa": -1.4439101905794338e-07
+        }
+      }
+    },
+    {
+      "run": 3,
+      "source_pdf_page": 134,
+      "mass_flow_kg_s": 0.08952777777777778,
+      "inlet_temperature_k": 298.15,
+      "outlet_temperature_k": 303.34999999999997,
+      "power_to_water_w": 1954.8,
+      "pressure_drop_pa": 497.2,
+      "reported_mean_reynolds": 8483.1,
+      "reported_heat_balance_error_percent": 4.2,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 462.8724845405086,
+          "pressure_error_pa": -34.327515459491394,
+          "pressure_error_percent": -6.90416642387196,
+          "acceleration_pressure_drop_pa": 0.30075571994411654,
+          "outlet_pressure_pa": 100862.12751545949,
+          "outlet_error_k": 0.023127033821765508,
+          "energy_residual_w": -1.864464138634503e-11,
+          "momentum_residual_pa": -2.985267588684337e-11
+        },
+        "blasius": {
+          "pressure_drop_pa": 463.3857411133067,
+          "pressure_error_pa": -33.81425888669327,
+          "pressure_error_percent": -6.800937024676845,
+          "acceleration_pressure_drop_pa": 0.3007557737467184,
+          "outlet_pressure_pa": 100861.6142588867,
+          "outlet_error_k": 0.023127145730143184,
+          "energy_residual_w": -2.114575181622058e-11,
+          "momentum_residual_pa": -2.9305946558366713e-11
+        },
+        "colebrook": {
+          "pressure_drop_pa": 453.5544340830529,
+          "pressure_error_pa": -43.64556591694708,
+          "pressure_error_percent": -8.778271503810753,
+          "acceleration_pressure_drop_pa": 0.30075474317081025,
+          "outlet_pressure_pa": 100871.44556591695,
+          "outlet_error_k": 0.0231250021518008,
+          "energy_residual_w": -1.2050804798491299e-11,
+          "momentum_residual_pa": 1.7255030737572952e-11
+        }
+      }
+    },
+    {
+      "run": 4,
+      "source_pdf_page": 135,
+      "mass_flow_kg_s": 0.12986111111111112,
+      "inlet_temperature_k": 298.15,
+      "outlet_temperature_k": 302.04999999999995,
+      "power_to_water_w": 2172.6,
+      "pressure_drop_pa": 991.8,
+      "reported_mean_reynolds": 12143.6,
+      "reported_heat_balance_error_percent": 2.4,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 885.3373340997059,
+          "pressure_error_pa": -106.46266590029404,
+          "pressure_error_percent": -10.734287749575932,
+          "acceleration_pressure_drop_pa": 0.47445198223132107,
+          "outlet_pressure_pa": 100439.6626659003,
+          "outlet_error_k": 0.10203362884158196,
+          "energy_residual_w": 2.1373125491663814e-11,
+          "momentum_residual_pa": -2.2700674673359345e-11
+        },
+        "blasius": {
+          "pressure_drop_pa": 895.7622816286312,
+          "pressure_error_pa": -96.03771837136878,
+          "pressure_error_percent": -9.683173862811934,
+          "acceleration_pressure_drop_pa": 0.47445428602385586,
+          "outlet_pressure_pa": 100429.23771837137,
+          "outlet_error_k": 0.10203591014436597,
+          "energy_residual_w": -5.002220859751105e-12,
+          "momentum_residual_pa": 6.251443807059331e-11
+        },
+        "colebrook": {
+          "pressure_drop_pa": 872.2784747772675,
+          "pressure_error_pa": -119.52152522273241,
+          "pressure_error_percent": -12.050970480210976,
+          "acceleration_pressure_drop_pa": 0.474449096374734,
+          "outlet_pressure_pa": 100452.72152522273,
+          "outlet_error_k": 0.10203077115681936,
+          "energy_residual_w": -3.183231456205249e-12,
+          "momentum_residual_pa": 1.0039857833987753e-11
+        }
+      }
+    },
+    {
+      "run": 5,
+      "source_pdf_page": 136,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 295.65,
+      "outlet_temperature_k": 298.84999999999997,
+      "power_to_water_w": 468.8,
+      "pressure_drop_pa": 559.1,
+      "reported_mean_reynolds": 3046.4,
+      "reported_heat_balance_error_percent": 3.4,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 6,
+      "source_pdf_page": 137,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 296.25,
+      "outlet_temperature_k": 300.04999999999995,
+      "power_to_water_w": 557.5,
+      "pressure_drop_pa": 559.0,
+      "reported_mean_reynolds": 3108.3,
+      "reported_heat_balance_error_percent": 3.9,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 7,
+      "source_pdf_page": 138,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 296.65,
+      "outlet_temperature_k": 301.75,
+      "power_to_water_w": 759.3,
+      "pressure_drop_pa": 558.8,
+      "reported_mean_reynolds": 3182.3,
+      "reported_heat_balance_error_percent": 7.4,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 8,
+      "source_pdf_page": 139,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 297.25,
+      "outlet_temperature_k": 303.34999999999997,
+      "power_to_water_w": 904.5,
+      "pressure_drop_pa": 558.7,
+      "reported_mean_reynolds": 3262.1,
+      "reported_heat_balance_error_percent": 7.7,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 9,
+      "source_pdf_page": 140,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 296.65,
+      "outlet_temperature_k": 304.54999999999995,
+      "power_to_water_w": 1154.7,
+      "pressure_drop_pa": 558.7,
+      "reported_mean_reynolds": 3283.9,
+      "reported_heat_balance_error_percent": 3.8,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 10,
+      "source_pdf_page": 141,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 297.45,
+      "outlet_temperature_k": 306.75,
+      "power_to_water_w": 1372.2,
+      "pressure_drop_pa": 558.5,
+      "reported_mean_reynolds": 3388.5,
+      "reported_heat_balance_error_percent": 7.0,
+      "exclusion": "Outside the comparison Reynolds band from Fig. 4.1"
+    },
+    {
+      "run": 11,
+      "source_pdf_page": 142,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 298.45,
+      "outlet_temperature_k": 309.45,
+      "power_to_water_w": 1621.9,
+      "pressure_drop_pa": 558.3,
+      "reported_mean_reynolds": 3519.3,
+      "reported_heat_balance_error_percent": 8.6,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 12,
+      "source_pdf_page": 143,
+      "mass_flow_kg_s": 0.034749999999999996,
+      "inlet_temperature_k": 299.34999999999997,
+      "outlet_temperature_k": 312.04999999999995,
+      "power_to_water_w": 1879.9,
+      "pressure_drop_pa": 558.0,
+      "reported_mean_reynolds": 3643.0,
+      "reported_heat_balance_error_percent": 10.5,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 13,
+      "source_pdf_page": 144,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 295.45,
+      "outlet_temperature_k": 302.54999999999995,
+      "power_to_water_w": 1944.7,
+      "pressure_drop_pa": 279.4,
+      "reported_mean_reynolds": 5912.5,
+      "reported_heat_balance_error_percent": 2.8,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 267.01116174626804,
+          "pressure_error_pa": -12.388838253731933,
+          "pressure_error_percent": -4.434086704986373,
+          "acceleration_pressure_drop_pa": 0.20371971593683075,
+          "outlet_pressure_pa": 101057.98883825373,
+          "outlet_error_k": 0.07104195938427438,
+          "energy_residual_w": 2.2737367544323206e-12,
+          "momentum_residual_pa": -1.5022552052323945e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 263.0549788199278,
+          "pressure_error_pa": -16.345021180072195,
+          "pressure_error_percent": -5.850043371536218,
+          "acceleration_pressure_drop_pa": 0.20371949800176875,
+          "outlet_pressure_pa": 101061.94502118007,
+          "outlet_error_k": 0.07104109485624122,
+          "energy_residual_w": -3.410605131648481e-12,
+          "momentum_residual_pa": -1.4864492353661163e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 259.86997603632335,
+          "pressure_error_pa": -19.530023963676626,
+          "pressure_error_percent": -6.989987102246465,
+          "acceleration_pressure_drop_pa": 0.2037193225488878,
+          "outlet_pressure_pa": 101065.13002396368,
+          "outlet_error_k": 0.07104039885098246,
+          "energy_residual_w": -2.2737367544323206e-12,
+          "momentum_residual_pa": -1.4643600398933643e-07
+        }
+      }
+    },
+    {
+      "run": 14,
+      "source_pdf_page": 145,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 296.25,
+      "outlet_temperature_k": 302.45,
+      "power_to_water_w": 1703.4,
+      "pressure_drop_pa": 282.2,
+      "reported_mean_reynolds": 5964.7,
+      "reported_heat_balance_error_percent": 2.7,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 267.7301835058315,
+          "pressure_error_pa": -14.46981649416847,
+          "pressure_error_percent": -5.127504073057576,
+          "acceleration_pressure_drop_pa": 0.18094441036279463,
+          "outlet_pressure_pa": 101057.26981649417,
+          "outlet_error_k": 0.08151377538416682,
+          "energy_residual_w": 2.2964741219766438e-11,
+          "momentum_residual_pa": -1.5093004535060572e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 263.87946491123876,
+          "pressure_error_pa": -18.320535088761233,
+          "pressure_error_percent": -6.492039365259117,
+          "acceleration_pressure_drop_pa": 0.18094419820677313,
+          "outlet_pressure_pa": 101061.12053508876,
+          "outlet_error_k": 0.08151293367831158,
+          "energy_residual_w": 2.2964741219766438e-11,
+          "momentum_residual_pa": -1.492930571667106e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 260.6143711247423,
+          "pressure_error_pa": -21.58562887525767,
+          "pressure_error_percent": -7.649053463946731,
+          "acceleration_pressure_drop_pa": 0.18094401831585674,
+          "outlet_pressure_pa": 101064.38562887526,
+          "outlet_error_k": 0.08151221998070923,
+          "energy_residual_w": 1.8189894035458565e-11,
+          "momentum_residual_pa": -1.4713360588225477e-07
+        }
+      }
+    },
+    {
+      "run": 15,
+      "source_pdf_page": 146,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 295.45,
+      "outlet_temperature_k": 300.84999999999997,
+      "power_to_water_w": 1462.6,
+      "pressure_drop_pa": 286.9,
+      "reported_mean_reynolds": 5800.6,
+      "reported_heat_balance_error_percent": 2.5,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 270.8571980246779,
+          "pressure_error_pa": -16.04280197532205,
+          "pressure_error_percent": -5.591774825835505,
+          "acceleration_pressure_drop_pa": 0.14841962820539736,
+          "outlet_pressure_pa": 101054.14280197532,
+          "outlet_error_k": -0.0070672985074224925,
+          "energy_residual_w": 2.4101609596982598e-11,
+          "momentum_residual_pa": -1.5228098407260582e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 266.5722381193482,
+          "pressure_error_pa": -20.327761880651792,
+          "pressure_error_percent": -7.085312610892924,
+          "acceleration_pressure_drop_pa": 0.14841939320982153,
+          "outlet_pressure_pa": 101058.42776188065,
+          "outlet_error_k": -0.007068239814600474,
+          "energy_residual_w": 1.659827830735594e-11,
+          "momentum_residual_pa": -1.503731546781406e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 263.5051764841919,
+          "pressure_error_pa": -23.39482351580807,
+          "pressure_error_percent": -8.15434768762916,
+          "acceleration_pressure_drop_pa": 0.14841922500618698,
+          "outlet_pressure_pa": 101061.49482351581,
+          "outlet_error_k": -0.007068913577541025,
+          "energy_residual_w": 9.094947017729282e-12,
+          "momentum_residual_pa": -1.4835193729023644e-07
+        }
+      }
+    },
+    {
+      "run": 16,
+      "source_pdf_page": 147,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 294.45,
+      "outlet_temperature_k": 298.84999999999997,
+      "power_to_water_w": 1206.8,
+      "pressure_drop_pa": 290.7,
+      "reported_mean_reynolds": 5596.0,
+      "reported_heat_balance_error_percent": 18.5,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 17,
+      "source_pdf_page": 148,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 293.75,
+      "outlet_temperature_k": 297.34999999999997,
+      "power_to_water_w": 965.7,
+      "pressure_drop_pa": 294.5,
+      "reported_mean_reynolds": 5455.5,
+      "reported_heat_balance_error_percent": 3.4,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 277.94822254616884,
+          "pressure_error_pa": -16.551777453831164,
+          "pressure_error_percent": -5.620297946971531,
+          "acceleration_pressure_drop_pa": 0.08832057132973262,
+          "outlet_pressure_pa": 101047.05177745383,
+          "outlet_error_k": -0.04024003777391272,
+          "energy_residual_w": -1.6825651982799172e-11,
+          "momentum_residual_pa": -1.5558571078710948e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 272.6538242159586,
+          "pressure_error_pa": -21.846175784041407,
+          "pressure_error_percent": -7.418056293392672,
+          "acceleration_pressure_drop_pa": 0.08832028353019722,
+          "outlet_pressure_pa": 101052.34617578404,
+          "outlet_error_k": -0.040241213217598215,
+          "energy_residual_w": -1.3073986337985843e-11,
+          "momentum_residual_pa": -1.52962104482679e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 270.05546066732495,
+          "pressure_error_pa": -24.44453933267505,
+          "pressure_error_percent": -8.300352914320897,
+          "acceleration_pressure_drop_pa": 0.08832014228509437,
+          "outlet_pressure_pa": 101054.94453933268,
+          "outlet_error_k": -0.04024179009712725,
+          "energy_residual_w": -1.1254996934439987e-11,
+          "momentum_residual_pa": -1.5129613033237899e-07
+        }
+      }
+    },
+    {
+      "run": 18,
+      "source_pdf_page": 149,
+      "mass_flow_kg_s": 0.0648611111111111,
+      "inlet_temperature_k": 298.15,
+      "outlet_temperature_k": 306.95,
+      "power_to_water_w": 2394.8,
+      "pressure_drop_pa": 269.9,
+      "reported_mean_reynolds": 6385.4,
+      "reported_heat_balance_error_percent": 3.4,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 260.0861942328629,
+          "pressure_error_pa": -9.813805767137069,
+          "pressure_error_percent": -3.6360895765606083,
+          "acceleration_pressure_drop_pa": 0.28213174823649245,
+          "outlet_pressure_pa": 101064.91380576714,
+          "outlet_error_k": 0.032919299543266334,
+          "energy_residual_w": 1.0913936421275139e-11,
+          "momentum_residual_pa": -1.471655486362522e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 257.2301065382344,
+          "pressure_error_pa": -12.669893461765582,
+          "pressure_error_percent": -4.694291760565239,
+          "acceleration_pressure_drop_pa": 0.2821315896116726,
+          "outlet_pressure_pa": 101067.76989346177,
+          "outlet_error_k": 0.03291868328676628,
+          "energy_residual_w": 7.275957614183426e-12,
+          "momentum_residual_pa": -1.4616576715642537e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 253.52734978991793,
+          "pressure_error_pa": -16.372650210082043,
+          "pressure_error_percent": -6.066191259756226,
+          "acceleration_pressure_drop_pa": 0.28213138396351134,
+          "outlet_pressure_pa": 101071.47265021008,
+          "outlet_error_k": 0.03291788434495402,
+          "energy_residual_w": 7.275957614183426e-12,
+          "momentum_residual_pa": -1.4379774349038144e-07
+        }
+      }
+    },
+    {
+      "run": 19,
+      "source_pdf_page": 150,
+      "mass_flow_kg_s": 0.07350000000000001,
+      "inlet_temperature_k": 296.75,
+      "outlet_temperature_k": 304.54999999999995,
+      "power_to_water_w": 2441.5,
+      "pressure_drop_pa": 344.5,
+      "reported_mean_reynolds": 6952.1,
+      "reported_heat_balance_error_percent": 3.1,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 326.1217090680584,
+          "pressure_error_pa": -18.378290931941592,
+          "pressure_error_percent": -5.334772404046905,
+          "acceleration_pressure_drop_pa": 0.307104322409489,
+          "outlet_pressure_pa": 100998.87829093194,
+          "outlet_error_k": 0.14585057794522527,
+          "energy_residual_w": 2.864908310584724e-11,
+          "momentum_residual_pa": -2.363613614275728e-07
+        },
+        "blasius": {
+          "pressure_drop_pa": 323.8352162770898,
+          "pressure_error_pa": -20.664783722910215,
+          "pressure_error_percent": -5.998485841193091,
+          "acceleration_pressure_drop_pa": 0.3071041600000343,
+          "outlet_pressure_pa": 101001.16478372291,
+          "outlet_error_k": 0.14585008131416544,
+          "energy_residual_w": 1.8189894035458565e-11,
+          "momentum_residual_pa": -2.356585868112937e-07
+        },
+        "colebrook": {
+          "pressure_drop_pa": 318.4221854217467,
+          "pressure_error_pa": -26.07781457825331,
+          "pressure_error_percent": -7.56975749731591,
+          "acceleration_pressure_drop_pa": 0.30710377551273615,
+          "outlet_pressure_pa": 101006.57781457825,
+          "outlet_error_k": 0.14584890559251562,
+          "energy_residual_w": 2.000888343900442e-11,
+          "momentum_residual_pa": -2.3114714742256126e-07
+        }
+      }
+    },
+    {
+      "run": 20,
+      "source_pdf_page": 151,
+      "mass_flow_kg_s": 0.04763888888888889,
+      "inlet_temperature_k": 299.34999999999997,
+      "outlet_temperature_k": 308.65,
+      "power_to_water_w": 1891.2,
+      "pressure_drop_pa": 159.1,
+      "reported_mean_reynolds": 4829.0,
+      "reported_heat_balance_error_percent": 5.9,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 152.49661660887068,
+          "pressure_error_pa": -6.603383391129313,
+          "pressure_error_percent": -4.150460962369151,
+          "acceleration_pressure_drop_pa": 0.17093628132008648,
+          "outlet_pressure_pa": 101172.50338339113,
+          "outlet_error_k": 0.1977784258428983,
+          "energy_residual_w": -5.229594535194337e-12,
+          "momentum_residual_pa": -4.669957393010904e-08
+        },
+        "blasius": {
+          "pressure_drop_pa": 148.54173245745187,
+          "pressure_error_pa": -10.558267542548123,
+          "pressure_error_percent": -6.636246098396059,
+          "acceleration_pressure_drop_pa": 0.1709361622650539,
+          "outlet_pressure_pa": 101176.45826754255,
+          "outlet_error_k": 0.1977775770402559,
+          "energy_residual_w": -7.958078640513122e-12,
+          "momentum_residual_pa": -4.572537534719423e-08
+        },
+        "colebrook": {
+          "pressure_drop_pa": 147.77275355088932,
+          "pressure_error_pa": -11.327246449110675,
+          "pressure_error_percent": -7.119576649346748,
+          "acceleration_pressure_drop_pa": 0.1709361391162469,
+          "outlet_pressure_pa": 101177.22724644911,
+          "outlet_error_k": 0.19777741200095988,
+          "energy_residual_w": -6.59383658785373e-12,
+          "momentum_residual_pa": -4.5363133860387705e-08
+        }
+      }
+    },
+    {
+      "run": 21,
+      "source_pdf_page": 152,
+      "mass_flow_kg_s": 0.14858333333333332,
+      "inlet_temperature_k": 298.15,
+      "outlet_temperature_k": 302.04999999999995,
+      "power_to_water_w": 2485.5,
+      "pressure_drop_pa": 991.8,
+      "reported_mean_reynolds": 13892.8,
+      "reported_heat_balance_error_percent": null,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 22,
+      "source_pdf_page": 153,
+      "mass_flow_kg_s": 0.17333333333333334,
+      "inlet_temperature_k": 294.84999999999997,
+      "outlet_temperature_k": 297.84999999999997,
+      "power_to_water_w": 2136.7,
+      "pressure_drop_pa": 1409.1,
+      "reported_mean_reynolds": 14865.3,
+      "reported_heat_balance_error_percent": 3.9,
+      "predictions": {
+        "filonenko": {
+          "pressure_drop_pa": 1497.2257520516432,
+          "pressure_error_pa": 88.1257520516433,
+          "pressure_error_percent": 6.254045280792231,
+          "acceleration_pressure_drop_pa": 0.5370972373318217,
+          "outlet_pressure_pa": 99827.77424794836,
+          "outlet_error_k": -0.05217668992253266,
+          "energy_residual_w": 3.637978807091713e-11,
+          "momentum_residual_pa": -7.006617508409363e-12
+        },
+        "blasius": {
+          "pressure_drop_pa": 1520.6707072308054,
+          "pressure_error_pa": 111.57070723080551,
+          "pressure_error_percent": 7.917870075282485,
+          "acceleration_pressure_drop_pa": 0.5371063296027946,
+          "outlet_pressure_pa": 99804.3292927692,
+          "outlet_error_k": -0.05217149249074282,
+          "energy_residual_w": 3.410605131648481e-11,
+          "momentum_residual_pa": -1.6929790902509012e-12
+        },
+        "colebrook": {
+          "pressure_drop_pa": 1479.003154681559,
+          "pressure_error_pa": 69.90315468155904,
+          "pressure_error_percent": 4.960837036516863,
+          "acceleration_pressure_drop_pa": 0.5370901703618396,
+          "outlet_pressure_pa": 99845.99684531844,
+          "outlet_error_k": -0.05218072962787801,
+          "energy_residual_w": 3.637978807091713e-12,
+          "momentum_residual_pa": -1.7994716827729462e-11
+        }
+      }
+    },
+    {
+      "run": 23,
+      "source_pdf_page": 154,
+      "mass_flow_kg_s": 0.17333333333333334,
+      "inlet_temperature_k": 295.54999999999995,
+      "outlet_temperature_k": 299.04999999999995,
+      "power_to_water_w": 2539.2,
+      "pressure_drop_pa": 559.1,
+      "reported_mean_reynolds": 15202.7,
+      "reported_heat_balance_error_percent": null,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 24,
+      "source_pdf_page": 155,
+      "mass_flow_kg_s": 0.216,
+      "inlet_temperature_k": 295.34999999999997,
+      "outlet_temperature_k": 298.34999999999997,
+      "power_to_water_w": 2662.2,
+      "pressure_drop_pa": 559.1,
+      "reported_mean_reynolds": 18746.0,
+      "reported_heat_balance_error_percent": null,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 25,
+      "source_pdf_page": 156,
+      "mass_flow_kg_s": 0.262,
+      "inlet_temperature_k": 294.45,
+      "outlet_temperature_k": 296.95,
+      "power_to_water_w": 2742.6,
+      "pressure_drop_pa": 559.2,
+      "reported_mean_reynolds": 22110.4,
+      "reported_heat_balance_error_percent": null,
+      "exclusion": "Fails the source heat-balance screen"
+    },
+    {
+      "run": 26,
+      "source_pdf_page": 157,
+      "mass_flow_kg_s": 0.262,
+      "inlet_temperature_k": 297.15,
+      "outlet_temperature_k": 300.15,
+      "power_to_water_w": 3349.4,
+      "pressure_drop_pa": 558.9,
+      "reported_mean_reynolds": 23701.2,
+      "reported_heat_balance_error_percent": null,
+      "exclusion": "Fails the source heat-balance screen"
+    }
+  ]
+}

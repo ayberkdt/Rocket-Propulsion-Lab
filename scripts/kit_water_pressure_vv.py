@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
-from math import pi
+from math import fsum, pi
 from pathlib import Path
 from statistics import mean
 
+from rocket_propulsion.core.numerics import bisect_monotonic
+from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.heat_transfer.kit_water_rig import (
     KITNickelDimensions,
     KITWaterRigResult,
@@ -116,13 +119,14 @@ def _outlet_conditioned_case(task: tuple[dict, int]) -> dict:
     full_area = pi * geometry.inner_diameter_m * geometry.effective_heated_length_m
     nominal_power = full_area * mean(kit_heater_fluxes(layout, case["nominal_flux_w_m2"]))
     worksheet_power = full_area * case["calorimetric_flux_w_m2"]
+    high_flow = layout == "all" and case["reference_reynolds"] >= 30_000.0
 
     def sample(inlet_offset: float, flow_offset: float, outlet_offset: float) -> dict:
         inlet_value = inlet + inlet_offset * case["inlet_temperature_expanded_uncertainty_k"]
         flow_value = flow + flow_offset * case["mass_flow_expanded_uncertainty_kg_s"]
         outlet_value = outlet + outlet_offset * case["outlet_temperature_expanded_uncertainty_k"]
         rig = _condition_on_outlet(inlet_value, flow_value, outlet_value, layout, cells)
-        return {
+        result = {
             "input_offsets_in_expanded_uncertainties": (inlet_offset, flow_offset, outlet_offset),
             "net_water_heating_w": rig.heat_to_water_w,
             "outlet_temperature_residual_k": rig.downstream_unheated.outlet.temperature_k - outlet_value,
@@ -130,13 +134,23 @@ def _outlet_conditioned_case(task: tuple[dict, int]) -> dict:
             "nickel_only_reduced_pa": rig.pressure_reduction.nickel_only_reduced_differential_pa,
             "wall_pm9_k": rig.planes[8].fluid.wall_temperature_k,
         }
+        if high_flow and (inlet_offset, flow_offset, outlet_offset) == (0.0, 0.0, 0.0):
+            result["wall_viscosity_friction_delta_pa"] = _filonenko_wall_viscosity_delta(rig)
+        return result
 
     nominal = sample(0.0, 0.0, 0.0)
     sensitivities = []
-    if layout == "all" and case["reference_reynolds"] >= 30000.0:
+    pressure_witnesses = {}
+    if high_flow:
         sensitivities = [nominal if offsets == (0.0, 0.0, 0.0) else sample(*offsets)
                          for offsets in product((-1.0, 0.0, 1.0), repeat=3)]
-    return {
+        pressure_witnesses = {
+            key: _pressure_band_witness(
+                sensitivities, key, case["pressure_drop_pa"], case["pressure_drop_expanded_uncertainty_pa"], sample,
+            )
+            for key in ("heated_span_pa", "nickel_only_reduced_pa")
+        }
+    result = {
         "layout": layout,
         "source_row": case["row"],
         "reynolds": case["reference_reynolds"],
@@ -144,10 +158,54 @@ def _outlet_conditioned_case(task: tuple[dict, int]) -> dict:
         "pressure_expanded_uncertainty_pa": case["pressure_drop_expanded_uncertainty_pa"],
         "reference_wall_pm9_k": case["inner_wall_mean_k"],
         "nominal_heater_setting_w": nominal_power,
-        "worksheet_pm9_flux_applied_to_full_area_w": worksheet_power,
         "conditioned_nominal_measurements": nominal,
         "conditioned_measurement_sensitivity": sensitivities,
+        "worksheet_pm9_flux_applied_to_full_area_w": worksheet_power,
     }
+    if high_flow:
+        result["conditioned_pressure_band_witnesses"] = pressure_witnesses
+    return result
+
+
+def _filonenko_wall_viscosity_delta(rig: KITWaterRigResult) -> float:
+    """Compare corrected and bulk-only Filonenko friction on the same heated states."""
+    left = 0.0
+    bulk_friction_steps = []
+    for station in rig.heated_section.stations:
+        # The steady solver stores one station at the midpoint of each cell.
+        width = 2.0 * (station.x_m - left)
+        left += width
+        bulk_factor = filonenko_friction_factor(station.reynolds).value
+        bulk_gradient = station.friction_gradient_pa_m * bulk_factor / station.darcy_friction_factor
+        bulk_friction_steps.append(width * bulk_gradient)
+    return rig.heated_section.friction_pressure_drop_pa - fsum(bulk_friction_steps)
+
+
+def _pressure_band_witness(
+    samples: list[dict], key: str, reference: float, uncertainty: float,
+    evaluate: Callable[[float, float, float], dict],
+) -> dict | None:
+    """Find and solve a bracketing path entirely within the reported input bands."""
+    closest = min(samples, key=lambda sample: abs(sample[key] - reference))
+    if abs(closest[key] - reference) <= uncertainty:
+        return closest
+
+    low = min(samples, key=lambda sample: sample[key])
+    high = max(samples, key=lambda sample: sample[key])
+    # Without a grid point inside, an overlap requires straddling the whole band.
+    if low[key] > reference or high[key] < reference:
+        return None
+
+    start = low["input_offsets_in_expanded_uncertainties"]
+    end = high["input_offsets_in_expanded_uncertainties"]
+
+    def sample_path(fraction: float) -> dict:
+        return evaluate(*(a + fraction * (b - a) for a, b in zip(start, end, strict=True)))
+
+    tolerance = 0.25 * uncertainty / max(1.0, abs(reference))
+    fraction = bisect_monotonic(lambda value: sample_path(value)[key], reference, 0.0, 1.0,
+                                tolerance=tolerance)
+    return sample_path(fraction)
 
 
 def _outlet_conditioned_summary(rows: list[dict]) -> dict:
@@ -187,6 +245,18 @@ def _outlet_conditioned_summary(rows: list[dict]) -> dict:
                          for scenario in row["conditioned_measurement_sensitivity"]) for row in high)
             for key in ("heated_span_pa", "nickel_only_reduced_pa")
         },
+        "high_flow_pressure_band_witness_rows": {
+            key: [row["source_row"] for row in high if row["conditioned_pressure_band_witnesses"][key] is not None]
+            for key in ("heated_span_pa", "nickel_only_reduced_pa")
+        },
+        "high_flow_max_pressure_shift_at_fixed_flow_pa": max(
+            abs(scenario["heated_span_pa"] - row["conditioned_nominal_measurements"]["heated_span_pa"])
+            for row in high for scenario in row["conditioned_measurement_sensitivity"]
+            if scenario["input_offsets_in_expanded_uncertainties"][1] == 0.0
+        ),
+        "high_flow_mean_wall_viscosity_friction_delta_pa": mean(
+            row["conditioned_nominal_measurements"]["wall_viscosity_friction_delta_pa"] for row in high
+        ),
         "high_flow_tested_power_range_contains_nominal": sum(
             min(s["net_water_heating_w"] for s in row["conditioned_measurement_sensitivity"])
             <= row["nominal_heater_setting_w"]
@@ -270,14 +340,25 @@ def _markdown(report: dict) -> str:
                      f"{group['wall_pm9_mae_k']:.3f} K |")
     high = conditioned["groups"]["uniform_high_re"]
     agreement = conditioned["high_flow_tested_pressure_agreement"]
+    witnesses = conditioned["high_flow_pressure_band_witness_rows"]
     nominal_hits = high["pressure"]["heated_span_pa"]["within_reported_interval"]
     tested = high["runs"]
     lines += ["", (f"At high uniform flow, the physical heated-span pressure matches its published band in "
-                   f"{nominal_hits}/{tested} nominal-measurement cases. Testing 27 combinations of the published inlet "
-                   f"temperature, outlet temperature and flow bands finds a match in "
-                   f"{agreement['heated_span_pa']}/{tested} cases. The nickel-only virtual reduction matches in "
-                   f"{agreement['nickel_only_reduced_pa']}/{tested} cases. The inferred net power range contains the "
-                   f"nominal setting in {conditioned['high_flow_tested_power_range_contains_nominal']}/{tested} cases."), "",
+                   f"{nominal_hits}/{tested} nominal-measurement cases. The 27 sampled combinations of inlet temperature, "
+                   f"outlet temperature and flow hit the band in {agreement['heated_span_pa']}/{tested} cases for the "
+                   f"heated span and {agreement['nickel_only_reduced_pa']}/{tested} for the nickel-only reduction. "
+                   f"Solving within the measurement bands verifies pressure-compatible inputs in "
+                   f"{len(witnesses['heated_span_pa'])}/{tested} and {len(witnesses['nickel_only_reduced_pa'])}/{tested} "
+                   "cases, respectively. Each hit has a recorded model run. The search allows each run's inputs to "
+                   "move independently and supplies no shared calibration or joint coverage probability."), "",
+              (f"At fixed flow, the largest sampled heated pressure shift from the two temperature bands is "
+               f"{conditioned['high_flow_max_pressure_shift_at_fixed_flow_pa']:.2f} Pa. The steady model already uses "
+               "the wall-to-bulk viscosity dependence for water friction. On the nominal converged fields it changes "
+               f"mean high-flow friction by {conditioned['high_flow_mean_wall_viscosity_friction_delta_pa']:+.1f} Pa "
+               "relative to the bulk-only law. The accounting holds the thermal fields and density fixed. "
+               "[Petukhov, Eqs. (57)–(58)](https://doi.org/10.1016/S0065-2717(08)70153-9)"), "",
+              (f"The inferred net power range contains the nominal setting in "
+               f"{conditioned['high_flow_tested_power_range_contains_nominal']}/{tested} cases."), "",
               ("The temperature match is imposed by the energy balance. PM9 reference temperatures were reduced "
                "using an experimental heat-balance estimate, so that check shares information with the imposed "
                "outlet temperature. The worksheet comparison multiplies the local circumferential mean PM9 heat flux "

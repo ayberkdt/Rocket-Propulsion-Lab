@@ -23,7 +23,9 @@ FLUIDS = {
     "ethane": ("C74840", "vapor", 280, 500, 5),
 }
 PRESSURES_MPA = (0.1, 0.25, 0.5, 1.0, 2.0)
+WATER_PRESSURES_MPA = (0.095, *PRESSURES_MPA)
 DENSE_GAS_PRESSURES_MPA = (0.1, 0.2, 0.25, 0.375, 0.5, 0.625, 0.875, 1.0, 1.25, 1.75, 2.0)
+HOLDOUT_PRESSURES_MPA = (0.175, 0.75, 1.5)
 FIELDS = (
     "Density (kg/m3)", "Enthalpy (kJ/kg)", "Cp (J/g*K)", "Viscosity (Pa*s)",
     "Therm. Cond. (W/m*K)", "Sound Spd. (m/s)",
@@ -57,14 +59,19 @@ def main() -> None:
     catalog = {"schema_version": 1, "fluids": {}}
     holdout = {"schema_version": 1, "cases": []}
     for name, (cas, phase, start, stop, step) in FLUIDS.items():
-        pressures = DENSE_GAS_PRESSURES_MPA if name in ("carbon_dioxide", "ethane") else PRESSURES_MPA
+        if name == "water":
+            pressures = WATER_PRESSURES_MPA
+            holdout_pressures = (0.0975, *HOLDOUT_PRESSURES_MPA)
+        else:
+            pressures = DENSE_GAS_PRESSURES_MPA if name in ("carbon_dioxide", "ethane") else PRESSURES_MPA
+            holdout_pressures = HOLDOUT_PRESSURES_MPA
         tables = [download(cas, phase, pressure, start, stop, step) for pressure in pressures]
         catalog["fluids"][name] = {
             "cas": cas, "phase": phase, "temperature_k": list(range(start, stop + 1, step)),
             "pressure_pa": [pressure * 1e6 for pressure in pressures],
             "values": [values for values, _ in tables], "sources": [source for _, source in tables],
         }
-        for pressure in (0.175, 0.75, 1.5):
+        for pressure in holdout_pressures:
             start_test = start + step // 2
             stride = max(1, (stop - start) // (5 * step)) * step
             stop_test = start_test + (stop - start_test) // stride * stride

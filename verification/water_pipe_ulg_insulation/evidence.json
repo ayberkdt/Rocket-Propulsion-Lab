@@ -1,0 +1,150 @@
+{
+  "experiment_source": "https://publications.rwth-aachen.de/record/716090",
+  "foam_heat_capacity_source": "https://materials.fsri.org/materialdetail/polyethylene-pe-foam-pipe-insulation",
+  "foam_density_source": "https://www.armacell.com/en-US/product/technical-specs/tubolit-tubes",
+  "material_assumption": "Representative polyethylene foam with a room-temperature heat capacity, independent of the runs.",
+  "axial_cells": 64,
+  "maximum_step_s": 2.0,
+  "outer_air_coefficient_w_m2_k": 5.0,
+  "foam_volumetric_capacity_j_m3_k": 56725.0,
+  "foam_heat_capacity_per_length_j_m_k": 169.81330095663412,
+  "insulation_diffusion_scale_s": 239.663125,
+  "experiments": [
+    {
+      "experiment": "A",
+      "data_blob": "9235c217bef46f29d43d5649dde7c218fdbf2a6d",
+      "samples": 179,
+      "comparison": [
+        {
+          "insulation_radial_cells": 0,
+          "water_outlet_rmse_k": 0.501423299114911,
+          "half_rise_delay_error_s": 4.1745744079984775,
+          "outlet_rise_10_to_90_s": 95.11367059013057,
+          "maximum_energy_residual_j": 1.8971040844917297e-06,
+          "largest_water_outlet_change_k": 0.0,
+          "largest_pipe_outlet_change_k": 0.0
+        },
+        {
+          "insulation_radial_cells": 2,
+          "water_outlet_rmse_k": 0.5606760858273937,
+          "half_rise_delay_error_s": 4.588748456045238,
+          "outlet_rise_10_to_90_s": 97.6413457253793,
+          "maximum_energy_residual_j": 6.709597073495388e-07,
+          "largest_water_outlet_change_k": 0.27990322532434675,
+          "largest_pipe_outlet_change_k": 0.3476884514783478
+        },
+        {
+          "insulation_radial_cells": 4,
+          "water_outlet_rmse_k": 0.571041959513568,
+          "half_rise_delay_error_s": 4.699617952091501,
+          "outlet_rise_10_to_90_s": 97.706786559666,
+          "maximum_energy_residual_j": 3.7878635339438915e-07,
+          "largest_water_outlet_change_k": 0.3039034641439571,
+          "largest_pipe_outlet_change_k": 0.37794521111572976
+        },
+        {
+          "insulation_radial_cells": 8,
+          "water_outlet_rmse_k": 0.5739742543205644,
+          "half_rise_delay_error_s": 4.731676972965431,
+          "outlet_rise_10_to_90_s": 97.69834099582772,
+          "maximum_energy_residual_j": 9.670911822468042e-07,
+          "largest_water_outlet_change_k": 0.30885072851390305,
+          "largest_pipe_outlet_change_k": 0.38424787286385254
+        }
+      ]
+    },
+    {
+      "experiment": "B",
+      "data_blob": "78d06ba06276375cf99a4d5155977f16c3409e9e",
+      "samples": 116,
+      "comparison": [
+        {
+          "insulation_radial_cells": 0,
+          "water_outlet_rmse_k": 0.5305536572829295,
+          "half_rise_delay_error_s": -3.157644211129309,
+          "outlet_rise_10_to_90_s": 44.130771604324394,
+          "maximum_energy_residual_j": 1.5040859580039978e-06,
+          "largest_water_outlet_change_k": 0.0,
+          "largest_pipe_outlet_change_k": 0.0
+        },
+        {
+          "insulation_radial_cells": 4,
+          "water_outlet_rmse_k": 0.5095181837596009,
+          "half_rise_delay_error_s": -3.063655649805426,
+          "outlet_rise_10_to_90_s": 44.868494593058536,
+          "maximum_energy_residual_j": 7.233775249915197e-07,
+          "largest_water_outlet_change_k": 0.08324629124399507,
+          "largest_pipe_outlet_change_k": 0.1178418528304519
+        }
+      ]
+    },
+    {
+      "experiment": "C",
+      "data_blob": "8099fac1674c4481052d8b0d48a8d9969f9effea",
+      "samples": 138,
+      "comparison": [
+        {
+          "insulation_radial_cells": 0,
+          "water_outlet_rmse_k": 0.48536334256848324,
+          "half_rise_delay_error_s": -1.213336637980447,
+          "outlet_rise_10_to_90_s": 68.10531597439963,
+          "maximum_energy_residual_j": 3.6514829844236374e-06,
+          "largest_water_outlet_change_k": 0.0,
+          "largest_pipe_outlet_change_k": 0.0
+        },
+        {
+          "insulation_radial_cells": 2,
+          "water_outlet_rmse_k": 0.4567061831654375,
+          "half_rise_delay_error_s": -1.0825051610033825,
+          "outlet_rise_10_to_90_s": 69.5533260708012,
+          "maximum_energy_residual_j": 5.391484592109919e-07,
+          "largest_water_outlet_change_k": 0.16277115484922433,
+          "largest_pipe_outlet_change_k": 0.2118409386057465
+        },
+        {
+          "insulation_radial_cells": 4,
+          "water_outlet_rmse_k": 0.45162815189567423,
+          "half_rise_delay_error_s": -1.0332052334760533,
+          "outlet_rise_10_to_90_s": 69.59055664570703,
+          "maximum_energy_residual_j": 1.0097428457811475e-06,
+          "largest_water_outlet_change_k": 0.18401603978873027,
+          "largest_pipe_outlet_change_k": 0.239470456837239
+        },
+        {
+          "insulation_radial_cells": 8,
+          "water_outlet_rmse_k": 0.4502886095514727,
+          "half_rise_delay_error_s": -1.0158851341807633,
+          "outlet_rise_10_to_90_s": 69.56999249073971,
+          "maximum_energy_residual_j": 8.66682967171073e-07,
+          "largest_water_outlet_change_k": 0.18820722705106618,
+          "largest_pipe_outlet_change_k": 0.24434760603708128
+        }
+      ]
+    },
+    {
+      "experiment": "D",
+      "data_blob": "1e654254855fac16261f618eb76a1aa255c434a6",
+      "samples": 2038,
+      "comparison": [
+        {
+          "insulation_radial_cells": 0,
+          "water_outlet_rmse_k": 0.11432343581760568,
+          "half_rise_delay_error_s": 40.620169054166354,
+          "outlet_rise_10_to_90_s": 4447.125297143256,
+          "maximum_energy_residual_j": 0.00024109426885843277,
+          "largest_water_outlet_change_k": 0.0,
+          "largest_pipe_outlet_change_k": 0.0
+        },
+        {
+          "insulation_radial_cells": 4,
+          "water_outlet_rmse_k": 0.1203641429809094,
+          "half_rise_delay_error_s": 43.44718713002271,
+          "outlet_rise_10_to_90_s": 4448.268341706902,
+          "maximum_energy_residual_j": 0.0002181994786951691,
+          "largest_water_outlet_change_k": 0.017028179034866753,
+          "largest_pipe_outlet_change_k": 0.02229796387479155
+        }
+      ]
+    }
+  ]
+}

@@ -342,6 +342,8 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         if not isinstance(raw, dict) or raw.keys() - {
             "heat_transfer_coefficient_w_m2_k", "emissivity", "surroundings_temperature_k",
             "insulation_thickness_m", "insulation_conductivity_w_m_k",
+            "insulation_volumetric_heat_capacity_j_m3_k", "insulation_radial_cells",
+            "convection_model", "ambient_air_pressure_pa",
         }:
             raise InputError("Supply heater exterior convection, radiation and optional insulation as an object.", field="heater_exterior")
         exterior = kit_heater.KITHeaterExterior(**raw)
@@ -402,23 +404,25 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
         geometry = kit_water_rig.kit_water_geometry(nickel_dimensions)
         required_stage = {"time_s", "inlet_temperature_k", "mass_flow_kg_s"}
         stage_fields = (required_stage | {"heater_powers_w"}, required_stage | {"heater_powers_by_piece_w"})
+        exterior_stage_fields = {"heater_air_temperature_k", "heater_radiating_temperature_k"}
         for row in raw:
-            if not isinstance(row, dict) or row.keys() not in stage_fields:
+            if not isinstance(row, dict) or row.keys() - exterior_stage_fields not in stage_fields:
                 raise InputError("Each stage needs time, inlet temperature, mass flow and one heater power allocation.",
                                  field="stages")
             stage_inputs = (row["time_s"], row["inlet_temperature_k"], row["mass_flow_kg_s"])
+            exterior_inputs = {name: row[name] for name in row.keys() & exterior_stage_fields}
             if "heater_powers_by_piece_w" in row:
                 pieces = row["heater_powers_by_piece_w"]
                 if not isinstance(pieces, list) or any(not isinstance(piece, list) for piece in pieces):
                     raise InputError("Heater piece powers must contain two rows.", field="heater_powers_by_piece_w")
                 stages.append(kit_water_transient.KITTransientStage(
-                    *stage_inputs, heater_powers_by_piece_w=tuple(tuple(piece) for piece in pieces),
+                    *stage_inputs, heater_powers_by_piece_w=tuple(tuple(piece) for piece in pieces), **exterior_inputs,
                 ))
             else:
                 if not isinstance(row["heater_powers_w"], list):
                     raise InputError("Specify six heater powers.", field="heater_powers_w")
                 fluxes = kit_water_rig.kit_heater_fluxes_from_power(row["heater_powers_w"], geometry=geometry)
-                stages.append(kit_water_transient.KITTransientStage(*stage_inputs, fluxes))
+                stages.append(kit_water_transient.KITTransientStage(*stage_inputs, fluxes, **exterior_inputs))
     else:
         inlet = _positive(payload, "inlet_temperature_k", 291.0)
         flow = _positive(payload, "mass_flow_kg_s", 0.12)
@@ -461,6 +465,52 @@ def kit_water_transient_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean(asdict(result))
 
 
+def _kit_pressure_section_options(options: dict[str, Any], field: str) -> dict[str, Any]:
+    parsed = dict(options)
+    if "wall_creep_terms" not in parsed:
+        return parsed
+    terms = parsed["wall_creep_terms"]
+    field = f"{field}.wall_creep_terms"
+    if not isinstance(terms, list) or len(terms) > 4:
+        raise InputError("Supply up to four wall creep terms per section.", field=field)
+    required = {"area_compliance_m2_pa", "retardation_time_s"}
+    result: list[kit_pressure_sensor.KITPressureWallCreepTerm] = []
+    for term in terms:
+        if not isinstance(term, dict) or term.keys() != required:
+            raise InputError("Supply the area compliance and retardation time of each wall creep term.", field=field)
+        result.append(kit_pressure_sensor.KITPressureWallCreepTerm(**term))
+    parsed["wall_creep_terms"] = tuple(result)
+    return parsed
+
+
+def _kit_pressure_impulse_leg(options: object, field: str) -> kit_pressure_sensor.KITPressureImpulseLine:
+    required = {"length_m", "inner_diameter_m"}
+    section_optional = {"effective_wave_speed_m_s", "wall_thickness_m", "wall_youngs_modulus_pa", "axial_cells",
+                        "instantaneous_wall_area_compliance_m2_pa", "wall_creep_terms", "liquid_temperature_k", "elevation_change_m"}
+    section_fields = ("upstream_sections", "downstream_sections")
+    optional = {
+        *section_optional, *section_fields, "terminal_liquid_volume_m3",
+        "diaphragm_compliance_m3_pa", "trapped_gas_volume_m3", "gas_compression_exponent", "viscous_radial_modes",
+    }
+    if not isinstance(options, dict) or not required <= options.keys() or options.keys() - required - optional:
+        raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.", field=field)
+    geometry = _kit_pressure_section_options(options, field)
+    for name in section_fields:
+        if name not in geometry:
+            continue
+        rows = geometry[name]
+        if not isinstance(rows, list) or len(rows) > 39:
+            raise InputError("Supply a list of impulse-line section objects.", field=f"{field}.{name}")
+        sections: list[kit_pressure_sensor.KITPressureLineSection] = []
+        for row in rows:
+            if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - section_optional:
+                raise InputError("Supply section length and diameter with optional wall properties and axial cells.",
+                                 field=f"{field}.{name}")
+            sections.append(kit_pressure_sensor.KITPressureLineSection(**_kit_pressure_section_options(row, f"{field}.{name}")))
+        geometry[name] = tuple(sections)
+    return kit_pressure_sensor.KITPressureImpulseLine(**geometry)
+
+
 def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Drive the electric KIT model with recorded inputs and return channel residuals."""
     formats = {"samples", "telemetry_csv"} & payload.keys()
@@ -493,6 +543,17 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Use time_constant_s and optional initial_temperature_k, mount_conductance_fraction and mount_temperature_k.",
                              field="temperature_sensor_response")
         responses[channel] = kit_water_replay.KITTemperatureSensorResponse(**response)
+    exterior_probes = {}
+    if "heater_exterior_probes" in payload:
+        locations = payload["heater_exterior_probes"]
+        if not isinstance(locations, dict):
+            raise InputError("Supply exterior probe locations keyed by probe identifier.", field="heater_exterior_probes")
+        for name, location in locations.items():
+            if (not isinstance(location, dict)
+                    or location.keys() != {"piece", "sector", "from_piece_upstream_face_m"}):
+                raise InputError("Specify the piece, sector and distance from the piece's upstream face.",
+                                 field="heater_exterior_probes")
+            exterior_probes[name] = kit_heater.KITHeaterExteriorProbe(**location)
     pressure_response = payload.get("pressure_sensor_response")
     if pressure_response is not None and not isinstance(pressure_response, dict):
         raise InputError("pressure_sensor_response must be an object keyed by channel.", field="pressure_sensor_response")
@@ -507,18 +568,21 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
     line_options = payload.get("pressure_impulse_line")
     if line_options is not None and not isinstance(line_options, dict):
         raise InputError("pressure_impulse_line must be an object keyed by channel.", field="pressure_impulse_line")
-    pressure_lines = {}
-    line_required = {"length_m", "inner_diameter_m"}
-    line_optional = {
-        "liquid_temperature_k", "effective_wave_speed_m_s", "terminal_liquid_volume_m3", "diaphragm_compliance_m3_pa",
-        "trapped_gas_volume_m3", "gas_compression_exponent", "axial_cells",
-        "wall_thickness_m", "wall_youngs_modulus_pa",
-    }
+    pressure_lines: dict[str, kit_pressure_sensor.KITPressureImpulseLine | kit_pressure_sensor.KITPressureImpulseLinePair] = {}
+    pair_fields = {"upstream", "downstream"}
     for channel, options in (line_options or {}).items():
-        if not isinstance(options, dict) or not line_required <= options.keys() or options.keys() - line_required - line_optional:
-            raise InputError("Supply impulse-line length and diameter with optional liquid and terminal properties.",
-                             field="pressure_impulse_line")
-        pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLine(**options)
+        if isinstance(options, dict) and pair_fields & options.keys():
+            if not pair_fields <= options.keys() or options.keys() - pair_fields - {"diaphragm_compliance_m3_pa", "terminal_gas_model"}:
+                raise InputError("Supply upstream and downstream line geometries with optional shared diaphragm and gas settings.",
+                                 field="pressure_impulse_line")
+            pressure_lines[channel] = kit_pressure_sensor.KITPressureImpulseLinePair(
+                _kit_pressure_impulse_leg(options["upstream"], "pressure_impulse_line.upstream"),
+                _kit_pressure_impulse_leg(options["downstream"], "pressure_impulse_line.downstream"),
+                options.get("diaphragm_compliance_m3_pa", 0.0),
+                options.get("terminal_gas_model", "linearized"),
+            )
+        else:
+            pressure_lines[channel] = _kit_pressure_impulse_leg(options, "pressure_impulse_line")
     mixer = None
     if "outlet_mixer" in payload:
         raw = payload["outlet_mixer"]
@@ -537,6 +601,7 @@ def kit_water_replay_route(payload: dict[str, Any]) -> dict[str, Any]:
         maximum_calorimetry_gap_s=_positive(payload, "maximum_calorimetry_gap_s", 0.0) if "maximum_calorimetry_gap_s" in payload else None,
         clock_offsets_s=clock_offsets,
         temperature_sensor_response=responses,
+        heater_exterior_probes=exterior_probes,
         pressure_sensor_response=pressure_responses,
         pressure_impulse_line=pressure_lines,
         maximum_input_hold_s=_positive(payload, "maximum_input_hold_s", 0.0) if "maximum_input_hold_s" in payload else None,

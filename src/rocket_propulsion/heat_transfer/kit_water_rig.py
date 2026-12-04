@@ -17,13 +17,20 @@ from rocket_propulsion.thermodynamics.real_fluids import (
     wall_fluid_isobar,
 )
 
-from .annular_wall import AnnularWallPoint, LinearWallConductivity, SectorHeatedWall
+from .annular_wall import (
+    AnnularWallFrequencyResponse,
+    AnnularWallPoint,
+    LinearWallConductivity,
+    SectorHeatedWall,
+    annular_wall_frequency_response,
+)
 from .convection import colebrook_friction_factor, laminar_darcy_friction_factor
 from .wall_tube import TubeBulkState, TubeHeatFlux, TubeWallStation, WallTubeResult, solve_wall_tube
 
 KIT_SOURCE = "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
 KIT_DATA = "https://doi.org/10.35097/1421"
 _KIT_CONDUCTIVITY = LinearWallConductivity(94.651, -0.065, (283.15, 333.15))
+_NICKEL_VOLUMETRIC_HEAT_CAPACITY = 8890.0 * 456.0  # Special Metals Nickel 201, Table 29.
 KIT_CALIBRATED_ANGULAR_MIXING_RATIO = 0.38
 KIT_BUOYANCY_GAIN = 8.0
 _REGIME_REYNOLDS = (3100.0, 4000.0, 5000.0, 6000.0, 7000.0, 8000.0, 9000.0, 10000.0, 11000.0, 11700.0)
@@ -96,6 +103,27 @@ class KITGeometry:
     @property
     def sector_reference_area_m2(self) -> float:
         return pi * self.inner_diameter_m * self.effective_heated_length_m / 6.0
+
+    def thermocouple_wall_response(
+        self, wall_temperature_k: float, frequency_hz: float, *, angular_order: int = 0,
+        axial_wavenumber_rad_m: float = 0.0, outside_heat_transfer_w_m2_k: float = 0.0, radial_cells: int = 128,
+    ) -> AnnularWallFrequencyResponse:
+        """Conductive transfer from the bore to the drawn thermocouple junction.
+
+        Use the local nickel temperature to evaluate the fitted conductivity.
+        The result represents conduction to the junction depth in homogeneous
+        nickel. It excludes the junction electronics and disturbance by its bore.
+        """
+        temperature = real(wall_temperature_k, "wall_temperature_k")
+        if temperature <= 0.0:
+            raise InputError("Use a positive wall temperature.", field="wall_temperature_k")
+        conductivity, _ = _KIT_CONDUCTIVITY.at_temperature(temperature)
+        return annular_wall_frequency_response(
+            self.inner_diameter_m / 2.0, self.wall_thickness_m, conductivity, _NICKEL_VOLUMETRIC_HEAT_CAPACITY,
+            frequency_hz, sample_depth_m=self.nominal_thermocouple_depth_from_inner_m, angular_order=angular_order,
+            axial_wavenumber_rad_m=axial_wavenumber_rad_m, outside_heat_transfer_w_m2_k=outside_heat_transfer_w_m2_k,
+            radial_cells=radial_cells,
+        )
 
 def kit_water_geometry(nickel_dimensions: KITNickelDimensions | None = None) -> KITGeometry:
     """Return the drawn rig, optionally replacing diameters at a fixed outer drilling depth."""
@@ -283,6 +311,13 @@ class KITPressureReduction:
     nickel_only_reduced_differential_pa: float
     stainless_straight_subtraction_pa: float | None
     predicted_reduced_tap_differential_pa: float | None
+
+
+def _pressure_reduction_subtraction(reduction: KITPressureReduction, *, include_stainless: bool) -> float:
+    if not include_stainless:
+        return reduction.nickel_straight_subtraction_pa
+    assert reduction.stainless_straight_subtraction_pa is not None
+    return reduction.nickel_straight_subtraction_pa + reduction.stainless_straight_subtraction_pa
 
 
 def _straight_pipe_loss(properties: WallFluidProperties, diameter: float, length: float, roughness: float,

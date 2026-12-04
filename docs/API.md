@@ -558,7 +558,16 @@ to predict the temperature and energy balance at the post-mixer probes.
 KIT replay accepts `pressure_impulse_line` keyed by raw or reduced tap
 channel. The shared length and inner diameter configure the matched
 water-filled lines. Optional wall and terminal properties characterize
-pressure transmission to the detector.
+pressure transmission to the detector. `viscous_radial_modes` resolves
+frequency-dependent laminar wall shear. Optional `upstream_sections` and
+`downstream_sections` describe serial changes in bore and wall stiffness.
+`wall_creep_terms` adds independently measured retarded wall compliance.
+For unequal legs, provide `upstream` and `downstream` line objects and
+record `pressure.upstream_tap_absolute_pa` as a replay input.
+Use `elevation_change_m` and optional section temperatures to account
+for the hydrostatic head at each sensor port.
+Set `terminal_gas_model="polytropic"` on a pressure-line pair to evolve
+trapped gas compliance with each port's absolute pressure.
 [Matched impulse-line geometry](KIT_WATER_REPLAY.md#matched-impulse-line-geometry)
 
 For KIT electrical heating, supply either `heater_contact_resistance_m2_k_w`
@@ -604,9 +613,31 @@ Both electrical routes accept `heater_exterior` with a film coefficient
 `heat_transfer_coefficient_w_m2_k`, surface `emissivity`, optional
 `surroundings_temperature_k`, and optional
 `insulation_thickness_m` paired with `insulation_conductivity_w_m_k`.
+Add positive `insulation_volumetric_heat_capacity_j_m3_k` to resolve
+transient heat storage in the installed insulation. This is density
+times specific heat. Set `insulation_radial_cells` from 1 to 32
+to control the mesh. It defaults to 4 when heat capacity is supplied.
+Set `convection_model` to `still_air_horizontal_cylinder` to calculate
+convection from the drawn outside diameter and the current mean surface
+temperature of each axial ring. This model accepts an optional absolute
+`ambient_air_pressure_pa` and uses 101325 Pa by default. Choose either
+this model or a prescribed `heat_transfer_coefficient_w_m2_k`.
 The exterior closure replaces the lumped
 `heater_ambient_conductance_per_sector_w_k`. Use `ambient_temperature_k`
 for the air temperature. [Exterior heat balance](KIT_WATER_RIG.md#heater-exterior-heat-transfer)
+
+An electrical transient stage can override the exterior air and radiating
+temperatures with `heater_air_temperature_k` and
+`heater_radiating_temperature_k`. Replay accepts the corresponding recorded
+channels `heater.exterior.air_temperature_k` and
+`heater.exterior.radiating_temperature_k`.
+[Heater surroundings and timestamps](KIT_WATER_REPLAY.md#recorded-heater-surroundings)
+
+Replay also accepts `heater_exterior_probes`, an object keyed by probe
+identifier. Each location defines `piece` (1–2), `sector` (1–6) and
+`from_piece_upstream_face_m`. The corresponding temperature channel is
+`heater.exterior.<id>.temperature_k`.
+[Exterior probe and logging contract](KIT_WATER_REPLAY.md#exterior-surface-probes)
 
 An electrical transient stage accepts six `heater_powers_w` or
 `heater_powers_by_piece_w`, which contains two rows of six watt values.

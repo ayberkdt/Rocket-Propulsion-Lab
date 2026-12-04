@@ -1,0 +1,278 @@
+{
+  "source": {
+    "url": "https://hdl.handle.net/2263/50858",
+    "sha256": "80baa9726d9bf709c078849391a5ba7708e16f50325fd8dadc5ce765dda1fd12",
+    "printed_page": 36,
+    "pdf_page": 46,
+    "pressure_tap_span_m": 4.1,
+    "cooled_span_m": 3.75,
+    "outer_surface_boundary": "cooled_by_annulus",
+    "reported_absolute_roughness_m": 9.87e-08
+  },
+  "panels": [
+    {
+      "figure": 5,
+      "inner_diameter_m": 0.00829,
+      "observations": [
+        {
+          "reynolds": 11889,
+          "experimental_darcy_factor": 0.0309032,
+          "plotted_lower": 0.0295216,
+          "plotted_upper": 0.0322847
+        },
+        {
+          "reynolds": 23037,
+          "experimental_darcy_factor": 0.0256662,
+          "plotted_lower": 0.025142,
+          "plotted_upper": 0.0261904
+        },
+        {
+          "reynolds": 31630,
+          "experimental_darcy_factor": 0.0235351,
+          "plotted_lower": 0.0231971,
+          "plotted_upper": 0.023878
+        },
+        {
+          "reynolds": 40741,
+          "experimental_darcy_factor": 0.0220311,
+          "plotted_lower": 0.0215511,
+          "plotted_upper": 0.0225064
+        },
+        {
+          "reynolds": 51259,
+          "experimental_darcy_factor": 0.0208211,
+          "plotted_lower": 0.0204929,
+          "plotted_upper": 0.0211494
+        },
+        {
+          "reynolds": 61481,
+          "experimental_darcy_factor": 0.0199638,
+          "plotted_lower": 0.0197237,
+          "plotted_upper": 0.0202088
+        },
+        {
+          "reynolds": 71259,
+          "experimental_darcy_factor": 0.0193563,
+          "plotted_lower": 0.0191603,
+          "plotted_upper": 0.0195523
+        },
+        {
+          "reynolds": 81592,
+          "experimental_darcy_factor": 0.0188419,
+          "plotted_lower": 0.0186852,
+          "plotted_upper": 0.0190036
+        },
+        {
+          "reynolds": 91667,
+          "experimental_darcy_factor": 0.0184255,
+          "plotted_lower": 0.0182932,
+          "plotted_upper": 0.0185579
+        },
+        {
+          "reynolds": 102593,
+          "experimental_darcy_factor": 0.0176565,
+          "plotted_lower": 0.0175437,
+          "plotted_upper": 0.0177691
+        },
+        {
+          "reynolds": 116963,
+          "experimental_darcy_factor": 0.0171714,
+          "plotted_lower": 0.0164856,
+          "plotted_upper": 0.0178523
+        },
+        {
+          "reynolds": 122815,
+          "experimental_darcy_factor": 0.0169901,
+          "plotted_lower": 0.0163434,
+          "plotted_upper": 0.0176368
+        },
+        {
+          "reynolds": 135111,
+          "experimental_darcy_factor": 0.0166423,
+          "plotted_lower": 0.0160643,
+          "plotted_upper": 0.0172204
+        },
+        {
+          "reynolds": 144037,
+          "experimental_darcy_factor": 0.0164268,
+          "plotted_lower": 0.0158879,
+          "plotted_upper": 0.0169608
+        },
+        {
+          "reynolds": 154925,
+          "experimental_darcy_factor": 0.0161476,
+          "plotted_lower": 0.0156577,
+          "plotted_upper": 0.0166423
+        },
+        {
+          "reynolds": 163852,
+          "experimental_darcy_factor": 0.0159369,
+          "plotted_lower": 0.0154763,
+          "plotted_upper": 0.0163974
+        },
+        {
+          "reynolds": 173703,
+          "experimental_darcy_factor": 0.0157115,
+          "plotted_lower": 0.0152853,
+          "plotted_upper": 0.0161377
+        },
+        {
+          "reynolds": 182592,
+          "experimental_darcy_factor": 0.0155155,
+          "plotted_lower": 0.0151139,
+          "plotted_upper": 0.0159173
+        },
+        {
+          "reynolds": 194296,
+          "experimental_darcy_factor": 0.0153098,
+          "plotted_lower": 0.0149375,
+          "plotted_upper": 0.0156772
+        },
+        {
+          "reynolds": 207444,
+          "experimental_darcy_factor": 0.0150796,
+          "plotted_lower": 0.0147415,
+          "plotted_upper": 0.0154176
+        }
+      ]
+    },
+    {
+      "figure": 6,
+      "inner_diameter_m": 0.01422,
+      "observations": [
+        {
+          "reynolds": 10584,
+          "experimental_darcy_factor": 0.0310039,
+          "plotted_lower": 0.0250376,
+          "plotted_upper": 0.0369755
+        },
+        {
+          "reynolds": 20373,
+          "experimental_darcy_factor": 0.026431,
+          "plotted_lower": 0.0247095,
+          "plotted_upper": 0.028158
+        },
+        {
+          "reynolds": 30318,
+          "experimental_darcy_factor": 0.0238326,
+          "plotted_lower": 0.0229879,
+          "plotted_upper": 0.0246718
+        },
+        {
+          "reynolds": 40573,
+          "experimental_darcy_factor": 0.0221594,
+          "plotted_lower": 0.0216644,
+          "plotted_upper": 0.0226544
+        },
+        {
+          "reynolds": 50713,
+          "experimental_darcy_factor": 0.0209542,
+          "plotted_lower": 0.0206207,
+          "plotted_upper": 0.0212825
+        },
+        {
+          "reynolds": 59955,
+          "experimental_darcy_factor": 0.0201635,
+          "plotted_lower": 0.019916,
+          "plotted_upper": 0.0204056
+        },
+        {
+          "reynolds": 70836,
+          "experimental_darcy_factor": 0.0193726,
+          "plotted_lower": 0.0191897,
+          "plotted_upper": 0.0195555
+        },
+        {
+          "reynolds": 81170,
+          "experimental_darcy_factor": 0.0187755,
+          "plotted_lower": 0.0186303,
+          "plotted_upper": 0.0189207
+        },
+        {
+          "reynolds": 90217,
+          "experimental_darcy_factor": 0.0182859,
+          "plotted_lower": 0.0181729,
+          "plotted_upper": 0.0183988
+        },
+        {
+          "reynolds": 103009,
+          "experimental_darcy_factor": 0.01799,
+          "plotted_lower": 0.0174467,
+          "plotted_upper": 0.0185387
+        },
+        {
+          "reynolds": 114630,
+          "experimental_darcy_factor": 0.0174197,
+          "plotted_lower": 0.016941,
+          "plotted_upper": 0.0178932
+        },
+        {
+          "reynolds": 122897,
+          "experimental_darcy_factor": 0.0170485,
+          "plotted_lower": 0.0166235,
+          "plotted_upper": 0.0174789
+        },
+        {
+          "reynolds": 131282,
+          "experimental_darcy_factor": 0.0167526,
+          "plotted_lower": 0.0163599,
+          "plotted_upper": 0.0171454
+        },
+        {
+          "reynolds": 142357,
+          "experimental_darcy_factor": 0.0164406,
+          "plotted_lower": 0.0160909,
+          "plotted_upper": 0.0167902
+        },
+        {
+          "reynolds": 151366,
+          "experimental_darcy_factor": 0.0161878,
+          "plotted_lower": 0.0158757,
+          "plotted_upper": 0.0164998
+        },
+        {
+          "reynolds": 164585,
+          "experimental_darcy_factor": 0.0158541,
+          "plotted_lower": 0.0155691,
+          "plotted_upper": 0.0161447
+        },
+        {
+          "reynolds": 172502,
+          "experimental_darcy_factor": 0.0157144,
+          "plotted_lower": 0.0154454,
+          "plotted_upper": 0.0159833
+        },
+        {
+          "reynolds": 183538,
+          "experimental_darcy_factor": 0.0155153,
+          "plotted_lower": 0.0152624,
+          "plotted_upper": 0.0157627
+        },
+        {
+          "reynolds": 193989,
+          "experimental_darcy_factor": 0.0153377,
+          "plotted_lower": 0.0151064,
+          "plotted_upper": 0.0155637
+        },
+        {
+          "reynolds": 204012,
+          "experimental_darcy_factor": 0.0151763,
+          "plotted_lower": 0.0149612,
+          "plotted_upper": 0.0153916
+        },
+        {
+          "reynolds": 210875,
+          "experimental_darcy_factor": 0.0150796,
+          "plotted_lower": 0.014875,
+          "plotted_upper": 0.015284
+        },
+        {
+          "reynolds": 218246,
+          "experimental_darcy_factor": 0.0149989,
+          "plotted_lower": 0.0147998,
+          "plotted_upper": 0.0151925
+        }
+      ]
+    }
+  ]
+}

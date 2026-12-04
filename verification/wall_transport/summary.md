@@ -2,7 +2,7 @@
 
 ## NIST off-grid checks
 
-The comparison uses 81 states outside the tabulated grid.
+The comparison uses 86 states outside the tabulated grid.
 
 | Fluid | Density max error | Enthalpy | Heat capacity | Viscosity | Conductivity | Sound speed |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

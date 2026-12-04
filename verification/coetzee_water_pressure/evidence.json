@@ -1,0 +1,702 @@
+{
+  "source": {
+    "url": "https://hdl.handle.net/2263/50858",
+    "sha256": "80baa9726d9bf709c078849391a5ba7708e16f50325fd8dadc5ce765dda1fd12",
+    "printed_page": 36,
+    "pdf_page": 46,
+    "pressure_tap_span_m": 4.1,
+    "cooled_span_m": 3.75,
+    "outer_surface_boundary": "cooled_by_annulus",
+    "reported_absolute_roughness_m": 9.87e-08
+  },
+  "kit_high_reynolds_range": [
+    30080.299306599904,
+    42343.11881499058
+  ],
+  "observations": [
+    {
+      "reynolds": 11889,
+      "experimental_darcy_factor": 0.0309032,
+      "plotted_lower": 0.0295216,
+      "plotted_upper": 0.0322847,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.029966131049977814,
+        "blasius": 0.030300524282816033,
+        "colebrook_smooth": 0.029512877255671924,
+        "colebrook_reported_roughness": 0.029532881268075618
+      }
+    },
+    {
+      "reynolds": 23037,
+      "experimental_darcy_factor": 0.0256662,
+      "plotted_lower": 0.025142,
+      "plotted_upper": 0.0261904,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.025198341565066524,
+        "blasius": 0.02568206815972688,
+        "colebrook_smooth": 0.025007723722810543,
+        "colebrook_reported_roughness": 0.025035831191544303
+      }
+    },
+    {
+      "reynolds": 31630,
+      "experimental_darcy_factor": 0.0235351,
+      "plotted_lower": 0.0231971,
+      "plotted_upper": 0.023878,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": true,
+      "predictions": {
+        "filonenko": 0.023307380195386442,
+        "blasius": 0.023725298042975348,
+        "colebrook_smooth": 0.023193651711294318,
+        "colebrook_reported_roughness": 0.0232269842876021
+      }
+    },
+    {
+      "reynolds": 40741,
+      "experimental_darcy_factor": 0.0220311,
+      "plotted_lower": 0.0215511,
+      "plotted_upper": 0.0225064,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": true,
+      "predictions": {
+        "filonenko": 0.021946198273877143,
+        "blasius": 0.02227042749410417,
+        "colebrook_smooth": 0.021878269062059256,
+        "colebrook_reported_roughness": 0.02191658538991135
+      }
+    },
+    {
+      "reynolds": 51259,
+      "experimental_darcy_factor": 0.0208211,
+      "plotted_lower": 0.0204929,
+      "plotted_upper": 0.0211494,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.020811829232480115,
+        "blasius": 0.02102780507347795,
+        "colebrook_smooth": 0.02077600749071718,
+        "colebrook_reported_roughness": 0.020819587950523986
+      }
+    },
+    {
+      "reynolds": 61481,
+      "experimental_darcy_factor": 0.0199638,
+      "plotted_lower": 0.0197237,
+      "plotted_upper": 0.0202088,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.019974903434425102,
+        "blasius": 0.020093298874505956,
+        "colebrook_smooth": 0.019959269431983284,
+        "colebrook_reported_roughness": 0.020007597803058778
+      }
+    },
+    {
+      "reynolds": 71259,
+      "experimental_darcy_factor": 0.0193563,
+      "plotted_lower": 0.0191603,
+      "plotted_upper": 0.0195523,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.019332157172142185,
+        "blasius": 0.019365403211402333,
+        "colebrook_smooth": 0.019330027528673827,
+        "colebrook_reported_roughness": 0.019382635846041035
+      }
+    },
+    {
+      "reynolds": 81592,
+      "experimental_darcy_factor": 0.0188419,
+      "plotted_lower": 0.0186852,
+      "plotted_upper": 0.0190036,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01876936760407057,
+        "blasius": 0.018720807609666875,
+        "colebrook_smooth": 0.018777648646905374,
+        "colebrook_reported_roughness": 0.01883455585950383
+      }
+    },
+    {
+      "reynolds": 91667,
+      "experimental_darcy_factor": 0.0184255,
+      "plotted_lower": 0.0182932,
+      "plotted_upper": 0.0185579,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01830487794370751,
+        "blasius": 0.018183740302673414,
+        "colebrook_smooth": 0.018320765477774403,
+        "colebrook_reported_roughness": 0.018381680204958714
+      }
+    },
+    {
+      "reynolds": 102593,
+      "experimental_darcy_factor": 0.0176565,
+      "plotted_lower": 0.0175437,
+      "plotted_upper": 0.0177691,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.017871853722309157,
+        "blasius": null,
+        "colebrook_smooth": 0.017894036361611517,
+        "colebrook_reported_roughness": 0.01795912367158105
+      }
+    },
+    {
+      "reynolds": 116963,
+      "experimental_darcy_factor": 0.0171714,
+      "plotted_lower": 0.0164856,
+      "plotted_upper": 0.0178523,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.017386842867088602,
+        "blasius": null,
+        "colebrook_smooth": 0.01741517257426791,
+        "colebrook_reported_roughness": 0.017485515305567845
+      }
+    },
+    {
+      "reynolds": 122815,
+      "experimental_darcy_factor": 0.0169901,
+      "plotted_lower": 0.0163434,
+      "plotted_upper": 0.0176368,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01721124345519419,
+        "blasius": null,
+        "colebrook_smooth": 0.017241565119183594,
+        "colebrook_reported_roughness": 0.017313981889895844
+      }
+    },
+    {
+      "reynolds": 135111,
+      "experimental_darcy_factor": 0.0166423,
+      "plotted_lower": 0.0160643,
+      "plotted_upper": 0.0172204,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.016875642311502775,
+        "blasius": null,
+        "colebrook_smooth": 0.016909428181357048,
+        "colebrook_reported_roughness": 0.01698609288909502
+      }
+    },
+    {
+      "reynolds": 144037,
+      "experimental_darcy_factor": 0.0164268,
+      "plotted_lower": 0.0158879,
+      "plotted_upper": 0.0169608,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01665610227659028,
+        "blasius": null,
+        "colebrook_smooth": 0.016691912330137806,
+        "colebrook_reported_roughness": 0.016771575929194427
+      }
+    },
+    {
+      "reynolds": 154925,
+      "experimental_darcy_factor": 0.0161476,
+      "plotted_lower": 0.0156577,
+      "plotted_upper": 0.0166423,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01641120815421759,
+        "blasius": null,
+        "colebrook_smooth": 0.016449051951729875,
+        "colebrook_reported_roughness": 0.016532286774989143
+      }
+    },
+    {
+      "reynolds": 163852,
+      "experimental_darcy_factor": 0.0159369,
+      "plotted_lower": 0.0154763,
+      "plotted_upper": 0.0163974,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01622658957549593,
+        "blasius": null,
+        "colebrook_smooth": 0.016265811209879633,
+        "colebrook_reported_roughness": 0.016351908858113395
+      }
+    },
+    {
+      "reynolds": 173703,
+      "experimental_darcy_factor": 0.0157115,
+      "plotted_lower": 0.0152853,
+      "plotted_upper": 0.0161377,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.016037486180106135,
+        "blasius": null,
+        "colebrook_smooth": 0.016077981535416352,
+        "colebrook_reported_roughness": 0.01616717572451424
+      }
+    },
+    {
+      "reynolds": 182592,
+      "experimental_darcy_factor": 0.0155155,
+      "plotted_lower": 0.0151139,
+      "plotted_upper": 0.0159173,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015878445379817505,
+        "blasius": null,
+        "colebrook_smooth": 0.0159199047791015,
+        "colebrook_reported_roughness": 0.016011840802793376
+      }
+    },
+    {
+      "reynolds": 194296,
+      "experimental_darcy_factor": 0.0153098,
+      "plotted_lower": 0.0149375,
+      "plotted_upper": 0.0156772,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015683742361385977,
+        "blasius": null,
+        "colebrook_smooth": 0.015726249440780802,
+        "colebrook_reported_roughness": 0.015821725547490027
+      }
+    },
+    {
+      "reynolds": 207444,
+      "experimental_darcy_factor": 0.0150796,
+      "plotted_lower": 0.0147415,
+      "plotted_upper": 0.0154176,
+      "inner_diameter_m": 0.00829,
+      "figure": 5,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015482391489584791,
+        "blasius": null,
+        "colebrook_smooth": 0.015525829552175916,
+        "colebrook_reported_roughness": 0.01562519490508823
+      }
+    },
+    {
+      "reynolds": 10584,
+      "experimental_darcy_factor": 0.0310039,
+      "plotted_lower": 0.0250376,
+      "plotted_upper": 0.0369755,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.030942830679028865,
+        "blasius": 0.031194211833407585,
+        "colebrook_smooth": 0.030423651448780984,
+        "colebrook_reported_roughness": 0.030434664672310627
+      }
+    },
+    {
+      "reynolds": 20373,
+      "experimental_darcy_factor": 0.026431,
+      "plotted_lower": 0.0247095,
+      "plotted_upper": 0.028158,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.025993768371782685,
+        "blasius": 0.026483338315733566,
+        "colebrook_smooth": 0.0257661801610721,
+        "colebrook_reported_roughness": 0.025781542963813416
+      }
+    },
+    {
+      "reynolds": 30318,
+      "experimental_darcy_factor": 0.0238326,
+      "plotted_lower": 0.0229879,
+      "plotted_upper": 0.0246718,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": true,
+      "predictions": {
+        "filonenko": 0.02354752191261599,
+        "blasius": 0.023977910657612036,
+        "colebrook_smooth": 0.023424885760000503,
+        "colebrook_reported_roughness": 0.023443885282436287
+      }
+    },
+    {
+      "reynolds": 40573,
+      "experimental_darcy_factor": 0.0221594,
+      "plotted_lower": 0.0216644,
+      "plotted_upper": 0.0226544,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": true,
+      "predictions": {
+        "filonenko": 0.02196745099292894,
+        "blasius": 0.022293445488077893,
+        "colebrook_smooth": 0.021898867819754485,
+        "colebrook_reported_roughness": 0.021921170073470733
+      }
+    },
+    {
+      "reynolds": 50713,
+      "experimental_darcy_factor": 0.0209542,
+      "plotted_lower": 0.0206207,
+      "plotted_upper": 0.0212825,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.020862749770019413,
+        "blasius": 0.021084176793422824,
+        "colebrook_smooth": 0.020825604155642642,
+        "colebrook_reported_roughness": 0.020850879882520046
+      }
+    },
+    {
+      "reynolds": 59955,
+      "experimental_darcy_factor": 0.0201635,
+      "plotted_lower": 0.019916,
+      "plotted_upper": 0.0204056,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.020087546575000153,
+        "blasius": 0.020219952126128992,
+        "colebrook_smooth": 0.02006936751830979,
+        "colebrook_reported_roughness": 0.02009716919347082
+      }
+    },
+    {
+      "reynolds": 70836,
+      "experimental_darcy_factor": 0.0193726,
+      "plotted_lower": 0.0191897,
+      "plotted_upper": 0.0195555,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.019357480771453207,
+        "blasius": 0.01939424901578718,
+        "colebrook_smooth": 0.019354851740925917,
+        "colebrook_reported_roughness": 0.019385453912872733
+      }
+    },
+    {
+      "reynolds": 81170,
+      "experimental_darcy_factor": 0.0187755,
+      "plotted_lower": 0.0186303,
+      "plotted_upper": 0.0189207,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.018790464398908382,
+        "blasius": 0.01874509252117734,
+        "colebrook_smooth": 0.01879837885886405,
+        "colebrook_reported_roughness": 0.01883150145510424
+      }
+    },
+    {
+      "reynolds": 90217,
+      "experimental_darcy_factor": 0.0182859,
+      "plotted_lower": 0.0181729,
+      "plotted_upper": 0.0183988,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.018367461543127683,
+        "blasius": 0.018256367920235085,
+        "colebrook_smooth": 0.01838237588870338,
+        "colebrook_reported_roughness": 0.018417612902871694
+      }
+    },
+    {
+      "reynolds": 103009,
+      "experimental_darcy_factor": 0.01799,
+      "plotted_lower": 0.0174467,
+      "plotted_upper": 0.0185387,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.017856579532117736,
+        "blasius": null,
+        "colebrook_smooth": 0.017878970275981773,
+        "colebrook_reported_roughness": 0.017917073777368165
+      }
+    },
+    {
+      "reynolds": 114630,
+      "experimental_darcy_factor": 0.0174197,
+      "plotted_lower": 0.016941,
+      "plotted_upper": 0.0178932,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01746009502640448,
+        "blasius": null,
+        "colebrook_smooth": 0.01748755718518448,
+        "colebrook_reported_roughness": 0.017528158270441876
+      }
+    },
+    {
+      "reynolds": 122897,
+      "experimental_darcy_factor": 0.0170485,
+      "plotted_lower": 0.0166235,
+      "plotted_upper": 0.0174789,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.017208861264749256,
+        "blasius": null,
+        "colebrook_smooth": 0.01723920910228708,
+        "colebrook_reported_roughness": 0.017281533413351
+      }
+    },
+    {
+      "reynolds": 131282,
+      "experimental_darcy_factor": 0.0167526,
+      "plotted_lower": 0.0163599,
+      "plotted_upper": 0.0171454,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.016975717165530865,
+        "blasius": null,
+        "colebrook_smooth": 0.017008516955018968,
+        "colebrook_reported_roughness": 0.01705254845385751
+      }
+    },
+    {
+      "reynolds": 142357,
+      "experimental_darcy_factor": 0.0164406,
+      "plotted_lower": 0.0160909,
+      "plotted_upper": 0.0167902,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.01669604211462441,
+        "blasius": null,
+        "colebrook_smooth": 0.016731498096307897,
+        "colebrook_reported_roughness": 0.016777727743185037
+      }
+    },
+    {
+      "reynolds": 151366,
+      "experimental_darcy_factor": 0.0161878,
+      "plotted_lower": 0.0158757,
+      "plotted_upper": 0.0164998,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.016488721224227086,
+        "blasius": null,
+        "colebrook_smooth": 0.0165259467903169,
+        "colebrook_reported_roughness": 0.01657392127761884
+      }
+    },
+    {
+      "reynolds": 164585,
+      "experimental_darcy_factor": 0.0158541,
+      "plotted_lower": 0.0155691,
+      "plotted_upper": 0.0161447,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.016212014309370068,
+        "blasius": null,
+        "colebrook_smooth": 0.016251339058725847,
+        "colebrook_reported_roughness": 0.016301810491120776
+      }
+    },
+    {
+      "reynolds": 172502,
+      "experimental_darcy_factor": 0.0157144,
+      "plotted_lower": 0.0154454,
+      "plotted_upper": 0.0159833,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.0160597851165364,
+        "blasius": null,
+        "colebrook_smooth": 0.016100137490344092,
+        "colebrook_reported_roughness": 0.016152071378961356
+      }
+    },
+    {
+      "reynolds": 183538,
+      "experimental_darcy_factor": 0.0155153,
+      "plotted_lower": 0.0152624,
+      "plotted_upper": 0.0157627,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015862113008068824,
+        "blasius": null,
+        "colebrook_smooth": 0.015903665885130036,
+        "colebrook_reported_roughness": 0.015957600630902458
+      }
+    },
+    {
+      "reynolds": 193989,
+      "experimental_darcy_factor": 0.0153377,
+      "plotted_lower": 0.0151064,
+      "plotted_upper": 0.0155637,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015688653476026604,
+        "blasius": null,
+        "colebrook_smooth": 0.015731135915584428,
+        "colebrook_reported_roughness": 0.015786927873570913
+      }
+    },
+    {
+      "reynolds": 204012,
+      "experimental_darcy_factor": 0.0151763,
+      "plotted_lower": 0.0149612,
+      "plotted_upper": 0.0153916,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015533321829830275,
+        "blasius": null,
+        "colebrook_smooth": 0.015576538993372899,
+        "colebrook_reported_roughness": 0.01563408029739494
+      }
+    },
+    {
+      "reynolds": 210875,
+      "experimental_darcy_factor": 0.0150796,
+      "plotted_lower": 0.014875,
+      "plotted_upper": 0.015284,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015432555210296716,
+        "blasius": null,
+        "colebrook_smooth": 0.015476199894379929,
+        "colebrook_reported_roughness": 0.015534922158789497
+      }
+    },
+    {
+      "reynolds": 218246,
+      "experimental_darcy_factor": 0.0149989,
+      "plotted_lower": 0.0147998,
+      "plotted_upper": 0.0151925,
+      "inner_diameter_m": 0.01422,
+      "figure": 6,
+      "in_kit_high_range": false,
+      "predictions": {
+        "filonenko": 0.015328953143481278,
+        "blasius": null,
+        "colebrook_smooth": 0.015372997265363496,
+        "colebrook_reported_roughness": 0.01543297343819703
+      }
+    }
+  ],
+  "scores": {
+    "all": {
+      "filonenko": {
+        "observations": 42,
+        "mean_signed_error_percent": 0.6895101342327237,
+        "mean_absolute_error_percent": 1.3068114972086102,
+        "within_plotted_band": 32
+      },
+      "blasius": {
+        "observations": 18,
+        "mean_signed_error_percent": 0.13637868379585322,
+        "mean_absolute_error_percent": 0.6062041165460719,
+        "within_plotted_band": 17
+      },
+      "colebrook_smooth": {
+        "observations": 42,
+        "mean_signed_error_percent": 0.6616798091546083,
+        "mean_absolute_error_percent": 1.5929208755219089,
+        "within_plotted_band": 27
+      },
+      "colebrook_reported_roughness": {
+        "observations": 42,
+        "mean_signed_error_percent": 0.9620611656108138,
+        "mean_absolute_error_percent": 1.782536247352105,
+        "within_plotted_band": 27
+      }
+    },
+    "kit_high_range": {
+      "filonenko": {
+        "observations": 4,
+        "mean_signed_error_percent": -0.8538338483385421,
+        "mean_absolute_error_percent": 0.8538338483385421,
+        "within_plotted_band": 4
+      },
+      "blasius": {
+        "observations": 4,
+        "mean_signed_error_percent": 0.7772728800903128,
+        "mean_absolute_error_percent": 0.7772728800903128,
+        "within_plotted_band": 4
+      },
+      "colebrook_smooth": {
+        "observations": 4,
+        "mean_signed_error_percent": -1.257742563478939,
+        "mean_absolute_error_percent": 1.257742563478939,
+        "within_plotted_band": 3
+      },
+      "colebrook_reported_roughness": {
+        "observations": 4,
+        "mean_signed_error_percent": -1.1337640955954575,
+        "mean_absolute_error_percent": 1.1337640955954575,
+        "within_plotted_band": 4
+      }
+    }
+  }
+}

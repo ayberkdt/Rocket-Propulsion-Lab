@@ -10,7 +10,15 @@ from itertools import pairwise
 from math import log10, pi, sqrt
 
 from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
-from scripts.kit_water_pressure_vv import _condition_on_outlet, _rig
+from scripts.coetzee_water_pressure_vv import verify as verify_coetzee_water_pressure
+from scripts.haine_water_pressure_vv import verify as verify_haine_water_pressure
+from scripts.kit_water_pressure_orientation_vv import _paired_cases
+from scripts.kit_water_pressure_vv import (
+    _condition_on_outlet,
+    _filonenko_wall_viscosity_delta,
+    _pressure_band_witness,
+    _rig,
+)
 from scripts.kit_water_rig_vv import _intersection_of_output_bands, _orientation_pairs
 from scripts.thermal_experiment import (
     Inputs,
@@ -24,9 +32,11 @@ from scripts.water_pipe_ulg_vv import (
     ASSUMPTIONS,
     MODELICA_STEEL_CAPACITY_J_M3_K,
     PAPER_STEEL_CAPACITY_J_M3_K,
+    PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K,
     _disperse_water,
     _front_width,
     _outlet_face_temperature,
+    _RadialInsulation,
     _solve,
     _wall_sensor_holdouts,
     read_experiment,
@@ -34,6 +44,91 @@ from scripts.water_pipe_ulg_vv import (
 
 
 class TestThermalResidualDiagnostics(unittest.TestCase):
+    @unittest.skipUnless(find_spec("numpy"), "The insulation balance requires NumPy")
+    def test_radial_insulation_conserves_transient_and_steady_heat(self) -> None:
+        import numpy as np
+
+        layer = _RadialInsulation.build(np, 0.03, 0.043, 0.04, 5.0, PE_FOAM_VOLUMETRIC_CAPACITY_J_M3_K, 4)
+        ambient = 295.0
+        dt = 2.0
+        steel_surface = np.array([330.0, 280.0])
+        previous = np.full((4, 2), ambient)
+        conductance, effective_ambient, (gain, free) = layer.boundary(np, previous, dt, ambient)
+        temperature = free + gain[:, None] * steel_surface
+        from_steel = conductance * (steel_surface - effective_ambient)
+        to_air = layer.air_link * (temperature[-1] - ambient)
+        storage = layer.capacity @ (temperature - previous) / dt
+        np.testing.assert_allclose(from_steel - to_air, storage, rtol=1e-10, atol=1e-10)
+        self.assertAlmostEqual(float(temperature[-1, 0]), ambient, delta=0.1)
+        steady = layer.initial_temperatures(steel_surface, 0.0, ambient)
+        conductance, effective_ambient, (gain, free) = layer.boundary(np, steady, dt, ambient)
+        np.testing.assert_allclose(free + gain[:, None] * steel_surface, steady, atol=1e-10)
+        np.testing.assert_allclose(conductance * (steel_surface - effective_ambient),
+                                   (steel_surface - ambient) / layer.total_resistance, atol=1e-10)
+
+    def test_pressure_orientation_pairs_require_one_run_per_nominal_condition(self) -> None:
+        top = {"layout": "top", "row": 45, "design_reynolds": 40_000,
+               "nominal_inlet_c": 25.0, "nominal_flux_w_m2": 46_000.0}
+        bottom = {**top, "layout": "bottom", "row": 39}
+        unmatched = {**top, "row": 44, "design_reynolds": 35_000}
+        self.assertEqual(_paired_cases([unmatched, bottom, top]), [((40_000, 25.0, 46_000.0), top, bottom)])
+        with self.assertRaisesRegex(ValueError, "Duplicate top observation"):
+            _paired_cases([top, bottom, {**top, "row": 46}])
+
+    def test_cooled_water_benchmark_covers_the_kit_high_flow_range(self) -> None:
+        report = verify_coetzee_water_pressure()
+        rows = report["observations"]
+        self.assertEqual(Counter(row["figure"] for row in rows), {5: 20, 6: 22})
+        for row in rows:
+            self.assertLess(row["plotted_lower"], row["experimental_darcy_factor"])
+            self.assertGreater(row["plotted_upper"], row["experimental_darcy_factor"])
+        # Appendix B gives numerical values for the first point in the upper panel.
+        self.assertAlmostEqual(rows[0]["reynolds"], 11_905.37, delta=30.0)
+        self.assertAlmostEqual(rows[0]["experimental_darcy_factor"], 0.03090015, delta=1e-5)
+        overlap = [row for row in rows if row["in_kit_high_range"]]
+        self.assertEqual(Counter(row["figure"] for row in overlap), {5: 2, 6: 2})
+        self.assertEqual(report["scores"]["kit_high_range"]["filonenko"]["within_plotted_band"], 4)
+        self.assertEqual(report["scores"]["all"]["blasius"]["observations"], 18)
+
+    def test_independent_heated_water_pressure_benchmark(self) -> None:
+        report = verify_haine_water_pressure(cells=24)
+        self.assertEqual(len(report["runs"]), 26)
+        selected = [run for run in report["runs"] if "predictions" in run]
+        self.assertEqual([run["run"] for run in selected], [2, 3, 4, 13, 14, 15, 17, 18, 19, 20, 22])
+        self.assertAlmostEqual(selected[0]["pressure_drop_pa"], 277.4)
+        for run in selected:
+            with self.subTest(run=run["run"]):
+                result = run["predictions"]["filonenko"]
+                self.assertLess(abs(result["momentum_residual_pa"]), 1e-5)
+                self.assertLess(abs(result["energy_residual_w"]), 0.01)
+                self.assertLess(abs(result["outlet_error_k"]), 0.21)
+        self.assertLess(selected[0]["predictions"]["filonenko"]["pressure_error_pa"], 0.0)
+        self.assertGreater(selected[-1]["predictions"]["filonenko"]["pressure_error_pa"], 0.0)
+        self.assertLess(selected[-1]["predictions"]["filonenko"]["outlet_pressure_pa"], 100_000.0)
+
+    def test_pressure_band_witness_reruns_between_input_samples(self) -> None:
+        def evaluate(inlet: float, flow: float, outlet: float) -> dict:
+            return {
+                "input_offsets_in_expanded_uncertainties": (inlet, flow, outlet),
+                "pressure": 1000.0 + 100.0 * flow + 20.0 * flow * flow + inlet - outlet,
+            }
+
+        samples = [evaluate(-1.0, -1.0, 1.0), evaluate(0.0, 0.0, 0.0), evaluate(1.0, 1.0, -1.0)]
+        witness = _pressure_band_witness(samples, "pressure", 960.0, 1.0, evaluate)
+        self.assertIsNotNone(witness)
+        assert witness is not None
+        offsets = witness["input_offsets_in_expanded_uncertainties"]
+        self.assertTrue(all(-1.0 <= offset <= 1.0 for offset in offsets))
+        self.assertEqual(witness, evaluate(*offsets))
+        self.assertLess(abs(witness["pressure"] - 960.0), 1.0)
+        self.assertIsNone(_pressure_band_witness(samples, "pressure", 800.0, 1.0, evaluate))
+
+    def test_wall_viscosity_pressure_accounting_vanishes_at_zero_heat(self) -> None:
+        isothermal = _rig(293.15, 0.4, "all", 0.0, 12, "filonenko")
+        heated = _rig(293.15, 0.4, "all", 90000.0, 12, "filonenko")
+        self.assertAlmostEqual(_filonenko_wall_viscosity_delta(isothermal), 0.0, delta=1e-8)
+        self.assertLess(_filonenko_wall_viscosity_delta(heated), 0.0)
+
     def test_outlet_conditioning_recovers_the_original_power_for_full_and_half_heating(self) -> None:
         for layout in ("all", "top", "bottom"):
             with self.subTest(layout=layout):

@@ -3,6 +3,131 @@
     {
       "fluid": "water",
       "temperature_k": 281,
+      "pressure_pa": 97500.0,
+      "values": [
+        999.858065033,
+        33091.5757888,
+        4198.96679964,
+        0.00139094675429,
+        0.574179663496,
+        1438.50461923
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.0975&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "db3f23fba0a1fee4ad9429e3a1bbbbf059385cda153fef8bb2590d2bf264954c"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0007105874572088666,
+        "enthalpy_j_kg": 0.0028926265286055575,
+        "cp_j_kg_k": 0.0017364623484450448,
+        "viscosity_pa_s": 0.027096681452620786,
+        "conductivity_w_m_k": 0.0035971844812965337,
+        "sound_speed_m_s": 0.0035322936625115098
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 299,
+      "pressure_pa": 97500.0,
+      "values": [
+        996.824440423,
+        108470.56135,
+        4180.9940226300005,
+        0.000873050650028,
+        0.607895286488,
+        1498.9420056
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.0975&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "db3f23fba0a1fee4ad9429e3a1bbbbf059385cda153fef8bb2590d2bf264954c"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.00047051033360556715,
+        "enthalpy_j_kg": 0.00017084935091116193,
+        "cp_j_kg_k": 0.0005603966992673293,
+        "viscosity_pa_s": 0.015585497553138872,
+        "conductivity_w_m_k": 0.002022754909147828,
+        "sound_speed_m_s": 0.002503531314734797
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 317,
+      "pressure_pa": 97500.0,
+      "values": [
+        990.687869309,
+        183704.57090299999,
+        4179.93911128,
+        0.000608131174327,
+        0.633374593487,
+        1534.833991
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.0975&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "db3f23fba0a1fee4ad9429e3a1bbbbf059385cda153fef8bb2590d2bf264954c"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0003570419967457994,
+        "enthalpy_j_kg": 4.7120629376173895e-05,
+        "cp_j_kg_k": 0.00023383247311770106,
+        "viscosity_pa_s": 0.010258866888612772,
+        "conductivity_w_m_k": 0.0014697513281536345,
+        "sound_speed_m_s": 0.0018689017944772957
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 335,
+      "pressure_pa": 97500.0,
+      "values": [
+        982.232350159,
+        258988.423395,
+        4185.79486392,
+        0.000453295149817,
+        0.652737412831,
+        1551.99556349
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.0975&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "db3f23fba0a1fee4ad9429e3a1bbbbf059385cda153fef8bb2590d2bf264954c"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0002955113929559161,
+        "enthalpy_j_kg": 8.958682282678154e-05,
+        "cp_j_kg_k": 0.0001773157844775497,
+        "viscosity_pa_s": 0.007413114413590272,
+        "conductivity_w_m_k": 0.0012243414951984555,
+        "sound_speed_m_s": 0.0014515656829194867
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 353,
+      "pressure_pa": 97500.0,
+      "values": [
+        971.882116942,
+        334422.713272,
+        4196.648878569999,
+        0.000354714088833,
+        0.666894545451,
+        1554.45535952
+      ],
+      "source": {
+        "url": "https://webbook.nist.gov/cgi/fluid.cgi?Action=Data&Wide=on&ID=C7732185&Type=IsoBar&Digits=12&P=0.0975&TLow=281&THigh=353&TInc=18&RefState=DEF&TUnit=K&PUnit=MPa&DUnit=kg%2Fm3&HUnit=kJ%2Fkg&WUnit=m%2Fs&VisUnit=Pa%2As&STUnit=N%2Fm",
+        "sha256": "db3f23fba0a1fee4ad9429e3a1bbbbf059385cda153fef8bb2590d2bf264954c"
+      },
+      "relative_error_percent": {
+        "density_kg_m3": 0.0002604597003963427,
+        "enthalpy_j_kg": 0.00011220238194109555,
+        "cp_j_kg_k": 0.00020952372368210348,
+        "viscosity_pa_s": 0.0056816451279528835,
+        "conductivity_w_m_k": 0.0010811701114055161,
+        "sound_speed_m_s": 0.0011773720221541772
+      }
+    },
+    {
+      "fluid": "water",
+      "temperature_k": 281,
       "pressure_pa": 175000.0,
       "values": [
         999.895531801,
@@ -2784,9 +2909,9 @@
       "density_kg_m3": 0.0007151353265455462,
       "enthalpy_j_kg": 0.0030219564738587223,
       "cp_j_kg_k": 0.0017542695696537436,
-      "viscosity_pa_s": 0.02709160384366527,
-      "conductivity_w_m_k": 0.0035950423802777465,
-      "sound_speed_m_s": 0.0035313025761318784
+      "viscosity_pa_s": 0.027096681452620786,
+      "conductivity_w_m_k": 0.0035971844812965337,
+      "sound_speed_m_s": 0.0035322936625115098
     },
     "nitrogen": {
       "density_kg_m3": 0.14285779589264802,

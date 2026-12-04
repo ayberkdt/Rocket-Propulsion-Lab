@@ -1,0 +1,303 @@
+{
+  "geometry_source": "https://publikationen.bibliothek.kit.edu/1000171445/153051136",
+  "water_run_source": "https://doi.org/10.35097/1421",
+  "conjugate_channel_reference": "https://doi.org/10.1115/1.1389060",
+  "scope": "Harmonic wall conduction with specified modal inputs and a molecular water half-space comparison",
+  "water_runs": 84,
+  "wall_thickness_m": 0.00125,
+  "junction_depth_m": 0.0008,
+  "short_wave_target_wavelength_plus": 100.0,
+  "comparison_outside_coefficient_w_m2_k": 30000.0,
+  "thermal_activity_ratio_range": [
+    0.09001118106447453,
+    0.09253961476668264
+  ],
+  "diffusivity_adjusted_wall_thickness_range": [
+    4.133490804735459,
+    14.366298713844268
+  ],
+  "response_envelope": {
+    "uniform": [
+      {
+        "frequency_hz": 0.1,
+        "junction_over_bore_amplitude": [
+          0.9997338953524431,
+          0.9997461853883481
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.28374174068243624,
+          0.28716549004259495
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          0.227143969065578,
+          0.2306593318274327
+        ],
+        "radial_refinement_relative_admittance_change": [
+          1.5192829596105115e-07,
+          1.5240411184885335e-07
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          1.0521925553064193e-09,
+          1.1031231483826787e-09
+        ]
+      },
+      {
+        "frequency_hz": 1.0,
+        "junction_over_bore_amplitude": [
+          0.9744001227108628,
+          0.9755397244016625
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.10762878526375981,
+          0.10927431001629881
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          0.21274735003501888,
+          0.21543361515395576
+        ],
+        "radial_refinement_relative_admittance_change": [
+          5.526558574247872e-07,
+          5.644292776031581e-07
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          9.758673857884759e-08,
+          1.0194691035803061e-07
+        ]
+      },
+      {
+        "frequency_hz": 10.0,
+        "junction_over_bore_amplitude": [
+          0.3996318272889486,
+          0.40754057644300107
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.07522156630468123,
+          0.07743533557457147
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          0.00048338533731084876,
+          0.0013504282707028081
+        ],
+        "radial_refinement_relative_admittance_change": [
+          2.4408397900536855e-06,
+          2.460139751126539e-06
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          5.853138969058591e-07,
+          5.971170126684022e-07
+        ]
+      },
+      {
+        "frequency_hz": 100.0,
+        "junction_over_bore_amplitude": [
+          0.033794029000126,
+          0.03508668415252011
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.08203642322687078,
+          0.08415425200979272
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          2.2907638103253358e-05,
+          2.9586081143728737e-05
+        ],
+        "radial_refinement_relative_admittance_change": [
+          7.050898686598914e-06,
+          7.134691457811121e-06
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          2.1002688477267384e-08,
+          2.2061296428566024e-08
+        ]
+      }
+    ],
+    "short_circumferential_wave": [
+      {
+        "frequency_hz": 0.1,
+        "junction_over_bore_amplitude": [
+          0.002090844478934817,
+          0.1918214731222732
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.007813698655750339,
+          0.009383507095328245
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          3.4195872112034384e-07,
+          0.008174152965197662
+        ],
+        "radial_refinement_relative_admittance_change": [
+          5.146995187123082e-09,
+          1.8157411871176563e-08
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          4.423544863740858e-17,
+          1.0428963248543255e-11
+        ]
+      },
+      {
+        "frequency_hz": 1.0,
+        "junction_over_bore_amplitude": [
+          0.002090788131084237,
+          0.19152187442674737
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.008802764697953155,
+          0.02308140123598059
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          3.4183438347859876e-07,
+          0.008112217513892128
+        ],
+        "radial_refinement_relative_admittance_change": [
+          5.146958562795413e-08,
+          1.8141418931690945e-07
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          4.7080395138010545e-15,
+          1.0367719460724345e-09
+        ]
+      },
+      {
+        "frequency_hz": 10.0,
+        "junction_over_bore_amplitude": [
+          0.002085168124142443,
+          0.16723316830976592
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.020616434104799807,
+          0.0630638865035806
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          3.295448067217391e-07,
+          0.0038971476568760988
+        ],
+        "radial_refinement_relative_admittance_change": [
+          5.143302889255964e-07,
+          1.673701982033259e-06
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          4.961582360241135e-13,
+          6.153826162536014e-08
+        ]
+      },
+      {
+        "frequency_hz": 100.0,
+        "junction_over_bore_amplitude": [
+          0.0016382637962514086,
+          0.0271329734893218
+        ],
+        "conductive_bore_over_fluid_only_amplitude": [
+          0.05879459782184911,
+          0.08360558297826559
+        ],
+        "outer_coefficient_probe_amplitude_change": [
+          1.2151944053708646e-07,
+          3.6055922920816275e-05
+        ],
+        "radial_refinement_relative_admittance_change": [
+          4.8330308306740734e-06,
+          7.084878422981237e-06
+        ],
+        "radial_refinement_absolute_amplitude_change": [
+          8.707075837242895e-11,
+          1.330276733213509e-08
+        ]
+      }
+    ]
+  },
+  "representative_run": {
+    "layout": "top",
+    "source_row": 24,
+    "friction_reynolds": 713.0906777383474,
+    "short_wave_angular_order": 45,
+    "water_over_nickel_effusivity": 0.09022706298712001,
+    "diffusivity_adjusted_wall_thickness": 9.124975231172135,
+    "responses": {
+      "uniform": [
+        {
+          "frequency_hz": 0.1,
+          "wall_admittance_w_m2_k": 3415.784752993558,
+          "junction_over_bore_amplitude": 0.9997448756342746,
+          "junction_relative_phase_deg": -1.384280200987551,
+          "conductive_bore_over_fluid_only_amplitude": 0.28397924444013667,
+          "outer_coefficient_probe_amplitude_change": 0.2275254141105173,
+          "radial_refinement_relative_admittance_change": 1.5197907269625617e-07,
+          "radial_refinement_absolute_amplitude_change": 1.0576232112313733e-09
+        },
+        {
+          "frequency_hz": 1.0,
+          "wall_admittance_w_m2_k": 33364.23214858116,
+          "junction_over_bore_amplitude": 0.9754180875453872,
+          "junction_relative_phase_deg": -13.630614258452,
+          "conductive_bore_over_fluid_only_amplitude": 0.10774600323477501,
+          "outer_coefficient_probe_amplitude_change": 0.21304060517037293,
+          "radial_refinement_relative_admittance_change": 5.539249789156057e-07,
+          "radial_refinement_absolute_amplitude_change": 9.805291079079126e-08
+        },
+        {
+          "frequency_hz": 10.0,
+          "wall_admittance_w_m2_k": 153282.69045470667,
+          "junction_over_bore_amplitude": 0.4066750015158266,
+          "junction_relative_phase_deg": -75.1333414498851,
+          "conductive_bore_over_fluid_only_amplitude": 0.07541644009961603,
+          "outer_coefficient_probe_amplitude_change": 0.001254692859475881,
+          "radial_refinement_relative_admittance_change": 2.442933169248725e-06,
+          "radial_refinement_absolute_amplitude_change": 5.958445007392399e-07
+        },
+        {
+          "frequency_hz": 100.0,
+          "wall_admittance_w_m2_k": 441338.0260572299,
+          "junction_over_bore_amplitude": 0.03494446250012125,
+          "junction_relative_phase_deg": 172.38007698927632,
+          "conductive_bore_over_fluid_only_amplitude": 0.0822177905188735,
+          "outer_coefficient_probe_amplitude_change": 2.8825052591927025e-05,
+          "radial_refinement_relative_admittance_change": 7.0599708118110386e-06,
+          "radial_refinement_absolute_amplitude_change": 2.194531478066919e-08
+        }
+      ],
+      "short_circumferential_wave": [
+        {
+          "frequency_hz": 0.1,
+          "wall_admittance_w_m2_k": 396748.8510567666,
+          "junction_over_bore_amplitude": 0.018122632486074902,
+          "junction_relative_phase_deg": -0.1601437476362506,
+          "conductive_bore_over_fluid_only_amplitude": 0.007884507063764416,
+          "outer_coefficient_probe_amplitude_change": 4.142844391660794e-05,
+          "radial_refinement_relative_admittance_change": 7.884195555270598e-09,
+          "radial_refinement_absolute_amplitude_change": 1.5334955527634975e-14
+        },
+        {
+          "frequency_hz": 1.0,
+          "wall_admittance_w_m2_k": 396764.5019102851,
+          "junction_over_bore_amplitude": 0.018120705844668735,
+          "junction_relative_phase_deg": -1.6013885284449545,
+          "conductive_bore_over_fluid_only_amplitude": 0.01072629830080982,
+          "outer_coefficient_probe_amplitude_change": 4.1386189533414164e-05,
+          "radial_refinement_relative_admittance_change": 7.883879673698885e-08,
+          "radial_refinement_absolute_amplitude_change": 1.5346023063411707e-12
+        },
+        {
+          "frequency_hz": 10.0,
+          "wall_admittance_w_m2_k": 398319.3928060805,
+          "junction_over_bore_amplitude": 0.017930600293261004,
+          "junction_relative_phase_deg": -15.96548278197702,
+          "conductive_bore_over_fluid_only_amplitude": 0.03067101227060311,
+          "outer_coefficient_probe_amplitude_change": 3.7323568549886554e-05,
+          "radial_refinement_relative_admittance_change": 7.852618516008441e-07,
+          "radial_refinement_absolute_amplitude_change": 1.4342531676203585e-10
+        },
+        {
+          "frequency_hz": 100.0,
+          "wall_admittance_w_m2_k": 501599.18661594193,
+          "junction_over_bore_amplitude": 0.009238335113444851,
+          "junction_relative_phase_deg": -134.63805251886524,
+          "conductive_bore_over_fluid_only_amplitude": 0.07334514444125516,
+          "outer_coefficient_probe_amplitude_change": 7.3475637582427755e-06,
+          "radial_refinement_relative_admittance_change": 6.215516696020148e-06,
+          "radial_refinement_absolute_amplitude_change": 1.329859946122558e-09
+        }
+      ]
+    }
+  }
+}

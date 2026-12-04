@@ -322,6 +322,102 @@ junction readings with separate calibrations would help distinguish that
 offset from local heat redistribution.
 [Thesis §4.2.1, Figs. 4.15–4.17](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Independent water experiment](https://experts.umn.edu/en/publications/turbulent-flow-of-water-in-a-tube-with-circumferentially-nonunifo/) · [KIT V&V](../verification/kit_water_rig/summary.md#directional-buoyancy-sensitivity)
 
+The independent forced-flow experiment shows unheated wall temperatures
+below the velocity-weighted bulk temperature. The KIT workbook's
+unheated midpoint exceeds bulk outside its reported temperature band
+in all 126 half-heated runs. A radial fluid diffusion model recovers
+the independent experiment's below-bulk sign under its prescribed
+inner heat-flux idealization. Coupling the model to the drawn KIT
+nickel wall and heater seams reduces the number of below-bulk
+predictions from 84 to 60 among the 84 runs with local Reynolds
+number at least 10,000. Using the existing mean film still gives 72
+below-bulk predictions. The physical wall alone therefore resolves
+some of the difference. The angular fluid closure remains a separate
+source of error for the radial model.
+[Independent and KIT forced-flow comparison](../verification/kit_water_angular_film/summary.md)
+
+A separate directional-transport check uses published radial and
+circumferential eddy diffusivities from fully developed pipe flow. Both
+fields improve reconstruction of the source DNS wall-temperature profile.
+Transferring their ratio in wall units to KIT only reduces the radial
+model's normalized angular MAE from 0.1854 to 0.1815, and 60 of 84
+unheated midpoints still fall below bulk. The comparison uses KIT's drawn
+nickel wall and prescribed heater geometry. The directional model is
+available in the verification solver.
+[Directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-turbulent-heat-transport)
+
+The wall-layer radial diffusivity is also compared against four smooth-pipe
+DNS cases at friction Reynolds numbers of about 500 and 1,140, with Prandtl
+numbers of 4 and 16. It reduces local radial diffusivity errors in all four
+cases. Applying it with the directional ratio to the 84 KIT runs gives a
+normalized angular MAE of 0.2236. The directional profile remains sensitive
+to the thermal boundary condition and the distributed fluid transport.
+[Radial and nonuniform-heating comparisons](../verification/kit_water_angular_film/summary.md#radial-transport-near-the-kit-reynolds-range)
+
+In a separate Pr = 0.71 half-heated pipe benchmark at bulk Reynolds numbers
+5,300–37,700, the published radial and circumferential diffusivities
+together reduce the centered wall-temperature error from 1.180 to 0.306
+friction-temperature units. Using the published radial field in both
+directions gives 2.564. Both heating shapes use prescribed wall heat
+flux. Transfer to the conducting nickel wall with water requires an
+additional conjugate heat-transfer check.
+[Straub pipe benchmark](../verification/kit_water_angular_film/summary.md#half-heated-pipe-across-reynolds-numbers)
+
+For a prescribed sinusoidal bore-temperature disturbance, the Python
+`KITGeometry.thermocouple_wall_response` method returns the complex heat
+flux into nickel per unit bore-temperature amplitude and the corresponding
+transfer to the embedded junction. It uses the same nickel heat capacity
+as the transient solver. Pass an angular order, axial wavenumber and
+outside coefficient to specify the mode and its outer boundary. An
+outside coefficient of zero represents a fixed exterior heat flux.
+The response describes conduction through nickel to the junction depth.
+[Frequency response and PM9 comparisons](../verification/kit_water_angular_film/summary.md#nickel-wall-and-thermocouple-response)
+
+The same cylindrical wall response reproduces independently simulated
+conducting-wall temperature modes to within 0.7% mean absolute relative
+error when supplied with the reference fluid response at Pr = 0.025
+and 0.71. The fluid solver also accepts a directional eddy diffusivity
+law for each Fourier order. At Pr = 0.71, using independently reported
+momentum and directional thermal profiles gives a 0.65% interface
+error for the two tested modes. The water-side momentum and thermal
+profiles need their own comparison before transfer to KIT.
+[Conducting-wall benchmark](../verification/kit_water_angular_film/summary.md#separating-wall-conduction-from-the-fluid-response)
+
+The smooth-pipe solver supports `momentum_model="cess"` for an
+independent reconstruction of the radial velocity and eddy viscosity.
+The three fixed-wall-shear DNS comparisons place its bulk Reynolds
+error within 2.5%. Its uniform-heating Nusselt accuracy depends on the
+paired thermal closure. The KIT PM9 replay evaluates the option with
+two directional closures and reports the remaining angular error.
+[Momentum and thermal closure comparison](../verification/kit_water_angular_film/summary.md#smooth-pipe-momentum-near-the-kit-range)
+
+The `tube_thermal_entry_step` solver advances the mean and angular
+temperature modes from the start of heating. The independent entrance
+benchmark and the KIT PM9 replay quantify how much axial development
+changes the angular profile and where the model still misses the
+unheated-side measurements.
+[Thermal entrance and KIT comparison](../verification/kit_water_angular_film/summary.md#axial-development-of-the-angular-temperature-field)
+
+Set `wall_probe_depth_m` in the entrance solver to sample the solid
+temperature at a specified depth from the bore. In the PM9 replay, the
+same five-mode reduction as the experiment is applied to the 0.80 mm
+virtual junctions. The two tested contact layouts and calorimetric heat
+still give below-bulk temperatures at the unheated midpoint in 72 of
+84 runs. [Observation and applied heat comparison](../verification/kit_water_angular_film/summary.md#pm9-observation-and-applied-heat-flux)
+
+The Python function `tube_transverse_variance_ratio` prepares a
+circumferential-to-radial diffusivity ratio from an independent pipe
+velocity profile. The copper and nickel replays compare this closure
+through their respective thermocouple reductions. The nickel midpoint
+results and the first angular mode remain outside the replacement
+criteria. [Cross-rig directional transport comparison](../verification/kit_water_angular_film/summary.md#directional-heat-transport-from-transverse-velocity-variance)
+
+The radial diffusivity comparison tests a constant-wall-flux core
+balance and profiles reconstructed from colocated turbulent and
+molecular fluxes. The DNS holdout reports Nusselt accuracy independently
+of the angular wall-temperature scores in the water rigs.
+[Radial flux validation](../verification/kit_water_angular_film/summary.md#radial-transport-with-tabulated-heat-flux-and-wall-heating)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the
@@ -337,6 +433,91 @@ location. Telemetry replay includes a post-mixer temperature channel that uses
 the measured liquid hold-up and recorded flow.
 [Liège measurement and comparison, §3](https://doi.org/10.1016/j.enconman.2017.08.072) · [Outlet and dispersion evidence](../verification/water_pipe_ulg/summary.md#outlet-location-and-axial-thermal-dispersion) · [KIT thesis, §3.1](https://publikationen.bibliothek.kit.edu/1000171445/153051136) · [Post-mixer replay](KIT_WATER_REPLAY.md#post-mixer-outlet)
 
+## Validation priorities
+
+The KIT workbook supplies steady operating points and reduced heated-span
+pressure. Keep this archive as the starting point for model changes. Compare
+the same physical quantity or apply the published reduction explicitly. Track
+signed residuals, reported uncertainty coverage, energy balance and resolution
+error by operating group. Keep steady KIT observations, independent transient
+experiments and synthetic verification in separate evidence records.
+
+The public water sheets publish `Dpop,ts`, `U(Dpop,ts)` and `xop,ts`.
+The pressure drop and Darcy factor imply a span of 1.50997–1.51008 m
+across all 185 water points using the drawing bore and water density at the
+mean inlet/outlet temperature and assumed 150 kPa absolute. The archive
+supplies steady reduced results. It supplies no raw pressure series paired
+with these water runs.
+[Measurement package and method](https://doi.org/10.35097/1421)
+
+| Order | Question | Evidence and decision |
+| :--- | :--- | :--- |
+| 1 | Why is the steady high-flow pressure too high? | Start with the 17 uniformly heated runs at Re ≥ 30,000. Compare single flow-scale and pressure-zero hypotheses against their run-level bands. Obtain an independent flow calibration, stationary zero check, raw differential and bore and tap dimensions to separate the effects. |
+| 2 | Which hydraulic model transfers to other conditions? | Use the surveyed geometry and reproduce the published subtraction. Compare the residual across the isothermal points, other heated layouts and the held-out high-flow conditions. Change the momentum closure when the remaining pattern supports it. |
+| 3 | Which physical term controls the transient heating response? | Compare independently measured heater power, water enthalpy rise and PM9 timing on the same clock. Use changes in energy and lag to distinguish contact, heat capacity and fluid film dynamics. |
+| 4 | How much of a transient residual comes from the instrument? | Compare synchronized tap and sensor signals with installed line geometry and independently characterized sensor response. Use the diagnostic line models where those measurements identify their parameters. |
+
+The first comparison conditions heat input on measured inlet and outlet
+temperatures and still leaves a mean high-flow pressure bias of +138.8 Pa.
+The solver already accounts for how the wall-to-bulk water viscosity ratio
+changes shear. The pressure report attributes this effect on the converged
+temperature and density fields. It also verifies individual input settings
+inside the reported flow and temperature bands by rerunning the model.
+At those settings, 16 of 17 heated-span predictions and 17 of 17 virtual
+nickel-only reduced predictions can reach the pressure band. These are per-run
+matches. The flow, temperatures and pressure can share measurement errors.
+The bore sensitivity study changes individual fitted pressures by at most
+0.315 Pa under axial refinement. The hydraulic evidence therefore takes
+priority over further mesh refinement or a new transient instrument term.
+[Pressure baseline](../verification/kit_water_pressure/summary.md) · [Instrument sensitivity](../verification/kit_water_pressure_transfer/summary.md) · [Bore refinement](../verification/kit_water_bore/summary.md)
+
+At fixed inlet and outlet temperatures, one flow scale reaches the reported
+pressure bands of at most 9 of the 17 runs. A single pressure zero offset
+reaches at most 6. A single correction proportional to the heated-inlet
+dynamic pressure reaches at most 11. This tests whether a shared
+velocity-head term in the pressure measurement or reduction could account
+for the residual. Workbook rows 60 and 63 have nearly the same inlet
+temperature and the same nominal heat command at about 0.345 and 0.489 kg/s.
+Their admissible intervals are disjoint for each hypothesis. Use these two
+conditions for the first repeat with independently checked flow, simultaneous
+raw differential and a documented pre-run and post-run zero. Use the same
+bore and tap survey for both conditions. This pair separates operating-point
+dependence from a shared offset under the recorded thermal conditions.
+Include workbook row 44 in the raw-tap comparison. Its sampled heated-span
+pressure stays at least 2.48 Pa above the measurement band on the 24-cell
+mesh and 2.55 Pa above on the 48-cell mesh. The virtual nickel-only reduction
+at an admissible input reaches the band on both meshes.
+[Run-level intervals](../verification/kit_water_pressure_transfer/evidence.json) · [Pressure witnesses](../verification/kit_water_pressure/evidence.json)
+
+At nominal inputs, the model reaches the summed pressure bands for 55 of the
+58 matched top-minus-bottom pressure contrasts. The strongest miss is the
+top row 45 and bottom row 39 pair at nominal Re 40,000, 25 °C and 46 kW/m².
+The measured contrast is +78.6 Pa and the model predicts −18.8 Pa.
+Opposite changes of about 0.67% in the two input flows can reproduce the
+central contrast at the recorded temperatures. Refining from 24 to 48 axial
+cells changes the nominal contrast by less than 0.001 Pa. The reported flow half-width
+is approximately 2.4% in both runs. Add this pair to the
+repeatability check with independently measured flow and raw differential
+before assigning the contrast to heater orientation.
+[Orientation pressure comparison](../verification/kit_water_pressure_orientation/summary.md)
+
+Haine's independent heated-water runs use a 15.9 mm copper bore and a 2.25 m
+pressure span that matches the heated length. With the same water momentum
+closure, Filonenko underpredicts pressure in 10 of 11 scored runs. This series
+checks transfer through about Re 14,900. It supports keeping the KIT high-flow
+excess as an apparatus-specific validation question until a comparison covers
+that Reynolds range with independently measured thermal and pressure inputs.
+[Independent heated-water pressure verification](../verification/haine_water_pressure/summary.md)
+
+Coetzee's water tests add an independent check of the bulk friction closure
+in the KIT high-flow interval. Two cooled copper bores contribute four
+observations between Re 30,080 and 42,343. Filonenko falls within all four
+plotted uncertainty bands. The measured differential spans 4.10 m and the
+cooled section spans 3.75 m. The figures supply reduced Darcy factors for the
+four overlapping points. An independent high-Reynolds heated-span check still
+requires run-level heating and pressure measurements.
+[Independent cooled-water friction comparison](../verification/coetzee_water_pressure/summary.md)
+
 ## Reproduce
 
 ```sh
@@ -344,13 +525,21 @@ python -m unittest discover -s tests -p 'test_kit_water*.py'
 python -m scripts.kit_water_rig_vv
 python -m scripts.kit_water_pressure_vv
 python -m scripts.kit_water_pressure_transfer_vv
+python -m scripts.kit_water_pressure_orientation_vv
+python -m scripts.haine_water_pressure_vv
+python -m scripts.coetzee_water_pressure_vv
 python -m scripts.kit_water_pressure_transient_vv
 python -m scripts.kit_water_axial_nusselt_vv
 python -m scripts.kit_water_transient_vv
 python -m scripts.jackson_water_ramp_vv --refine --plot
 python -m scripts.kit_water_heater_vv
 python -m scripts.water_pipe_ulg_vv
+python -m scripts.water_pipe_ulg_insulation_vv
 ```
+
+`scripts.sync_coetzee_water_pressure` regenerates the reduced Darcy
+observations from a SHA-256-verified copy of Coetzee's thesis using PyMuPDF.
+[University of Pretoria thesis](https://hdl.handle.net/2263/50858)
 
 `scripts.sync_kit_water_rig_reference` regenerates the half-heated comparison
 fixture from the SHA-256-verified original workbook using `openpyxl`. Units of
@@ -727,21 +916,109 @@ Gray-surface radiation acts toward `surroundings_temperature_k`, which
 defaults to the air temperature. Use a measured or independently estimated
 film coefficient and the emissivity of the actual exterior surface.
 
+An electrical stage can set `heater_air_temperature_k` and
+`heater_radiating_temperature_k`. Each optional value applies until the
+next stage, where an omitted value uses the run's exterior default.
+The default radiating temperature follows the current heater air unless
+the exterior specifies a fixed radiating temperature. At an abrupt
+boundary change the zero-capacity skin and its heat flux can change
+immediately. Stored energy and lagged probe temperatures are continuous.
+The frame at the change reports the new boundary and surface values.
+The integrated heat through that time uses the preceding boundary.
+[Recorded heater surroundings](KIT_WATER_REPLAY.md#recorded-heater-surroundings)
+
+For a horizontal heater in still air, `convection_model: "still_air_horizontal_cylinder"`
+uses the Churchill–Chu circumference average for each axial heater cell.
+The characteristic diameter is 90 mm for bare aluminum and includes the
+full insulation thickness on both sides when a jacket is present. Dry-air
+transport properties and ideal-gas density are evaluated at the film
+temperature, halfway between the ring's mean outer-surface temperature and
+the air temperature. Absolute air pressure is set independently of the
+water pressure. The model solves for the film coefficient at the actual
+surface temperature and uses the common coefficient with each sector's
+own temperature difference. It represents the mean convection of an
+isolated cylinder in still air. Local airflow, wall proximity and
+circumferential differences in the external plume require their own evidence.
+[Cylinder correlation](https://doi.org/10.1016/0017-9310(75)90222-7) · [Dry-air transport](https://ntrs.nasa.gov/citations/19770009539) · [Still-air comparison](../verification/kit_water_heater_exterior/summary.md#still-air-convection)
+
 Positive insulation thickness and conductivity define a radial conduction
 resistance for each sector. The outer surface temperature follows from
 conduction balancing convection and radiation. The implicit time step
-couples that loss with aluminum storage and the other heat paths. The model
-treats the insulation as quasi-steady and neglects end faces, heat bridges
-and insulation storage. The published calibration procedure documents
-insulation during sensor calibration. The installed thermal insulation and
-emissivity for the water heat-transfer series require separate measurements.
+couples that loss with aluminum storage and the other heat paths.
+To resolve insulation storage, supply `insulation_volumetric_heat_capacity_j_m3_k`
+alongside the thickness and conductivity. Each axial heater cell and sector
+then has a radial series of cylindrical insulation volumes with constant
+material properties and a convection–radiation balance at the outer surface.
+The initial insulation temperatures follow the steady radial heat flux for
+the specified initial heater temperatures and room conditions. Replay can
+advance that initial field through recorded prehistory before comparison.
+When heat capacity is omitted, the layer uses its steady radial resistance.
+The layer covers the curved exterior and represents radial conduction only.
+The published calibration procedure documents insulation during sensor
+calibration. The installed thermal insulation and emissivity for the water
+heat-transfer series require separate measurements.
+The Liège pipe benchmark evaluates radial storage in its documented
+insulation with independently sourced foam properties. It compares the
+effect on transient water temperature with the resistance-only boundary.
+The 4-cell insulation calculation changes the predicted water outlet by up
+to 0.304 K across the four runs. It reduces outlet RMSE in B and C and
+increases it in A and D. In A, halving the time step from 2 s to 1 s changes
+the calculated insulation contribution by at most 0.0052 K.
+[Insulation storage comparison](../verification/water_pipe_ulg_insulation/summary.md)
 
 Direct responses give `exterior_surface_temperatures_k` and
-`exterior_heat_loss_by_axial_cell_w`, with positive watts leaving the
-heater. The integrated heat passes into `heater_ambient_loss_j` and the
-overall energy balance. This exterior formulation is exclusive with the
-lumped heater ambient conductance.
+`exterior_heat_loss_by_axial_cell_w`, with positive watts entering the room,
+and one `exterior_convection_coefficients_w_m2_k` value per axial heater cell.
+With storage active, `heat_into_insulation_by_axial_cell_w` separately
+reports positive watts leaving the aluminum, `insulation_temperatures_k`
+lists the solid temperatures from the innermost shell to the outermost in
+axial cell and sector order, and `stored_insulation_energy_j` reports
+the change from the initial insulation state. The integrated room exchange
+passes into `heater_ambient_loss_j`. The overall balance includes insulation
+storage. This exterior formulation is exclusive with the lumped heater
+ambient conductance.
+
+In a controlled 80 s KIT solver check, the two-layer aluminum receives
+250 W per sector for 30 s and cools for 50 s. Initial, inlet and air
+temperatures are 293.15 K and water flow is 0.12 kg/s. The illustrative
+20 mm jacket uses 0.04 W/(m·K), 56,725 J/(m³·K), a 5 W/(m²·K) outside
+film coefficient and 0.8 emissivity. Use 12 axial nickel cells, 4 radial
+nickel cells, 8 angular harmonics, one heater cell per piece and a
+contact resistance of 3.2258 × 10⁻⁵ m²·K/W. At a 0.5 s step with four
+insulation cells, the final jacket energy gain is 330.1 J and the
+integrated heat to the room is 11.6 J, compared with 113.9 J for the
+resistance-only layer. The outlet temperatures differ by at most
+0.00244 K. Halving the step from 1 to 0.5 s changes that contribution
+by at most 0.000010 K. Doubling the jacket mesh to eight cells changes
+the outlet trace by at most 0.00035 K and the final jacket energy gain
+to 337.3 J. The absolute energy balance residual stays below 0.000001 J
+in these calculations. A measured heater pulse with power, inlet and
+outlet temperatures, PM9 and an insulation surface temperature on the
+same clock would test this effect on the installed apparatus.
 [Heater drawing](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250) · [Thermocouple calibration](https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221) · [Exterior sensitivity V&V](../verification/kit_water_heater_exterior/summary.md)
+
+Replaying this controlled pulse with a virtual probe halfway along
+piece 1 in sector 2 gives a largest outside-surface difference of
+0.353 K at 30 s between the radial-storage and resistance-only
+models. The corresponding water outlet difference peaks at 0.00244 K
+at 56 s. A 2 s first-order probe would indicate a largest difference
+of 0.336 K. Halving the solver step from 0.5 to 0.25 s changes the
+calculated surface contribution by at most 0.0017 K across the 2 s
+observation cadence. This controlled calculation compares observation
+locations for the same inputs and assumed jacket. It gives the scale of
+the temperature difference to resolve in a physical surface measurement.
+[Replay surface probes](KIT_WATER_REPLAY.md#exterior-surface-probes)
+
+For the same 80 s pulse with insulation storage active, changing one
+exterior driver from 293.15 K to 295.15 K at 30 s changes the
+predicted skin trace by up to 0.703 K for the air and 0.649 K for the
+radiating surroundings. The other driver stays at 293.15 K. The outlet
+changes by at most 0.000021 K in either trial. With a 0.5 s solver step,
+the integrated heater exchange with the room changes from +11.6 J
+to −122.1 J and −111.9 J, respectively. Positive values refer to heat
+leaving the heater. This controlled sensitivity exceeds the 0.353 K
+insulation contribution at the surface, so recording the boundary
+temperatures helps distinguish the effects in a physical pulse test.
 
 Electrical input defaults to `uniform_film`. Select `kit_buoyancy` in the
 transient workbench or the telemetry replay settings to apply the directional

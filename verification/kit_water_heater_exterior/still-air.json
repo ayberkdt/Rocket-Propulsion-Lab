@@ -1,0 +1,230 @@
+{
+  "correlation": "https://doi.org/10.1016/0017-9310(75)90222-7",
+  "kit_room_temperature_k": 293.15,
+  "kit_exterior_emissivity": 0.8,
+  "fixed_coefficient_w_m2_k": 5.0,
+  "independent_air_experiment": {
+    "source": "https://www.tj.kyushu-u.ac.jp/evergreen/contents/EG2023-10_2_content/pdf/p888-896.pdf#page=9",
+    "assumed_air_pressure_pa": 101325.0,
+    "runs": [
+      {
+        "diameter_m": 0.0111,
+        "length_m": 1.002,
+        "emissivity": 0.35,
+        "surface_k": 314.15,
+        "ambient_k": 295.34999999999997,
+        "current_a": 0.5,
+        "voltage_v": 20.13,
+        "published_convective_w": 8.58,
+        "published_coefficient_w_m2_k": 8.468,
+        "coefficient_from_electrical_balance_w_m2_k": 13.073025144417754,
+        "predicted_coefficient_w_m2_k": 7.4431013378371835,
+        "published_heat_discrepancy_fraction": -0.35167617177660565
+      },
+      {
+        "diameter_m": 0.0111,
+        "length_m": 1.002,
+        "emissivity": 0.35,
+        "surface_k": 348.15,
+        "ambient_k": 296.54999999999995,
+        "current_a": 1.0,
+        "voltage_v": 36.95,
+        "published_convective_w": 32.1,
+        "published_coefficient_w_m2_k": 10.9,
+        "coefficient_from_electrical_balance_w_m2_k": 17.817818103077535,
+        "predicted_coefficient_w_m2_k": 9.245335910861263,
+        "published_heat_discrepancy_fraction": -0.387774041002982
+      },
+      {
+        "diameter_m": 0.0111,
+        "length_m": 1.002,
+        "emissivity": 0.35,
+        "surface_k": 390.15,
+        "ambient_k": 295.65,
+        "current_a": 1.2,
+        "voltage_v": 44.5,
+        "published_convective_w": 42.59,
+        "published_coefficient_w_m2_k": 12.68,
+        "coefficient_from_electrical_balance_w_m2_k": 12.910738687834815,
+        "predicted_coefficient_w_m2_k": 10.494774542449527,
+        "published_heat_discrepancy_fraction": -0.01693101431896641
+      },
+      {
+        "diameter_m": 0.00786,
+        "length_m": 0.99,
+        "emissivity": 0.35,
+        "surface_k": 328.15,
+        "ambient_k": 295.65,
+        "current_a": 0.5,
+        "voltage_v": 23.0,
+        "published_convective_w": 9.572,
+        "published_coefficient_w_m2_k": 10.58,
+        "coefficient_from_electrical_balance_w_m2_k": 12.059353918995258,
+        "predicted_coefficient_w_m2_k": 9.430239020974982,
+        "published_heat_discrepancy_fraction": -0.12183939163014951
+      },
+      {
+        "diameter_m": 0.00786,
+        "length_m": 0.99,
+        "emissivity": 0.35,
+        "surface_k": 350.15,
+        "ambient_k": 295.95,
+        "current_a": 0.7,
+        "voltage_v": 31.03,
+        "published_convective_w": 18.13,
+        "published_coefficient_w_m2_k": 12.03,
+        "coefficient_from_electrical_balance_w_m2_k": 13.698324620198804,
+        "predicted_coefficient_w_m2_k": 10.476276421594,
+        "published_heat_discrepancy_fraction": -0.12082622877090043
+      },
+      {
+        "diameter_m": 0.00786,
+        "length_m": 0.99,
+        "emissivity": 0.35,
+        "surface_k": 406.15,
+        "ambient_k": 295.34999999999997,
+        "current_a": 1.0,
+        "voltage_v": 51.85,
+        "published_convective_w": 42.3,
+        "published_coefficient_w_m2_k": 14.38,
+        "coefficient_from_electrical_balance_w_m2_k": 15.631591825253492,
+        "predicted_coefficient_w_m2_k": 12.096349698297908,
+        "published_heat_discrepancy_fraction": -0.0791987665109696
+      },
+      {
+        "diameter_m": 0.00656,
+        "length_m": 1.005,
+        "emissivity": 0.4,
+        "surface_k": 321.15,
+        "ambient_k": 295.15,
+        "current_a": 0.4,
+        "voltage_v": 20.87,
+        "published_convective_w": 6.91,
+        "published_coefficient_w_m2_k": 10.47,
+        "coefficient_from_electrical_balance_w_m2_k": 12.842614816274665,
+        "predicted_coefficient_w_m2_k": 9.64937765019671,
+        "published_heat_discrepancy_fraction": -0.18405336426601232
+      },
+      {
+        "diameter_m": 0.00656,
+        "length_m": 1.005,
+        "emissivity": 0.4,
+        "surface_k": 353.15,
+        "ambient_k": 295.65,
+        "current_a": 0.7,
+        "voltage_v": 33.93,
+        "published_convective_w": 20.02,
+        "published_coefficient_w_m2_k": 12.77,
+        "coefficient_from_electrical_balance_w_m2_k": 16.821611446449776,
+        "predicted_coefficient_w_m2_k": 11.31611784597009,
+        "published_heat_discrepancy_fraction": -0.24034842494967473
+      },
+      {
+        "diameter_m": 0.00656,
+        "length_m": 1.005,
+        "emissivity": 0.4,
+        "surface_k": 368.15,
+        "ambient_k": 295.15,
+        "current_a": 0.8,
+        "voltage_v": 40.62,
+        "published_convective_w": 27.41,
+        "published_coefficient_w_m2_k": 13.56,
+        "coefficient_from_electrical_balance_w_m2_k": 18.142859060523076,
+        "predicted_coefficient_w_m2_k": 11.870620927336502,
+        "published_heat_discrepancy_fraction": -0.2520143123285178
+      }
+    ],
+    "comparison": {
+      "published_coefficient_w_m2_k": {
+        "fixed_mae_w_m2_k": 6.759777777777778,
+        "still_air_mae_w_m2_k": 1.5350896271646484
+      },
+      "coefficient_from_electrical_balance_w_m2_k": {
+        "fixed_mae_w_m2_k": 9.777548624780575,
+        "still_air_mae_w_m2_k": 4.552860474167446
+      }
+    }
+  },
+  "kit_cases": [
+    {
+      "sheet": "water_hom. heat flux",
+      "row": 9,
+      "heating": "all",
+      "convection": "fixed",
+      "nominal_power_w": 3731.476939783734,
+      "film_range_w_m2_k": [
+        5.0,
+        5.0
+      ],
+      "skin_range_k": [
+        313.4389210725132,
+        318.67758095331465
+      ],
+      "exterior_net_loss_w": 100.3123337795912,
+      "water_outlet_error_k": 0.11104511548546725,
+      "pm9_error_k": -0.024231134076615035,
+      "water_outlet_drift_60_s_k": 5.9251476614008425e-08,
+      "largest_absolute_energy_residual_j": 1.2405798770487309e-06
+    },
+    {
+      "sheet": "water_hom. heat flux",
+      "row": 9,
+      "heating": "all",
+      "convection": "still_air_horizontal_cylinder",
+      "nominal_power_w": 3731.476939783734,
+      "film_range_w_m2_k": [
+        4.626413299995191,
+        4.917880410503521
+      ],
+      "skin_range_k": [
+        313.4579499109473,
+        318.6859049218204
+      ],
+      "exterior_net_loss_w": 98.37591857636437,
+      "water_outlet_error_k": 0.11494066606371689,
+      "pm9_error_k": -0.01599662348047559,
+      "water_outlet_drift_60_s_k": 5.6561930250609294e-08,
+      "largest_absolute_energy_residual_j": 8.057104423642159e-07
+    },
+    {
+      "sheet": "water_inhom. heat flux top",
+      "row": 60,
+      "heating": "top",
+      "convection": "fixed",
+      "nominal_power_w": 3731.4769397837345,
+      "film_range_w_m2_k": [
+        5.0,
+        5.0
+      ],
+      "skin_range_k": [
+        312.99197665767224,
+        374.59680433184786
+      ],
+      "exterior_net_loss_w": 247.05191267752275,
+      "water_outlet_error_k": 0.013235253496418409,
+      "pm9_error_k": 0.8391722089355653,
+      "water_outlet_drift_60_s_k": 0.0001512024998078232,
+      "largest_absolute_energy_residual_j": 1.521431840956211e-06
+    },
+    {
+      "sheet": "water_inhom. heat flux top",
+      "row": 60,
+      "heating": "top",
+      "convection": "still_air_horizontal_cylinder",
+      "nominal_power_w": 3731.4769397837345,
+      "film_range_w_m2_k": [
+        5.747157159346901,
+        6.006339751313372
+      ],
+      "skin_range_k": [
+        312.8848178831257,
+        374.2735949192975
+      ],
+      "exterior_net_loss_w": 265.51780842001426,
+      "water_outlet_error_k": -0.08124018971915348,
+      "pm9_error_k": 0.621787850774183,
+      "water_outlet_drift_60_s_k": 0.00013716344813019532,
+      "largest_absolute_energy_residual_j": 1.4064135029911995e-06
+    }
+  ]
+}
