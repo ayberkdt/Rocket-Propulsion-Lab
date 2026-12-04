@@ -6,8 +6,10 @@ import pytest
 
 from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.heat_transfer.tube_angular_film import (
+    _cess_pipe_eddy_viscosity_ratio,
     _pipe_wall_layer_eddy_diffusivity_ratio,
     fully_developed_tube_angular_film,
+    fully_developed_tube_momentum_profile,
 )
 
 
@@ -67,6 +69,22 @@ def test_pipe_wall_layer_recovers_cubic_wall_scaling_and_constant_core_diffusivi
     assert wall_layer(0.2, re_tau) == pytest.approx(8.0 * wall_layer(0.1, re_tau), rel=1e-4)
     assert wall_layer(0.4 * re_tau, re_tau) == pytest.approx(re_tau / 12.0)
     assert wall_layer(re_tau, re_tau) == pytest.approx(re_tau / 12.0)
+
+
+def test_cess_momentum_has_finite_core_no_slip_and_converged_bulk_flow():
+    re_tau = 500.0
+    coarse, fine, reference = (
+        fully_developed_tube_momentum_profile(re_tau, momentum_model="cess", radial_cells=cells)
+        for cells in (32, 128, 512)
+    )
+    assert _cess_pipe_eddy_viscosity_ratio(1.0, 0.0, re_tau) == 0.0
+    assert _cess_pipe_eddy_viscosity_ratio(0.0, re_tau, re_tau) > 0.0
+    assert fine.axial_velocity_plus[-1] == pytest.approx((1.0 - fine.radius_fractions[-1]) * re_tau, rel=1e-4)
+    assert abs(fine.bulk_velocity_plus - reference.bulk_velocity_plus) < abs(coarse.bulk_velocity_plus - reference.bulk_velocity_plus)
+    assert fine.bulk_reynolds == pytest.approx(2.0 * re_tau * fine.bulk_velocity_plus)
+    assert fine.darcy_friction_factor == pytest.approx(8.0 / fine.bulk_velocity_plus**2)
+    molecular = fully_developed_tube_angular_film(1.0, 1.0, 4.0, 0.0, 8, momentum_model="cess")
+    assert molecular.harmonic_w_m2_k == pytest.approx(tuple(range(1, 9)))
 
 
 def test_wall_transmits_conservative_heat_with_the_supplied_fluid_modes():

@@ -288,6 +288,12 @@ def _kit(ratio_law: EddyLaw) -> dict:
         combined_fine_wall = replace(wall, angular_film_coefficients_w_m2_k=combined_fine.harmonic_w_m2_k)
         combined_profile = normalized_profile(combined_wall, combined.mean_w_m2_k, HARMONICS)
         refined_combined = normalized_profile(combined_fine_wall, combined_fine.mean_w_m2_k, HARMONICS)
+        cess_directional = fully_developed_tube_angular_film(
+            *arguments, eddy_diffusivity_law=ratio_law, momentum_model="cess",
+        )
+        cess_directional_wall = replace(wall, angular_film_coefficients_w_m2_k=cess_directional.harmonic_w_m2_k)
+        cess_combined = fully_developed_tube_angular_film(*arguments, eddy_diffusivity_law=combined_law, momentum_model="cess")
+        cess_combined_wall = replace(wall, angular_film_coefficients_w_m2_k=cess_combined.harmonic_w_m2_k)
         coarse_angular = normalized_profile(wall, film.mean_w_m2_k, HARMONICS // 2)
         wall_layer_change = max(abs(a - b) for a, b in zip(combined_profile, refined_combined, strict=True))
         refinement_changes.append((max(abs(a - b) for a, b in zip(radial, refined_radial, strict=True)),
@@ -301,11 +307,21 @@ def _kit(ratio_law: EddyLaw) -> dict:
         record = {"layout": layout, "row": source["row"], "local_re": reynolds, "local_pr": water.prandtl_number,
                   "local_friction_re": re_tau, "observed_midpoint": observed[index],
                   "observed_midpoint_band": source["wall_theta_expanded_uncertainty"][index],
-                  "radial_model_without_wall_midpoint": bare_at_midpoint}
+                  "radial_model_without_wall_midpoint": bare_at_midpoint,
+                  "wall_layer_relative_mean_film_change_from_cess": cess_combined.mean_w_m2_k / combined.mean_w_m2_k - 1.0,
+                  "wall_layer_relative_harmonic_film_change_from_cess": max(
+                      abs(a / b - 1.0) for a, b in zip(cess_combined.harmonic_w_m2_k, combined.harmonic_w_m2_k, strict=True)
+                  )}
         for tag, model in (("existing", prior), ("radial_model", radial), ("radial_modes_held_mean", held_mean),
                            ("dns_ratio_model", directional_profile), ("dns_ratio_held_mean", directional_held_mean),
                            ("wall_layer_model", normalized_profile(wall_layer_wall, wall_layer.mean_w_m2_k, HARMONICS)),
                            ("wall_layer_dns_ratio_model", combined_profile),
+                           ("cess_kays_dns_ratio_model", normalized_profile(
+                               cess_directional_wall, cess_directional.mean_w_m2_k, HARMONICS,
+                           )),
+                           ("cess_wall_layer_dns_ratio_model", normalized_profile(
+                               cess_combined_wall, cess_combined.mean_w_m2_k, HARMONICS,
+                           )),
                            ("wall_layer_dns_ratio_held_mean", normalized_profile(
                                combined_wall, previous["pm9_mean_film_w_m2_k"], HARMONICS,
                            ))):
@@ -326,6 +342,14 @@ def _kit(ratio_law: EddyLaw) -> dict:
         "wall_layer_model": _metrics(records, "wall_layer_model"),
         "wall_layer_dns_ratio_model": _metrics(records, "wall_layer_dns_ratio_model"),
         "wall_layer_dns_ratio_held_mean": _metrics(records, "wall_layer_dns_ratio_held_mean"),
+        "cess_kays_dns_ratio_model": _metrics(records, "cess_kays_dns_ratio_model"),
+        "cess_wall_layer_dns_ratio_model": _metrics(records, "cess_wall_layer_dns_ratio_model"),
+        "wall_layer_maximum_relative_mean_film_change_from_cess": max(
+            abs(row["wall_layer_relative_mean_film_change_from_cess"]) for row in records
+        ),
+        "wall_layer_maximum_relative_harmonic_film_change_from_cess": max(
+            row["wall_layer_relative_harmonic_film_change_from_cess"] for row in records
+        ),
         "local_pr_range": [min(row["local_pr"] for row in records), max(row["local_pr"] for row in records)],
         "local_friction_re_range": [min(row["local_friction_re"] for row in records), max(row["local_friction_re"] for row in records)],
         "radial_model_without_wall_midpoints_below_bulk": sum(row["radial_model_without_wall_midpoint"] < 0.0 for row in records),

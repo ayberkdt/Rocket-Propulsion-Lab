@@ -11,6 +11,7 @@ from statistics import mean
 
 from rocket_propulsion.heat_transfer.annular_wall import annular_wall_frequency_response
 from rocket_propulsion.heat_transfer.tube_angular_film import (
+    _cess_pipe_eddy_viscosity_ratio,
     _kays_eddy_diffusivity_ratio,
     _pipe_eddy_viscosity_ratio,
     fully_developed_tube_angular_film,
@@ -99,6 +100,11 @@ def _mode_comparison(source: dict, viscosity: Callable[[float, float], float]) -
     shared_law = _published_prandtl_law(prandtl_profiles, re_tau, shared_mode=1)
     modal_dns = _published_prandtl_law(prandtl_profiles, re_tau, viscosity_law=viscosity)
     shared_dns = _published_prandtl_law(prandtl_profiles, re_tau, viscosity_law=viscosity, shared_mode=1)
+
+    def cess_viscosity(radius: float, y_plus: float) -> float:
+        return _cess_pipe_eddy_viscosity_ratio(radius, y_plus, re_tau)
+
+    modal_cess = _published_prandtl_law(prandtl_profiles, re_tau, viscosity_law=cess_viscosity)
     records = []
     for row in source["figure_5_pages_and_samples"]["cases"]:
         prandtl, order = row["prandtl"], row["harmonic"]
@@ -107,6 +113,7 @@ def _mode_comparison(source: dict, viscosity: Callable[[float, float], float]) -
         from_bare = scale / bare["interface_gain_plus"]
         args = 1.0, 1.0, prandtl, re_tau, order
         kays = fully_developed_tube_angular_film(*args, radial_cells=256)
+        kays_cess = fully_developed_tube_angular_film(*args, radial_cells=256, momentum_model="cess")
 
         def kays_dns(radius: float, y_plus: float, _scalar: float, pr: float = prandtl) -> tuple[float, float]:
             diffusivity = _kays_eddy_diffusivity_ratio(viscosity(radius, y_plus), pr)
@@ -114,11 +121,12 @@ def _mode_comparison(source: dict, viscosity: Callable[[float, float], float]) -
 
         kays_with_dns = fully_developed_tube_angular_film(*args, radial_cells=256, eddy_diffusivity_law=kays_dns)
         laws = {"isoflux_reference": from_bare, "kays": kays.harmonic_w_m2_k[-1],
-                "kays_dns_momentum": kays_with_dns.harmonic_w_m2_k[-1]}
+                "kays_dns_momentum": kays_with_dns.harmonic_w_m2_k[-1], "kays_cess_momentum": kays_cess.harmonic_w_m2_k[-1]}
         if prandtl == prandtl_profiles["prandtl"] and str(order) in prandtl_profiles["modes"]:
             for name, law in (
                 ("published_mode_1", shared_law), ("published_mode_specific", modal_law),
                 ("published_mode_1_dns_momentum", shared_dns), ("published_mode_specific_dns_momentum", modal_dns),
+                ("published_mode_specific_cess_momentum", modal_cess),
             ):
                 film = fully_developed_tube_angular_film(*args, radial_cells=256, harmonic_eddy_diffusivity_law=law)
                 laws[name] = film.harmonic_w_m2_k[-1]

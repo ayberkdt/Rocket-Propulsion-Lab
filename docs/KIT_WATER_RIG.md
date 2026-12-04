@@ -383,6 +383,14 @@ error for the two tested modes. The water-side momentum and thermal
 profiles need their own comparison before transfer to KIT.
 [Conducting-wall benchmark](../verification/kit_water_angular_film/summary.md#separating-wall-conduction-from-the-fluid-response)
 
+The smooth-pipe solver supports `momentum_model="cess"` for an
+independent reconstruction of the radial velocity and eddy viscosity.
+The three fixed-wall-shear DNS comparisons place its bulk Reynolds
+error within 2.5%. Its uniform-heating Nusselt accuracy depends on the
+paired thermal closure. The KIT PM9 replay evaluates the option with
+two directional closures and reports the remaining angular error.
+[Momentum and thermal closure comparison](../verification/kit_water_angular_film/summary.md#smooth-pipe-momentum-near-the-kit-range)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

@@ -322,14 +322,62 @@ To reproduce the result, use the same Straub RADAR TAR as in the half-heated
 benchmark. Run `python scripts/neuhauser_conjugate_pipe_vv.py <archive.tar>`
 with `src` and the repository root on `PYTHONPATH`.
 
+## Smooth-pipe momentum near the KIT range
+
+The Cess option replaces the mixing-length profile's outer scaling with
+the circular-pipe expression. The solver obtains axial velocity from the
+linear total shear balance and no slip. Both the enclosed mass flow and
+the eddy viscosity supplied to the thermal law use the selected momentum
+closure. The Cess coefficients are fixed at 0.387 for the Kármán constant
+and 25.71 for wall damping. The constants come from published pipe-flow
+studies. No KIT wall temperatures or experimental pressure drops set
+the closure. [Cess expression and damping](https://arxiv.org/abs/2604.09454) · [Pipe Kármán constant](https://doi.org/10.1017/jfm.2021.727)
+
+| DNS friction Re | Axial velocity RMSE in wall units, mixing length → Cess | Bulk Re error at equal wall shear, mixing length → Cess | Outer total-viscosity log MAE, mixing length → Cess |
+| ---: | ---: | ---: | ---: |
+| 179.57 | 1.90 → 0.49 | −12.37% → −2.42% | 0.505 → 0.115 |
+| 495.26 | 1.40 → 0.37 | −6.96% → +2.39% | 0.724 → 0.119 |
+| 1,133.25 | 1.52 → 0.37 | −6.35% → +2.45% | 0.855 → 0.170 |
+
+The velocity comparison uses cell-centre coordinates. Total viscosity is
+inferred from the colocated turbulent and viscous shear at radial faces.
+The outer metric covers the selected faces between 0.20 and 0.85 radii
+from the wall. The tabulated stresses sum to the circular-pipe total
+shear within 0.00084 in wall units. A 256-to-512 layer refinement changes
+the Cess bulk velocity by at most 0.0022 friction velocity units.
+[Pirozzoli and Wei DNS](https://doi.org/10.1017/jfm.2026.12214) · [Momentum and heat-transfer results](pipe_momentum_evidence.json)
+
+Across the four uniform-heating DNS cases at Pr = 4 and 16, replacing
+the momentum closure raises the Kays Nusselt error from 2.97% to 8.42%.
+Using the independently specified wall-layer thermal diffusivity makes
+the same momentum replacement reduce the Nusselt error from 2.59% to
+2.23%. For the two modes in the Pr = 0.71 conducting-wall check,
+combining Cess and the same mode-specific turbulent Prandtl laws reduces
+the interface error from 14.64% to 2.03%. The independent DNS momentum
+profile with those thermal laws gives 0.65%.
+
+The 84 KIT PM9 comparisons keep the same flow, nickel geometry, heater
+power and wall shear estimate. With the directional ratio on the Kays
+eddy field, switching to Cess increases the normalized profile MAE
+from 0.1815 to 0.2023. With the independently specified wall-layer
+diffusivity and the same directional ratio, MAE moves from 0.2236 to
+0.2206. In that pair, the mean film changes by at most 0.53% and each
+angular film coefficient is identical. Both wall-layer variants put
+72 of 84 unheated midpoints below bulk. The present calibrated KIT
+closure gives 0.0926. The Cess option is available in the smooth-pipe
+solver for evaluating candidate fluid models.
+
+Run `python scripts/pipe_momentum_profile_vv.py` with `src` and the
+repository root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-First check candidate momentum profiles against independently reported
-viscosity or velocity and radial stress at the KIT Reynolds range. Then
-evaluate radial and circumferential thermal transport for water with
-that momentum profile fixed. For frequency-dependent sensor validation
-use a conducting-wall reference with independently reported fluid
-temperature or heat-flux spectra.
+Use the independently checked momentum model with a water-side
+transport law. The uniform DNS constrains its mean radial response.
+The half-heated KIT replay still needs a physical account of the
+directional response. Evaluate the first angular modes along the
+heating entrance against an independently reported developing-flow
+reference before treating the PM9 section as fully developed.
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the

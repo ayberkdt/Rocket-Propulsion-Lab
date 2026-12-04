@@ -17,10 +17,79 @@ class TubeAngularFilm:
     harmonic_w_m2_k: tuple[float, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class TubeMomentumProfile:
+    radius_fractions: tuple[float, ...]
+    axial_velocity_plus: tuple[float, ...]
+    eddy_viscosity_over_molecular: tuple[float, ...]
+    bulk_velocity_plus: float
+    bulk_reynolds: float
+
+    @property
+    def darcy_friction_factor(self) -> float:
+        return 8.0 / self.bulk_velocity_plus**2
+
+
 def _pipe_eddy_viscosity_ratio(radius_fraction: float, wall_distance_plus: float) -> float:
     length_plus = 0.41 * wall_distance_plus * (-expm1(-wall_distance_plus / 26.0))
     stress = radius_fraction * length_plus**2
     return 2.0 * stress / (1.0 + sqrt(1.0 + 4.0 * stress))
+
+
+def _cess_pipe_eddy_viscosity_ratio(radius_fraction: float, wall_distance_plus: float, friction_reynolds: float) -> float:
+    # Eq. (12) in arXiv:2604.09454, with the pipe damping constant from
+    # that study and the pipe Kármán constant from Pirozzoli et al. (2021).
+    r = radius_fraction
+    outer = (1.0 - r) * (1.0 + r) * (1.0 + 2.0 * r**2)
+    damping = -expm1(-wall_distance_plus / 25.71)
+    scale = 0.387 / 3.0 * friction_reynolds * outer * damping
+    return 0.5 * scale**2 / (1.0 + sqrt(1.0 + scale**2))
+
+
+def _momentum_rings(faces: list[float], re_tau: float, model: str) -> tuple[list[tuple[float, float, float]], list[float]]:
+    if model not in ("mixing_length", "cess"):
+        raise InputError("Select mixing_length or cess for the smooth-pipe momentum closure.", field="momentum_model")
+    rings = []
+    for left, right in pairwise(faces):
+        radius = (left + right) / 2.0
+        y_plus = (1.0 - radius) * re_tau
+        viscosity = (_cess_pipe_eddy_viscosity_ratio(radius, y_plus, re_tau) if model == "cess"
+                     else _pipe_eddy_viscosity_ratio(radius, y_plus))
+        rings.append((radius, right - left, viscosity))
+
+    # The total shear is linear in radius. Integrate the molecular plus
+    # turbulent shear balance from the no-slip wall towards the centre.
+    velocity = 0.0
+    centers = [0.0] * len(rings)
+    for i in range(len(rings) - 1, -1, -1):
+        radius, width, viscosity = rings[i]
+        drop = radius * width / (1.0 + viscosity)
+        centers[i] = velocity + 0.5 * drop
+        velocity += drop
+    return rings, centers
+
+
+@numeric_range_guard("friction_reynolds")
+def fully_developed_tube_momentum_profile(
+    friction_reynolds: float, *, momentum_model: str = "mixing_length", radial_cells: int = 128,
+) -> TubeMomentumProfile:
+    """Evaluate smooth-pipe momentum under an independently specified wall shear.
+
+    Velocities are in friction units and sampled at annulus centres. Bulk
+    velocity and Darcy friction follow from the area-weighted axial flow.
+    The mixing-length and Cess options assume fully developed turbulent flow.
+    """
+    re_tau = real(friction_reynolds, "friction_reynolds")
+    cells = integer(radial_cells, "radial_cells")
+    if re_tau <= 0.0 or not 8 <= cells <= 4096:
+        raise InputError("Use positive friction Reynolds number and 8–4096 radial cells.")
+    faces = [1.0 - (1.0 - i / cells)**2 for i in range(cells + 1)]
+    rings, velocities = _momentum_rings(faces, re_tau, momentum_model)
+    bulk = 2.0 * re_tau * fsum(u * x * width for u, (x, width, _) in zip(velocities, rings, strict=True))
+    return TubeMomentumProfile(
+        tuple(ring[0] for ring in rings), tuple(u * re_tau for u in velocities),
+        tuple(ring[2] for ring in rings), bulk, 2.0 * re_tau * bulk,
+    )
 
 
 def _kays_eddy_diffusivity_ratio(eddy_viscosity_ratio: float, prandtl: float) -> float:
@@ -63,14 +132,16 @@ def fully_developed_tube_angular_film(
     friction_reynolds: float, harmonics: int, *, radial_cells: int = 128,
     eddy_diffusivity_law: Callable[[float, float, float], tuple[float, float]] | None = None,
     harmonic_eddy_diffusivity_law: Callable[[int, float, float, float], tuple[float, float]] | None = None,
+    momentum_model: str = "mixing_length",
 ) -> TubeAngularFilm:
     """Evaluate the mean and Fourier response to heat flux at the fluid wall.
 
     Pass zero to disable turbulent diffusivity and use the Poiseuille profile.
     For turbulent flow, supply u_tau R / nu from the independently specified wall shear.
-    The model uses circular-pipe shear, van Driest damping and the Kays
-    turbulent Prandtl law. An optional law receives r/R, y+ and the Kays
-    eddy diffusivity divided by molecular viscosity, and returns the radial
+    The selected smooth-pipe momentum closure supplies the velocity and
+    the eddy viscosity for the Kays turbulent Prandtl law. An optional
+    law receives r/R, y+ and the Kays eddy diffusivity divided by molecular
+    viscosity, and returns the radial
     and tangential eddy diffusivities in the same units. The harmonic law,
     when supplied, receives the positive Fourier order before the same
     arguments and supplies the eddy field for that harmonic. The mean uses
@@ -95,12 +166,10 @@ def fully_developed_tube_angular_film(
 
     # Refine toward the wall, where the molecular layer controls resistance.
     faces = [1.0 - (1.0 - i / cells)**2 for i in range(cells + 1)]
-    widths, centers, conductivities, velocity_drops, scalar_eddies = [], [], [], [], []
-    for left, right in pairwise(faces):
-        x = (left + right) / 2.0
-        width = right - left
+    rings, velocities = _momentum_rings(faces, re_tau, momentum_model)
+    conductivities, scalar_eddies = [], []
+    for x, _, eddy_viscosity_ratio in rings:
         y_plus = (1.0 - x) * re_tau
-        eddy_viscosity_ratio = _pipe_eddy_viscosity_ratio(x, y_plus)
         # alpha_t/nu = (nu_t/nu)/Pr_t with Pr_t = 0.85 + 0.7/Pe_t.
         scalar_eddy = _kays_eddy_diffusivity_ratio(eddy_viscosity_ratio, prandtl)
         if eddy_diffusivity_law is None or re_tau == 0.0:
@@ -109,23 +178,15 @@ def fully_developed_tube_angular_film(
         else:
             conductivities.append(_conductivities(eddy_diffusivity_law(x, y_plus, scalar_eddy), prandtl, "eddy_diffusivity_law"))
         scalar_eddies.append((x, y_plus, scalar_eddy))
-        velocity_drops.append(x * width / (1.0 + eddy_viscosity_ratio))
-        centers.append(x)
-        widths.append(width)
 
     # The normalization of the axial velocity cancels in the enclosed flow
     # fraction. Integrating the mean conduction equation against that same
     # fraction gives the wall-to-mixed-mean thermal resistance.
-    flow = [0.0] * cells
-    velocity = 0.0
-    for i in range(cells - 1, -1, -1):
-        drop = velocity_drops[i]
-        flow[i] = (velocity + 0.5 * drop) * centers[i] * widths[i]
-        velocity += drop
+    flow = [u * x * width for u, (x, width, _) in zip(velocities, rings, strict=True)]
     total = fsum(flow)
     enclosed = 0.0
     mean_resistance = 0.0
-    for mass, x, width, (radial, _) in zip(flow, centers, widths, conductivities, strict=True):
+    for mass, (x, width, _), (radial, _) in zip(flow, rings, conductivities, strict=True):
         fraction = (enclosed + 0.5 * mass) / total
         mean_resistance += fraction**2 * width / (x * radial)
         enclosed += mass
@@ -142,9 +203,9 @@ def fully_developed_tube_angular_film(
                 for sample in scalar_eddies
             ]
             shells = _harmonic_shells(spans, modal_conductivities)
-        rings = iter(shells)
-        response = order * next(rings)[1]
-        for span, admittance in rings:
+        shell_iter = iter(shells)
+        response = order * next(shell_iter)[1]
+        for span, admittance in shell_iter:
             equilibrium = order * admittance
             distance = tanh(order * span)
             response = equilibrium * (response + equilibrium * distance) / (equilibrium + response * distance)
