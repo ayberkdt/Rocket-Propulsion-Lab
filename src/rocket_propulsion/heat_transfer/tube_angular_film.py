@@ -64,8 +64,8 @@ def fully_developed_tube_angular_film(
     cells = integer(radial_cells, "radial_cells")
     if min(radius, conductivity, prandtl) <= 0.0 or re_tau < 0.0:
         raise InputError("Use positive radius, conductivity and Prandtl number with nonnegative friction Reynolds number.")
-    if not (1 <= count <= 256 and 8 <= cells <= 4096):
-        raise InputError("Use 1–256 harmonics and 8–4096 radial cells.")
+    if not (1 <= count <= 2048 and 8 <= cells <= 4096):
+        raise InputError("Use 1–2048 harmonics and 8–4096 radial cells.")
     if eddy_diffusivity_law is not None and not callable(eddy_diffusivity_law):
         raise InputError("Supply a callable radial and tangential diffusivity law.", field="eddy_diffusivity_law")
 

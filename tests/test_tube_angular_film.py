@@ -21,6 +21,11 @@ def test_molecular_limit_recovers_the_poiseuille_mean_and_exact_harmonics():
     assert fine.harmonic_w_m2_k == pytest.approx(tuple(n * conductivity / radius for n in range(1, 13)), rel=1e-13)
 
 
+def test_high_order_modes_resolve_the_same_molecular_limit():
+    film = fully_developed_tube_angular_film(1.0, 1.0, 0.71, 0.0, 2048)
+    assert film.harmonic_w_m2_k == pytest.approx(tuple(range(1, 2049)), rel=1e-13)
+
+
 def test_anisotropic_turbulence_keeps_mean_radial_and_changes_harmonic_response():
     radius, conductivity, prandtl, re_tau = 0.02, 0.61, 4.0, 180.0
     args = radius, conductivity, prandtl, re_tau, 12

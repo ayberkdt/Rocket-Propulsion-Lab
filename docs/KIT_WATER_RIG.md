@@ -354,6 +354,15 @@ normalized angular MAE of 0.2236. The directional profile remains sensitive
 to the thermal boundary condition and the distributed fluid transport.
 [Radial and nonuniform-heating comparisons](../verification/kit_water_angular_film/summary.md#radial-transport-near-the-kit-reynolds-range)
 
+In a separate Pr = 0.71 half-heated pipe benchmark at bulk Reynolds numbers
+5,300–37,700, the published radial and circumferential diffusivities
+together reduce the centered wall-temperature error from 1.180 to 0.306
+friction-temperature units. Using the published radial field in both
+directions gives 2.564. Both heating shapes use prescribed wall heat
+flux. Transfer to the conducting nickel wall with water requires an
+additional conjugate heat-transfer check.
+[Straub pipe benchmark](../verification/kit_water_angular_film/summary.md#half-heated-pipe-across-reynolds-numbers)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

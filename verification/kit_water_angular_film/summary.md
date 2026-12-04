@@ -169,16 +169,71 @@ directional ratio gives a full-profile MAE of 0.2085. The residual therefore
 persists with fixed mean transfer and with the mean bias removed from the
 profile error. The wall-layer candidate remains a verification model.
 
+## Half-heated pipe across Reynolds numbers
+
+The Straub archive combines a DNS at bulk Re = 5,300 and LES at 11,700,
+19,000 and 37,700. Each case has Pr = 0.71, an adiabatic half and either
+a constant or a sinusoidal heat flux over the heated half. Both fluxes
+have the same circumferential mean. With that mean set to one, the
+heated half receives either a constant flux of 2 or a half-sine with a
+peak of π. The friction Reynolds number is read from the centerline
+distance in the archived radial profiles.
+[Straub et al. study](https://doi.org/10.1016/j.ijheatfluidflow.2019.05.003) · [RADAR data](https://doi.org/10.35097/1167)
+
+The solver integrates each case's published azimuthally averaged
+diffusivity fields and compares its wall-temperature predictions with
+the archived samples. The opposite-heating cases transfer both fields
+at fixed Reynolds and Prandtl numbers before applying the target heat
+flux. The scalar control uses the published radial field in both
+directions. The temperature error is integrated over the symmetric
+half of the wall after removing the mean bias and is reported in
+friction-temperature units.
+
+| Bulk Re | Friction Re | Kays | Published radial field in both directions | Both fields, same heating | Both fields, opposite heating |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5,300 | 181 | 0.873 | 2.804 | 0.323 | 0.334 |
+| 11,700 | 361 | 0.932 | 2.506 | 0.214 | 0.234 |
+| 19,000 | 550 | 1.218 | 2.441 | 0.252 | 0.274 |
+| 37,700 | 1,000 | 1.696 | 2.507 | 0.437 | 0.433 |
+| Mean over the eight cases | | 1.180 | 2.564 | 0.306 | 0.319 |
+
+The mean unheated-midpoint error drops from 1.64 with Kays to 0.40
+with the published directional fields. All eight source cases put the
+unheated midpoint below bulk. For the two published fields, the mean
+absolute relative Nusselt error is 1.82%, compared with 2.58% for Kays.
+Transferring the Antoranz ratio onto Kays increases centered MAE to
+1.639. The ratio alone leaves the radial mean film unchanged.
+
+At Re = 37,700 and one wall unit from the wall, the radial fields
+from constant and sinusoidal heating differ by 0.3%. The tangential
+diffusivity for constant heating is 1.85 times the sinusoidal value.
+The small change in the reconstructed angular error when the two fields
+are swapped shows that changing local near-wall diffusivity by this amount
+has limited influence on the resulting wall temperature in these cases.
+Including the separately resolved circumferential transport matters
+more than choosing the case-matched field within this paired benchmark.
+
+The comparison uses 256 radial layers and 2,048 harmonics. The largest
+pointwise changes from doubling radial and angular resolution are 0.017
+and 0.016, respectively. The maximum angular-refinement MAE is 0.0010.
+The full wall average implied by the archived global Nusselt value and
+the quadrature of the archived temperatures differ by at most 0.081.
+[Per-case comparison and provenance](straub_pipe_evidence.json)
+
+To reproduce the comparison, download the original TAR from RADAR and run
+`python scripts/straub_pipe_angular_film_vv.py <archive.tar> --output <evidence.json>`
+with `src` and the repository root on `PYTHONPATH`.
+
 ## Criteria for the next comparison
 
-Use a half-heated reference that independently reports radial and
-circumferential fluxes and the centered wall-temperature profile. The
-Straub et al. dataset contains those observables for constant and
-sinusoidal half-sector forcing up to bulk Re = 37,700. Pr = 0.71 gives
-a separate check of Reynolds-number and boundary-condition transfer.
-The high-Pr radial tests here constrain the water-side magnitude under
-uniform mean heating. Keep the two application ranges explicit.
-[Straub et al. data](https://doi.org/10.35097/1167)
+The half-heated benchmark verifies directional transport for the prescribed
+flux boundary at Pr = 0.71. The high-Pr radial benchmark prescribes zero
+wall temperature fluctuations and uniform mean heating. The KIT nickel
+wall conducts heat laterally and stores heat, so the thermal boundary for
+turbulent fluctuations needs a separate check. Compare water-side
+temperature and heat-flux fluctuations for an independently characterized
+conducting wall before transferring either set of diffusivities to KIT.
+[Conjugate wall DNS at water-like Prandtl numbers](https://doi.org/10.1080/104077890504005)
 
 For a KIT replacement, require lower full-profile MAE than the existing
 closure and agreement with the measured sign and expanded bands at the
