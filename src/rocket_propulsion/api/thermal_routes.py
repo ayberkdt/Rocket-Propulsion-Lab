@@ -335,7 +335,7 @@ def _kit_heater_controls(payload: dict[str, Any]) -> kit_heater.KITElectricalHea
         if not isinstance(by_sector, list):
             raise InputError("Sector contact resistances must be an array of six values.", field=sectors)
     else:
-        resistance = _positive(payload, common, 0.0)
+        resistance = _positive(payload, "heater_contact_resistance_m2_k_w", 0.0)
     exterior = None
     if "heater_exterior" in payload:
         raw = payload["heater_exterior"]
