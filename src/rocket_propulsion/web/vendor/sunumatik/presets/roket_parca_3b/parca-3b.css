@@ -1,0 +1,10 @@
+/* parca-3b.css — roket_parca_3b'ye özgü birkaç kural; punto, renk, gölge eklemez (kabuk.css kümesi: 12/14/16/20/32). */
+[hidden] { display: none !important; }   /* kabuk .r3-kaydir / .r3-secim label display'i hidden özniteliğini ezmesin */
+/* başlatma dizisi fazı: tuvalin sol altında tek satır durum (role=status) */
+.p3-faz { position: absolute; left: 24px; bottom: 16px; margin: 0; z-index: 2; font-family: var(--r3-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--r3-soluk); pointer-events: none; }
+.p3-faz b { color: var(--r3-murekkep); font-weight: 700; }
+/* iki kaydırıcılı bölümde (turbopompa) alt şerit tek satıra sığsın: kaydırıcı ve aralık daralır */
+.r3-alt:has(#p3-k2-kap:not([hidden])) { column-gap: 16px; }
+.r3-alt:has(#p3-k2-kap:not([hidden])) .r3-kaydir input[type="range"] { width: 120px; }
+/* etiket boru ya da parlak yüzey üstüne düşerse okunsun: glif kenarına koyu kontur, dolgu üstte (fon perdesi ya da gölge değil) */
+#r3-sahne .r3-etiket { -webkit-text-stroke: 3px var(--r3-zemin); paint-order: stroke fill; }

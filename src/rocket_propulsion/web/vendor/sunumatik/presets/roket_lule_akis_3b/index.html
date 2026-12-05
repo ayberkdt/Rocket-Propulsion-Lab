@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lüle Akışı 3B: sıkışma, boğaz, genleşme ve ayrılma</title>
+  <meta name="description" content="Rejeneratif soğutmalı bir sıvı roket motorunun boru cidarlı Rao çanı 270° kesitte: lüle içinde 36 000 izli GPU akışı yerel Mach sayısıyla boyanır; odada yavaş ve sık, boğazda M = 1 (eğri ses yüzeyi), çanda hızlanıp seyrelir. Dışarıda plüm irtifayla biçim değiştirir: aşırı genleşmede dudak şokları ve elmaslar, uyumlu genleşmede paralel jet, eksik genleşmede fıçı şoku ve Mach diski. Deniz seviyesinde Summerfield ayrılması, geri akış ve yan yük salınımı. Sayılar izantropik akış, ABD Standart Atmosferi 1976, Prandtl–Pack şok hücresi ve c* bağıntısından.">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <link rel="stylesheet" href="../roket_3b_ortak/kabuk.css">
+  <link rel="stylesheet" href="lule-akis.css">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <script type="module" src="../core/tr-bicim.mjs"></script>   <!-- Türkçe sayı biçimi: ondalık virgül (görüntü katmanı) -->
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+  <header class="r3-ust">
+    <p class="r3-marka">LÜLE AKIŞI 3B</p>
+    <nav id="r3-nav" class="r3-nav" aria-label="Bölümler">
+      <a href="?sahne=sikisma" data-sahne="sikisma"><i>1</i>Sıkışma</a>
+      <a href="?sahne=bogaz" data-sahne="bogaz"><i>2</i>Boğaz</a>
+      <a href="?sahne=genlesme" data-sahne="genlesme"><i>3</i>Genleşme</a>
+      <a href="?sahne=eksik" data-sahne="eksik"><i>4</i>Eksik genleşme</a>
+      <a href="?sahne=uyumlu" data-sahne="uyumlu"><i>5</i>Uyumlu</a>
+      <a href="?sahne=asiri" data-sahne="asiri"><i>6</i>Aşırı genleşme</a>
+      <a href="?sahne=ayrilma" data-sahne="ayrilma"><i>7</i>Ayrılma</a>
+    </nav>
+  </header>
+  <main id="r3-sahne" class="r3-sahne" aria-busy="true">
+    <div class="r3-baslik-blok"><p id="r3-ust-yazi" class="r3-ust-yazi"></p><h1 id="r3-baslik" class="r3-baslik">Lüle akışı</h1><p id="r3-alt-baslik" class="r3-alt-baslik"></p></div>
+    <svg class="r3-liderler" id="r3-liderler" aria-hidden="true"></svg>
+    <ul id="r3-etiketler" class="r3-etiketler" aria-hidden="true"></ul>
+    <div class="la-lejant">
+      <p class="la-lejant-ad">Renk: yerel Mach sayısı (log ölçek)</p>
+      <div class="la-lejant-bar" aria-hidden="true"></div>
+      <ol class="la-lejant-tik" aria-hidden="true"></ol>
+      <p id="la-ipucu" class="la-ipucu" role="status"></p>
+    </div>
+    <p class="r3-yukleniyor" aria-hidden="true">3B sahne hazırlanıyor…</p>
+  </main>
+  <aside class="r3-panel" aria-label="Akış ve plüm hesabı">
+    <section>
+      <h2 id="la-p-baslik">Lüle akışı</h2>
+      <p id="la-p-metin"></p>
+    </section>
+    <section>
+      <h3>Ortam ve çıkış</h3>
+      <dl id="la-sayi-ortam" class="r3-sayilar"></dl>
+    </section>
+    <section>
+      <h3>Jet</h3>
+      <dl id="la-sayi-jet" class="r3-sayilar"></dl>
+    </section>
+    <section>
+      <h3>Debi ve itki</h3>
+      <dl id="la-sayi-itki" class="r3-sayilar"></dl>
+    </section>
+    <section>
+      <h3>İtki katsayısı ve irtifa</h3>
+      <svg id="la-grafik" role="img" aria-label="İtki katsayısı CF, irtifaya göre: ayrılmalı akış düz çizgi, ayrılma yok sayılan bağlı akış kesik çizgi; işaret seçili irtifa."></svg>
+    </section>
+    <section>
+      <details class="r3-katla"><summary>Kaynak ve model</summary>
+        <p class="r3-kaynak">İzantropik akış, CF, c*, Summerfield ve Schmucker ölçütleri: Sutton &amp; Biblarz, Rocket Propulsion Elements 9. bs. (2017) ve kullanıcının Rocket Propulsion Lab kütüphanesi (roket_motor_ortak/fizik.mjs). Summerfield pw ≤ 0,4·pa: NASA SP-8120 s. 17. Rao %80 çanı: J. M. Seitzman, AE6450 "Nozzle Geometries" s. 15–17 (θN/θe Sutton grafiğinin sayısallaştırması). Ortam: ABD Standart Atmosferi 1976. Şok hücresi Ls = (π/j01)·Dj·√(Mj² − 1): Prandtl–Pack doğrusal kuramı. Ortalama hücre 1,1·Dj·√(Mj² − 1): Norum &amp; Seiner 1982 (arXiv:2102.07096). Çekirdek boyu 4,2 + 1,1·Mj² Dj: Lau, Morris &amp; Fisher 1979 (Mj ≤ 1,4 için ölçülmüş; burada dış değerlendirme). Dudak şoku: θ–β–M. Mach diski xM ≈ 0,67·D*·√(pc/pa): Ashkenas &amp; Sherman 1966; çap DM ≈ 0,36·D*·√(pc/pa − 3,9): Addy 1981; disk arkası p = pa: Adamson &amp; Nicholls 1959 (ses hızlı jet bağıntıları, yaklaşık). Alev rengi: Planck × CIE 1931 (Wyman, Sloan &amp; Shirley 2013).</p>
+        <p class="r3-kaynak">Tasarım noktası pc = 7 MPa, rt = 10 cm, εc = 3: gösterim (lule.mjs TASARIM). Yakıt T0, mol kütlesi ve etkin denge γ'sı: kaynaklı (Rocket Propulsion Lab kayan denge çözücüsü, pc = 6,895 MPa, CEA 3.3.4 kapılı; roket_yakit_atlas). Bu γ ile ε = 40 vakum Isp'si kayan dengenin %2 içindedir; yakıt değişince M(x), pe, Te, ṁ ve plüm yapısı yeniden hesaplanır.</p>
+        <p class="r3-kaynak">Gösterim: radyal Mach profili ve eğri ses yüzeyi (biçim Sauer 1947, katsayı doğrulanmadı); parçacık zamanı sıkıştırılmıştır (görünen hız ∝ u^0,6; renk gerçek M); ayrılma sonrası jet açısı = duvar açısı − ayrılma şoku dönmesi; geri akış girdabı ve yan yük salınımı; plüm parlaklık sıkıştırması, kurumsuz gaz bandı renkleri, şok tabakası kalınlıkları, aşırı genleşmede Mach diski çapı, türbülans ve art yanma kabuğu; duvar ısıl rengi (sıcaklıklar varsayım); motor dış parçalarının ölçüleri.</p>
+        <p class="r3-kaynak">Atıflar ortak modüllerin başlıklarından alındı (fizik.mjs, lule.mjs, erişim 2026-12-04; plum-fizik.mjs, erişim 2026-12-05). Hangi birincil kaynağın okunduğu README.md'deki plüm tablosunda yazılıdır. Model ayrıntısı README.md'de.</p>
+      </details>
+    </section>
+  </aside>
+  <footer class="r3-alt">
+    <button id="la-tirmanis" class="btn-primary" type="button" aria-pressed="false">Tırmanış</button>
+    <label class="r3-kaydir">İrtifa <input id="la-h" type="range" min="0" max="80" step="0.5" value="10"><output id="la-h-cikti" for="la-h">10 km</output></label>
+    <label class="r3-kaydir">Alan oranı ε <input id="la-eps" type="range" min="8" max="50" step="1" value="25"><output id="la-eps-cikti" for="la-eps">25</output></label>
+    <fieldset class="r3-secim"><legend>Yakıt</legend>
+      <label><input type="radio" name="yakit" value="kerolox" checked>Kerolox</label>
+      <label><input type="radio" name="yakit" value="metalox">Metalox</label>
+      <label><input type="radio" name="yakit" value="hidrolox">Hidrolox</label>
+    </fieldset>
+    <button id="la-kesit" class="btn-ikincil" type="button" aria-pressed="true">Kesit</button>
+    <div class="r3-kod-yuva" data-preset-kodu></div>
+  </footer>
+  <script type="module" src="lule-akis.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+<script type="module" src="../core/label-control.mjs"></script>   <!-- Labels control: All / Key only / Off, click to hide -->
+</body>
+</html>

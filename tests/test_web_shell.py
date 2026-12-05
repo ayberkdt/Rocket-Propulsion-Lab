@@ -109,6 +109,22 @@ class VendoredPresetTests(unittest.TestCase):
             with self.subTest(reference=reference):
                 self.assertIsNotNone(resolve_web_asset(reference), reference)
 
+    def test_every_scene_page_and_its_closure_is_served(self) -> None:
+        provenance = json.loads((VENDOR / "PROVENANCE.json").read_text(encoding="utf-8"))
+        scene_files = [record["path"] for record in provenance["files"]
+                       if record["transform"] == "copy (scene closure)"]
+        pages = sorted({path.split("/")[1] for path in scene_files if path.endswith("/index.html")})
+        self.assertGreaterEqual(len(pages), 12, pages)
+        for path in scene_files:
+            with self.subTest(path=path):
+                self.assertIsNotNone(resolve_web_asset(f"/vendor/sunumatik/{path}"), path)
+        licence = (VENDOR / "presets/moon_advanced/vendor/three.LICENSE").read_text(encoding="utf-8")
+        self.assertIn("The MIT License", licence)
+        self.assertIn("three.js authors", licence)
+        header = (VENDOR / "presets/moon_advanced/vendor/three.core.min.js").read_text(
+            encoding="utf-8")[:200]
+        self.assertIn("SPDX-License-Identifier: MIT", header)
+
     def test_every_icon_used_by_the_shell_is_in_the_sprite(self) -> None:
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
         sprite = (VENDOR / "icons.svg").read_text(encoding="utf-8")

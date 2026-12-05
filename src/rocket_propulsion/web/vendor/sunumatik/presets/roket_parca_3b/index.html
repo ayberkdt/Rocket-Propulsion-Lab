@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roket Motoru Parçaları 3B: vana, regülatör, enjektör, turbopompa ve sistem mimarisi</title>
+  <meta name="description" content="Sıvı yakıtlı roket motorunun parçaları gerçek ayrıntıda ve çalışırken: gaz jeneratörlü motorun başlatma dizisi, kriyojenik küresel vana, kelebek vana, solenoid, çek valf ve piro vana kesitleri, COPV'den tanka helyum basınçlandırma zincirinde yaylı regülatör, eş eksenli girdaplı, çarpışmalı ve pintle enjektörlerin püskürtmesi, kesitli turbopompa, TEA-TEB ateşleme ve gimbal eyleyicileri. Sayılar kaynaklı motor verisinden ya da varsayım etiketli modelden.">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <link rel="stylesheet" href="../roket_3b_ortak/kabuk.css">
+  <link rel="stylesheet" href="parca-3b.css">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <script type="module" src="../core/tr-bicim.mjs"></script>   <!-- Türkçe sayı biçimi: ondalık virgül (görüntü katmanı) -->
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+  <header class="r3-ust">
+    <p class="r3-marka">MOTOR PARÇALARI</p>
+    <nav id="r3-nav" class="r3-nav" aria-label="Bölümler">
+      <a href="?sahne=sistem"><i>1</i>Sistem</a>
+      <a href="?sahne=vana"><i>2</i>Vanalar</a>
+      <a href="?sahne=regulator"><i>3</i>Regülatör</a>
+      <a href="?sahne=enjektor"><i>4</i>Enjektörler</a>
+      <a href="?sahne=turbopompa"><i>5</i>Turbopompa</a>
+      <a href="?sahne=atesleme"><i>6</i>Ateşleme</a>
+      <a href="?sahne=gimbal"><i>7</i>Gimbal</a>
+    </nav>
+  </header>
+  <main id="r3-sahne" class="r3-sahne" aria-busy="true">
+    <div class="r3-baslik-blok"><p id="r3-ust-yazi" class="r3-ust-yazi"></p><h1 id="r3-baslik" class="r3-baslik">Roket motoru parçaları</h1><p id="r3-alt-baslik" class="r3-alt-baslik"></p></div>
+    <svg class="r3-liderler" id="r3-liderler" aria-hidden="true"></svg>
+    <ul id="r3-etiketler" class="r3-etiketler" aria-hidden="true"></ul>
+    <p id="r3-faz" class="p3-faz" role="status"></p>
+    <p class="r3-yukleniyor" aria-hidden="true">3B sahne hazırlanıyor…</p>
+  </main>
+  <aside class="r3-panel" aria-label="Parça ve canlı sayılar">
+    <section>
+      <h2 id="p3-ad">Parça</h2>
+      <p id="p3-ozet"></p>
+    </section>
+    <section>
+      <h3>Canlı sayılar</h3>
+      <dl id="p3-sayi" class="r3-sayilar"></dl>
+    </section>
+    <section>
+      <details class="r3-katla"><summary>Kaynak ve model</summary>
+        <p id="p3-kaynak" class="r3-kaynak"></p>
+      </details>
+    </section>
+  </aside>
+  <footer class="r3-alt">
+    <button id="r3-oynat" class="btn-primary" type="button">Duraklat</button>
+    <label class="r3-kaydir" id="p3-k1-kap"><span id="p3-k1-ad">Açıklık</span><input id="p3-k1" type="range" min="0" max="1" step="0.01" value="1"><output id="p3-k1-cik" for="p3-k1">%100</output></label>
+    <label class="r3-kaydir" id="p3-k2-kap" hidden><span id="p3-k2-ad">Değer</span><input id="p3-k2" type="range" min="0" max="1" step="0.01" value="0.5"><output id="p3-k2-cik" for="p3-k2">–</output></label>
+    <fieldset class="r3-secim" id="p3-secim">
+      <legend>Tür</legend>
+      <label><input type="radio" name="p3-tur" value="0" checked><span>Seçenek 1</span></label>
+      <label><input type="radio" name="p3-tur" value="1"><span>Seçenek 2</span></label>
+      <label><input type="radio" name="p3-tur" value="2"><span>Seçenek 3</span></label>
+      <label><input type="radio" name="p3-tur" value="3"><span>Seçenek 4</span></label>
+      <label><input type="radio" name="p3-tur" value="4"><span>Seçenek 5</span></label>
+      <label><input type="radio" name="p3-tur" value="5"><span>Seçenek 6</span></label>
+      <label><input type="radio" name="p3-tur" value="6"><span>Seçenek 7</span></label>
+      <label><input type="radio" name="p3-tur" value="7"><span>Seçenek 8</span></label>
+    </fieldset>
+    <button id="p3-kesit" class="btn-ikincil" type="button" aria-pressed="true">Kesit</button>
+    <button id="p3-patlat" class="btn-ikincil" type="button" aria-pressed="false">Patlat</button>
+    <div class="r3-kod-yuva" data-preset-kodu></div>
+  </footer>
+  <script type="module" src="parca-3b.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+<script type="module" src="../core/label-control.mjs"></script>   <!-- Labels control: All / Key only / Off, click to hide -->
+</body>
+</html>

@@ -6,22 +6,31 @@ Sunumatik preset library (https://github.com/ayberkdt/sunumatik). Copies live
 under ``src/rocket_propulsion/web/vendor/sunumatik`` so the server works offline
 and without the source checkout.
 
-    python scripts/sync_sunumatik_presets.py --source "<sunumatik checkout>"
+It also vendors the rocket 3D scene pages (``SCENE_PAGES``) with their whole static
+dependency closure, three.js r184 included, under ``vendor/sunumatik/presets``. The 3D
+library view embeds those pages, and the workbench's scene hosts import their modules.
+
+    python scripts/sync_sunumatik_presets.py --source "<sunumatik checkout>" --ref origin/main
     python scripts/sync_sunumatik_presets.py --check
 
 ``--source`` copies and regenerates every file and rewrites PROVENANCE.json with
-the source commit and SHA-256 hashes. ``--check`` re-hashes the vendored files
-and exits with status 1 when any file is missing or differs from its record.
+the source commit and SHA-256 hashes. With ``--ref`` the files come from that
+commit (``git archive``), not from the working tree, so an edit in progress in the
+checkout cannot leak in. ``--check`` re-hashes the vendored files and exits with
+status 1 when any file is missing or differs from its record.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +79,67 @@ COPIED = [
     ("presets/color_themes/typefaces/jetbrains-mono/LICENSE", "typefaces/jetbrains-mono.LICENSE"),
 ]
 
+# Rocket 3D scene pages. Each page is vendored with its full static dependency closure
+# (ES-module imports, lazy import() calls, <script>/<link> tags, CSS @import/url() and
+# fetch()ed JSON) under the same relative layout, so every import resolves unchanged.
+# The library view embeds these pages; the workbench's own scene hosts import their
+# three.js modules directly. Redirect-only presets (roket_motor_tvc, roket_yakit_plum...)
+# are reached through these pages' query parameters and are not vendored separately.
+SCENE_PAGES = [
+    "roket_lule_akis_3b", "roket_motor_3b", "roket_ileri_motor_3b", "roket_parca_3b",
+    "roket_tank_3b", "roket_kati_3b", "roket_arac_3b", "rocket_anatomy",
+    "roket_motor_kararsizlik", "roket_motor_hava_solumali", "roket_yakit_atlas",
+    "roket_yakit_tane",
+]
+SCENE_PREFIX = "presets"
+# dil.js shows a scene in English from that scene's own dictionary (core/ceviri/en/<page>.json,
+# strings of the page's import closure). When text it cannot translate appears (canvas labels
+# drawn by shared modules, for example) it falls back to the central dictionary. That file is
+# 2.36 MB, so only the subset whose key fragments occur in the vendored scene code is generated.
+SCENE_RUNTIME_EXTRAS = ["presets/core/dil.js",
+                        *(f"presets/core/ceviri/en/{page}.json" for page in SCENE_PAGES)]
+CENTRAL_DICTIONARY = "presets/core/ceviri/en.json"
+DICTIONARY_NUMBER_SLOT = "⟨#⟩"   # dil.js writes numbers in keys as ⟨#⟩
+# Media types the workbench server serves (api/server.py CONTENT_TYPES).
+SERVED_SUFFIXES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".woff2"}
+THREE_LICENSE_TARGET = f"{SCENE_PREFIX}/moon_advanced/vendor/three.LICENSE"
+THREE_LICENSE_SOURCE = f"{SCENE_PREFIX}/moon_advanced/vendor/three.core.min.js"
+THREE_LICENSE = """The MIT License
+
+Copyright (c) 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+"""
+_DEPENDENCY_PATTERNS = [
+    re.compile(r"""(?:\bimport|\bexport)\b[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]"""),
+    re.compile(r"""\bimport\s*['"]([^'"]+)['"]"""),
+    re.compile(r"""\bimport\(\s*['"]([^'"]+)['"]\s*\)"""),
+    re.compile(r"""new URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url"""),
+    re.compile(r"""\bfetch\(\s*['"]([^'"]+\.json)['"]"""),
+    re.compile(r"""<script[^>]*\ssrc=["']([^"']+)["']"""),
+    re.compile(r"""<link[^>]*\shref=["']([^"']+)["']"""),
+    re.compile(r"""@import\s+(?:url\()?['"]([^'"]+)['"]"""),
+    re.compile(r"""url\(\s*['"]?([^'")]+\.(?:woff2|svg|json))['"]?\s*\)"""),
+    re.compile(r'"three"\s*:\s*"([^"]+)"'),
+]
+_COMMENTS = re.compile(r"/\*.*?\*/|<!--.*?-->|^\s*//[^\n]*", re.DOTALL | re.MULTILINE)
+
 PALETTE_SOURCE = "presets/color_themes/palette-library.json"
 ICON_SOURCES = [
     "presets/charts_icons/icons/science-icons.svg",
@@ -93,21 +163,42 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def source_commit(source: Path) -> dict[str, object]:
+def source_commit(source: Path, scene_paths: list[str]) -> dict[str, object]:
     """Return the checkout commit and whether any vendored source path is modified."""
 
     def git(*arguments: str) -> str:
+        # Only trailing whitespace is stripped: porcelain lines start with a status column
+        # that may be a space, and stripping it shifts the path slice below.
         return subprocess.run(
             ["git", "-C", str(source), *arguments],
             check=True, capture_output=True, text=True,
-        ).stdout.strip()
+        ).stdout.rstrip()
 
-    paths = [item[0] for item in COPIED] + list(CSS_SUBSETS) + [PALETTE_SOURCE, *ICON_SOURCES]
+    paths = ([item[0] for item in COPIED] + list(CSS_SUBSETS) + [PALETTE_SOURCE, *ICON_SOURCES]
+             + scene_paths)
     return {
         "commit": git("rev-parse", "HEAD"),
         "modified_source_paths": [line[3:] for line in git("status", "--porcelain", "--", *paths)
                                   .splitlines() if line],
     }
+
+
+def export_ref(checkout: Path, ref: str, destination: Path) -> str:
+    """Extract one committed revision of the checkout with git archive; return its full hash.
+
+    A working tree can be mid-edit or on another branch; an archive of a named commit
+    is exactly that commit, and nothing is written to the source repository.
+    """
+
+    commit = subprocess.run(["git", "-C", str(checkout), "rev-parse", "--verify", f"{ref}^{{commit}}"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    # core.autocrlf=false keeps the committed bytes, so hashes match on every machine.
+    archive = subprocess.run(["git", "-C", str(checkout), "-c", "core.autocrlf=false", "archive",
+                              "--format=tar", commit, "presets"],
+                             check=True, capture_output=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+        bundle.extractall(destination, filter="data")
+    return commit
 
 
 def relative_luminance(colour: str) -> float:
@@ -206,7 +297,70 @@ def icon_subset(sources: list[Path]) -> bytes:
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def sync(source: Path) -> None:
+def scene_dependencies(path: Path) -> set[Path]:
+    """Return the local files one scene file references; comments are ignored."""
+
+    text = _COMMENTS.sub("", path.read_text(encoding="utf-8", errors="replace"))
+    found: set[Path] = set()
+    for pattern in _DEPENDENCY_PATTERNS:
+        for spec in pattern.findall(text):
+            if spec == "three" or "${" in spec or spec.startswith(("http:", "https:", "data:",
+                                                                    "#", "//", "blob:")):
+                continue
+            spec = spec.split("?")[0].split("#")[0]
+            if spec:
+                found.add((path.parent / spec).resolve())
+    return found
+
+
+def scene_closure(source: Path) -> list[str]:
+    """Collect every scene page's dependency closure, as checkout-relative POSIX paths."""
+
+    root = source.resolve()
+    entries = [root / SCENE_PREFIX / page / "index.html" for page in SCENE_PAGES]
+    entries += [root / extra for extra in SCENE_RUNTIME_EXTRAS]
+    seen: set[Path] = set()
+    stack = list(entries)
+    missing: list[str] = []
+    while stack:
+        path = stack.pop()
+        if path in seen:
+            continue
+        if not path.is_file():
+            missing.append(str(path))
+            continue
+        if root not in path.parents:
+            raise SystemExit(f"Scene dependency outside the checkout: {path}")
+        seen.add(path)
+        if path.suffix in {".html", ".mjs", ".js", ".css"}:
+            stack.extend(scene_dependencies(path) - seen)
+    if missing:
+        raise SystemExit("Scene dependencies not found:\n  " + "\n  ".join(sorted(missing)))
+    unserved = sorted(str(path) for path in seen if path.suffix not in SERVED_SUFFIXES)
+    if unserved:
+        raise SystemExit("Scene files the server would not serve:\n  " + "\n  ".join(unserved))
+    return sorted(path.relative_to(root).as_posix() for path in seen)
+
+
+def dictionary_subset(source: Path, scene_paths: list[str]) -> tuple[bytes, int, int]:
+    """Keep central-dictionary entries whose literal fragments all occur in the scene code."""
+
+    entries = json.loads((source / CENTRAL_DICTIONARY).read_text(encoding="utf-8"))
+    code = " ".join(
+        (source / path).read_text(encoding="utf-8", errors="replace") for path in scene_paths
+        if Path(path).suffix in {".mjs", ".js", ".html"})
+    code = " ".join(code.split())
+    kept = {}
+    for key, value in entries.items():
+        fragments = [part.strip() for part in key.split(DICTIONARY_NUMBER_SLOT)]
+        fragments = [part for part in fragments if len(part) >= 3]
+        if fragments and all(part in code for part in fragments):
+            kept[key] = value
+    payload = (json.dumps(kept, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    return payload, len(kept), len(entries)
+
+
+def sync(source: Path, pinned_commit: str | None = None) -> None:
     if not (source / "presets").is_dir():
         raise SystemExit(f"Not a Sunumatik checkout: {source}")
     VENDOR_ROOT.mkdir(parents=True, exist_ok=True)
@@ -240,12 +394,42 @@ def sync(source: Path) -> None:
         records.append({"path": target, "source": origins,
                         "source_sha256": [sha256(source / path) for path in origins],
                         "sha256": sha256(destination), "transform": transform})
+    scene_paths = scene_closure(source)
+    scene_root = VENDOR_ROOT / SCENE_PREFIX
+    if scene_root.exists():
+        # The closure is regenerated whole, so files a scene no longer uses disappear.
+        for stale in sorted(scene_root.rglob("*"), reverse=True):
+            stale.unlink() if stale.is_file() else stale.rmdir()
+    for relative in scene_paths:
+        origin = source / relative
+        destination = VENDOR_ROOT / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(origin.read_bytes())
+        records.append({"path": relative, "source": relative, "source_sha256": sha256(origin),
+                        "sha256": sha256(destination), "transform": "copy (scene closure)"})
+    subset, kept, total = dictionary_subset(source, scene_paths)
+    dictionary = VENDOR_ROOT / CENTRAL_DICTIONARY
+    dictionary.parent.mkdir(parents=True, exist_ok=True)
+    dictionary.write_bytes(subset)
+    records.append({"path": CENTRAL_DICTIONARY, "source": CENTRAL_DICTIONARY,
+                    "source_sha256": sha256(source / CENTRAL_DICTIONARY),
+                    "sha256": sha256(dictionary),
+                    "transform": f"entry subset: {kept} of {total} keys occur in the scene code"})
+    licence = VENDOR_ROOT / THREE_LICENSE_TARGET
+    licence.write_text(THREE_LICENSE, encoding="utf-8", newline="\n")
+    records.append({"path": THREE_LICENSE_TARGET, "source": THREE_LICENSE_SOURCE,
+                    "source_sha256": sha256(source / THREE_LICENSE_SOURCE),
+                    "sha256": sha256(licence),
+                    "transform": "MIT licence text for the SPDX MIT header of three.js r184"})
+    origin_state = ({"commit": pinned_commit, "modified_source_paths": []} if pinned_commit
+                    else source_commit(source, scene_paths))
     provenance = {
         "repository": SOURCE_REPOSITORY,
-        **source_commit(source),
+        **origin_state,
         "licenses": {
             "typefaces": "SIL OFL 1.1 (license text beside each font)",
             "presets": "Sunumatik, same author as this project",
+            "three.js": f"MIT, r184 ({THREE_LICENSE_TARGET})",
         },
         "files": records,
     }
@@ -281,9 +465,16 @@ def main() -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--source", type=Path, help="Sunumatik checkout to vendor from.")
     group.add_argument("--check", action="store_true", help="Verify vendored file hashes.")
+    parser.add_argument("--ref", help="Vendor this commit of --source (git archive) instead of "
+                                      "its working tree, e.g. origin/main.")
     arguments = parser.parse_args()
     if arguments.check:
         return check()
+    if arguments.ref:
+        with tempfile.TemporaryDirectory() as extracted:
+            commit = export_ref(arguments.source.resolve(), arguments.ref, Path(extracted))
+            sync(Path(extracted), pinned_commit=commit)
+        return 0
     sync(arguments.source.resolve())
     return 0
 

@@ -4,11 +4,13 @@
      · .po-sekmeler içindeki role=tab düğmelerini aria-controls ile panellere bağlar
        (tıklama, ←/→/Home/End; seçili sekme tabindex 0, diğerleri −1).
      · Sekme seçilince açık "Ayrıntı" kapanır (grafik alanını geri verir).
-     · #caption (yöntem metni) varsa [data-po-yontem] içine taşınır: id ve içerik
-       aynı kalır, sayfa onu eskisi gibi yazar.
+     · #caption (yöntem metni) varsa "Bu sayfa hakkında" penceresine taşınır (core/page-about.mjs):
+       id ve içerik aynı kalır, sayfa onu eskisi gibi yazar.
      · "Daha fazla ayar" (details.po-ayar): Esc ve dışarı tıklama kapatır.
    Sayfa grafikleri panel görünür olunca boyutlanır: sayfalar ResizeObserver ile
    .po-panel öğelerini de izler (gizli panel 0 px, açılınca gerçek boyut). */
+
+import './page-about.mjs';
 
 export function odakKur({ kok = document } = {}) {
   for (const liste of kok.querySelectorAll('.po-sekmeler')) {
@@ -36,8 +38,11 @@ export function odakKur({ kok = document } = {}) {
       e.preventDefault(); e.stopPropagation(); sec(sekmeler[j], true);
     });
   }
+  /* Yöntem metni (#caption) sahnede ya da "Ayrıntı"da durmaz: "Bu sayfa hakkında" penceresine gider
+     (core/page-about.mjs). Ayrıntı'daki boş "Yöntem" başlığı ve kabı gizlenir. */
   const yontem = kok.querySelector('[data-po-yontem]'), caption = kok.querySelector('#caption');
-  if (yontem && caption && !yontem.contains(caption)) yontem.appendChild(caption);
+  if (caption) caption.setAttribute('data-about', '');
+  if (yontem) { yontem.hidden = true; const h = yontem.previousElementSibling; if (h?.tagName === 'H3') h.hidden = true; }
   for (const ayar of kok.querySelectorAll('details.po-ayar')) {
     ayar.addEventListener('keydown', e => { if (e.key === 'Escape' && ayar.open) { e.stopPropagation(); ayar.open = false; ayar.querySelector('summary')?.focus(); } });
     document.addEventListener('pointerdown', e => { if (ayar.open && !ayar.contains(e.target)) ayar.open = false; });

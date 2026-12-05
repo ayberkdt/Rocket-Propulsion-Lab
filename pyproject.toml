@@ -49,8 +49,8 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 rocket_propulsion = [
-    "web/*.html", "web/*.css", "web/*.js", "web/*.mjs",
-    "web/vendor/sunumatik/*", "web/vendor/sunumatik/typefaces/*",
+    "web/**/*.html", "web/**/*.css", "web/**/*.js", "web/**/*.mjs", "web/**/*.json",
+    "web/**/*.svg", "web/**/*.woff2", "web/**/*.LICENSE",
     "thermochemistry/data/*.json",
     "thermodynamics/real_fluids/data/*.json",
 ]

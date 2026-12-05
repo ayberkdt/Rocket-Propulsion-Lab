@@ -1,0 +1,32 @@
+/* motor-3b.css — roket_motor_3b'ye özgü kurallar; punto, renk, gölge eklemez (kabuk.css kümesi: 12/14/16/20/32). */
+[hidden] { display: none !important; }   /* kabuk .r3-kaydir / .r3-secim label display'i hidden özniteliğini ezmesin */
+/* durum satırı: tuvalin sol altında tek satır (role=status) */
+.m3-faz { position: absolute; left: 24px; bottom: 16px; margin: 0; z-index: 2; font-family: var(--r3-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--r3-soluk); pointer-events: none; }
+.m3-faz b { color: var(--r3-murekkep); font-weight: 700; }
+/* altı seçenekli şeritte aralık daralır (tek satıra sığsın) */
+.r3-alt:has(#m3-secim label:nth-of-type(6):not([hidden])) { column-gap: 16px; }
+.r3-alt:has(#m3-secim label:nth-of-type(6):not([hidden])) .r3-secim label { padding: 0 10px; }
+/* etiket boru ya da parlak yüzey üstüne düşerse okunsun: glif kenarına koyu kontur (fon perdesi ya da gölge değil) */
+#r3-sahne .r3-etiket { -webkit-text-stroke: 3px var(--r3-zemin); paint-order: stroke fill; }
+/* panel içi ayarlar: kaydırıcı satırları (etiket solda, değer sağda, kaydırıcı tam genişlik) */
+.m3-ayar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; min-height: 44px; font-size: 14px; color: var(--r3-soluk); }
+.m3-ayar input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 24px; accent-color: var(--r3-murekkep); }
+.m3-ayar output { font-family: var(--r3-mono); color: var(--r3-murekkep); font-variant-numeric: tabular-nums; }
+.m3-ayar select { grid-column: 1 / -1; min-height: 44px; background: var(--r3-zemin); color: var(--r3-murekkep); border: 1px solid var(--r3-cizgi); border-radius: 4px; font: inherit; font-size: 14px; padding: 0 8px; }
+.m3-ayarlar { display: grid; gap: 8px; }
+.m3-ek-secim { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; padding: 0; border: 0; }
+.m3-ek-secim legend { font-size: 14px; color: var(--r3-soluk); margin-bottom: 4px; padding: 0; }
+.m3-ek-secim label { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--r3-cizgi); border-radius: 999px; font-size: 14px; color: var(--r3-soluk); cursor: pointer; }
+.m3-ek-secim input { position: absolute; opacity: 0; pointer-events: none; }
+.m3-ek-secim label:has(input:checked) { color: var(--r3-murekkep); border-color: var(--r3-murekkep); }
+/* grafik ve tablo */
+.m3-grafik text { font-family: var(--r3-mono); font-size: 12px; fill: var(--r3-soluk); }
+.m3-grafik .m3-g-eksen { stroke: var(--r3-cizgi); stroke-width: 1; fill: none; }
+.m3-grafik .m3-g-yatay { stroke: var(--r3-soluk); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.m3-grafik .m3-g-imlec { stroke: var(--r3-murekkep); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.m3-tablo { width: 100%; border-collapse: collapse; font-size: 12px; }
+.m3-tablo th, .m3-tablo td { padding: 6px 4px; border-bottom: 1px solid var(--r3-cizgi); text-align: right; font-variant-numeric: tabular-nums; }
+.m3-tablo th:first-child, .m3-tablo td:first-child { text-align: left; color: var(--r3-soluk); font-weight: 400; }
+.m3-tablo thead th { color: var(--r3-murekkep); font-weight: 700; }
+.m3-tablo td { font-family: var(--r3-mono); color: var(--r3-murekkep); }
+.m3-not { margin-top: 8px !important; font-size: 12px !important; }

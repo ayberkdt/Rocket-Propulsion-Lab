@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hava Solumalı Birleşik Çevrim</title>
+  <meta name="description" content="Hava solumalı birleşik çevrim motoru şeması (yalnız şematik): SABRE benzeri ön soğutmalı çevrim — hava girişi konisi ve şokları, ön soğutucu, helyum döngüsü, hava kompresörü, sıvı hidrojen ısı değiştiricisi, ön yakıcı, ortak itki odası ve roket kipine geçiş — ile turbojet, ramjet, scramjet ve roket karşılaştırması. Uçuş Mach'ı ve irtifaya göre durma sıcaklığı ve basıncı, ön soğutucu ısı yükü, ideal çevrim özgül itkisi ve Mach–Isp haritası canlı hesaplanır.">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+  <link rel="stylesheet" href="../roket_motor_ortak/motor.css">
+  <link rel="stylesheet" href="hava.css">
+  <script type="importmap">{ "imports": { "three": "../moon_advanced/vendor/three.module.min.js" } }</script>
+  <script type="module" src="../core/tr-bicim.mjs"></script>   <!-- Türkçe sayı biçimi: ondalık virgül (görüntü katmanı) -->
+  <link rel="stylesheet" href="../core/mobile.css">
+  <script src="../core/dil.js"></script>   <!-- dil katmanı: EN seçiliyse çeviri (modüllerden önce) -->
+</head>
+<body>
+  <header class="rm-ust rm-catili">
+    <p class="rm-marka"><b>HAVA SOLUMALI MOTORLAR</b></p>
+    <nav id="rm-nav" class="rm-nav" aria-label="Motor aileleri"></nav>
+  </header>
+  <main id="sahne" class="rm-sahne rm-akisli rm-akisli--genis" aria-busy="true">
+    <div class="rm-baslik-blok">
+      <p id="rm-ust-yazi" class="rm-ust-yazi"></p>
+      <h1 id="rm-baslik" class="rm-baslik"></h1>
+      <p id="rm-alt-baslik" class="rm-alt-baslik"></p>
+    </div>
+    <p class="hs-ipucu" aria-hidden="true">şema geniştir: yana kaydırın →</p>
+    <div id="rm-tuval" class="rm-tuval-kap hs-kap">
+      <svg id="sema" class="rm-tuval" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="rm-baslik"></svg>
+      <div class="rm-lejant" aria-hidden="true">
+        <div id="rm-lejant-serit" class="rm-lejant-serit"></div>
+        <div class="rm-lejant-olcek"><span>20 K</span><span>90</span><span>300</span><span>900</span><span>3600 K</span></div>
+        <p>akış rengi: sıcaklık (log ölçek) · şema ölçekli değildir</p>
+      </div>
+    </div>
+    <p class="rm-yukleniyor" aria-hidden="true">şema hazırlanıyor…</p>
+  </main>
+  <aside class="rm-panel" aria-label="Çevrim sayıları">
+    <section>
+      <h2 id="rm-p-ad"></h2>
+      <fieldset id="rm-varyant" class="rm-secim" hidden><legend>Karışım</legend></fieldset>
+      <p id="rm-p-ozet"></p>
+      <p id="rm-p-uyari" class="rm-uyari" hidden></p>
+    </section>
+    <section>
+      <h3>Uçuş koşulu · durma durumu</h3>
+      <dl id="rm-p-ucus" class="rm-sayilar"></dl>
+    </section>
+    <section>
+      <h3>Özgül itki · uçuş Mach sayısı</h3>
+      <svg id="rm-harita" role="img" aria-label="Motor ailelerinin ideal özgül itkisi, uçuş Mach sayısına göre"></svg>
+      <p id="rm-harita-not" class="rm-kaynak"></p>
+    </section>
+    <section>
+      <h3>Bu motor · bu koşulda</h3>
+      <dl id="rm-p-motor" class="rm-sayilar"></dl>
+    </section>
+    <section class="rm-katla-bolum">   <!-- kaynak ve varsayımlar kapalı başlar: ilk ekranda sayılar ve sahne kalır -->
+      <details class="rm-katla"><summary>Kaynak, model ve varsayımlar</summary>
+        <h3>Kaynak ve model</h3>
+        <p id="rm-p-kaynak" class="rm-kaynak"></p>
+        <h3>Varsayımlar</h3>
+        <dl id="rm-p-vars" class="rm-sayilar"></dl>
+        <p class="rm-kaynak"><span class="rm-etk" data-tur="kaynak">kaynaklı</span> yayımlanmış değer · <span class="rm-etk" data-tur="varsayim">varsayım</span> model girdisi, gerçek motor verisi değil · etiketsiz sayılar hesaptır.</p>
+      </details>
+    </section>
+  </aside>
+  <footer class="rm-alt">
+    <button id="rm-oynat" class="btn-primary" type="button">Tırmanış</button>
+    <button id="rm-dur" class="btn-ikincil" type="button" aria-pressed="false">Duraklat</button>
+    <label class="rm-kaydir">Mach <input id="rm-mach" type="range" min="0" max="12" step="0.02" value="3"> <output id="rm-mach-deger" for="rm-mach"></output></label>
+    <label class="rm-kaydir">İrtifa <input id="rm-irtifa" type="range" min="0" max="45" step="0.1" value="20"> <output id="rm-irtifa-deger" for="rm-irtifa"></output></label>
+    <div class="rm-kod-yuva" data-preset-kodu></div>
+    <p id="rm-yol" class="rm-yol" data-ham-sayi hidden></p>
+  </footer>
+  <script type="module" src="hava.mjs"></script>
+<script type="module" src="../core/preset-kodu.mjs"></script>   <!-- preset kodu çipi: sunumatik:<id>?… kopyala -->
+</body>
+</html>

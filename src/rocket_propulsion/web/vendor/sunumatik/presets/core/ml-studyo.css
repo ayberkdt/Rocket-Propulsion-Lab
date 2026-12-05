@@ -1,0 +1,282 @@
+/* ml-studyo.css — ML sayfalarının ortak kabuğu ve jetonları.
+
+   Tek dil: grafit zemin, kıl çizgisi ayraçlar, tek vurgu tonu (şampanya) yalnız
+   "öğrenilen / etkin" olanı işaretler. Veri renkleri ml-renk.mjs haritalarından gelir.
+   Cam panel, ışıma, dekoratif degrade, iç içe kart yok. Gölge ≤ 2 kademe.
+
+   Yerleşim:
+     .mls            gövde ızgarası: üst bant · sahne + denetçi · sahne şeridi
+     .mls-ust        kaş + başlık + tek satır özet · sağda en çok 2 eylem
+     .mls-sahne      ana tuval/SVG alanı (tam yükseklik, kenarlara taşar)
+     .mls-panel      sağ denetçi: ölçüler (.mls-olcu), açıklama, denetimler
+     .mls-serit      altta sahne seçici (≤ 7 düğme, segmentli)
+
+   Punto kademesi (mobile.css 11/13 ile birlikte birleşim 6): 12 · 13 · 15 · 20 · 28. */
+
+:root {
+  --mls-zemin: #0A0C0F;
+  --mls-yuzey: #101318;
+  --mls-yuzey-2: #161A20;
+  --mls-cizgi: #222730;
+  --mls-cizgi-guclu: #323845;
+  --mls-murekkep: #ECE7DC;
+  --mls-soluk: #9097A4;
+  --mls-silik: #5D6472;
+  --mls-vurgu: #D8B36A;
+  --mls-vurgu-murekkep: #1B1406;
+  --mls-veri-1: #6FA8DC;
+  --mls-veri-2: #E08A5B;
+  --mls-veri-3: #7CC5A1;
+  --mls-veri-4: #B49AE6;
+  --mls-veri-5: #E6C86E;
+  --mls-veri-6: #D46A78;
+  --mls-yaricap: 10px;
+  --mls-yaricap-k: 6px;
+  --mls-golge: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px rgba(0,0,0,.35);
+  --mls-yazi: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mls-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --mls-bosluk: 24px;
+  color-scheme: dark;
+}
+
+html, body { margin: 0; height: 100%; }
+body.mls {
+  background: var(--mls-zemin);
+  color: var(--mls-murekkep);
+  font: 400 15px/1.55 var(--mls-yazi);
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "ust ust" "sahne panel" "serit panel";
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+body.mls > * { min-width: 0; }
+
+/* ── üst bant ── */
+.mls-ust {
+  grid-area: ust;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  padding: 22px var(--mls-bosluk) 18px;
+  border-bottom: 1px solid var(--mls-cizgi);
+}
+.mls-kas {
+  display: block; margin: 0 0 6px;
+  font: 500 12px/1 var(--mls-mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--mls-soluk);
+}
+.mls-kas b { color: var(--mls-vurgu); font-weight: 500; }
+.mls-ust h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -.015em; }
+.mls-ust p { margin: 6px 0 0; color: var(--mls-soluk); max-width: 72ch; }
+.mls-ust > div:first-child { min-width: 0; }
+.mls-eylemler { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ── düğmeler: ikincil (çerçeveli) ve birincil (vurgu dolu) — 2 stil ── */
+.mls-dugme {
+  appearance: none; cursor: pointer;
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--mls-cizgi-guclu); border-radius: var(--mls-yaricap-k);
+  background: var(--mls-yuzey); color: var(--mls-murekkep);
+  font: 500 13px/1 var(--mls-yazi);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.mls-dugme:hover { border-color: var(--mls-soluk); }
+.mls-dugme:focus-visible, .mls-serit button:focus-visible, .mls-panel select:focus-visible, .mls-panel input:focus-visible {
+  outline: 2px solid var(--mls-vurgu); outline-offset: 2px;
+}
+.mls-dugme[aria-pressed="true"] { border-color: var(--mls-vurgu); color: var(--mls-vurgu); }
+.mls-dugme.birincil { background: var(--mls-vurgu); border-color: var(--mls-vurgu); color: var(--mls-vurgu-murekkep); font-weight: 600; }
+.mls-dugme.birincil:hover { background: #E4C27E; }
+
+/* ── sahne ── */
+.mls-sahne {
+  grid-area: sahne; position: relative; min-height: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,255,255,.025), transparent 70%),
+    var(--mls-zemin);
+}
+.mls-sahne > canvas, .mls-sahne > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mls-sahne text { font-family: var(--mls-yazi); fill: var(--mls-murekkep); }
+
+/* sahne içi yazı rolleri (SVG) */
+.mls-t-etiket { font-size: 13px; fill: var(--mls-murekkep); }
+.mls-t-soluk { font-size: 13px; fill: var(--mls-soluk); }
+.mls-t-mono { font: 12px var(--mls-mono); fill: var(--mls-soluk); letter-spacing: .02em; }
+.mls-t-ust { font: 500 12px var(--mls-mono); letter-spacing: .14em; fill: var(--mls-soluk); text-transform: uppercase; }
+.mls-t-baslik { font-size: 20px; font-weight: 600; fill: var(--mls-murekkep); }
+.mls-t-vurgu { fill: var(--mls-vurgu); }
+.mls-t-kontur { paint-order: stroke; stroke: var(--mls-zemin); stroke-width: 5px; stroke-linejoin: round; }
+
+/* sahne altyazısı: sahnenin tek cümlelik iddiası */
+.mls-altyazi {
+  position: absolute; left: var(--mls-bosluk); bottom: 18px; right: var(--mls-bosluk);
+  margin: 0; color: var(--mls-soluk); font-size: 13px; pointer-events: none;
+}
+.mls-altyazi b { color: var(--mls-murekkep); font-weight: 500; }
+
+/* ── denetçi paneli ── */
+.mls-panel {
+  grid-area: panel; min-height: 0; overflow-y: auto;
+  border-left: 1px solid var(--mls-cizgi);
+  background: var(--mls-yuzey);
+  padding: 20px 22px 28px;
+  display: flex; flex-direction: column; gap: 22px;
+  scrollbar-width: thin; scrollbar-color: var(--mls-cizgi-guclu) transparent;
+}
+.mls-panel h2 {
+  margin: 0 0 10px; font: 500 12px/1 var(--mls-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mls-soluk);
+}
+.mls-panel p { margin: 0; color: var(--mls-soluk); font-size: 13px; line-height: 1.6; }
+.mls-panel p b, .mls-panel p strong { color: var(--mls-murekkep); font-weight: 500; }
+
+/* ölçü listesi: etiket solda, sayı sağda mono */
+.mls-olcu { display: grid; gap: 0; margin: 0; }
+.mls-olcu > div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--mls-cizgi);
+}
+.mls-olcu > div:last-child { border-bottom: 0; }
+.mls-olcu dt { color: var(--mls-soluk); font-size: 13px; }
+.mls-olcu dd { margin: 0; font: 500 15px var(--mls-mono); font-variant-numeric: tabular-nums; color: var(--mls-murekkep); }
+.mls-olcu dd.vurgu { color: var(--mls-vurgu); }
+
+/* tek büyük sayı (görünüm başına bir) */
+.mls-buyuk { display: flex; flex-direction: column; gap: 4px; }
+.mls-buyuk span { color: var(--mls-soluk); font-size: 13px; }
+.mls-buyuk strong { font: 600 28px/1.1 var(--mls-mono); font-variant-numeric: tabular-nums; color: var(--mls-vurgu); letter-spacing: -.02em; }
+
+/* denetimler */
+.mls-denetim { display: grid; gap: 14px; }
+.mls-denetim label { display: grid; gap: 6px; font-size: 13px; color: var(--mls-soluk); }
+.mls-denetim label > span { display: flex; justify-content: space-between; }
+.mls-denetim output { font: 500 13px var(--mls-mono); color: var(--mls-murekkep); }
+.mls-panel select {
+  min-height: 44px; padding: 0 12px; border-radius: var(--mls-yaricap-k);
+  border: 1px solid var(--mls-cizgi-guclu); background: var(--mls-yuzey-2); color: var(--mls-murekkep);
+  font: 500 13px var(--mls-yazi);
+}
+.mls-panel input[type="range"] { width: 100%; accent-color: var(--mls-vurgu); min-height: 44px; }
+
+/* renk ölçeği (lejant) */
+.mls-olcek { display: grid; gap: 6px; }
+.mls-olcek canvas { width: 100%; height: 10px; border-radius: 3px; display: block; }
+.mls-olcek div { display: flex; justify-content: space-between; font: 12px var(--mls-mono); color: var(--mls-soluk); }
+
+/* ── sahne şeridi ── */
+.mls-serit {
+  grid-area: serit;
+  display: flex; align-items: center; gap: 4px;
+  padding: 12px var(--mls-bosluk) 16px;
+  border-top: 1px solid var(--mls-cizgi);
+  overflow-x: auto; scrollbar-width: none;
+}
+/* şeritte sekme grupları (nav, div) sıkışmaz: sıkışınca içerik bir sonraki grubun üstüne biniyordu (cr3bp: "Periodic orbits"
+   "Potential sheet"in 9 px üstünde, ölçüm olc-cakisma 2026-11-01); geniş ekranda yer kalmazsa satır sarar — kaydırmalı
+   şeridin kenarında yarım kalan sekme ("Classic 2D pictur") yerine. Dar ekranda (mobile.css) yatay kaydırma sürer. */
+.mls-serit > * { flex-shrink: 0; }
+@media (min-width: 861px) { .mls-serit { flex-wrap: wrap; row-gap: 4px; } }
+.mls-serit button {
+  appearance: none; cursor: pointer; flex-shrink: 0;
+  min-height: 44px; padding: 0 12px; border-radius: var(--mls-yaricap-k);
+  border: 1px solid transparent; background: transparent;
+  color: var(--mls-soluk); font: 500 13px/1 var(--mls-yazi);
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.mls-serit button i { font: 500 12px var(--mls-mono); font-style: normal; color: var(--mls-silik); }
+.mls-serit button:hover { color: var(--mls-murekkep); background: var(--mls-yuzey); }
+.mls-serit button[aria-selected="true"] { color: var(--mls-murekkep); background: var(--mls-yuzey-2); border-color: var(--mls-cizgi-guclu); }
+.mls-serit button[aria-selected="true"] i { color: var(--mls-vurgu); }
+
+/* ── kademeli açıklama (isteğe bağlı sınıflar; kullanmayan sayfa etkilenmez) ──
+   .mls-katla     panelde kapalı başlayan katlanır bölüm (<details>): başlığı h2 ile aynı ritimde, tıklanabilir satır
+   .mls-isaretler sahnedeki ①②③ işaretlerinin açıklaması: her satır numara + kısa ad, uzun metin satırın içinde katlı
+   .mls-kas-yer   kaşın "bölüm · sahne" kısmı: normal görünümde gezinti şeridi bunu zaten gösterir, yalnız dışa aktarımda görünür
+   .mls-serit a   sahne gezintisi bağlantı olarak (paylaşılabilir ?sahne= adresi): düğmeyle aynı görünüm, seçili = aria-current */
+.mls-katla { border-top: 1px solid var(--mls-cizgi); }
+.mls-katla > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; margin-bottom: -10px;
+  font: 500 13px/1.2 var(--mls-yazi); color: var(--mls-soluk);
+  transition: color .15s ease;
+}
+/* kapalı <details>'in içeriği gerçekten çizilmez (tarayıcı varsayılanı); ölçüm araçları da öyle görsün */
+.mls-katla:not([open]) > :not(summary), .mls-isaretler details:not([open]) > :not(summary) { display: none; }
+.mls-katla > summary::-webkit-details-marker { display: none; }
+.mls-katla > summary::after {
+  content: ""; flex-shrink: 0; width: 7px; height: 7px; margin-right: 3px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform .15s ease;
+}
+.mls-katla[open] > summary { margin-bottom: 0; }
+.mls-katla[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.mls-katla > summary:hover { color: var(--mls-murekkep); }
+.mls-katla > summary:focus-visible, .mls-isaretler summary:focus-visible { outline: 2px solid var(--mls-vurgu); outline-offset: 2px; border-radius: 2px; }
+.mls-katla > :not(summary) { margin-top: 10px; }
+.mls-katla[hidden] { display: none; }
+/* bölüm içinde ikinci katman ("Daha fazla ayar", "Diğer ölçüler"): bölümün son satırı */
+section > .mls-katla { margin-top: 6px; }
+.mls-katla p + p { margin-top: 10px; }
+
+.mls-isaretler { margin: 0; padding: 0; list-style: none; display: grid; }
+.mls-isaretler > li { border-bottom: 1px solid var(--mls-cizgi); }
+.mls-isaretler > li:last-child { border-bottom: 0; }
+.mls-isaretler summary {
+  list-style: none; cursor: pointer;
+  display: grid; grid-template-columns: 22px 1fr 10px; align-items: center; gap: 10px;
+  min-height: 44px; font-size: 13px; color: var(--mls-murekkep);
+}
+.mls-isaretler summary::-webkit-details-marker { display: none; }
+.mls-isaretler summary::after {
+  content: ""; width: 6px; height: 6px; justify-self: center;
+  border-right: 1.5px solid var(--mls-silik); border-bottom: 1.5px solid var(--mls-silik);
+  transform: translateY(-2px) rotate(45deg); transition: transform .15s ease;
+}
+.mls-isaretler details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.mls-isaretler summary:hover::after { border-color: var(--mls-murekkep); }
+.mls-isaretler summary > span:first-child {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--mls-vurgu); color: var(--mls-vurgu-murekkep); font: 600 12px/1 var(--mls-mono);
+}
+.mls-isaretler summary b { font-weight: 500; }
+.mls-isaretler details > p { margin: 0 0 12px 32px; font-size: 13px; line-height: 1.6; color: var(--mls-soluk); }
+
+.mls-kas-yer { display: none; }
+html[data-export="true"] .mls-kas-yer { display: inline; }
+
+.mls-serit a {
+  flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: var(--mls-yaricap-k);
+  border: 1px solid transparent; color: var(--mls-soluk); text-decoration: none;
+  font: 500 13px/1 var(--mls-yazi); display: inline-flex; align-items: center; gap: 7px;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.mls-serit a i { font: 500 12px var(--mls-mono); font-style: normal; color: var(--mls-silik); }
+.mls-serit a:hover { color: var(--mls-murekkep); background: var(--mls-yuzey); }
+.mls-serit a:focus-visible { outline: 2px solid var(--mls-vurgu); outline-offset: 2px; }
+.mls-serit a[aria-current="true"] { color: var(--mls-murekkep); background: var(--mls-yuzey-2); border-color: var(--mls-cizgi-guclu); }
+.mls-serit a[aria-current="true"] i { color: var(--mls-vurgu); }
+
+/* ── dar ekran ── */
+@media (max-width: 980px) {
+  body.mls {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(58vh, 1fr) auto auto;
+    grid-template-areas: "ust" "sahne" "serit" "panel";
+    overflow: auto;
+  }
+  .mls-panel { border-left: 0; border-top: 1px solid var(--mls-cizgi); }
+  /* mobile.css #altyazi'yi static yapar; sahne sütun olunca altyazı tuvalin altına oturur, başlığa binmez */
+  .mls-sahne { display: flex; flex-direction: column; justify-content: flex-end; }
+  .mls-ust { flex-direction: column; align-items: flex-start; }
+}
+
+/* dışa aktarma: yalnız sahne, tam ekran */
+html[data-export="true"] body.mls { grid-template-columns: 1fr; grid-template-rows: auto 1fr; grid-template-areas: "ust" "sahne"; }
+html[data-export="true"] .mls-panel, html[data-export="true"] .mls-serit, html[data-export="true"] .mls-eylemler { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mls-dugme, .mls-serit button, .mls-serit a, .mls-katla > summary, .mls-katla > summary::after, .mls-isaretler summary::after { transition: none; }
+}

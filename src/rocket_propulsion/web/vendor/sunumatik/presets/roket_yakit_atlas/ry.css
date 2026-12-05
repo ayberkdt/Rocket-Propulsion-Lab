@@ -1,0 +1,122 @@
+/* roket_yakit_* — ortak kabuğun (core/ml-studyo.css) üstüne sahne içi katmanlar.
+   Puntolar kabuğun kademesinden: 12 mono · 13 gövde · 15 sayı · 20 başlık · 28 ana fikir. Yeni punto yok. */
+
+/* ana fikir: sahnenin üstünde, iki satıra kadar */
+.mls-ust h1 { max-width: 58ch; text-wrap: balance; }
+
+.ry-duzlem, .ry-isaret { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ry-isaret { pointer-events: none; z-index: 2; }
+
+/* altyazı: düz yarı opak zemin şeridi (cam değil) */
+.mls-sahne > #altyazi { z-index: 3; width: fit-content; max-width: calc(100% - 2 * var(--mls-bosluk)); box-sizing: border-box; padding: 6px 10px; border-radius: 6px; background: rgba(10, 12, 15, .86); }
+.mls-sahne > #altyazi:empty { display: none; }
+
+/* "nasıl okunur" lejantı: kapalı başlayan katlanır kutu, tek satır (sahnedeki ①②③ ana öğeleri zaten adlandırır) */
+.ry-lejant {
+  position: absolute; left: var(--mls-bosluk); top: 12px; z-index: 3;
+  pointer-events: none; max-width: calc(100% - 2 * var(--mls-bosluk));
+  padding: 0 12px; border-radius: 6px; background: rgba(10, 12, 15, .82);
+}
+.ry-lejant[hidden] { display: none; }
+.ry-lejant > summary {
+  pointer-events: auto; list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px; min-height: 44px;   /* Fitts: etkileşimli hedef ≥ 44 px */
+  font: 500 12px/1 var(--mls-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mls-soluk);
+}
+.ry-lejant > summary::-webkit-details-marker { display: none; }
+.ry-lejant > summary::after {
+  content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.ry-lejant[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.ry-lejant > summary:hover { color: var(--mls-murekkep); }
+.ry-lejant > summary:focus-visible { outline: 2px solid var(--mls-vurgu); outline-offset: 2px; }
+.ry-lejant:not([open]) > :not(summary) { display: none; }
+.ry-lejant-ic { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 2px 0 10px; }
+.ry-lejant-satir { display: grid; grid-template-columns: 22px auto; align-items: center; gap: 8px; font-size: 13px; color: var(--mls-soluk); line-height: 1.35; }
+.ry-lejant-satir b { color: var(--mls-murekkep); font-weight: 500; }
+.ry-ornek { display: block; width: 22px; height: 3px; border-radius: 2px; background: var(--mls-murekkep); }
+.ry-ornek.vurgu { background: var(--mls-vurgu); height: 4px; }
+.ry-ornek.mavi { background: var(--mls-veri-1); }
+.ry-ornek.mercan { background: var(--mls-veri-2); }
+.ry-ornek.yesil { background: var(--mls-veri-3); }
+.ry-ornek.mor { background: var(--mls-veri-4); }
+.ry-ornek.soluk { background: var(--mls-silik); }
+.ry-ornek.kesik { height: 0; border-top: 2px dashed var(--mls-soluk); background: none; border-radius: 0; }
+.ry-ornek.kesikgul { height: 0; border-top: 2px dashed var(--mls-veri-6); background: none; border-radius: 0; }
+.ry-ornek.halka { height: 10px; background: rgba(216, 179, 106, .16); border: 1px solid rgba(216, 179, 106, .45); }
+.ry-ornek.golge { height: 10px; background: repeating-linear-gradient(135deg, #3A3F48 0 1px, #15181E 1px 5px); }
+.ry-ornek.dunya { height: 10px; background: #4C6688; }
+.ry-ornek.nokta { width: 10px; height: 10px; border-radius: 50%; justify-self: center; background: var(--mls-murekkep); }
+
+.ry-hazirlik { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; margin: 0; padding: 8px 12px; border-radius: 6px; background: rgba(10, 12, 15, .9); color: var(--mls-murekkep); font: 400 13px var(--mls-mono); }
+.ry-hazirlik[hidden] { display: none; }
+
+/* dışa aktarım = kapak: başlık + sahne (+ sahnedeki işaretler); lejant ve altyazı yalnız canlı sayfada */
+html[data-export="true"] .ry-lejant, html[data-export="true"] .mls-sahne > #altyazi,
+html[data-disa="1"] .ry-lejant, html[data-disa="1"] .mls-sahne > #altyazi { display: none; }
+/* data-disa: ?export=1 yerleşimi baştan (ml-studyo.css'in data-export kurallarının eşi); data-export ise
+   sahne hazır olunca konur — böylece kare alıcı yarım sahne çekmez */
+html[data-disa="1"] .mls-kas-yer { display: inline; }
+html[data-disa="1"] body.mls { grid-template-columns: 1fr; grid-template-rows: auto 1fr; grid-template-areas: "ust" "sahne"; }
+html[data-disa="1"] .mls-panel, html[data-disa="1"] .mls-serit, html[data-disa="1"] .mls-eylemler { display: none; }
+
+/* panel denetimleri */
+.ry-hazir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ry-hazir.iki { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ry-hazir .mls-dugme { padding: 0 6px; }
+.ry-not { font-size: 13px; color: var(--mls-soluk); margin: 0; }
+.ry-not:empty { display: none; }
+.ry-grup { display: grid; gap: 8px; }
+.ry-grup > span { font-size: 13px; color: var(--mls-soluk); }
+.ry-kaynak a { color: var(--mls-veri-1); text-decoration: none; border-bottom: 1px solid var(--mls-cizgi-guclu); overflow-wrap: anywhere; }
+.ry-kaynak a:hover { color: var(--mls-murekkep); }
+
+/* şerit: iki gezinti — bölümler (≤ 7) ve bölümün sahneleri (≤ 5) */
+.ry-serit { gap: 18px; }
+.ry-serit nav { display: flex; gap: 4px; align-items: center; }
+.ry-serit nav + nav { padding-left: 18px; border-left: 1px solid var(--mls-cizgi); }
+.ry-serit nav[hidden] { display: none; }   /* tek sahneli bölüm: alt şerit çizilmez (ry-sayfa.mjs navYaz) */
+/* birleşik sayfada bölüm 7 sahneye çıkar (ry-gruplar.mjs): geniş ekranda sahne satırı kırılır, şerit yana kayıp sekme
+   gizlemez. ml-studyo.css şerit çocuklarına flex-shrink: 0 verir (daralmayan satır kırılamaz); burada yalnız sahne satırı
+   daralabilir. Dar ekranda ailenin yatay kaydırmalı şeridi aynen kalır (ml-studyo.css 175–179). */
+@media (min-width: 861px) { .ry-serit #sahneNav { flex-wrap: wrap; flex-shrink: 1; min-width: 0; row-gap: 4px; } }
+
+/* birleşik sayfa (ry-gruplar.mjs, body.ry-birlesik): üç düzey. Kısım satırı (eski ayrı sayfa) sağ sütunun üstünde,
+   panelin üstünde durur; sahne iki satırı birden kaplar → tuval eski sayfayla aynı boy (alttaki bölüm/sahne şeridi
+   eski sayfanınkiyle aynı). Kısım sekmesi şerit sekmesinin biçimi (yeni stil yok), panel zemini ve çizgisiyle bitişik. */
+body.mls.ry-birlesik { grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "ust ust" "sahne kisim" "sahne panel" "serit panel"; }
+.ry-kisim {
+  grid-area: kisim; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  padding: 12px 22px; background: var(--mls-yuzey); border-left: 1px solid var(--mls-cizgi); border-bottom: 1px solid var(--mls-cizgi);
+}
+.ry-kisim a {
+  min-height: 44px; padding: 0 12px; border-radius: var(--mls-yaricap-k); border: 1px solid transparent;
+  color: var(--mls-soluk); text-decoration: none; font: 500 13px/1.2 var(--mls-yazi); display: inline-flex; align-items: center;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.ry-kisim a:hover { color: var(--mls-murekkep); background: var(--mls-yuzey-2); }
+.ry-kisim a:focus-visible { outline: 2px solid var(--mls-vurgu); outline-offset: 2px; }
+.ry-kisim a[aria-current="true"] { color: var(--mls-murekkep); background: var(--mls-yuzey-2); border-color: var(--mls-cizgi-guclu); }
+html[data-disa="1"] .ry-kisim, html[data-export="true"] .ry-kisim { display: none; }
+@media (prefers-reduced-motion: reduce) { .ry-kisim a { transition: none; } }
+
+@media (max-width: 980px) {
+  /* tek sütun: kısım satırı başlığın hemen altında (üst düzey önce), sonra sahne, şerit, panel */
+  body.mls.ry-birlesik { grid-template-rows: auto auto minmax(58vh, 1fr) auto auto; grid-template-areas: "ust" "kisim" "sahne" "serit" "panel"; }
+  .ry-kisim { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 16px; border-left: 0; border-top: 1px solid var(--mls-cizgi); }
+  .ry-serit { flex-wrap: wrap; }
+  .ry-serit nav { flex-wrap: wrap; }
+  .ry-serit nav + nav { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 560px) {
+  .ry-lejant { position: static; margin: 8px var(--mls-bosluk) 0; max-width: none; }
+  .mls-ust h1 { font-size: 20px; }
+}
+
+/* roket_yakit_*: WebGL tuvali (plüm) düzlemin altında; düzlem ve işaret katmanı onun üstünde saydam */
+.ry-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.ry-gl[hidden] { display: none; }
+.ry-duzlem { z-index: 1; }
+/* veri renkleri lejant örneğine satır içi stil olarak gelir (ry-cizim.mjs R) — CSS'te tek vurgu tonu kalsın */
+.ry-ornek.serit { height: 10px; }

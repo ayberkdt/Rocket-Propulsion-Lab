@@ -1,0 +1,26 @@
+/* roket_arac_3b — kabuk.css'e yalnız iki liste biçimi ekler (yeni punto, renk, gölge yok; punto 12 · 14 kümesinden). */
+.ra3-olaylar { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+.ra3-olaylar li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; color: var(--r3-soluk); }
+.ra3-olaylar li b { font-family: var(--r3-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ra3-olaylar li[aria-current="step"] { color: var(--r3-murekkep); }
+.ra3-olaylar li[aria-current="step"] b { font-weight: 700; }
+.ra3-kaynak { margin: 0 0 8px; padding-left: 16px; font-size: 12px; line-height: 1.5; color: var(--r3-soluk); }
+.ra3-kaynak a { color: var(--r3-murekkep); }
+.r3-alt [hidden] { display: none !important; }   /* .r3-secim display kuralı hidden özniteliğini ezmesin */
+/* açık (gündüz) gökyüzünde başlık ve etiket okunurluğu: başlık köşesinde koyu perde, etiketlerde koyu zemin (gölge/ışıma değil) */
+.r3-sahne::before { content: ''; position: absolute; left: 0; top: 0; width: 780px; max-width: 80%; height: 270px; background: radial-gradient(ellipse at 0 0, rgba(6, 8, 12, 0.72) 0%, rgba(6, 8, 12, 0.38) 40%, rgba(6, 8, 12, 0) 70%); pointer-events: none; z-index: 1; }
+.r3-etiket { background: rgba(8, 10, 14, 0.66); padding: 4px 8px; border-radius: 4px; }
+/* yörünge bölümü: canlı SVG grafikler (renk ve punto kabuk.css değişkenleri; çizgi renkleri araç renkleri) */
+.ry-grafikler { display: grid; gap: 4px; }
+.ry-baslik { margin: 6px 0 0; font-size: 12px; color: var(--r3-soluk); }
+.ry-grafik { width: 100%; height: auto; display: block; }
+.ry-izgara { stroke: var(--r3-soluk); stroke-opacity: .28; stroke-width: 1; }
+.ry-eksen { fill: var(--r3-soluk); font-size: 12px; font-family: var(--r3-mono); }
+.ry-imlec { stroke: var(--r3-murekkep); stroke-opacity: .7; stroke-width: 1; }
+.r3-sayilar small { display: block; font-size: 12px; color: var(--r3-soluk); }
+.ry-lejant { position: absolute; right: 16px; top: 16px; margin: 0; padding: 8px 12px; list-style: none; display: grid; gap: 4px; font-size: 12px; background: rgba(8, 10, 14, 0.66); border-radius: 4px; z-index: 2; }
+.ry-lejant[hidden] { display: none; }
+.ry-lejant li { display: flex; align-items: center; gap: 8px; }
+.ry-lejant i { width: 18px; height: 4px; border-radius: 2px; display: inline-block; }
+.ry-lejant .ry-bant { background: linear-gradient(90deg, #8a96a6 0 7px, #10141b 7px 11px, #8a96a6 11px); }   /* yörünge tüpündeki dakika bandı: 60 s arası yay boyu = o dakikanın ortalama hızı */
+.ry-lejant .ry-kesik { background: repeating-linear-gradient(90deg, #e8f3ff 0 4px, transparent 4px 8px); }

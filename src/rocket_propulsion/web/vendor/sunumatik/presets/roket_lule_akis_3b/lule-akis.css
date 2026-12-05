@@ -1,0 +1,13 @@
+/* lule-akis.css — yalnız bu sayfanın ekleri (yeni punto, renk, gölge yok; punto kümesi kabuk.css: 12 · 14 · 16 · 20 · 32). */
+.r3-etiketler .r3-etiket { left: 0; top: 0; max-width: 270px; white-space: normal; padding: 4px 8px; border-radius: 4px; background: rgba(7, 9, 13, 0.74); }
+.r3-alt .r3-kaydir input[type="range"] { width: 150px; height: 44px; margin: 0; }   /* dokunma hedefi ≥ 44 px (Fitts) */
+.r3-alt { gap: 10px 20px; }
+
+/* Mach lejantı: tuvalin sol altında, sahne kromu düz (gölge yok) */
+.la-lejant { position: absolute; left: 16px; bottom: 12px; width: 280px; padding: 8px 8px 4px; border-radius: 4px; background: rgba(7, 9, 13, 0.74); pointer-events: none; z-index: 2; }
+.la-lejant-ad { margin: 0 0 6px; font-family: var(--r3-mono); font-size: 12px; color: var(--r3-soluk); }
+.la-lejant-bar { height: 10px; border-radius: 4px; }
+.la-lejant-tik { position: relative; height: 18px; margin: 4px 0 0; padding: 0; list-style: none; font-family: var(--r3-mono); font-size: 12px; color: var(--r3-murekkep); }
+.la-lejant-tik li { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.la-lejant-tik li:first-child { transform: none; }
+.la-ipucu { margin: 6px 0 0; font-family: var(--r3-mono); font-size: 12px; color: var(--r3-soluk); }

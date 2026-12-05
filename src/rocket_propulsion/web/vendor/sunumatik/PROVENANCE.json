@@ -1,24 +1,25 @@
 {
   "repository": "https://github.com/ayberkdt/sunumatik",
-  "commit": "43936b69eb2980fedeaa028eb15a62d01120f03b",
+  "commit": "4ff9e4998195d5b74648d867a3ae16bdefb43a36",
   "modified_source_paths": [],
   "licenses": {
     "typefaces": "SIL OFL 1.1 (license text beside each font)",
-    "presets": "Sunumatik, same author as this project"
+    "presets": "Sunumatik, same author as this project",
+    "three.js": "MIT, r184 (presets/moon_advanced/vendor/three.LICENSE)"
   },
   "files": [
     {
       "path": "pano-odak.mjs",
       "source": "presets/core/pano-odak.mjs",
-      "source_sha256": "174c7fef7cbb1202ba720309da63ae981732722694ab4f4ba542c987b6fa354c",
-      "sha256": "174c7fef7cbb1202ba720309da63ae981732722694ab4f4ba542c987b6fa354c",
+      "source_sha256": "47759d18d1f113e64f670155a5592ce2c07892e7957db20e24c34a37e22d5e1c",
+      "sha256": "47759d18d1f113e64f670155a5592ce2c07892e7957db20e24c34a37e22d5e1c",
       "transform": "copy"
     },
     {
       "path": "tr-bicim.mjs",
       "source": "presets/core/tr-bicim.mjs",
-      "source_sha256": "ce2b6c9a28baaf1d142b8b2b654a20509ecaabbc9d655fb4e06e71a56bd9c716",
-      "sha256": "ce2b6c9a28baaf1d142b8b2b654a20509ecaabbc9d655fb4e06e71a56bd9c716",
+      "source_sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
+      "sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
       "transform": "copy"
     },
     {
@@ -31,8 +32,8 @@
     {
       "path": "typefaces/source-sans-3.LICENSE",
       "source": "presets/color_themes/typefaces/source-sans-3/LICENSE",
-      "source_sha256": "09746787287a289323b0ec3cff4d1a4a801331b82b7207c1e186f5d26619a392",
-      "sha256": "09746787287a289323b0ec3cff4d1a4a801331b82b7207c1e186f5d26619a392",
+      "source_sha256": "ed86f375d70bd39238d13b2ba5bd3bed20b3fe4847fa1356a63f380d2b26a8a5",
+      "sha256": "ed86f375d70bd39238d13b2ba5bd3bed20b3fe4847fa1356a63f380d2b26a8a5",
       "transform": "copy"
     },
     {
@@ -52,14 +53,14 @@
     {
       "path": "palette-library.css",
       "source": "presets/color_themes/palette-library.css",
-      "source_sha256": "61639de3b8e1f03887fde874d569002f320ff8a4bc953fef015a618024f902d9",
+      "source_sha256": "c30fb665c93f9182f0791f67e4bd36562de31bf42b82a3dbe7c2eb01a544f121",
       "sha256": "b119400eda797d6a5611db6f727016648dcb158cfe0907a05a850402581fc0cd",
       "transform": "rule subset: 61 kept, 8 dropped"
     },
     {
       "path": "chart-theme.css",
       "source": "presets/charts_icons/chart-theme.css",
-      "source_sha256": "8c29d7dc52b84f95613403be58227968bcfc2c4bc7e218bce48928a6e2c11710",
+      "source_sha256": "129c81d2070623821766221e33c7504715a016ca9b06071f26ce7f9bb1ccce04",
       "sha256": "74bdaee643e8556c5d10c39e5e2244c932ca82a130459b5aca368c8ae80d037c",
       "transform": "rule subset: 11 kept, 49 dropped"
     },
@@ -73,9 +74,9 @@
     {
       "path": "pano-odak.css",
       "source": "presets/core/pano-odak.css",
-      "source_sha256": "110560381d8cd420e6fe8aff18851dac68d1c5677052a727d55d337fec536c17",
-      "sha256": "9d64ce1c82e26c2a02564163e347d7ee79abbdb16661aaf47492697c8ed6a950",
-      "transform": "rule subset: 7 kept, 73 dropped"
+      "source_sha256": "f6fbc47d7a8f0309dc1c9d29d9e6f2e7554cd50bf45055555c1dc52595558b79",
+      "sha256": "2278dae63aa999c731e026e0fa5ad09bacf57994563d8f781ad307146e99cc9d",
+      "transform": "rule subset: 7 kept, 75 dropped"
     },
     {
       "path": "palettes.json",
@@ -83,7 +84,7 @@
         "presets/color_themes/palette-library.json"
       ],
       "source_sha256": [
-        "66bcb5f23e534c4df06bf8216d1fa275a1fdb0036e8d89a288cfca4889bba99c"
+        "cdc60b303afcaf4087e6f0613751cdac87a8f44d17f1c56f911ab4365b227396"
       ],
       "sha256": "50c8778666e06e5e03cb56acad7db55bbc051f9ae70ac13a9c1ca565de9218bf",
       "transform": "palettes with six data series: id, Turkish name, mode, canvas and accent"
@@ -96,10 +97,1501 @@
       ],
       "source_sha256": [
         "a8cf240a597f317f2a7e26764942b1f65fbed5a69a454a9b3620d3503f2d365d",
-        "c7d807017768443e28f5a29cb3c04e04ba0173e3f2bd9e6e72d9e55306ab65fa"
+        "04de9bd3237dff9d940f2a220e82b3a6ad1087f350d07b6274c1ab5b3743edf3"
       ],
-      "sha256": "47388c84cbcd5de738dd38bef3aae72d9a37dfd543bdd3e401f5622e0de3b389",
+      "sha256": "aecb595b2705beb0c055bde2be63f72d65c96838cab84766e60d2f40f05fc21d",
       "transform": "symbol subset: i-rocket, i-fluid-flow, i-shock-diamonds, i-friction, i-pressure, i-work-energy, i-entropy, i-mixture-ratio, i-propellant-tank, i-nozzle-expansion, i-nozzle-throat, i-regenerative-cooling, i-delta-v-burn, i-thrust-curve, i-rocket-stages, i-specific-impulse, i-pressure-fed, i-feed-system, i-hall-thruster, i-hot-fire-test, i-satellite-bus, i-launch-trajectory, i-molecule, i-force-vector, i-angle-theta, i-heat-flow, i-reentry, i-max-q, i-combustion-chamber"
+    },
+    {
+      "path": "presets/catalog.json",
+      "source": "presets/catalog.json",
+      "source_sha256": "217f733053d6f80b9046da11f9928d2ca8afea3d55016f76d10436bba0ec113e",
+      "sha256": "217f733053d6f80b9046da11f9928d2ca8afea3d55016f76d10436bba0ec113e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/color_themes/typefaces/jetbrains-mono/jetbrains-mono.woff2",
+      "source": "presets/color_themes/typefaces/jetbrains-mono/jetbrains-mono.woff2",
+      "source_sha256": "afb0a612f5add83bcf8b6b5256b3efe634529def1bfc304b0442581393cb8f3c",
+      "sha256": "afb0a612f5add83bcf8b6b5256b3efe634529def1bfc304b0442581393cb8f3c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/color_themes/typefaces/space-grotesk/space-grotesk.woff2",
+      "source": "presets/color_themes/typefaces/space-grotesk/space-grotesk.woff2",
+      "source_sha256": "eff834703952703de5c5fda0f4089410d89926fd2ef4d2928c17357ee56335e1",
+      "sha256": "eff834703952703de5c5fda0f4089410d89926fd2ef4d2928c17357ee56335e1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/astro-atmosphere.mjs",
+      "source": "presets/core/astro-atmosphere.mjs",
+      "source_sha256": "f2b3756338854b781da82f18eddbb2bd638a69f769ee2705561f4940dd7314a6",
+      "sha256": "f2b3756338854b781da82f18eddbb2bd638a69f769ee2705561f4940dd7314a6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/astro-orbit.mjs",
+      "source": "presets/core/astro-orbit.mjs",
+      "source_sha256": "f1715028a9bac898a1643f5faddf2a4deef6e9dab86803dd0ad6b596f64440a8",
+      "sha256": "f1715028a9bac898a1643f5faddf2a4deef6e9dab86803dd0ad6b596f64440a8",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/catilar.mjs",
+      "source": "presets/core/catilar.mjs",
+      "source_sha256": "baa92bf296eabe82d5c0b27aa2954a43e34a8e5108a131cc017ef6806398e972",
+      "sha256": "baa92bf296eabe82d5c0b27aa2954a43e34a8e5108a131cc017ef6806398e972",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/rocket_anatomy.json",
+      "source": "presets/core/ceviri/en/rocket_anatomy.json",
+      "source_sha256": "1def6f1711dfcec82955736c1fc2ddbf66b0d1e8c71140f3defd41921b632fd9",
+      "sha256": "1def6f1711dfcec82955736c1fc2ddbf66b0d1e8c71140f3defd41921b632fd9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_arac_3b.json",
+      "source": "presets/core/ceviri/en/roket_arac_3b.json",
+      "source_sha256": "7ce18bdf165a2a7851902fbe1fc114d616e3d6f2331888937aeeaeefdb88cad7",
+      "sha256": "7ce18bdf165a2a7851902fbe1fc114d616e3d6f2331888937aeeaeefdb88cad7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_ileri_motor_3b.json",
+      "source": "presets/core/ceviri/en/roket_ileri_motor_3b.json",
+      "source_sha256": "c9487f6a7ca769fdd6da36d63d84ba1597d8bfd519403d84583ebcb3e35f4991",
+      "sha256": "c9487f6a7ca769fdd6da36d63d84ba1597d8bfd519403d84583ebcb3e35f4991",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_kati_3b.json",
+      "source": "presets/core/ceviri/en/roket_kati_3b.json",
+      "source_sha256": "be53b9cdb4134bc794ec3f2dea3bc5fda2068074652840b3f2655dafa1db0b0a",
+      "sha256": "be53b9cdb4134bc794ec3f2dea3bc5fda2068074652840b3f2655dafa1db0b0a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_lule_akis_3b.json",
+      "source": "presets/core/ceviri/en/roket_lule_akis_3b.json",
+      "source_sha256": "a28484a99c7006d961289f90da13a07ea98d24292b66bba3704416b606bc0aad",
+      "sha256": "a28484a99c7006d961289f90da13a07ea98d24292b66bba3704416b606bc0aad",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_motor_3b.json",
+      "source": "presets/core/ceviri/en/roket_motor_3b.json",
+      "source_sha256": "446f49e43ac3eab0ec4c42fabae819e25b9a2d3cbc04056d51b91834f95720f7",
+      "sha256": "446f49e43ac3eab0ec4c42fabae819e25b9a2d3cbc04056d51b91834f95720f7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_motor_hava_solumali.json",
+      "source": "presets/core/ceviri/en/roket_motor_hava_solumali.json",
+      "source_sha256": "efba514f7a724c3bb0982977b895699d701f575ed46591503a33819bb97996a9",
+      "sha256": "efba514f7a724c3bb0982977b895699d701f575ed46591503a33819bb97996a9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_motor_kararsizlik.json",
+      "source": "presets/core/ceviri/en/roket_motor_kararsizlik.json",
+      "source_sha256": "c1eb74f1a89327ffbcef6a9e3631f54ede22d05740b55272fda8ebaa2f8c864a",
+      "sha256": "c1eb74f1a89327ffbcef6a9e3631f54ede22d05740b55272fda8ebaa2f8c864a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_parca_3b.json",
+      "source": "presets/core/ceviri/en/roket_parca_3b.json",
+      "source_sha256": "5271b09c868e3fa1f357b96231477103a0e021da3b62e09399da145e71e695e7",
+      "sha256": "5271b09c868e3fa1f357b96231477103a0e021da3b62e09399da145e71e695e7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_tank_3b.json",
+      "source": "presets/core/ceviri/en/roket_tank_3b.json",
+      "source_sha256": "56cf979025b9bd3da9fca0f7b20907c4d6193b22a0e03cdf924ba266080b5a61",
+      "sha256": "56cf979025b9bd3da9fca0f7b20907c4d6193b22a0e03cdf924ba266080b5a61",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_yakit_atlas.json",
+      "source": "presets/core/ceviri/en/roket_yakit_atlas.json",
+      "source_sha256": "8abe71001c4697b29424979f36a476a13e2e52b8e0cb7ae475b4ea462e663cd1",
+      "sha256": "8abe71001c4697b29424979f36a476a13e2e52b8e0cb7ae475b4ea462e663cd1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en/roket_yakit_tane.json",
+      "source": "presets/core/ceviri/en/roket_yakit_tane.json",
+      "source_sha256": "1e7bb9f770a3236bdc9b66defc784847878c78a37ca7a9fc2dc8199a93783fec",
+      "sha256": "1e7bb9f770a3236bdc9b66defc784847878c78a37ca7a9fc2dc8199a93783fec",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/chrome-slot.mjs",
+      "source": "presets/core/chrome-slot.mjs",
+      "source_sha256": "78e667f183f4170df6aa6d57882af4172743f6d937e1b154b62e3b873d65515e",
+      "sha256": "78e667f183f4170df6aa6d57882af4172743f6d937e1b154b62e3b873d65515e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/dil.js",
+      "source": "presets/core/dil.js",
+      "source_sha256": "d6e5ca5b3231f1c169edac4a826b622231fbfe5d1850ed99af461895c40b27f3",
+      "sha256": "d6e5ca5b3231f1c169edac4a826b622231fbfe5d1850ed99af461895c40b27f3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/geometry-axis.mjs",
+      "source": "presets/core/geometry-axis.mjs",
+      "source_sha256": "afc48e944bd5ed53698b463bfbac5a05355f94177e2c212167f043ddca6d4dc1",
+      "sha256": "afc48e944bd5ed53698b463bfbac5a05355f94177e2c212167f043ddca6d4dc1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/insan-figur.mjs",
+      "source": "presets/core/insan-figur.mjs",
+      "source_sha256": "d3500039d61f6fd4c553c9a4bdc7255afed225b2eeba5c70359f0ac9b34c8a7e",
+      "sha256": "d3500039d61f6fd4c553c9a4bdc7255afed225b2eeba5c70359f0ac9b34c8a7e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/insan-iskelet.mjs",
+      "source": "presets/core/insan-iskelet.mjs",
+      "source_sha256": "c74114018e8ed2460cb30f0dc6002cf80fcfb1c5c12e5f0ff6fdbba85d7a36af",
+      "sha256": "c74114018e8ed2460cb30f0dc6002cf80fcfb1c5c12e5f0ff6fdbba85d7a36af",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/isaretci.mjs",
+      "source": "presets/core/isaretci.mjs",
+      "source_sha256": "e63c1eec49dbec720df5867576ff12896b32fbf799ef263fa8d4b095e53b2e29",
+      "sha256": "e63c1eec49dbec720df5867576ff12896b32fbf799ef263fa8d4b095e53b2e29",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/lab-three.mjs",
+      "source": "presets/core/lab-three.mjs",
+      "source_sha256": "255c2d2f245a7791d44be21417d3e754b9cd56e1c6335fe3c29c04f8f2cdb28f",
+      "sha256": "255c2d2f245a7791d44be21417d3e754b9cd56e1c6335fe3c29c04f8f2cdb28f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/label-control.mjs",
+      "source": "presets/core/label-control.mjs",
+      "source_sha256": "737750b44445229bb2d4b7530267e03b507453d218e705af62e7cb8b0237ae6e",
+      "sha256": "737750b44445229bb2d4b7530267e03b507453d218e705af62e7cb8b0237ae6e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/label-layout.mjs",
+      "source": "presets/core/label-layout.mjs",
+      "source_sha256": "afd777bc207bb1b4a443e3c055268e0494fb15d840747d9a88443282602dcba9",
+      "sha256": "afd777bc207bb1b4a443e3c055268e0494fb15d840747d9a88443282602dcba9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/light-math.mjs",
+      "source": "presets/core/light-math.mjs",
+      "source_sha256": "795e18135dba6d5ad4363f6bd720ce26a49a436bcec5d29a279f2b16b227381b",
+      "sha256": "795e18135dba6d5ad4363f6bd720ce26a49a436bcec5d29a279f2b16b227381b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ml-renk.mjs",
+      "source": "presets/core/ml-renk.mjs",
+      "source_sha256": "bab128bc1d6d8345b8bfb8b57b66f416bd01651372ecdca1670e51bfa47ad86f",
+      "sha256": "bab128bc1d6d8345b8bfb8b57b66f416bd01651372ecdca1670e51bfa47ad86f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ml-studyo.css",
+      "source": "presets/core/ml-studyo.css",
+      "source_sha256": "656c8661cce3c23a33a4b32a2f5bf75514235a2925aaa5457e4654f85c12b069",
+      "sha256": "656c8661cce3c23a33a4b32a2f5bf75514235a2925aaa5457e4654f85c12b069",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ml-studyo.mjs",
+      "source": "presets/core/ml-studyo.mjs",
+      "source_sha256": "5fcd5cd84ca94be16f59aaaf32c509a92bd89bdba765fef132d1f6268e3764c8",
+      "sha256": "5fcd5cd84ca94be16f59aaaf32c509a92bd89bdba765fef132d1f6268e3764c8",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/mobile.css",
+      "source": "presets/core/mobile.css",
+      "source_sha256": "c947a04b45f48c802293c8336d75593e8ccd67b343b8b3238c30cb0d5f740446",
+      "sha256": "c947a04b45f48c802293c8336d75593e8ccd67b343b8b3238c30cb0d5f740446",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/preset-kodu.mjs",
+      "source": "presets/core/preset-kodu.mjs",
+      "source_sha256": "0e94533a4693cfd0a98ad224e8c46b2376f2fb36b0f74a8ff913c8615897e837",
+      "sha256": "0e94533a4693cfd0a98ad224e8c46b2376f2fb36b0f74a8ff913c8615897e837",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/secim.mjs",
+      "source": "presets/core/secim.mjs",
+      "source_sha256": "5cd6fcea19b97c24ee777b5f2324d6a7745df97952d7581270bf81fe717f4db6",
+      "sha256": "5cd6fcea19b97c24ee777b5f2324d6a7745df97952d7581270bf81fe717f4db6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/studyo-ortami.mjs",
+      "source": "presets/core/studyo-ortami.mjs",
+      "source_sha256": "8605da6b283b5dbd5792534425cbb24e6c5e75b7d1ec39ad4b6fcc23a5099ebf",
+      "sha256": "8605da6b283b5dbd5792534425cbb24e6c5e75b7d1ec39ad4b6fcc23a5099ebf",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/tr-bicim.mjs",
+      "source": "presets/core/tr-bicim.mjs",
+      "source_sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
+      "sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/craft_blocks/ignition-model.mjs",
+      "source": "presets/craft_blocks/ignition-model.mjs",
+      "source_sha256": "719c0b2467b33c81feb6dbb4f297de4a31defac1719a34cff6802c4c7e47b443",
+      "sha256": "719c0b2467b33c81feb6dbb4f297de4a31defac1719a34cff6802c4c7e47b443",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/deck_themes/hesap.mjs",
+      "source": "presets/deck_themes/hesap.mjs",
+      "source_sha256": "a5b109c52372c285e633a2805549c6c5793e967dff2c90bec7e7238fb7458ecd",
+      "sha256": "a5b109c52372c285e633a2805549c6c5793e967dff2c90bec7e7238fb7458ecd",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/launch_vehicle/lv-parts.mjs",
+      "source": "presets/launch_vehicle/lv-parts.mjs",
+      "source_sha256": "3f62193c71b6378286654f40151a93e7fdc05ed3c43486df02b3ecde13fd8eed",
+      "sha256": "3f62193c71b6378286654f40151a93e7fdc05ed3c43486df02b3ecde13fd8eed",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/low_thrust_transfer/low-thrust-model.mjs",
+      "source": "presets/low_thrust_transfer/low-thrust-model.mjs",
+      "source_sha256": "0e36b1383d2ebae1d23b5d25cdd44f138714695bdb5871581fb40f41182e1a69",
+      "sha256": "0e36b1383d2ebae1d23b5d25cdd44f138714695bdb5871581fb40f41182e1a69",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/moon_advanced/vendor/controls/OrbitControls.js",
+      "source": "presets/moon_advanced/vendor/controls/OrbitControls.js",
+      "source_sha256": "faabb4e8dfd9235ee4a9fd7c9a3d75f90f1689dbd4944bd6fd32117dacec5f93",
+      "sha256": "faabb4e8dfd9235ee4a9fd7c9a3d75f90f1689dbd4944bd6fd32117dacec5f93",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/moon_advanced/vendor/three.core.min.js",
+      "source": "presets/moon_advanced/vendor/three.core.min.js",
+      "source_sha256": "6486aa0d719cfa87ec88dc47223b59b1fb8417a1a407fc0e52467c943e2f8cc9",
+      "sha256": "6486aa0d719cfa87ec88dc47223b59b1fb8417a1a407fc0e52467c943e2f8cc9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/moon_advanced/vendor/three.module.min.js",
+      "source": "presets/moon_advanced/vendor/three.module.min.js",
+      "source_sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a",
+      "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/anatomi.css",
+      "source": "presets/rocket_anatomy/anatomi.css",
+      "source_sha256": "d8efdf4e3c08b8cbc34ef3f8c5c7b69a77a494bd0b37cedc29d38cee5d983eb1",
+      "sha256": "d8efdf4e3c08b8cbc34ef3f8c5c7b69a77a494bd0b37cedc29d38cee5d983eb1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/arac.mjs",
+      "source": "presets/rocket_anatomy/arac.mjs",
+      "source_sha256": "e049c7e84ca47f699f773b79198f4da65c0c64fe91182184c4d214cd4d774123",
+      "sha256": "e049c7e84ca47f699f773b79198f4da65c0c64fe91182184c4d214cd4d774123",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/dokular.mjs",
+      "source": "presets/rocket_anatomy/dokular.mjs",
+      "source_sha256": "5bb6ec0fd8a1d843fd6a057f95b9617678c8112699c3369cd3f3f2c57aa87f7f",
+      "sha256": "5bb6ec0fd8a1d843fd6a057f95b9617678c8112699c3369cd3f3f2c57aa87f7f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/etiket.mjs",
+      "source": "presets/rocket_anatomy/etiket.mjs",
+      "source_sha256": "d256e290eb6afb02336854efcf7f68c505cac7dff2343c00ecf706e152d1b7a6",
+      "sha256": "d256e290eb6afb02336854efcf7f68c505cac7dff2343c00ecf706e152d1b7a6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/gorunumler.mjs",
+      "source": "presets/rocket_anatomy/gorunumler.mjs",
+      "source_sha256": "0c5beccd51640226b27edd412e45a51112d0be41f676b82cecbedcd220f9dd02",
+      "sha256": "0c5beccd51640226b27edd412e45a51112d0be41f676b82cecbedcd220f9dd02",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/index.html",
+      "source": "presets/rocket_anatomy/index.html",
+      "source_sha256": "6433de21ae80d7aba55bfe8e180ee852bbba6ef65ff7c1a692d1dca0d5c59e5b",
+      "sha256": "6433de21ae80d7aba55bfe8e180ee852bbba6ef65ff7c1a692d1dca0d5c59e5b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/parcalar.mjs",
+      "source": "presets/rocket_anatomy/parcalar.mjs",
+      "source_sha256": "af44d3d0503822313134cee4db08e94d1c50f2b7b3a3fd571de26c7fc3c4725a",
+      "sha256": "af44d3d0503822313134cee4db08e94d1c50f2b7b3a3fd571de26c7fc3c4725a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/rocket_anatomy/sahne.mjs",
+      "source": "presets/rocket_anatomy/sahne.mjs",
+      "source_sha256": "c6769859e039d2ddb19bb7e0b1f738415ec16bd4459d33be98ed6046c3e79f5b",
+      "sha256": "c6769859e039d2ddb19bb7e0b1f738415ec16bd4459d33be98ed6046c3e79f5b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/kabuk.css",
+      "source": "presets/roket_3b_ortak/kabuk.css",
+      "source_sha256": "f4dc45ba136c9d6d65931c3904a1478a2106012575ffa35ff601ab3d057929c1",
+      "sha256": "f4dc45ba136c9d6d65931c3904a1478a2106012575ffa35ff601ab3d057929c1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/malzeme.mjs",
+      "source": "presets/roket_3b_ortak/malzeme.mjs",
+      "source_sha256": "29ccfffa76ee262037ae361c0fa07f601589d3f1c1bdce4e712d3b75f83609f9",
+      "sha256": "29ccfffa76ee262037ae361c0fa07f601589d3f1c1bdce4e712d3b75f83609f9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/borulama.mjs",
+      "source": "presets/roket_3b_ortak/parca/borulama.mjs",
+      "source_sha256": "d5e0a7fcb6da030ca30321308abdb09a90952a0642e865205078633b307201a2",
+      "sha256": "d5e0a7fcb6da030ca30321308abdb09a90952a0642e865205078633b307201a2",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/enjektor.mjs",
+      "source": "presets/roket_3b_ortak/parca/enjektor.mjs",
+      "source_sha256": "ed46d80cc773164ec9ad436b8d49f3fbd79595a0f11deb042bc8d0f18d98a191",
+      "sha256": "ed46d80cc773164ec9ad436b8d49f3fbd79595a0f11deb042bc8d0f18d98a191",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/enjektor2.mjs",
+      "source": "presets/roket_3b_ortak/parca/enjektor2.mjs",
+      "source_sha256": "09b8cd46c2462281fb621f33cdf0035653c33ca0e7acc10f13b9318e98170e30",
+      "sha256": "09b8cd46c2462281fb621f33cdf0035653c33ca0e7acc10f13b9318e98170e30",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/index.mjs",
+      "source": "presets/roket_3b_ortak/parca/index.mjs",
+      "source_sha256": "6ab7c15ff5cc7bd4d657d5ba9f159af407834aade8126e4d6dd9cd309f0c02d0",
+      "sha256": "6ab7c15ff5cc7bd4d657d5ba9f159af407834aade8126e4d6dd9cd309f0c02d0",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/kati.mjs",
+      "source": "presets/roket_3b_ortak/parca/kati.mjs",
+      "source_sha256": "3933bf260ed2e1291b2fbca83ce391d4d3b08d9604209ac479eb0d4d0cec5b96",
+      "sha256": "3933bf260ed2e1291b2fbca83ce391d4d3b08d9604209ac479eb0d4d0cec5b96",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/merlin.mjs",
+      "source": "presets/roket_3b_ortak/parca/merlin.mjs",
+      "source_sha256": "ff2a2b6ded5ddee3b9674d3fc60424591b3d4039e890f757d057598c7a59f7fe",
+      "sha256": "ff2a2b6ded5ddee3b9674d3fc60424591b3d4039e890f757d057598c7a59f7fe",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/motor.mjs",
+      "source": "presets/roket_3b_ortak/parca/motor.mjs",
+      "source_sha256": "470c12d963bdbac83acfef537f17952087118980988eccead1b03e63ce2c5627",
+      "sha256": "470c12d963bdbac83acfef537f17952087118980988eccead1b03e63ce2c5627",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/raptor.mjs",
+      "source": "presets/roket_3b_ortak/parca/raptor.mjs",
+      "source_sha256": "7bee8971055cd7e795cf3ac53bd4e96835beff817fa2477a89598e766c98b10f",
+      "sha256": "7bee8971055cd7e795cf3ac53bd4e96835beff817fa2477a89598e766c98b10f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/rcs.mjs",
+      "source": "presets/roket_3b_ortak/parca/rcs.mjs",
+      "source_sha256": "0966b33677519e6d83cb0b4477534421b5a63a4e6e146b7a05c01dbf8570aab7",
+      "sha256": "0966b33677519e6d83cb0b4477534421b5a63a4e6e146b7a05c01dbf8570aab7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/regulator.mjs",
+      "source": "presets/roket_3b_ortak/parca/regulator.mjs",
+      "source_sha256": "970649c928154db395082a4681d2171e8a577e756da5ffa7718e75340c28dca3",
+      "sha256": "970649c928154db395082a4681d2171e8a577e756da5ffa7718e75340c28dca3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/tank.mjs",
+      "source": "presets/roket_3b_ortak/parca/tank.mjs",
+      "source_sha256": "76eb230c93c161d44e45fff79f1800b0be51abe107dc4cf9bd5ddbfdf1418d66",
+      "sha256": "76eb230c93c161d44e45fff79f1800b0be51abe107dc4cf9bd5ddbfdf1418d66",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/temel.mjs",
+      "source": "presets/roket_3b_ortak/parca/temel.mjs",
+      "source_sha256": "09b6909db84b42693ee8d032652a49d5f479337bfab869e6d7e081861873d712",
+      "sha256": "09b6909db84b42693ee8d032652a49d5f479337bfab869e6d7e081861873d712",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/turbopompa.mjs",
+      "source": "presets/roket_3b_ortak/parca/turbopompa.mjs",
+      "source_sha256": "4e298d5488fa2d88818d0a137adeca0ab21ec42ce87416d9c7116e4bdd8b6b9a",
+      "sha256": "4e298d5488fa2d88818d0a137adeca0ab21ec42ce87416d9c7116e4bdd8b6b9a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/vana.mjs",
+      "source": "presets/roket_3b_ortak/parca/vana.mjs",
+      "source_sha256": "5a01e3cdfc4d6c159565b4c5d00f2aafacfbab84e73ba74ed2ad994e730ad29a",
+      "sha256": "5a01e3cdfc4d6c159565b4c5d00f2aafacfbab84e73ba74ed2ad994e730ad29a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/vana2.mjs",
+      "source": "presets/roket_3b_ortak/parca/vana2.mjs",
+      "source_sha256": "fa88d907a4eb7311a5a8260143af1735c6fa409915a990966ce0854f1a094949",
+      "sha256": "fa88d907a4eb7311a5a8260143af1735c6fa409915a990966ce0854f1a094949",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/yanma.mjs",
+      "source": "presets/roket_3b_ortak/parca/yanma.mjs",
+      "source_sha256": "6ff3540e5deff6bcab2a3846ccfe847aba73be001259d039f083442085372dbf",
+      "sha256": "6ff3540e5deff6bcab2a3846ccfe847aba73be001259d039f083442085372dbf",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/yapi.mjs",
+      "source": "presets/roket_3b_ortak/parca/yapi.mjs",
+      "source_sha256": "fbd9d745f29ba5dae4cfc284f72c8256059f039f46e1ac971edacd09e6eb18ca",
+      "sha256": "fbd9d745f29ba5dae4cfc284f72c8256059f039f46e1ac971edacd09e6eb18ca",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/parca/yasa.mjs",
+      "source": "presets/roket_3b_ortak/parca/yasa.mjs",
+      "source_sha256": "42adfbdf9f8fc35227f253185e4bf8150c05c224fbf3bc8a9091a64561991165",
+      "sha256": "42adfbdf9f8fc35227f253185e4bf8150c05c224fbf3bc8a9091a64561991165",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/plum-fizik.mjs",
+      "source": "presets/roket_3b_ortak/plum-fizik.mjs",
+      "source_sha256": "493453134c11ca9a1856556f4bc1b56b20a55ce4a89aac68a20efede6872ade8",
+      "sha256": "493453134c11ca9a1856556f4bc1b56b20a55ce4a89aac68a20efede6872ade8",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/plum.mjs",
+      "source": "presets/roket_3b_ortak/plum.mjs",
+      "source_sha256": "488f09fd1cf6f68e22e3f2a5c255d2ea9905a1467ab6ce8de1f0a0609fcef6d6",
+      "sha256": "488f09fd1cf6f68e22e3f2a5c255d2ea9905a1467ab6ce8de1f0a0609fcef6d6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_3b_ortak/sahne.mjs",
+      "source": "presets/roket_3b_ortak/sahne.mjs",
+      "source_sha256": "e1de6d810be2a5cebf121ea0e2f1e9044d084a8c71220102c519b3e9d3d496a6",
+      "sha256": "e1de6d810be2a5cebf121ea0e2f1e9044d084a8c71220102c519b3e9d3d496a6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/arac-veri.mjs",
+      "source": "presets/roket_arac_3b/arac-veri.mjs",
+      "source_sha256": "df806b7b73a607d142a1fe8c1d02be7ef58f25ce455ca8a23856dc724c753b4c",
+      "sha256": "df806b7b73a607d142a1fe8c1d02be7ef58f25ce455ca8a23856dc724c753b4c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/arac.css",
+      "source": "presets/roket_arac_3b/arac.css",
+      "source_sha256": "ad1afee575da837fb86067073e89701aa17f8b1bc1e3ad78eb5bd235f8d6a7d5",
+      "sha256": "ad1afee575da837fb86067073e89701aa17f8b1bc1e3ad78eb5bd235f8d6a7d5",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/arac.mjs",
+      "source": "presets/roket_arac_3b/arac.mjs",
+      "source_sha256": "d00247f197bdd6687c41c981f0a2f9295dc8269b1c25bc2cd0570b68a14e66ec",
+      "sha256": "d00247f197bdd6687c41c981f0a2f9295dc8269b1c25bc2cd0570b68a14e66ec",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/falcon.mjs",
+      "source": "presets/roket_arac_3b/falcon.mjs",
+      "source_sha256": "a3ad4850816dbdd2af62c216ea034191807b47252e17f5ce9f75ac3509a216ea",
+      "sha256": "a3ad4850816dbdd2af62c216ea034191807b47252e17f5ce9f75ac3509a216ea",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/gemi.mjs",
+      "source": "presets/roket_arac_3b/gemi.mjs",
+      "source_sha256": "a25eb3b69d498e6864047e391843ab1a6e45a842cdfe1d1c10a74941fdf547fe",
+      "sha256": "a25eb3b69d498e6864047e391843ab1a6e45a842cdfe1d1c10a74941fdf547fe",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/giris-efekt.mjs",
+      "source": "presets/roket_arac_3b/giris-efekt.mjs",
+      "source_sha256": "416779d26fb5c402996260d6cc23c6b4993684e06ff87375742762b28599c25b",
+      "sha256": "416779d26fb5c402996260d6cc23c6b4993684e06ff87375742762b28599c25b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/index.html",
+      "source": "presets/roket_arac_3b/index.html",
+      "source_sha256": "99d83593667bc3617ccbf779ecf4daf4d00dff62dd05cbea600b4c920c612e6b",
+      "sha256": "99d83593667bc3617ccbf779ecf4daf4d00dff62dd05cbea600b4c920c612e6b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/kafes.mjs",
+      "source": "presets/roket_arac_3b/kafes.mjs",
+      "source_sha256": "f7ee1149b0a9579276dd99dc1205cad33341e5b935ed5abc07b2a2d03422090d",
+      "sha256": "f7ee1149b0a9579276dd99dc1205cad33341e5b935ed5abc07b2a2d03422090d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/kule.mjs",
+      "source": "presets/roket_arac_3b/kule.mjs",
+      "source_sha256": "a1db10908f643209d43b50baacbbabc3bb341eda016ecb4abd94e3ae3965e0bd",
+      "sha256": "a1db10908f643209d43b50baacbbabc3bb341eda016ecb4abd94e3ae3965e0bd",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/motor.mjs",
+      "source": "presets/roket_arac_3b/motor.mjs",
+      "source_sha256": "b767897e76ff6ac633d8734ffdfbe8f8a640380b10b8be2615071beab081610c",
+      "sha256": "b767897e76ff6ac633d8734ffdfbe8f8a640380b10b8be2615071beab081610c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/ornekle.mjs",
+      "source": "presets/roket_arac_3b/ornekle.mjs",
+      "source_sha256": "2820ef14fd0863f278cce7c26df386d42dedeaa7df9d87d28f74914b2fff8ff2",
+      "sha256": "2820ef14fd0863f278cce7c26df386d42dedeaa7df9d87d28f74914b2fff8ff2",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/ortam.mjs",
+      "source": "presets/roket_arac_3b/ortam.mjs",
+      "source_sha256": "b98849276ea409c368b55fb1e6e2153f4097f5ed8f2d4be08af344f0c9a133e7",
+      "sha256": "b98849276ea409c368b55fb1e6e2153f4097f5ed8f2d4be08af344f0c9a133e7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/parca.mjs",
+      "source": "presets/roket_arac_3b/parca.mjs",
+      "source_sha256": "504efd3e20743103c105525e59267a1b2d2dda7a121bc680a14675e075242732",
+      "sha256": "504efd3e20743103c105525e59267a1b2d2dda7a121bc680a14675e075242732",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/rampa.mjs",
+      "source": "presets/roket_arac_3b/rampa.mjs",
+      "source_sha256": "e9ef2c45f52285417d168e685cddc0fa40d624b69b27b01a85ed0689a6835b16",
+      "sha256": "e9ef2c45f52285417d168e685cddc0fa40d624b69b27b01a85ed0689a6835b16",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/raptor-kume.mjs",
+      "source": "presets/roket_arac_3b/raptor-kume.mjs",
+      "source_sha256": "000910d4f60c27827bfe562236e055dd62fd1c29882c7760e12859a550affada",
+      "sha256": "000910d4f60c27827bfe562236e055dd62fd1c29882c7760e12859a550affada",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/saturn.mjs",
+      "source": "presets/roket_arac_3b/saturn.mjs",
+      "source_sha256": "552a79457b81195ef2abd5f4e63bbd63549d7dd1528d1df497a2c815b3ba72bc",
+      "sha256": "552a79457b81195ef2abd5f4e63bbd63549d7dd1528d1df497a2c815b3ba72bc",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/soyuz.mjs",
+      "source": "presets/roket_arac_3b/soyuz.mjs",
+      "source_sha256": "d6b0bdadc01ff7711cb53d164f098acbf2fe1cc335d4a727763d2a01fe0e44fa",
+      "sha256": "d6b0bdadc01ff7711cb53d164f098acbf2fe1cc335d4a727763d2a01fe0e44fa",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/starship.mjs",
+      "source": "presets/roket_arac_3b/starship.mjs",
+      "source_sha256": "8f65ba3c5c04162bb0fab552bbaeb46d26272c35d5c166b48f97083a19aa5b04",
+      "sha256": "8f65ba3c5c04162bb0fab552bbaeb46d26272c35d5c166b48f97083a19aa5b04",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/yorunge-sahne.mjs",
+      "source": "presets/roket_arac_3b/yorunge-sahne.mjs",
+      "source_sha256": "f3f466399831eb4329fcac77ec2c871013dcd49a754bcf05372d3710678e9860",
+      "sha256": "f3f466399831eb4329fcac77ec2c871013dcd49a754bcf05372d3710678e9860",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/yorunge.mjs",
+      "source": "presets/roket_arac_3b/yorunge.mjs",
+      "source_sha256": "8d12875fae1d0094b6399c6351abbf49cc602a4a96011980780b539e5b8e1ffd",
+      "sha256": "8d12875fae1d0094b6399c6351abbf49cc602a4a96011980780b539e5b8e1ffd",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_arac_3b/zaman.mjs",
+      "source": "presets/roket_arac_3b/zaman.mjs",
+      "source_sha256": "a7beaec1b3e9f5a7c4ed1f9be1a7c6136b6d999e20c28b75a825fb49953bb1a3",
+      "sha256": "a7beaec1b3e9f5a7c4ed1f9be1a7c6136b6d999e20c28b75a825fb49953bb1a3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/besleme.mjs",
+      "source": "presets/roket_ileri_motor_3b/besleme.mjs",
+      "source_sha256": "7718f72094ed3275fa3c530acdad4197ee2f1dd17f57d9bfac6f7fa31a03ac23",
+      "sha256": "7718f72094ed3275fa3c530acdad4197ee2f1dd17f57d9bfac6f7fa31a03ac23",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/ileri.css",
+      "source": "presets/roket_ileri_motor_3b/ileri.css",
+      "source_sha256": "3bb0b541ccd1ed1420ef04b9d0c78884f35976761cfbc7af4a8e36d7b220acda",
+      "sha256": "3bb0b541ccd1ed1420ef04b9d0c78884f35976761cfbc7af4a8e36d7b220acda",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/ileri.mjs",
+      "source": "presets/roket_ileri_motor_3b/ileri.mjs",
+      "source_sha256": "72d7efbcad17b33782a628d98285c1170b10a0f4d5e2d62efbaa021009c7a10d",
+      "sha256": "72d7efbcad17b33782a628d98285c1170b10a0f4d5e2d62efbaa021009c7a10d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/index.html",
+      "source": "presets/roket_ileri_motor_3b/index.html",
+      "source_sha256": "1009b6205893d837f4239388b33d91915de847139ffb016682a59f2c52f36ff3",
+      "sha256": "1009b6205893d837f4239388b33d91915de847139ffb016682a59f2c52f36ff3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/metin.mjs",
+      "source": "presets/roket_ileri_motor_3b/metin.mjs",
+      "source_sha256": "6cf622281143004d9343ea2058e95d801a5f993014a5af49a0baf97dd5d2679a",
+      "sha256": "6cf622281143004d9343ea2058e95d801a5f993014a5af49a0baf97dd5d2679a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/model.mjs",
+      "source": "presets/roket_ileri_motor_3b/model.mjs",
+      "source_sha256": "bfb5266b3cd37eb83386d2c4ef22dfa6e621de43c7c8addbfd2418fa879c943d",
+      "sha256": "bfb5266b3cd37eb83386d2c4ef22dfa6e621de43c7c8addbfd2418fa879c943d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/motor-aerospike.mjs",
+      "source": "presets/roket_ileri_motor_3b/motor-aerospike.mjs",
+      "source_sha256": "5799605072b7d998b77955fd9b7abaef900adc3b13555c5cb17453549d5611a9",
+      "sha256": "5799605072b7d998b77955fd9b7abaef900adc3b13555c5cb17453549d5611a9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/motor-can.mjs",
+      "source": "presets/roket_ileri_motor_3b/motor-can.mjs",
+      "source_sha256": "5705a9e31482b56869053d5748f89d4111cf9cbdd0183d6920fe78666ace1865",
+      "sha256": "5705a9e31482b56869053d5748f89d4111cf9cbdd0183d6920fe78666ace1865",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/motor-ed-rde.mjs",
+      "source": "presets/roket_ileri_motor_3b/motor-ed-rde.mjs",
+      "source_sha256": "01c38f0bd8c2d0b3e2d05cd1a04e3078f9eca5870cbe0e5d8dd1c1866031be24",
+      "sha256": "01c38f0bd8c2d0b3e2d05cd1a04e3078f9eca5870cbe0e5d8dd1c1866031be24",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/parcalar.mjs",
+      "source": "presets/roket_ileri_motor_3b/parcalar.mjs",
+      "source_sha256": "d0b32f69490d6b17fbcdf97a577ef26ffc373847fa24bc39484425cb76d8781f",
+      "sha256": "d0b32f69490d6b17fbcdf97a577ef26ffc373847fa24bc39484425cb76d8781f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_ileri_motor_3b/plum-ileri.mjs",
+      "source": "presets/roket_ileri_motor_3b/plum-ileri.mjs",
+      "source_sha256": "5a2ba3909eb5a8b9398b70d1697d869a2a2a19132e235c221bb195d5e1717627",
+      "sha256": "5a2ba3909eb5a8b9398b70d1697d869a2a2a19132e235c221bb195d5e1717627",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolum-ateslik.mjs",
+      "source": "presets/roket_kati_3b/bolum-ateslik.mjs",
+      "source_sha256": "35558b185f05002821ca1b0d6aa7db29010d8d8b899c77c31f7d562b7d1ceb02",
+      "sha256": "35558b185f05002821ca1b0d6aa7db29010d8d8b899c77c31f7d562b7d1ceb02",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolum-motor.mjs",
+      "source": "presets/roket_kati_3b/bolum-motor.mjs",
+      "source_sha256": "a760131f6deb1490f26328d7a54e62d3ba9b86cd628ab8b9b8d1dbc0b05ff93e",
+      "sha256": "a760131f6deb1490f26328d7a54e62d3ba9b86cd628ab8b9b8d1dbc0b05ff93e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolum-segment.mjs",
+      "source": "presets/roket_kati_3b/bolum-segment.mjs",
+      "source_sha256": "e2f2f68109a787f931e7ed969459e5eabe24ad791756d94eaa43578dda2d9280",
+      "sha256": "e2f2f68109a787f931e7ed969459e5eabe24ad791756d94eaa43578dda2d9280",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolum-taneler.mjs",
+      "source": "presets/roket_kati_3b/bolum-taneler.mjs",
+      "source_sha256": "535306c2df84ce1a7bf3e0fef13cd64cb0066097040d39bac21de70c26957911",
+      "sha256": "535306c2df84ce1a7bf3e0fef13cd64cb0066097040d39bac21de70c26957911",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolum-yanma.mjs",
+      "source": "presets/roket_kati_3b/bolum-yanma.mjs",
+      "source_sha256": "8bbd8f5d40f5b1dc5d83ca5f3d900aeaa6e4c53165a2e48b1afc107ac5de423e",
+      "sha256": "8bbd8f5d40f5b1dc5d83ca5f3d900aeaa6e4c53165a2e48b1afc107ac5de423e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/bolumler.mjs",
+      "source": "presets/roket_kati_3b/bolumler.mjs",
+      "source_sha256": "3af7747e515560f66e857789e5438482ee5fa99b5daff91a5aa2ad426866c0da",
+      "sha256": "3af7747e515560f66e857789e5438482ee5fa99b5daff91a5aa2ad426866c0da",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/grafik.mjs",
+      "source": "presets/roket_kati_3b/grafik.mjs",
+      "source_sha256": "23e261898c36a0c24b3e953ed1bc110379de8c042662d18fed57d60962ffca0d",
+      "sha256": "23e261898c36a0c24b3e953ed1bc110379de8c042662d18fed57d60962ffca0d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/index.html",
+      "source": "presets/roket_kati_3b/index.html",
+      "source_sha256": "4f7470b0c0d52726110a23277a1c3f4073589dc8834661c377e67f27b4d9f0a3",
+      "sha256": "4f7470b0c0d52726110a23277a1c3f4073589dc8834661c377e67f27b4d9f0a3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/kati-3b.css",
+      "source": "presets/roket_kati_3b/kati-3b.css",
+      "source_sha256": "7dbe79ba8ce0066bf7b5df36646ea7928ee343819f9ccc0702a1cbb520cff45a",
+      "sha256": "7dbe79ba8ce0066bf7b5df36646ea7928ee343819f9ccc0702a1cbb520cff45a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/kati-3b.mjs",
+      "source": "presets/roket_kati_3b/kati-3b.mjs",
+      "source_sha256": "27e911cda54a360e8aee2e2a188524d0dc04ce220a715386bf090d35760af2a9",
+      "sha256": "27e911cda54a360e8aee2e2a188524d0dc04ce220a715386bf090d35760af2a9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/model.mjs",
+      "source": "presets/roket_kati_3b/model.mjs",
+      "source_sha256": "fed87223b4e2505f7d533d130c2ff7141358d5e4d09cf42cd78474bcc6d60216",
+      "sha256": "fed87223b4e2505f7d533d130c2ff7141358d5e4d09cf42cd78474bcc6d60216",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_kati_3b/serbest.mjs",
+      "source": "presets/roket_kati_3b/serbest.mjs",
+      "source_sha256": "54d09a4139269bd117fc7d437003dd6759ba07e806f9b383358ec037cd6abf26",
+      "sha256": "54d09a4139269bd117fc7d437003dd6759ba07e806f9b383358ec037cd6abf26",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/index.html",
+      "source": "presets/roket_lule_akis_3b/index.html",
+      "source_sha256": "fea7429906a1b0ede58ff468bb8eb364322d7e64b0e518b448b7673cd7d1abd5",
+      "sha256": "fea7429906a1b0ede58ff468bb8eb364322d7e64b0e518b448b7673cd7d1abd5",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-akis-gpu.mjs",
+      "source": "presets/roket_lule_akis_3b/lule-akis-gpu.mjs",
+      "source_sha256": "3e041715e76af10928dd22b5938f21924bca18e275171df83f7b905423e849d2",
+      "sha256": "3e041715e76af10928dd22b5938f21924bca18e275171df83f7b905423e849d2",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-akis.css",
+      "source": "presets/roket_lule_akis_3b/lule-akis.css",
+      "source_sha256": "7fcd8e4abc2c021f516f45d5ab8b9561fd111c1e7cc1c8212c68440f89145b28",
+      "sha256": "7fcd8e4abc2c021f516f45d5ab8b9561fd111c1e7cc1c8212c68440f89145b28",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-akis.mjs",
+      "source": "presets/roket_lule_akis_3b/lule-akis.mjs",
+      "source_sha256": "b5a2a077fde538f1d53e86f7db62a0c8304868f1bf5c3850231518e07dd2fea9",
+      "sha256": "b5a2a077fde538f1d53e86f7db62a0c8304868f1bf5c3850231518e07dd2fea9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-arayuz.mjs",
+      "source": "presets/roket_lule_akis_3b/lule-arayuz.mjs",
+      "source_sha256": "d7918421134502a834bdf4c675493fe302569457124f440590c9fe17763ede9a",
+      "sha256": "d7918421134502a834bdf4c675493fe302569457124f440590c9fe17763ede9a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-model.mjs",
+      "source": "presets/roket_lule_akis_3b/lule-model.mjs",
+      "source_sha256": "72db9fee886eb33587f16399a7cc0e3fdcaeceb24f13c37886cc8dc07c8a3990",
+      "sha256": "72db9fee886eb33587f16399a7cc0e3fdcaeceb24f13c37886cc8dc07c8a3990",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_lule_akis_3b/lule-motor.mjs",
+      "source": "presets/roket_lule_akis_3b/lule-motor.mjs",
+      "source_sha256": "9a9c98de478c551b858c85e5ca1baaaf905de6a7262d59fb71f35b8672efb409",
+      "sha256": "9a9c98de478c551b858c85e5ca1baaaf905de6a7262d59fb71f35b8672efb409",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolum-cevrim.mjs",
+      "source": "presets/roket_motor_3b/bolum-cevrim.mjs",
+      "source_sha256": "8004c466536a4a5286de0870bbc1f2bb453ea205e463c2465267069375acbd8b",
+      "sha256": "8004c466536a4a5286de0870bbc1f2bb453ea205e463c2465267069375acbd8b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolum-karsilastirma.mjs",
+      "source": "presets/roket_motor_3b/bolum-karsilastirma.mjs",
+      "source_sha256": "1a9b5320e2af80771bdc0e3684b47092046c3213838acc9ebc25c81f0d4b14ac",
+      "sha256": "1a9b5320e2af80771bdc0e3684b47092046c3213838acc9ebc25c81f0d4b14ac",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolum-merlin.mjs",
+      "source": "presets/roket_motor_3b/bolum-merlin.mjs",
+      "source_sha256": "63e5c512efa950fbdf036bd9e5f54badbf5608ab075f569856b6cd3bd475cd07",
+      "sha256": "63e5c512efa950fbdf036bd9e5f54badbf5608ab075f569856b6cd3bd475cd07",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolum-raptor.mjs",
+      "source": "presets/roket_motor_3b/bolum-raptor.mjs",
+      "source_sha256": "48079043616e8e636b6483a7284504496249252395d81a7724763e5ff6695e82",
+      "sha256": "48079043616e8e636b6483a7284504496249252395d81a7724763e5ff6695e82",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolum-rejeneratif.mjs",
+      "source": "presets/roket_motor_3b/bolum-rejeneratif.mjs",
+      "source_sha256": "6d8568a8ecfc161ec3448b0dbe91fa86c6a7c0d975432e215eea96955ad9118c",
+      "sha256": "6d8568a8ecfc161ec3448b0dbe91fa86c6a7c0d975432e215eea96955ad9118c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/bolumler.mjs",
+      "source": "presets/roket_motor_3b/bolumler.mjs",
+      "source_sha256": "af4618f35438d0bc1ce1f0d9ec4914933bd432f0683bb27acc6c982ddf8abf5f",
+      "sha256": "af4618f35438d0bc1ce1f0d9ec4914933bd432f0683bb27acc6c982ddf8abf5f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/etiket.mjs",
+      "source": "presets/roket_motor_3b/etiket.mjs",
+      "source_sha256": "d176f3860c485531ad8323a4ca8d03daff402472e0da236670990941a82342c0",
+      "sha256": "d176f3860c485531ad8323a4ca8d03daff402472e0da236670990941a82342c0",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/grafik.mjs",
+      "source": "presets/roket_motor_3b/grafik.mjs",
+      "source_sha256": "45f89d7b83275241c4d48c3c5c8f5b13cc17fdb31b0b41f206b22ebc70eac6b6",
+      "sha256": "45f89d7b83275241c4d48c3c5c8f5b13cc17fdb31b0b41f206b22ebc70eac6b6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/index.html",
+      "source": "presets/roket_motor_3b/index.html",
+      "source_sha256": "5a9f73f8e86f4a6eed65d0719b6171198002298b94fa32fc1d947a3e7197d93e",
+      "sha256": "5a9f73f8e86f4a6eed65d0719b6171198002298b94fa32fc1d947a3e7197d93e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/model.mjs",
+      "source": "presets/roket_motor_3b/model.mjs",
+      "source_sha256": "d8c6d17ad5dad29c74e19aeee4c87b76a84a0c7d12b5b65bb13f7a5ab12376e6",
+      "sha256": "d8c6d17ad5dad29c74e19aeee4c87b76a84a0c7d12b5b65bb13f7a5ab12376e6",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/motor-3b.css",
+      "source": "presets/roket_motor_3b/motor-3b.css",
+      "source_sha256": "9102361174f71b392b06901eae5cf91448a2665d25e2289e6d531ce246851b89",
+      "sha256": "9102361174f71b392b06901eae5cf91448a2665d25e2289e6d531ce246851b89",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/motor-3b.mjs",
+      "source": "presets/roket_motor_3b/motor-3b.mjs",
+      "source_sha256": "29a68d8fc7fab161d9012520380a4895f035348c5355eb32d3315ac21b11d748",
+      "sha256": "29a68d8fc7fab161d9012520380a4895f035348c5355eb32d3315ac21b11d748",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/ortak.mjs",
+      "source": "presets/roket_motor_3b/ortak.mjs",
+      "source_sha256": "ddafda90478453f61db041922bcc2e1dd980b29a11999778aa5ab63f7aa83361",
+      "sha256": "ddafda90478453f61db041922bcc2e1dd980b29a11999778aa5ab63f7aa83361",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_3b/sogutma-model.mjs",
+      "source": "presets/roket_motor_3b/sogutma-model.mjs",
+      "source_sha256": "00c71881fa94685d6b141c712995ef22b5f91f2c94ee8967263b04b1d60888a9",
+      "sha256": "00c71881fa94685d6b141c712995ef22b5f91f2c94ee8967263b04b1d60888a9",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_enjektorler/enj-model.mjs",
+      "source": "presets/roket_motor_enjektorler/enj-model.mjs",
+      "source_sha256": "edd2d79862d8caae0f7a844fd445384035c4cec42fddd021a6ade800d1566739",
+      "sha256": "edd2d79862d8caae0f7a844fd445384035c4cec42fddd021a6ade800d1566739",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_hava_solumali/hava-model.mjs",
+      "source": "presets/roket_motor_hava_solumali/hava-model.mjs",
+      "source_sha256": "cd80ea86b1b3ef00ff1a318e23b531799c81503c6e457217c456d63cef8c835d",
+      "sha256": "cd80ea86b1b3ef00ff1a318e23b531799c81503c6e457217c456d63cef8c835d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_hava_solumali/hava.css",
+      "source": "presets/roket_motor_hava_solumali/hava.css",
+      "source_sha256": "a587bedb735e7c556edf5d5338f316cfe5a02d5cfb68b7b5ea45134f70a24f54",
+      "sha256": "a587bedb735e7c556edf5d5338f316cfe5a02d5cfb68b7b5ea45134f70a24f54",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_hava_solumali/hava.mjs",
+      "source": "presets/roket_motor_hava_solumali/hava.mjs",
+      "source_sha256": "8feb84768c0acd0e8cd105ae9fe4d4d6c0e5182b7565efd17d336bed615c6b38",
+      "sha256": "8feb84768c0acd0e8cd105ae9fe4d4d6c0e5182b7565efd17d336bed615c6b38",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_hava_solumali/index.html",
+      "source": "presets/roket_motor_hava_solumali/index.html",
+      "source_sha256": "26a0b156a8d2d28da6c90b79b647a33516fb50498846df521093159e5b7de4ba",
+      "sha256": "26a0b156a8d2d28da6c90b79b647a33516fb50498846df521093159e5b7de4ba",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_kararsizlik/index.html",
+      "source": "presets/roket_motor_kararsizlik/index.html",
+      "source_sha256": "1074793e3de837ac4f03e5a6bb80718ee82400a318a6e959763981de3db48e74",
+      "sha256": "1074793e3de837ac4f03e5a6bb80718ee82400a318a6e959763981de3db48e74",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_kararsizlik/kararsizlik.css",
+      "source": "presets/roket_motor_kararsizlik/kararsizlik.css",
+      "source_sha256": "0ea56ca55ce02c9a782ed4a2dd32c3d62b1373cc8d58434364c33914f2a6a7ad",
+      "sha256": "0ea56ca55ce02c9a782ed4a2dd32c3d62b1373cc8d58434364c33914f2a6a7ad",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_kararsizlik/kararsizlik.mjs",
+      "source": "presets/roket_motor_kararsizlik/kararsizlik.mjs",
+      "source_sha256": "56c481f38f67e4f9a8ddc924e5376fab09ac5b2a2c158b5ef1593e668ffd2190",
+      "sha256": "56c481f38f67e4f9a8ddc924e5376fab09ac5b2a2c158b5ef1593e668ffd2190",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/cevrim.mjs",
+      "source": "presets/roket_motor_ortak/cevrim.mjs",
+      "source_sha256": "4bde3e46dc9d258d9d2bc86688dfe5999e8c94af9bffb36fffff4e513734f066",
+      "sha256": "4bde3e46dc9d258d9d2bc86688dfe5999e8c94af9bffb36fffff4e513734f066",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/etiket.mjs",
+      "source": "presets/roket_motor_ortak/etiket.mjs",
+      "source_sha256": "46ad529cae435ce1dfdfb57f11fb35645fa88dd4a652015d7ae83e9395c40b90",
+      "sha256": "46ad529cae435ce1dfdfb57f11fb35645fa88dd4a652015d7ae83e9395c40b90",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/fizik.mjs",
+      "source": "presets/roket_motor_ortak/fizik.mjs",
+      "source_sha256": "4f47754db9bf12b2a3d5c215f5a338515ec03e9a27a871f358d605699266c301",
+      "sha256": "4f47754db9bf12b2a3d5c215f5a338515ec03e9a27a871f358d605699266c301",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/lule.mjs",
+      "source": "presets/roket_motor_ortak/lule.mjs",
+      "source_sha256": "420a14484bac8fd30113572919a5d0603b9bf0753c28330f232f655b222e4bda",
+      "sha256": "420a14484bac8fd30113572919a5d0603b9bf0753c28330f232f655b222e4bda",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/motor.css",
+      "source": "presets/roket_motor_ortak/motor.css",
+      "source_sha256": "4a07f06a0ecd62cd22183113d85fa02536cec69824545acc1465c332b76256f0",
+      "sha256": "4a07f06a0ecd62cd22183113d85fa02536cec69824545acc1465c332b76256f0",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_ortak/renk.mjs",
+      "source": "presets/roket_motor_ortak/renk.mjs",
+      "source_sha256": "b286f6c142e5ddef4f44b4a323a45868e64bb14d622595d36ae6d2d357223cab",
+      "sha256": "b286f6c142e5ddef4f44b4a323a45868e64bb14d622595d36ae6d2d357223cab",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_motor_turbopompa/tp-model.mjs",
+      "source": "presets/roket_motor_turbopompa/tp-model.mjs",
+      "source_sha256": "6d78d0839957693bbe1fad9cfe466e638119b402c8ed2204d391c2d133e60d7b",
+      "sha256": "6d78d0839957693bbe1fad9cfe466e638119b402c8ed2204d391c2d133e60d7b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-atesleme.mjs",
+      "source": "presets/roket_parca_3b/bolum-atesleme.mjs",
+      "source_sha256": "46d20e70efabe5600974682fe7825d3c4511e3f75ce9e1711d906d938df7bd27",
+      "sha256": "46d20e70efabe5600974682fe7825d3c4511e3f75ce9e1711d906d938df7bd27",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-enjektor.mjs",
+      "source": "presets/roket_parca_3b/bolum-enjektor.mjs",
+      "source_sha256": "68dc503bf17a2d105cd6d618ba2082bf526241dbdf7f54a6279348ef6a90036f",
+      "sha256": "68dc503bf17a2d105cd6d618ba2082bf526241dbdf7f54a6279348ef6a90036f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-gimbal.mjs",
+      "source": "presets/roket_parca_3b/bolum-gimbal.mjs",
+      "source_sha256": "dd361cf58f6565b2084c435240fb51e0a3381b10e11220bbbb7587e4e9c1db5f",
+      "sha256": "dd361cf58f6565b2084c435240fb51e0a3381b10e11220bbbb7587e4e9c1db5f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-regulator.mjs",
+      "source": "presets/roket_parca_3b/bolum-regulator.mjs",
+      "source_sha256": "297d0ac66e51943bc056d13242df175faafff23ae5d4cb5ee2252ce1101a09e2",
+      "sha256": "297d0ac66e51943bc056d13242df175faafff23ae5d4cb5ee2252ce1101a09e2",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-sistem.mjs",
+      "source": "presets/roket_parca_3b/bolum-sistem.mjs",
+      "source_sha256": "76025f150dff5baa26e994928f0631f66ddae99ee2b9aa49934d27737df164a3",
+      "sha256": "76025f150dff5baa26e994928f0631f66ddae99ee2b9aa49934d27737df164a3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-turbopompa.mjs",
+      "source": "presets/roket_parca_3b/bolum-turbopompa.mjs",
+      "source_sha256": "b035fd43216de63be991387b7c2805e15ada43a9277e2ee94fb9e36d5f5fa513",
+      "sha256": "b035fd43216de63be991387b7c2805e15ada43a9277e2ee94fb9e36d5f5fa513",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolum-vana.mjs",
+      "source": "presets/roket_parca_3b/bolum-vana.mjs",
+      "source_sha256": "fef99180564127892746977722fe37d34c58782380d09ae3f84c2c1ce3b37b8b",
+      "sha256": "fef99180564127892746977722fe37d34c58782380d09ae3f84c2c1ce3b37b8b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/bolumler.mjs",
+      "source": "presets/roket_parca_3b/bolumler.mjs",
+      "source_sha256": "4e148b49e92a8e24fe896963e0f1b49f7b8058898dc9f262ebfea56041f0b05e",
+      "sha256": "4e148b49e92a8e24fe896963e0f1b49f7b8058898dc9f262ebfea56041f0b05e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/etiket.mjs",
+      "source": "presets/roket_parca_3b/etiket.mjs",
+      "source_sha256": "a118461a2c9098ef41f33bc3a64e921d93fa8ffd6d2159b6585dcaae97170e4d",
+      "sha256": "a118461a2c9098ef41f33bc3a64e921d93fa8ffd6d2159b6585dcaae97170e4d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/index.html",
+      "source": "presets/roket_parca_3b/index.html",
+      "source_sha256": "c0468d6794d0de34cec0999e1fb08963a4cca871d9950ad1d496687d6197bd95",
+      "sha256": "c0468d6794d0de34cec0999e1fb08963a4cca871d9950ad1d496687d6197bd95",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/model.mjs",
+      "source": "presets/roket_parca_3b/model.mjs",
+      "source_sha256": "926792629a6da4d966a388dc913e7089a20b634c59b54a5f64281f70b092ccac",
+      "sha256": "926792629a6da4d966a388dc913e7089a20b634c59b54a5f64281f70b092ccac",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/ortak.mjs",
+      "source": "presets/roket_parca_3b/ortak.mjs",
+      "source_sha256": "871ccfc839acd4170f4f7d3f5e762099636b610bff834796e7eaac24aef85215",
+      "sha256": "871ccfc839acd4170f4f7d3f5e762099636b610bff834796e7eaac24aef85215",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/parca-3b.css",
+      "source": "presets/roket_parca_3b/parca-3b.css",
+      "source_sha256": "7843239740b06bd0b5c748ecca5377e63a065b6eee5c4f24c22d46a55f9dd69c",
+      "sha256": "7843239740b06bd0b5c748ecca5377e63a065b6eee5c4f24c22d46a55f9dd69c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/parca-3b.mjs",
+      "source": "presets/roket_parca_3b/parca-3b.mjs",
+      "source_sha256": "90ffca35b3441bd77fae236a080b1ea67a9968c8fd9487de293ae63ad3111206",
+      "sha256": "90ffca35b3441bd77fae236a080b1ea67a9968c8fd9487de293ae63ad3111206",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/sigdir-serbest.mjs",
+      "source": "presets/roket_parca_3b/sigdir-serbest.mjs",
+      "source_sha256": "85e1de1448ade98b0baf2e228b86883012b215ddf05903ef175e326f68da05de",
+      "sha256": "85e1de1448ade98b0baf2e228b86883012b215ddf05903ef175e326f68da05de",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_parca_3b/tvc-fizik.mjs",
+      "source": "presets/roket_parca_3b/tvc-fizik.mjs",
+      "source_sha256": "8cdfb7333e3d9fe055f3cb2a7d7e6b45f371486f7c5daf307c0e3ff592a6226e",
+      "sha256": "8cdfb7333e3d9fe055f3cb2a7d7e6b45f371486f7c5daf307c0e3ff592a6226e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolum-blowdown.mjs",
+      "source": "presets/roket_tank_3b/bolum-blowdown.mjs",
+      "source_sha256": "712a42cf218fd0e2bae4f7bae70574fc9c743a7faefcdfde31a42aa52dd52d2a",
+      "sha256": "712a42cf218fd0e2bae4f7bae70574fc9c743a7faefcdfde31a42aa52dd52d2a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolum-borulama.mjs",
+      "source": "presets/roket_tank_3b/bolum-borulama.mjs",
+      "source_sha256": "1cbb2ece1b380583f3f846d3e786db2eb8ba3c3a93ecef43d647352533eecc18",
+      "sha256": "1cbb2ece1b380583f3f846d3e786db2eb8ba3c3a93ecef43d647352533eecc18",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolum-rcs.mjs",
+      "source": "presets/roket_tank_3b/bolum-rcs.mjs",
+      "source_sha256": "993e78d19c9482be234b00d14b500025632668d95611de36ce063d3b7de4f452",
+      "sha256": "993e78d19c9482be234b00d14b500025632668d95611de36ce063d3b7de4f452",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolum-sistem.mjs",
+      "source": "presets/roket_tank_3b/bolum-sistem.mjs",
+      "source_sha256": "525fc7f6e5cec0d22309162a58e6eb3292577b3a8a6ae453dba9f854e870b677",
+      "sha256": "525fc7f6e5cec0d22309162a58e6eb3292577b3a8a6ae453dba9f854e870b677",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolum-sivi-tank.mjs",
+      "source": "presets/roket_tank_3b/bolum-sivi-tank.mjs",
+      "source_sha256": "d9d8470d2813903f1a7ec92167c5a173586ddc1985c40db85a7764a698157cd3",
+      "sha256": "d9d8470d2813903f1a7ec92167c5a173586ddc1985c40db85a7764a698157cd3",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/bolumler.mjs",
+      "source": "presets/roket_tank_3b/bolumler.mjs",
+      "source_sha256": "221cbf85356658e9c6473741f5894c4b9a3c3096b8d2682cf1ff26bc3878595f",
+      "sha256": "221cbf85356658e9c6473741f5894c4b9a3c3096b8d2682cf1ff26bc3878595f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/etiket.mjs",
+      "source": "presets/roket_tank_3b/etiket.mjs",
+      "source_sha256": "844f384be410aab5b4ba918780625b7e5a081bd28b6a168d10178eded3ef730c",
+      "sha256": "844f384be410aab5b4ba918780625b7e5a081bd28b6a168d10178eded3ef730c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/index.html",
+      "source": "presets/roket_tank_3b/index.html",
+      "source_sha256": "35b56dffc8a431110b555f1e2666347c149966b35e25e521ad1ec573847ab7fc",
+      "sha256": "35b56dffc8a431110b555f1e2666347c149966b35e25e521ad1ec573847ab7fc",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/model.mjs",
+      "source": "presets/roket_tank_3b/model.mjs",
+      "source_sha256": "4b3ecfabd8dabb543eacc8cd4b13f668e41b7d127e2bbdb89506e6451c63ad12",
+      "sha256": "4b3ecfabd8dabb543eacc8cd4b13f668e41b7d127e2bbdb89506e6451c63ad12",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/ortak.mjs",
+      "source": "presets/roket_tank_3b/ortak.mjs",
+      "source_sha256": "668b4296f0a4e0effff315c17fd2ed6bb4e54ac49ce39c7e6d7ae471a6f982a1",
+      "sha256": "668b4296f0a4e0effff315c17fd2ed6bb4e54ac49ce39c7e6d7ae471a6f982a1",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/tank-3b.css",
+      "source": "presets/roket_tank_3b/tank-3b.css",
+      "source_sha256": "cec61e7ae569cbe293b568cbb683056ee2d6b4578061af005a7a9b151f7234df",
+      "sha256": "cec61e7ae569cbe293b568cbb683056ee2d6b4578061af005a7a9b151f7234df",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_tank_3b/tank-3b.mjs",
+      "source": "presets/roket_tank_3b/tank-3b.mjs",
+      "source_sha256": "4f7549dee250ecb5dad7316eaddb4d0371307bc91d8d1c3315d2f6e834c28ea0",
+      "sha256": "4f7549dee250ecb5dad7316eaddb4d0371307bc91d8d1c3315d2f6e834c28ea0",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/atlas-sahneler.mjs",
+      "source": "presets/roket_yakit_atlas/atlas-sahneler.mjs",
+      "source_sha256": "1679e4d3b9c37c1026506f13783c3d11e81497a5135f85b1cf5661ef72b11db0",
+      "sha256": "1679e4d3b9c37c1026506f13783c3d11e81497a5135f85b1cf5661ef72b11db0",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/atlas-veri.mjs",
+      "source": "presets/roket_yakit_atlas/atlas-veri.mjs",
+      "source_sha256": "bb5de7360c7b21cd1e81d1828b456a466b3d6e4dd935967327b375f1046ec5c8",
+      "sha256": "bb5de7360c7b21cd1e81d1828b456a466b3d6e4dd935967327b375f1046ec5c8",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/index.html",
+      "source": "presets/roket_yakit_atlas/index.html",
+      "source_sha256": "54b35625e021781cc724b4b1cc89ba53d2a07b215d17244da780544b4520c4cb",
+      "sha256": "54b35625e021781cc724b4b1cc89ba53d2a07b215d17244da780544b4520c4cb",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/ry-cizim.mjs",
+      "source": "presets/roket_yakit_atlas/ry-cizim.mjs",
+      "source_sha256": "8cc4dd42a0af6ec7a303e4af2cadecf64cc49dba6638c4fea460680c39f4ccf4",
+      "sha256": "8cc4dd42a0af6ec7a303e4af2cadecf64cc49dba6638c4fea460680c39f4ccf4",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/ry-gruplar.mjs",
+      "source": "presets/roket_yakit_atlas/ry-gruplar.mjs",
+      "source_sha256": "a6285605c2cffbb46504a418a926670eadde59306ce824dd608159cf4389fb7c",
+      "sha256": "a6285605c2cffbb46504a418a926670eadde59306ce824dd608159cf4389fb7c",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/ry-sayfa.mjs",
+      "source": "presets/roket_yakit_atlas/ry-sayfa.mjs",
+      "source_sha256": "8013f61047f888e8291dd223107c467c599dc3ab67361771efbf9d608e7f9e40",
+      "sha256": "8013f61047f888e8291dd223107c467c599dc3ab67361771efbf9d608e7f9e40",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/ry.css",
+      "source": "presets/roket_yakit_atlas/ry.css",
+      "source_sha256": "689b18987b4b51f2d80b3d4dd2266901020ecebc6ea5f7f26f3b33c89d90fa04",
+      "sha256": "689b18987b4b51f2d80b3d4dd2266901020ecebc6ea5f7f26f3b33c89d90fa04",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_atlas/veri/yakit-verisi.json",
+      "source": "presets/roket_yakit_atlas/veri/yakit-verisi.json",
+      "source_sha256": "d7ff440b3e0eb2c39a08a502c9d6e9d5711296f25291b9eedaf77a5a3c9638c7",
+      "sha256": "d7ff440b3e0eb2c39a08a502c9d6e9d5711296f25291b9eedaf77a5a3c9638c7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_hibrit_elektrik/he-model.mjs",
+      "source": "presets/roket_yakit_hibrit_elektrik/he-model.mjs",
+      "source_sha256": "502dab511fc2487cd0a0906e797a287d9119545ae39537900cb73783c447e242",
+      "sha256": "502dab511fc2487cd0a0906e797a287d9119545ae39537900cb73783c447e242",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_hibrit_elektrik/he-sahneler.mjs",
+      "source": "presets/roket_yakit_hibrit_elektrik/he-sahneler.mjs",
+      "source_sha256": "4cb53e67bf8c1e84a04d1e7250c8f2cb9f1954fb8cde5a1f2784a0c5b0d713a7",
+      "sha256": "4cb53e67bf8c1e84a04d1e7250c8f2cb9f1954fb8cde5a1f2784a0c5b0d713a7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_hipergolik/hip-model.mjs",
+      "source": "presets/roket_yakit_hipergolik/hip-model.mjs",
+      "source_sha256": "6a38930a9574a9acc8ad55bb838b71ed98fbc7ef0f093e459499dc62b9251ee2",
+      "sha256": "6a38930a9574a9acc8ad55bb838b71ed98fbc7ef0f093e459499dc62b9251ee2",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_hipergolik/hip-sahneler.mjs",
+      "source": "presets/roket_yakit_hipergolik/hip-sahneler.mjs",
+      "source_sha256": "598237aedc178474946915d9ae8e78017d1094d14e36e0fd203ac5f4099b77dd",
+      "sha256": "598237aedc178474946915d9ae8e78017d1094d14e36e0fd203ac5f4099b77dd",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_kriyojenik/kriyo-model.mjs",
+      "source": "presets/roket_yakit_kriyojenik/kriyo-model.mjs",
+      "source_sha256": "cef8fa4673ece40f7bca875d48437daebb11613f0de962d6e2c0f1f219c01a5f",
+      "sha256": "cef8fa4673ece40f7bca875d48437daebb11613f0de962d6e2c0f1f219c01a5f",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_kriyojenik/kriyo-sahneler.mjs",
+      "source": "presets/roket_yakit_kriyojenik/kriyo-sahneler.mjs",
+      "source_sha256": "315d3ff1885291237515c122b793ba78472a516226a8121b7b3c102452be28e8",
+      "sha256": "315d3ff1885291237515c122b793ba78472a516226a8121b7b3c102452be28e8",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_kriyojenik/veri/nist-doyma.json",
+      "source": "presets/roket_yakit_kriyojenik/veri/nist-doyma.json",
+      "source_sha256": "b76e0a17c2b952a89928d77b3f0e5bd451e187f76fe4f05157a26e8dc6d4ae1d",
+      "sha256": "b76e0a17c2b952a89928d77b3f0e5bd451e187f76fe4f05157a26e8dc6d4ae1d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_nukleer_termal/nt-model.mjs",
+      "source": "presets/roket_yakit_nukleer_termal/nt-model.mjs",
+      "source_sha256": "7a07755fbff63dca5d29d6af7a2af01d95087ba9e0cd1de6932b63b02a47ef0b",
+      "sha256": "7a07755fbff63dca5d29d6af7a2af01d95087ba9e0cd1de6932b63b02a47ef0b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_nukleer_termal/nt-sahneler.mjs",
+      "source": "presets/roket_yakit_nukleer_termal/nt-sahneler.mjs",
+      "source_sha256": "1d571844a662ce5c027c80429a1695ee2a599dd97f69dbd1a4b0bc3964465273",
+      "sha256": "1d571844a662ce5c027c80429a1695ee2a599dd97f69dbd1a4b0bc3964465273",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_plum/plum-gl.mjs",
+      "source": "presets/roket_yakit_plum/plum-gl.mjs",
+      "source_sha256": "d4ff336c32da6f35d9ff7ca04dc8d02175f48c4cc44994bae3a11fd75c9bb064",
+      "sha256": "d4ff336c32da6f35d9ff7ca04dc8d02175f48c4cc44994bae3a11fd75c9bb064",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_plum/plum-model.mjs",
+      "source": "presets/roket_yakit_plum/plum-model.mjs",
+      "source_sha256": "a58dc68bd9a14565a79c37a30e716a9a5aa3a029ea67d46b33eac498cf240689",
+      "sha256": "a58dc68bd9a14565a79c37a30e716a9a5aa3a029ea67d46b33eac498cf240689",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_plum/plum-renk.mjs",
+      "source": "presets/roket_yakit_plum/plum-renk.mjs",
+      "source_sha256": "2e84491134d1d485ced2b80cd4282c98d5cb9e70c772e68304b4604406fa3d00",
+      "sha256": "2e84491134d1d485ced2b80cd4282c98d5cb9e70c772e68304b4604406fa3d00",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_plum/plum-sahneler.mjs",
+      "source": "presets/roket_yakit_plum/plum-sahneler.mjs",
+      "source_sha256": "a0d3c39d71b8e3d139d99e85ff8ea3d84836fa56cd65599df393986cfd66ee7d",
+      "sha256": "a0d3c39d71b8e3d139d99e85ff8ea3d84836fa56cd65599df393986cfd66ee7d",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tane/index.html",
+      "source": "presets/roket_yakit_tane/index.html",
+      "source_sha256": "1266e709faacdb285ebf1be6a32caa401019f88476dd13a9fb88030340916b39",
+      "sha256": "1266e709faacdb285ebf1be6a32caa401019f88476dd13a9fb88030340916b39",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tane/tane-isci.mjs",
+      "source": "presets/roket_yakit_tane/tane-isci.mjs",
+      "source_sha256": "fef500155466464bd3f00042c9f8fcf29b31b7dce1811bdcdc9031d7d0c1a8a7",
+      "sha256": "fef500155466464bd3f00042c9f8fcf29b31b7dce1811bdcdc9031d7d0c1a8a7",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tane/tane-model.mjs",
+      "source": "presets/roket_yakit_tane/tane-model.mjs",
+      "source_sha256": "cb7e2efa50928034f8bb982b4919c0d7fc6e0694dc065d4e05ef7ace7a9d535e",
+      "sha256": "cb7e2efa50928034f8bb982b4919c0d7fc6e0694dc065d4e05ef7ace7a9d535e",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tane/tane-sahneler.mjs",
+      "source": "presets/roket_yakit_tane/tane-sahneler.mjs",
+      "source_sha256": "f346e5563242c757a4cdc09a86b8da51918b1d224d8317aadf071defa72ace8a",
+      "sha256": "f346e5563242c757a4cdc09a86b8da51918b1d224d8317aadf071defa72ace8a",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tek_yakit/ek-cizim.mjs",
+      "source": "presets/roket_yakit_tek_yakit/ek-cizim.mjs",
+      "source_sha256": "c474f435308e9b38be26d98356fea08592b2d638403dce02717f350a9a560d03",
+      "sha256": "c474f435308e9b38be26d98356fea08592b2d638403dce02717f350a9a560d03",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tek_yakit/nasa9-veri.mjs",
+      "source": "presets/roket_yakit_tek_yakit/nasa9-veri.mjs",
+      "source_sha256": "b2a53df1e52b7408d7069381cff1535813a2b33ab0a059b52dca59e6369e4a2b",
+      "sha256": "b2a53df1e52b7408d7069381cff1535813a2b33ab0a059b52dca59e6369e4a2b",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tek_yakit/tek-model.mjs",
+      "source": "presets/roket_yakit_tek_yakit/tek-model.mjs",
+      "source_sha256": "b5850d7bec2f203ef4e4f32a320f06254986928f84afc1e56a934d3a76934726",
+      "sha256": "b5850d7bec2f203ef4e4f32a320f06254986928f84afc1e56a934d3a76934726",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/roket_yakit_tek_yakit/tek-sahneler.mjs",
+      "source": "presets/roket_yakit_tek_yakit/tek-sahneler.mjs",
+      "source_sha256": "1987f581547a72cbec89dded15599ca7ed48b625cd7cfe7b64856cbb77bec3ec",
+      "sha256": "1987f581547a72cbec89dded15599ca7ed48b625cd7cfe7b64856cbb77bec3ec",
+      "transform": "copy (scene closure)"
+    },
+    {
+      "path": "presets/core/ceviri/en.json",
+      "source": "presets/core/ceviri/en.json",
+      "source_sha256": "2c8bbc62e7a889a1534ef9218525f79caab6e8205641e0eb6ec68064828922c5",
+      "sha256": "72870183fa40fc20cac7b8e902a352ee0f8afdf601208f444ec20ed4f513bbec",
+      "transform": "entry subset: 6145 of 22779 keys occur in the scene code"
+    },
+    {
+      "path": "presets/moon_advanced/vendor/three.LICENSE",
+      "source": "presets/moon_advanced/vendor/three.core.min.js",
+      "source_sha256": "6486aa0d719cfa87ec88dc47223b59b1fb8417a1a407fc0e52467c943e2f8cc9",
+      "sha256": "7f05fc2885cd764e3a2fbe9cd64b6e99a423d284c718e5f909a4ee83c89433f3",
+      "transform": "MIT licence text for the SPDX MIT header of three.js r184"
     }
   ]
 }

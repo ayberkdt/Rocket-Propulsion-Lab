@@ -11,241 +11,197 @@
     </g>
   </symbol>
   <symbol id="i-fluid-flow" viewBox="0 0 24 24">
-  <path d="M7 18 A3.4 3.4 0 0 1 13.8 18 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.4 18 H21.6"/>
-    <path d="M7 18 A3.4 3.4 0 0 1 13.8 18"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.4 15.4 C6.4 15.4 7.4 12.4 10.4 12.4 S14.4 15.4 21.6 15.4"/>
-    <path d="M20.4 14.3 21.6 15.4 20.4 16.5"/>
-    <path d="M2.4 11 C6.4 11 7.4 9 10.4 9 S14.4 11 21.6 11"/>
-    <path d="M20.4 9.9 21.6 11 20.4 12.1"/>
-  </g>
-  <path d="M2.4 6.8 C6.4 6.8 7.4 5.6 10.4 5.6 S14.4 6.8 21.6 6.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
-  <circle cx="10.4" cy="14.6" r="1.3" fill="currentColor"/>
-</symbol>
-  <symbol id="i-shock-diamonds" viewBox="0 0 24 24">
-  <path d="M6.6 8.4 L21.4 10.2 V13.8 L6.6 15.6 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.6 5.6 L6.6 8.4 M2.6 18.4 L6.6 15.6"/>
-    <path d="M7.4 8.6 L11 15.3 M11 8.7 L7.4 15.3"/>
-    <path d="M11.8 9.3 L14.6 14.6 M14.6 9.4 L11.8 14.6" opacity=".7" stroke-width="1.6"/>
-    <path d="M15.4 10 L17.6 14 M17.6 10 L15.4 14" opacity=".5" stroke-width="1.6"/>
-  </g>
-  <circle cx="9.2" cy="12" r="1.3" fill="currentColor"/>
-</symbol>
-  <symbol id="i-friction" viewBox="0 0 24 24">
-  <rect x="9.4" y="8.4" width="8.4" height="8.2" rx="1.2" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="9.4" y="8.4" width="8.4" height="8.2" rx="1.2"/>
-    <path d="M2.6 16.6 H21.4"/>
-    <path d="M10.6 14.6 H4.6 M6.4 12.8 4.6 14.6 6.4 16.4"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".5">
-    <path d="M5 16.6 3.4 19.2 M9 16.6 7.4 19.2 M13 16.6 11.4 19.2 M17 16.6 15.4 19.2 M21 16.6 19.4 19.2"/>
-  </g>
-  <circle cx="11.4" cy="16.6" r="1.2" fill="currentColor"/>
-</symbol>
-  <symbol id="i-pressure" viewBox="0 0 24 24">
-  <rect x="6.4" y="6.4" width="11.2" height="11.2" rx="1.6" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="6.4" y="6.4" width="11.2" height="11.2" rx="1.6"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
-    <path d="M12 2.6 V6 M10.3 4.2 12 6 13.7 4.2"/>
-    <path d="M12 21.4 V18 M10.3 19.8 12 18 13.7 19.8"/>
-    <path d="M2.6 12 H6 M4.2 10.3 6 12 4.2 13.7"/>
-    <path d="M21.4 12 H18 M19.8 10.3 18 12 19.8 13.7"/>
-  </g>
-  <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-</symbol>
-  <symbol id="i-work-energy" viewBox="0 0 24 24">
-  <rect x="3.4" y="5.6" width="6.6" height="6.6" rx="1.2" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="3.4" y="5.6" width="6.6" height="6.6" rx="1.2"/>
-    <path d="M11.6 8.9 H16.8"/>
-    <path d="M14.8 7.1 16.8 8.9 14.8 10.7"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7">
-    <path d="M3.6 17.6 H20.4 M3.6 15.4 V19.8 M20.4 15.4 V19.8"/>
-  </g>
-  <circle cx="10" cy="8.9" r="1.2" fill="currentColor"/>
-</symbol>
-  <symbol id="i-entropy" viewBox="0 0 24 24">
-  <rect x="3.2" y="8.4" width="3" height="3" rx=".6" fill="currentColor" opacity=".16"/>
-  <rect x="6.8" y="8.4" width="3" height="3" rx=".6" fill="currentColor" opacity=".16"/>
-  <rect x="3.2" y="12" width="3" height="3" rx=".6" fill="currentColor" opacity=".16"/>
-  <rect x="6.8" y="12" width="3" height="3" rx=".6" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-    <rect x="3.2" y="8.4" width="3" height="3" rx=".6"/>
-    <rect x="6.8" y="8.4" width="3" height="3" rx=".6"/>
-    <rect x="3.2" y="12" width="3" height="3" rx=".6"/>
-    <rect x="6.8" y="12" width="3" height="3" rx=".6"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
-    <path d="M11 11.7 H13.6 M12.5 10.6 13.6 11.7 12.5 12.8"/>
-  </g>
-  <circle cx="15.6" cy="7.4" r="1.1" fill="currentColor" opacity=".55"/>
-  <circle cx="19.6" cy="9.6" r="1.1" fill="currentColor" opacity=".55"/>
-  <circle cx="16.4" cy="16.2" r="1.1" fill="currentColor" opacity=".55"/>
-  <circle cx="20.2" cy="14.8" r="1.1" fill="currentColor" opacity=".55"/>
-  <circle cx="17.6" cy="11.8" r="1.4" fill="currentColor"/>
-</symbol>
-  <symbol id="i-mixture-ratio" viewBox="0 0 24 24">
-  <path d="M6 3.4 C6 7.6 7.8 10.2 11.4 12.4" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M6 3.4 C6 7.6 7.8 10.2 11.4 12.4"/>
-    <path d="M18 3.4 C18 7.6 16.2 10.2 12.6 12.4" stroke-width="1.6" opacity=".7"/>
-    <path d="M12 13.4 V16"/>
-    <path d="M9.4 16.2 V18.2 C9.4 20.1 14.6 20.1 14.6 18.2 V16.2"/>
-    <path d="M4 6.2 H8.2 M4.3 8.8 H8.8 M15.8 6.2 H20" opacity=".5" stroke-width="1.6"/>
-  </g>
-  <circle cx="12" cy="12.9" r="1.4" fill="currentColor"/>
-</symbol>
-  <symbol id="i-propellant-tank" viewBox="0 0 24 24">
-  <path d="M6.6 12.6 H17.4 V15.2 A5.4 5.4 0 0 1 6.6 15.2 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="6.6" y="4.4" width="10.8" height="16.2" rx="5.4"/>
-    <path d="M6.6 12.6 H17.4"/>
-    <path d="M12 4.4 V3.6"/>
-  </g>
-  <path d="M6.6 9.8 A8 8 0 0 1 17.4 9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
-  <circle cx="12" cy="2.8" r="1.05" fill="currentColor"/>
-</symbol>
-  <symbol id="i-nozzle-expansion" viewBox="0 0 24 24">
-  <path d="M9 3.6 L10.2 7.6 L5.6 15 H18.4 L13.8 7.6 L15 3.6 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 3.6 L10.2 7.6 L5.6 15 M15 3.6 L13.8 7.6 L18.4 15"/>
-    <path d="M10.2 7.6 H13.8" opacity=".7" stroke-width="1.6"/>
-    <path d="M5.6 18 H18.4 M5.6 16.8 V19.2 M18.4 16.8 V19.2" opacity=".7" stroke-width="1.6"/>
-  </g>
-  <circle cx="12" cy="7.6" r="1.3" fill="currentColor"/>
-</symbol>
-  <symbol id="i-nozzle-throat" viewBox="0 0 24 24">
-  <path d="M2.4 4.6 C8 6.8 10.4 9.3 12 9.3 C13.6 9.3 16 6.8 21.6 4.6 L21.6 19.4 C16 17.2 13.6 14.7 12 14.7 C10.4 14.7 8 17.2 2.4 19.4 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.4 4.6 C8 6.8 10.4 9.3 12 9.3 C13.6 9.3 16 6.8 21.6 4.6"/>
-    <path d="M2.4 19.4 C8 17.2 10.4 14.7 12 14.7 C13.6 14.7 16 17.2 21.6 19.4"/>
-    <path d="M12 9.9 V14.1" stroke-dasharray="1.7 1.9" stroke-width="1.6" opacity=".7"/>
-  </g>
-  <circle cx="12" cy="9.3" r="1.3" fill="currentColor"/>
-</symbol>
-  <symbol id="i-regenerative-cooling" viewBox="0 0 24 24">
-  <path d="M9.6 3.8 C9.6 7.4 7.6 11 5.8 14.6" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" opacity=".16"/>
-  <path d="M14.4 3.8 C14.4 7.4 16.4 11 18.2 14.6" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9.6 3.8 H14.4"/>
-    <path d="M9.6 3.8 C9.6 7.4 7.6 11 5.8 14.6"/>
-    <path d="M14.4 3.8 C14.4 7.4 16.4 11 18.2 14.6"/>
-    <path d="M20.7 18.2 C19.1 15 17.7 10.6 17.4 6.6"/>
-    <path d="M16.3 8 L17.4 6.2 L18.6 7.9"/>
-  </g>
-  <circle cx="20.8" cy="19.6" r="1.2" fill="currentColor"/>
-</symbol>
-  <symbol id="i-delta-v-burn" viewBox="0 0 24 24">
-  <path d="M3.8 17.6 10.6 13.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3.6 17.2 11.4 12.6"/>
-    <path d="M10.17 14.84 11.4 12.6 8.85 12.6"/>
-    <path d="M12.6 11.4 17.6 8.4"/>
-    <path d="M16.56 10.37 17.6 8.4 15.38 8.39"/>
-  </g>
-  <circle cx="12" cy="12" r="1.15" fill="currentColor"/>
-</symbol>
-  <symbol id="i-thrust-curve" viewBox="0 0 24 24">
-  <path d="M4.6 18.6 C5.4 11.4 6.2 8.6 8.4 8.6 H16.4 V18.6 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4.6 4.8 V19 H21.4"/>
-    <path d="M4.6 18.6 C5.4 11.4 6.2 8.6 8.4 8.6 H16.4 V18.6"/>
-  </g>
-  <circle cx="16.4" cy="8.6" r="1.4" fill="currentColor"/>
-</symbol>
-  <symbol id="i-rocket-stages" viewBox="0 0 24 24">
-  <path d="M9.6 8.4 C9.6 5.6 10.7 3.6 12 2.4 C13.3 3.6 14.4 5.6 14.4 8.4 Z" fill="currentColor" opacity=".16"/>
-  <rect x="9.6" y="12.8" width="4.8" height="3.6" rx=".8" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9.6 8.4 C9.6 5.6 10.7 3.6 12 2.4 C13.3 3.6 14.4 5.6 14.4 8.4 Z"/>
-    <rect x="9.6" y="8.9" width="4.8" height="3.4" rx=".8"/>
-    <rect x="9.6" y="12.8" width="4.8" height="3.6" rx=".8"/>
-    <path d="M9.6 18.2 H14.4 V19.8 L15.8 21.2 H8.2 L9.6 19.8 Z"/>
-  </g>
-  <circle cx="12" cy="17.3" r="1.1" fill="currentColor"/>
-</symbol>
-  <symbol id="i-specific-impulse" viewBox="0 0 24 24">
-    <path d="M9.4 16.4C10 18.4 10.8 20.2 12 21.6 13.2 20.2 14 18.4 14.6 16.4Z" fill="currentColor" opacity=".16"/>
-    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9.8 12.2C9.2 13.9 9 15.2 9.4 16.4H14.6C15 15.2 14.8 13.9 14.2 12.2" stroke-width="1.8"/>
-      <path d="M12 10.6V3.2M9.9 5.3 12 3.2 14.1 5.3" stroke-width="1.9"/>
-      <path d="M4.6 8.4V13.6M3.4 12.2 4.6 13.6 5.8 12.2" stroke-width="1.4" opacity=".65"/>
-      <path d="M4.6 4.9C4 5.8 3.7 6.3 3.7 6.8A.9.9 0 0 0 5.5 6.8C5.5 6.3 5.2 5.8 4.6 4.9Z" stroke-width="1.3" opacity=".65"/>
+    <circle cx="12" cy="12" r="3.5" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3.5"/>
+      <path d="M2.75 12h4.5M15.5 12h5.75" stroke-opacity=".45"/>
+      <path d="M2.75 7.25C3.75 7 5 7 6 6.75C7 6.5 8 6.25 9 6C10 6 11 5.75 12 5.75C13 5.75 14 6 15 6C16 6.25 17 6.5 18 6.75C19 7 20.25 7 21.25 7.25"/>
+      <path d="M2.75 16.75C3.75 17 5 17 6 17.25C7 17.5 8 17.75 9 18C10 18 11 18.25 12 18.25C13 18.25 14 18 15 18C16 17.75 17 17.5 18 17.25C19 17 20.25 17 21.25 16.75"/>
     </g>
-    <circle cx="12" cy="11.6" r="1.7" fill="currentColor"/>
+    <circle cx="8.5" cy="12" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-shock-diamonds" viewBox="0 0 24 24">
+    <path d="M7 8.75L21 9.5V14.5L7 15.25Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5Q5 10.25 7 8.75M3 13.5Q5 13.75 7 15.25"/>
+      <path d="M8.5 12L11.75 9.5L15 12L11.75 14.5Z"/>
+      <path d="M15 12L18 10.25L21 12L18 13.75Z"/>
+    </g>
+    <rect x="7.75" y="10.25" width="1.5" height="3.5" rx=".75" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-friction" viewBox="0 0 24 24">
+    <rect x="9" y="9.5" width="9" height="7.5" rx="1" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.75 17H21.25"/>
+      <path d="M6.5 17L4.5 19.5M10 17l-2 2.5M13.5 17l-2 2.5M17 17l-2 2.5M20.5 17l-2 2.5" stroke-opacity=".45"/>
+      <rect x="9" y="9.5" width="9" height="7.5" rx="1"/>
+      <path d="M10 5.5h7.5M15.75 7.25L17.5 5.5L15.75 3.75"/>
+      <path d="M8 14H3.5M5.25 12.25L3.5 14L5.25 15.75"/>
+    </g>
+    <circle cx="9" cy="14" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-pressure" viewBox="0 0 24 24">
+    <path d="M3.5 9h17v9.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 4.5v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-14"/>
+      <path d="M5 9h14"/>
+      <path d="M6.5 13.5H17.5M12 13.5V18.75"/>
+      <path d="M8.25 11.75L6.5 13.5L8.25 15.25M15.75 11.75L17.5 13.5L15.75 15.25M10.25 17L12 18.75L13.75 17"/>
+    </g>
+    <rect x="10" y="5.25" width="4" height="3" rx=".5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-work-energy" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="7" height="7" rx="1" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.75 16H21.25" stroke-opacity=".45"/>
+      <rect x="9" y="9" width="7" height="7" rx="1"/>
+      <path d="M3 12.5h6M7.25 14.25L9 12.5L7.25 10.75"/>
+      <path d="M5.5 19.5H19M17.25 21.25L19 19.5L17.25 17.75"/>
+    </g>
+    <circle cx="4" cy="19.5" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-entropy" viewBox="0 0 24 24">
+    <path d="M12 5.5V18.5H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5.5" width="18" height="13" rx="2"/>
+      <path d="M12 7.5v9" stroke-opacity=".45" stroke-dasharray="1.5 3.5"/>
+      <path d="M6.5 12H16.5M14.75 10.25L16.5 12L14.75 13.75"/>
+    </g>
+    <circle cx="17.5" cy="15.5" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-mixture-ratio" viewBox="0 0 24 24">
+    <rect x="3.5" y="2.75" width="7.5" height="11" rx="2" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <rect x="13" y="6.75" width="7.5" height="7" rx="2" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="2.75" width="7.5" height="11" rx="2"/>
+      <rect x="13" y="6.75" width="7.5" height="7" rx="2"/>
+      <path d="M7.25 13.75V15.5Q7.25 18 9.75 18H14.25Q16.75 18 16.75 15.5V13.75M12 18V21.25"/>
+    </g>
+    <circle cx="12" cy="18" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-propellant-tank" viewBox="0 0 24 24">
+    <path d="M7 12.5h10v2.25a5 5 0 0 1-10 0Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="2.75" width="10" height="17" rx="5"/>
+      <path d="M7 12.5h10" stroke-opacity=".45"/>
+      <path d="M12 19.75v1.5"/>
+    </g>
+    <circle cx="12" cy="12.5" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-nozzle-expansion" viewBox="0 0 24 24">
+    <path d="M5 19.5Q6 14.5 10.5 8.25L8.5 5.75L8.5 3.75Q8.5 2.75 9.5 2.75L14.5 2.75Q15.5 2.75 15.5 3.75L15.5 5.75L13.5 8.25Q18 14.5 19 19.5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19.5Q6 14.5 10.5 8.25L8.5 5.75L8.5 3.75Q8.5 2.75 9.5 2.75L14.5 2.75Q15.5 2.75 15.5 3.75L15.5 5.75L13.5 8.25Q18 14.5 19 19.5"/>
+      <path d="M5 19.5H19M10.5 8.25H13.5" stroke-opacity=".45"/>
+    </g>
+    <circle cx="12" cy="19.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-nozzle-throat" viewBox="0 0 24 24">
+    <path d="M5 2.75C5 7.25 9.25 7.5 9.25 10C9.25 12.75 5.25 16.5 4.5 21.25H19.5C18.75 16.5 14.75 12.75 14.75 10C14.75 7.5 19 7.25 19 2.75Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 2.75C5 7.25 9.25 7.5 9.25 10C9.25 12.75 5.25 16.5 4.5 21.25M19 2.75C19 7.25 14.75 7.5 14.75 10C14.75 12.75 18.75 16.5 19.5 21.25"/>
+      <path d="M12 13.75V20M10.25 18.25L12 20L13.75 18.25"/>
+    </g>
+    <circle cx="12" cy="10" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-regenerative-cooling" viewBox="0 0 24 24">
+    <path d="M5.25 20.25Q5.75 16.5 9 12L6.5 8.5L6.5 4.25Q6.5 2.75 8 2.75L13.5 2.75Q15 2.75 15 4.25L15 8.5L12.5 12Q15.75 16.5 16.25 20.25Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.25 20.25Q5.75 16.5 9 12L6.5 8.5L6.5 4.25Q6.5 2.75 8 2.75L13.5 2.75Q15 2.75 15 4.25L15 8.5L12.5 12Q15.75 16.5 16.25 20.25"/>
+      <path d="M18.75 19.75Q18 15.5 15.5 12L17.5 9.25L17.5 5.25M19.25 7L17.5 5.25L15.75 7"/>
+    </g>
+    <circle cx="18.75" cy="19.75" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-delta-v-burn" viewBox="0 0 24 24">
+    <path d="M5 19H18.5V5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19h13.5M16.75 17.25L18.5 19l-1.75 1.75" stroke-opacity=".45"/>
+      <path d="M5 19L18.5 5" stroke-opacity=".45" stroke-dasharray="1.5 3.5"/>
+      <path d="M18.5 19V5M16.75 6.75L18.5 5l1.75 1.75"/>
+    </g>
+    <circle cx="5" cy="19" r="1.75" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-thrust-curve" viewBox="0 0 24 24">
+    <path d="M4.5 20.5L5.75 8.75Q6 7 7.75 7.25L14.25 8.5Q15.75 8.75 16.25 10.25L18.5 20.5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 3V20.5H21"/>
+      <path d="M4.5 20.5L5.75 8.75Q6 7 7.75 7.25L14.25 8.5Q15.75 8.75 16.25 10.25L18.5 20.5"/>
+    </g>
+    <circle cx="15.75" cy="9" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-rocket-stages" viewBox="0 0 24 24">
+    <path d="M10 19V8.5C10 6 11 4.25 12 2.75C13 4.25 14 6 14 8.5V19Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 19V8.5C10 6 11 4.25 12 2.75C13 4.25 14 6 14 8.5V19Z"/>
+      <path d="M10 15.5L7.5 18v2.5H10M14 15.5l2.5 2.5v2.5H14"/>
+      <path d="M11 19l-.5 2h3l-.5-2"/>
+      <path d="M10 8.5h4" stroke-opacity=".45"/>
+    </g>
+    <rect x="10" y="12" width="4" height="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
+  <symbol id="i-specific-impulse" viewBox="0 0 24 24">
+    <path d="M12.75 7.75Q10.75 8.5 8.25 10.75L6 9L3.75 9Q2.75 9 2.75 10L2.75 14Q2.75 15 3.75 15L6 15L8.25 13.25Q10.75 15.5 12.75 16.25Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.75 7.75Q10.75 8.5 8.25 10.75L6 9L3.75 9Q2.75 9 2.75 10L2.75 14Q2.75 15 3.75 15L6 15L8.25 13.25Q10.75 15.5 12.75 16.25"/>
+      <path d="M14.25 12H21M19.25 13.75L21 12L19.25 10.25"/>
+    </g>
+    <circle cx="16.75" cy="12" r="1.5" style="fill:var(--di-accent,currentColor)"/>
   </symbol>
   <symbol id="i-pressure-fed" viewBox="0 0 24 24">
-  <rect x="7" y="7.6" width="10" height="8.2" rx="2.4" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="9.7" y="2.2" width="4.6" height="3.6" rx="1.8"/>
-    <path d="M12 5.8 V7.6"/>
-    <rect x="7" y="7.6" width="10" height="8.2" rx="2.4"/>
-    <path d="M12 15.8 V17.6"/>
-    <path d="M9.8 17.6 H14.2 M9.8 17.6 C9.6 19 8.9 20 8 21 M14.2 17.6 C14.4 19 15.1 20 16 21"/>
-  </g>
-  <circle cx="12" cy="4" r="1.3" fill="currentColor"/>
-</symbol>
+    <rect x="3.5" y="8" width="6.5" height="12.5" rx="2" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.75 6.25V8"/>
+      <rect x="3.5" y="8" width="6.5" height="12.5" rx="2"/>
+      <path d="M10 10H13.75"/>
+      <path d="M12 20.5Q13 14.25 15.25 10.5L13.75 8L13.75 4.5Q13.75 3.5 14.75 3.5L18.25 3.5Q19.25 3.5 19.25 4.5L19.25 8L17.75 10.5Q20 14.25 21 20.5"/>
+    </g>
+    <circle cx="6.75" cy="4.5" r="1.75" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-feed-system" viewBox="0 0 24 24">
-  <rect x="2.8" y="3.2" width="7" height="6.4" rx="2" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="2.8" y="3.2" width="7" height="6.4" rx="2"/>
-    <path d="M6.3 9.6 V13.6 H10.3"/>
-    <circle cx="13.2" cy="13.6" r="2.9"/>
-    <path d="M16.1 13.6 H18.6"/>
-    <path d="M18.6 11.9 V15.3 M18.6 11.9 C19.9 11.4 20.8 10.5 21.4 9.4 M18.6 15.3 C19.9 15.8 20.8 16.7 21.4 17.8"/>
-    <path d="M5.4 11.2 L6.3 12.3 L7.2 11.2" stroke-width="1.6" opacity=".7"/>
-  </g>
-  <circle cx="13.2" cy="13.6" r="1.3" fill="currentColor"/>
-</symbol>
+    <rect x="2.75" y="4.5" width="6.5" height="15" rx="2" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.75" y="4.5" width="6.5" height="15" rx="2"/>
+      <path d="M9.25 12H10.25"/>
+      <circle cx="13" cy="12" r="2.75"/>
+      <path d="M15.75 12H21M19.25 13.75L21 12L19.25 10.25"/>
+    </g>
+    <circle cx="13" cy="12" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-hall-thruster" viewBox="0 0 24 24">
-  <circle cx="12" cy="12" r="5.9" fill="none" stroke="currentColor" stroke-width="3.2" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="8.2"/>
-    <circle cx="12" cy="12" r="3.4" stroke-width="1.6"/>
-    <path d="M18.4 5.6 L19.8 4.2 M18.4 18.4 L19.8 19.8 M5.6 5.6 L4.2 4.2 M5.6 18.4 L4.2 19.8" opacity=".4" stroke-width="1.6"/>
-  </g>
-  <circle cx="12" cy="12" r="1.3" fill="currentColor"/>
-</symbol>
+    <path d="M17.25 12.5A5.75 5.75 0 1 0 5.75 12.5A5.75 5.75 0 1 0 17.25 12.5ZM14.5 12.5A3 3 0 1 1 8.5 12.5A3 3 0 1 1 14.5 12.5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11.5" cy="12.5" r="8"/>
+      <circle cx="11.5" cy="12.5" r="5.75"/>
+      <circle cx="11.5" cy="12.5" r="3"/>
+    </g>
+    <circle cx="19.5" cy="4.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-hot-fire-test" viewBox="0 0 24 24">
-  <rect x="2.8" y="17.9" width="18.4" height="2.6" rx=".8" fill="currentColor" opacity=".16"/>
-  <path d="M11.6 7.9 C15.4 8.4 17.6 10.6 18.1 14.2" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="2.6" y="5.9" width="5.2" height="4" rx="1"/>
-    <path d="M7.8 6.3 L11.4 4.7 M7.8 9.5 L11.4 11.1"/>
-    <path d="M4.4 9.9 V17.9 M8.6 10.2 L10.2 17.9" opacity=".7" stroke-width="1.6"/>
-    <path d="M14.6 17.6 C17.6 17.4 19.8 15.6 20.6 12.6"/>
-  </g>
-  <circle cx="5.2" cy="7.9" r="1.3" fill="currentColor"/>
-</symbol>
+    <path d="M8.75 12.5Q9.25 10.75 11 8.75L9.5 7.25L9.5 6Q9.5 5.25 10.25 5.25L13.75 5.25Q14.5 5.25 14.5 6L14.5 7.25L13 8.75Q14.75 10.75 15.25 12.5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 21.25V3.5H20.5V21.25"/>
+      <path d="M12 3.5V5.25"/>
+      <path d="M8.75 12.5Q9.25 10.75 11 8.75L9.5 7.25L9.5 6Q9.5 5.25 10.25 5.25L13.75 5.25Q14.5 5.25 14.5 6L14.5 7.25L13 8.75Q14.75 10.75 15.25 12.5"/>
+      <path d="M8 15.25Q8 19.25 12 19.25H16.5M14.75 21L16.5 19.25L14.75 17.5"/>
+    </g>
+    <path d="M10.5 13.5H13.5L12 16.5Z" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-satellite-bus" viewBox="0 0 24 24">
-  <path d="M7.4 8.6 L10 5.8 H19.2 L16.6 8.6 Z" fill="currentColor" opacity=".16"/>
-  <path d="M16.6 8.6 L19.2 5.8 V15.2 L16.6 18 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7.4 8.6 H16.6 V18 H7.4 Z"/>
-    <path d="M7.4 8.6 L10 5.8 H19.2 L16.6 8.6"/>
-    <path d="M19.2 5.8 V15.2 L16.6 18"/>
-    <path d="M7.4 12.4 H4.4 M19.2 10.6 H21.4"/>
-    <circle cx="11.2" cy="13.6" r="2"/>
-  </g>
-  <circle cx="11.2" cy="13.6" r="1" fill="currentColor"/>
-</symbol>
+    <path d="M12 3.5l8 4-8 4-8-4Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5l8 4v9l-8 4-8-4v-9Z"/>
+      <path d="M4 7.5l8 4 8-4M12 11.5v9"/>
+    </g>
+    <circle cx="12" cy="7.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-launch-trajectory" viewBox="0 0 24 24">
-  <path d="M2.6 20.4 Q12 17.6 21.4 20.4" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.6 20.4 Q12 17.6 21.4 20.4" opacity=".7"/>
-    <path d="M5.8 19.6 C5.4 13.6 6.6 8.4 10.6 5.8 C13.8 3.7 17.6 3.6 20.6 4.6"/>
-    <path d="M18.2 4.9 L20.6 4.6 L18.9 2.9"/>
-  </g>
-  <circle cx="5.8" cy="19.6" r="1.2" fill="currentColor"/>
-</symbol>
+    <path d="M2.75 21.25V20Q12 16.5 21.25 20v1.25Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.75 20Q12 16.5 21.25 20"/>
+      <path d="M5 18.75V14C5 9 10 5 20 4.5M18.25 2.75L20 4.5l-1.75 1.75"/>
+    </g>
+    <circle cx="8.75" cy="7.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-molecule" viewBox="0 0 24 24">
     <circle cx="7.2" cy="15.6" r="3.1" fill="currentColor" opacity=".16"/>
     <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -256,63 +212,53 @@
     </g>
   </symbol>
   <symbol id="i-force-vector" viewBox="0 0 24 24">
-  <rect x="3.2" y="8.4" width="7.2" height="7.2" rx="1.2" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="3.2" y="8.4" width="7.2" height="7.2" rx="1.2"/>
-    <path d="M11.8 12 H20.6"/>
-    <path d="M18.2 9.6 20.6 12 18.2 14.4"/>
-  </g>
-  <circle cx="10.4" cy="12" r="1.2" fill="currentColor"/>
-</symbol>
+    <rect x="3.5" y="12.5" width="8" height="8" rx="1" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="12.5" width="8" height="8" rx="1"/>
+      <path d="M11.5 16.5h8V4.5" stroke-opacity=".45" stroke-dasharray="1.5 3.5"/>
+      <path d="M7.5 16.5l12-12M17 4.5h2.5V7"/>
+    </g>
+    <circle cx="7.5" cy="16.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-angle-theta" viewBox="0 0 24 24">
-  <path d="M4.6 18.6 H9.8 A5.2 5.2 0 0 0 8.5 15.2 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4.6 18.6 H20.4 M4.6 18.6 17.6 7.2"/>
-    <path d="M13 18.6 A8.4 8.4 0 0 0 10.9 13.1" stroke-width="1.5" opacity=".6"/>
-  </g>
-  <circle cx="4.6" cy="18.6" r="1.35" fill="currentColor"/>
-</symbol>
+    <path d="M3.5 19.5H12.25A8.75 8.75 0 0 0 8.75 12.5Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.5 19.5H3.5L14.75 4.5"/>
+      <path d="M12.25 19.5A8.75 8.75 0 0 0 8.75 12.5"/>
+    </g>
+    <circle cx="3.5" cy="19.5" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-heat-flow" viewBox="0 0 24 24">
-  <circle cx="5.8" cy="12" r="3.6" fill="currentColor" opacity=".16"/>
-  <circle cx="18.4" cy="12" r="3.2" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="5.8" cy="12" r="3.6"/>
-    <circle cx="18.4" cy="12" r="3.2" opacity=".7"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9.4 9.6 q.8 -1.4 1.6 0 t1.6 0 H14.6 M13.3 8.4 14.6 9.6 13.3 10.8"/>
-    <path d="M9.4 14.4 q.8 -1.4 1.6 0 t1.6 0 H14.6 M13.3 13.2 14.6 14.4 13.3 15.6"/>
-  </g>
-  <circle cx="5.8" cy="12" r="1.4" fill="currentColor"/>
-</symbol>
+    <rect x="3" y="14.5" width="18" height="4" rx="1" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="14.5" width="18" height="4" rx="1"/>
+      <path d="M4.5 5C5 5.25 5.25 5.5 5.25 5.75C5.25 6 5 6.25 4.5 6.5C4 6.75 3.75 7 3.75 7.25C3.75 7.5 4 7.75 4.5 8C5 8.25 5.25 8.5 5.25 8.75C5.25 9 5 9.25 4.5 9.5C4 9.75 3.75 10 3.75 10.25C3.75 10.5 4 10.75 4.5 11M8 5C8.5 5.25 8.75 5.5 8.75 5.75C8.75 6 8.5 6.25 8 6.5C7.5 6.75 7.25 7 7.25 7.25C7.25 7.5 7.5 7.75 8 8C8.5 8.25 8.75 8.5 8.75 8.75C8.75 9 8.5 9.25 8 9.5C7.5 9.75 7.25 10 7.25 10.25C7.25 10.5 7.5 10.75 8 11"/>
+      <path d="M11.5 8h9M18.75 9.75L20.5 8L18.75 6.25"/>
+    </g>
+    <rect x="3" y="14.5" width="3.5" height="4" rx="1" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-reentry" viewBox="0 0 24 24">
-  <path d="M2.8 20.6 C7.2 17.4 16.8 17.4 21.2 20.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" opacity=".16"/>
-  <path d="M4.4 5.2 10.4 7.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.4" stroke-linecap="round" opacity=".5"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2.8 20.6 C7.2 17.4 16.8 17.4 21.2 20.6"/>
-    <path d="M10.9 8.2 14 9.5 13 11.9 9.9 10.6 Z"/>
-    <path d="M15.6 11.4 A3.6 3.6 0 0 1 12.4 14.6" stroke-width="1.6" opacity=".7"/>
-  </g>
-  <circle cx="12" cy="10.05" r="1" fill="currentColor"/>
-</symbol>
+    <path d="M10.5 5.5h3L17 13H7Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.5 5.5h3L17 13H7Z"/>
+      <path d="M7 13Q12 16.5 17 13"/>
+      <path d="M3.5 9.5C5.5 15 8.5 18 12 18S18.5 15 20.5 9.5" stroke-opacity=".45"/>
+    </g>
+    <circle cx="12" cy="14.75" r="1.25" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-max-q" viewBox="0 0 24 24">
-  <path d="M9.4 19.4 C11.6 19.2 13.2 11 15.4 11 C17.6 11 19.2 17.2 21.2 18.8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4.6 10 C4.6 8 5.4 6.2 6.4 5.2 C7.4 6.2 8.2 8 8.2 10 V16.6 H4.6 Z"/>
-    <path d="M9.4 19.4 C11.6 19.2 13.2 11 15.4 11 C17.6 11 19.2 17.2 21.2 18.8"/>
-  </g>
-  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5">
-    <path d="M5.4 18.4 V20.6 M7.4 18.4 V20.6"/>
-  </g>
-  <circle cx="15.4" cy="11" r="1.3" fill="currentColor"/>
-</symbol>
+    <path d="M4 20V19C8 19 9 7 12 7S16 17 20.5 18.5V20Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 3.5V20h16.5" stroke-opacity=".45"/>
+      <path d="M4 19C8 19 9 7 12 7S16 17 20.5 18.5"/>
+    </g>
+    <circle cx="12" cy="7" r="1.5" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
   <symbol id="i-combustion-chamber" viewBox="0 0 24 24">
-  <path d="M12 9.6 C14.4 11.4 15 12.9 15 14.4 C15 16.5 13.6 17.6 12 17.6 C10.4 17.6 9 16.5 9 14.4 C9 12.9 9.6 11.4 12 9.6 Z" fill="currentColor" opacity=".16"/>
-  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M7 3.6 H17 V12.8 C17 14.8 16 16.4 14.6 18.2 M7 3.6 V12.8 C7 14.8 8 16.4 9.4 18.2"/>
-    <path d="M7 6.2 H17"/>
-    <path d="M9.6 7.8 V8.9 M12 7.8 V8.9 M14.4 7.8 V8.9" opacity=".5" stroke-width="1.6"/>
-  </g>
-  <circle cx="12" cy="14.3" r="1.5" fill="currentColor"/>
-</symbol>
+    <path d="M8.25 20.25Q8.75 17 10 15L6 10.5L6 4.75Q6 2.75 8 2.75L16 2.75Q18 2.75 18 4.75L18 10.5L14 15Q15.25 17 15.75 20.25Z" style="fill:var(--di-tint,currentColor);fill-opacity:var(--di-tint-o,.2)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.25 20.25Q8.75 17 10 15L6 10.5L6 4.75Q6 2.75 8 2.75L16 2.75Q18 2.75 18 4.75L18 10.5L14 15Q15.25 17 15.75 20.25"/>
+    </g>
+    <path d="M12 5.5C13.75 7.25 13.75 8.25 12 9.5C10.25 8.25 10.25 7.25 12 5.5Z" style="fill:var(--di-accent,currentColor)"/>
+  </symbol>
 </svg>

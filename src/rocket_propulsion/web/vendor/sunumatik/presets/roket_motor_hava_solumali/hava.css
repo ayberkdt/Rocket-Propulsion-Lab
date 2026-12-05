@@ -1,0 +1,44 @@
+/* HAVA SOLUMALI ÇEVRİM — şema çizgi dili (roket_motor_cevrimler P&ID'si ile aynı):
+   akış hattı = 4 px sıcaklık renkli kesikli çizgi + 10 px zemin renkli hâle (kesişen hat alttakini görünür biçimde böler);
+   parça kontürü 1,5 px mürekkep, dolgu zemin. Yazılar 14 px (ad) ve 12 px (değer, mono). Tek vurgu: seçili aile. */
+#sema .govde { fill: none; stroke: var(--rm-murekkep); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#sema .govde-dolu { fill: #141a26; stroke: var(--rm-murekkep); stroke-width: 2; stroke-linejoin: round; }
+#sema .parca { fill: var(--rm-zemin); stroke: var(--rm-murekkep); stroke-width: 1.5; stroke-linejoin: round; }
+#sema .ince { fill: none; stroke: var(--rm-soluk); stroke-width: 1.2; }
+#sema .tarama { fill: none; stroke: var(--rm-soluk); stroke-width: 1; opacity: .7; }
+#sema .mil { stroke: #5b6170; stroke-width: 6; stroke-linecap: round; }
+#sema .sok { fill: none; stroke: var(--rm-murekkep); stroke-width: 1.4; stroke-dasharray: 2 4; stroke-linecap: round; }
+#sema .hat-hale { fill: none; stroke: var(--rm-zemin); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+#sema .hat { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 10 9; }
+#sema .hat[data-kapali="1"] { opacity: .16; stroke-dasharray: none; }
+#sema .akim { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 3 13; }
+#sema .akim[data-kapali="1"] { opacity: .12; }
+#sema .alev { fill: var(--rm-sicak); opacity: .55; }
+#sema .profil { fill: none; stroke: var(--rm-soluk); stroke-width: 2; stroke-linejoin: round; }
+#sema .eksen { stroke: var(--rm-cizgi); stroke-width: 1; stroke-dasharray: 8 4 2 4; }
+#sema text { fill: var(--rm-murekkep); font-family: var(--rm-metin); font-size: 14px; paint-order: stroke; stroke: var(--rm-zemin); stroke-width: 4px; stroke-linejoin: round; }
+#sema text.kucuk { font-size: 12px; fill: var(--rm-soluk); font-family: var(--rm-mono); }
+#sema text.deger { font-size: 12px; font-family: var(--rm-mono); }
+#sema text.orta { text-anchor: middle; }
+#sema text.son { text-anchor: end; }
+/* panel grafiği: veri 2,5 px, bağlam gri 1,5 px, ızgara 1 px; yazılar 12 px */
+#rm-harita text { font-family: var(--rm-metin); font-size: 12px; fill: var(--rm-soluk); paint-order: stroke; stroke: var(--rm-panel); stroke-width: 3px; stroke-linejoin: round; }
+#rm-harita text.deger { font-family: var(--rm-mono); fill: var(--rm-murekkep); }
+#rm-harita text.vurgu { fill: var(--rm-murekkep); font-weight: 700; }
+#rm-harita .izgara { stroke: #1b212c; stroke-width: 1; }
+#rm-harita .eksen { stroke: var(--rm-cizgi); stroke-width: 1; fill: none; }
+#rm-harita .baglam { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-linejoin: round; }
+#rm-harita .veri { fill: none; stroke: var(--rm-oks); stroke-width: 2.5; stroke-linejoin: round; }
+#rm-harita .imlec { stroke: var(--rm-murekkep); stroke-width: 1; stroke-dasharray: 3 3; }
+#rm-harita .kaynak-cizgi { stroke: var(--rm-yak); stroke-width: 1.2; stroke-dasharray: 5 3; }
+.rm-alt .rm-kaydir input { width: 150px; }
+.rm-alt { gap: 18px; }
+.hs-ipucu { display: none; }
+/* dar ekran: şema en az 780 px genişlikte tutulur (yazı ≈ 11 px), kap yana kayar */
+@media (max-width: 860px) {
+  body > #sahne.rm-akisli { height: auto !important; }
+  .rm-sahne.rm-akisli--genis .rm-tuval-kap.hs-kap { flex: none; height: 520px; overflow-x: auto; overflow-y: hidden; }
+  #sema { min-width: 780px; }
+  .hs-kap .rm-lejant { top: 448px; bottom: auto; }
+  .hs-ipucu { display: block; margin: 6px 16px 0; font-family: var(--rm-mono); font-size: 12px; color: var(--rm-soluk); }
+}
