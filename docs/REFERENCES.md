@@ -6,6 +6,10 @@
   <https://doi.org/10.59161/JCGM100-2008E>
 - Laube, KIT heated-tube geometry, sensor reduction and water experiments.
   <https://publikationen.bibliothek.kit.edu/1000171445/153051136>
+  Page locators cited in `KIT_WATER_RIG.md`: Figs. 3.2 and E.7
+  <https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=57>; Fig. 4.4 <https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=89>; thermocouple calibration
+  <https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=221>; drawing, Fig. E.2 <https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=247>; heater drawing,
+  Fig. E.7 <https://publikationen.bibliothek.kit.edu/1000171445/153051136#page=250>.
 - Laube, Dietrich, Marocco and Wetzel, published measurement archive.
   <https://doi.org/10.35097/1421>
 - NOV, Kenics KM static mixer product documentation.
@@ -28,8 +32,35 @@
   <https://www.andrew.cmu.edu/user/yr25/RabinPublications/Rabin_Pub222.pdf>
 - Special Metals, Nickel 200 and 201 properties.
   <https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf>
-- Hydro, EN AW-6082 aluminum properties.
-  <https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf>
+- Hydro, EN AW-6082 aluminum properties; the alloy conductivity is on
+  page 2. <https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf>
+  <https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf#page=2>
+- Victrex, PEEK 450G material data and PEEK heat capacity (aerospace
+  brochure, page 8), used for the KIT heater insulation.
+  <https://www.victrex.com/en/downloads/datasheets/victrex-peek-450g>
+  <https://www.victrex.com/-/media/downloads/literature/en/victrex-aerospace-brochure_final2014_lowres.pdf?rev=097772fede27417bbadbe6a9003686ce#page=8>
+- Out-of-calibration copper water-tube experiment with upper-half heating
+  profiles, the source of the KIT copper comparison.
+  <https://doi.org/10.1016/j.ijheatmasstransfer.2022.122734>
+- Coetzee, University of Pretoria thesis; reduced Darcy observations for the
+  KIT high-flow friction check. <https://hdl.handle.net/2263/50858>
+- Jackson, Büyükalaca and He, measured water-flow ramps.
+  <https://doi.org/10.1016/S0142-727X(98)10056-5>
+- Development-time measurements for axial dispersion, compared with Taylor's
+  asymptotic scale. <https://doi.org/10.1017/S0022112077001682>
+- Modelica Standard Library 4.1.0, `Modelica.Fluid.Interfaces.PartialLumpedFlow`,
+  lumped momentum balance.
+  <https://doc.modelica.org/Modelica%204.1.0/Resources/helpDymola/Modelica_Fluid_Interfaces.html#Modelica.Fluid.Interfaces.PartialLumpedFlow>
+- Still-air convection correlation for an isolated horizontal cylinder, used
+  at the KIT heater exterior. <https://doi.org/10.1016/0017-9310(75)90222-7>
+- Contact thermal-resistance model for installed temperature sensors.
+  <https://doi.org/10.1299/transjsme.18-00216>
+- Water-filled pressure transducer dynamics experiment.
+  <https://doi.org/10.1007/s00348-024-03854-5>
+- Emerson, Rosemount 3051S manuals: impulse piping (page 60) and transmitter
+  installation guidance (page 35).
+  <https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0100-4801.pdf#page=60>
+  <https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051s-00809-0200-4802.pdf#page=35>
 - HALA, TEL-Z-SI thermal interface material.
   <https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf>
 - NACA TM 1275, variable-property laminar boundary layer.
@@ -153,6 +184,9 @@ relations. These primary NASA resources anchor terminology and screening values:
 - NASA SP-125, **Design of Liquid Propellant Rocket Engines** — Bartz
   heat-transfer use in preliminary liquid-engine design:
   <https://ntrs.nasa.gov/citations/19710019929>
+- **NASA-TP-3447**: NASA TP-3447 — Table 15, thermally perfect nitrogen at 3000 K stagnation temperature, used in the validation report and the user guide. <https://ntrs.nasa.gov/citations/19950005582>
+- **NIST-JANAF**: NIST-JANAF ideal-gas thermochemical tables — heat capacity, entropy and sensible enthalpy used in the validation report, including the methane table. <https://janaf.nist.gov/> <https://janaf.nist.gov/tables/C-067.html>
+- **NIST-ACOUSTIC-GAS**: NIST laboratory acoustic measurements — low-pressure CO and CO₂ <https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=830994> and compressed nitrogen (ThermoML record) <https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00720.html>, used in the validation report.
 
 ## Physical constants
 
@@ -435,7 +469,7 @@ Sources below support the provisional study package; ITU course identity is not 
 
 ## Foundational textbooks and reports (bibliographic details verified 2026-10-25)
 
-- **NACA-TR-1135**: Ames Research Staff, *Equations, Tables, and Charts for Compressible Flow*, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion. <https://ntrs.nasa.gov/citations/19930091059>
+- **NACA-TR-1135**: Ames Research Staff, *Equations, Tables, and Charts for Compressible Flow*, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion. <https://ntrs.nasa.gov/citations/19930091059> NASA-hosted PDF used for Tables I and II in the validation report: <https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf>
 - **NASA-ICPTA-RCS-20170005403**: Atwell et al., *Characterization of a Pressure-Fed Liquid Oxygen/Liquid Methane Reaction Control System Under Simulated Altitude and Thermal Vacuum Conditions*, §III.B and Table 1. Reported liquid rocket feed-transient measurements and instantaneous-closure estimates. <https://ntrs.nasa.gov/citations/20170005403>
 - **NASA-GRC-PRANDTL-MEYER**: NASA Glenn Research Center, *Prandtl–Meyer Angle*. Calorically perfect-gas expansion angle and supersonic domain. <https://www.grc.nasa.gov/www/k-12/airplane/pranmyer.html>
 - **NACA-TN-1336**: B. L. Hicks, D. J. Montgomery and R. H. Wasserman, *On the One-Dimensional Theory of Steady Compressible Fluid Flow in Ducts with Friction and Heat Addition*, NACA TN 1336, 1947 — constant-area duct flow with friction (Fanno) and heat addition (Rayleigh). <https://ntrs.nasa.gov/citations/19930081963>
