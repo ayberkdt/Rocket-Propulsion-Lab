@@ -25,19 +25,20 @@
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=4" />
+    <link rel="stylesheet" href="/styles.css?v=5" />
     <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
          browser's six connections are busy with solves and routing waits for them. -->
-    <link rel="modulepreload" href="/shell.mjs?v=4" />
+    <link rel="modulepreload" href="/shell.mjs?v=5" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
+    <link rel="modulepreload" href="/scenes/host.mjs" />
     <script src="/app.js?v=4" defer></script>
     <script src="/visuals.js?v=4" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
-    <script type="module" src="/shell.mjs?v=4"></script>
+    <script type="module" src="/shell.mjs?v=5"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -134,9 +135,10 @@
             </div>
           </header>
           <div class="hero-panel">
-            <figure class="chart-figure hero-figure">
-              <figcaption>Live example · Rao contour, Aₑ/A* = 25, γ = 1.22 — color is local Mach number</figcaption>
-              <svg class="sci-chart engineering-chart" id="overview-field-chart" role="img" aria-label="Flow field colored by local Mach number along the Rao nozzle"></svg>
+            <figure class="chart-figure hero-figure scene-figure" data-scene="nozzle-flow" data-scene-params='{"area_ratio": 25, "gamma": 1.22, "throat_area_m2": 0.01, "chamber_pressure_pa": 7000000, "ambient_pressure_pa": 0, "view": "plume"}'>
+              <figcaption>Live example · Rao nozzle, Aₑ/A* = 25, γ = 1.22, in vacuum — computed contour and Mach number in 3D</figcaption>
+              <div class="scene-frame" aria-busy="true"></div>
+              <svg class="sci-chart engineering-chart" id="overview-field-chart" data-scene-fallback role="img" aria-label="Flow field colored by local Mach number along the Rao nozzle"></svg>
             </figure>
             <dl class="hero-kpis" aria-label="Vacuum performance of the same nozzle (p₀ = 7 MPa, T₀ = 3500 K, A* = 0.01 m²)">
               <div><dt>Vacuum thrust (N)</dt><dd id="hero-thrust">—</dd></div>
@@ -824,7 +826,8 @@
                 </div>
               </div>
               <div class="chart-grid">
-                <figure class="chart-figure"><figcaption>Mach field · Rao contour, same Aₑ/A* and γ</figcaption><svg class="sci-chart engineering-chart" id="nozzle-field-chart" role="img" aria-label="Flow field colored by local Mach number along nozzle"></svg></figure>
+                <figure class="chart-figure scene-figure" data-scene="nozzle-flow" data-scene-form="nozzle-form"><figcaption>3D flow · this nozzle</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
+                <figure class="chart-figure"><figcaption>2D Mach field · Rao contour, same Aₑ/A* and γ</figcaption><svg class="sci-chart engineering-chart" id="nozzle-field-chart" role="img" aria-label="Flow field colored by local Mach number along nozzle"></svg></figure>
               </div>
             </div>
             <div class="pane submodule" data-module="nozzle-off-design" data-pane="Off-design and altitude">

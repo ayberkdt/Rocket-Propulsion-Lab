@@ -19,13 +19,16 @@ ALLOWED: dict[str, set[str]] = {}
 
 
 def ui_files() -> list[Path]:
-    return sorted(path for path in WEB.iterdir() if path.is_file() and path.suffix in UI_SUFFIXES)
+    """Top-level UI files plus the workbench's own 3D scene pages (web/scenes/)."""
+    folders = (WEB, WEB / "scenes")
+    return sorted(path for folder in folders for path in folder.iterdir()
+                  if path.is_file() and path.suffix in UI_SUFFIXES)
 
 
 class WebLanguageTests(unittest.TestCase):
     def test_ui_files_exist(self) -> None:
         names = {path.name for path in ui_files()}
-        self.assertTrue({"index.html", "app.js", "shell.mjs", "styles.css"} <= names)
+        self.assertTrue({"index.html", "app.js", "shell.mjs", "styles.css", "host.mjs", "nozzle-flow.mjs"} <= names)
 
     def test_no_turkish_letters_in_ui_files(self) -> None:
         offenders = []

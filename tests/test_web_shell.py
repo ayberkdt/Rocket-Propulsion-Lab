@@ -130,7 +130,7 @@ class VendoredPresetTests(unittest.TestCase):
         # One missing static import (pano-odak.mjs -> page-about.mjs) stops the whole shell
         # module: no routing, tabs, theme or solver status. Walk the graph from shell.mjs.
         pattern = re.compile(r"""(?:\bimport|\bfrom)\s*['"]([^'"]+\.mjs)['"]""")
-        pending, seen = ["/shell.mjs"], set()
+        pending, seen = ["/shell.mjs", "/scenes/nozzle-flow.mjs"], set()
         while pending:
             url = pending.pop()
             if url in seen:
@@ -142,6 +142,8 @@ class VendoredPresetTests(unittest.TestCase):
                 pending.append(target if target.startswith("/") else
                                posixpath.normpath(posixpath.join(posixpath.dirname(url), target)))
         self.assertIn("/vendor/sunumatik/page-about.mjs", seen)
+        self.assertIn("/scenes/host.mjs", seen)
+        self.assertIn("/vendor/sunumatik/presets/roket_lule_akis_3b/lule-akis-gpu.mjs", seen)
 
     def test_every_icon_used_by_the_shell_is_in_the_sprite(self) -> None:
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")

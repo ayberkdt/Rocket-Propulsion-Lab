@@ -1,0 +1,80 @@
+/* Shared chrome for the workbench's own 3D scene pages (scenes/*.html). The scene itself is dark
+   in every theme, so the overlay uses fixed light-on-dark tokens. Sizes follow the workbench scale. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../vendor/sunumatik/typefaces/source-sans-3.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #e8ebf1;
+  --muted: #a9b1c0;
+  --card: rgb(10 13 19 / 0.78);
+  --rule: rgb(255 255 255 / 0.14);
+  --accent: #f0a35c;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  color: var(--ink);
+  background: #07090e;
+}
+
+html, body { height: 100%; margin: 0; }
+.scene { position: relative; height: 100%; overflow: hidden; }
+.scene canvas { display: block; width: 100%; height: 100%; }
+
+.scene-card {
+  position: absolute;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.scene-legend { top: 12px; left: 12px; max-width: min(360px, calc(100% - 24px)); }
+.scene-title { margin: 0; font-size: 14px; font-weight: 700; }
+.scene-readout { margin: 2px 0 6px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene-sources { margin: 0; display: grid; gap: 4px; color: var(--muted); }
+.scene-sources div { display: grid; grid-template-columns: 76px 1fr; gap: 8px; }
+.scene-sources dt { color: var(--ink); font-weight: 600; }
+.scene-sources dd { margin: 0; }
+.scene-sources code { font-size: 12px; }
+
+.scene-scale { left: 12px; bottom: 12px; width: 220px; }
+.scale-bar { height: 8px; margin: 4px 0 2px; border-radius: 4px; }
+.scale-ticks { position: relative; height: 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scale-ticks span { position: absolute; transform: translateX(-50%); }
+
+.scene-button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scene-button:hover { border-color: var(--muted); }
+.scene-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scene-button[hidden] { display: none; }
+
+.scene-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* Small frames (overview hero on phones): the source note folds away, the readout stays. */
+@media (max-width: 520px) {
+  .scene-sources { display: none; }
+  .scene-scale { width: 160px; }
+}

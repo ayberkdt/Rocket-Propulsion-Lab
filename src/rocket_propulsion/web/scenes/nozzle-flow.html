@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D nozzle flow · Rocket Propulsion Lab</title>
+    <script type="importmap">{ "imports": { "three": "../vendor/sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main class="scene" id="scene" aria-busy="true" aria-label="3D nozzle flow for this case">
+      <div class="scene-card scene-legend">
+        <p class="scene-title">3D flow · this case</p>
+        <p class="scene-readout" id="readout" aria-live="polite">Building the flow…</p>
+        <dl class="scene-sources">
+          <div><dt>Computed</dt><dd>contour, local Mach and temperature (<code>/api/v1/nozzle-contour</code>); regime and plume structure from this case's p<sub>c</sub>, p<sub>a</sub>, γ</dd></div>
+          <div><dt>Schematic</dt><dd>wall cutaway, particle speed (time-compressed), plume colours</dd></div>
+        </dl>
+      </div>
+      <div class="scene-card scene-scale" aria-label="Colour: local Mach number, log scale">
+        <span>Local Mach</span>
+        <div class="scale-bar" id="scale-bar"></div>
+        <div class="scale-ticks" id="scale-ticks"></div>
+      </div>
+      <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause flow</button>
+    </main>
+    <script type="module" src="./nozzle-flow.mjs"></script>
+  </body>
+</html>

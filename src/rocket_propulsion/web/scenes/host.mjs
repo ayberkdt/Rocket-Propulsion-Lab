@@ -1,0 +1,85 @@
+/* host.mjs — mounts the workbench's 3D scene pages (scenes/*.html) inside calculator figures.
+
+   Markup: <figure data-scene="nozzle-flow" data-scene-form="nozzle-form">…<div class="scene-frame"></div></figure>
+   or data-scene-params='{"area_ratio": 25, …}' for a fixed case (overview hero).
+     · lazy: the iframe (and three.js) loads only when the frame first becomes visible
+     · driven by results: after every solve of data-scene-form the case is posted to the scene
+     · paused while scrolled out or in a hidden view/tab (the scene draws nothing then)
+     · no WebGL 2: no iframe; a [data-scene-fallback] sibling (2D view) stays and one line says why */
+
+const SCENE_FIELDS = ["area_ratio", "gamma", "throat_area_m2", "chamber_pressure_pa", "ambient_pressure_pa"];
+
+const webgl2 = (() => {
+  try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; }
+})();
+
+function paramsFromForm(form) {
+  const params = {};
+  for (const name of SCENE_FIELDS) {
+    const field = form.elements.namedItem(name);
+    if (field && field.value.trim() !== "") params[name] = field.value.trim();
+  }
+  return params;
+}
+
+/** Replaces the dark 3D frame with one plain line (no WebGL 2). */
+function note(frame, text) {
+  frame.replaceWith(Object.assign(document.createElement("p"), { className: "scene-note", textContent: text }));
+}
+
+function mount(figure) {
+  const frame = figure.querySelector(".scene-frame");
+  const fallback = figure.querySelector("[data-scene-fallback]");
+  const form = figure.dataset.sceneForm ? document.getElementById(figure.dataset.sceneForm) : null;
+  const fixed = figure.dataset.sceneParams ? JSON.parse(figure.dataset.sceneParams) : null;
+  if (!frame) return;
+  if (!webgl2) {
+    fallback?.toggleAttribute("hidden", false);
+    note(frame, "The 3D view needs WebGL 2 (hardware acceleration). The 2D view shows the same contour.");
+    return;
+  }
+  fallback?.toggleAttribute("hidden", true);
+  const params = () => ({ ...(fixed ?? {}), ...(form ? paramsFromForm(form) : {}) });
+  let iframe = null;
+  let loaded = "";   // last case sent to the scene
+  let ready = false;
+  const post = (message) => iframe?.contentWindow?.postMessage(message, location.origin);
+
+  const observer = new IntersectionObserver(([entry]) => {
+    const visible = entry.isIntersecting;
+    if (visible && !iframe) {
+      iframe = document.createElement("iframe");
+      iframe.title = figure.querySelector("figcaption")?.textContent.trim() || "3D view";
+      loaded = JSON.stringify(params());
+      iframe.src = `/scenes/${figure.dataset.scene}.html?${new URLSearchParams(params())}`;
+      frame.replaceChildren(iframe);
+    }
+    post({ type: "rpl-scene-visible", visible });
+  }, { threshold: 0.05 });
+  observer.observe(frame);
+
+  addEventListener("message", (event) => {
+    if (event.source !== iframe?.contentWindow || event.origin !== location.origin) return;
+    if (event.data?.type === "rpl-scene-ready") {
+      ready = true;
+      frame.removeAttribute("aria-busy");
+      // a solve that finished while the scene was loading: send it now
+      const current = JSON.stringify(params());
+      if (current !== loaded) { loaded = current; post({ type: "rpl-scene-params", params: params() }); }
+    }
+    if (event.data?.type === "rpl-scene-error") {
+      fallback?.toggleAttribute("hidden", false);
+      frame.removeAttribute("aria-busy");
+    }
+  });
+  // Re-solve → rebuild the scene for the new case (no reload of three.js).
+  form?.addEventListener("calculated", () => {
+    if (!ready) return;   // still loading: the ready handler sends the latest case
+    loaded = JSON.stringify(params());
+    post({ type: "rpl-scene-params", params: params() });
+  });
+}
+
+export function mountScenes(root = document) {
+  for (const figure of root.querySelectorAll("figure[data-scene]")) mount(figure);
+}
