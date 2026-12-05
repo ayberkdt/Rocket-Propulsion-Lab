@@ -6,7 +6,7 @@ Calculate combustion equilibrium, nozzle flow, heat transfer and finite burns.
 The workbench, JSON API and Python library use the same models and report inputs
 and results in SI units.
 
-[Quick start](#quick-start) · [Calculations](#calculations) · [Verification](#verification) · [Documentation](#documentation)
+[Quick start](#quick-start) · [See the flow](#see-the-flow) · [Calculations](#calculations) · [Verification](#verification) · [Documentation](#documentation)
 
 ## Quick start
 
@@ -24,7 +24,10 @@ The workbench opens at [127.0.0.1:8765](http://127.0.0.1:8765) by default.
 Use `--port` to choose a specific port.
 
 <p align="center">
-  <img src="docs/media/workbench-overview-dark.png" width="800" alt="Rocket Propulsion Lab workbench with a Mach-coloured nozzle contour, performance results and calculators grouped by discipline">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-overview-dark.png">
+    <img src="docs/media/workbench-overview-light.png" width="800" alt="Workbench overview: a 3D Rao nozzle in vacuum with its plume, vacuum thrust and Isp, and calculators grouped by discipline">
+  </picture>
 </p>
 
 ### Try it in Python
@@ -38,6 +41,38 @@ print(f"Static / stagnation pressure = {state.pressure_total_ratio:.5f}")
 
 This prints `Static / stagnation pressure = 0.12780`. The JSON API exposes the
 same calculation at `POST /api/v1/isentropic`. [API reference](docs/API.md)
+
+## See the flow
+
+The nozzle calculators draw the case you solved in 3D. The contour, local Mach number and
+temperature come from the same API result as the numbers, the pressure regime is the
+calculator's verdict, and the plume shape and separation line come from a
+Summerfield-criterion model. Walls and particle speed are schematic. The legend in each
+view separates computed, modelled and schematic layers.
+
+<p align="center">
+  <img src="docs/media/anim-nozzle-flow.webp" width="800" alt="Animated 3D cutaway of an area-ratio-20 nozzle at sea level: tracers coloured by local Mach number accelerate through the throat; the overexpanded jet separates from the wall">
+</p>
+
+In the C-D nozzle calculator the view sits under the result and rebuilds on every solve:
+
+<p align="center">
+  <img src="docs/media/workbench-nozzle-3d.png" width="800" alt="C-D nozzle calculator: chamber and geometry inputs, total thrust 106,030 N with exit Mach 3.84 and Isp 263.9 s, and below it the 3D flow view of the same case with its computed, modelled and schematic legend">
+</p>
+
+The off-design pane shows the plume at the back pressure you set. Below, the same nozzle
+(Aₑ/A* = 20, p₀ = 7 MPa) at sea level, at 26.5 kPa (about 10 km) and in vacuum:
+
+<p align="center">
+  <img src="docs/media/scene-plume-altitudes.png" width="800" alt="Three 3D plume views of one nozzle: at sea level the overexpanded jet separates and shows shock diamonds (pe/pa 0.33); at 26.5 kPa it is slightly underexpanded (pe/pa 1.25); in vacuum the plume fans out wide">
+</p>
+
+| 3D Library | Model & sources |
+| --- | --- |
+| <img src="docs/media/workbench-library.png" width="390" alt="3D Library view with a nozzle-flow scene and cards for twelve rocket scenes in four groups"> | <img src="docs/media/workbench-sources.png" width="390" alt="Off-design nozzle form with the Model and sources panel open, listing assumptions, the validity range and linked references"> |
+| Twelve explainer scenes (engines and cycles, parts, tanks, solid motors, advanced nozzles, vehicles, propellants), built with three.js. They are schematic, not computed. | Every result lists its model, assumptions, validity range and sources. References link to their entry in [docs/REFERENCES.md](docs/REFERENCES.md). |
+
+3D views need WebGL 2. Without it the workbench keeps the 2D charts and says why.
 
 ## Calculations
 

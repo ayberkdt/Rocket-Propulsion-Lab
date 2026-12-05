@@ -32,7 +32,7 @@ html, body { height: 100%; margin: 0; }
   font-size: 13px;
   line-height: 1.35;
 }
-.scene-legend { top: 12px; left: 12px; max-width: min(360px, calc(100% - 24px)); }
+.scene-legend { top: 12px; left: 12px; max-width: min(440px, calc(100% - 24px)); }
 .scene-title { margin: 0; font-size: 14px; font-weight: 700; }
 .scene-readout { margin: 2px 0 6px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scene-sources { margin: 0; display: grid; gap: 4px; color: var(--muted); }
@@ -74,8 +74,15 @@ html, body { height: 100%; margin: 0; }
   color: var(--muted);
 }
 
-/* Small frames (overview hero on phones): the source note folds away, the readout stays. */
-@media (max-width: 520px) {
+/* Small frames (overview hero, phones): the source list shrinks to one line so the engine stays
+   visible; what is computed, modelled and schematic is still said. */
+.scene-sources-short { display: none; margin: 0; color: var(--muted); }
+.scene-sources-short b { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px), (max-height: 460px) {
   .scene-sources { display: none; }
+  .scene-sources-short { display: block; }
+  .scene-legend { max-width: min(300px, calc(100% - 24px)); }
+}
+@media (max-width: 520px) {
   .scene-scale { width: 160px; }
 }

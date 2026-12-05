@@ -128,7 +128,7 @@ function placeCamera(geo, view) {
   const half = THREE.MathUtils.degToRad(S.kamera.fov / 2);
   const fitWidth = (0.5 * width) / (Math.tan(half) * S.kamera.aspect);
   const fitHeight = (0.5 * height) / Math.tan(half);
-  const distance = 1.5 * Math.max(fitWidth, fitHeight);   // perspective: the near half of the bell looks larger
+  const distance = 1.9 * Math.max(fitWidth, fitHeight);   // perspective and the legend card: leave room around the engine
   const centre = 0.5 * (start + end) - 0.1 * width;
   const direction = new THREE.Vector3(-0.1, 0.3, 0.95).normalize();
   S.kamera.position.set(centre + direction.x * distance, direction.y * distance, direction.z * distance);
@@ -233,4 +233,5 @@ build(readParams(query))
     requestAnimationFrame(tick);
   })
   .catch((error) => fail(`The flow could not be built: ${error.message}`));
-window.__nozzleFlow = { S, root, state: () => built };   // read-only handle for checks and debugging
+// Handle for checks and media capture: still(t) draws the flow at time t (deterministic frames).
+window.__nozzleFlow = { S, root, state: () => built, still(t) { flowTime = t; needsFrame = false; frame(); } };

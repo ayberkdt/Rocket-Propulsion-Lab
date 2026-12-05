@@ -999,10 +999,12 @@ async function renderSources(form, meta) {
     const entry = index?.references?.[label];
     const li = document.createElement("li");
     if (!entry) { li.textContent = label; return li; }
+    // Long entries are cut at a word near 180 characters; the full citation stays in the tooltip.
+    const short = entry.text.length > 180 ? `${entry.text.slice(0, 180).replace(/\s+\S*$/, "")}…` : entry.text;
     if (entry.url) {
-      li.append(Object.assign(document.createElement("a"), { href: entry.url, textContent: entry.text, target: "_blank", rel: "noopener" }));
+      li.append(Object.assign(document.createElement("a"), { href: entry.url, textContent: short, title: entry.text, target: "_blank", rel: "noopener" }));
     } else {
-      li.textContent = entry.text;
+      Object.assign(li, { textContent: short, title: entry.text });
     }
     return li;
   });
