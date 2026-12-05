@@ -89,7 +89,7 @@ and what would require a higher-fidelity model.
 | Combustion products and dissociation | Implemented | Composition to 1e-14, radicals, dissociation energy and recombination heat, within 2.5e-4 of CEA down to 1e-10 mole fraction |
 | Finite-area combustor | Implemented | RP-1311 FAC within 1.3e-4 of CEA; gas phase only |
 | Combustion efficiency | Implemented | Measured efficiencies, vaporisation-limited c*, Rupe mixing and JANNAF ERE bookkeeping, SP-8089 mixing, L*; Priem–Heidmann generalized length and curve as tabulated in NASA CR-168066 (TR R-67 itself not on NTRS) |
-| Finite-rate kinetics | Implemented (H₂–O₂) | GRI-Mech 3.0 subset with RODAS; LOX/LH₂ only; chamber-start mode does not resolve fast throat chemistry; no published ODK/TDK case compared |
+| Finite-rate kinetics | Implemented (H₂–O₂) | GRI-Mech 3.0 subset with RODAS; LOX/LH₂ only; chamber-start mode does not resolve fast throat chemistry; no published ODK or TDK kinetic result compared. Four TDK 1985 sample cases (SSME current design and large throat, NASA-CR-178740; RL-10 OTV and Advanced Space Engine, NASA-CR-178628) are compared in the V&V catalog as observations of their ideal ODE and ODF values only: our equilibrium chamber temperature is 0.40-0.48 % below TDK's, vacuum Isp within 0.10 % (equilibrium) and 0.14 % (frozen at the chamber); this is not a kinetics comparison |
 | Combustion instability | Implemented (linear, closed form) | SP-194 chamber modes, chugging and Crocco–Cheng limits, n–τ neutral curve, resonator tuning, response factor, Q and decay rate; feed-coupled chugging (lines, manifolds, orifices, tanks; Nyquist); no pumps, baffles, liners in the eigenvalue or nonlinear instability |
 
 ## Highest-value next steps
