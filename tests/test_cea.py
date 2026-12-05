@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import (
     ConvergenceError,
     DomainError,
@@ -18,7 +19,6 @@ from rocket_propulsion.core.errors import (
     InputError,
 )
 from rocket_propulsion.thermochemistry import (
-    UNIVERSAL_GAS_CONSTANT_J_MOL_K,
     CeaEquilibriumProvider,
     CeaSubprocessAdapter,
     EquilibriumProblem,
@@ -29,9 +29,10 @@ from rocket_propulsion.thermochemistry import (
 )
 
 # Analytic one-species state. Numerical references come from the bundled NASA
-# Glenn polynomial for N2 and the ideal-gas equation of state.
+# Glenn polynomial for N2 and the ideal-gas equation of state, both with the
+# gas constant that defines the NASA Glenn/CEA model (8314.51 J/(kmol K)).
 MASS = 0.0280134
-GAS_CONSTANT = 8.31446261815324
+GAS_CONSTANT = NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 TEMPERATURE = 750.0
 PRESSURE = 200_000.0
 VOLUME = GAS_CONSTANT * TEMPERATURE / PRESSURE
@@ -524,7 +525,7 @@ class CeaApiTests(unittest.TestCase):
         )
         self.assertEqual(result["provider"], "local-gibbs")
         self.assertAlmostEqual(
-            result["pressure_pa"], PRESSURE * UNIVERSAL_GAS_CONSTANT_J_MOL_K / GAS_CONSTANT
+            result["pressure_pa"], PRESSURE
         )
         self.assertEqual(result["convergence"]["pressure_iterations"], 0)
 

@@ -6,7 +6,7 @@ from dataclasses import replace
 from unittest.mock import patch
 
 from rocket_propulsion.api.routes import dispatch_calculation
-from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
+from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.thermochemistry import (
     CeaEquilibriumProblem,
@@ -20,7 +20,7 @@ from rocket_propulsion.thermochemistry import (
 
 P = 200_000.0
 T = 750.0
-R = MOLAR_GAS_CONSTANT_J_MOL_K
+R = NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 N2 = get_species("N2")
 H = N2.properties(T).enthalpy_molar_j_mol
 V = R * T / P
