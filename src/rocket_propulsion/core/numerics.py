@@ -213,6 +213,7 @@ class NewtonRootResult:
     lower_bound: float
     upper_bound: float
     tolerance: float
+    method: str = "bracketed-newton"
 
 
 def solve_bracketed_newton(
@@ -246,7 +247,7 @@ def solve_bracketed_newton(
         raise DomainError("Newton bracket has non-finite residuals.", code="invalid_bracket")
     if low_value == 0.0 or high_value == 0.0:
         value = lower if low_value == 0.0 else upper
-        return NewtonRootResult(value, 0, 0.0, lower, upper, residual_tolerance)
+        return NewtonRootResult(value, 0, 0.0, lower, upper, residual_tolerance, method)
     if (low_value < 0.0) == (high_value < 0.0):
         raise DomainError(
             "The residual does not change sign in the Newton bracket.",
@@ -267,7 +268,7 @@ def solve_bracketed_newton(
         if value == 0.0 or (
             residual <= residual_tolerance and min(width, abs(correction)) <= position_tolerance
         ):
-            return NewtonRootResult(point, iteration, residual, lower, upper, residual_tolerance)
+            return NewtonRootResult(point, iteration, residual, lower, upper, residual_tolerance, method)
         if (value < 0.0) == (low_value < 0.0):
             lower = point
         else:
