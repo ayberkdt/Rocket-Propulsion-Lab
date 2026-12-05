@@ -39,7 +39,11 @@ function mount(figure) {
     return;
   }
   fallback?.toggleAttribute("hidden", true);
-  const params = () => ({ ...(fixed ?? {}), ...(form ? paramsFromForm(form) : {}) });
+  let solverRegime = null;   // the calculator's own regime verdict, shown in the scene readout
+  const params = () => ({
+    ...(fixed ?? {}), ...(form ? paramsFromForm(form) : {}),
+    ...(solverRegime ? { solver_regime: solverRegime } : {}),
+  });
   let iframe = null;
   let loaded = "";   // last case sent to the scene
   let ready = false;
@@ -73,7 +77,9 @@ function mount(figure) {
     }
   });
   // Re-solve → rebuild the scene for the new case (no reload of three.js).
-  form?.addEventListener("calculated", () => {
+  form?.addEventListener("calculated", (event) => {
+    const regime = event.detail?.pressure_regime ?? event.detail?.regime;
+    solverRegime = typeof regime === "string" ? regime : null;
     if (!ready) return;   // still loading: the ready handler sends the latest case
     loaded = JSON.stringify(params());
     post({ type: "rpl-scene-params", params: params() });

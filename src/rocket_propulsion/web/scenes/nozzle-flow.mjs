@@ -20,6 +20,9 @@ const O = ortam();
 const query = O.q;
 const REGIME = { vakum: "vacuum", az: "underexpanded", uyumlu: "ideally expanded", asiri: "overexpanded",
   ayrik: "overexpanded, flow separates (Summerfield)" };
+// Regime verdicts of the workbench solvers (/api/v1/nozzle pressure_regime, nozzle-off-design regime).
+const SOLVER_REGIME = { underexpanded: "underexpanded", overexpanded: "overexpanded", adapted: "ideally expanded",
+  "ideally-expanded": "ideally expanded", "internal-normal-shock": "normal shock inside the nozzle (not drawn here)" };
 const DEFAULTS = { area_ratio: 25, gamma: 1.22, throat_area_m2: 0.01, chamber_pressure_pa: 7e6, ambient_pressure_pa: 0 };
 const VISUAL_THROAT_RADIUS = 0.1;   // the vendored cameras and wall details are laid out for rt = 0.1 m
 
@@ -31,6 +34,8 @@ function readParams(source) {
     params[key] = Number.isFinite(value) ? value : fallback;
   }
   params.view = (source.get ? source.get("view") : source.view) === "plume" ? "plume" : "nozzle";
+  const regime = source.get ? source.get("solver_regime") : source.solver_regime;
+  params.solverRegime = typeof regime === "string" && regime ? regime : null;
   return params;
 }
 
@@ -133,6 +138,10 @@ function placeCamera(geo, view) {
 }
 
 async function build(params) {
+  if (built) {   // a rebuild takes about a second: say so at once (Doherty)
+    $("readout").textContent = "Updating the flow…";
+    $("scene").setAttribute("aria-busy", "true");
+  }
   const data = await fetchContour(params);
   const geo = geometryFromContour(data);
   const g = params.gamma;
@@ -151,8 +160,15 @@ async function build(params) {
   placeCamera(geo, params.view);
   const exitMach = data.stations[data.stations.length - 1].mach;
   // p_a = 0 is drawn at 86 km (top of US 1976), the closest state the vendored plume model takes
+  // The calculator's verdict wins when it sent one; otherwise the scene model's (Summerfield) regime.
+  const verdict = params.solverRegime
+    ? `solver: ${SOLVER_REGIME[params.solverRegime] ?? params.solverRegime.replaceAll("-", " ")}`
+    : REGIME[state.tur] ?? state.tur;
+  // Design exit pressure from the API stations (isentropic p/p0 at the exit plane); the scene model
+  // is indexed by altitude and clamps p_a above 1 atm to sea level, so its own ratio is not shown.
+  const exitPressure = data.stations[data.stations.length - 1].pressure_total_ratio * params.chamber_pressure_pa;
   const regime = params.ambient_pressure_pa > 0
-    ? `pₑ/pₐ ${Number(state.peOran.toPrecision(3))} · ${REGIME[state.tur] ?? state.tur}`
+    ? `pₑ/pₐ ${Number((exitPressure / params.ambient_pressure_pa).toPrecision(3))} · ${verdict}`
     : "vacuum (pₐ = 0)";
   $("readout").textContent = `ε ${geo.eps.toFixed(1)} · Mₑ ${exitMach.toFixed(2)} · ${regime}`;
   await derleEszamansiz(S, root);
@@ -204,7 +220,10 @@ addEventListener("message", (event) => {
   if (event.origin !== location.origin || !event.data) return;
   if (event.data.type === "rpl-scene-visible") { visible = Boolean(event.data.visible); needsFrame = true; }
   if (event.data.type === "rpl-scene-params") {
-    build(readParams(event.data.params)).catch((error) => { $("readout").textContent = error.message; });
+    build(readParams(event.data.params)).catch((error) => {
+      $("readout").textContent = error.message;
+      $("scene").removeAttribute("aria-busy");
+    });
   }
 });
 

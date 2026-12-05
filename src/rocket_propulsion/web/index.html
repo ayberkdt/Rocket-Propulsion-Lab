@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/styles.css?v=7" />
     <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
          browser's six connections are busy with solves and routing waits for them. -->
-    <link rel="modulepreload" href="/shell.mjs?v=6" />
+    <link rel="modulepreload" href="/shell.mjs?v=7" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
@@ -39,7 +39,7 @@
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
-    <script type="module" src="/shell.mjs?v=6"></script>
+    <script type="module" src="/shell.mjs?v=7"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -874,6 +874,7 @@
               </div>
               <p class="model-warning" id="off-design-warning" role="status"></p>
               <div class="chart-grid">
+                <figure class="chart-figure scene-figure" data-scene="nozzle-flow" data-scene-form="off-design-nozzle-form" data-scene-params='{"view": "plume"}'><figcaption>3D plume · this back pressure</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
                 <figure class="chart-figure"><figcaption>Mach</figcaption><div class="chart-legend"><span class="legend-1">M</span><span class="legend-2">normal shock</span></div><svg class="sci-chart engineering-chart" id="off-design-mach-chart" role="img" aria-label="Mach number and shock position along nozzle"></svg></figure>
                 <figure class="chart-figure"><figcaption>Pressure</figcaption><div class="chart-legend"><span class="legend-1">p/p₀</span><span class="legend-2">normal shock</span></div><svg class="sci-chart engineering-chart" id="off-design-pressure-chart" role="img" aria-label="Normalized pressure and shock position along nozzle"></svg></figure>
                 <figure class="chart-figure"><figcaption>Thrust – altitude</figcaption><div class="chart-legend"><span class="legend-1">F</span></div><svg class="sci-chart engineering-chart" id="altitude-thrust-chart" role="img" aria-label="Nozzle thrust by altitude"></svg></figure>

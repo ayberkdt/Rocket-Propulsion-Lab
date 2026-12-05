@@ -21,6 +21,7 @@
 html, body { height: 100%; margin: 0; }
 .scene { position: relative; height: 100%; overflow: hidden; }
 .scene canvas { display: block; width: 100%; height: 100%; }
+.scene[aria-busy="true"] canvas { opacity: 0.6; transition: opacity 150ms ease-out; }
 
 .scene-card {
   position: absolute;
