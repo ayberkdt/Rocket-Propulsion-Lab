@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D blowdown tank · Rocket Propulsion Lab</title>
+    <script type="importmap">{ "imports": { "three": "../vendor/sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main class="scene" id="scene" aria-busy="true" aria-label="3D blowdown tank emptying over this burn">
+      <div class="scene-card scene-legend">
+        <p class="scene-title">3D blowdown tank · this burn</p>
+        <p class="scene-readout" id="readout" aria-live="off">Loading…</p>
+        <p class="scene-detail" id="detail"></p>
+        <dl class="scene-sources">
+          <div><dt>Computed</dt><dd>ullage volume, remaining propellant, tank pressure and thrust over time (<code>/api/v1/transient/blowdown</code>); tank volume = initial ullage + propellant mass / density</dd></div>
+          <div><dt>Modelled</dt><dd>a sphere of that volume with a rolling diaphragm: gas above, liquid below, gas volume from the history</dd></div>
+          <div><dt>Schematic</dt><dd>titanium shell (wall drawn thick), ports, mounts; the burn is time-compressed to 12 s</dd></div>
+        </dl>
+        <p class="scene-sources-short"><b>Computed</b> ullage, mass, p, F over time · <b>Modelled</b> spherical tank · <b>Schematic</b> hardware, time</p>
+      </div>
+      <div class="scene-card scene-scale scene-key" aria-label="Colour key">
+        <span class="key-swatch" style="--swatch: #cdbdf2"></span><span>Ullage gas (above the diaphragm)</span>
+        <span class="key-swatch" style="--swatch: #a8c9da"></span><span>Liquid propellant (below)</span>
+      </div>
+      <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause burn</button>
+    </main>
+    <script type="module" src="./blowdown-tank.mjs"></script>
+  </body>
+</html>

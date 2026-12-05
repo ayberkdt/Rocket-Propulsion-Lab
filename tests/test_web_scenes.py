@@ -18,6 +18,7 @@ from pathlib import Path
 from rocket_propulsion.api.combustion_dynamics_routes import combustion_stability_route
 from rocket_propulsion.api.routes import calculate_nozzle_contour_route
 from rocket_propulsion.api.server import WEB_ROOT, resolve_web_asset
+from rocket_propulsion.api.transient_routes import simulate_blowdown_route
 
 SCENES = WEB_ROOT / "scenes"
 
@@ -224,6 +225,82 @@ class StabilityAdapterTests(unittest.TestCase):
         self.assertAlmostEqual(result["oneLHalfway"], 0.0, places=9)
 
 
+# Same fields as the workbench's transient-blowdown-form defaults.
+BLOWDOWN_REQUEST = {
+    "initial_pressure_pa": "2000000",
+    "minimum_supply_pressure_pa": "1000000",
+    "initial_propellant_mass_kg": "10",
+    "initial_ullage_volume_m3": "0.01",
+    "delivered_thrust_n": "100",
+}
+
+BLOWDOWN_CHECK = r"""
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const [adapterPath, dataPath] = process.argv.slice(2);
+const A = await import(pathToFileURL(adapterPath));
+const data = JSON.parse(readFileSync(dataPath, "utf8"));
+const tank = A.tankFromResult(data);
+const c = data.series.history.columns, last = c.time_s.length - 1;
+const start = A.stateAt(tank, 0), end = A.stateAt(tank, tank.duration), beyond = A.stateAt(tank, 2 * tank.duration);
+const k = Math.floor(last / 3), mid = A.stateAt(tank, c.time_s[k]);
+// liquid volume from the history's own mass must equal tank volume minus the history's gas volume
+let closure = 0;
+for (let i = 0; i <= last; i++) closure = Math.max(closure, Math.abs((tank.volume - c.ullage_volume_m3[i]) - c.remaining_propellant_mass_kg[i] / tank.density));
+let refused = false;
+try { A.tankFromResult({ ...data, series: { history: { columns: { ...c, time_s: [...c.time_s].reverse() } } } }); } catch { refused = true; }
+console.log(JSON.stringify({
+  volume: tank.volume, radius: tank.radius, ratio: tank.ratio, duration: tank.duration,
+  start, end, beyond, mid, midApi: { pressure: c.supply_pressure_pa[k], thrust: c.delivered_thrust_n[k], mass: c.remaining_propellant_mass_kg[k] },
+  closure, clockStart: A.burnTime(tank, 0), clockEnd: A.burnTime(tank, 12), clockHold: A.burnTime(tank, 13.5), clockWrap: A.burnTime(tank, 14),
+  refusesDecreasingTime: refused,
+}));
+"""
+
+
+@unittest.skipIf(shutil.which("node") is None, "Node.js is not installed")
+class BlowdownAdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.data = simulate_blowdown_route(dict(BLOWDOWN_REQUEST))
+        cls.result = run_node_check(BLOWDOWN_CHECK, "blowdown-adapter.mjs", cls.data)
+
+    def test_tank_volume_is_initial_gas_plus_liquid(self) -> None:
+        inputs = self.data["inputs"]
+        volume = (
+            inputs["initial_ullage_volume_m3"]
+            + inputs["initial_propellant_mass_kg"] / inputs["propellant_density_kg_m3"]
+        )
+        self.assertAlmostEqual(self.result["volume"], volume)
+        self.assertAlmostEqual(4.0 / 3.0 * 3.141592653589793 * self.result["radius"] ** 3, volume)
+        self.assertAlmostEqual(self.result["ratio"], volume / inputs["initial_ullage_volume_m3"])
+
+    def test_states_are_the_api_history(self) -> None:
+        result, summary = self.result, self.data["summary"]
+        self.assertAlmostEqual(result["start"]["pressure"], summary["initial_supply_pressure_pa"])
+        self.assertAlmostEqual(result["end"]["pressure"], summary["final_supply_pressure_pa"])
+        self.assertAlmostEqual(result["end"]["mass"], summary["final_remaining_propellant_kg"], places=6)
+        self.assertAlmostEqual(result["end"]["thrust"], summary["final_delivered_thrust_n"])
+        for key in ("pressure", "thrust", "mass"):
+            self.assertAlmostEqual(result["mid"][key], result["midApi"][key])
+        self.assertEqual(result["beyond"], result["end"])   # clamps at cutoff
+
+    def test_drained_share_follows_the_gas_volume(self) -> None:
+        result, summary = self.result, self.data["summary"]
+        self.assertAlmostEqual(result["start"]["drained"], 0.0)
+        consumed = summary["consumed_propellant_kg"] / self.data["inputs"]["initial_propellant_mass_kg"]
+        self.assertAlmostEqual(result["end"]["drained"], consumed, places=5)
+        self.assertLess(result["closure"], 1e-9)   # the history's gas and liquid fill the tank
+
+    def test_display_clock_plays_holds_and_repeats(self) -> None:
+        result = self.result
+        self.assertEqual(result["clockStart"], 0.0)
+        self.assertAlmostEqual(result["clockEnd"], result["duration"])
+        self.assertAlmostEqual(result["clockHold"], result["duration"])
+        self.assertAlmostEqual(result["clockWrap"], 0.0)
+        self.assertTrue(result["refusesDecreasingTime"])
+
+
 class ScenePageTests(unittest.TestCase):
     def test_every_scene_page_resolves_its_three_import_map(self) -> None:
         pages = sorted(SCENES.glob("*.html"))
@@ -265,7 +342,10 @@ class ScenePageTests(unittest.TestCase):
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
         figures = re.findall(r"<figure[^>]*\bdata-scene-result\b[^>]*>", html)
         self.assertTrue(figures)
-        routes = {"stability-modes": "/api/v1/combustion-stability"}
+        routes = {
+            "stability-modes": "/api/v1/combustion-stability",
+            "blowdown-tank": "/api/v1/transient/blowdown",
+        }
         for figure in figures:
             name = re.search(r'data-scene="([\w-]+)"', figure).group(1)
             with self.subTest(scene=name):
