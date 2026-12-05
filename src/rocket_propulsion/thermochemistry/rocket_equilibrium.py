@@ -36,7 +36,7 @@ from .equilibrium import (
     EquilibriumResult,
     LocalEquilibriumProvider,
 )
-from .species import get_reactant
+from .species import CondensedReactant, get_reactant
 
 
 @dataclass(frozen=True, slots=True)
@@ -495,12 +495,23 @@ def compare_nozzle_chemistry(
     """
 
     active_provider = provider or LocalEquilibriumProvider()
-    chamber = solve_combustion(
-        (CombustionStream.from_moles(reactants, temperature_k=reactant_temperature_k),),
-        pressure_pa=chamber_pressure_pa,
-        product_set="core",
-        provider=active_provider,
-    ).products
+    if any(isinstance(get_reactant(key), CondensedReactant) for key in reactants):
+        # Condensed reactants (O2(L), H2(L), RP-1) carry their own assigned enthalpy and are
+        # not gas streams, so the chamber is an HP problem, as in solve_rocket_performance.
+        chamber = active_provider.solve(
+            EquilibriumProblem.hp(
+                reactants,
+                pressure_pa=chamber_pressure_pa,
+                reactant_temperature_k=reactant_temperature_k,
+            )
+        )
+    else:
+        chamber = solve_combustion(
+            (CombustionStream.from_moles(reactants, temperature_k=reactant_temperature_k),),
+            pressure_pa=chamber_pressure_pa,
+            product_set="core",
+            provider=active_provider,
+        ).products
     frozen = calculate_ideal_nozzle(
         chamber_pressure_pa=chamber_pressure_pa,
         chamber_temperature_k=chamber.temperature_k,
