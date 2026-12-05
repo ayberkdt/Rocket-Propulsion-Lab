@@ -25,20 +25,21 @@
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=5" />
+    <link rel="stylesheet" href="/styles.css?v=7" />
     <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
          browser's six connections are busy with solves and routing waits for them. -->
-    <link rel="modulepreload" href="/shell.mjs?v=5" />
+    <link rel="modulepreload" href="/shell.mjs?v=6" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
+    <link rel="modulepreload" href="/scenes/library.mjs" />
     <script src="/app.js?v=4" defer></script>
     <script src="/visuals.js?v=4" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
-    <script type="module" src="/shell.mjs?v=5"></script>
+    <script type="module" src="/shell.mjs?v=6"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -50,6 +51,7 @@
           <span><strong>Rocket Propulsion Lab</strong><small>Thrust and flow workbench</small></span>
         </a>
         <div class="topbar-tools">
+          <a class="topbar-link" href="#library"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-rocket-stages"></use></svg>3D Library</a>
           <span class="status-pill" id="engine-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span>Checking solver…</span></span>
           <label class="theme-picker"><span>Theme</span><select id="theme-select" aria-label="Color theme"></select></label>
         </div>
@@ -2633,6 +2635,55 @@
               </div>
             </div>
           </div>
+        </section>
+        <section class="view" id="library" aria-labelledby="h-library" hidden>
+          <header class="module-heading">
+            <svg class="icon module-icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-rocket-stages"></use></svg>
+            <div>
+              <p class="eyebrow">3D Library</p>
+              <h2 id="h-library">Rocket hardware and flow in 3D</h2>
+              <p class="module-lede">Explainer scenes: drag to orbit, scroll to zoom. They are schematic and not computed by this workbench; the calculators draw their own 3D views from your results.</p>
+            </div>
+          </header>
+          <figure class="library-viewer" id="library-viewer">
+            <div class="scene-frame library-frame" aria-busy="true"></div>
+            <figcaption><span id="library-caption">Nozzle flow</span> · <a id="library-open" href="/vendor/sunumatik/presets/roket_lule_akis_3b/index.html" target="_blank" rel="noopener">Open full page</a></figcaption>
+          </figure>
+          <div class="library-groups">
+            <section class="library-group" aria-label="Nozzles and plumes">
+              <h3>Nozzles and plumes</h3>
+              <ul>
+                <li><button class="library-card" type="button" data-scene-page="roket_lule_akis_3b" aria-pressed="false"><strong>Nozzle flow</strong><small>Compression, throat, expansion and wall separation, with flow tracers and a Mach map.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_ileri_motor_3b" aria-pressed="false"><strong>Advanced nozzles</strong><small>Aerospike, dual-bell, expansion–deflection, extendible nozzle and rotating detonation engine, with an altitude slider.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_yakit_tane" aria-pressed="false"><strong>Propulsion types and plumes</strong><small>Solid, hybrid, electric and nuclear thermal propulsion with their exhaust plumes.</small></button></li>
+              </ul>
+            </section>
+            <section class="library-group" aria-label="Engines and parts">
+              <h3>Engines and parts</h3>
+              <ul>
+                <li><button class="library-card" type="button" data-scene-page="roket_motor_3b" aria-pressed="false"><strong>Real engines</strong><small>Merlin 1D and Raptor cutaways, engine cycles and regenerative cooling.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_parca_3b" aria-pressed="false"><strong>Engine parts</strong><small>Valves, regulator, injector, turbopump, igniter, gimbal and system layout.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_motor_kararsizlik" aria-pressed="false"><strong>Combustion instability</strong><small>Longitudinal, tangential and radial acoustic modes of a cylindrical chamber.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_motor_hava_solumali" aria-pressed="false"><strong>Air-breathing engines</strong><small>Precooled combined cycle, turbojet, ramjet, scramjet and rocket, as 2D cross-sections.</small></button></li>
+              </ul>
+            </section>
+            <section class="library-group" aria-label="Tanks and solid motors">
+              <h3>Tanks and solid motors</h3>
+              <ul>
+                <li><button class="library-card" type="button" data-scene-page="roket_tank_3b" aria-pressed="false"><strong>Tanks and feed systems</strong><small>Blowdown, common bulkhead, plumbing and RCS.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_kati_3b" aria-pressed="false"><strong>Solid rocket motor</strong><small>Grain geometry, burn-back, case, segments and igniter.</small></button></li>
+              </ul>
+            </section>
+            <section class="library-group" aria-label="Vehicles and propellants">
+              <h3>Vehicles and propellants</h3>
+              <ul>
+                <li><button class="library-card" type="button" data-scene-page="roket_arac_3b" aria-pressed="false"><strong>Launch vehicles</strong><small>Saturn V, Falcon 9, Soyuz and the Starship catch.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="rocket_anatomy" aria-pressed="false"><strong>Rocket anatomy</strong><small>A two-stage kerosene/LOX launcher split into fairing, payload, upper stage, tanks and engine section.</small></button></li>
+                <li><button class="library-card" type="button" data-scene-page="roket_yakit_atlas" aria-pressed="false"><strong>Liquid propellants</strong><small>Atlas of cryogenic, hypergolic and monopropellant combinations.</small></button></li>
+              </ul>
+            </section>
+          </div>
+          <p class="library-credit">Scenes: Sunumatik rocket presets by the same author, vendored with SHA-256 provenance (<code>vendor/sunumatik/PROVENANCE.json</code>); rendering: three.js r184 (MIT).</p>
         </section>
       </main>
     </div>

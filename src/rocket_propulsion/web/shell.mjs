@@ -5,10 +5,11 @@
    Sunumatik presets (vendor/sunumatik, provenance: PROVENANCE.json):
      · pano-odak.mjs — click/keyboard behaviour of role=tab tabs (odakKur)
      · palettes.json + palette-library.css — theme picker
-   3D figures (figure[data-scene]) are mounted by scenes/host.mjs.            */
+   3D figures (figure[data-scene]) are mounted by scenes/host.mjs, the 3D Library by scenes/library.mjs. */
 
 import { odakKur } from "/vendor/sunumatik/pano-odak.mjs";
 import { mountScenes } from "/scenes/host.mjs";
+import { mountLibrary } from "/scenes/library.mjs";
 
 const STORAGE = { palette: "rplab.palette", view: "rplab.view" };
 const DEFAULT_VIEW = "genel-bakis";
@@ -314,6 +315,7 @@ buildPaneTabs();
 buildChartTabs();
 odakKur();
 mountScenes();
+mountLibrary();
 buildThemePicker();
 checkEngine();
 setInterval(checkEngine, 30000);

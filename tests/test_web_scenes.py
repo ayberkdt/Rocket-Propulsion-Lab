@@ -152,6 +152,18 @@ class ScenePageTests(unittest.TestCase):
             with self.subTest(form=form):
                 self.assertIn(f'id="{form}"', html)
 
+    def test_every_library_card_opens_a_served_scene_page(self) -> None:
+        html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
+        slugs = re.findall(r'data-scene-page="([\w-]+)"', html)
+        self.assertEqual(len(slugs), len(set(slugs)), "a scene is listed twice")
+        self.assertGreaterEqual(len(slugs), 12)
+        for slug in slugs:
+            with self.subTest(scene=slug):
+                self.assertIsNotNone(
+                    resolve_web_asset(f"/vendor/sunumatik/presets/{slug}/index.html")
+                )
+        self.assertIn('href="#library"', html)
+
 
 if __name__ == "__main__":
     unittest.main()
