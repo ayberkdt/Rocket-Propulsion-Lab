@@ -18,6 +18,7 @@ from pathlib import Path
 from rocket_propulsion.api.combustion_dynamics_routes import combustion_stability_route
 from rocket_propulsion.api.routes import calculate_nozzle_contour_route
 from rocket_propulsion.api.server import WEB_ROOT, resolve_web_asset
+from rocket_propulsion.api.thermal_routes import regen_chamber_route
 from rocket_propulsion.api.transient_routes import simulate_blowdown_route
 
 SCENES = WEB_ROOT / "scenes"
@@ -301,6 +302,74 @@ class BlowdownAdapterTests(unittest.TestCase):
         self.assertTrue(result["refusesDecreasingTime"])
 
 
+# Same defaults as the regen form (index.html) and scenes/regen-wall.mjs DEFAULTS.
+REGEN_REQUEST = {
+    "propellant_pair": "LOX_CH4",
+    "coolant": "methane",
+    "chamber_pressure_pa": "7000000",
+    "channel_count": "100",
+    "wall_material": "grcop-84",
+}
+
+REGEN_CHECK = r"""
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const [adapterPath, dataPath, channels] = process.argv.slice(2);
+const A = await import(pathToFileURL(adapterPath));
+const data = JSON.parse(readFileSync(dataPath, "utf8"));
+const wall = A.wallFromResult(data, channels);
+const atStations = wall.contour.map(([, y]) => A.hotWallAt(wall, y));
+const refuses = (bad) => { try { A.wallFromResult(bad, channels); return false; } catch { return true; } };
+console.log(JSON.stringify({
+  ...wall, atStations,
+  between: A.hotWallAt(wall, (wall.contour[0][1] + wall.contour[1][1]) / 2),
+  refusesDecreasingX: refuses({ ...data, stations: [...data.stations].reverse() }),
+  refusesNoChannels: (() => { try { A.wallFromResult(data, "0"); return false; } catch { return true; } })(),
+  angles: [A.sliceAngle(100), A.sliceAngle(24), A.sliceAngle(400)],
+}));
+"""
+
+
+@unittest.skipIf(shutil.which("node") is None, "Node.js is not installed")
+class RegenAdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.data = regen_chamber_route(dict(REGEN_REQUEST))
+        cls.result = run_node_check(REGEN_CHECK, "regen-adapter.mjs", cls.data, REGEN_REQUEST["channel_count"])
+
+    def test_contour_is_the_api_stations(self) -> None:
+        stations, result = self.data["stations"], self.result
+        self.assertEqual(len(result["contour"]), len(stations))
+        x0 = stations[0]["x_m"]
+        for (radius, y), station in zip(result["contour"], stations):
+            self.assertEqual(radius, station["radius_m"])
+            self.assertAlmostEqual(y, -(station["x_m"] - x0))
+        radii = [s["radius_m"] for s in stations]
+        self.assertEqual(result["throat"], radii.index(min(radii)))
+
+    def test_channel_geometry_is_the_solved_case(self) -> None:
+        throat, result = self.data["stations"][self.result["throat"]], self.result
+        self.assertEqual(result["N"], int(REGEN_REQUEST["channel_count"]))
+        self.assertEqual(result["width"], throat["channel_width_m"])
+        self.assertEqual(result["height"], throat["channel_height_m"])
+        self.assertEqual(result["wall"], throat["hot_wall_thickness_m"])
+
+    def test_gas_face_temperature_is_the_api_hot_wall(self) -> None:
+        stations, result = self.data["stations"], self.result
+        for value, station in zip(result["atStations"], stations):
+            self.assertAlmostEqual(value, station["hot_wall_temperature_k"])
+        low, high = sorted(s["hot_wall_temperature_k"] for s in stations[:2])
+        self.assertTrue(low <= result["between"] <= high)
+        self.assertEqual(stations[result["hottest"]]["hot_wall_temperature_k"], self.data["maximum_hot_wall_temperature_k"])
+        self.assertEqual(result["limit"], self.data["wall_limit_temperature_k"])
+
+    def test_refuses_bad_input_and_keeps_a_readable_slice(self) -> None:
+        self.assertTrue(self.result["refusesDecreasingX"])
+        self.assertTrue(self.result["refusesNoChannels"])
+        pi = 3.141592653589793
+        self.assertEqual(self.result["angles"], [pi / 3, pi / 2, pi / 3])   # ≥ 6 channel pitches, 60–90°
+
+
 class ScenePageTests(unittest.TestCase):
     def test_every_scene_page_resolves_its_three_import_map(self) -> None:
         pages = sorted(SCENES.glob("*.html"))
@@ -345,6 +414,7 @@ class ScenePageTests(unittest.TestCase):
         routes = {
             "stability-modes": "/api/v1/combustion-stability",
             "blowdown-tank": "/api/v1/transient/blowdown",
+            "regen-wall": "/api/v1/regen-chamber",
         }
         for figure in figures:
             name = re.search(r'data-scene="([\w-]+)"', figure).group(1)

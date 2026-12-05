@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D cooled wall · Rocket Propulsion Lab</title>
+    <script type="importmap">{ "imports": { "three": "../vendor/sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main class="scene" id="scene" aria-busy="true" aria-label="3D slice of this chamber's regeneratively cooled wall">
+      <div class="scene-card scene-legend">
+        <p class="scene-title">3D cooled wall · this case</p>
+        <p class="scene-readout" id="readout" aria-live="polite">Loading…</p>
+        <p class="scene-detail" id="detail"></p>
+        <dl class="scene-sources">
+          <div><dt>Computed</dt><dd>contour, hot-wall temperature, heat flux and coolant temperature per station (<code>/api/v1/regen-chamber</code>); channel count, width, height and hot-wall thickness of the solved case</dd></div>
+          <div><dt>Modelled</dt><dd>gas-face colour linear between stations; coolant in reverse flow, nozzle end to injector, as solved</dd></div>
+          <div><dt>Schematic</dt><dd>a slice of the wall with its layers drawn 3× thick, jacket and manifolds, coolant tracer speed</dd></div>
+        </dl>
+        <p class="scene-sources-short"><b>Computed</b> contour, T<sub>hot wall</sub>, q, channels · <b>Modelled</b> colour between stations · <b>Schematic</b> layers 3× thick</p>
+      </div>
+      <div class="scene-card scene-scale" aria-label="Colour: hot-wall temperature, log scale">
+        <span>Hot-wall temperature (K)</span>
+        <div class="scale-bar" id="scale-bar"></div>
+        <div class="scale-ticks" id="scale-ticks"></div>
+      </div>
+      <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause coolant</button>
+    </main>
+    <script type="module" src="./regen-wall.mjs"></script>
+  </body>
+</html>
