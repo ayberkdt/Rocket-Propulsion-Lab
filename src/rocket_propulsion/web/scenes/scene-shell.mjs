@@ -77,7 +77,8 @@ export function frameBox(S, object, dir, { margin = 1.25, shift = 0.08 } = {}) {
 /**
  * Runs a scene page.
  *   build(params, result)  builds the scene for one solved case (may be async); returns nothing
- *   solve(params)          standalone only: {result} for the URL's case (calls the workbench route)
+ *   solve(params)          standalone only: {params, result} for the URL's case (calls the workbench route);
+ *                          params are the ones it solved with (URL over the page defaults), passed to build
  *   step(time)             advances the animation to scene time `time` (s)
  *   reframe()              re-fits the camera after a resize (while the user has not orbited)
  *   motionLabel            the pause button's noun ("Pause modes" / "Resume modes")
@@ -143,7 +144,7 @@ export function runScene({ S, root, build, solve, step, reframe, motionLabel = "
   } else {
     $("readout").textContent = "Solving this case…";
     solve(params)
-      .then(({ result }) => rebuild(params, result))
+      .then((solved) => rebuild(solved.params ?? params, solved.result))
       .catch((error) => fail(`The view could not be built: ${error.message}`));
   }
   return {

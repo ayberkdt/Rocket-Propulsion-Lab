@@ -62,7 +62,7 @@ function step(displayTime) {
 
 const shell = runScene({
   S, root, build, step, reframe: frameCamera, motionLabel: "burn",
-  solve: async (params) => ({ result: await postJson("/api/v1/transient/blowdown", { ...DEFAULTS, ...params }) }),
+  solve: async (url) => { const params = { ...DEFAULTS, ...url }; return { params, result: await postJson("/api/v1/transient/blowdown", params) }; },
 });
 // Handle for checks and media capture.
 window.__blowdownTank = { S, root, tank: () => tank, stateAt: (t) => tank && stateAt(tank, t), still: shell.still, status: shell.status };

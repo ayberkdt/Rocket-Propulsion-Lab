@@ -167,7 +167,7 @@ function build(params, result) {
 
 const shell = runScene({
   S, root, build, reframe: frameCamera, motionLabel: "modes",
-  solve: async (params) => ({ result: await postJson("/api/v1/combustion-stability", { ...DEFAULTS, ...params }) }),
+  solve: async (url) => { const params = { ...DEFAULTS, ...url }; return { params, result: await postJson("/api/v1/combustion-stability", params) }; },
   step: (time) => paint(2 * Math.PI * VISUAL_HZ * (O.DISA ? (O.t ?? 0.1) : time)),
 });
 // Handle for checks and media capture.
