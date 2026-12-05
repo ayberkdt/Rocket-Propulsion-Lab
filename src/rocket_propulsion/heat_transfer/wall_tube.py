@@ -256,6 +256,8 @@ def solve_wall_tube(
         raise InputError("Choose one tube thermal boundary condition.", field="boundary")
 
     perimeter = pi * diameter
+    if perimeter * diameter == 0.0:
+        raise DomainError("The tube diameter is too small for a finite flow area.", field="inner_diameter_m")
     mass_flux = 4.0 * flow / (perimeter * diameter)
     isobar = wall_fluid_isobar(fluid, inlet_pressure_pa)
     props = isobar.at_temperature(tin)

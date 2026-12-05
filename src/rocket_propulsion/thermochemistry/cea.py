@@ -21,7 +21,7 @@ from pathlib import Path
 from textwrap import fill
 from typing import Literal, cast
 
-from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
+from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import (
     ConvergenceError,
     DomainError,
@@ -364,7 +364,7 @@ def _reactant_energy(
             ):
                 return None
             enthalpy = species.properties(temperature).enthalpy_molar_j_mol
-        energy = enthalpy - MOLAR_GAS_CONSTANT_J_MOL_K * temperature if internal else enthalpy
+        energy = enthalpy - NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K * temperature if internal else enthalpy
         energies.append(item.moles * energy)
     return fsum(energies)
 
@@ -387,7 +387,7 @@ def _equilibrium_reactant_line(
             assert temperature is not None
             energy = ("h", enthalpy)
             if kind == "uv":
-                energy = ("u", enthalpy - MOLAR_GAS_CONSTANT_J_MOL_K * temperature)
+                energy = ("u", enthalpy - NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K * temperature)
         if item.inline_formula or enthalpy is not None:
             formula = species.formula
             if kind in {"hp", "uv"} and enthalpy is None:
@@ -527,7 +527,7 @@ def render_cea_equilibrium_input(
             if not isfinite(target):
                 raise DomainError(f"{field} must be finite.", field=field)
             target_over_r = (target / _reactant_mass(problem, catalog)) / (
-                MOLAR_GAS_CONSTANT_J_MOL_K * 1000.0
+                NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K * 1000.0
             )
             if not isfinite(target_over_r):
                 raise DomainError(f"{field} cannot be represented in CEA units.", field=field)
@@ -912,7 +912,7 @@ def _state_closure(
     volume = mass / row["rho"]
     enthalpy = row["h"] * 1000.0 * mass
     internal_energy = row["u"] * 1000.0 * mass
-    thermal_energy = moles * MOLAR_GAS_CONSTANT_J_MOL_K * temperature
+    thermal_energy = moles * NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K * temperature
     if any(
         not isfinite(value) or value <= 0
         for value in (pressure, volume, thermal_energy, pressure * volume)
@@ -1084,7 +1084,7 @@ class CeaEquilibriumProvider:
                 code="cea_invalid_property",
             )
         total_moles = total_mass / molecular_mass
-        gas_constant = MOLAR_GAS_CONSTANT_J_MOL_K / molecular_mass
+        gas_constant = NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K / molecular_mass
         cp = row["cp"] * 1000.0
         response = _cea_response(row, artifact.output_text, gas_constant)
         cv = cp - gas_constant if response is None else response.cv_equilibrium_j_kg_k

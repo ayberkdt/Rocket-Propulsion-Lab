@@ -515,13 +515,17 @@ class LocalEquilibriumProvider:
         if assigned is None:
             if kind in {"SP", "SV"}:
                 raise InputError("SP and SV require an explicit total entropy.", field=field)
-            temperature = _required_positive(
-                problem.reactant_temperature_k, "reactant_temperature_k"
-            )
+            # Condensed reactants carry their own storage-state enthalpy; only
+            # gas reactants need the reactant temperature.
+            records = [(item, get_reactant(item.species)) for item in problem.reactants]
+            temperature = 0.0
+            if not all(isinstance(species, CondensedReactant) for _, species in records):
+                temperature = _required_positive(
+                    problem.reactant_temperature_k, "reactant_temperature_k"
+                )
             offset = UNIVERSAL_GAS_CONSTANT_J_MOL_K * temperature if kind == "UV" else 0.0
             terms = []
-            for item in problem.reactants:
-                species = get_reactant(item.species)
+            for item, species in records:
                 if isinstance(species, CondensedReactant):
                     value = species.enthalpy_j_mol
                 else:

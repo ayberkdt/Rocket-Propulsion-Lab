@@ -86,6 +86,10 @@ def solve_laminar_wall_layer(
     tol = real(tolerance, "tolerance")
     if x <= 0.0 or speed <= 0.0 or lo <= 0.0 or hi <= lo:
         raise InputError("Wall distance, edge velocity and ordered temperature bounds must be positive.")
+    if speed * speed == 0.0:
+        # The skin-friction and Richardson scales divide by speed**2.
+        raise DomainError("The edge velocity is too small for a finite dynamic pressure.",
+                          field="edge_velocity_m_s")
     if not (lo <= t_edge <= hi and lo <= t_wall <= hi):
         raise DomainError("Wall and edge temperatures must be inside the property bounds.", field="temperature_k")
     if not 25 <= count <= 2049 or not 1e-9 <= tol <= 1e-3:

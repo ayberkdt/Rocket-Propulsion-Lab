@@ -12,7 +12,8 @@ import textwrap
 from rocket_propulsion.api import transient_routes as transient
 
 NUMBER_READERS = frozenset({'_number', '_optional_number', '_positive', '_integer',
-                            '_bounded_integer', '_tolerance', '_optional_number_or'})
+                            '_bounded_integer', '_tolerance', '_optional_number_or',
+                            '_required_number'})
 INTEGER_READERS = frozenset({'_study_request_integer'})
 OTHER_READERS = frozenset({'_boolean', '_flag', '_catalog_key', '_text', '_numbers',
                           '_items', '_objects', '_object'})
