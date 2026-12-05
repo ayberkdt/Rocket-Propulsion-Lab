@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 import subprocess
 import sys
@@ -124,6 +125,23 @@ class VendoredPresetTests(unittest.TestCase):
         header = (VENDOR / "presets/moon_advanced/vendor/three.core.min.js").read_text(
             encoding="utf-8")[:200]
         self.assertIn("SPDX-License-Identifier: MIT", header)
+
+    def test_shell_module_graph_resolves(self) -> None:
+        # One missing static import (pano-odak.mjs -> page-about.mjs) stops the whole shell
+        # module: no routing, tabs, theme or solver status. Walk the graph from shell.mjs.
+        pattern = re.compile(r"""(?:\bimport|\bfrom)\s*['"]([^'"]+\.mjs)['"]""")
+        pending, seen = ["/shell.mjs"], set()
+        while pending:
+            url = pending.pop()
+            if url in seen:
+                continue
+            seen.add(url)
+            path = resolve_web_asset(url)
+            self.assertIsNotNone(path, f"{url} is imported but not served")
+            for target in pattern.findall(path.read_text(encoding="utf-8")):
+                pending.append(target if target.startswith("/") else
+                               posixpath.normpath(posixpath.join(posixpath.dirname(url), target)))
+        self.assertIn("/vendor/sunumatik/page-about.mjs", seen)
 
     def test_every_icon_used_by_the_shell_is_in_the_sprite(self) -> None:
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")

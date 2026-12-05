@@ -469,8 +469,8 @@ def _term_values(source):
     """
     _force, _impulse, _flow, changes = _ledgers(source)
     physical = source.operating_basis == 'fixed-pressure-area'
-    labels = ('Yanma / c*', 'Deşarj / debi' if physical else 'Deşarj adlı eski performans çarpanı',
-              'Sınır tabakası', 'Iraksama')
+    labels = ('Combustion / c*', 'Discharge / mass flow' if physical else 'Legacy "discharge" performance multiplier',
+              'Boundary layer', 'Divergence')
     meanings = (('intrinsic thermochemical cstar ratio; excludes mass-flow discharge correction',
                  'actual/reference gas-state mass-flow discharge coefficient',
                  'net thrust-coefficient viscous factor', 'net thrust-coefficient divergence factor') if physical else

@@ -3,392 +3,392 @@
  "palettes": [
   {
    "id": "midnight-tangerine",
-   "ad": "Gece Laciverti / Yanık Mandalina",
+   "name": "Midnight Navy / Burnt Tangerine",
    "dark": true,
    "canvas": "#1E223D",
    "accent": "#F54F1F"
   },
   {
    "id": "graphite-ember",
-   "ad": "Grafit / Kor Bakırı",
+   "name": "Graphite / Ember Copper",
    "dark": true,
    "canvas": "#141519",
    "accent": "#E8804A"
   },
   {
    "id": "obsidian-champagne",
-   "ad": "Obsidyen / Şampanya Altını",
+   "name": "Obsidian / Champagne Gold",
    "dark": true,
    "canvas": "#0F1013",
    "accent": "#D3B26A"
   },
   {
    "id": "verdigris-slate",
-   "ad": "Arduvaz Çamı / Bakır Pası",
+   "name": "Slate Pine / Verdigris",
    "dark": true,
    "canvas": "#152020",
    "accent": "#5FBFAE"
   },
   {
    "id": "ultraviolet-chartreuse",
-   "ad": "Morötesi / Şartrös Sinyali",
+   "name": "Ultraviolet / Chartreuse Signal",
    "dark": true,
    "canvas": "#14101E",
    "accent": "#C9DE4C"
   },
   {
    "id": "cerulean-vermilion",
-   "ad": "Gök Mavisi / Zincifre Alanı",
+   "name": "Cerulean / Vermilion Field",
    "dark": false,
    "canvas": "#F4F1EA",
    "accent": "#C4401F"
   },
   {
    "id": "prussian-amber",
-   "ad": "Prusya Derinliği / Kehribar İşaret",
+   "name": "Prussian Depth / Amber Beacon",
    "dark": true,
    "canvas": "#0E1B26",
    "accent": "#E8A33D"
   },
   {
    "id": "magma-basalt",
-   "ad": "Magma / Bazalt Alanı",
+   "name": "Magma / Basalt Field",
    "dark": true,
    "canvas": "#131013",
    "accent": "#E85D3A"
   },
   {
    "id": "aurora-polar",
-   "ad": "Kutup Gecesi / Kutup Işığı Yeşili",
+   "name": "Polar Night / Aurora Green",
    "dark": true,
    "canvas": "#0C1418",
    "accent": "#55E0A8"
   },
   {
    "id": "heliograph",
-   "ad": "Heliograf Kömürü / Üçlü",
+   "name": "Heliograph Charcoal / Triad",
    "dark": true,
    "canvas": "#17181C",
    "accent": "#E8B84A"
   },
   {
    "id": "royal-saffron",
-   "ad": "Kraliyet Çividi / Safran",
+   "name": "Royal Indigo / Saffron",
    "dark": false,
    "canvas": "#F5F1E8",
    "accent": "#D98A1F"
   },
   {
    "id": "ionosphere",
-   "ad": "İyonosfer Camgöbeği / Derin Alan",
+   "name": "Ionosphere Cyan / Deep Field",
    "dark": true,
    "canvas": "#0A1418",
    "accent": "#3FC6E8"
   },
   {
    "id": "butter-green",
-   "ad": "Tereyağı / Koyu Yeşil — açık",
+   "name": "Butter / Deep Green — light",
    "dark": false,
    "canvas": "#FFEFB3",
    "accent": "#013E37"
   },
   {
    "id": "butter-green-dark",
-   "ad": "Tereyağı / Koyu Yeşil — koyu",
+   "name": "Butter / Deep Green — dark",
    "dark": true,
    "canvas": "#013E37",
    "accent": "#FFEFB3"
   },
   {
    "id": "vanilla-cherry",
-   "ad": "Krem Vanilya / Vişneli Kola — açık",
+   "name": "Cream Vanilla / Cherry Cola — light",
    "dark": false,
    "canvas": "#EFE6DD",
    "accent": "#9A0002"
   },
   {
    "id": "vanilla-cherry-dark",
-   "ad": "Krem Vanilya / Vişneli Kola — koyu",
+   "name": "Cream Vanilla / Cherry Cola — dark",
    "dark": true,
    "canvas": "#9A0002",
    "accent": "#EFE6DD"
   },
   {
    "id": "aureolin-bistre",
-   "ad": "Oryolin Sarısı / Bister — açık",
+   "name": "Aureolin / Bistre — light",
    "dark": false,
    "canvas": "#FBE311",
    "accent": "#261606"
   },
   {
    "id": "aureolin-bistre-dark",
-   "ad": "Oryolin Sarısı / Bister — koyu",
+   "name": "Aureolin / Bistre — dark",
    "dark": true,
    "canvas": "#261606",
    "accent": "#FBE311"
   },
   {
    "id": "lime-vermilion",
-   "ad": "Misket Yeşili / Canlı Kırmızı — açık",
+   "name": "Lime Green / Vibrant Red — light",
    "dark": false,
    "canvas": "#D3F00A",
    "accent": "#F9100C"
   },
   {
    "id": "lime-vermilion-dark",
-   "ad": "Misket Yeşili / Canlı Kırmızı — koyu",
+   "name": "Lime Green / Vibrant Red — dark",
    "dark": false,
    "canvas": "#F9100C",
    "accent": "#D3F00A"
   },
   {
    "id": "violet-imperial",
-   "ad": "Menekşe / İmparatorluk Kırmızısı — açık",
+   "name": "Violet / Imperial Red — light",
    "dark": false,
    "canvas": "#F15153",
    "accent": "#321847"
   },
   {
    "id": "violet-imperial-dark",
-   "ad": "Menekşe / İmparatorluk Kırmızısı — koyu",
+   "name": "Violet / Imperial Red — dark",
    "dark": true,
    "canvas": "#321847",
    "accent": "#F15153"
   },
   {
    "id": "aurora-boreal",
-   "ad": "Kutup Işığı / Kutup Gecesi — açık",
+   "name": "Aurora / Polar Night — light",
    "dark": false,
    "canvas": "#3FD98A",
    "accent": "#06202B"
   },
   {
    "id": "aurora-boreal-dark",
-   "ad": "Kutup Işığı / Kutup Gecesi — koyu",
+   "name": "Aurora / Polar Night — dark",
    "dark": true,
    "canvas": "#06202B",
    "accent": "#3FD98A"
   },
   {
    "id": "neptune-methane",
-   "ad": "Neptün Metanı / Derin Mavi — açık",
+   "name": "Neptune Methane / Deep Blue — light",
    "dark": false,
    "canvas": "#8FD9E8",
    "accent": "#0D2C4E"
   },
   {
    "id": "neptune-methane-dark",
-   "ad": "Neptün Metanı / Derin Mavi — koyu",
+   "name": "Neptune Methane / Deep Blue — dark",
    "dark": true,
    "canvas": "#0D2C4E",
    "accent": "#8FD9E8"
   },
   {
    "id": "eclipse-corona",
-   "ad": "Tutulma / Korona İncisi — açık",
+   "name": "Eclipse / Corona Pearl — light",
    "dark": false,
    "canvas": "#F2E8DC",
    "accent": "#171226"
   },
   {
    "id": "eclipse-corona-dark",
-   "ad": "Tutulma / Korona İncisi — koyu",
+   "name": "Eclipse / Corona Pearl — dark",
    "dark": true,
    "canvas": "#171226",
    "accent": "#F2E8DC"
   },
   {
    "id": "geoid-anomaly",
-   "ad": "Jeoit Anomalisi / Harita Kâğıdı — açık",
+   "name": "Geoid Anomaly / Chart Paper — light",
    "dark": false,
    "canvas": "#EDF1F2",
    "accent": "#0B2E3B"
   },
   {
    "id": "geoid-anomaly-dark",
-   "ad": "Jeoit Anomalisi / Harita Kâğıdı — koyu",
+   "name": "Geoid Anomaly / Chart Paper — dark",
    "dark": true,
    "canvas": "#0B2E3B",
    "accent": "#EDF1F2"
   },
   {
    "id": "graticule-slate",
-   "ad": "Izgara Arduvazı / Elipsoit Kehribarı — açık",
+   "name": "Graticule Slate / Ellipsoid Amber — light",
    "dark": false,
    "canvas": "#9FC4D4",
    "accent": "#16222E"
   },
   {
    "id": "graticule-slate-dark",
-   "ad": "Izgara Arduvazı / Elipsoit Kehribarı — koyu",
+   "name": "Graticule Slate / Ellipsoid Amber — dark",
    "dark": true,
    "canvas": "#16222E",
    "accent": "#9FC4D4"
   },
   {
    "id": "wada-isabella-cinnamon",
-   "ad": "İsabella Kumu / Tarçın",
+   "name": "Isabella Sand / Cinnamon",
    "dark": false,
    "canvas": "#F7EEDC",
    "accent": "#A65A2E"
   },
   {
    "id": "wada-isabella-cinnamon-dark",
-   "ad": "İsabella Kumu / Tarçın — koyu",
+   "name": "Isabella Sand / Cinnamon — dark",
    "dark": true,
    "canvas": "#231A14",
    "accent": "#EEB480"
   },
   {
    "id": "wada-ivory-glaucous",
-   "ad": "Fildişi / Yeşil Mavi",
+   "name": "Ivory Buff / Green Blue",
    "dark": false,
    "canvas": "#F4ECDA",
    "accent": "#0A7A80"
   },
   {
    "id": "wada-ivory-glaucous-dark",
-   "ad": "Fildişi / Yeşil Mavi — koyu",
+   "name": "Ivory Buff / Green Blue — dark",
    "dark": true,
    "canvas": "#0E2629",
    "accent": "#5FC3C6"
   },
   {
    "id": "wada-salvia-indigo",
-   "ad": "Adaçayı Mavisi / Derin Çivit",
+   "name": "Salvia Blue / Deep Indigo",
    "dark": false,
    "canvas": "#EEF1F6",
    "accent": "#34508A"
   },
   {
    "id": "wada-salvia-indigo-dark",
-   "ad": "Adaçayı Mavisi / Derin Çivit — koyu",
+   "name": "Salvia Blue / Deep Indigo — dark",
    "dark": true,
    "canvas": "#0B1530",
    "accent": "#A9BEDA"
   },
   {
    "id": "wada-hermosa-cerulean",
-   "ad": "Hermosa Pembesi / Gök Mavisi",
+   "name": "Hermosa Pink / Cerulean",
    "dark": false,
    "canvas": "#FAEEF0",
    "accent": "#00717F"
   },
   {
    "id": "wada-hermosa-cerulean-dark",
-   "ad": "Hermosa Pembesi / Gök Mavisi — koyu",
+   "name": "Hermosa Pink / Cerulean — dark",
    "dark": true,
    "canvas": "#1E161B",
    "accent": "#F9C1CE"
   },
   {
    "id": "art-deco",
-   "ad": "Art Deco — Varak Altın / Siyah Lake",
+   "name": "Art Deco Gilt / Lacquer",
    "dark": true,
    "canvas": "#0E0D0B",
    "accent": "#D4AF37"
   },
   {
    "id": "dark-deco",
-   "ad": "Dark Deco — Gece Kırmızısı / Siyah Kâğıt",
+   "name": "Dark Deco Noir Red",
    "dark": true,
    "canvas": "#0B0807",
    "accent": "#D9452B"
   },
   {
    "id": "van-gogh",
-   "ad": "Van Gogh — Gece Mavisi / Krom Işığı",
+   "name": "Van Gogh Starry Night",
    "dark": true,
    "canvas": "#0F1D3A",
    "accent": "#F2C230"
   },
   {
    "id": "monet",
-   "ad": "Monet — Nilüfer Leylağı / Viridiyen",
+   "name": "Monet Nymphéas",
    "dark": false,
    "canvas": "#F1EEF4",
    "accent": "#2F7563"
   },
   {
    "id": "street-art",
-   "ad": "Street Art — Sprey Pembesi / Beton",
+   "name": "Street Art Spray",
    "dark": false,
    "canvas": "#E9E7E2",
    "accent": "#C2186F"
   },
   {
    "id": "bauhaus",
-   "ad": "Bauhaus — Ana Renkler / Krem Kâğıt",
+   "name": "Bauhaus Primary",
    "dark": false,
    "canvas": "#F2EBDD",
    "accent": "#C8102E"
   },
   {
    "id": "ukiyo-e",
-   "ad": "Ukiyo-e — Prusya Mavisi / Washi",
+   "name": "Ukiyo-e Prussian Blue",
    "dark": false,
    "canvas": "#EFE6D2",
    "accent": "#1D3F73"
   },
   {
    "id": "art-nouveau",
-   "ad": "Art Nouveau — Adaçayı / Terrakota",
+   "name": "Art Nouveau Whiplash",
    "dark": false,
    "canvas": "#F3ECDC",
    "accent": "#A3554A"
   },
   {
    "id": "pop-art",
-   "ad": "Pop Art — Baskı Kırmızısı / Kâğıt",
+   "name": "Pop Art Ben-Day",
    "dark": false,
    "canvas": "#FFFDF4",
    "accent": "#D90500"
   },
   {
    "id": "klimt-gold",
-   "ad": "Klimt — Altın Varak / Kömür",
+   "name": "Klimt Golden Phase",
    "dark": true,
    "canvas": "#14110B",
    "accent": "#C9A23A"
   },
   {
    "id": "klasik",
-   "ad": "Klasik — Pentelikon Mermeri / Pompei Kırmızısı",
+   "name": "Classical Marble",
    "dark": false,
    "canvas": "#F4F1EA",
    "accent": "#A33B2B"
   },
   {
    "id": "gotik",
-   "ad": "Gotik — Vitray / Alacakaranlık Taşı",
+   "name": "Gothic Stained Glass",
    "dark": true,
    "canvas": "#16141F",
    "accent": "#E8B83A"
   },
   {
    "id": "ronesans",
-   "ad": "Rönesans — Prato Yeşili / Kiremit",
+   "name": "Renaissance Florence",
    "dark": false,
    "canvas": "#F3EADA",
    "accent": "#3E6B4F"
   },
   {
    "id": "modern",
-   "ad": "Modern — Beyaz Sıva / Sinyal Kırmızısı",
+   "name": "Modern Curtain Wall",
    "dark": false,
    "canvas": "#F4F3EE",
    "accent": "#B83A2E"
   },
   {
    "id": "cagdas",
-   "ad": "Çağdaş — Parametrik Camgöbeği / Titanyum",
+   "name": "Contemporary Parametric",
    "dark": false,
    "canvas": "#EEF2F5",
    "accent": "#007A7A"
   },
   {
    "id": "synthwave",
-   "ad": "Synthwave — Neon Pembe / Gece Moru",
+   "name": "Synthwave Neon Grid",
    "dark": true,
    "canvas": "#140A26",
    "accent": "#FF3EA5"

@@ -1,19 +1,17 @@
-/* Uygulama kabuğu: görünüm yönlendirme, alt hesap ve grafik sekmeleri, tema,
-   hesap motoru durumu ve alan değişince yeniden hesap. Hesap ve çizim app.js'te
-   kalır; bu modül yalnız sunuşu düzenler ve formları yeniden gönderir.
+/* Application shell: view routing, sub-calculator and chart tabs, theme,
+   solver status and re-solve on field change. Calculation and drawing stay in
+   app.js; this module only arranges the presentation and resubmits forms.
 
-   Sunumatik presetleri (vendor/sunumatik, kaynak: PROVENANCE.json):
-     · pano-odak.mjs — role=tab sekmelerinin tıklama/klavye davranışı (odakKur)
-     · tr-bicim.mjs  — görüntülenen sayılarda Türkçe ondalık virgül
-     · palettes.json + palette-library.css — tema seçici                       */
+   Sunumatik presets (vendor/sunumatik, provenance: PROVENANCE.json):
+     · pano-odak.mjs — click/keyboard behaviour of role=tab tabs (odakKur)
+     · palettes.json + palette-library.css — theme picker                       */
 
 import { odakKur } from "/vendor/sunumatik/pano-odak.mjs";
-import "/vendor/sunumatik/tr-bicim.mjs";
 
 const STORAGE = { palette: "rplab.palette", view: "rplab.view" };
 const DEFAULT_VIEW = "genel-bakis";
 const AUTO_PALETTES = { light: "cerulean-vermilion", dark: "midnight-tangerine" };
-// Altı veri serili, datawiz palet_denetimi'nden 0 HATA ile geçen canlı paletler.
+// Live palettes with six data series that pass datawiz palet_denetimi with 0 errors.
 const RECOMMENDED = [
   "cerulean-vermilion", "midnight-tangerine",
   "royal-saffron", "heliograph",
@@ -22,7 +20,7 @@ const RECOMMENDED = [
 
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem(key, value); } catch { /* özel pencere */ } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private window */ } },
 };
 
 let tabSerial = 0;
@@ -64,11 +62,11 @@ function buildChartTabs() {
     figures.forEach((figure) => figure.classList.add("po-panel"));
     grid.dataset.tabbed = "true";
     buildTabList(grid, figures,
-      (figure) => figure.querySelector("figcaption")?.textContent.trim() || "Grafik", "chart-tabs");
+      (figure) => figure.querySelector("figcaption")?.textContent.trim() || "Chart", "chart-tabs");
   }
 }
 
-/* ── görünüm yönlendirme ───────────────────────────────────────────── */
+/* ── view routing ─────────────────────────────────────────────────── */
 
 const views = [...document.querySelectorAll("main > .view")];
 const navLinks = [...document.querySelectorAll(".side-nav a[href^='#']")];
@@ -149,27 +147,27 @@ function group(label, items) {
 }
 
 async function buildThemePicker() {
-  // ?palette=<id> (Sunumatik sayfa kabuğuyla aynı sözleşme) kayıtlı tercihi değiştirmeden uygulanır.
+// ?palette=<id> (same contract as the Sunumatik page shell) applies without changing the saved preference.
   const stored = new URLSearchParams(location.search).get("palette") || storage.get(STORAGE.palette) || "auto";
-  themeSelect.append(option("auto", "Sistemle aynı"));
+  themeSelect.append(option("auto", "Match system"));
   try {
     const response = await fetch("/vendor/sunumatik/palettes.json");
     const { palettes } = await response.json();
     paletteModes = new Map(palettes.map((palette) => [palette.id, palette.dark]));
     const byId = new Map(palettes.map((palette) => [palette.id, palette]));
-    const label = (palette) => `${palette.ad}${palette.dark && !/koyu/i.test(palette.ad) ? " — koyu" : ""}`;
+    const label = (palette) => `${palette.name}${palette.dark && !/dark/i.test(palette.name) ? " — dark" : ""}`;
     const recommended = RECOMMENDED.filter((id) => byId.has(id)).map((id) => option(id, label(byId.get(id))));
     const rest = palettes.filter((palette) => !RECOMMENDED.includes(palette.id))
-      .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+      .sort((a, b) => a.name.localeCompare(b.name, "en"));
     themeSelect.append(
-      group("Önerilen", recommended),
-      group("Açık paletler", rest.filter((palette) => !palette.dark).map((palette) => option(palette.id, label(palette)))),
-      group("Koyu paletler", rest.filter((palette) => palette.dark).map((palette) => option(palette.id, label(palette)))),
+      group("Recommended", recommended),
+      group("Light palettes", rest.filter((palette) => !palette.dark).map((palette) => option(palette.id, label(palette)))),
+      group("Dark palettes", rest.filter((palette) => palette.dark).map((palette) => option(palette.id, label(palette)))),
     );
   } catch {
-    /* palet listesi yüklenemezse otomatik tema yine çalışır */
+/* the automatic theme still works if the palette list fails to load */
   }
-  // Liste yüklenemese de istenen palet uygulanır (CSS bütün paletleri zaten taşır).
+// The requested palette is applied even if the list fails to load (the CSS carries every palette).
   if (stored !== "auto" && ![...themeSelect.options].some((item) => item.value === stored)) {
     themeSelect.append(option(stored, stored));
   }
@@ -196,16 +194,16 @@ async function checkEngine(retry = true) {
     const body = await response.json();
     if (!response.ok || body.status !== "ok") throw new Error("health");
     status.dataset.state = "ok";
-    label.textContent = `Hesap motoru hazır · v${body.version}`;
+    label.textContent = `Solver ready · v${body.version}`;
   } catch {
-    // Açılıştaki istek patlamasında tek bir bağlantı reddedilebilir: bir kez daha dene.
+// During the start-up burst one connection may be refused: try once more.
     if (retry) { setTimeout(() => checkEngine(false), 1500); return; }
     status.dataset.state = "bad";
-    label.textContent = "Sunucuya ulaşılamıyor — app.cmd ile yeniden başlatın";
+    label.textContent = "Server unreachable — restart with app.cmd";
   }
 }
 
-/* ── alan değişince yeniden hesap ──────────────────────────────────── */
+/* ── re-solve on field change ─────────────────────────────────────── */
 
 const AUTO_FORMS = "form.control-panel, form.catalog-controls";
 const timers = new WeakMap();
@@ -218,7 +216,7 @@ function scheduleRecalculation(form) {
   clearTimeout(timers.get(form));
   timers.set(form, setTimeout(() => {
     const button = form.querySelector("button[type='submit']");
-    // Önceki istek sürerken gönderme: yanıtlar sırasız gelip eski sonuç yeniyi ezmesin.
+// Do not submit while a request is in flight: out-of-order replies must not overwrite a newer result.
     if (button?.disabled) { scheduleRecalculation(form); return; }
     if (form.checkValidity()) form.requestSubmit();
   }, 250));
@@ -233,9 +231,9 @@ document.addEventListener("change", (event) => {
   if (form && event.target.type !== "file") scheduleRecalculation(form);
 });
 
-// app.js hesap başlarken form mesajını yalın "form-message" yapar, bitince success/error
-// ekler. Ağır hesaplar (tasarım dışı nozul, O/F taraması, kontur) 0,4–2 s sürer: bu
-// arada sonuçlar soluk ve aria-busy, bitince yeniden geçerli (Doherty göstergesi).
+// app.js sets the form message to a bare "form-message" when solving starts and adds success/error
+// when done. Heavy solves (off-design nozzle, O/F sweep, contour) take 0.4–2 s: meanwhile
+// results are dimmed and aria-busy, then valid again (Doherty indicator).
 new MutationObserver((records) => {
   for (const record of records) {
     const message = record.target;
@@ -250,7 +248,7 @@ new MutationObserver((records) => {
   }
 }).observe(document.querySelector("main"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 
-/* ── başlat ────────────────────────────────────────────────────────── */
+/* ── start ────────────────────────────────────────────────────────── */
 
 buildPaneTabs();
 buildChartTabs();

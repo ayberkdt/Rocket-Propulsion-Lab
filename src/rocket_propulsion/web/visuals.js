@@ -1,26 +1,26 @@
-/* Rocket Propulsion Lab — grafik etkileşimi ve ek görseller.
+/* Rocket Propulsion Lab — chart interaction and extra visuals.
  *
- * Bu katman hesap yapmaz: her sayı Python API'sinden gelir. Taramalar mevcut uçları
- * (normal-shock, oblique-shock, duct-flow, rocket-equation, nozzle-contour) farklı
- * girdilerle çağırır; tarayıcıda yalnız ölçekleme, sayma (histogram) ve çizim yapılır.
+ * This layer does not calculate: every number comes from the Python API. Sweeps call existing endpoints
+ * (normal-shock, oblique-shock, duct-flow, rocket-equation, nozzle-contour) with different
+ * inputs; the browser only scales, counts (histogram) and draws.
  *
  * Sunumatik desenleri (vendor/sunumatik, PROVENANCE.json):
- *   · chart-theme.css seri yuvaları (--color-data-N) ve kesik çizgi ikincil kodlaması
- *   · hover_effects "m-ipucu" (değer ipucu), "k-odak" (odak dışını soldurma),
- *     "k-kaldir" (kart kaldırma) — ölçüleri bu uygulamaya uyarlandı, ≤ 300 ms
- *   · grafik-cekirdek 1–2–2,5–5 tik kuralı (app.js axisTicks) ve tipografik eksi
- * Genel işlevler app.js'ten gelir: formatValue, svgElement, axisTicks, chartTick.     */
+ *   · chart-theme.css series slots (--color-data-N) and dash patterns as secondary encoding
+ *   · hover_effects "m-ipucu" (value tooltip), "k-odak" (fade the rest),
+ *     "k-kaldir" (card lift) — sizes adapted to this app, ≤ 300 ms
+ *   · grafik-cekirdek 1–2–2.5–5 tick rule (app.js axisTicks) and typographic minus
+ * Shared functions come from app.js: formatValue, svgElement, axisTicks, chartTick.     */
 
 (() => {
   const W = 720;
   const H = 280;
 
-  /* ── yardımcılar ───────────────────────────────────────────────────── */
+  /* ── helpers ──────────────────────────────────────────────────────── */
 
   const el = (tag, attributes = {}, text = "") => svgElement(tag, attributes, text);
   const fmt = (value) => formatValue(value, "value");
   // On-chart labels: four significant digits (datawiz: no excess digits); tooltips keep fmt.
-  const shortNumber = new Intl.NumberFormat("tr-TR", { maximumSignificantDigits: 4 });
+  const shortNumber = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4 });
   const short = (value) => shortNumber.format(value);
   const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 
@@ -31,7 +31,7 @@
       body: JSON.stringify(body),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "İstek başarısız."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Request failed."));
     return payload.data;
   }
 
@@ -90,7 +90,7 @@
     return { x: point.x, y: point.y };
   }
 
-  /* ── çizgi grafiklerinde imleç okuması ve seri vurgusu ─────────────── */
+  /* ── pointer read-out and series emphasis on line charts ──────────── */
 
   function legendNames(svg) {
     return [...(svg.closest("figure")?.querySelectorAll(".chart-legend span") || [])].map((s) => s.textContent);
@@ -131,7 +131,7 @@
     svg.addEventListener("pointerleave", () => { svg.querySelector(".chart-hover")?.remove(); hideTip(); });
   }
 
-  // k-odak: lejanttaki bir seri üzerine gelince diğerleri solar.
+  // k-odak: hovering a legend series fades the others.
   document.addEventListener("pointerover", (event) => {
     const item = event.target.closest?.(".chart-legend span");
     if (!item) return;
@@ -144,7 +144,7 @@
     if (item) item.closest("figure").querySelectorAll(".is-dimmed").forEach((line) => line.classList.remove("is-dimmed"));
   });
 
-  // Çubuk, nokta ve alan şeritleri: data-tip taşıyan her öğe ipucu verir.
+  // Bars, points and area bands: every element with data-tip shows a tooltip.
   document.addEventListener("pointermove", (event) => {
     const target = event.target.closest?.("[data-tip]");
     if (target && target.closest(".sci-chart")) showTip(target.dataset.tip, event.clientX, event.clientY);
@@ -153,7 +153,7 @@
     if (event.target.closest?.("[data-tip]")) hideTip();
   });
 
-  /* ── çözülen durum işaretçisi ──────────────────────────────────────── */
+  /* ── solved-state marker ─────────────────────────────────────────── */
 
   function setMarker(id, marker) {
     const svg = byId(id);
@@ -180,7 +180,7 @@
     svg.append(group);
   }
 
-  /* ── yeni çizimlerde efektler: beliriş + etkileşim + işaretçi ──────── */
+  /* ── effects on new drawings: reveal + interaction + marker ──────── */
 
   function decorate(svg) {
     if (svg.__chart) { bindLineHover(svg); drawMarker(svg); }
@@ -205,7 +205,7 @@
     touched.forEach(decorate);
   }).observe(document.querySelector("main"), { childList: true, subtree: true });
 
-  /* ── genel SVG çizim parçaları ─────────────────────────────────────── */
+  /* ── shared SVG drawing pieces ──────────────────────────────────── */
 
   function frame(svg) {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -303,14 +303,14 @@
     const plot = { left: 72, top: 16, width: W - 72 - 20, height: H - 16 - 48 };
     const xAxis = linearAxis(min, max);
     const yAxis = linearAxis(0, Math.max(...counts) * 1.08);
-    gridAndAxes(svg, plot, xAxis, yAxis, { xLabel, yLabel: "Örnek sayısı" });
+    gridAndAxes(svg, plot, xAxis, yAxis, { xLabel, yLabel: "Sample count" });
     counts.forEach((count, index) => {
       const x0 = plot.left + index / bins * plot.width;
       const h = count / yAxis.tick(1) * plot.height;
       svg.append(el("rect", {
         x: (x0 + 1).toFixed(1), y: (plot.top + plot.height - h).toFixed(1), width: Math.max(1, plot.width / bins - 2).toFixed(1), height: h.toFixed(1),
         class: "bar series-1", "data-series-slot": "1",
-        "data-tip": `<span class="tip-head">${fmt(min + index * width)} – ${fmt(min + (index + 1) * width)}</span><span class="tip-row">Örnek<b>${count}</b></span>`,
+        "data-tip": `<span class="tip-head">${fmt(min + index * width)} – ${fmt(min + (index + 1) * width)}</span><span class="tip-row">Sample<b>${count}</b></span>`,
       }));
     });
     for (const reference of references) {
@@ -374,7 +374,7 @@
         points: [[X(a.x_m), cy - R(a.radius_m)], [X(b.x_m), cy - R(b.radius_m)], [X(b.x_m), cy + R(b.radius_m)], [X(a.x_m), cy + R(a.radius_m)]]
           .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "),
         class: "field-strip",
-        // aynı renkte ince kontur: komşu şeritler arasında kenar yumuşatma çizgisi kalmasın
+      // thin outline in the same colour: no anti-aliasing seam between neighbouring bands
         style: `--strip: color-mix(in oklab, var(--ramp-seq-5, var(--color-accent)) ${share(mach)}%, var(--ramp-seq-2, var(--color-rule))); fill: var(--strip); stroke: var(--strip); stroke-width: 0.8`,
         "data-tip": `<span class="tip-head">x = ${fmt(a.x_m)} m</span><span class="tip-row">Mach<b>${fmt(mach)}</b></span><span class="tip-row">r<b>${fmt(a.radius_m)} m</b></span><span class="tip-row">p/p₀<b>${fmt(a.pressure_total_ratio)}</b></span>`,
       }));
@@ -386,12 +386,12 @@
       el("line", { x1: X(xMin), x2: X(xMax), y1: cy, y2: cy, class: "field-axis" }),
     );
     const throat = valid.reduce((best, s) => (s.radius_m < best.radius_m ? s : best));
-    svg.append(el("text", { x: X(throat.x_m), y: cy - R(throat.radius_m) - 8, "text-anchor": "middle", class: "field-label" }, "boğaz · M = 1"));
+    svg.append(el("text", { x: X(throat.x_m), y: cy - R(throat.radius_m) - 8, "text-anchor": "middle", class: "field-label" }, "throat · M = 1"));
     const exit = valid.at(-1);
     svg.append(el("text", { x: X(exit.x_m) + 8, y: cy + 4, class: "field-label" }, `Mₑ = ${fmt(exit.mach)}`));
-    // renk ölçeği: 6 basamak, doğrudan etiketli
+    // colour scale: 6 steps, labelled directly
     const legendX = W - 118;
-    svg.append(el("text", { x: legendX, y: 30, class: "field-label" }, caption || "Yerel Mach"));
+    svg.append(el("text", { x: legendX, y: 30, class: "field-label" }, caption || "Local Mach"));
     for (let i = 0; i < 6; i += 1) {
       const mach = machMin + (machMax - machMin) * (5 - i) / 5;
       svg.append(
@@ -409,7 +409,7 @@
     renderLineChart(svg, series, labels);
   }
 
-  /* ── modüllere özel görseller ──────────────────────────────────────── */
+  /* ── module-specific visuals ─────────────────────────────────────── */
 
   const handlers = {
     "isentropic-form"(data) {
@@ -430,11 +430,11 @@
         { data: sweep, x: "m1", y: "pressure_ratio", className: "series-1" },
         { data: sweep, x: "m1", y: "temperature_ratio", className: "series-2" },
         { data: sweep, x: "m1", y: "density_ratio", className: "series-3" },
-      ], { xLabel: "M₁", yLabel: "Sıçrama oranı" }, { x: m1, ys: [data.pressure_ratio, data.temperature_ratio, data.density_ratio], label: `M₁ = ${fmt(m1)}` });
+      ], { xLabel: "M₁", yLabel: "Jump ratio" }, { x: m1, ys: [data.pressure_ratio, data.temperature_ratio, data.density_ratio], label: `M₁ = ${fmt(m1)}` });
       lineChart("normal-shock-loss-chart", [
         { data: sweep, x: "m1", y: "downstream_mach", className: "series-1" },
         { data: sweep, x: "m1", y: "stagnation_pressure_ratio", className: "series-2" },
-      ], { xLabel: "M₁", yLabel: "Boyutsuz" }, { x: m1, ys: [data.downstream_mach, data.stagnation_pressure_ratio], label: `M₁ = ${fmt(m1)}` });
+      ], { xLabel: "M₁", yLabel: "Dimensionless" }, { x: m1, ys: [data.downstream_mach, data.stagnation_pressure_ratio], label: `M₁ = ${fmt(m1)}` });
     },
 
     async "oblique-shock-form"(data, form) {
@@ -455,7 +455,7 @@
       lineChart("oblique-shock-polar-chart", [
         { data: sweep.weak, x: "theta", y: "beta", className: "series-1" },
         { data: sweep.strong, x: "theta", y: "beta", className: "series-2" },
-      ], { xLabel: "Akış sapması θ (°)", yLabel: "Şok açısı β (°)" }, { x: theta, ys: [data.wave_angle_deg], label: `θ = ${fmt(theta)}°` });
+      ], { xLabel: "Flow deflection θ (°)", yLabel: "Shock angle β (°)" }, { x: theta, ys: [data.wave_angle_deg], label: `θ = ${fmt(theta)}°` });
     },
 
     async "duct-flow-form"(data, form) {
@@ -471,9 +471,9 @@
         { data: sweep, x: "mach", y: "temperature_critical_ratio", className: "series-1" },
         { data: sweep, x: "mach", y: "pressure_critical_ratio", className: "series-2" },
         { data: sweep, x: "mach", y: "stagnation_pressure_critical_ratio", className: "series-3" },
-      ], { xLabel: "Mach", yLabel: "Sonik referansa oran" }, { x: mach, ys: [data.temperature_critical_ratio, data.pressure_critical_ratio, data.stagnation_pressure_critical_ratio], label: `M = ${fmt(mach)}` });
+      ], { xLabel: "Mach", yLabel: "Ratio to sonic reference" }, { x: mach, ys: [data.temperature_critical_ratio, data.pressure_critical_ratio, data.stagnation_pressure_critical_ratio], label: `M = ${fmt(mach)}` });
       const caption = byId("duct-flow-chart")?.closest("figure")?.querySelector("figcaption");
-      if (caption) caption.textContent = input.model === "fanno" ? "Fanno çizgisi" : "Rayleigh çizgisi";
+      if (caption) caption.textContent = input.model === "fanno" ? "Fanno line" : "Rayleigh line";
     },
 
     async "rocket-form"(data) {
@@ -484,15 +484,15 @@
         return rows.map((row) => row && { ratio: row.mass_ratio, dv: row.delta_v_m_s }).filter(Boolean);
       });
       lineChart("rocket-dv-chart", [{ data: sweep, x: "ratio", y: "dv", className: "series-1" }],
-        { xLabel: "Kütle oranı m₀/mₓ", yLabel: "İdeal Δv (m/s)" }, { x: data.mass_ratio, ys: [data.delta_v_m_s], label: `m₀/mₓ = ${fmt(data.mass_ratio)}` });
+        { xLabel: "Mass ratio m₀/mₓ", yLabel: "Ideal Δv (m/s)" }, { x: data.mass_ratio, ys: [data.delta_v_m_s], label: `m₀/mₓ = ${fmt(data.mass_ratio)}` });
     },
 
     "thrust-form"(data) {
       renderBars(byId("thrust-parts-chart"), [
-        { label: "Momentum itkisi", segments: [{ value: data.momentum_thrust_n, slot: 1, name: "ṁ·Vₑ" }] },
-        { label: "Basınç itkisi", segments: [{ value: data.pressure_thrust_n, slot: 2, name: "(pₑ − pₐ)·Aₑ" }] },
-        { label: "Toplam itki", segments: [{ value: data.total_thrust_n, slot: 3, name: "F" }] },
-      ], { unit: "N", xLabel: "İtki (N)" });
+        { label: "Momentum thrust", segments: [{ value: data.momentum_thrust_n, slot: 1, name: "ṁ·Vₑ" }] },
+        { label: "Pressure thrust", segments: [{ value: data.pressure_thrust_n, slot: 2, name: "(pₑ − pₐ)·Aₑ" }] },
+        { label: "Total thrust", segments: [{ value: data.total_thrust_n, slot: 3, name: "F" }] },
+      ], { unit: "N", xLabel: "Thrust (N)" });
     },
 
     async "nozzle-form"(data, form) {
@@ -512,34 +512,34 @@
 
     "equilibrium-sweep-form"(data) {
       const peak = data.points.reduce((best, p) => (p.equilibrium_vacuum_specific_impulse_s > best.equilibrium_vacuum_specific_impulse_s ? p : best));
-      const label = `en yüksek Isp · O/F = ${fmt(peak.oxidizer_fuel_ratio)}`;
+      const label = `highest Isp · O/F = ${fmt(peak.oxidizer_fuel_ratio)}`;
       setMarker("of-isp-chart", { x: peak.oxidizer_fuel_ratio, ys: [peak.equilibrium_vacuum_specific_impulse_s], label });
       setMarker("of-temperature-chart", { x: peak.oxidizer_fuel_ratio, ys: [peak.adiabatic_flame_temperature_k], label });
     },
 
     "loss-budget-form"(data) {
       const terms = data.terms.filter((t) => t.enabled).sort((a, b) => b.thrust_loss_n - a.thrust_loss_n);
-      renderBars(byId("loss-terms-chart"), terms.map((t) => ({ label: t.label, segments: [{ value: t.thrust_loss_n, slot: 2, name: "İtki kaybı" }] })),
-        { unit: "N", xLabel: "Terime göre itki kaybı (N)" });
+      renderBars(byId("loss-terms-chart"), terms.map((t) => ({ label: t.label, segments: [{ value: t.thrust_loss_n, slot: 2, name: "Thrust loss" }] })),
+        { unit: "N", xLabel: "Thrust loss by term (N)" });
     },
 
     "staging-form"(data) {
       const rows = data.stages.map((stage, i) => ({
-        label: `${i + 1}. kademe · ${stage.name}`,
+        label: `${i + 1}. stage · ${stage.name}`,
         segments: [
-          { value: stage.propellant_mass_kg, slot: 1, name: "İtici" },
-          { value: stage.dry_mass_kg, slot: 2, name: "Kuru yapı" },
+          { value: stage.propellant_mass_kg, slot: 1, name: "Propellant" },
+          { value: stage.dry_mass_kg, slot: 2, name: "Dry structure" },
         ],
       }));
-      rows.push({ label: "Faydalı yük", segments: [{ value: data.payload_mass_kg, slot: 3, name: "Faydalı yük" }] });
-      renderBars(byId("staging-mass-chart"), rows, { unit: "kg", xLabel: "Kütle (kg)" });
+      rows.push({ label: "Payload", segments: [{ value: data.payload_mass_kg, slot: 3, name: "Payload" }] });
+      renderBars(byId("staging-mass-chart"), rows, { unit: "kg", xLabel: "Mass (kg)" });
     },
 
     "engine-cycle-form"(data) {
       renderBars(byId("cycle-power-chart"), [
-        { label: "Pompa gücü", segments: [{ value: data.pump_power_w, slot: 1, name: "Gerekli" }] },
-        { label: "Türbin gücü", segments: [{ value: data.turbine_power_w, slot: 2, name: "Sağlanan" }] },
-      ], { unit: "W", xLabel: "Mil gücü (W)" });
+        { label: "Pump power", segments: [{ value: data.pump_power_w, slot: 1, name: "Required" }] },
+        { label: "Turbine power", segments: [{ value: data.turbine_power_w, slot: 2, name: "Supplied" }] },
+      ], { unit: "W", xLabel: "Shaft power (W)" });
     },
 
     "uncertainty-form"(data) {
@@ -554,31 +554,31 @@
 
     "burn-form"(data) {
       const final = Object.fromEntries(data.final_state.tank_masses_kg);
-      const names = { oxidizer: "Oksitleyici", fuel: "Yakıt" };
+      const names = { oxidizer: "Oxidizer", fuel: "Fuel" };
       renderBars(byId("burn-tank-chart"), data.summary.consumed_by_tank_kg.map(([tank, consumed]) => ({
         label: names[tank] || tank,
         segments: [
-          { value: consumed, slot: 2, name: "Tüketilen" },
-          { value: final[tank], slot: 1, name: "Kalan" },
+          { value: consumed, slot: 2, name: "Consumed" },
+          { value: final[tank], slot: 1, name: "Remaining" },
         ],
-      })), { unit: "kg", xLabel: "Tank kütlesi (kg)" });
+      })), { unit: "kg", xLabel: "Tank mass (kg)" });
     },
 
     "rocket-performance-form"(data) {
       const chamber = data.result.chamber.mole_fractions.slice(0, 8);
       renderBars(byId("performance-species-chart"), chamber.map(([species, fraction]) => ({
         label: species,
-        segments: [{ value: fraction, slot: 1, name: "mol kesri" }],
-      })), { unit: "", xLabel: "Mol kesri" });
+        segments: [{ value: fraction, slot: 1, name: "mole fraction" }],
+      })), { unit: "", xLabel: "Mole fraction" });
     },
 
     "propellant-form"(data) {
       const slots = { liquid: 1, solid: 2, hybrid: 3 };
-      const groups = { liquid: "Sıvı–sıvı", solid: "Katı", hybrid: "Hibrit" };
+      const groups = { liquid: "Liquid–liquid", solid: "Solid", hybrid: "Hybrid" };
       const rows = [...data.records].sort((a, b) => b.vacuum_isp_max_s - a.vacuum_isp_max_s).map((r) => ({
         label: r.name, min: r.vacuum_isp_min_s, max: r.vacuum_isp_max_s, slot: slots[r.category] || 4, group: groups[r.category] || r.category,
       }));
-      renderRanges(byId("propellant-isp-chart"), rows, { xLabel: "Temsilî vakum Isp (s)", unit: "s" });
+      renderRanges(byId("propellant-isp-chart"), rows, { xLabel: "Representative vacuum Isp (s)", unit: "s" });
     },
   };
 
@@ -586,11 +586,11 @@
     const handler = handlers[event.target.id];
     if (!handler) return;
     Promise.resolve(handler(event.detail, event.target)).catch((error) => {
-      console.warn(`Görsel çizilemedi (${event.target.id}):`, error);
+      console.warn(`Figure could not be drawn (${event.target.id}):`, error);
     });
   });
 
-  /* ── genel bakış: canlı nozul akış alanı ───────────────────────────── */
+  /* ── overview: live nozzle flow field ────────────────────────────── */
 
   async function overviewHero() {
     const svg = byId("overview-field-chart");
@@ -615,7 +615,7 @@
       set("hero-exit-mach", fmt(nozzle.exit_mach));
       set("hero-mdot", fmt(nozzle.mass_flow_kg_s));
     } catch (error) {
-      console.warn("Genel bakış görseli çizilemedi:", error);
+      console.warn("Overview figure could not be drawn:", error);
     }
   }
   overviewHero();

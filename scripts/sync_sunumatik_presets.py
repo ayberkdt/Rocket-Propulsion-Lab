@@ -70,7 +70,9 @@ CSS_SUBSETS = {
 # (source path inside the Sunumatik checkout, vendored path)
 COPIED = [
     ("presets/core/pano-odak.mjs", "pano-odak.mjs"),
-    ("presets/core/tr-bicim.mjs", "tr-bicim.mjs"),
+    # pano-odak.mjs imports these two statically; without them the shell module never loads.
+    ("presets/core/page-about.mjs", "page-about.mjs"),
+    ("presets/core/chrome-slot.mjs", "chrome-slot.mjs"),
     ("presets/color_themes/typefaces/source-sans-3/source-sans-3.woff2",
      "typefaces/source-sans-3.woff2"),
     ("presets/color_themes/typefaces/source-sans-3/LICENSE", "typefaces/source-sans-3.LICENSE"),
@@ -226,7 +228,7 @@ def slim_palettes(source: Path) -> bytes:
         dark = relative_luminance(tokens["canvas"]) < 0.18
         palettes.append({
             "id": palette["id"],
-            "ad": palette.get("ad") or palette.get("name") or palette["id"],
+            "name": palette.get("name") or palette.get("ad") or palette["id"],
             "dark": dark,
             "canvas": tokens["canvas"],
             "accent": tokens["accent"],
@@ -384,7 +386,7 @@ def sync(source: Path, pinned_commit: str | None = None) -> None:
                         "transform": f"rule subset: {kept} kept, {dropped} dropped"})
     generated = [
         ("palettes.json", [PALETTE_SOURCE], slim_palettes(source / PALETTE_SOURCE),
-         "palettes with six data series: id, Turkish name, mode, canvas and accent"),
+         "palettes with six data series: id, English name, mode, canvas and accent"),
         ("icons.svg", ICON_SOURCES, icon_subset([source / path for path in ICON_SOURCES]),
          f"symbol subset: {', '.join(ICONS)}"),
     ]

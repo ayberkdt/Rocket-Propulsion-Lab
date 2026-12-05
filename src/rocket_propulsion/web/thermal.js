@@ -1,10 +1,10 @@
-/* Rocket Propulsion Lab — ısı transferi, rejeneratif soğutma ve yanma ürünleri.
+/* Rocket Propulsion Lab — heat transfer, regenerative cooling and combustion products.
  *
- * Bu dosya hesap yapmaz: her sayı /api/v1/heat-*, /regen-chamber, /transpiration-cooling,
+ * This file does not calculate: every number comes from the /api/v1/heat-*, /regen-chamber, /transpiration-cooling,
  * /combustion-stability, /propellant-vaporization,
- * /combustion-products ve /combustion-losses uçlarından gelir
- * (api/thermal_routes.py, api/combustion_dynamics_routes.py). Burada yalnız birim gösterimi
- * (m → mm) ve çizim yapılır. Genel işlevler app.js'ten (calculate,
+ * /combustion-products and /combustion-losses endpoints
+ * (api/thermal_routes.py, api/combustion_dynamics_routes.py). It only converts units for display
+ * (m → mm) and draws. Shared functions come from app.js (calculate,
  * renderResults, renderLineChart) ve visuals.js'ten (window.labCharts) gelir.   */
 
 (() => {
@@ -67,12 +67,12 @@
     scoped("kit-water-replay", {
       ...kitReplay, ...kitReplay.comparison_start_state, ...kitReplay.outlet_transport,
       ...channel, ...calorimetry, ...modeledEnergy,
-      modeled_energy_boundary: calorimetry?.post_mixer_model != null ? "Karıştırıcı sonrası ölçüm noktası" : "Nikel boru çıkışı",
+      modeled_energy_boundary: calorimetry?.post_mixer_model != null ? "Post-mixer measurement point" : "Nickel tube exit",
       angular_mixing_model_label: mixing != null
         ? `β = ${formatValue(mixing, "angular_fluid_mixing_ratio")}`
-        : (kitReplay.settings?.angular_mixing_model === "kit_buoyancy" ? "KIT doğal taşınım" : "Sabit film katsayısı"),
+        : (kitReplay.settings?.angular_mixing_model === "kit_buoyancy" ? "KIT natural convection" : "Constant film coefficient"),
       pressure_observation_model_label: kitReplay.settings?.pressure_observation_model === "lumped_inertial"
-        ? "Debi ataletini içeriyor" : "Anlık kararlı basınç",
+        ? "Includes flow inertia" : "Instantaneous steady pressure",
       electrical_energy_range: showRange(ranges?.electrical_energy),
       water_enthalpy_gain_range: showRange(ranges?.water_enthalpy_gain),
       energy_remainder_range: showRange(ranges?.energy_remainder),
@@ -87,40 +87,40 @@
     const unavailable = byId("kit-water-replay-energy-unavailable");
     unavailable.hidden = !missing.length && !outside.length;
     unavailable.textContent = [
-      missing.length ? `Belirsizlik bilgisi eksik olan kanallar (${missing.join(", ")}).` : "",
-      outside.length ? `Sıcaklık bandı özellik tablosunu aşan kanallar (${outside.join(", ")}).` : "",
+      missing.length ? `Channels with missing uncertainty information (${missing.join(", ")}).` : "",
+      outside.length ? `Channels whose temperature band exceeds the property table (${outside.join(", ")}).` : "",
     ].filter(Boolean).join(" ");
     byId("kit-water-replay-nickel-energy").hidden = modeledEnergy == null;
     byId("kit-water-replay-coverage").textContent = channel.uncertainty_count
-      ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "Belirsizlik girilmedi";
+      ? `${channel.within_reported_uncertainty} / ${channel.uncertainty_count}` : "No uncertainty entered";
     const pressureResponse = channel.pressure_sensor_response;
     const impulseLine = channel.pressure_impulse_line_properties;
     const hasPressureResponse = pressureResponse != null || impulseLine != null;
     const hasResponse = channel.sensor_response != null || hasPressureResponse;
-    byId("kit-water-replay-model-legend").textContent = hasResponse ? "sensör tahmini" : "model";
+    byId("kit-water-replay-model-legend").textContent = hasResponse ? "sensor estimate" : "model";
     byId("kit-water-replay-physical-legend").hidden = !hasResponse;
-    byId("kit-water-replay-physical-legend").textContent = hasPressureResponse ? "fiziksel basınç farkı" : "fiziksel sıcaklık";
+    byId("kit-water-replay-physical-legend").textContent = hasPressureResponse ? "physical pressure difference" : "physical temperature";
     byId("kit-water-replay-response-result").hidden = !hasResponse;
     if (pressureResponse) {
       const delay = pressureResponse.transport_delay_s > 0
-        ? ` İletim gecikmesi ${formatValue(pressureResponse.transport_delay_s, "time_s")} s.` : "";
+        ? ` Transmission delay ${formatValue(pressureResponse.transport_delay_s, "time_s")} s.` : "";
       byId("kit-water-replay-response-result").textContent =
-        `Doğal frekans ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, sönüm oranı ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} Fiziksel basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, sensör tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+        `Natural frequency ${formatValue(pressureResponse.natural_frequency_hz, "frequency_hz")} Hz, damping ratio ${formatValue(pressureResponse.damping_ratio, "damping_ratio")}.${delay} RMSE for physical pressure difference ${channel.physical_rmse.toFixed(3)} Pa, with sensor response ${channel.rmse.toFixed(3)} Pa.`;
     } else if (impulseLine) {
       const waveSpeed = (line) => formatValue(line.effective_wave_speed_m_s, "velocity_m_s");
       const description = impulseLine.upstream
-        ? `Giriş hattında dalga hızı ${waveSpeed(impulseLine.upstream)} m/s, çıkış hattında ${waveSpeed(impulseLine.downstream)} m/s.`
-        : `Ölçüm hattında dalga hızı ${waveSpeed(impulseLine)} m/s.`;
+        ? `Wave speed in the inlet line ${waveSpeed(impulseLine.upstream)} m/s, in the exit line ${waveSpeed(impulseLine.downstream)} m/s.`
+        : `Wave speed in the measurement line ${waveSpeed(impulseLine)} m/s.`;
       const head = impulseLine.hydrostatic_differential_pa
-        ? ` Hidrostatik katkı ${impulseLine.hydrostatic_differential_pa.toFixed(2)} Pa.` : "";
+        ? ` Hydrostatic contribution ${impulseLine.hydrostatic_differential_pa.toFixed(2)} Pa.` : "";
       byId("kit-water-replay-response-result").textContent =
-        `${description}${head} Tapadaki basınç farkı için RMSE ${channel.physical_rmse.toFixed(3)} Pa, hat tepkisiyle ${channel.rmse.toFixed(3)} Pa.`;
+        `${description}${head} RMSE for pressure difference at the plug ${channel.physical_rmse.toFixed(3)} Pa, with line response ${channel.rmse.toFixed(3)} Pa.`;
     } else if (hasResponse) {
       const response = channel.sensor_response;
       const mount = response.mount_conductance_fraction > 0
-        ? ` Sensör bağlantısı ${formatValue(response.mount_temperature_k, "temperature_k")} K, toplam iletkenlikteki payı %${formatValue(100 * response.mount_conductance_fraction, "percent")}.` : "";
+        ? ` Sensor connection ${formatValue(response.mount_temperature_k, "temperature_k")} K, share of total conductance %${formatValue(100 * response.mount_conductance_fraction, "percent")}.` : "";
       byId("kit-water-replay-response-result").textContent =
-        `Sensör zaman sabiti ${formatValue(response.time_constant_s, "time_s")} s. Fiziksel sıcaklık için RMSE ${channel.physical_rmse.toFixed(3)} K, sensör tepkisiyle ${channel.rmse.toFixed(3)} K.${mount}`;
+        `Sensor time constant ${formatValue(response.time_constant_s, "time_s")} s. RMSE for physical temperature ${channel.physical_rmse.toFixed(3)} K, with sensor response ${channel.rmse.toFixed(3)} K.${mount}`;
     }
     const traces = [
       [channel.points, "time_s", "predicted", 1, { points: channel.count === 1 }],
@@ -163,11 +163,11 @@
     const currentChannel = kitReplay.channels.find((channel) => channel.channel === byId("kit-water-replay-channel").value);
     const point = currentChannel?.points.find((sample) => sample.time_s === frame.time_s);
     byId("kit-water-replay-frame-residual").textContent = point
-      ? `${formatValue(point.residual, "residual")} ${currentChannel.unit}` : "Bu anda ölçüm yok";
+      ? `${formatValue(point.residual, "residual")} ${currentChannel.unit}` : "No measurement at this time";
     const screened = frame.planes.some((plane) => plane.rayleigh_to_threshold_ratio != null);
     const activeNames = details.geometry.wall_planes.filter((plane) => active.has(plane.number)).map((plane) => plane.nickname);
     byId("kit-water-replay-active-planes").textContent = activeNames.length
-      ? activeNames.join(", ") : screened ? "Hiçbiri" : "Bu anda eşik hesabı yok";
+      ? activeNames.join(", ") : screened ? "None" : "No threshold calculation at this time";
   }
 
   function renderKitReplayDiagnostics() {
@@ -190,7 +190,7 @@
     line("kit-water-replay-contact-chart", [
       [commandSteps, "time_s", "power_kw", 1],
       [contacts, "time_s", "power_kw", 2, { points: true }],
-    ], { xLabel: "t (s)", yLabel: "Güç (kW)" });
+    ], { xLabel: "t (s)", yLabel: "Power (kW)" });
     renderKitReplayDiagnosticFrame();
   }
 
@@ -219,8 +219,8 @@
       add("line", { class: `kit-rig-mark${selectedClass}${activeClass}`, x1: position, x2: position, y1: labelY + 4, y2: 48 });
       add("text", { class: `kit-rig-text${selectedClass}${activeClass}`, x: position, y: labelY }, plane.nickname);
     }
-    add("text", { class: "kit-rig-text", x: (28 + start) / 2, y: 75 }, "Isıtılmayan giriş");
-    add("text", { class: "kit-rig-text", x: (start + end) / 2, y: 75 }, "Isıtılan bölüm");
+    add("text", { class: "kit-rig-text", x: (28 + start) / 2, y: 75 }, "Unheated inlet");
+    add("text", { class: "kit-rig-text", x: (start + end) / 2, y: 75 }, "Heated section");
     add("text", { class: "kit-rig-text", x: 28, y: 98 }, "0 m");
     add("text", { class: "kit-rig-text", x: 664, y: 98 }, `${geometry.nickel_length_m.toFixed(3)} m`);
   }
@@ -231,14 +231,14 @@
     const plane = kitRun.planes[index - 1];
     const mixingRatio = plane.angular_fluid_mixing_ratio;
     const rayleighRatio = plane.buoyancy_rayleigh_to_threshold_ratio;
-    let mixingStatus = "Sabit film katsayısı kullanıldı.";
+    let mixingStatus = "A constant film coefficient was used.";
     if (mixingRatio > 0 || kitRun.angular_mixing_model === "specified_ratio") {
-      mixingStatus = `${plane.geometry.nickname} için çevresel ısı yayılım katsayısı β = ${mixingRatio.toFixed(3)}.`;
+      mixingStatus = `${plane.geometry.nickname} for circumferential heat-spreading coefficient β = ${mixingRatio.toFixed(3)}.`;
       if (rayleighRatio != null) {
-        mixingStatus += ` Rayleigh sayısı, deneysel eşiğin ${rayleighRatio.toFixed(2)} katı.`;
+        mixingStatus += ` Rayleigh number is  ${rayleighRatio.toFixed(2)} × the empirical threshold.`;
       }
     } else if (kitRun.angular_mixing_model !== "uniform_film") {
-      mixingStatus = "Bu koşul KIT kalibrasyon aralığının dışında. Sabit film katsayısı kullanıldı.";
+      mixingStatus = "This condition is outside the KIT calibration range. A constant film coefficient was used.";
     }
     byId("kit-water-mixing-result").textContent = mixingStatus;
     drawKitGeometry(byId("kit-water-geometry"), kitRun.geometry, index);
@@ -247,8 +247,8 @@
       [plane.embedded_thermocouples, "angle_deg", "temperature_k", 2, { points: true }],
     ], { xLabel: "φ (°)", yLabel: "T (K)" });
     warn("kit-water-warning", [
-      !plane.inner_wall_within_catalogue_temperature_range && "Bu düzlemde iç yüzey, akışkan özellikleri tablosunun sıcaklık aralığını aşıyor.",
-      plane.conductivity_temperature_in_measured_range === false && "Bu düzlemde nikel iletkenliği ölçüm aralığının sınır değerinde tutuldu.",
+      !plane.inner_wall_within_catalogue_temperature_range && "In this plane the inner surface exceeds the temperature range of the fluid property table.",
+      plane.conductivity_temperature_in_measured_range === false && "In this plane the nickel conductivity was held at the limit of the measured range.",
     ]);
   }
 
@@ -260,7 +260,7 @@
       ], { xLabel: "t (s)", yLabel: "T (K)" });
       const picks = [data.profiles[0], data.profiles[Math.floor(data.profiles.length / 2)], data.profiles[data.profiles.length - 1]];
       line("conduction-profile-chart", picks.map((profile, index) => [profile.points, "x_mm", "temperature_k", [1, 3, 2][index]]),
-        { xLabel: "x (mm, soğutucu yüzünden)", yLabel: "T (K)" });
+        { xLabel: "x (mm, from coolant face)", yLabel: "T (K)" });
       warn("conduction-warning", data.warnings || []);
     }],
 
@@ -302,7 +302,7 @@
         [[...pressure(data.upstream_unheated, 0), { x: start, p: data.heated_section.inlet.pressure_pa / 1000 }], "x", "p", "reference"],
         [[...pressure(data.heated_section, start), { x: end, p: data.heated_section.outlet.pressure_pa / 1000 }], "x", "p", 1],
         [[...pressure(data.downstream_unheated, end), { x: geometry.nickel_length_m, p: data.downstream_unheated.outlet.pressure_pa / 1000 }], "x", "p", "reference"],
-      ], { xLabel: "x (m, nikel boru girişi)", yLabel: "p (kPa)" });
+      ], { xLabel: "x (m, nickel tube inlet)", yLabel: "p (kPa)" });
     }, (form) => {
       const payload = kitRigPayload(form);
       if (payload.heater_layout === "individual") {
@@ -352,7 +352,7 @@
         }
         line("kit-water-heater-power-chart", [
           [commanded, "time_s", "electrical_kw", 1], [timeline, "time_s", "contact_kw", 2],
-        ], { xLabel: "t (s)", yLabel: "Güç (kW)" });
+        ], { xLabel: "t (s)", yLabel: "Power (kW)" });
       }
     }, (form) => {
       const payload = kitRigPayload(form);
@@ -370,7 +370,7 @@
         [stations, "x_mm", "hot_wall_temperature_k", 1],
         [stations, "x_mm", "cold_wall_temperature_k", 2],
         [stations, "x_mm", "coolant_temperature_k", 3],
-      ], { xLabel: "x (mm, boğaz = 0)", yLabel: "T (K)" });
+      ], { xLabel: "x (mm, throat = 0)", yLabel: "T (K)" });
       line("regen-flux-chart", [[stations, "x_mm", "heat_flux_w_m2", 4]], { xLabel: "x (mm)", yLabel: "q (W/m²)" });
       line("regen-pressure-chart", [[stations, "x_mm", "coolant_pressure_pa", 5]], { xLabel: "x (mm)", yLabel: "p (Pa)" });
       warn("regen-warning", data.warnings || []);
@@ -384,12 +384,12 @@
       });
       const chamber = data.stations[0];
       bars("products-chamber-chart", chamber.leading_species.slice(0, 8).map((row) => ({
-        label: row.species.replace(/\d/g, (digit) => "₀₁₂₃₄₅₆₇₈₉"[digit]), value: row.mole_fraction, slot: 1, name: "mol kesri",
-      })), "", "Mol kesri (oda)");
-      const names = { chamber: "Oda", throat: "Boğaz", exit: "Çıkış" };
+        label: row.species.replace(/\d/g, (digit) => "₀₁₂₃₄₅₆₇₈₉"[digit]), value: row.mole_fraction, slot: 1, name: "mole fraction",
+      })), "", "Mole fraction (chamber)");
+      const names = { chamber: "Chamber", throat: "Throat", exit: "Exit" };
       bars("products-radical-chart", data.stations.map((station, index) => ({
-        label: names[station.name] || station.name, value: station.radical_mole_fraction, slot: [4, 2, 3][index] || 1, name: "radikal",
-      })), "", "Toplam radikal mol kesri");
+        label: names[station.name] || station.name, value: station.radical_mole_fraction, slot: [4, 2, 3][index] || 1, name: "radical",
+      })), "", "Total radical mole fraction");
       warn("products-warning", data.warnings || []);
     }],
 
@@ -397,23 +397,23 @@
       scoped("combustion-losses", { ...data.chain, ...data.finite_area_combustor });
       const chain = data.chain;
       bars("losses-chain-chart", [
-        { label: "Kinetik (ODK)", value: chain.kinetic_loss_s, slot: 1 },
-        { label: "Iraksama (2B)", value: chain.divergence_loss_s, slot: 2 },
-        { label: "Sınır tabaka", value: chain.boundary_layer_loss_s, slot: 3 },
-        { label: "Enerji salımı (c*)", value: chain.energy_release_loss_s, slot: 4 },
-      ].map((row) => ({ ...row, name: "kayıp" })), "s", "Isp kaybı (s)");
+        { label: "Kinetic (ODK)", value: chain.kinetic_loss_s, slot: 1 },
+        { label: "Divergence (2D)", value: chain.divergence_loss_s, slot: 2 },
+        { label: "Boundary layer", value: chain.boundary_layer_loss_s, slot: 3 },
+        { label: "Energy release (c*)", value: chain.energy_release_loss_s, slot: 4 },
+      ].map((row) => ({ ...row, name: "loss" })), "s", "Isp loss (s)");
       const kinetics = data.kinetics ? data.kinetics.stations : [];
       line("losses-radicals-chart", kinetics.length ? [
         [kinetics, "area_ratio", "x_H", 1], [kinetics, "area_ratio", "x_OH", 2],
-      ] : [], { xLabel: "A/A*", yLabel: "mol kesri" });
-      warn("losses-warning", data.kinetics ? data.kinetics.warnings : ["Sonlu hızlı kimya yalnız LOX/LH₂ için; kinetik verim 1 alındı."]);
+      ] : [], { xLabel: "A/A*", yLabel: "mole fraction" });
+      warn("losses-warning", data.kinetics ? data.kinetics.warnings : ["Finite-rate chemistry is for LOX/LH₂ only; kinetic efficiency was taken as 1."]);
     }],
   };
 
   renderers["transpiration-form"] = ["/api/v1/transpiration-cooling", (data) => {
     scoped("transpiration", data.required);
     line("transpiration-wall-chart", [[data.sweep, "coolant_mass_flux_kg_m2_s", "wall_temperature_k", 1]],
-      { xLabel: "ṁ″ (kg/(m²·s))", yLabel: "duvar T (K)" });
+      { xLabel: "ṁ″ (kg/(m²·s))", yLabel: "wall T (K)" });
     line("transpiration-blowing-chart", [[data.sweep, "coolant_mass_flux_kg_m2_s", "blowing_correction", 2]],
       { xLabel: "ṁ″ (kg/(m²·s))", yLabel: "h/h*" });
     warn("transpiration-warning", data.warnings || []);
@@ -423,7 +423,7 @@
     const chug = data.chugging;
     const oneT = data.modes.find((mode) => mode.name === "1T");
     scoped("combustion-stability", {
-      verdict: chug.unconditionally_stable ? "koşulsuz kararlı (K ≤ 1)" : (chug.stable ? "kararlı" : "kararsız"),
+      verdict: chug.unconditionally_stable ? "unconditionally stable (K ≤ 1)" : (chug.stable ? "stable" : "unstable"),
       gain: chug.gain,
       critical_time_lag_s: chug.critical_time_lag_s,
       neutral_frequency_hz: chug.neutral_frequency_hz,
@@ -432,12 +432,12 @@
     });
     bars("stability-modes-chart", data.modes.slice(0, 8).map((mode, index) => ({
       label: mode.name, value: mode.frequency_hz, slot: mode.name.includes("T") || mode.name.includes("R") ? 2 : 1,
-      name: mode.name.includes("T") || mode.name.includes("R") ? "enine/karma" : "boyuna",
-    })), "Hz", "Frekans (Hz)");
+      name: mode.name.includes("T") || mode.name.includes("R") ? "transverse/mixed" : "longitudinal",
+    })), "Hz", "Frequency (Hz)");
     line("stability-nyquist-chart", [[data.nyquist.curve, "real", "imaginary", 1]],
       { xLabel: "Re f(iω)", yLabel: "Im f(iω)" });
     const zeros = data.nyquist.right_half_plane_zeros;
-    warn("stability-warning", [`Nyquist: sağ yarı düzlemde ${zeros} kök${zeros ? " (kararsız)" : ""}; −1 noktası çevrelenmemeli. Rijit besleme; besleme hattı rezonansları için Python API'deki feed_coupled_stability kullanılır.`]);
+    warn("stability-warning", [`Nyquist: in the right half-plane ${zeros} root${zeros ? " (unstable)" : ""}; the −1 point must not be encircled. Rigid feed; use feed_coupled_stability in the Python API for feed-line resonances.`]);
   }];
 
   renderers["propellant-vaporization-form"] = ["/api/v1/propellant-vaporization", (data) => {
@@ -446,8 +446,8 @@
     line("vaporization-length-chart", [
       [data.sweep, "chamber_length_m", "oxidizer_percent_vaporized", 1],
       [data.sweep, "chamber_length_m", "fuel_percent_vaporized", 2],
-    ], { xLabel: "L (m)", yLabel: "buharlaşan kütle (%)" });
-    warn("vaporization-warning", data.properties.fuel ? [] : ["Hidrojen gaz olarak enjekte edilir; tamamen buharlaşmış sayılır."]);
+    ], { xLabel: "L (m)", yLabel: "vaporized mass (%)" });
+    warn("vaporization-warning", data.properties.fuel ? [] : ["Hydrogen is injected as a gas; it is treated as fully vaporized."]);
   }];
 
   byId("kit-water-plane")?.addEventListener("change", renderKitPlane);
@@ -471,18 +471,18 @@
       const input = form.elements.namedItem("replay_file");
       const [file] = input.files;
       const [csvFile] = form.elements.namedItem("telemetry_file").files;
-      if (!file) throw new Error("Bir JSON ayar dosyası seçin.");
-      if (file.size + (csvFile?.size || 0) >= 1024 * 1024) throw new Error("Toplam dosya boyutu 1 MB’dan küçük olmalıdır.");
+      if (!file) throw new Error("Select a JSON settings file.");
+      if (file.size + (csvFile?.size || 0) >= 1024 * 1024) throw new Error("Total file size must be under 1 MB.");
       let payload;
       try {
         payload = JSON.parse(await file.text());
       } catch {
-        throw new Error("Dosya geçerli JSON içermiyor.");
+        throw new Error("File does not contain valid JSON.");
       }
-      if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("JSON bir ayar nesnesi içermelidir.");
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("JSON must contain a settings object.");
       if (!("include_diagnostics" in payload)) payload.include_diagnostics = true;
       if (csvFile) {
-        if ("samples" in payload || "telemetry_csv" in payload) throw new Error("Ölçümleri bir dosyada verin.");
+        if ("samples" in payload || "telemetry_csv" in payload) throw new Error("Provide the measurements in a file.");
         payload.telemetry_csv = await csvFile.text();
       }
       return payload;

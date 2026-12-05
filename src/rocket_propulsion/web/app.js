@@ -1,32 +1,32 @@
-const numberFormatter = new Intl.NumberFormat("tr-TR", {
-  maximumSignificantDigits: 9,
-  useGrouping: false,
+// Results: six significant digits (no excess precision), decimal point, thousands grouped.
+const numberFormatter = new Intl.NumberFormat("en-US", {
+  maximumSignificantDigits: 6,
 });
 
 function formatValue(value, key) {
-  if (value === null || value === undefined) return "tanımsız";
+  if (value === null || value === undefined) return "—";
   if (typeof value === "string") {
     const labels = {
       adapted: "uyumlu",
-      underexpanded: "az genişlemiş",
-      overexpanded: "aşırı genişlemiş",
-      compression: "sıkıştırma",
-      expansion: "genleşme",
-      "no-flow": "akış yok",
-      unchoked: "boğulmamış",
-      "just-choked": "yeni boğulmuş",
-      "internal-normal-shock": "nozul içinde normal şok",
-      "shock-at-exit": "çıkışta normal şok",
-      design: "tasarım noktası",
-      target_reached: "hedefe ulaşıldı",
-      tank_reserve: "tank rezervi",
-      dry_mass_floor: "kuru kütle sınırı",
-      maximum_duration: "maksimum süre",
-      minimum_supply_pressure: "en düşük besleme basıncı",
-      liquid: "sıvı",
-      vapor: "buhar",
-      supercritical: "süperkritik",
-      propellant_reserve: "itici rezervi",
+      underexpanded: "underexpanded",
+      overexpanded: "overexpanded",
+      compression: "compression",
+      expansion: "expansion",
+      "no-flow": "no flow",
+      unchoked: "unchoked",
+      "just-choked": "newly choked",
+      "internal-normal-shock": "normal shock in the nozzle",
+      "shock-at-exit": "normal shock at exit",
+      design: "design point",
+      target_reached: "target reached",
+      tank_reserve: "tank reserve",
+      dry_mass_floor: "dry mass limit",
+      maximum_duration: "maximum duration",
+      minimum_supply_pressure: "lowest feed pressure",
+      liquid: "liquid",
+      vapor: "vapor",
+      supercritical: "supercritical",
+      propellant_reserve: "propellant reserve",
     };
     return labels[value] || value;
   }
@@ -35,7 +35,7 @@ function formatValue(value, key) {
   if ((magnitude > 0 && magnitude < 1e-5) || magnitude >= 1e7) {
     const [mantissa, exponent] = Number(value).toExponential(6).split("e");
     const power = [...String(Number(exponent))].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("");
-    return `${mantissa.replace(".", ",")}×10${power}`;
+    return `${mantissa}×10${power}`;
   }
   return numberFormatter.format(value);
 }
@@ -78,16 +78,16 @@ function svgElement(tag, attributes = {}, text = "") {
   return element;
 }
 
-const tickFormatter = new Intl.NumberFormat("tr-TR", { maximumSignificantDigits: 4 });
+const tickFormatter = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4 });
 const SUPERSCRIPT_DIGITS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 
 function chartTick(value) {
-  // Turkish decimal comma on every axis; very large or small ticks use m×10ⁿ, never "e+".
+  // Decimal point on every axis; very large or small ticks use m×10ⁿ, never "e+".
   const magnitude = Math.abs(value);
   if (magnitude >= 1e9 || (magnitude > 0 && magnitude < 0.001)) {
     const [mantissa, exponent] = value.toExponential(1).split("e");
     const power = [...String(Number(exponent))].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("");
-    return `${mantissa.replace(".", ",")}×10${power}`;
+    return `${mantissa}×10${power}`;
   }
   return tickFormatter.format(Number(value.toPrecision(4)));
 }
@@ -141,14 +141,14 @@ function axisTicks(axis, { count = 5, integer = false } = {}) {
   const niceStep = [1, 2, 2.5, 5, 10].map((factor) => factor * power).find((candidate) => span / candidate <= count + 1);
   // Discrete x (stage, term, sample index) never shows fractional ticks.
   const step = integer ? Math.max(1, Math.ceil(niceStep)) : niceStep;
-  // Large axes (≥ 10⁵) share one engineering power of ten so labels stay short: 2,5×10⁶.
+  // Large axes (≥ 10⁵) share one engineering power of ten so labels stay short: 2.5×10⁶.
   const exponent = magnitude >= 1e5 ? 3 * Math.floor(Math.log10(magnitude) / 3) : 0;
   const unit = 10 ** exponent;
   const suffix = exponent ? `×10${[...String(exponent)].map((digit) => SUPERSCRIPT_DIGITS[digit]).join("")}` : "";
   const scaledStep = step / unit;
   const decimals = Math.max(0, -Math.floor(Math.log10(scaledStep) + 1e-9))
     + (Math.abs(step / power - 2.5) < 1e-9 ? 1 : 0);
-  const formatter = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const formatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const ticks = [];
   for (let index = Math.ceil(lower / step - 1e-9); index * step <= upper + step * 1e-9; index += 1) {
     const value = index * step;
@@ -253,10 +253,10 @@ let latestGeometryExports = null;
 
 function renderGeometryExportScope(exports) {
   const units = exports?.coordinate_unit === "m"
-    ? "Koordinatlar metre cinsindedir; STL içe aktarırken metre birimini seçin."
-    : "STL birimi dosyanın içinde standart olarak taşınmaz; içe aktarma birimini doğrulayın.";
+    ? "Coordinates are in meters; select meters as the unit when importing the STL."
+    : "The STL unit is not carried in the file as standard; verify the import unit.";
   document.getElementById("geometry-export-scope-note").textContent =
-    `Dışa aktarılan STL, örneklenmiş kapalı akış hacminin yüzeyidir. Duvar kalınlığı veya üretim çizimi içermez. ${units} Akış çözümünün ve donanımın fiziksel doğrulaması açık. SVG görünümünde eksenler ayrı ölçeklenir.`;
+    `The exported STL is the surface of the sampled closed flow volume. It contains no wall thickness or manufacturing drawing. ${units} Physical validation of the flow solution and hardware is open. In the SVG view the axes scale separately.`;
 }
 
 function renderGeometryComparison(records = []) {
@@ -306,7 +306,7 @@ function renderNozzleGeometry(data) {
       { data: data.stations, x: "x_m", y: "pressure_total_ratio", className: "series-1" },
       { data: data.stations, x: "x_m", y: "temperature_total_ratio", className: "series-2" },
     ],
-    { xLabel: "x (m)", yLabel: "Statik / toplam" },
+    { xLabel: "x (m)", yLabel: "Static / total" },
   );
   latestGeometryExports = data.exports || null;
   renderGeometryExportScope(latestGeometryExports);
@@ -325,7 +325,7 @@ async function downloadGeometryExport(format) {
       body: JSON.stringify(payload),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(result, "Dışa aktarma üretilemedi."));
+    if (!response.ok) throw new Error(apiErrorMessage(result, "Export could not be generated."));
     latestGeometryExports = result.data.exports;
     renderGeometryExportScope(latestGeometryExports);
   }
@@ -350,15 +350,15 @@ function renderLossBudget(data) {
   document.getElementById("loss-isp-band-low").textContent = formatValue(ispBand[0], "specific_impulse_s");
   document.getElementById("loss-isp-band-high").textContent = formatValue(ispBand[1], "specific_impulse_s");
   const basis = data.operating_basis === "fixed-pressure-area"
-    ? "Sabit Pc × At: c*, debi katsayısı ve net itki katsayısı ayrı etkiler taşır. Katsayı uyumu ve gerçek gaz/nozul akışı çözülmez; Isp artışı fiziksel başarım kanıtı değildir."
-    : "Sabit debili eski çarpan modeli: deşarj adlı çarpan gerçek boğaz debi katsayısı değildir.";
+    ? "Constant Pc × At: c*, flow coefficient and net thrust coefficient carry separate effects. Coefficient compatibility and real gas/nozzle flow are not solved; an Isp increase is not proof of physical performance."
+    : "Legacy constant-flow multiplier model: the multiplier called discharge is not the real throat discharge coefficient.";
   const warnings = (data.warnings || []).map(w => w.message).join(" ");
-  document.getElementById("loss-scope-note").textContent = `${basis} Debi oranı: ${formatValue(data.mass_flow_ratio, "mass_flow_ratio")}. Bantlar birinci mertebe katsayı kovaryansı yaklaşımıdır; doğrulanmış güven/kapsama aralığı değildir. Sıfır bakiye cebirsel özdeşliktir; kayıp etkilerinin örtüşmediğini kanıtlamaz. ${warnings}`;
+  document.getElementById("loss-scope-note").textContent = `${basis} Flow ratio: ${formatValue(data.mass_flow_ratio, "mass_flow_ratio")}. Bands are a first-order coefficient-covariance approximation; they are not a validated confidence/coverage interval. A zero balance is an algebraic identity; it does not prove that loss effects do not overlap. ${warnings}`;
   const terms = data.terms.map((term, index) => ({ ...term, index: index + 1 }));
   renderLineChart(
     document.getElementById("loss-budget-chart"),
     [{ data: terms, x: "index", y: "thrust_loss_n", className: "series-2", points: true }],
-    { xLabel: "Terim sırası", yLabel: "İtki kaybı (N)" },
+    { xLabel: "Term order", yLabel: "Thrust loss (N)" },
   );
 }
 
@@ -368,15 +368,15 @@ function renderTwoPhaseBand(data) {
   document.getElementById("two-phase-isp-low").textContent = formatValue(data.specific_impulse_range_s[0], "specific_impulse_s");
   document.getElementById("two-phase-isp-high").textContent = formatValue(data.specific_impulse_range_s[1], "specific_impulse_s");
   const definition = data.coupling_definition === "specific-kinetic-energy-ratio"
-    ? "Girdi, parçacık/gaz birim kütle başına kinetik enerji oranıdır; momentum için hız oranına dönüştürülür."
-    : "Girdi, parçacık/gaz çıkış hızı oranıdır.";
+    ? "Input is the particle/gas kinetic energy ratio per unit mass; it is converted to a velocity ratio for momentum."
+    : "Input is the particle/gas exit velocity ratio.";
   const pressure = data.reference_pressure_thrust_n === 0
-    ? "Sıfır basınç itkisi bir giriş varsayımıdır; eşleşmiş nozul genişlemesini kanıtlamaz."
-    : `Sabit tutulan referans basınç itkisi: ${formatValue(data.reference_pressure_thrust_n, "thrust_n")} N.`;
+    ? "Zero pressure thrust is an input assumption; it does not prove matched nozzle expansion."
+    : `Reference pressure thrust held constant: ${formatValue(data.reference_pressure_thrust_n, "thrust_n")} N.`;
   const sign = data.contains_nonpositive_thrust
-    ? " En az bir uçta sıfır veya negatif koşullu itki var; gerçek nozul/karşı basınç uyumluluğu çözülmedi." : "";
+    ? " At least one end has zero or negative conditional thrust; real nozzle/back-pressure compatibility was not solved." : "";
   const warnings = (data.warnings || []).map(w => w.message).join(" ");
-  document.getElementById("two-phase-scope-note").textContent = `${definition} ${pressure}${sign} Toplam debi ve gaz çıkış durumu sabittir; parçacıkların gazın momentum ve enerjisine tepkisi çözülmez. Bu aralık doğrulanmış fiziksel sınır veya güven/kapsama aralığı değildir. ${warnings}`;
+  document.getElementById("two-phase-scope-note").textContent = `${definition} ${pressure}${sign} Total flow rate and gas exit state are fixed; the response of the particles' momentum and energy to the gas is not solved. This range is not a validated physical bound or confidence/coverage interval. ${warnings}`;
 }
 
 function renderNozzleThermal(data) {
@@ -385,17 +385,17 @@ function renderNozzleThermal(data) {
   document.getElementById("coolant-pressure-drop").textContent = formatValue(cooling.pressure_drop_pa, "pressure_pa");
   document.getElementById("coolant-energy-residual").textContent = formatValue(cooling.displayed_temperature_energy_residual_w, "residual_w");
   const wall = cooling.wall_conduction;
-  document.getElementById("wall-hot-temperature").textContent = wall ? formatValue(wall.hot_wall_temperature_k, "temperature_k") : "duvar seçilmedi";
+  document.getElementById("wall-hot-temperature").textContent = wall ? formatValue(wall.hot_wall_temperature_k, "temperature_k") : "no wall selected";
   document.getElementById("wall-limit-temperature").textContent = wall
-    ? `${formatValue(wall.wall_limit_temperature_k, "temperature_k")} · ${wall.wall_limit_exceeded ? "AŞILDI" : "aşılmadı"}`
+    ? `${formatValue(wall.wall_limit_temperature_k, "temperature_k")} · ${wall.wall_limit_exceeded ? "EXCEEDED" : "not exceeded"}`
     : "—";
   const limit = cooling.temperature_limit_exceeded === true
-    ? "Verilen soğutucu sıcaklık sınırı tam hesapta AŞILDI; gösterilen çıkış sıcaklığı sınırla aynı yuvarlanabilir."
-    : cooling.temperature_limit_exceeded === false ? "Tam hesapta verilen sıcaklık sınırı aşılmadı; bu karar kaynama veya donanım yeterliliğini doğrulamaz." : "Soğutucu sıcaklık sınırı kararı mevcut değil.";
+    ? "The given coolant temperature limit was EXCEEDED in the full calculation; the displayed exit temperature may round to the same value as the limit."
+    : cooling.temperature_limit_exceeded === false ? "The given temperature limit was not exceeded in the full calculation; this verdict does not validate boiling or hardware adequacy." : "No coolant temperature limit verdict is available.";
   const regime = cooling.flow_regime === "transition"
-    ? " Geçiş rejimindeki Swamee–Jain uzatması doğrulanmış geçiş bağıntısı değildir."
-    : cooling.flow_regime === "laminar" ? ` Laminar Darcy f × Re katsayısı: ${formatValue(cooling.inputs?.laminar_darcy_poiseuille_number, "coefficient")}; 64 dairesel eşdeğer varsayımıdır.` : "";
-  document.getElementById("coolant-scope-note").textContent = `${limit}${regime} Sabit özellikler ve eşit kanal debileri varsayılır; kesit, pürüzlülük ve akış bağıntısının fiziksel uygunluğu ayrıca doğrulanmalıdır.`;
+    ? " The Swamee–Jain extension in the transition regime is not a validated transition correlation."
+    : cooling.flow_regime === "laminar" ? ` Laminar Darcy f × Re coefficient: ${formatValue(cooling.inputs?.laminar_darcy_poiseuille_number, "coefficient")}; 64 is a circular-equivalent assumption.` : "";
+  document.getElementById("coolant-scope-note").textContent = `${limit}${regime} Constant properties and equal channel flow rates are assumed; the physical suitability of the cross-section, roughness and flow correlation must be verified separately.`;
   renderLineChart(
     document.getElementById("heat-flux-chart"),
     [{ data: data.stations, x: "x_m", y: "heat_flux_w_m2", className: "series-2" }],
@@ -411,8 +411,8 @@ function renderNozzleThermal(data) {
     ...(cooling.coolant_selection?.warnings || []), ...(cooling.wall_conduction?.warnings || []),
   ];
   const signed = data.contains_negative_heat_flux
-    ? " Bazı noktalarda ısı duvardan gaza geçiyor; negatif akı ve toplam yük korunur." : "";
-  document.getElementById("thermal-warning").textContent = `Bartz hesabı verilen duvar sıcaklığını ve gaz özelliklerini kullanır; eşlenik duvar/soğutucu çözümü yapılmaz.${signed} Sıfır bakiye integral defterinin özdeşliğidir; ölçülmüş enerji kapanışı değildir. Sürekli profil hatası ve fiziksel/donanım yeterliliği doğrulanmadı. ${warnings.map((warning) => warning.message).join(" ")}`;
+    ? " At some points heat flows from the wall to the gas; negative flux and total load are preserved." : "";
+  document.getElementById("thermal-warning").textContent = `The Bartz calculation uses the given wall temperature and gas properties; no conjugate wall/coolant solution is performed.${signed} A zero balance is an identity of the integral ledger; it is not a measured energy closure. Continuous profile error and physical/hardware adequacy are not validated. ${warnings.map((warning) => warning.message).join(" ")}`;
 }
 
 let latestStagingResult = null;
@@ -489,17 +489,17 @@ function renderBurn(data, request = null) {
   const module = document.querySelector('[data-module="burn"]');
   renderResults(module, {
     ...data.summary,
-    fidelity_level: data.schema === "rocket_propulsion_burn_v2" ? "L1 · profilli" : "L0 · sabit",
+    fidelity_level: data.schema === "rocket_propulsion_burn_v2" ? "L1 · profiled" : "L0 · constant",
   });
   renderLineChart(
     document.getElementById("burn-mass-chart"),
     [{ data: data.profile, x: "time_s", y: "vehicle_mass_kg", className: "series-1" }],
-    { xLabel: "t (s)", yLabel: "Araç kütlesi (kg)" },
+    { xLabel: "t (s)", yLabel: "Vehicle mass (kg)" },
   );
   renderLineChart(
     document.getElementById("burn-thrust-chart"),
     [{ data: data.profile, x: "time_s", y: "delivered_thrust_n", className: "series-2" }],
-    { xLabel: "t (s)", yLabel: "İtki (N)" },
+    { xLabel: "t (s)", yLabel: "Thrust (N)" },
   );
   const finalTanks = Object.fromEntries(data.final_state.tank_masses_kg);
   const table = document.getElementById("burn-tank-body");
@@ -514,13 +514,13 @@ function renderBurn(data, request = null) {
     document.getElementById(id).disabled = false;
   });
   const workspaceMessage = document.getElementById("workspace-message");
-  if (workspaceMessage) workspaceMessage.textContent = "Burn vakası çalışma dosyasına eklenmeye hazır.";
+  if (workspaceMessage) workspaceMessage.textContent = "Burn case is ready to be added to the workspace file.";
 }
 
 async function runBurn(form) {
   const message = form.querySelector(".form-message");
   const button = form.querySelector("button[type='submit']");
-  message.textContent = "Motor çalışma noktası çözülüyor…";
+  message.textContent = "Solving engine operating point…";
   message.className = "form-message";
   button.disabled = true;
   try {
@@ -531,8 +531,8 @@ async function runBurn(form) {
       body: JSON.stringify(request.provider),
     });
     const pointPayload = await pointResponse.json();
-    if (!pointResponse.ok) throw new Error(apiErrorMessage(pointPayload, "Çalışma noktası çözülemedi."));
-    message.textContent = "Tank envanteri ve burn hedefi çözülüyor…";
+    if (!pointResponse.ok) throw new Error(apiErrorMessage(pointPayload, "Operating point could not be solved."));
+    message.textContent = "Solving tank inventory and burn target…";
     const simulationRequest = {
       definition: request.definition,
       operating_point: pointPayload.data,
@@ -544,12 +544,12 @@ async function runBurn(form) {
       body: JSON.stringify(simulationRequest),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn çözümü tamamlanamadı."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn solution could not be completed."));
     renderBurn(payload.data, simulationRequest);
     announceResult(form, payload.data);
     message.textContent = payload.data.summary.target_achieved
-      ? "Burn hedefi analitik olarak kapandı."
-      : `Hedefe ulaşılamadı: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`;
+      ? "Burn target closed analytically."
+      : `Target not reached: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`;
     message.className = payload.data.summary.target_achieved
       ? "form-message success"
       : "form-message error";
@@ -564,15 +564,15 @@ async function runBurn(form) {
 function renderStaging(data) {
   latestStagingResult = data;
   const grid = data.refinement_performed
-    ? (data.refinement_grid_nested ? "İç içe iki ızgaranın kütle farkı gösteriliyor." : "Karşılaştırılan ızgaralar iç içe değil; fark bir hata sınırı değildir.")
-    : "İkinci bir ızgara çözülmedi; ağ farkı mevcut değil.";
-  document.getElementById("staging-scope-note").textContent = `Sabit Isp ve yapı oranıyla belirtilen Δv ızgarasında en küçük başlangıç kütlesi. ${grid} Sürekli optimum, gerçek uçuş ve donanım yeterliliği doğrulanmadı.`;
-  document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
+    ? (data.refinement_grid_nested ? "The mass difference of two nested grids is shown." : "The compared grids are not nested; the difference is not an error bound.")
+    : "A second grid was not solved; no mesh difference is available.";
+  document.getElementById("staging-scope-note").textContent = `Smallest initial mass on the specified Δv grid with constant Isp and structural ratio. ${grid} The continuous optimum, real flight and hardware adequacy are not validated.`;
+  document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   const stages = data.stages.map((stage, index) => ({ ...stage, index: index + 1 }));
   renderLineChart(
     document.getElementById("staging-chart"),
     [{ data: stages, x: "index", y: "delta_v_m_s", className: "series-3", points: true }],
-    { xLabel: "Kademe sırası", yLabel: "Δv (m/s)" },
+    { xLabel: "Stage order", yLabel: "Δv (m/s)" },
   );
 }
 
@@ -586,24 +586,24 @@ function updateCycleControls(form) {
 
 function renderEngineCycle(data) {
   latestCycleResult = data;
-  document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
+  document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   let scope;
   if (data.cycle === "pressure-fed") {
     scope = data.pressure_fed_supply_sufficient === true
-      ? "Girdi basıncı belirtilen enjektör hedefini karşılıyor; bu bir basınç ihtiyacı hesabıdır."
-      : "Girdi basıncı belirtilen enjektör hedefini karşılamıyor; sonuç ulaşılmış bir besleme durumunu göstermiyor.";
+      ? "Input pressure meets the specified injector target; this is a pressure-requirement calculation."
+      : "Input pressure does not meet the specified injector target; the result does not show an achieved feed state.";
   } else {
     scope = data.cycle === "gas-generator" && data.inputs?.pump_feed_policy === "external-gg-feed"
-      ? "GG akışı ayrı bir kaynaktan besleniyor; o kaynağın basınç ve güç ihtiyacı bu hesabın dışında."
-      : "Belirtilen akışlar ortak pompa/türbin bileşen modelinde dengeleniyor.";
+      ? "The GG flow is fed from a separate source; that source's pressure and power requirement are outside this calculation."
+      : "The listed flows are balanced in the shared pump/turbine component model.";
   }
   const messages = (data.warnings || []).map(warning => warning.message).join(" ");
-  document.getElementById("cycle-scope-note").textContent = `${scope} Sıfır güç artığı model özdeşliğidir; deney doğrulaması değildir. ${messages}`;
+  document.getElementById("cycle-scope-note").textContent = `${scope} A zero power residual is a model identity; it is not experimental validation. ${messages}`;
 }
 
 function renderUncertainty(data) {
   latestUncertaintyResult = data;
-  document.getElementById("workspace-message").textContent = "Sistem analizleri çalışma dosyasına eklenmeye hazır.";
+  document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   document.getElementById("uncertainty-p05").textContent = formatValue(data.output_percentiles.p05, "delta_v_m_s");
   document.getElementById("uncertainty-p95").textContent = formatValue(data.output_percentiles.p95, "delta_v_m_s");
   const sensitivity = document.getElementById("uncertainty-sensitivity");
@@ -611,18 +611,18 @@ function renderUncertainty(data) {
   for (const record of data.sensitivity) {
     const item = document.createElement("li");
     item.textContent = record.correlation === null
-      ? `${record.parameter}: tanımsız (girdi veya çıktı sabit); sıralama yok.`
+      ? `${record.parameter}: undefined (input or output is constant); no ranking.`
       : `${record.rank}. ${record.parameter}: Pearson r = ${formatValue(record.correlation, "correlation")}`;
     sensitivity.append(item);
   }
   document.getElementById("uncertainty-inference").textContent =
-    "P05/P95 örnek yüzdelikleridir; güven aralığı değildir. Pearson yalnızca doğrusal ilişkiyi tarar; fiziksel doğrulama sağlamaz."
-    + (data.method === "latin-hypercube" ? " Latin hypercube satırları bağımlıdır." : "");
+    "P05/P95 are sample percentiles; not a confidence interval. Pearson scans only linear relationships; it does not provide physical validation."
+    + (data.method === "latin-hypercube" ? " Latin hypercube rows are dependent." : "");
   const samples = data.samples.map((sample, index) => ({ index: index + 1, output: sample.output }));
   renderLineChart(
     document.getElementById("uncertainty-chart"),
     [{ data: samples, x: "index", y: "output", className: "series-1", points: true }],
-    { xLabel: "Örnek", yLabel: "Δv (m/s)" },
+    { xLabel: "Sample", yLabel: "Δv (m/s)" },
   );
 }
 
@@ -630,7 +630,7 @@ function analysisWorkspace() {
   const cases = [];
   if (latestStagingResult) cases.push({
     case_id: "staging",
-    name: "Kademe optimizasyonu",
+    name: "Stage optimization",
     model: "staging-optimizer",
     inputs: latestStagingResult.inputs,
     results: {
@@ -644,7 +644,7 @@ function analysisWorkspace() {
   });
   if (latestCycleResult) cases.push({
     case_id: "engine-cycle",
-    name: "Motor çevrimi",
+    name: "Engine cycle",
     model: latestCycleResult.cycle,
     inputs: formPayload(document.getElementById("engine-cycle-form")),
     results: {
@@ -657,7 +657,7 @@ function analysisWorkspace() {
   });
   if (latestUncertaintyResult) cases.push({
     case_id: "uncertainty",
-    name: "Δv belirsizliği",
+    name: "Δv uncertainty",
     model: latestUncertaintyResult.method,
     inputs: formPayload(document.getElementById("uncertainty-form")),
     results: {
@@ -688,10 +688,10 @@ function analysisWorkspace() {
   });
   return {
     schema_version: 2,
-    name: "Rocket Propulsion Lab çalışma alanı",
+    name: "Rocket Propulsion Lab workspace",
     cases,
     dataset_versions: { thermochemistry: "NASA-Glenn-2002" },
-    notes: "Tarayıcıdan oluşturuldu.",
+    notes: "Generated in the browser.",
   };
 }
 
@@ -710,7 +710,7 @@ async function normalizedWorkspace(workspace, includeReport = false) {
     body: JSON.stringify({ workspace_json: JSON.stringify(workspace), include_report: includeReport }),
   });
   const payload = await response.json();
-  if (!response.ok) throw new Error(apiErrorMessage(payload, "Çalışma dosyası doğrulanamadı."));
+  if (!response.ok) throw new Error(apiErrorMessage(payload, "Workspace file could not be validated."));
   return payload.data;
 }
 
@@ -807,7 +807,7 @@ function renderOffDesignNozzle(data) {
   renderResults(module, {
     ...data,
     shock_x_fraction: data.shock?.x_fraction,
-    separation_status: data.separation.predicted ? "olası ayrılma" : "eşik aşılmadı",
+    separation_status: data.separation.predicted ? "possible separation" : "threshold not exceeded",
     exit_ambient_ratio: data.separation.exit_to_ambient_pressure_ratio,
   });
   const warning = document.getElementById("off-design-warning");
@@ -856,17 +856,17 @@ function renderOffDesignNozzle(data) {
   renderLineChart(
     document.getElementById("altitude-thrust-chart"),
     [{ data: altitude, x: "altitude_m", y: "thrust_n", className: "series-1" }],
-    { xLabel: "İrtifa (m)", yLabel: "F (N)" },
+    { xLabel: "Altitude (m)", yLabel: "F (N)" },
   );
   renderLineChart(
     document.getElementById("altitude-isp-chart"),
     [{ data: altitude, x: "altitude_m", y: "specific_impulse_s", className: "series-3" }],
-    { xLabel: "İrtifa (m)", yLabel: "Isp (s)" },
+    { xLabel: "Altitude (m)", yLabel: "Isp (s)" },
   );
   renderLineChart(
     document.getElementById("altitude-pressure-ratio-chart"),
     [{ data: altitude, x: "altitude_m", y: "chamber_to_ambient_pressure_ratio", className: "series-reference" }],
-    { xLabel: "İrtifa (m)", yLabel: "p₀ / pₐ" },
+    { xLabel: "Altitude (m)", yLabel: "p₀ / pₐ" },
   );
 }
 
@@ -886,7 +886,7 @@ async function loadIsentropicCharts() {
       { data: points, x: "mach", y: "temperature_total_ratio", className: "series-2" },
       { data: points, x: "mach", y: "density_total_ratio", className: "series-3" },
     ],
-    { xLabel: "Mach", yLabel: "Boyutsuz oran" },
+    { xLabel: "Mach", yLabel: "Dimensionless ratio" },
   );
   renderLineChart(
     document.getElementById("area-mach-chart"),
@@ -906,7 +906,7 @@ function renderRocketPerformance(data) {
   const near40 = result.exits.reduce((best, item) => (
     Math.abs(item.area_ratio - 40) < Math.abs(best.area_ratio - 40) ? item : best
   ));
-  const percent = (value) => `${(value * 100).toFixed(4).replace(".", ",")} %`;
+  const percent = (value) => `${(value * 100).toFixed(4)} %`;
   renderResults(module, {
     isp_40: near40.vacuum_specific_impulse_s,
     chamber_temperature_k: result.chamber.temperature_k,
@@ -916,8 +916,8 @@ function renderRocketPerformance(data) {
     throat_temperature_k: result.throat.temperature_k,
     cea_isp_difference: data.differences
       ? data.differences.vacuum_specific_impulse.map(percent).join(" · ")
-      : (data.cea.available ? "karşılaştırma seçilmedi" : "CEA paketi kurulu değil"),
-    provider_label: `${result.provider} · ${result.provider_version} · ${result.chemistry === "frozen" ? "donmuş" : "kayan denge"}`,
+      : (data.cea.available ? "no comparison selected" : "CEA package is not installed"),
+    provider_label: `${result.provider} · ${result.provider_version} · ${result.chemistry === "frozen" ? "frozen" : "shifting equilibrium"}`,
   });
   renderLineChart(
     document.getElementById("performance-isp-chart"),
@@ -941,19 +941,19 @@ function renderNozzleChemistry(data) {
     chamber_temperature_k: gas.chamber_temperature_k,
     specific_impulse_s: data.off_design.specific_impulse_s,
     thrust_n: data.off_design.thrust_n,
-    separation_status: data.off_design.separation.predicted ? "olası ayrılma" : "eşik aşılmadı",
-    calibration_residual: `${(gas.vacuum_isp_relative_residual * 100).toFixed(2).replace(".", ",")} %`,
+    separation_status: data.off_design.separation.predicted ? "possible separation" : "threshold not exceeded",
+    calibration_residual: `${(gas.vacuum_isp_relative_residual * 100).toFixed(2)} %`,
   });
   const altitude = data.altitude_sweep.points;
   renderLineChart(
     document.getElementById("chemistry-altitude-thrust-chart"),
     [{ data: altitude, x: "altitude_m", y: "thrust_n", className: "series-1" }],
-    { xLabel: "İrtifa (m)", yLabel: "F (N)" },
+    { xLabel: "Altitude (m)", yLabel: "F (N)" },
   );
   renderLineChart(
     document.getElementById("chemistry-altitude-isp-chart"),
     [{ data: altitude, x: "altitude_m", y: "specific_impulse_s", className: "series-3" }],
-    { xLabel: "İrtifa (m)", yLabel: "Isp (s)" },
+    { xLabel: "Altitude (m)", yLabel: "Isp (s)" },
   );
 }
 
@@ -961,7 +961,7 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
   const module = form.closest("[data-module]");
   const message = form.querySelector(".form-message");
   const button = form.querySelector("button[type='submit']");
-  message.textContent = "Hesaplanıyor…";
+  message.textContent = "Calculating…";
   message.className = "form-message";
   button.disabled = true;
 
@@ -972,11 +972,11 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
       body: JSON.stringify(await readPayload(form)),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Hesaplama tamamlanamadı."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Calculation could not be completed."));
     renderResults(module, payload.data);
     if (onSuccess) onSuccess(payload.data);
     announceResult(form, payload.data);
-    message.textContent = "Durum başarıyla çözüldü.";
+    message.textContent = "Case solved successfully.";
     message.className = "form-message success";
   } catch (error) {
     message.textContent = error.message;
@@ -1063,9 +1063,9 @@ document.getElementById("burn-report").addEventListener("click", async () => {
       body: JSON.stringify({ burn_result: latestBurnResult }),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn raporu üretilemedi."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn report could not be generated."));
     downloadText("rocket-burn-report.html", payload.data.html, "text/html;charset=utf-8");
-    message.textContent = "Burn HTML raporu indirildi.";
+    message.textContent = "Burn HTML report downloaded.";
     message.className = "form-message success";
   } catch (error) {
     message.textContent = error.message;
@@ -1091,15 +1091,15 @@ document.getElementById("burn-sidera").addEventListener("click", async () => {
       }),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Sidera planı üretilemedi."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Sidera plan could not be generated."));
     downloadText(
       "sidera-maneuver-plan.json",
       `${JSON.stringify(payload.data, null, 2)}\n`,
       "application/json;charset=utf-8",
     );
     message.textContent = document.getElementById("sidera-mode").value === "exact"
-      ? "Exact constant-burn Sidera planı indirildi."
-      : "Yaklaşık eşdeğer-sabit Sidera planı indirildi; manifest uyarılarını inceleyin.";
+      ? "Exact constant-burn Sidera plan downloaded."
+      : "Approximate equivalent-constant Sidera plan downloaded; review the manifest warnings.";
     message.className = "form-message success";
   } catch (error) {
     message.textContent = error.message;
@@ -1112,16 +1112,16 @@ async function loadSideraCapabilities() {
   try {
     const response = await fetch("/api/v1/integrations/sidera/capabilities");
     const payload = await response.json();
-    if (!response.ok) throw new Error("Yetenek sorgusu başarısız.");
+    if (!response.ok) throw new Error("Capability query failed.");
     const capability = payload.data;
     if (capability.status === "checking") {
-      label.textContent = "Sidera yetenekleri denetleniyor; JSON aktarımı kullanılabilir.";
+      label.textContent = "Checking Sidera capabilities; JSON export is available.";
       setTimeout(loadSideraCapabilities, 500);
       return;
     }
     label.textContent = capability.constant_burn_exact
-      ? `Native Sidera ${capability.version}: exact constant burn destekleniyor.`
-      : "Native Sidera kullanılamıyor; JSON aktarımı yine üretilebilir.";
+      ? `Native Sidera ${capability.version}: exact constant burn is supported.`
+      : "Native Sidera is unavailable; JSON export can still be generated.";
   } catch (error) {
     label.textContent = error.message;
   }
@@ -1146,7 +1146,7 @@ document.getElementById("workspace-save").addEventListener("click", async () => 
     const data = await normalizedWorkspace(loadedWorkspace || analysisWorkspace());
     loadedWorkspace = data.workspace;
     downloadText("rocket-study.rplab.json", data.normalized_json, "application/json;charset=utf-8");
-    message.textContent = `${loadedWorkspace.cases.length} vaka içeren çalışma indirildi.`;
+    message.textContent = `${loadedWorkspace.cases.length} workspace with cases downloaded.`;
   } catch (error) {
     message.textContent = error.message;
   }
@@ -1158,7 +1158,7 @@ document.getElementById("workspace-report").addEventListener("click", async () =
     const data = await normalizedWorkspace(loadedWorkspace || analysisWorkspace(), true);
     loadedWorkspace = data.workspace;
     downloadText("rocket-study-report.html", data.report.html, "text/html;charset=utf-8");
-    message.textContent = "Yazdırılabilir HTML raporu indirildi.";
+    message.textContent = "Printable HTML report downloaded.";
   } catch (error) {
     message.textContent = error.message;
   }
@@ -1175,7 +1175,7 @@ document.getElementById("workspace-open").addEventListener("change", async (even
       (item) => item.model === "standalone-constant-burn" && item.results?.artifact,
     );
     if (burnCase) renderBurn(burnCase.results.artifact, burnCase.inputs);
-    message.textContent = `${loadedWorkspace.name}: ${loadedWorkspace.cases.length} vaka açıldı.`;
+    message.textContent = `${loadedWorkspace.name}: ${loadedWorkspace.cases.length} case opened.`;
   } catch (error) {
     message.textContent = error.message;
   }
@@ -1185,17 +1185,17 @@ document.getElementById("workspace-duplicate").addEventListener("click", async (
   const message = document.getElementById("workspace-message");
   try {
     const workspace = structuredClone(loadedWorkspace || analysisWorkspace());
-    if (!workspace.cases.length) throw new Error("Çoğaltılacak vaka bulunamadı.");
+    if (!workspace.cases.length) throw new Error("No case found to duplicate.");
     const copy = structuredClone(workspace.cases[0]);
     const identifiers = new Set(workspace.cases.map((item) => item.case_id));
     let suffix = 1;
     while (identifiers.has(`${copy.case_id}-copy-${suffix}`)) suffix += 1;
     copy.case_id = `${copy.case_id}-copy-${suffix}`;
-    copy.name = `${copy.name} kopya ${suffix}`;
+    copy.name = `${copy.name} copy ${suffix}`;
     workspace.cases.push(copy);
     const data = await normalizedWorkspace(workspace);
     loadedWorkspace = data.workspace;
-    message.textContent = `${copy.name} oluşturuldu; toplam ${loadedWorkspace.cases.length} vaka.`;
+    message.textContent = `${copy.name} generated; total ${loadedWorkspace.cases.length} vaka.`;
   } catch (error) {
     message.textContent = error.message;
   }
@@ -1233,10 +1233,10 @@ async function loadChemistryCapabilities() {
     const option = document.querySelector('#performance-provider option[value="compare"]');
     if (library && library.available && option) {
       option.disabled = false;
-      option.textContent = `Yerel + NASA CEA ${library.version}`;
+      option.textContent = `Local + NASA CEA ${library.version}`;
     }
   } catch (error) {
-    console.warn("Kimya yetenekleri okunamadı:", error);
+    console.warn("Chemistry capabilities could not be read:", error);
   }
 }
 loadChemistryCapabilities();
@@ -1255,7 +1255,7 @@ function openPerformance(pairKey) {
   form.requestSubmit();
 }
 
-const categoryLabels = { liquid: "Sıvı–sıvı", solid: "Katı", hybrid: "Hibrit" };
+const categoryLabels = { liquid: "Liquid–liquid", solid: "Solid", hybrid: "Hybrid" };
 
 function textElement(tag, text, className) {
   const element = document.createElement(tag);
@@ -1286,17 +1286,17 @@ function propellantCard(record) {
   const isp = document.createElement("div");
   isp.className = "isp-range";
   isp.append(
-    textElement("span", "TEMSİLÎ VAKUM ISP"),
+    textElement("span", "REPRESENTATIVE VACUUM ISP"),
     textElement("strong", `${record.vacuum_isp_min_s}–${record.vacuum_isp_max_s} s`),
   );
 
   const details = document.createElement("dl");
   for (const [label, value] of [
-    ["Yakıt", record.fuel],
-    ["Oksitleyici", record.oxidizer],
-    ["Depolama", record.storage],
-    ["Ateşleme", record.ignition],
-    ["Karışım notu", record.mixture_ratio_note],
+    ["Fuel", record.fuel],
+    ["Oxidizer", record.oxidizer],
+    ["Storage", record.storage],
+    ["Ignition", record.ignition],
+    ["Mixture note", record.mixture_ratio_note],
   ]) {
     const row = document.createElement("div");
     row.append(textElement("dt", label), textElement("dd", value));
@@ -1306,7 +1306,7 @@ function propellantCard(record) {
   if (record.published_isp_s !== null) {
     const row = document.createElement("div");
     row.append(
-      textElement("dt", "NASA KSC örnek Isp"),
+      textElement("dt", "NASA KSC sample Isp"),
       textElement("dd", `${record.published_isp_s} s · ${record.published_isp_source}`),
     );
     details.append(row);
@@ -1315,15 +1315,15 @@ function propellantCard(record) {
   const trades = document.createElement("div");
   trades.className = "trade-list";
   trades.append(
-    tradeColumn("Güçlü yönler", record.strengths),
-    tradeColumn("Sınırlamalar", record.limitations),
+    tradeColumn("Strengths", record.strengths),
+    tradeColumn("Limitations", record.limitations),
   );
 
   const chemistry = document.createElement("div");
   chemistry.className = "computability";
   chemistry.append(textElement("p", record.computability_note));
   if (record.thermochemistry_pair) {
-    const action = textElement("button", "Performansı hesapla", "btn-secondary");
+    const action = textElement("button", "Calculate performance", "btn-secondary");
     action.type = "button";
     action.addEventListener("click", () => openPerformance(record.thermochemistry_pair));
     chemistry.append(action);
@@ -1337,7 +1337,7 @@ async function loadPropellants(form) {
   const message = form.querySelector(".form-message");
   const button = form.querySelector("button");
   button.disabled = true;
-  message.textContent = "Katalog yükleniyor…";
+  message.textContent = "Loading catalog…";
   try {
     const response = await fetch("/api/v1/propellants", {
       method: "POST",
@@ -1345,10 +1345,10 @@ async function loadPropellants(form) {
       body: JSON.stringify(formPayload(form)),
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Katalog yüklenemedi."));
+    if (!response.ok) throw new Error(apiErrorMessage(payload, "Catalog could not be loaded."));
     grid.replaceChildren(...payload.data.records.map(propellantCard));
     announceResult(form, payload.data);
-    message.textContent = `${payload.data.count} sistem gösteriliyor.`;
+    message.textContent = `${payload.data.count} system(s) shown.`;
     message.className = "form-message success";
   } catch (error) {
     message.textContent = error.message;

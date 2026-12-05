@@ -16,10 +16,17 @@
       "transform": "copy"
     },
     {
-      "path": "tr-bicim.mjs",
-      "source": "presets/core/tr-bicim.mjs",
-      "source_sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
-      "sha256": "77da5cf515b81c12a4bda645e08391f1020504cd626429c7a6adc0a06c0ee778",
+      "path": "page-about.mjs",
+      "source": "presets/core/page-about.mjs",
+      "source_sha256": "a6942696bf86527d02703f442938be7fbc2b2b71d3bc5d5d363cae62c445a393",
+      "sha256": "a6942696bf86527d02703f442938be7fbc2b2b71d3bc5d5d363cae62c445a393",
+      "transform": "copy"
+    },
+    {
+      "path": "chrome-slot.mjs",
+      "source": "presets/core/chrome-slot.mjs",
+      "source_sha256": "78e667f183f4170df6aa6d57882af4172743f6d937e1b154b62e3b873d65515e",
+      "sha256": "78e667f183f4170df6aa6d57882af4172743f6d937e1b154b62e3b873d65515e",
       "transform": "copy"
     },
     {
@@ -86,8 +93,8 @@
       "source_sha256": [
         "cdc60b303afcaf4087e6f0613751cdac87a8f44d17f1c56f911ab4365b227396"
       ],
-      "sha256": "50c8778666e06e5e03cb56acad7db55bbc051f9ae70ac13a9c1ca565de9218bf",
-      "transform": "palettes with six data series: id, Turkish name, mode, canvas and accent"
+      "sha256": "9ebe94e125e4ba86a7f34f3d4aa16c1e9248531c40688c492741357ba592378e",
+      "transform": "palettes with six data series: id, English name, mode, canvas and accent"
     },
     {
       "path": "icons.svg",

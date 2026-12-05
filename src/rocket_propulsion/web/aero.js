@@ -1,9 +1,9 @@
-/* Rocket Propulsion Lab — gerçek akışkan ve aerodinamik modülleri.
+/* Rocket Propulsion Lab — real-fluid and aerodynamics modules.
  *
- * Bu dosya hesap yapmaz: her sayı /api/v1/real-fluid, /airfoil, /wing,
- * /supersonic-body, /flat-plate, /entry ve /launch-vehicle-aero uçlarından gelir
- * (src/rocket_propulsion/api/aero_routes.py). Burada yalnız birim gösterimi
- * (radyan → derece) yapılır ve grafikler çizilir. Genel işlevler app.js'ten
+ * This file does not calculate: every number comes from the /api/v1/real-fluid, /airfoil, /wing,
+ * /supersonic-body, /flat-plate, /entry and /launch-vehicle-aero endpoints
+ * (src/rocket_propulsion/api/aero_routes.py). It only converts units for display
+ * (radian → degree) and draws charts. Shared functions come from app.js
  * (calculate, renderResults, renderLineChart, formatValue) ve visuals.js'ten
  * (window.labCharts) gelir.                                                      */
 
@@ -11,7 +11,7 @@
   const byId = (id) => document.getElementById(id);
   const degrees = (radians) => (radians * 180) / Math.PI;
   const percent = (value) => (value === null || value === undefined
-    ? "çözülmedi" : `${(value * 100).toFixed(2).replace(".", ",")} %`);
+    ? "unsolved" : `${(value * 100).toFixed(2)} %`);
 
   function scoped(moduleName, values) {
     renderResults(document.querySelector(`[data-module="${moduleName}"]`), values);
@@ -112,7 +112,7 @@
         peak_deceleration_altitude_m: data.peak_deceleration.altitude_m,
         peak_heating_w_m2: data.peak_heating ? data.peak_heating.stagnation_heating_w_m2 : null,
         integrated_heat_load_j_m2: data.integrated_heat_load_j_m2,
-        termination: data.termination === "velocity" ? "hız eşiği (100 m/s)" : data.termination === "altitude" ? "yer" : "süre sınırı",
+        termination: data.termination === "velocity" ? "velocity threshold (100 m/s)" : data.termination === "altitude" ? "ground impact" : "duration limit",
       });
       line("entry-altitude-chart", [[data.trajectory, "velocity_m_s", "altitude_m", 1]], { xLabel: "V (m/s)", yLabel: "h (m)" });
       line("entry-decel-chart", [[data.trajectory, "time_s", "deceleration_g", 4]], { xLabel: "t (s)", yLabel: "a (g)" });
@@ -134,15 +134,15 @@
         [data.sweep, "angle_of_attack_deg", "potential_normal_force_coefficient", "reference"],
       ], { xLabel: "α (°)", yLabel: "C_N" });
       const drag = [
-        { label: "Sürtünme", value: data.drag.friction_drag_coefficient, slot: 1 },
-        { label: "Taban", value: data.drag.base_drag_coefficient, slot: 2 },
+        { label: "Friction", value: data.drag.friction_drag_coefficient, slot: 1 },
+        { label: "Base", value: data.drag.base_drag_coefficient, slot: 2 },
       ];
       if (data.drag.forebody_pressure_drag_coefficient !== null) {
-        drag.push({ label: "Ön gövde basınç", value: data.drag.forebody_pressure_drag_coefficient, slot: 3 });
+        drag.push({ label: "Forebody pressure", value: data.drag.forebody_pressure_drag_coefficient, slot: 3 });
       }
       window.labCharts.renderBars(byId("launch-drag-chart"), drag.map((row) => ({
         label: row.label, segments: [{ value: row.value, slot: row.slot, name: "C_D" }],
-      })), { unit: "", xLabel: "Sürükleme katsayısı C_D" });
+      })), { unit: "", xLabel: "Drag coefficient C_D" });
       warn("launch-aero-warning", [...(data.crossflow.warnings || []), ...(data.drag.base.warnings || [])]);
     }],
   };
