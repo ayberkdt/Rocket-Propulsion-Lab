@@ -974,7 +974,7 @@ THERMAL_ROUTE_METADATA = {
                      "Optional calibrated second-order response and transport delay for differential pressure",
                      "Quasi-steady pressure taps"),
         units={"temperature": "K", "mass_flow": "kg/s", "pressure": "Pa", "power": "W", "time": "s"},
-        references=(kit_water_rig.KIT_SOURCE, "https://doi.org/10.1299/transjsme.18-00216")),
+        references=(kit_water_rig.KIT_SOURCE, "NAKAMURA-2018-THERMOCOUPLE")),
     "/api/v1/heat-radiation": ModelMetadata(
         model="gray diffuse enclosure and radiative equilibrium", version="1.0",
         assumptions=("Gray diffuse isothermal wall", "Openings radiate to 3 K space"),
