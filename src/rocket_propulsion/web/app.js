@@ -957,6 +957,65 @@ function renderNozzleChemistry(data) {
   );
 }
 
+/* ── model & sources: meta.model / assumptions / validity / references of each result ── */
+let referenceIndex = null;   // references.json: route labels resolved to docs/REFERENCES.md entries
+function loadReferenceIndex() {
+  referenceIndex ??= fetch("/references.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return referenceIndex;
+}
+
+function bound(range) {
+  const unit = range.unit && range.unit !== "1" ? ` ${range.unit}` : "";
+  const name = range.quantity.replaceAll("_", " ");
+  const low = range.minimum ?? null, high = range.maximum ?? null;
+  const lowSign = range.inclusive_minimum === false ? "<" : "≤";
+  const highSign = range.inclusive_maximum === false ? "<" : "≤";
+  if (low !== null && high !== null) return `${low} ${lowSign} ${name} ${highSign} ${high}${unit}`;
+  if (low !== null) return `${name} ${range.inclusive_minimum === false ? ">" : "≥"} ${low}${unit}`;
+  if (high !== null) return `${name} ${highSign} ${high}${unit}`;
+  return name;
+}
+
+async function renderSources(form, meta) {
+  if (!meta?.model) return;
+  let panel = form.querySelector(":scope > .model-sources");
+  if (!panel) {
+    panel = document.createElement("details");
+    panel.className = "model-sources";
+    panel.append(Object.assign(document.createElement("summary"), { textContent: "Model & sources" }));
+    panel.append(document.createElement("div"));
+    form.append(panel);
+  }
+  const index = await loadReferenceIndex();
+  const body = panel.querySelector("div");
+  const section = (title, items) => {
+    if (!items.length) return [];
+    const list = document.createElement("ul");
+    list.append(...items);
+    return [Object.assign(document.createElement("h4"), { textContent: title }), list];
+  };
+  const item = (text) => Object.assign(document.createElement("li"), { textContent: text });
+  const sources = (meta.references ?? []).map((label) => {
+    const entry = index?.references?.[label];
+    const li = document.createElement("li");
+    if (!entry) { li.textContent = label; return li; }
+    if (entry.url) {
+      li.append(Object.assign(document.createElement("a"), { href: entry.url, textContent: entry.text, target: "_blank", rel: "noopener" }));
+    } else {
+      li.textContent = entry.text;
+    }
+    return li;
+  });
+  body.replaceChildren(
+    Object.assign(document.createElement("p"), { className: "model-name", textContent: `${meta.model} · v${meta.version}` }),
+    ...section("Assumptions", (meta.assumptions ?? []).map(item)),
+    ...section("Valid for", (meta.validity ?? []).map((range) => item(bound(range)))),
+    ...(sources.length
+      ? section("Sources", sources)
+      : [Object.assign(document.createElement("p"), { className: "model-note", textContent: "No source is registered for this model yet." })]),
+  );
+}
+
 async function calculate(form, endpoint, onSuccess = null, readPayload = formPayload) {
   const module = form.closest("[data-module]");
   const message = form.querySelector(".form-message");
@@ -976,6 +1035,7 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
     renderResults(module, payload.data);
     if (onSuccess) onSuccess(payload.data);
     announceResult(form, payload.data);
+    renderSources(form, payload.meta);
     message.textContent = "Solved.";
     message.className = "form-message success";
   } catch (error) {

@@ -15,6 +15,11 @@ change:
     see src/rocket_propulsion/web/vendor/sunumatik/typefaces/*.LICENSE.
   - NASA Glenn thermodynamic coefficients (NASA/TP-2002-211556): United States
     Government work.
+  - three.js r184 (3D rendering in the workbench): MIT License, see
+    src/rocket_propulsion/web/vendor/sunumatik/presets/moon_advanced/vendor/three.LICENSE.
+  - Sunumatik rocket scene presets (src/rocket_propulsion/web/vendor/sunumatik/):
+    work of the same copyright holder, vendored with SHA-256 provenance in
+    src/rocket_propulsion/web/vendor/sunumatik/PROVENANCE.json.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
