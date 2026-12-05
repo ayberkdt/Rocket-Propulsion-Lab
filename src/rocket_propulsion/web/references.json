@@ -78,7 +78,7 @@
   },
   "NACA Report 1135": {
    "key": "NACA-TR-1135",
-   "text": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion.",
+   "text": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion.  NASA-hosted PDF used for Tables I and II in the validation report:",
    "url": "https://ntrs.nasa.gov/citations/19930091059"
   },
   "NACA Report 1182": {
@@ -123,7 +123,7 @@
   },
   "NACA-TR-1135": {
    "key": "NACA-TR-1135",
-   "text": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion.",
+   "text": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion.  NASA-hosted PDF used for Tables I and II in the validation report:",
    "url": "https://ntrs.nasa.gov/citations/19930091059"
   },
   "NAKAMURA-2018-THERMOCOUPLE": {
@@ -488,7 +488,7 @@
   },
   "https://publikationen.bibliothek.kit.edu/1000171445/153051136": {
    "key": "",
-   "text": "Laube, KIT heated-tube geometry, sensor reduction and water experiments.",
+   "text": "Laube, KIT heated-tube geometry, sensor reduction and water experiments.  Page locators cited in KITWATERRIG.md: Figs. 3.2 and E.7 ; Fig. 4.4 ; thermocouple calibration ; drawing, Fig. E.2 ; heater drawing, Fig. E.7 .",
    "url": "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
   },
   "https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf": {
@@ -498,7 +498,7 @@
   },
   "https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf": {
    "key": "",
-   "text": "Hydro, EN AW-6082 aluminum properties.",
+   "text": "Hydro, EN AW-6082 aluminum properties; the alloy conductivity is on page 2.",
    "url": "https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf"
   },
   "https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf": {

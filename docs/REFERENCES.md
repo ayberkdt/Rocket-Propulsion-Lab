@@ -184,7 +184,6 @@ relations. These primary NASA resources anchor terminology and screening values:
 - NASA SP-125, **Design of Liquid Propellant Rocket Engines** — Bartz
   heat-transfer use in preliminary liquid-engine design:
   <https://ntrs.nasa.gov/citations/19710019929>
-- **NASA-TP-3447**: NASA TP-3447 — Table 15, thermally perfect nitrogen at 3000 K stagnation temperature, used in the validation report and the user guide. <https://ntrs.nasa.gov/citations/19950005582>
 - **NIST-JANAF**: NIST-JANAF ideal-gas thermochemical tables — heat capacity, entropy and sensible enthalpy used in the validation report, including the methane table. <https://janaf.nist.gov/> <https://janaf.nist.gov/tables/C-067.html>
 - **NIST-ACOUSTIC-GAS**: NIST laboratory acoustic measurements — low-pressure CO and CO₂ <https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=830994> and compressed nitrogen (ThermoML record) <https://trc.nist.gov/ThermoML/10.1021/acs.jced.6b00720.html>, used in the validation report.
 
