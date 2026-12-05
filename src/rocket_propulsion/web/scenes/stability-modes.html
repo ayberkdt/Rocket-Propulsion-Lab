@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D chamber modes · Rocket Propulsion Lab</title>
+    <script type="importmap">{ "imports": { "three": "../vendor/sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <main class="scene" id="scene" aria-busy="true" aria-label="3D acoustic mode shapes of this chamber">
+      <div class="scene-card scene-legend">
+        <p class="scene-title">3D chamber modes · this case</p>
+        <p class="scene-readout" id="readout" aria-live="polite">Loading…</p>
+        <p class="scene-detail" id="detail"></p>
+        <dl class="scene-sources">
+          <div><dt>Computed</dt><dd>mode list, frequencies, eigenvalues s<sub>mn</sub> and sound speed (<code>/api/v1/combustion-stability</code>); chamber radius and length from the form</dd></div>
+          <div><dt>Modelled</dt><dd>pressure shape J<sub>m</sub>(s r/r<sub>c</sub>)·cos(jπz/L)·cos(mθ) of a closed rigid cylinder, the model behind the frequencies</dd></div>
+          <div><dt>Schematic</dt><dd>shell, nozzle entrance (not in the acoustic model), angle of a standing transverse mode (any angle is a solution), oscillation slowed to about 0.6 Hz</dd></div>
+        </dl>
+        <p class="scene-sources-short"><b>Computed</b> modes, f, a · <b>Modelled</b> mode shape · <b>Schematic</b> shell, slowed time</p>
+      </div>
+      <fieldset class="scene-card scene-choices" id="modes" hidden>
+        <legend>Mode</legend>
+      </fieldset>
+      <div class="scene-card scene-scale" aria-label="Colour: pressure fluctuation over its peak, diverging scale">
+        <span>p′ / p′<sub>max</sub></span>
+        <div class="scale-bar" id="scale-bar"></div>
+        <div class="scale-ticks scale-ticks--ends"><span>−1</span><span>0 (node)</span><span>+1</span></div>
+      </div>
+      <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause modes</button>
+    </main>
+    <script type="module" src="./stability-modes.mjs"></script>
+  </body>
+</html>
