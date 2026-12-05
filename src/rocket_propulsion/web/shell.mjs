@@ -82,6 +82,7 @@ function viewFor(hash) {
 
 function showView(view, { focus = false } = {}) {
   for (const candidate of views) candidate.hidden = candidate !== view;
+  window.rplSolveView?.(view);   // app.js: solve this view's forms first
   for (const link of navLinks) {
     if (link.getAttribute("href") === `#${view.id}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -248,8 +249,65 @@ new MutationObserver((records) => {
   }
 }).observe(document.querySelector("main"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 
+/* ── decimal-point number fields ──────────────────────────────────── */
+
+// Chrome draws <input type="number"> in the browser locale (a Turkish browser shows 0,01)
+// whatever <html lang> says. The fields become decimal text inputs: "," is accepted while
+// typing and normalised to "." before the form is read, and min/max/integer step are checked
+// here so form.checkValidity() still blocks an invalid solve. FormData already sent ".".
+const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+
+function checkNumberField(field, { normalize = true } = {}) {
+  const text = field.value.trim().replace(",", ".");
+  if (normalize && text !== field.value) field.value = text;
+  let message = "";
+  if (text !== "") {
+    const value = Number(text);
+    const { min, max, step } = field.dataset;
+    if (!NUMBER.test(text) || !Number.isFinite(value)) message = "Enter a number, e.g. 0.25 or 3e6.";
+    else if (min !== undefined && value < Number(min)) message = `Must be at least ${min}.`;
+    else if (max !== undefined && value > Number(max)) message = `Must be at most ${max}.`;
+    else if (step === "1" && !Number.isInteger(value)) message = "Must be a whole number.";
+  }
+  field.setCustomValidity(message);
+}
+
+function localizeNumberFields(root = document) {
+  for (const field of root.querySelectorAll("input[type='number']")) {
+    for (const name of ["min", "max", "step"]) {
+      if (field.hasAttribute(name)) field.dataset[name] = field.getAttribute(name);
+    }
+    field.type = "text";
+    field.inputMode = "decimal";
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    field.classList.add("number-field");
+    checkNumberField(field);
+  }
+}
+
+// Capture phase: runs before the re-solve listener below reads the form.
+document.addEventListener("change", (event) => {
+  if (event.target.classList?.contains("number-field")) checkNumberField(event.target);
+}, true);
+document.addEventListener("input", (event) => {
+  if (event.target.classList?.contains("number-field")) checkNumberField(event.target, { normalize: false });
+}, true);
+// Fields that app.js adds later (KIT sector rows) are converted as they appear.
+new MutationObserver((records) => {
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType !== 1 || node instanceof SVGElement) continue;
+      if (node.matches("input[type='number']") || node.querySelector("input[type='number']")) {
+        localizeNumberFields(node.parentElement || node);
+      }
+    }
+  }
+}).observe(document.querySelector("main"), { childList: true, subtree: true });
+
 /* ── start ────────────────────────────────────────────────────────── */
 
+localizeNumberFields();
 buildPaneTabs();
 buildChartTabs();
 odakKur();

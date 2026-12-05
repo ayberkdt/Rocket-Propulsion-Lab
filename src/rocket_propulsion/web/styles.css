@@ -164,6 +164,7 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   gap: var(--space-2);
   color: var(--color-muted);
   font-size: var(--fs-sm);
+  white-space: nowrap;
 }
 .status-pill i {
   width: 8px;
@@ -356,6 +357,9 @@ main:focus,
 .three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 label { display: grid; gap: var(--space-1); }
+/* side-by-side fields: a two-line label pushes its own text up, not its input down */
+.field-row > label { grid-template-rows: 1fr auto; }
+.field-row > label > span { align-self: end; }
 label > span {
   color: var(--color-muted);
   font-size: var(--fs-sm);
@@ -829,6 +833,8 @@ details[open] > summary::before { content: "−"; }
     cursor: pointer;
   }
   .topbar-tools { width: 100%; justify-content: space-between; margin-left: 0; }
+  .theme-picker > span { display: none; }   /* the select keeps its aria-label */
+  .theme-picker select { max-width: 11rem; }
   .side-nav {
     position: static;
     display: none;

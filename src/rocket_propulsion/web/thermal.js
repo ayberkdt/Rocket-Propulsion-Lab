@@ -552,6 +552,6 @@
       event.preventDefault();
       calculate(form, endpoint, render, readPayload);
     });
-    if (formId !== "kit-water-transient-form") form.requestSubmit();
+    if (formId !== "kit-water-transient-form") queueInitialSolve(form);
   }
 })();

@@ -7,7 +7,7 @@ function formatValue(value, key) {
   if (value === null || value === undefined) return "—";
   if (typeof value === "string") {
     const labels = {
-      adapted: "uyumlu",
+      adapted: "ideally expanded",
       underexpanded: "underexpanded",
       overexpanded: "overexpanded",
       compression: "compression",
@@ -961,7 +961,7 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
   const module = form.closest("[data-module]");
   const message = form.querySelector(".form-message");
   const button = form.querySelector("button[type='submit']");
-  message.textContent = "Calculating…";
+  message.textContent = "Solving…";
   message.className = "form-message";
   button.disabled = true;
 
@@ -976,7 +976,7 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
     renderResults(module, payload.data);
     if (onSuccess) onSuccess(payload.data);
     announceResult(form, payload.data);
-    message.textContent = "Case solved successfully.";
+    message.textContent = "Solved.";
     message.className = "form-message success";
   } catch (error) {
     message.textContent = error.message;
@@ -985,6 +985,50 @@ async function calculate(form, endpoint, onSuccess = null, readPayload = formPay
     button.disabled = false;
   }
 }
+
+// Initial solves: the open view first, then the other views one form at a time in the
+// background. Firing every form at load filled the browser's six connections for ~30 s,
+// so the shell, the health check and the view the user opened all waited behind them.
+const initialSolves = new Map();
+let warming = false;
+
+function inFlightSolves() {
+  return document.querySelectorAll("form button[type='submit']:disabled").length;
+}
+
+function queueInitialSolve(form, start = () => form.requestSubmit()) {
+  initialSolves.set(form, start);
+}
+
+function startInitialSolve(form) {
+  const start = initialSolves.get(form);
+  if (!start) return;
+  initialSolves.delete(form);
+  start();
+}
+
+// Called by shell.mjs whenever a view is shown.
+function solveView(view) {
+  for (const form of [...initialSolves.keys()]) if (view.contains(form)) startInitialSolve(form);
+  if (!warming) {
+    warming = true;
+    setTimeout(warmRemaining, 1500);
+  }
+}
+window.rplSolveView = solveView;
+
+function warmRemaining() {
+  if (!initialSolves.size) return;
+  if (inFlightSolves() === 0) startInitialSolve(initialSolves.keys().next().value);
+  setTimeout(warmRemaining, 300);
+}
+
+// A field edit or a user-started solve replaces the queued initial one.
+document.addEventListener("submit", (event) => initialSolves.delete(event.target), true);
+// Without the shell (module failed to load) every form still gets solved, one at a time.
+window.addEventListener("load", () => setTimeout(() => {
+  if (!warming) { warming = true; warmRemaining(); }
+}, 4000));
 
 const calculators = [
   ["isentropic-form", "/api/v1/isentropic"],
@@ -1033,7 +1077,7 @@ for (const [formId, endpoint, onSuccess] of calculators) {
     event.preventDefault();
     calculate(form, endpoint, onSuccess);
   });
-  form.requestSubmit();
+  queueInitialSolve(form);
 }
 
 const burnForm = document.getElementById("burn-form");
@@ -1041,7 +1085,7 @@ burnForm.addEventListener("submit", (event) => {
   event.preventDefault();
   runBurn(burnForm);
 });
-burnForm.requestSubmit();
+queueInitialSolve(burnForm);
 
 document.getElementById("burn-json").addEventListener("click", () => {
   if (latestBurnResult) {
@@ -1363,5 +1407,5 @@ propellantForm.addEventListener("submit", (event) => {
   event.preventDefault();
   loadPropellants(propellantForm);
 });
-propellantForm.requestSubmit();
+queueInitialSolve(propellantForm);
 

@@ -154,6 +154,6 @@
       event.preventDefault();
       calculate(form, endpoint, render);
     });
-    form.requestSubmit();
+    queueInitialSolve(form);
   }
 })();
