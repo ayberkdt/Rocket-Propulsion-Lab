@@ -15,18 +15,29 @@ from .tube_angular_film import _conductivities, _kays_eddy_diffusivity_ratio, _m
 
 
 @dataclass(frozen=True, slots=True)
+class TubeThermalEntryField:
+    inner_radius_m: float
+    wall_thickness_m: float
+    wall_to_fluid_conductivity_ratio: float
+    radius_faces: tuple[float, ...]
+    radius_centres: tuple[float, ...]
+    axial_flow_fractions: tuple[float, ...]
+    temperature_per_outer_flux_m2_k_w: tuple[tuple[float, ...], ...]
+    conductivity_ratios_by_order: tuple[tuple[tuple[float, float], ...], ...]
+
+
+@dataclass(frozen=True, slots=True)
 class TubeThermalEntryPoint:
     distance_m: float
     wall_temperature_per_outer_flux_m2_k_w: tuple[float, ...]
     flow_weighted_temperature_per_outer_flux_m2_k_w: tuple[float, ...]
     inner_to_outer_flux_amplitude: tuple[float, ...]
     probe_temperature_per_outer_flux_m2_k_w: tuple[float, ...] | None = None
+    fluid_field: TubeThermalEntryField | None = None
 
 
-def _thermal_mode(
-    np: Any, eigen: Any, faces: Any, centers: Any, mass: Any, conductivities: list[tuple[float, float]],
-    order: int, wall_log_span: float, wall_conductivity_ratio: float, positions: Any,
-) -> tuple[Any, Any, Any]:
+def _radial_thermal_operator(np: Any, faces: Any, centers: Any, conductivities: Sequence[tuple[float, float]],
+                             order: int, wall_log_span: float, wall_conductivity_ratio: float) -> tuple:
     radial, circumferential = np.asarray(conductivities).T
     widths = np.diff(faces)
     # Exact radial resistance from each centre to the connecting cylindrical face.
@@ -43,7 +54,16 @@ def _thermal_mode(
     wall_admittance = wall_conductivity_ratio * order * tanh(span)
     wall_gradient = inner_link / (inner_link + wall_admittance)
     diagonal[-1] += wall_admittance * wall_gradient
+    return links, diagonal, inner_link, gain, wall_admittance, wall_gradient
 
+
+def _thermal_mode(
+    np: Any, eigen: Any, faces: Any, centers: Any, mass: Any, conductivities: list[tuple[float, float]],
+    order: int, wall_log_span: float, wall_conductivity_ratio: float, positions: Any, include_fluid_field: bool,
+) -> tuple[Any, Any, Any, Any]:
+    links, diagonal, inner_link, gain, wall_admittance, wall_gradient = _radial_thermal_operator(
+        np, faces, centers, conductivities, order, wall_log_span, wall_conductivity_ratio,
+    )
     root_mass = np.sqrt(mass)
     rates, vectors = eigen(diagonal / mass, -links / (root_mass[:-1] * root_mass[1:]))
     if order == 0:
@@ -62,7 +82,8 @@ def _thermal_mode(
     mean = (root_mass @ vectors) @ modes / np.sum(mass)
     wall = wall_gradient * at_last_center + gain / (inner_link + wall_admittance)
     inner_flux = gain - wall_admittance * wall
-    return wall, mean, inner_flux
+    field = (vectors @ modes) / root_mass[:, None] if include_fluid_field else None
+    return wall, mean, inner_flux, field
 
 
 @numeric_range_guard("bulk_reynolds")
@@ -72,6 +93,7 @@ def tube_thermal_entry_step(
     radial_cells: int = 128, momentum_model: str = "mixing_length",
     wall_thickness_m: float = 0.0, wall_conductivity_w_m_k: float = 1.0,
     wall_probe_depth_m: float | None = None,
+    include_fluid_field: bool = False,
     eddy_diffusivity_law: Callable[[float, float, float], tuple[float, float]] | None = None,
     harmonic_eddy_diffusivity_law: Callable[[int, float, float, float], tuple[float, float]] | None = None,
 ) -> tuple[TubeThermalEntryPoint, ...]:
@@ -87,6 +109,8 @@ def tube_thermal_entry_step(
     With a probe depth specified from the bore, also return the conductive
     temperature at that depth. The probe does not disturb the solid or
     introduce a time lag. A zero-depth probe returns the bore response.
+    Set include_fluid_field to return each Fourier response inside the
+    bore, sampled in radius for a subsequent cross-sectional calculation.
     """
     radius = real(inner_radius_m, "inner_radius_m")
     conductivity = real(molecular_conductivity_w_m_k, "molecular_conductivity_w_m_k")
@@ -133,13 +157,18 @@ def tube_thermal_entry_step(
     solid_ratio = solid_k / conductivity
     results = []
     probe_modes = []
+    scalar_conductivity = tuple(scalar) if include_fluid_field else ()
+    mode_conductivities = []
     for order in range(count + 1):
         field_values = scalar
         if order > 0 and harmonic_eddy_diffusivity_law is not None and re_tau > 0.0:
             field_values = [_conductivities(harmonic_eddy_diffusivity_law(order, *sample), prandtl,
                                             "harmonic_eddy_diffusivity_law") for sample in coords]
-        result = _thermal_mode(np, eigen, edges, centers, mass, field_values, order, wall_span, solid_ratio, stations)
+        result = _thermal_mode(np, eigen, edges, centers, mass, field_values, order, wall_span, solid_ratio,
+                               stations, include_fluid_field)
         results.append(result)
+        if include_fluid_field:
+            mode_conductivities.append(scalar_conductivity if field_values is scalar else tuple(field_values))
         if probe_span is not None:
             wall = result[0]
             if order == 0:
@@ -151,12 +180,17 @@ def tube_thermal_entry_step(
                 probe_modes.append((wall * cosh(order * (wall_span - probe_span))
                                     + sinh(order * probe_span) / (solid_ratio * order)) / denominator)
     temperature_scale = radius / conductivity
+    field_grid = (radius, thickness, solid_ratio, tuple(faces), tuple(float(value) for value in centers),
+                  tuple(float(value) for value in mass / np.sum(mass))) if include_fluid_field else None
     return tuple(
         TubeThermalEntryPoint(
-            distance, tuple(float(wall[i] * temperature_scale) for wall, _, _ in results),
-            tuple(float(mean[i] * temperature_scale) for _, mean, _ in results),
-            tuple(float(flux[i]) for _, _, flux in results),
+            distance, tuple(float(wall[i] * temperature_scale) for wall, _, _, _ in results),
+            tuple(float(mean[i] * temperature_scale) for _, mean, _, _ in results),
+            tuple(float(flux[i]) for _, _, flux, _ in results),
             tuple(float(probe[i] * temperature_scale) for probe in probe_modes) if probe_span is not None else None,
+            TubeThermalEntryField(*field_grid, tuple(tuple(float(value * temperature_scale) for value in field[:, i])
+                                                    for _, _, _, field in results),
+                                  tuple(mode_conductivities)) if field_grid is not None else None,
         )
         for i, distance in enumerate(distances)
     )

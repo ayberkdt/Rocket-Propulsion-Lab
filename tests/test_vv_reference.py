@@ -113,14 +113,28 @@ class VerificationGateTests(unittest.TestCase):
         case = next(case for case in CATALOG.cases if case.dataset == "nist-n2-compressed-acoustics")
         report = make_report(Catalog((case,), {}))
         measurement = report["cases"][0]["metrics"]["speed_of_sound_m_s"]
-        self.assertTrue(report["gate_passed"])
+        self.assertFalse(report["gate_passed"])
+        self.assertEqual(report["gate_errors"], ["No acceptance case was evaluated."])
         self.assertEqual(report["counts_by_source_kind"], {"experiment": {"observed": 1}})
         self.assertGreater(measurement["reference_uncertainty"], 0.0)
         self.assertEqual(measurement["reference_uncertainty_kind"], "expanded")
         self.assertEqual(measurement["reference_coverage"], 0.95)
         self.assertIsNone(measurement["acceptance_limit"])
         self.assertIsNone(measurement["passed"])
-        self.assertIn("Largest observation", format_summary(report))
+        summary = format_summary(report)
+        self.assertIn("No acceptance case was evaluated.", summary)
+        self.assertIn("The observation count is **1**.", summary)
+        self.assertIn("Largest observational relative discrepancy", summary)
+
+    def test_acceptance_summary_keeps_large_observations_visible(self):
+        measurement = next(case for case in CATALOG.cases if case.dataset == "nist-n2-compressed-acoustics")
+        report = make_report(Catalog((self.local, measurement), {}))
+        summary = format_summary(report)
+        self.assertTrue(report["gate_passed"])
+        self.assertIn("Reference gate passed for the evaluated acceptance cases.", summary)
+        self.assertIn("The acceptance count is **1** (1 passed, 0 failed).", summary)
+        self.assertIn("The observation count is **1**.", summary)
+        self.assertIn(measurement.identifier, summary)
 
     def test_missing_external_provider_fails_only_the_strict_gate(self):
         catalog = Catalog((self.local, self.external), {})
@@ -130,6 +144,13 @@ class VerificationGateTests(unittest.TestCase):
         self.assertTrue(offline["gate_passed"])
         self.assertFalse(strict["gate_passed"])
         self.assertEqual(strict["required_skips"], [self.external.identifier])
+
+    def test_skipped_acceptance_cases_cannot_satisfy_the_offline_gate(self):
+        with patch.dict(os.environ, {"RPLAB_CEA_EXECUTABLE": ""}):
+            report = make_report(Catalog((self.external,), {}))
+        self.assertFalse(report["gate_passed"])
+        self.assertEqual(report["gate_errors"], ["No acceptance case was evaluated."])
+        self.assertEqual(report["counts"], {"skipped": 1})
 
     def test_strict_gate_needs_an_external_acceptance_case(self):
         observational = replace(self.external, applicability="observation")

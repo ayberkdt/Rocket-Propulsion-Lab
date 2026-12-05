@@ -418,6 +418,25 @@ molecular fluxes. The DNS holdout reports Nusselt accuracy independently
 of the angular wall-temperature scores in the water rigs.
 [Radial flux validation](../verification/kit_water_angular_film/summary.md#radial-transport-with-tabulated-heat-flux-and-wall-heating)
 
+The secondary-flow comparison takes the optional bore field from
+`tube_thermal_entry_step` and applies `tube_secondary_stokes_flow`
+and `tube_local_secondary_temperature_shift`. It tests the effect of
+weak buoyancy and radial molecular viscosity variation on the PM9
+virtual observations.
+[Secondary-flow validation](../verification/kit_water_angular_film/summary.md#weak-secondary-circulation-from-buoyancy)
+
+The `tube_axial_momentum` function resolves circumferential wall shear
+from a prescribed viscosity field at fixed bulk speed or pressure
+gradient. The KIT comparison uses the thermal entrance field to
+evaluate molecular viscosity and quantify the local momentum effect.
+[Variable-viscosity momentum comparison](../verification/kit_water_angular_film/summary.md#axial-momentum-with-temperature-dependent-molecular-viscosity)
+
+The `tube_developed_energy` function uses the local velocity to
+distribute the mixed-mean axial heat transport around the bore.
+The PM9 replay compares this energy balance with changing only the
+velocity weights used to compute the mixed-mean temperature.
+[Axial energy comparison](../verification/kit_water_angular_film/summary.md#axial-energy-balance-with-the-resolved-velocity-field)
+
 In the independent Liège pipe benchmark the report measures both the arrival
 of the rising front and its 10%–90% width. This distinguishes an early
 temperature arrival from a transition that is too sharp. Both appear at the

@@ -587,14 +587,195 @@ Run `python scripts/kit_water_radial_flux_vv.py` from the repository
 root with `src` and the root on `PYTHONPATH`.
 [Radial transport and water-rig evidence](radial_flux_transfer_evidence.json)
 
+## Weak secondary circulation from buoyancy
+
+The local cross-sectional calculation uses the thermal entrance solution
+to evaluate water density in the bore. The upward body force is
+`g (rho_bulk - rho(T)) / rho_bulk`. A clamped Fourier–Jacobi streamfunction
+solves the incompressible Stokes balance with Cess turbulent viscosity.
+The wall has zero normal and tangential velocity. The comparison
+evaluates molecular viscosity at the bulk temperature or at the local
+radial mean temperature, with the same turbulent viscosity in both.
+This separates changes in molecular stress from the density variation
+that drives buoyancy.
+
+The volume fluxes from the streamfunction carry the baseline temperature
+through the radial and circumferential cell faces. Each internal face
+has one heat flux shared by its two cells. The first-order temperature
+response solves the same radial conduction operator and conducting
+annulus as the baseline while fixing the outer heat flux and the
+velocity-weighted bulk temperature. The virtual thermocouples use the
+same five-mode observation as the preceding nickel comparisons.
+There is no feedback of the perturbation on the crossflow in this
+local response. The model omits axial development of the secondary flow
+and the transverse force from anisotropic Reynolds stress gradients.
+Variable-property simulations show that these stresses can drive
+secondary circulation even without buoyancy.
+[Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
+
+The analytical check uses a linear horizontal variation in the upward
+body force on a disk and recovers the clamped polynomial streamfunction.
+A force depending only on height produces the hydrostatic solution.
+With the polynomial circulation and a harmonic bore temperature,
+the temperature solver recovers the analytical orthogonal Fourier
+response while conserving the section's heat.
+
+| Hydrothermal model at PM9 | Reduced profile MAE | Unheated midpoint MAE | Midpoints below bulk | Midpoints in band |
+| --- | ---: | ---: | ---: | ---: |
+| Forced flow | 0.19010 | 0.32703 | 72/84 | 0/84 |
+| Buoyancy at bulk molecular viscosity | 0.19018 | 0.32703 | 72/84 | 0/84 |
+| Buoyancy with radial-mean molecular viscosity | 0.19019 | 0.32703 | 72/84 | 0/84 |
+
+The peak transverse speed in the last variant is 1.84 mm/s and the
+largest speed relative to bulk axial velocity is 0.39%. The largest
+wall harmonic correction is 1.18% of the mean bore-to-bulk temperature
+difference. The largest change in the normalized unheated midpoint is
+0.012. The ratio of net cross-sectional heat source to the sum of
+absolute sources stays below 1.2 × 10⁻¹⁶. Refining the radial and angular
+meshes and the Stokes basis changes any normalized temperature correction
+in the two checked flow extremes by at most 0.00053.
+
+Across 42 nominally matched upper and lower heating pairs, the mean
+lower-minus-upper difference in the first heated-aligned cosine
+coefficient is +0.0675 in the experiment. The calculation with density
+and radial viscosity variation gives −0.0039. Weak buoyancy of this
+form is too small to account for the residual in the tested turbulent
+range. The local calculation remains a verification option.
+
+Run `python scripts/kit_water_secondary_flow_vv.py` from the repository
+root with `src` and the root on `PYTHONPATH`.
+[Secondary-flow evidence](secondary_flow_evidence.json)
+
+## Axial momentum with temperature-dependent molecular viscosity
+
+The parallel-flow section solver balances an imposed axial pressure
+gradient with the divergence of radial and circumferential shear
+stress. It integrates positive dynamic viscosity over the half-cell
+resistances on both sides of each face. The bore wall enforces no slip.
+The pressure gradient can be prescribed directly or found from the
+specified bulk velocity. The wall shear integrated around the bore
+closes against the section pressure force.
+
+Verification recovers the constant-viscosity Poiseuille profile and
+the logarithmic radial profile for `mu / mu_0 = 1 + b (r/R)^2`. A
+rotation of the viscosity distribution rotates the local wall shear
+and gives the same pressure gradient at fixed bulk velocity. A
+nonuniform viscosity field gives the same velocity and shear when
+driven by a pressure gradient or by its corresponding bulk speed.
+
+The independent DNS comparison uses the prescribed sinusoidal heat
+flux and the molecular viscosity exponent of −3. The unperturbed
+temperature is solved with the constant-property thermal model and
+its wall amplitude is 85.3 friction-temperature units. The DNS
+reports about 65. The test therefore compares shear response with a
+known difference in the driving temperature field. Cess eddy viscosity
+is held at the reference state. The DNS values below are the approximate
+changes given in the discussion of Fig. 4(a).
+[Antoranz et al., Table 1 and Fig. 4](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
+
+| Reference temperature / friction temperature | DNS hot / cool friction velocity change | Computed hot / cool change |
+| ---: | ---: | ---: |
+| 1,000 | −2.5% / +2.5% | −3.3% / +3.4% |
+| 500 | −6.0% / +6.0% | −6.6% / +6.7% |
+| 250 | −12% / +14% | −13.0% / +13.4% |
+
+The KIT replay uses the previous thermal entrance field and evaluates
+water viscosity at the predicted temperature. It fixes the bulk speed
+and Cess eddy viscosity. The three profiles use bulk molecular
+viscosity, its circumferential average at each radius, and the full
+radial and angular viscosity field. The results represent a local
+PM9 pressure gradient. An axial integral with the complete temperature
+and geometry history is required before comparing it to the measured
+pressure drop between the test taps.
+
+At fixed bulk speed, the full viscosity field reduces the predicted
+local pressure gradient by 1.25–8.41% relative to bulk viscosity.
+The radial average alone gives a 1.23–7.81% reduction. Resolving the
+angular viscosity variation adds a 0.03–0.69% reduction relative to
+the radial-average calculation, while the hot and unheated crowns
+differ in wall shear by 2.0–10.6% of the circumferential mean.
+The relative pressure-force residual is below 2.6 × 10⁻¹³.
+Doubling both mesh dimensions at the two flow extremes changes
+the pressure-gradient ratio by at most 0.000061 and the shear span
+by at most 0.00021.
+
+At fixed thermal field the changed velocity weighting raises the mixed
+water temperature by 0.002–0.079 K. The reduced normalized wall-profile
+MAE moves from 0.1901 to 0.1915. The first harmonic moves from 1.1835
+to 1.1857, against 0.9134 measured. The 72 below-bulk midpoint
+predictions persist. This comparison isolates the change in the
+temperature averaging. A coupled temperature solve is still needed to
+predict changes in the wall temperature and the turbulent heat flux.
+
+Run `python scripts/kit_water_viscosity_momentum_vv.py` from the
+repository root with `src` and the root on `PYTHONPATH`.
+[Axial momentum and reweighting evidence](viscosity_momentum_evidence.json)
+
+## Axial energy balance with the resolved velocity field
+
+The reported pressure-gradient reduction is relative to the
+constant-viscosity prediction at the same flow. Warmer water near the
+wall has lower molecular viscosity, so less pressure gradient is
+required to maintain the prescribed flow rate. PM9 supplies a local
+comparison. The experimental pressure taps integrate over a test span.
+
+The earlier temperature calculation held the wall temperatures fixed
+while recomputing the mixed mean using the new velocity weights. The
+weighted mixed temperature rises. For a fixed wall, the normalized
+deviation from one is `(T_wall - mean(T_wall)) / (mean(T_wall) - T_bulk)`.
+Raising the mixed temperature shrinks the denominator and amplifies the
+angular contrast. The first cosine amplitude was already too large,
+so this reweighting increases the profile error.
+
+The developed section energy solver uses the resolved velocity inside
+the energy equation. The imposed total heat flux fixes the axial
+gradient of mixed-mean temperature. Each cell receives its own share
+of this axial heat transport from the local velocity. The same
+radial and circumferential thermal diffusivities, nickel geometry,
+heating boundary and thermocouple reduction are used throughout.
+An analytical comparison checks the colder wall harmonic produced
+by faster flow on one side under uniform heating.
+[Constant-wall-flux energy balance](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/effects-of-thermal-forcing-on-turbulent-heat-transfer-in-pipe-flow/53E5427CB7DEFFAABF39C6F5222DCB59)
+
+The comparison includes two fully developed calculations and a
+finite-entry estimate formed by adding their matched difference to
+the original PM9 prediction. The latter estimates the developed
+velocity effect on the PM9 field. The closure keeps turbulent heat
+transport fixed and does not develop the changed velocity from the
+heating entrance.
+
+| KIT calculation | Normalized profile MAE | Mean first cosine amplitude | Unheated midpoint below bulk |
+| --- | ---: | ---: | ---: |
+| Existing finite entrance field | 0.19010 | 1.18346 | 72/84 |
+| Fixed wall with reweighted mixed temperature | 0.19150 | 1.18569 | 72/84 |
+| Fully developed with constant-viscosity velocity | 0.19751 | 1.19610 | 72/84 |
+| Fully developed with variable-viscosity velocity | 0.19789 | 1.19660 | 72/84 |
+| Finite entrance with developed velocity correction | 0.19046 | 1.18394 | 72/84 |
+
+The observed mean first amplitude is 0.91345. Resolving the axial
+energy balance cuts roughly three quarters of the earlier score
+increase, while the first amplitude remains 30% too high. The
+developed mean bore-to-bulk excess falls by 0.002–0.106 K after
+changing the velocity field. No unheated midpoint enters its reported
+band. The net heat balance closes to 3.6 × 10⁻¹⁶ relative to the
+imposed input. Mesh refinement at the two flow extremes changes the
+corrected normalized midpoint by up to 0.00027.
+
+Run `python scripts/kit_water_viscosity_momentum_vv.py --energy-check`
+from the repository root with `src` and the root on `PYTHONPATH`.
+[Energy coupling and PM9 evidence](viscosity_energy_evidence.json)
+
 ## Criteria for the next comparison
 
-Keep the axial model and observation fixed when checking the amplitude
-of the first angular mode. Independently resolve the near-wall heat
-balance at the relevant friction Reynolds numbers, and quantify whether
-the measured viscosity variation produces appreciable transverse
-advection. Direct junction and per-heater temperature and power
-measurements would allow an independent check of local contact and heat loss.
+Use the conservative axial energy balance while testing the first
+angular mode. The matched flows leave a first-mode discrepancy of
+about 0.27, which is much larger than the local effect of updating
+axial velocity. Turbulent radial and circumferential heat fluxes at
+the relevant Prandtl numbers remain an independent validation target.
+A variable-property crossflow test should include the transverse
+Reynolds-stress force and check it separately from gravity. Direct
+junction and per-heater temperature and power measurements would allow
+an independent check of local contact and heat loss.
 [Variable-property pipe DNS](https://doi.org/10.1016/j.ijheatfluidflow.2025.109791)
 
 For a KIT replacement, require lower full-profile MAE than the existing

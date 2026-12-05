@@ -1,0 +1,4090 @@
+{
+  "kit_source": "10.35097/1421",
+  "directional_velocity_reference": {
+    "source": "https://doi.org/10.1016/j.ijheatfluidflow.2025.109791",
+    "source_marker": "Table 1, Eq. 7 and Figure 4(a)",
+    "reported_constant_properties_wall_amplitude_approximate": 65.0,
+    "modeled_constant_properties_wall_amplitude": 85.27371392803504,
+    "cases": [
+      {
+        "reference_temperature_ratio": 1000.0,
+        "reported_hot_friction_velocity_change": -0.025,
+        "reported_cool_friction_velocity_change": 0.025,
+        "predicted_hot_friction_velocity_change": -0.033281074269156496,
+        "predicted_cool_friction_velocity_change": 0.03360684537102809,
+        "maximum_refinement_change": 7.586439298745695e-05
+      },
+      {
+        "reference_temperature_ratio": 500.0,
+        "reported_hot_friction_velocity_change": -0.06,
+        "reported_cool_friction_velocity_change": 0.06,
+        "predicted_hot_friction_velocity_change": -0.06607788263283276,
+        "predicted_cool_friction_velocity_change": 0.06736039047179632,
+        "maximum_refinement_change": 0.00015869502043597272
+      },
+      {
+        "reference_temperature_ratio": 250.0,
+        "reported_hot_friction_velocity_change": -0.12,
+        "reported_cool_friction_velocity_change": 0.14,
+        "predicted_hot_friction_velocity_change": -0.12966929903835578,
+        "predicted_cool_friction_velocity_change": 0.13446543923955878,
+        "maximum_refinement_change": 0.0003432604402364703
+      }
+    ]
+  },
+  "ranges": {
+    "relative_pressure_gradient_change": [
+      -0.08412747785543817,
+      -0.01253466037072204
+    ],
+    "relative_pressure_gradient_change_radial_average": [
+      -0.07806742718785142,
+      -0.012245675912966103
+    ],
+    "relative_pressure_change_from_angular_viscosity": [
+      -0.006855892628046978,
+      -0.0002925671401368124
+    ],
+    "relative_peak_velocity_change": [
+      0.01793193731681672,
+      0.10196193490917907
+    ],
+    "relative_wall_shear_span": [
+      0.01959712628270465,
+      0.10587752055700864
+    ],
+    "heated_minus_unheated_relative_wall_shear": [
+      -0.10587752055700053,
+      -0.01959712628269173
+    ],
+    "mixed_temperature_shift_for_fixed_thermal_field_k": [
+      0.0017976149558830853,
+      0.07928054562004147
+    ]
+  },
+  "maximum_axial_force_residual": 3.836930773104541e-13,
+  "maximum_relative_heat_balance_residual": 3.5237409659044983e-16,
+  "developed_mean_bore_excess_change_range_k": [
+    -0.10551176028834774,
+    -0.0022524397186938216
+  ],
+  "temperature_scores": {
+    "fixed": {
+      "runs": 84,
+      "profile_mae": 0.19009703652371665,
+      "centered_profile_mae": 0.19009703652371682,
+      "opposing_midpoint_mae": 0.327027855161397,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "mean_first_mode": 1.1834645388421943
+    },
+    "reweighted": {
+      "runs": 84,
+      "profile_mae": 0.1915021018307005,
+      "centered_profile_mae": 0.19150210183070066,
+      "opposing_midpoint_mae": 0.32916131296276646,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "mean_first_mode": 1.185689507546271
+    },
+    "developed_fixed": {
+      "runs": 84,
+      "profile_mae": 0.19750937318738804,
+      "centered_profile_mae": 0.19750937318738826,
+      "opposing_midpoint_mae": 0.339660097688139,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "mean_first_mode": 1.1960963492263952
+    },
+    "developed_coupled": {
+      "runs": 84,
+      "profile_mae": 0.19788839380608464,
+      "centered_profile_mae": 0.19788839380608483,
+      "opposing_midpoint_mae": 0.34006695041638657,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "mean_first_mode": 1.196597230956116
+    },
+    "entry_with_developed_difference": {
+      "runs": 84,
+      "profile_mae": 0.1904597826074395,
+      "centered_profile_mae": 0.1904597826074397,
+      "opposing_midpoint_mae": 0.32740785532009503,
+      "midpoint_below_bulk": 72,
+      "midpoint_inside_reported_band": 0,
+      "mean_first_mode": 1.1839385695786657
+    }
+  },
+  "mesh_refinement": [
+    {
+      "layout": "bottom",
+      "source_row": 33,
+      "absolute_changes": {
+        "relative_pressure_gradient_change": 1.2341663863546515e-05,
+        "relative_wall_shear_span": 6.176616503663496e-05,
+        "mixed_temperature_shift_for_fixed_thermal_field_k": 1.2327671946067709e-06,
+        "corrected_midpoint": 9.466190168650607e-05
+      }
+    },
+    {
+      "layout": "top",
+      "source_row": 72,
+      "absolute_changes": {
+        "relative_pressure_gradient_change": 2.141739335104198e-05,
+        "relative_wall_shear_span": 8.254351796776332e-05,
+        "mixed_temperature_shift_for_fixed_thermal_field_k": 2.500636812052641e-06,
+        "corrected_midpoint": 0.00026104883157798686
+      }
+    }
+  ],
+  "runs": [
+    {
+      "layout": "bottom",
+      "source_row": 33,
+      "local_re": 10114.972157593118,
+      "relative_pressure_gradient_change": -0.044700339816339474,
+      "relative_pressure_gradient_change_radial_average": -0.042879034938617,
+      "relative_pressure_change_from_angular_viscosity": -0.0019028993661274196,
+      "relative_peak_velocity_change": 0.05348402792688936,
+      "relative_wall_shear_span": 0.053768607897155804,
+      "heated_minus_unheated_relative_wall_shear": -0.053768607897150156,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.020144542543938247,
+      "axial_force_relative_residual": 5.639932965095795e-14,
+      "observed_midpoint": 0.3617893843024131,
+      "observed_midpoint_band": 0.015182371088507176,
+      "fixed": {
+        "profile_mae": 0.17174624131727284,
+        "centered_profile_mae": 0.17174624131727284,
+        "midpoint": 0.033484049956711226,
+        "first_mode": 1.0062056513676032
+      },
+      "reweighted": {
+        "profile_mae": 0.17340952914969868,
+        "centered_profile_mae": 0.17340952914969868,
+        "midpoint": 0.031000267967582304,
+        "first_mode": 1.0087914291544207
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1749201335749388,
+        "centered_profile_mae": 0.17492013357493919,
+        "midpoint": 0.028381177493424746,
+        "first_mode": 1.011308405247787
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17544788493988914,
+        "centered_profile_mae": 0.17544788493988955,
+        "midpoint": 0.027765171060747763,
+        "first_mode": 1.0120447161318358
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1722630281129932,
+        "centered_profile_mae": 0.1722630281129932,
+        "midpoint": 0.03288567267062532,
+        "first_mode": 1.0069243338756495
+      },
+      "maximum_energy_residual": 1.7662704072374306e-16,
+      "developed_mean_bore_excess_change_k": -0.027060377705621086
+    },
+    {
+      "layout": "bottom",
+      "source_row": 46,
+      "local_re": 10149.930531571828,
+      "relative_pressure_gradient_change": -0.06182141203415559,
+      "relative_pressure_gradient_change_radial_average": -0.058439164268193955,
+      "relative_pressure_change_from_angular_viscosity": -0.003592171251826537,
+      "relative_peak_velocity_change": 0.07404235608352504,
+      "relative_wall_shear_span": 0.07574459242715673,
+      "heated_minus_unheated_relative_wall_shear": -0.07574459242714594,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.040244282704471834,
+      "axial_force_relative_residual": 2.7977620220553945e-13,
+      "observed_midpoint": 0.36383865863695763,
+      "observed_midpoint_band": 0.013113511193580979,
+      "fixed": {
+        "profile_mae": 0.17482218306666472,
+        "centered_profile_mae": 0.17482218306666472,
+        "midpoint": 0.0323437917387731,
+        "first_mode": 1.0073068101803204
+      },
+      "reweighted": {
+        "profile_mae": 0.17715854685441945,
+        "centered_profile_mae": 0.17715854685441945,
+        "midpoint": 0.028846707374154224,
+        "first_mode": 1.0109471907888277
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1780423748492506,
+        "centered_profile_mae": 0.1780423748492506,
+        "midpoint": 0.027166486045225854,
+        "first_mode": 1.0124839947804756
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17876943076029447,
+        "centered_profile_mae": 0.17876943076029447,
+        "midpoint": 0.026314372044628904,
+        "first_mode": 1.0135060818732196
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1755336438754298,
+        "centered_profile_mae": 0.1755336438754298,
+        "midpoint": 0.03151675194174428,
+        "first_mode": 1.0083038241779056
+      },
+      "maximum_energy_residual": 2.5081611716651577e-16,
+      "developed_mean_bore_excess_change_k": -0.053871385270785055
+    },
+    {
+      "layout": "top",
+      "source_row": 39,
+      "local_re": 10245.34974803337,
+      "relative_pressure_gradient_change": -0.04419985462625575,
+      "relative_pressure_gradient_change_radial_average": -0.04240295182981502,
+      "relative_pressure_change_from_angular_viscosity": -0.0018764706928392494,
+      "relative_peak_velocity_change": 0.05298676928586169,
+      "relative_wall_shear_span": 0.05335706673084008,
+      "heated_minus_unheated_relative_wall_shear": -0.05335706673083468,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.019719695654236476,
+      "axial_force_relative_residual": 2.220446049250313e-13,
+      "observed_midpoint": 0.34111164751072304,
+      "observed_midpoint_band": 0.015156328581054765,
+      "fixed": {
+        "profile_mae": 0.2048781732319392,
+        "centered_profile_mae": 0.2048781732319383,
+        "midpoint": 0.030361738196094494,
+        "first_mode": 1.0095650664706286
+      },
+      "reweighted": {
+        "profile_mae": 0.20652260963201063,
+        "centered_profile_mae": 0.20652260963200975,
+        "midpoint": 0.02789601378427565,
+        "first_mode": 1.0121323220418816
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20810429124166924,
+        "centered_profile_mae": 0.20810429124166832,
+        "midpoint": 0.025174910749829516,
+        "first_mode": 1.0147517723717179
+      },
+      "developed_coupled": {
+        "profile_mae": 0.20861612260935097,
+        "centered_profile_mae": 0.2086161226093505,
+        "midpoint": 0.0245687477061286,
+        "first_mode": 1.015477400418233
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20537899114430785,
+        "centered_profile_mae": 0.20537899114430738,
+        "midpoint": 0.02977328282120709,
+        "first_mode": 1.0102729876284267
+      },
+      "maximum_energy_residual": 1.7661079408354366e-16,
+      "developed_mean_bore_excess_change_k": -0.026454239652224487
+    },
+    {
+      "layout": "top",
+      "source_row": 52,
+      "local_re": 10254.354288814178,
+      "relative_pressure_gradient_change": -0.06127428332947482,
+      "relative_pressure_gradient_change_radial_average": -0.057927002752542145,
+      "relative_pressure_change_from_angular_viscosity": -0.003553101072541809,
+      "relative_peak_velocity_change": 0.07350014214494181,
+      "relative_wall_shear_span": 0.07528303415482898,
+      "heated_minus_unheated_relative_wall_shear": -0.07528303415482614,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.039581775123842006,
+      "axial_force_relative_residual": 5.684341886080802e-14,
+      "observed_midpoint": 0.336144121471231,
+      "observed_midpoint_band": 0.013089161744142576,
+      "fixed": {
+        "profile_mae": 0.2010922781966008,
+        "centered_profile_mae": 0.20109227819659978,
+        "midpoint": 0.029855220262731942,
+        "first_mode": 1.0099821158047524
+      },
+      "reweighted": {
+        "profile_mae": 0.20341114218570247,
+        "centered_profile_mae": 0.20341114218570144,
+        "midpoint": 0.026377467365201742,
+        "first_mode": 1.0136026766767543
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20435516011858315,
+        "centered_profile_mae": 0.20435516011858212,
+        "midpoint": 0.02460928429862151,
+        "first_mode": 1.0152279282459893
+      },
+      "developed_coupled": {
+        "profile_mae": 0.20506860333013638,
+        "centered_profile_mae": 0.20506860333013563,
+        "midpoint": 0.023767998995223166,
+        "first_mode": 1.0162382721185275
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2017900641328351,
+        "centered_profile_mae": 0.20179006413283435,
+        "midpoint": 0.029039109077077234,
+        "first_mode": 1.010967286679375
+      },
+      "maximum_energy_residual": 2.508087000250363e-16,
+      "developed_mean_bore_excess_change_k": -0.05292812210777953
+    },
+    {
+      "layout": "bottom",
+      "source_row": 55,
+      "local_re": 10312.067883340638,
+      "relative_pressure_gradient_change": -0.08412747785543817,
+      "relative_pressure_gradient_change_radial_average": -0.07806742718785142,
+      "relative_pressure_change_from_angular_viscosity": -0.006573203774655534,
+      "relative_peak_velocity_change": 0.10098925632108639,
+      "relative_wall_shear_span": 0.10587752055700864,
+      "heated_minus_unheated_relative_wall_shear": -0.10587752055700053,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.07928054562004147,
+      "axial_force_relative_residual": 1.5298873279334657e-13,
+      "observed_midpoint": 0.3693991856632197,
+      "observed_midpoint_band": 0.012003652974377573,
+      "fixed": {
+        "profile_mae": 0.18248158271361806,
+        "centered_profile_mae": 0.18248158271361758,
+        "midpoint": 0.028042671847782946,
+        "first_mode": 1.0117461399430214
+      },
+      "reweighted": {
+        "profile_mae": 0.18574429815041604,
+        "centered_profile_mae": 0.18574429815041554,
+        "midpoint": 0.02314822442833588,
+        "first_mode": 1.0168409503223965
+      },
+      "developed_fixed": {
+        "profile_mae": 0.18581552702123028,
+        "centered_profile_mae": 0.18581552702122972,
+        "midpoint": 0.022682482418324577,
+        "first_mode": 1.0171062019134078
+      },
+      "developed_coupled": {
+        "profile_mae": 0.18680292809887056,
+        "centered_profile_mae": 0.18680292809887028,
+        "midpoint": 0.021526670835766946,
+        "first_mode": 1.0185018447656484
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.18344660640684649,
+        "centered_profile_mae": 0.18344660640684618,
+        "midpoint": 0.026922839169535556,
+        "first_mode": 1.0131058055204094
+      },
+      "maximum_energy_residual": 1.7804155353155465e-16,
+      "developed_mean_bore_excess_change_k": -0.10551176028834774
+    },
+    {
+      "layout": "top",
+      "source_row": 65,
+      "local_re": 10360.695433905305,
+      "relative_pressure_gradient_change": -0.08379238453594662,
+      "relative_pressure_gradient_change_radial_average": -0.07775915640438569,
+      "relative_pressure_change_from_angular_viscosity": -0.006541922506965503,
+      "relative_peak_velocity_change": 0.10067991517804342,
+      "relative_wall_shear_span": 0.1055822046591692,
+      "heated_minus_unheated_relative_wall_shear": -0.10558220465915469,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0786842079300687,
+      "axial_force_relative_residual": 6.106226635438361e-14,
+      "observed_midpoint": 0.33281866712989944,
+      "observed_midpoint_band": 0.011945452177385853,
+      "fixed": {
+        "profile_mae": 0.2003502171172722,
+        "centered_profile_mae": 0.20035021711727244,
+        "midpoint": 0.02689982288639746,
+        "first_mode": 1.012974692625577
+      },
+      "reweighted": {
+        "profile_mae": 0.20360519358995474,
+        "centered_profile_mae": 0.203605193589955,
+        "midpoint": 0.022017430379675004,
+        "first_mode": 1.0180571498741662
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20370434704326595,
+        "centered_profile_mae": 0.20370434704326623,
+        "midpoint": 0.02150717902000288,
+        "first_mode": 1.0183672078752368
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2046870505896694,
+        "centered_profile_mae": 0.20468705058966957,
+        "midpoint": 0.02035810313424945,
+        "first_mode": 1.0197555326459729
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2013105006157742,
+        "centered_profile_mae": 0.2013105006157744,
+        "midpoint": 0.02578679450976544,
+        "first_mode": 1.0143269715243117
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.1046677469688504
+    },
+    {
+      "layout": "bottom",
+      "source_row": 6,
+      "local_re": 10408.254106927505,
+      "relative_pressure_gradient_change": -0.04391503070854186,
+      "relative_pressure_gradient_change_radial_average": -0.04203285963437475,
+      "relative_pressure_change_from_angular_viscosity": -0.001964755360448711,
+      "relative_peak_velocity_change": 0.05357536068772718,
+      "relative_wall_shear_span": 0.053255478178345604,
+      "heated_minus_unheated_relative_wall_shear": -0.0532554781783386,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.016693608854390075,
+      "axial_force_relative_residual": 1.1368683772161603e-13,
+      "observed_midpoint": 0.3446732138418937,
+      "observed_midpoint_band": 0.016624900477859687,
+      "fixed": {
+        "profile_mae": 0.16435002604895504,
+        "centered_profile_mae": 0.16435002604895513,
+        "midpoint": 0.022648493283519696,
+        "first_mode": 1.01869383342955
+      },
+      "reweighted": {
+        "profile_mae": 0.16587396381669353,
+        "centered_profile_mae": 0.16587396381669361,
+        "midpoint": 0.02037942801746513,
+        "first_mode": 1.0210588809874594
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16745270030746265,
+        "centered_profile_mae": 0.16745270030746273,
+        "midpoint": 0.01766012267198455,
+        "first_mode": 1.0236820893756924
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1679500599763256,
+        "centered_profile_mae": 0.1679500599763259,
+        "midpoint": 0.017079752001447356,
+        "first_mode": 1.0243739811394859
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1648377072385805,
+        "centered_profile_mae": 0.16483770723858057,
+        "midpoint": 0.022083683942199565,
+        "first_mode": 1.0193701645323727
+      },
+      "maximum_energy_residual": 8.630094429838108e-17,
+      "developed_mean_bore_excess_change_k": -0.022415269241110813
+    },
+    {
+      "layout": "top",
+      "source_row": 10,
+      "local_re": 10408.771734704413,
+      "relative_pressure_gradient_change": -0.04391213456452636,
+      "relative_pressure_gradient_change_radial_average": -0.04202950582606513,
+      "relative_pressure_change_from_angular_viscosity": -0.0019652262255578368,
+      "relative_peak_velocity_change": 0.05357772496955188,
+      "relative_wall_shear_span": 0.053254304503544084,
+      "heated_minus_unheated_relative_wall_shear": -0.05325430450353487,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.016680513113147617,
+      "axial_force_relative_residual": 5.639932965095795e-14,
+      "observed_midpoint": 0.32914873292678,
+      "observed_midpoint_band": 0.016581067017138514,
+      "fixed": {
+        "profile_mae": 0.20453562580280063,
+        "centered_profile_mae": 0.20453562580280124,
+        "midpoint": 0.022618372058011153,
+        "first_mode": 1.0187301676453264
+      },
+      "reweighted": {
+        "profile_mae": 0.20605187949235626,
+        "centered_profile_mae": 0.2060518794923569,
+        "midpoint": 0.02035025112883252,
+        "first_mode": 1.0210942423817089
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20763755363133846,
+        "centered_profile_mae": 0.20763755363133865,
+        "midpoint": 0.017631215127587207,
+        "first_mode": 1.0237172099494478
+      },
+      "developed_coupled": {
+        "profile_mae": 0.20812578919546895,
+        "centered_profile_mae": 0.20812578919546956,
+        "midpoint": 0.01705097715544638,
+        "first_mode": 1.0244089170234423
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20501418947696207,
+        "centered_profile_mae": 0.2050141894769628,
+        "midpoint": 0.022053684737941105,
+        "first_mode": 1.019406324734921
+      },
+      "maximum_energy_residual": 1.7258260720122856e-16,
+      "developed_mean_bore_excess_change_k": -0.022397783376500335
+    },
+    {
+      "layout": "bottom",
+      "source_row": 15,
+      "local_re": 10430.17827422391,
+      "relative_pressure_gradient_change": -0.060904935382890324,
+      "relative_pressure_gradient_change_radial_average": -0.057396542040553666,
+      "relative_pressure_change_from_angular_viscosity": -0.003722024688867176,
+      "relative_peak_velocity_change": 0.07440260801312268,
+      "relative_wall_shear_span": 0.07520602418263013,
+      "heated_minus_unheated_relative_wall_shear": -0.07520602418262895,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0334141665815445,
+      "axial_force_relative_residual": 1.4344081478157023e-13,
+      "observed_midpoint": 0.3455277672334755,
+      "observed_midpoint_band": 0.014386266743047165,
+      "fixed": {
+        "profile_mae": 0.1663818401651563,
+        "centered_profile_mae": 0.1663818401651563,
+        "midpoint": 0.021888518728292783,
+        "first_mode": 1.0194030238094394
+      },
+      "reweighted": {
+        "profile_mae": 0.1685250540775572,
+        "centered_profile_mae": 0.1685250540775572,
+        "midpoint": 0.018689412280096577,
+        "first_mode": 1.0227371823887246
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16952474993641276,
+        "centered_profile_mae": 0.16952474993641276,
+        "midpoint": 0.01683546488024712,
+        "first_mode": 1.024455960978357
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17021131388781544,
+        "centered_profile_mae": 0.17021131388781544,
+        "midpoint": 0.016030190139101837,
+        "first_mode": 1.0254188860501223
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16705463321546474,
+        "centered_profile_mae": 0.16705463321546474,
+        "midpoint": 0.02110538517951887,
+        "first_mode": 1.0203438086479033
+      },
+      "maximum_energy_residual": 1.2252455626499221e-16,
+      "developed_mean_bore_excess_change_k": -0.04472021404048476
+    },
+    {
+      "layout": "top",
+      "source_row": 21,
+      "local_re": 10438.205637400572,
+      "relative_pressure_gradient_change": -0.06087064419369137,
+      "relative_pressure_gradient_change_radial_average": -0.05736409250575414,
+      "relative_pressure_change_from_angular_viscosity": -0.0037199428327089334,
+      "relative_peak_velocity_change": 0.07437119398017432,
+      "relative_wall_shear_span": 0.07517333777210539,
+      "heated_minus_unheated_relative_wall_shear": -0.07517333777209609,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.033348922923713525,
+      "axial_force_relative_residual": 2.3159252293680765e-13,
+      "observed_midpoint": 0.32697626002590297,
+      "observed_midpoint_band": 0.01437613770428503,
+      "fixed": {
+        "profile_mae": 0.20339334880701276,
+        "centered_profile_mae": 0.2033933488070136,
+        "midpoint": 0.021691064030560942,
+        "first_mode": 1.0196197222781027
+      },
+      "reweighted": {
+        "profile_mae": 0.20552992546325627,
+        "centered_profile_mae": 0.2055299254632571,
+        "midpoint": 0.01849453950484924,
+        "first_mode": 1.0229512255786746
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20653829032430548,
+        "centered_profile_mae": 0.2065382903243065,
+        "midpoint": 0.016634750426071602,
+        "first_mode": 1.0246759190849206
+      },
+      "developed_coupled": {
+        "profile_mae": 0.20721816702211168,
+        "centered_profile_mae": 0.20721816702211243,
+        "midpoint": 0.01583026423474994,
+        "first_mode": 1.0256379441264352
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20405946037799355,
+        "centered_profile_mae": 0.204059460377994,
+        "midpoint": 0.020908709690291783,
+        "first_mode": 1.0205596164275332
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.04463038346448833
+    },
+    {
+      "layout": "top",
+      "source_row": 28,
+      "local_re": 10563.792256178776,
+      "relative_pressure_gradient_change": -0.0833172859626291,
+      "relative_pressure_gradient_change_radial_average": -0.07698922318223633,
+      "relative_pressure_change_from_angular_viscosity": -0.006855892628046978,
+      "relative_peak_velocity_change": 0.10196193490917907,
+      "relative_wall_shear_span": 0.10552231334829382,
+      "heated_minus_unheated_relative_wall_shear": -0.1055223133482865,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.06603836777925055,
+      "axial_force_relative_residual": 2.3514523661560816e-13,
+      "observed_midpoint": 0.3240241079429343,
+      "observed_midpoint_band": 0.013151115697975934,
+      "fixed": {
+        "profile_mae": 0.20316752692599208,
+        "centered_profile_mae": 0.20316752692599188,
+        "midpoint": 0.018508420262254334,
+        "first_mode": 1.0228877870761894
+      },
+      "reweighted": {
+        "profile_mae": 0.20616467250648862,
+        "centered_profile_mae": 0.20616467250648843,
+        "midpoint": 0.014024120094392464,
+        "first_mode": 1.0275612208274145
+      },
+      "developed_fixed": {
+        "profile_mae": 0.20640635330616627,
+        "centered_profile_mae": 0.20640635330616608,
+        "midpoint": 0.013301159544372334,
+        "first_mode": 1.0280949260077317
+      },
+      "developed_coupled": {
+        "profile_mae": 0.20734212923899492,
+        "centered_profile_mae": 0.20734212923899473,
+        "midpoint": 0.012202732247031048,
+        "first_mode": 1.029415757415394
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20408357570123786,
+        "centered_profile_mae": 0.2040835757012379,
+        "midpoint": 0.0174417107344115,
+        "first_mode": 1.0241769021150269
+      },
+      "maximum_energy_residual": 1.738719705084817e-16,
+      "developed_mean_bore_excess_change_k": -0.08791657035376765
+    },
+    {
+      "layout": "bottom",
+      "source_row": 22,
+      "local_re": 10692.78304313255,
+      "relative_pressure_gradient_change": -0.08245797733658133,
+      "relative_pressure_gradient_change_radial_average": -0.07620452988635629,
+      "relative_pressure_change_from_angular_viscosity": -0.006769298673282909,
+      "relative_peak_velocity_change": 0.10110023235388922,
+      "relative_wall_shear_span": 0.10473366923309103,
+      "heated_minus_unheated_relative_wall_shear": -0.10473366923308425,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.06470721159262113,
+      "axial_force_relative_residual": 1.4366285938649526e-13,
+      "observed_midpoint": 0.34477742064665823,
+      "observed_midpoint_band": 0.013345784210919944,
+      "fixed": {
+        "profile_mae": 0.17002743394925365,
+        "centered_profile_mae": 0.17002743394925365,
+        "midpoint": 0.015684569131875183,
+        "first_mode": 1.0259320223536545
+      },
+      "reweighted": {
+        "profile_mae": 0.17301092235301346,
+        "centered_profile_mae": 0.17301092235301346,
+        "midpoint": 0.0112322327451596,
+        "first_mode": 1.0305726023244404
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17331440605412923,
+        "centered_profile_mae": 0.17331440605412923,
+        "midpoint": 0.010399892209674182,
+        "first_mode": 1.0312165747249482
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1742462945563003,
+        "centered_profile_mae": 0.1742462945563003,
+        "midpoint": 0.009318360228082707,
+        "first_mode": 1.0325189177080027
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.17093952571349463,
+        "centered_profile_mae": 0.17093952571349463,
+        "midpoint": 0.0146348668975718,
+        "first_mode": 1.0272025370050182
+      },
+      "maximum_energy_residual": 1.7385225950644355e-16,
+      "developed_mean_bore_excess_change_k": -0.0860424123200918
+    },
+    {
+      "layout": "bottom",
+      "source_row": 34,
+      "local_re": 15193.193371494546,
+      "relative_pressure_gradient_change": -0.03110227593246495,
+      "relative_pressure_gradient_change_radial_average": -0.029953646163902947,
+      "relative_pressure_change_from_angular_viscosity": -0.0011840978155525095,
+      "relative_peak_velocity_change": 0.039789909018268704,
+      "relative_wall_shear_span": 0.04155427965601389,
+      "heated_minus_unheated_relative_wall_shear": -0.041554279656009364,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.010234828983875259,
+      "axial_force_relative_residual": 8.970602038971265e-14,
+      "observed_midpoint": 0.27174272875439726,
+      "observed_midpoint_band": 0.021807621754197266,
+      "fixed": {
+        "profile_mae": 0.16474107666150362,
+        "centered_profile_mae": 0.16474107666150473,
+        "midpoint": -0.05992471912566784,
+        "first_mode": 1.1066930813291078
+      },
+      "reweighted": {
+        "profile_mae": 0.16606084246302227,
+        "centered_profile_mae": 0.1660608424630234,
+        "midpoint": -0.06187731426771298,
+        "first_mode": 1.1087318332285074
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16992629260454947,
+        "centered_profile_mae": 0.1699262926045506,
+        "midpoint": -0.06826143974239865,
+        "first_mode": 1.1150295607786607
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1702832021775278,
+        "centered_profile_mae": 0.17028320217752851,
+        "midpoint": -0.0686400017307374,
+        "first_mode": 1.1155021592505039
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16508560360247104,
+        "centered_profile_mae": 0.16508560360247101,
+        "midpoint": -0.06028337147208044,
+        "first_mode": 1.1071457712225403
+      },
+      "maximum_energy_residual": 1.761930082375544e-16,
+      "developed_mean_bore_excess_change_k": -0.013262377608574738
+    },
+    {
+      "layout": "bottom",
+      "source_row": 47,
+      "local_re": 15203.571358060826,
+      "relative_pressure_gradient_change": -0.04347572031894631,
+      "relative_pressure_gradient_change_radial_average": -0.04128940091333355,
+      "relative_pressure_change_from_angular_viscosity": -0.002280479018064052,
+      "relative_peak_velocity_change": 0.05558649758922286,
+      "relative_wall_shear_span": 0.058680685924295324,
+      "heated_minus_unheated_relative_wall_shear": -0.05868068592427892,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0205063109991417,
+      "axial_force_relative_residual": 1.8784973576657649e-13,
+      "observed_midpoint": 0.27373267552868685,
+      "observed_midpoint_band": 0.018821923049626245,
+      "fixed": {
+        "profile_mae": 0.1667795259178478,
+        "centered_profile_mae": 0.1667795259178478,
+        "midpoint": -0.06059356361865811,
+        "first_mode": 1.1073247698938817
+      },
+      "reweighted": {
+        "profile_mae": 0.16863784574819335,
+        "centered_profile_mae": 0.16863784574819335,
+        "midpoint": -0.06335098637286586,
+        "first_mode": 1.1102036884745163
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17200864096641066,
+        "centered_profile_mae": 0.17200864096641066,
+        "midpoint": -0.06900084887860379,
+        "first_mode": 1.1157318113620627
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17250241518312115,
+        "centered_profile_mae": 0.17250241518312115,
+        "midpoint": -0.06952930083624022,
+        "first_mode": 1.116393598817835
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16725571534784606,
+        "centered_profile_mae": 0.16725571534784606,
+        "midpoint": -0.061093741651761145,
+        "first_mode": 1.1079582849450234
+      },
+      "maximum_energy_residual": 1.2494980820982754e-16,
+      "developed_mean_bore_excess_change_k": -0.026508135741058148
+    },
+    {
+      "layout": "top",
+      "source_row": 53,
+      "local_re": 15286.274506148562,
+      "relative_pressure_gradient_change": -0.04326746716862029,
+      "relative_pressure_gradient_change_radial_average": -0.04109532988517328,
+      "relative_pressure_change_from_angular_viscosity": -0.0022652275571740654,
+      "relative_peak_velocity_change": 0.055357487146432065,
+      "relative_wall_shear_span": 0.058467457034662544,
+      "heated_minus_unheated_relative_wall_shear": -0.058467457034651345,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.02033262244856907,
+      "axial_force_relative_residual": 8.459899447643693e-14,
+      "observed_midpoint": 0.24832631622835863,
+      "observed_midpoint_band": 0.0188647553886435,
+      "fixed": {
+        "profile_mae": 0.20960461553541215,
+        "centered_profile_mae": 0.20960461553541204,
+        "midpoint": -0.06175582817976963,
+        "first_mode": 1.1085681913435432
+      },
+      "reweighted": {
+        "profile_mae": 0.21145241455265204,
+        "centered_profile_mae": 0.21145241455265193,
+        "midpoint": -0.06450497094614147,
+        "first_mode": 1.1114385426459577
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21486711030045336,
+        "centered_profile_mae": 0.21486711030045336,
+        "midpoint": -0.07021676548069558,
+        "first_mode": 1.1170288826981327
+      },
+      "developed_coupled": {
+        "profile_mae": 0.21535241563810936,
+        "centered_profile_mae": 0.21535241563810884,
+        "midpoint": -0.07074215637755576,
+        "first_mode": 1.117687165365281
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2100723031311551,
+        "centered_profile_mae": 0.2100723031311546,
+        "midpoint": -0.062252892264399264,
+        "first_mode": 1.1091981487245643
+      },
+      "maximum_energy_residual": 2.4991021172122105e-16,
+      "developed_mean_bore_excess_change_k": -0.026273480108926606
+    },
+    {
+      "layout": "top",
+      "source_row": 40,
+      "local_re": 15300.99808075476,
+      "relative_pressure_gradient_change": -0.030905544506721894,
+      "relative_pressure_gradient_change_radial_average": -0.029766692286369745,
+      "relative_pressure_change_from_angular_viscosity": -0.0011737921294784348,
+      "relative_peak_velocity_change": 0.03957654346365839,
+      "relative_wall_shear_span": 0.04135900966386098,
+      "heated_minus_unheated_relative_wall_shear": -0.04135900966385297,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.010115035545420608,
+      "axial_force_relative_residual": 1.9273471707492718e-13,
+      "observed_midpoint": 0.25140553705115587,
+      "observed_midpoint_band": 0.02181258206889841,
+      "fixed": {
+        "profile_mae": 0.21199657303641015,
+        "centered_profile_mae": 0.21199657303640945,
+        "midpoint": -0.06143862526756691,
+        "first_mode": 1.1083162028907443
+      },
+      "reweighted": {
+        "profile_mae": 0.2133035337639307,
+        "centered_profile_mae": 0.21330353376393005,
+        "midpoint": -0.06338276254090151,
+        "first_mode": 1.1103462014129268
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21722349513279893,
+        "centered_profile_mae": 0.2172234951327988,
+        "midpoint": -0.06984236906249083,
+        "first_mode": 1.1167197028327787
+      },
+      "developed_coupled": {
+        "profile_mae": 0.21756912048865393,
+        "centered_profile_mae": 0.21756912048865265,
+        "midpoint": -0.07021795543243514,
+        "first_mode": 1.117188884574611
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21232979420594356,
+        "centered_profile_mae": 0.21232979420594345,
+        "midpoint": -0.06179426748579827,
+        "first_mode": 1.1087654415491535
+      },
+      "maximum_energy_residual": 3.5237409659044983e-16,
+      "developed_mean_bore_excess_change_k": -0.013100558281413655
+    },
+    {
+      "layout": "top",
+      "source_row": 66,
+      "local_re": 15436.490018228726,
+      "relative_pressure_gradient_change": -0.059575992554329216,
+      "relative_pressure_gradient_change_radial_average": -0.05554652340346544,
+      "relative_pressure_change_from_angular_viscosity": -0.00426645594591335,
+      "relative_peak_velocity_change": 0.0764612892762425,
+      "relative_wall_shear_span": 0.08219331270664526,
+      "heated_minus_unheated_relative_wall_shear": -0.08219331270663094,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.04031648832947841,
+      "axial_force_relative_residual": 2.7422508708241367e-14,
+      "observed_midpoint": 0.24457067211688738,
+      "observed_midpoint_band": 0.017352215857273985,
+      "fixed": {
+        "profile_mae": 0.2102020395735195,
+        "centered_profile_mae": 0.2102020395735197,
+        "midpoint": -0.06460650735468,
+        "first_mode": 1.1114994037118016
+      },
+      "reweighted": {
+        "profile_mae": 0.21279908170265815,
+        "centered_profile_mae": 0.21279908170265838,
+        "midpoint": -0.0684705213474884,
+        "first_mode": 1.1155336165587737
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2155818194109138,
+        "centered_profile_mae": 0.215581819410914,
+        "midpoint": -0.07325601690439404,
+        "first_mode": 1.1201486599921542
+      },
+      "developed_coupled": {
+        "profile_mae": 0.21625182174327648,
+        "centered_profile_mae": 0.21625182174327698,
+        "midpoint": -0.07397410527741566,
+        "first_mode": 1.1210545458928012
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2108468976802122,
+        "centered_profile_mae": 0.2108468976802127,
+        "midpoint": -0.06528416735669441,
+        "first_mode": 1.1123648634474446
+      },
+      "maximum_energy_residual": 2.656348517558494e-16,
+      "developed_mean_bore_excess_change_k": -0.05187063492810928
+    },
+    {
+      "layout": "bottom",
+      "source_row": 56,
+      "local_re": 15486.508547066162,
+      "relative_pressure_gradient_change": -0.05941285775899874,
+      "relative_pressure_gradient_change_radial_average": -0.055397613162049164,
+      "relative_pressure_change_from_angular_viscosity": -0.004250724593646837,
+      "relative_peak_velocity_change": 0.07628058562190139,
+      "relative_wall_shear_span": 0.08201678718270139,
+      "heated_minus_unheated_relative_wall_shear": -0.08201678718268478,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0400909450373313,
+      "axial_force_relative_residual": 1.0658141036401503e-13,
+      "observed_midpoint": 0.2726602339762062,
+      "observed_midpoint_band": 0.01741174749216829,
+      "fixed": {
+        "profile_mae": 0.16869393439502034,
+        "centered_profile_mae": 0.16869393439502034,
+        "midpoint": -0.06529760201743066,
+        "first_mode": 1.112242015423763
+      },
+      "reweighted": {
+        "profile_mae": 0.1712929707821722,
+        "centered_profile_mae": 0.1712929707821722,
+        "midpoint": -0.06915357296197194,
+        "first_mode": 1.1162679072371402
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1740926353996817,
+        "centered_profile_mae": 0.1740926353996817,
+        "midpoint": -0.07397755095332367,
+        "first_mode": 1.1209217098623285
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1747690371247415,
+        "centered_profile_mae": 0.1747690371247415,
+        "midpoint": -0.07469315420494557,
+        "first_mode": 1.1218246845405708
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16934517761365916,
+        "centered_profile_mae": 0.16934517761365916,
+        "midpoint": -0.06597275377530855,
+        "first_mode": 1.1131045408180549
+      },
+      "maximum_energy_residual": 2.6561831068354815e-16,
+      "developed_mean_bore_excess_change_k": -0.05156989136040302
+    },
+    {
+      "layout": "top",
+      "source_row": 11,
+      "local_re": 15591.666850462214,
+      "relative_pressure_gradient_change": -0.03053693072147723,
+      "relative_pressure_gradient_change_radial_average": -0.02936686033425251,
+      "relative_pressure_change_from_angular_viscosity": -0.001205471294363325,
+      "relative_peak_velocity_change": 0.03960139154828947,
+      "relative_wall_shear_span": 0.04087717000108476,
+      "heated_minus_unheated_relative_wall_shear": -0.040877170001064965,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.008397142765333399,
+      "axial_force_relative_residual": 1.6853185513809876e-13,
+      "observed_midpoint": 0.24130724618660784,
+      "observed_midpoint_band": 0.024014135038804865,
+      "fixed": {
+        "profile_mae": 0.2101892285405864,
+        "centered_profile_mae": 0.21018922854058747,
+        "midpoint": -0.06556974457906305,
+        "first_mode": 1.1135823787815509
+      },
+      "reweighted": {
+        "profile_mae": 0.2113723857819096,
+        "centered_profile_mae": 0.21137238578191064,
+        "midpoint": -0.06732535053669758,
+        "first_mode": 1.1154170891498318
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21514729034224964,
+        "centered_profile_mae": 0.21514729034225072,
+        "midpoint": -0.0735412180351565,
+        "first_mode": 1.1215536249992113
+      },
+      "developed_coupled": {
+        "profile_mae": 0.21546978460726657,
+        "centered_profile_mae": 0.215469784607267,
+        "midpoint": -0.07389308291250005,
+        "first_mode": 1.1219904086997965
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21050112214790415,
+        "centered_profile_mae": 0.21050112214790462,
+        "midpoint": -0.06590456513560589,
+        "first_mode": 1.114002119051653
+      },
+      "maximum_energy_residual": 8.609491459729639e-17,
+      "developed_mean_bore_excess_change_k": -0.010893359728973984
+    },
+    {
+      "layout": "top",
+      "source_row": 29,
+      "local_re": 15594.872460458479,
+      "relative_pressure_gradient_change": -0.0594727525784422,
+      "relative_pressure_gradient_change_radial_average": -0.055279656250099785,
+      "relative_pressure_change_from_angular_viscosity": -0.004438452454298414,
+      "relative_peak_velocity_change": 0.07727238676789534,
+      "relative_wall_shear_span": 0.08185868093135863,
+      "heated_minus_unheated_relative_wall_shear": -0.08185868093135137,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.033932485373411314,
+      "axial_force_relative_residual": 6.517009154549669e-14,
+      "observed_midpoint": 0.23688296983930446,
+      "observed_midpoint_band": 0.018985870146926643,
+      "fixed": {
+        "profile_mae": 0.20872111360477644,
+        "centered_profile_mae": 0.2087211136047773,
+        "midpoint": -0.0667243711441545,
+        "first_mode": 1.1146453850296032
+      },
+      "reweighted": {
+        "profile_mae": 0.21108592127412984,
+        "centered_profile_mae": 0.21108592127413067,
+        "midpoint": -0.07023452648879369,
+        "first_mode": 1.1183132289089386
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2137744191553089,
+        "centered_profile_mae": 0.21377441915530973,
+        "midpoint": -0.07484897686552948,
+        "first_mode": 1.1227697581398757
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2144055121730149,
+        "centered_profile_mae": 0.21440551217301576,
+        "midpoint": -0.07553014076818018,
+        "first_mode": 1.1236220591397068
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20933074376735195,
+        "centered_profile_mae": 0.2093307437673528,
+        "midpoint": -0.06737102585655491,
+        "first_mode": 1.1154631786647786
+      },
+      "maximum_energy_residual": 8.651536250537134e-17,
+      "developed_mean_bore_excess_change_k": -0.04376289694867985
+    },
+    {
+      "layout": "bottom",
+      "source_row": 7,
+      "local_re": 15600.687436502445,
+      "relative_pressure_gradient_change": -0.030520585299546044,
+      "relative_pressure_gradient_change_radial_average": -0.029351385828916943,
+      "relative_pressure_change_from_angular_viscosity": -0.0012045548240210424,
+      "relative_peak_velocity_change": 0.03958404713827145,
+      "relative_wall_shear_span": 0.040860731693915346,
+      "heated_minus_unheated_relative_wall_shear": -0.04086073169390266,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.008389436844596844,
+      "axial_force_relative_residual": 7.438494264988549e-14,
+      "observed_midpoint": 0.25847041420702926,
+      "observed_midpoint_band": 0.023913416350999472,
+      "fixed": {
+        "profile_mae": 0.156589587973673,
+        "centered_profile_mae": 0.156589587973673,
+        "midpoint": -0.06568711222380451,
+        "first_mode": 1.1137074533353502
+      },
+      "reweighted": {
+        "profile_mae": 0.15777588476029164,
+        "centered_profile_mae": 0.15777588476029164,
+        "midpoint": -0.06744211880096598,
+        "first_mode": 1.1155415412990852
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16155094007363713,
+        "centered_profile_mae": 0.1615509400736371,
+        "midpoint": -0.07366389229494967,
+        "first_mode": 1.1216840059592044
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16187768712567419,
+        "centered_profile_mae": 0.16187768712567419,
+        "midpoint": -0.07401552193706928,
+        "first_mode": 1.1221205191072707
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15690573259169557,
+        "centered_profile_mae": 0.15690573259169557,
+        "midpoint": -0.06602169461949796,
+        "first_mode": 1.1141269201276858
+      },
+      "maximum_energy_residual": 8.609555806130688e-17,
+      "developed_mean_bore_excess_change_k": -0.010882906764130063
+    },
+    {
+      "layout": "top",
+      "source_row": 22,
+      "local_re": 15616.257806942522,
+      "relative_pressure_gradient_change": -0.04266532631675335,
+      "relative_pressure_gradient_change_radial_average": -0.04043756135076493,
+      "relative_pressure_change_from_angular_viscosity": -0.0023216466967219684,
+      "relative_peak_velocity_change": 0.055357487387452615,
+      "relative_wall_shear_span": 0.05772128209370893,
+      "heated_minus_unheated_relative_wall_shear": -0.05772128209370499,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.01679485722898563,
+      "axial_force_relative_residual": 6.816769371198461e-14,
+      "observed_midpoint": 0.2368729935327794,
+      "observed_midpoint_band": 0.020853253380727778,
+      "fixed": {
+        "profile_mae": 0.20784287283785755,
+        "centered_profile_mae": 0.20784287283785752,
+        "midpoint": -0.06634501122244922,
+        "first_mode": 1.1143421148556711
+      },
+      "reweighted": {
+        "profile_mae": 0.2095129214815546,
+        "centered_profile_mae": 0.2095129214815546,
+        "midpoint": -0.06882334665491747,
+        "first_mode": 1.1169320022917952
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21284769415663057,
+        "centered_profile_mae": 0.21284769415663055,
+        "midpoint": -0.07439166456250673,
+        "first_mode": 1.1223885382710634
+      },
+      "developed_coupled": {
+        "profile_mae": 0.21329916939094556,
+        "centered_profile_mae": 0.21329916939094545,
+        "midpoint": -0.07488238843563343,
+        "first_mode": 1.1229993227393482
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.20827928736570694,
+        "centered_profile_mae": 0.20827928736570692,
+        "midpoint": -0.0668115196533709,
+        "first_mode": 1.1149286851529414
+      },
+      "maximum_energy_residual": 1.2209767615694538e-16,
+      "developed_mean_bore_excess_change_k": -0.021734066021425136
+    },
+    {
+      "layout": "bottom",
+      "source_row": 23,
+      "local_re": 15623.856219609777,
+      "relative_pressure_gradient_change": -0.059378977010202005,
+      "relative_pressure_gradient_change_radial_average": -0.055194338465007764,
+      "relative_pressure_change_from_angular_viscosity": -0.004429099777403578,
+      "relative_peak_velocity_change": 0.07717317132634302,
+      "relative_wall_shear_span": 0.0817538879314139,
+      "heated_minus_unheated_relative_wall_shear": -0.08175388793141054,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.033812512067790707,
+      "axial_force_relative_residual": 1.98507876802978e-13,
+      "observed_midpoint": 0.26264233561677597,
+      "observed_midpoint_band": 0.018839918260542807,
+      "fixed": {
+        "profile_mae": 0.16084028928402497,
+        "centered_profile_mae": 0.16084028928402497,
+        "midpoint": -0.06710225917424516,
+        "first_mode": 1.1150515902212323
+      },
+      "reweighted": {
+        "profile_mae": 0.16320883004087278,
+        "centered_profile_mae": 0.16320883004087278,
+        "midpoint": -0.07060741688882306,
+        "first_mode": 1.1187142492119844
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1659027624245938,
+        "centered_profile_mae": 0.1659027624245938,
+        "midpoint": -0.07524162154373903,
+        "first_mode": 1.1231907193917896
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16654096477202834,
+        "centered_profile_mae": 0.16654096477202834,
+        "midpoint": -0.07592130957857947,
+        "first_mode": 1.1240412698983542
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16145703049814966,
+        "centered_profile_mae": 0.16145703049814966,
+        "midpoint": -0.06774744064783898,
+        "first_mode": 1.1158676359930655
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.043603383900086
+    },
+    {
+      "layout": "bottom",
+      "source_row": 16,
+      "local_re": 15633.307041626886,
+      "relative_pressure_gradient_change": -0.04262362546761711,
+      "relative_pressure_gradient_change_radial_average": -0.04039880251284378,
+      "relative_pressure_change_from_angular_viscosity": -0.0023184870554553427,
+      "relative_peak_velocity_change": 0.055313073098966076,
+      "relative_wall_shear_span": 0.05767790063636315,
+      "heated_minus_unheated_relative_wall_shear": -0.05767790063634789,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.01676375294553607,
+      "axial_force_relative_residual": 1.1479706074624119e-13,
+      "observed_midpoint": 0.25774023796930656,
+      "observed_midpoint_band": 0.020718624152364966,
+      "fixed": {
+        "profile_mae": 0.15743694106449552,
+        "centered_profile_mae": 0.15743694106449552,
+        "midpoint": -0.06656665640467511,
+        "first_mode": 1.114579019665414
+      },
+      "reweighted": {
+        "profile_mae": 0.15911081217284095,
+        "centered_profile_mae": 0.15911081217284095,
+        "midpoint": -0.06904323151866193,
+        "first_mode": 1.11716707981721
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16244769631925637,
+        "centered_profile_mae": 0.16244769631925637,
+        "midpoint": -0.07462286706247957,
+        "first_mode": 1.1226350000205783
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16290480600577747,
+        "centered_profile_mae": 0.16290480600577747,
+        "midpoint": -0.0751129689539542,
+        "first_mode": 1.1232450644273964
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1578789871799323,
+        "centered_profile_mae": 0.1578789871799323,
+        "midpoint": -0.06703253814932263,
+        "first_mode": 1.115164865197341
+      },
+      "maximum_energy_residual": 1.2209688796058903e-16,
+      "developed_mean_bore_excess_change_k": -0.021692218704194133
+    },
+    {
+      "layout": "bottom",
+      "source_row": 35,
+      "local_re": 20246.599155580265,
+      "relative_pressure_gradient_change": -0.024072189917183517,
+      "relative_pressure_gradient_change_radial_average": -0.02327374885905298,
+      "relative_pressure_change_from_angular_viscosity": -0.0008174665697761041,
+      "relative_peak_velocity_change": 0.031973249296414666,
+      "relative_wall_shear_span": 0.034006412032601664,
+      "heated_minus_unheated_relative_wall_shear": -0.034006412032594115,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006298374008752296,
+      "axial_force_relative_residual": 8.060219158778636e-14,
+      "observed_midpoint": 0.21865226862325823,
+      "observed_midpoint_band": 0.02779020191429809,
+      "fixed": {
+        "profile_mae": 0.16134339618828625,
+        "centered_profile_mae": 0.16134339618828625,
+        "midpoint": -0.11714509381262193,
+        "first_mode": 1.1675559151580088
+      },
+      "reweighted": {
+        "profile_mae": 0.16243984089102642,
+        "centered_profile_mae": 0.16243984089102642,
+        "midpoint": -0.11876249579618754,
+        "first_mode": 1.1692463018978865
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16823980565737637,
+        "centered_profile_mae": 0.16823980565737637,
+        "midpoint": -0.12823314736331654,
+        "first_mode": 1.1786436034095136
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16851673147214258,
+        "centered_profile_mae": 0.16851673147214258,
+        "midpoint": -0.12851637143708122,
+        "first_mode": 1.1790025453876176
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16160759128127458,
+        "centered_profile_mae": 0.16160759128127458,
+        "midpoint": -0.1174078482350268,
+        "first_mode": 1.1678943887130353
+      },
+      "maximum_energy_residual": 2.639748355243599e-16,
+      "developed_mean_bore_excess_change_k": -0.008028819209319416
+    },
+    {
+      "layout": "bottom",
+      "source_row": 48,
+      "local_re": 20268.3084534491,
+      "relative_pressure_gradient_change": -0.03363872139433455,
+      "relative_pressure_gradient_change_radial_average": -0.03210396343760402,
+      "relative_pressure_change_from_angular_viscosity": -0.0015856640576620284,
+      "relative_peak_velocity_change": 0.04475809891525198,
+      "relative_wall_shear_span": 0.04801914145022371,
+      "heated_minus_unheated_relative_wall_shear": -0.04801914145021887,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.01259233524464103,
+      "axial_force_relative_residual": 1.5087930904655877e-13,
+      "observed_midpoint": 0.22208784449536298,
+      "observed_midpoint_band": 0.023974695052479726,
+      "fixed": {
+        "profile_mae": 0.16346223614466107,
+        "centered_profile_mae": 0.16346223614466107,
+        "midpoint": -0.11788458724628346,
+        "first_mode": 1.168288669273554
+      },
+      "reweighted": {
+        "profile_mae": 0.1650096535299692,
+        "centered_profile_mae": 0.1650096535299692,
+        "midpoint": -0.1201674666169737,
+        "first_mode": 1.170674480950827
+      },
+      "developed_fixed": {
+        "profile_mae": 0.170408457446108,
+        "centered_profile_mae": 0.170408457446108,
+        "midpoint": -0.12905272947250615,
+        "first_mode": 1.1794564428064942
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1707956935814149,
+        "centered_profile_mae": 0.1707956935814149,
+        "midpoint": -0.12944703208962322,
+        "first_mode": 1.1799577009686952
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16383142354693822,
+        "centered_profile_mae": 0.16383142354693822,
+        "midpoint": -0.11824986940391366,
+        "first_mode": 1.1687609087246429
+      },
+      "maximum_energy_residual": 2.4947227510198825e-16,
+      "developed_mean_bore_excess_change_k": -0.01601589739002751
+    },
+    {
+      "layout": "bottom",
+      "source_row": 57,
+      "local_re": 20299.932208589278,
+      "relative_pressure_gradient_change": -0.04695960201623817,
+      "relative_pressure_gradient_change_radial_average": -0.044043579855577386,
+      "relative_pressure_change_from_angular_viscosity": -0.003050371438710897,
+      "relative_peak_velocity_change": 0.06252064871804913,
+      "relative_wall_shear_span": 0.06786830812690293,
+      "heated_minus_unheated_relative_wall_shear": -0.06786830812689368,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.02528151132670853,
+      "axial_force_relative_residual": 3.941291737419306e-14,
+      "observed_midpoint": 0.22139860665631683,
+      "observed_midpoint_band": 0.021989417893806734,
+      "fixed": {
+        "profile_mae": 0.1639189272838265,
+        "centered_profile_mae": 0.1639189272838265,
+        "midpoint": -0.1189549736747958,
+        "first_mode": 1.1693494208002326
+      },
+      "reweighted": {
+        "profile_mae": 0.16610595908494083,
+        "centered_profile_mae": 0.16610595908494083,
+        "midpoint": -0.12218193722611481,
+        "first_mode": 1.1727217173165847
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1709368959071408,
+        "centered_profile_mae": 0.1709368959071408,
+        "midpoint": -0.13023847303610703,
+        "first_mode": 1.1806325465540901
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17147839323145697,
+        "centered_profile_mae": 0.17147839323145697,
+        "midpoint": -0.13078649301418996,
+        "first_mode": 1.1813325005580257
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16443474345237372,
+        "centered_profile_mae": 0.16443474345237372,
+        "midpoint": -0.11946170103816478,
+        "first_mode": 1.170008084695646
+      },
+      "maximum_energy_residual": 8.832475839505481e-17,
+      "developed_mean_bore_excess_change_k": -0.03205993405275365
+    },
+    {
+      "layout": "top",
+      "source_row": 54,
+      "local_re": 20392.914744091457,
+      "relative_pressure_gradient_change": -0.03345811781135366,
+      "relative_pressure_gradient_change_radial_average": -0.03193576945726784,
+      "relative_pressure_change_from_angular_viscosity": -0.0015725695734386536,
+      "relative_peak_velocity_change": 0.04454516135338294,
+      "relative_wall_shear_span": 0.04780527993793547,
+      "heated_minus_unheated_relative_wall_shear": -0.047805279937923224,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.012469555029513942,
+      "axial_force_relative_residual": 1.751931932858497e-13,
+      "observed_midpoint": 0.1919900475352397,
+      "observed_midpoint_band": 0.024285704476095186,
+      "fixed": {
+        "profile_mae": 0.21423508926916565,
+        "centered_profile_mae": 0.2142350892691659,
+        "midpoint": -0.11903352083315262,
+        "first_mode": 1.1694928951722616
+      },
+      "reweighted": {
+        "profile_mae": 0.21577163617121733,
+        "centered_profile_mae": 0.21577163617121758,
+        "midpoint": -0.12130772920249416,
+        "first_mode": 1.1718696519722778
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22122154018040296,
+        "centered_profile_mae": 0.22122154018040321,
+        "midpoint": -0.1302663169712249,
+        "first_mode": 1.1807253194553462
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22160081918269414,
+        "centered_profile_mae": 0.22160081918269436,
+        "midpoint": -0.1306586059842589,
+        "first_mode": 1.1812240357417507
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2145963074252367,
+        "centered_profile_mae": 0.21459630742523705,
+        "midpoint": -0.11939677004914352,
+        "first_mode": 1.169962573415348
+      },
+      "maximum_energy_residual": 1.2474464720907067e-16,
+      "developed_mean_bore_excess_change_k": -0.015855455538224206
+    },
+    {
+      "layout": "top",
+      "source_row": 67,
+      "local_re": 20461.918081802334,
+      "relative_pressure_gradient_change": -0.04663342433762885,
+      "relative_pressure_gradient_change_radial_average": -0.043746093958957455,
+      "relative_pressure_change_from_angular_viscosity": -0.0030194181277911625,
+      "relative_peak_velocity_change": 0.06214255362876422,
+      "relative_wall_shear_span": 0.06747760753202739,
+      "heated_minus_unheated_relative_wall_shear": -0.06747760753201916,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.024937758189667363,
+      "axial_force_relative_residual": 2.0128343436454088e-13,
+      "observed_midpoint": 0.18889955233739694,
+      "observed_midpoint_band": 0.022313057878046137,
+      "fixed": {
+        "profile_mae": 0.21524371625937547,
+        "centered_profile_mae": 0.21524371625937555,
+        "midpoint": -0.1204285349450931,
+        "first_mode": 1.1708982548826958
+      },
+      "reweighted": {
+        "profile_mae": 0.21741181776031349,
+        "centered_profile_mae": 0.2174118177603136,
+        "midpoint": -0.12363780062160772,
+        "first_mode": 1.1742520819791025
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22231076258008997,
+        "centered_profile_mae": 0.22231076258008978,
+        "midpoint": -0.13179091461431125,
+        "first_mode": 1.1822602570551242
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22284034973562597,
+        "centered_profile_mae": 0.22284034973562622,
+        "midpoint": -0.13233500079580382,
+        "first_mode": 1.1829552210081935
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2157476269224709,
+        "centered_profile_mae": 0.21574762692247035,
+        "midpoint": -0.12093133620049168,
+        "first_mode": 1.1715519364225433
+      },
+      "maximum_energy_residual": 2.649580435638214e-16,
+      "developed_mean_bore_excess_change_k": -0.031613568293941796
+    },
+    {
+      "layout": "top",
+      "source_row": 41,
+      "local_re": 20470.48712791606,
+      "relative_pressure_gradient_change": -0.023835033500459235,
+      "relative_pressure_gradient_change_radial_average": -0.023048146452533058,
+      "relative_pressure_change_from_angular_viscosity": -0.0008054512052655394,
+      "relative_peak_velocity_change": 0.031700442120577356,
+      "relative_wall_shear_span": 0.03373685918347365,
+      "heated_minus_unheated_relative_wall_shear": -0.033736859183470955,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006182079844714941,
+      "axial_force_relative_residual": 8.060219158778636e-14,
+      "observed_midpoint": 0.19565102948609583,
+      "observed_midpoint_band": 0.028115435154922052,
+      "fixed": {
+        "profile_mae": 0.21671809607083672,
+        "centered_profile_mae": 0.21671809607083692,
+        "midpoint": -0.11919012714382521,
+        "first_mode": 1.1697019869391025
+      },
+      "reweighted": {
+        "profile_mae": 0.21780291701698476,
+        "centered_profile_mae": 0.21780291701698495,
+        "midpoint": -0.1207954583174915,
+        "first_mode": 1.1713797707382902
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22368298428214087,
+        "centered_profile_mae": 0.22368298428214178,
+        "midpoint": -0.1303882558093705,
+        "first_mode": 1.1808997449152763
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2239529971761853,
+        "centered_profile_mae": 0.2239529971761855,
+        "midpoint": -0.13066860875582878,
+        "first_mode": 1.1812551098428212
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21697537753592985,
+        "centered_profile_mae": 0.2169753775359293,
+        "midpoint": -0.11945000939353068,
+        "first_mode": 1.1700368824033618
+      },
+      "maximum_energy_residual": 8.799060961705672e-17,
+      "developed_mean_bore_excess_change_k": -0.007876616179508744
+    },
+    {
+      "layout": "bottom",
+      "source_row": 17,
+      "local_re": 20595.84600314369,
+      "relative_pressure_gradient_change": -0.03323405821706171,
+      "relative_pressure_gradient_change_radial_average": -0.031665587331151546,
+      "relative_pressure_change_from_angular_viscosity": -0.0016197615879284255,
+      "relative_peak_velocity_change": 0.04470152000022997,
+      "relative_wall_shear_span": 0.04734215916892439,
+      "heated_minus_unheated_relative_wall_shear": -0.04734215916892307,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.01040037340325825,
+      "axial_force_relative_residual": 2.0838886172214188e-13,
+      "observed_midpoint": 0.20995709580740546,
+      "observed_midpoint_band": 0.02616018020527422,
+      "fixed": {
+        "profile_mae": 0.15313843653746415,
+        "centered_profile_mae": 0.15313843653746345,
+        "midpoint": -0.11853812321365556,
+        "first_mode": 1.1694913991876539
+      },
+      "reweighted": {
+        "profile_mae": 0.15452183218570384,
+        "centered_profile_mae": 0.15452183218570317,
+        "midpoint": -0.1205812508703498,
+        "first_mode": 1.1716275983679565
+      },
+      "developed_fixed": {
+        "profile_mae": 0.15962773600296043,
+        "centered_profile_mae": 0.15962773600295962,
+        "midpoint": -0.1289715955674273,
+        "first_mode": 1.1799245346958895
+      },
+      "developed_coupled": {
+        "profile_mae": 0.15997765602150646,
+        "centered_profile_mae": 0.1599776560215052,
+        "midpoint": -0.1293352851932758,
+        "first_mode": 1.1803830065142449
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1534732431770474,
+        "centered_profile_mae": 0.15347324317704675,
+        "midpoint": -0.11887751227266852,
+        "first_mode": 1.1699255718577792
+      },
+      "maximum_energy_residual": 1.219032570079303e-16,
+      "developed_mean_bore_excess_change_k": -0.013256337677749919
+    },
+    {
+      "layout": "top",
+      "source_row": 12,
+      "local_re": 20604.51865810252,
+      "relative_pressure_gradient_change": -0.023755296164756246,
+      "relative_pressure_gradient_change_radial_average": -0.022941782207262174,
+      "relative_pressure_change_from_angular_viscosity": -0.0008326156442671762,
+      "relative_peak_velocity_change": 0.031879236388123566,
+      "relative_wall_shear_span": 0.033468920901780747,
+      "heated_minus_unheated_relative_wall_shear": -0.033468920901776736,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.005193163981526719,
+      "axial_force_relative_residual": 1.9206858326015208e-13,
+      "observed_midpoint": 0.18910529083759836,
+      "observed_midpoint_band": 0.030661738872627162,
+      "fixed": {
+        "profile_mae": 0.21421252179320546,
+        "centered_profile_mae": 0.21421252179320663,
+        "midpoint": -0.11815672380970732,
+        "first_mode": 1.169119944156173
+      },
+      "reweighted": {
+        "profile_mae": 0.21519198914834753,
+        "centered_profile_mae": 0.2151919891483487,
+        "midpoint": -0.1196031551736052,
+        "first_mode": 1.1706323008047332
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22066649563543358,
+        "centered_profile_mae": 0.22066649563543556,
+        "midpoint": -0.12853339947359238,
+        "first_mode": 1.1794962851750543
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22091666856878683,
+        "centered_profile_mae": 0.22091666856878878,
+        "midpoint": -0.12879458910616715,
+        "first_mode": 1.1798245638758103
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21445202795632007,
+        "centered_profile_mae": 0.21445202795632123,
+        "midpoint": -0.11840076251142279,
+        "first_mode": 1.1694310729246988
+      },
+      "maximum_energy_residual": 1.7201478553279366e-16,
+      "developed_mean_bore_excess_change_k": -0.0066337729944496715
+    },
+    {
+      "layout": "bottom",
+      "source_row": 8,
+      "local_re": 20622.07329651878,
+      "relative_pressure_gradient_change": -0.023738343451284893,
+      "relative_pressure_gradient_change_radial_average": -0.02292567308430704,
+      "relative_pressure_change_from_angular_viscosity": -0.0008317385326694904,
+      "relative_peak_velocity_change": 0.03185853729973128,
+      "relative_wall_shear_span": 0.033447377556811174,
+      "heated_minus_unheated_relative_wall_shear": -0.03344737755680772,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0051836262170104975,
+      "axial_force_relative_residual": 2.1227464230832993e-13,
+      "observed_midpoint": 0.20968271648051054,
+      "observed_midpoint_band": 0.030288427618318462,
+      "fixed": {
+        "profile_mae": 0.15251826715820976,
+        "centered_profile_mae": 0.15251826715820604,
+        "midpoint": -0.11830285308964554,
+        "first_mode": 1.1692725846486474
+      },
+      "reweighted": {
+        "profile_mae": 0.15349693933668776,
+        "centered_profile_mae": 0.15349693933668404,
+        "midpoint": -0.11974808547982695,
+        "first_mode": 1.1707836874841777
+      },
+      "developed_fixed": {
+        "profile_mae": 0.15897571830113058,
+        "centered_profile_mae": 0.15897571830112706,
+        "midpoint": -0.12868511987229939,
+        "first_mode": 1.1796545165129073
+      },
+      "developed_coupled": {
+        "profile_mae": 0.15922567987067596,
+        "centered_profile_mae": 0.15922567987067224,
+        "midpoint": -0.128946070436966,
+        "first_mode": 1.1799824876997798
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1527575667518302,
+        "centered_profile_mae": 0.15275756675182647,
+        "midpoint": -0.11854666043120858,
+        "first_mode": 1.1695834136108025
+      },
+      "maximum_energy_residual": 1.7200528625861177e-16,
+      "developed_mean_bore_excess_change_k": -0.006621405240290201
+    },
+    {
+      "layout": "bottom",
+      "source_row": 24,
+      "local_re": 20696.142773961015,
+      "relative_pressure_gradient_change": -0.04634390284592926,
+      "relative_pressure_gradient_change_radial_average": -0.0433734835763292,
+      "relative_pressure_change_from_angular_viscosity": -0.003105098195171241,
+      "relative_peak_velocity_change": 0.06234806995274787,
+      "relative_wall_shear_span": 0.06679739205173742,
+      "heated_minus_unheated_relative_wall_shear": -0.06679739205172096,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.020747169977775298,
+      "axial_force_relative_residual": 1.7819079545233762e-13,
+      "observed_midpoint": 0.21281458520638102,
+      "observed_midpoint_band": 0.02392029309299344,
+      "fixed": {
+        "profile_mae": 0.15681283476518426,
+        "centered_profile_mae": 0.15681283476518387,
+        "midpoint": -0.12006162087368204,
+        "first_mode": 1.1710374520959859
+      },
+      "reweighted": {
+        "profile_mae": 0.15876361144013865,
+        "centered_profile_mae": 0.15876361144013826,
+        "midpoint": -0.12294287838953843,
+        "first_mode": 1.174049840340812
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1633847964756986,
+        "centered_profile_mae": 0.1633847964756978,
+        "midpoint": -0.13062799998277783,
+        "first_mode": 1.1816034887549685
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1638735723601072,
+        "centered_profile_mae": 0.16387357236010677,
+        "midpoint": -0.13113328323498738,
+        "first_mode": 1.1822426998362996
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15728011354910296,
+        "centered_profile_mae": 0.15728011354910287,
+        "midpoint": -0.12053233924736069,
+        "first_mode": 1.1716421003302888
+      },
+      "maximum_energy_residual": 1.7260288677213952e-16,
+      "developed_mean_bore_excess_change_k": -0.026367815454864996
+    },
+    {
+      "layout": "top",
+      "source_row": 23,
+      "local_re": 20764.55156703211,
+      "relative_pressure_gradient_change": -0.032992885649491654,
+      "relative_pressure_gradient_change_radial_average": -0.03144118207675395,
+      "relative_pressure_change_from_angular_viscosity": -0.0016020746949212405,
+      "relative_peak_velocity_change": 0.044407935274132906,
+      "relative_wall_shear_span": 0.04705699504162037,
+      "heated_minus_unheated_relative_wall_shear": -0.04705699504161759,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.010253016003819086,
+      "axial_force_relative_residual": 1.5654144647214707e-13,
+      "observed_midpoint": 0.18258089395017882,
+      "observed_midpoint_band": 0.026803268614910458,
+      "fixed": {
+        "profile_mae": 0.21146026309896893,
+        "centered_profile_mae": 0.21146026309896893,
+        "midpoint": -0.11997969715709818,
+        "first_mode": 1.1709885303282506
+      },
+      "reweighted": {
+        "profile_mae": 0.21283565940506757,
+        "centered_profile_mae": 0.21283565940506757,
+        "midpoint": -0.12201075941027537,
+        "first_mode": 1.1731120961472474
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21799474264726004,
+        "centered_profile_mae": 0.2179947426472599,
+        "midpoint": -0.13048581323486577,
+        "first_mode": 1.1814943061112375
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2183421929305535,
+        "centered_profile_mae": 0.21834219293055324,
+        "midpoint": -0.13084658969020022,
+        "first_mode": 1.1819491296716411
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21179260945376988,
+        "centered_profile_mae": 0.21179260945376902,
+        "midpoint": -0.12031618822702303,
+        "first_mode": 1.171419069924845
+      },
+      "maximum_energy_residual": 2.437952939315111e-16,
+      "developed_mean_bore_excess_change_k": -0.013063971500376859
+    },
+    {
+      "layout": "top",
+      "source_row": 30,
+      "local_re": 20817.302469296417,
+      "relative_pressure_gradient_change": -0.0461043611725348,
+      "relative_pressure_gradient_change_radial_average": -0.04315636044946303,
+      "relative_pressure_change_from_angular_viscosity": -0.0030809639121983645,
+      "relative_peak_velocity_change": 0.062055088268584364,
+      "relative_wall_shear_span": 0.066508897706203,
+      "heated_minus_unheated_relative_wall_shear": -0.06650889770619195,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.02054596707159388,
+      "axial_force_relative_residual": 2.0738966099997924e-13,
+      "observed_midpoint": 0.18177395567749013,
+      "observed_midpoint_band": 0.02454457951811968,
+      "fixed": {
+        "profile_mae": 0.21326948186922212,
+        "centered_profile_mae": 0.21326948186922323,
+        "midpoint": -0.12109789646785629,
+        "first_mode": 1.1721126601876009
+      },
+      "reweighted": {
+        "profile_mae": 0.21521275267173187,
+        "centered_profile_mae": 0.21521275267173298,
+        "midpoint": -0.12396782855551387,
+        "first_mode": 1.175113186497052
+      },
+      "developed_fixed": {
+        "profile_mae": 0.21987555150441995,
+        "centered_profile_mae": 0.21987555150442104,
+        "midpoint": -0.13171911663665334,
+        "first_mode": 1.1827335353042008
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2203619647802716,
+        "centered_profile_mae": 0.22036196478027267,
+        "midpoint": -0.1322216137916542,
+        "first_mode": 1.183369246932858
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21373439674006436,
+        "centered_profile_mae": 0.21373439674006536,
+        "midpoint": -0.1215658266326243,
+        "first_mode": 1.1727138068617282
+      },
+      "maximum_energy_residual": 1.7260723336299972e-16,
+      "developed_mean_bore_excess_change_k": -0.026105630099074517
+    },
+    {
+      "layout": "bottom",
+      "source_row": 49,
+      "local_re": 25148.779662872323,
+      "relative_pressure_gradient_change": -0.02772790495597166,
+      "relative_pressure_gradient_change_radial_average": -0.026573393678138935,
+      "relative_pressure_change_from_angular_viscosity": -0.0011860280686133429,
+      "relative_peak_velocity_change": 0.03782580745747745,
+      "relative_wall_shear_span": 0.04095992912819098,
+      "heated_minus_unheated_relative_wall_shear": -0.04095992912818792,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.008685326818751638,
+      "axial_force_relative_residual": 1.7819079545233762e-13,
+      "observed_midpoint": 0.18776613730438024,
+      "observed_midpoint_band": 0.028573562604415317,
+      "fixed": {
+        "profile_mae": 0.16188929523849138,
+        "centered_profile_mae": 0.16188929523849002,
+        "midpoint": -0.1564370092305397,
+        "first_mode": 1.208196979324589
+      },
+      "reweighted": {
+        "profile_mae": 0.16321826423444888,
+        "centered_profile_mae": 0.16321826423444752,
+        "midpoint": -0.15839802298151384,
+        "first_mode": 1.2102457644044764
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17023921832444916,
+        "centered_profile_mae": 0.17023921832444783,
+        "midpoint": -0.16986210373285435,
+        "first_mode": 1.2216215944431188
+      },
+      "developed_coupled": {
+        "profile_mae": 0.170560303751638,
+        "centered_profile_mae": 0.17056030375163606,
+        "midpoint": -0.1701880399726745,
+        "first_mode": 1.2220348411991442
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16219251191335474,
+        "centered_profile_mae": 0.16219251191335277,
+        "midpoint": -0.1567342141115145,
+        "first_mode": 1.2085814965691244
+      },
+      "maximum_energy_residual": 1.2461279328642545e-16,
+      "developed_mean_bore_excess_change_k": -0.010957885813930979
+    },
+    {
+      "layout": "bottom",
+      "source_row": 36,
+      "local_re": 25190.10191886628,
+      "relative_pressure_gradient_change": -0.01977296382055238,
+      "relative_pressure_gradient_change_radial_average": -0.019178427581729274,
+      "relative_pressure_change_from_angular_viscosity": -0.0006061614625351153,
+      "relative_peak_velocity_change": 0.026924371940857228,
+      "relative_wall_shear_span": 0.02893887079705759,
+      "heated_minus_unheated_relative_wall_shear": -0.02893887079705722,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004328521629192796,
+      "axial_force_relative_residual": 1.475486399726833e-13,
+      "observed_midpoint": 0.18425429237427518,
+      "observed_midpoint_band": 0.03319657121211298,
+      "fixed": {
+        "profile_mae": 0.15864949682341226,
+        "centered_profile_mae": 0.15864949682341226,
+        "midpoint": -0.15621618259104475,
+        "first_mode": 1.2079761374299895
+      },
+      "reweighted": {
+        "profile_mae": 0.15959317540317464,
+        "centered_profile_mae": 0.15959317540317464,
+        "midpoint": -0.157603140868331,
+        "first_mode": 1.209425185218629
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16696855134046523,
+        "centered_profile_mae": 0.16696855134046523,
+        "midpoint": -0.16959169221821793,
+        "first_mode": 1.2213511698608082
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16720210351420622,
+        "centered_profile_mae": 0.16720210351420622,
+        "midpoint": -0.16982532308733925,
+        "first_mode": 1.2216463964505075
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15887043285067246,
+        "centered_profile_mae": 0.15887043285067246,
+        "midpoint": -0.15642952768905888,
+        "first_mode": 1.208251079548902
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.00547157554764599
+    },
+    {
+      "layout": "top",
+      "source_row": 68,
+      "local_re": 25256.64313551983,
+      "relative_pressure_gradient_change": -0.038692230809939554,
+      "relative_pressure_gradient_change_radial_average": -0.03648780166581078,
+      "relative_pressure_change_from_angular_viscosity": -0.0022879099485610954,
+      "relative_peak_velocity_change": 0.05283823050129028,
+      "relative_wall_shear_span": 0.05778827988593405,
+      "heated_minus_unheated_relative_wall_shear": -0.05778827988592141,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.017338492232401505,
+      "axial_force_relative_residual": 1.6542323066914832e-13,
+      "observed_midpoint": 0.1517116599305812,
+      "observed_midpoint_band": 0.026740433686857346,
+      "fixed": {
+        "profile_mae": 0.2190669310131074,
+        "centered_profile_mae": 0.2190669310131077,
+        "midpoint": -0.1579101552647305,
+        "first_mode": 1.2096878346271924
+      },
+      "reweighted": {
+        "profile_mae": 0.2209417586467195,
+        "centered_profile_mae": 0.22094175864671983,
+        "midpoint": -0.16067681383593407,
+        "first_mode": 1.2125782084622736
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22750919555044288,
+        "centered_profile_mae": 0.22750919555044322,
+        "midpoint": -0.17148372066693734,
+        "first_mode": 1.2232609137479278
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22795800714577089,
+        "centered_profile_mae": 0.22795800714577077,
+        "midpoint": -0.17193683753021488,
+        "first_mode": 1.2238374375252625
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2194903490326494,
+        "centered_profile_mae": 0.21949034903264933,
+        "midpoint": -0.15832244149539515,
+        "first_mode": 1.2102235304130435
+      },
+      "maximum_energy_residual": 1.763947527615799e-16,
+      "developed_mean_bore_excess_change_k": -0.021817619781189457
+    },
+    {
+      "layout": "top",
+      "source_row": 55,
+      "local_re": 25312.27582063064,
+      "relative_pressure_gradient_change": -0.027563857253926183,
+      "relative_pressure_gradient_change_radial_average": -0.026419633671150966,
+      "relative_pressure_change_from_angular_viscosity": -0.0011752738883692437,
+      "relative_peak_velocity_change": 0.03762611142809418,
+      "relative_wall_shear_span": 0.040761477066821275,
+      "heated_minus_unheated_relative_wall_shear": -0.04076147706681315,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.008594484825569473,
+      "axial_force_relative_residual": 8.038014698286133e-14,
+      "observed_midpoint": 0.1553493793384837,
+      "observed_midpoint_band": 0.029151262014936098,
+      "fixed": {
+        "profile_mae": 0.21871837252435863,
+        "centered_profile_mae": 0.21871837252436016,
+        "midpoint": -0.15756666357667412,
+        "first_mode": 1.2093435931560546
+      },
+      "reweighted": {
+        "profile_mae": 0.2200418120297386,
+        "centered_profile_mae": 0.22004181202974013,
+        "midpoint": -0.15951937803194927,
+        "first_mode": 1.2113836507959779
+      },
+      "developed_fixed": {
+        "profile_mae": 0.227115803064642,
+        "centered_profile_mae": 0.22711580306464352,
+        "midpoint": -0.17106814458542058,
+        "first_mode": 1.2228445910864616
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22743535633501366,
+        "centered_profile_mae": 0.22743535633501563,
+        "midpoint": -0.17139239690598349,
+        "first_mode": 1.2232556018006016
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21902005281679082,
+        "centered_profile_mae": 0.21902005281679174,
+        "midpoint": -0.15786217773066466,
+        "first_mode": 1.209725867554314
+      },
+      "maximum_energy_residual": 1.2462149390144162e-16,
+      "developed_mean_bore_excess_change_k": -0.010840930705457552
+    },
+    {
+      "layout": "top",
+      "source_row": 42,
+      "local_re": 25328.97325810428,
+      "relative_pressure_gradient_change": -0.019674994429668247,
+      "relative_pressure_gradient_change_radial_average": -0.01908495531082699,
+      "relative_pressure_change_from_angular_viscosity": -0.0006015190836716755,
+      "relative_peak_velocity_change": 0.026804748454330132,
+      "relative_wall_shear_span": 0.028819303874562125,
+      "heated_minus_unheated_relative_wall_shear": -0.028819303874556997,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004287597159193904,
+      "axial_force_relative_residual": 8.903988657493755e-14,
+      "observed_midpoint": 0.16014999043315042,
+      "observed_midpoint_band": 0.03360420628800712,
+      "fixed": {
+        "profile_mae": 0.22083918667737482,
+        "centered_profile_mae": 0.2208391866773744,
+        "midpoint": -0.15716052225292287,
+        "first_mode": 1.2089341009561325
+      },
+      "reweighted": {
+        "profile_mae": 0.22177556263941436,
+        "centered_profile_mae": 0.22177556263941398,
+        "midpoint": -0.15854200210966432,
+        "first_mode": 1.2103773908683626
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22919602130613656,
+        "centered_profile_mae": 0.22919602130613614,
+        "midpoint": -0.17059673231855177,
+        "first_mode": 1.2223698309075568
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2294241081421555,
+        "centered_profile_mae": 0.229424108142154,
+        "midpoint": -0.1708292981991054,
+        "first_mode": 1.2226636382369154
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2210546625942494,
+        "centered_profile_mae": 0.221054662594249,
+        "midpoint": -0.1573728108965912,
+        "first_mode": 1.209207632349912
+      },
+      "maximum_energy_residual": 1.7586871361562291e-16,
+      "developed_mean_bore_excess_change_k": -0.005418909499102398
+    },
+    {
+      "layout": "bottom",
+      "source_row": 58,
+      "local_re": 25381.635029695793,
+      "relative_pressure_gradient_change": -0.038521760684215534,
+      "relative_pressure_gradient_change_radial_average": -0.03633161193016132,
+      "relative_pressure_change_from_angular_viscosity": -0.0022727203477546087,
+      "relative_peak_velocity_change": 0.05262970524747484,
+      "relative_wall_shear_span": 0.05757518849085805,
+      "heated_minus_unheated_relative_wall_shear": -0.05757518849084103,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.01719004082515391,
+      "axial_force_relative_residual": 1.234568003383174e-13,
+      "observed_midpoint": 0.18530273458544275,
+      "observed_midpoint_band": 0.02647851852079016,
+      "fixed": {
+        "profile_mae": 0.16101190305133914,
+        "centered_profile_mae": 0.16101190305133936,
+        "midpoint": -0.15875435023595913,
+        "first_mode": 1.2105449003500046
+      },
+      "reweighted": {
+        "profile_mae": 0.16288015227921204,
+        "centered_profile_mae": 0.16288015227921226,
+        "midpoint": -0.16151113166255976,
+        "first_mode": 1.213424896180589
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16948796316486164,
+        "centered_profile_mae": 0.16948796316486175,
+        "midpoint": -0.17238225518712352,
+        "first_mode": 1.2241723163948035
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16993505503916734,
+        "centered_profile_mae": 0.169935055039168,
+        "midpoint": -0.17283351527727334,
+        "first_mode": 1.2247463455070973
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16143361290958277,
+        "centered_profile_mae": 0.16143361290958344,
+        "midpoint": -0.15916479826649377,
+        "first_mode": 1.2110781200453125
+      },
+      "maximum_energy_residual": 1.7638876818651206e-16,
+      "developed_mean_bore_excess_change_k": -0.021627752817151347
+    },
+    {
+      "layout": "top",
+      "source_row": 24,
+      "local_re": 25769.03533199046,
+      "relative_pressure_gradient_change": -0.027175906195679445,
+      "relative_pressure_gradient_change_radial_average": -0.026017345683798765,
+      "relative_pressure_change_from_angular_viscosity": -0.0011895083621319413,
+      "relative_peak_velocity_change": 0.0374123363313921,
+      "relative_wall_shear_span": 0.03999109189621538,
+      "heated_minus_unheated_relative_wall_shear": -0.03999109189619878,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.007025399879599677,
+      "axial_force_relative_residual": 2.4291679778798425e-13,
+      "observed_midpoint": 0.1467762714191363,
+      "observed_midpoint_band": 0.0321968664947079,
+      "fixed": {
+        "profile_mae": 0.2153336478116581,
+        "centered_profile_mae": 0.21533364781165776,
+        "midpoint": -0.15667723683332915,
+        "first_mode": 1.2083198489664093
+      },
+      "reweighted": {
+        "profile_mae": 0.21651013945270098,
+        "centered_profile_mae": 0.21651013945270065,
+        "midpoint": -0.1584098170075911,
+        "first_mode": 1.210129784312088
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22313622183170098,
+        "centered_profile_mae": 0.22313622183170068,
+        "midpoint": -0.16922229649759593,
+        "first_mode": 1.220864473666352
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2234254746956298,
+        "centered_profile_mae": 0.22342547469562946,
+        "midpoint": -0.1695171792307745,
+        "first_mode": 1.2212341792701087
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2156081206827347,
+        "centered_profile_mae": 0.21560812068273486,
+        "midpoint": -0.15694835467914017,
+        "first_mode": 1.2086657911492815
+      },
+      "maximum_energy_residual": 1.2178217034000766e-16,
+      "developed_mean_bore_excess_change_k": -0.008882502150470373
+    },
+    {
+      "layout": "bottom",
+      "source_row": 9,
+      "local_re": 25775.175576231377,
+      "relative_pressure_gradient_change": -0.019388416208056092,
+      "relative_pressure_gradient_change_radial_average": -0.01879106727518054,
+      "relative_pressure_change_from_angular_viscosity": -0.0006087887227206323,
+      "relative_peak_velocity_change": 0.026637093784856916,
+      "relative_wall_shear_span": 0.02826883497628869,
+      "heated_minus_unheated_relative_wall_shear": -0.02826883497628311,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0035072579768498234,
+      "axial_force_relative_residual": 1.212363542890671e-13,
+      "observed_midpoint": 0.17842119660041106,
+      "observed_midpoint_band": 0.036318362027735474,
+      "fixed": {
+        "profile_mae": 0.15106244481398068,
+        "centered_profile_mae": 0.1510624448139835,
+        "midpoint": -0.15627176189654174,
+        "first_mode": 1.2079012927387724
+      },
+      "reweighted": {
+        "profile_mae": 0.1518948466521837,
+        "centered_profile_mae": 0.15189484665218655,
+        "midpoint": -0.15749752343129853,
+        "first_mode": 1.209181786642726
+      },
+      "developed_fixed": {
+        "profile_mae": 0.15882519747310564,
+        "centered_profile_mae": 0.1588251974731085,
+        "midpoint": -0.16875279590712508,
+        "first_mode": 1.2203818945843437
+      },
+      "developed_coupled": {
+        "profile_mae": 0.15903155979291858,
+        "centered_profile_mae": 0.15903155979291952,
+        "midpoint": -0.16896410408996845,
+        "first_mode": 1.2206460409388389
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15125838195948116,
+        "centered_profile_mae": 0.15125838195948207,
+        "midpoint": -0.15646630734869396,
+        "first_mode": 1.2081486773937162
+      },
+      "maximum_energy_residual": 1.718719093665641e-16,
+      "developed_mean_bore_excess_change_k": -0.0044427089541789755
+    },
+    {
+      "layout": "top",
+      "source_row": 13,
+      "local_re": 25814.18837369273,
+      "relative_pressure_gradient_change": -0.019361412810275036,
+      "relative_pressure_gradient_change_radial_average": -0.018765363759979614,
+      "relative_pressure_change_from_angular_viscosity": -0.0006074480336114574,
+      "relative_peak_velocity_change": 0.02660551579578465,
+      "relative_wall_shear_span": 0.028236496477158413,
+      "heated_minus_unheated_relative_wall_shear": -0.02823649647715406,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.003498621907422039,
+      "axial_force_relative_residual": 1.9939605522267811e-13,
+      "observed_midpoint": 0.15309821657903383,
+      "observed_midpoint_band": 0.03715762566235323,
+      "fixed": {
+        "profile_mae": 0.2181231203952287,
+        "centered_profile_mae": 0.21812312039522797,
+        "midpoint": -0.15652387437924967,
+        "first_mode": 1.2081516835758284
+      },
+      "reweighted": {
+        "profile_mae": 0.21895468960151304,
+        "centered_profile_mae": 0.21895468960151235,
+        "midpoint": -0.15774839364457593,
+        "first_mode": 1.2094308659989053
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2258960202319445,
+        "centered_profile_mae": 0.22589602023194377,
+        "midpoint": -0.16902122386176768,
+        "first_mode": 1.2206486001638563
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22610213665816187,
+        "centered_profile_mae": 0.2261021366581602,
+        "midpoint": -0.16923225794205904,
+        "first_mode": 1.220912387786527
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.21831881140833267,
+        "centered_profile_mae": 0.218318811408331,
+        "midpoint": -0.15671814534315912,
+        "first_mode": 1.2083987091135344
+      },
+      "maximum_energy_residual": 8.593785242229558e-17,
+      "developed_mean_bore_excess_change_k": -0.00443154405172308
+    },
+    {
+      "layout": "bottom",
+      "source_row": 18,
+      "local_re": 25833.435865226824,
+      "relative_pressure_gradient_change": -0.027113009751638995,
+      "relative_pressure_gradient_change_radial_average": -0.025958554527961586,
+      "relative_pressure_change_from_angular_viscosity": -0.0011852218702232964,
+      "relative_peak_velocity_change": 0.037338945920049264,
+      "relative_wall_shear_span": 0.039915136876871066,
+      "heated_minus_unheated_relative_wall_shear": -0.039915136876855155,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006997233081366434,
+      "axial_force_relative_residual": 6.838973831690964e-14,
+      "observed_midpoint": 0.17639252933206032,
+      "observed_midpoint_band": 0.03142689035863865,
+      "fixed": {
+        "profile_mae": 0.15095679318319993,
+        "centered_profile_mae": 0.1509567931832021,
+        "midpoint": -0.15709444524407593,
+        "first_mode": 1.2087345219237338
+      },
+      "reweighted": {
+        "profile_mae": 0.15213138152357572,
+        "centered_profile_mae": 0.15213138152357789,
+        "midpoint": -0.15882418538320847,
+        "first_mode": 1.2105414587980057
+      },
+      "developed_fixed": {
+        "profile_mae": 0.15877639833311022,
+        "centered_profile_mae": 0.15877639833311238,
+        "midpoint": -0.16966688896097154,
+        "first_mode": 1.2213065294471217
+      },
+      "developed_coupled": {
+        "profile_mae": 0.15906508366262334,
+        "centered_profile_mae": 0.15906508366262553,
+        "midpoint": -0.16996114537674697,
+        "first_mode": 1.221675407719851
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15123069713486972,
+        "centered_profile_mae": 0.1512306971348719,
+        "midpoint": -0.15736493454145428,
+        "first_mode": 1.2090796345453456
+      },
+      "maximum_energy_residual": 1.2178735469584276e-16,
+      "developed_mean_bore_excess_change_k": -0.008846143556911379
+    },
+    {
+      "layout": "top",
+      "source_row": 31,
+      "local_re": 25998.16381964991,
+      "relative_pressure_gradient_change": -0.03775639656069185,
+      "relative_pressure_gradient_change_radial_average": -0.03555547859496988,
+      "relative_pressure_change_from_angular_viscosity": -0.00228205761645639,
+      "relative_peak_velocity_change": 0.0521447188759927,
+      "relative_wall_shear_span": 0.056265641284981974,
+      "heated_minus_unheated_relative_wall_shear": -0.05626564128496373,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.013906434686762881,
+      "axial_force_relative_residual": 8.626432901337466e-14,
+      "observed_midpoint": 0.14525828634147814,
+      "observed_midpoint_band": 0.029745200220970238,
+      "fixed": {
+        "profile_mae": 0.21757047091178025,
+        "centered_profile_mae": 0.217570470911781,
+        "midpoint": -0.15875349124038812,
+        "first_mode": 1.2104019560678272
+      },
+      "reweighted": {
+        "profile_mae": 0.21922457222693645,
+        "centered_profile_mae": 0.2192245722269372,
+        "midpoint": -0.1611894493064928,
+        "first_mode": 1.2129464907168284
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22548519844317017,
+        "centered_profile_mae": 0.2254851984431709,
+        "midpoint": -0.17147887757953834,
+        "first_mode": 1.2231268994841535
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22588741634338116,
+        "centered_profile_mae": 0.22588741634338236,
+        "midpoint": -0.17188649220540503,
+        "first_mode": 1.223639549843711
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2179517026384039,
+        "centered_profile_mae": 0.2179517026384051,
+        "midpoint": -0.15912736197251393,
+        "first_mode": 1.2108808646273919
+      },
+      "maximum_energy_residual": 1.7236686320320195e-16,
+      "developed_mean_bore_excess_change_k": -0.017533842400323074
+    },
+    {
+      "layout": "bottom",
+      "source_row": 25,
+      "local_re": 26084.79686563133,
+      "relative_pressure_gradient_change": -0.03764326989723077,
+      "relative_pressure_gradient_change_radial_average": -0.03545223491755067,
+      "relative_pressure_change_from_angular_viscosity": -0.0022715671105129065,
+      "relative_peak_velocity_change": 0.05201115071672351,
+      "relative_wall_shear_span": 0.05612270032791675,
+      "heated_minus_unheated_relative_wall_shear": -0.05612270032791053,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.013826036486906446,
+      "axial_force_relative_residual": 9.203748874142548e-14,
+      "observed_midpoint": 0.18065250554359055,
+      "observed_midpoint_band": 0.02889851063723633,
+      "fixed": {
+        "profile_mae": 0.15548334199926933,
+        "centered_profile_mae": 0.15548334199927077,
+        "midpoint": -0.15929748855467807,
+        "first_mode": 1.2109409173551968
+      },
+      "reweighted": {
+        "profile_mae": 0.15713344442551958,
+        "centered_profile_mae": 0.15713344442552102,
+        "midpoint": -0.1617274785090015,
+        "first_mode": 1.2134791564987326
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16341897128192584,
+        "centered_profile_mae": 0.1634189712819263,
+        "midpoint": -0.17205648257860162,
+        "first_mode": 1.223699466962509
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16382008374051202,
+        "centered_profile_mae": 0.163820083740513,
+        "midpoint": -0.17246290997588298,
+        "first_mode": 1.22421051917543
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15586347627776242,
+        "centered_profile_mae": 0.1558634762777634,
+        "midpoint": -0.15967018490354867,
+        "first_mode": 1.2114182406135998
+      },
+      "maximum_energy_residual": 3.447302278455386e-16,
+      "developed_mean_bore_excess_change_k": -0.017430836877648126
+    },
+    {
+      "layout": "top",
+      "source_row": 43,
+      "local_re": 30291.744236338287,
+      "relative_pressure_gradient_change": -0.016730696865587147,
+      "relative_pressure_gradient_change_radial_average": -0.01627176627515703,
+      "relative_pressure_change_from_angular_viscosity": -0.000466521722866875,
+      "relative_peak_velocity_change": 0.02323058321055075,
+      "relative_wall_shear_span": 0.02514557951278995,
+      "heated_minus_unheated_relative_wall_shear": -0.025145579512775625,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0031445000806741975,
+      "axial_force_relative_residual": 5.1958437552457326e-14,
+      "observed_midpoint": 0.13057083042271556,
+      "observed_midpoint_band": 0.039018611997209594,
+      "fixed": {
+        "profile_mae": 0.2238991097988425,
+        "centered_profile_mae": 0.22389910979884628,
+        "midpoint": -0.18700402915499872,
+        "first_mode": 1.2385585421244345
+      },
+      "reweighted": {
+        "profile_mae": 0.22472231787287433,
+        "centered_profile_mae": 0.2247223178728781,
+        "midpoint": -0.18821642516895282,
+        "first_mode": 1.2398235954878924
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2335395357880538,
+        "centered_profile_mae": 0.2335395357880586,
+        "midpoint": -0.20250411859403258,
+        "first_mode": 1.2540580569704047
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23373842127747163,
+        "centered_profile_mae": 0.23373842127747538,
+        "midpoint": -0.20270608266092768,
+        "first_mode": 1.2543098351597728
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22408560754065596,
+        "centered_profile_mae": 0.22408560754065973,
+        "midpoint": -0.18718607458277736,
+        "first_mode": 1.2387904029820709
+      },
+      "maximum_energy_residual": 1.7579009239490854e-16,
+      "developed_mean_bore_excess_change_k": -0.003955752395512935
+    },
+    {
+      "layout": "bottom",
+      "source_row": 50,
+      "local_re": 30308.134869997102,
+      "relative_pressure_gradient_change": -0.023454259402214794,
+      "relative_pressure_gradient_change_radial_average": -0.022561498998827423,
+      "relative_pressure_change_from_angular_viscosity": -0.0009133673397078157,
+      "relative_peak_velocity_change": 0.03261783528412103,
+      "relative_wall_shear_span": 0.03553443993645379,
+      "heated_minus_unheated_relative_wall_shear": -0.035534439936442265,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006282990901146864,
+      "axial_force_relative_residual": 1.858513343222512e-13,
+      "observed_midpoint": 0.16264056188296494,
+      "observed_midpoint_band": 0.03314942311813555,
+      "fixed": {
+        "profile_mae": 0.1609504703707677,
+        "centered_profile_mae": 0.1609504703707709,
+        "midpoint": -0.18754901184124131,
+        "first_mode": 1.239119183493251
+      },
+      "reweighted": {
+        "profile_mae": 0.16211262009796767,
+        "centered_profile_mae": 0.16211262009797087,
+        "midpoint": -0.18926067656436896,
+        "first_mode": 1.2409051784904996
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1706356685207861,
+        "centered_profile_mae": 0.1706356685207893,
+        "midpoint": -0.20312108799892575,
+        "first_mode": 1.2546906816123728
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1709144068365829,
+        "centered_profile_mae": 0.1709144068365861,
+        "midpoint": -0.203402897549299,
+        "first_mode": 1.2550430147611709
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16121167450053975,
+        "centered_profile_mae": 0.1612116745005429,
+        "midpoint": -0.18780262762745353,
+        "first_mode": 1.2394433247348962
+      },
+      "maximum_energy_residual": 1.2452501562052083e-16,
+      "developed_mean_bore_excess_change_k": -0.007890489038979709
+    },
+    {
+      "layout": "top",
+      "source_row": 56,
+      "local_re": 30308.1923225963,
+      "relative_pressure_gradient_change": -0.023451017702254218,
+      "relative_pressure_gradient_change_radial_average": -0.022558424307931313,
+      "relative_pressure_change_from_angular_viscosity": -0.0009131936030968291,
+      "relative_peak_velocity_change": 0.03261514655929293,
+      "relative_wall_shear_span": 0.035535537229713456,
+      "heated_minus_unheated_relative_wall_shear": -0.03553553722970096,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006288357936474985,
+      "axial_force_relative_residual": 1.8096635301390052e-13,
+      "observed_midpoint": 0.12729793255758504,
+      "observed_midpoint_band": 0.03387728327494711,
+      "fixed": {
+        "profile_mae": 0.22212265529137049,
+        "centered_profile_mae": 0.22212265529137137,
+        "midpoint": -0.1875759663169951,
+        "first_mode": 1.2391492059112634
+      },
+      "reweighted": {
+        "profile_mae": 0.22328540758137644,
+        "centered_profile_mae": 0.22328540758137733,
+        "midpoint": -0.18928853147713043,
+        "first_mode": 1.240936143183861
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2318122335175306,
+        "centered_profile_mae": 0.2318122335175317,
+        "midpoint": -0.2031550849679112,
+        "first_mode": 1.2547277461309876
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2320910643771314,
+        "centered_profile_mae": 0.23209106437713156,
+        "midpoint": -0.20343696336275596,
+        "first_mode": 1.2550801983777187
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22238393562506395,
+        "centered_profile_mae": 0.22238393562506412,
+        "midpoint": -0.1878296246738189,
+        "first_mode": 1.2394734399792349
+      },
+      "maximum_energy_residual": 1.2453937295179143e-16,
+      "developed_mean_bore_excess_change_k": -0.007897039262526384
+    },
+    {
+      "layout": "bottom",
+      "source_row": 37,
+      "local_re": 30339.230600579285,
+      "relative_pressure_gradient_change": -0.016707443239582953,
+      "relative_pressure_gradient_change_radial_average": -0.01624949089863703,
+      "relative_pressure_change_from_angular_viscosity": -0.0004655167511569136,
+      "relative_peak_velocity_change": 0.02320089836336003,
+      "relative_wall_shear_span": 0.02511338253486293,
+      "heated_minus_unheated_relative_wall_shear": -0.025113382534852492,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.00313427730874673,
+      "axial_force_relative_residual": 5.81756864903582e-14,
+      "observed_midpoint": 0.1604671805178598,
+      "observed_midpoint_band": 0.03847746222680029,
+      "fixed": {
+        "profile_mae": 0.15816856710772467,
+        "centered_profile_mae": 0.15816856710772442,
+        "midpoint": -0.1872424675962209,
+        "first_mode": 1.238787025469994
+      },
+      "reweighted": {
+        "profile_mae": 0.1588349825907458,
+        "centered_profile_mae": 0.15883498259074555,
+        "midpoint": -0.1884530550153935,
+        "first_mode": 1.2400501709764924
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16728195382506858,
+        "centered_profile_mae": 0.16728195382506858,
+        "midpoint": -0.20275720133770922,
+        "first_mode": 1.2543011840469667
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16748503249408492,
+        "centered_profile_mae": 0.16748503249408492,
+        "midpoint": -0.20295889342171264,
+        "first_mode": 1.2545525603281866
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15835438381754752,
+        "centered_profile_mae": 0.15835438381754727,
+        "midpoint": -0.18742425639989096,
+        "first_mode": 1.2390184997770113
+      },
+      "maximum_energy_residual": 1.7577732353758383e-16,
+      "developed_mean_bore_excess_change_k": -0.003942807936719639
+    },
+    {
+      "layout": "top",
+      "source_row": 69,
+      "local_re": 30551.771217954516,
+      "relative_pressure_gradient_change": -0.03260482526245356,
+      "relative_pressure_gradient_change_radial_average": -0.030898027566296893,
+      "relative_pressure_change_from_angular_viscosity": -0.0017612157901921721,
+      "relative_peak_velocity_change": 0.045478003095761575,
+      "relative_wall_shear_span": 0.049999981239831875,
+      "heated_minus_unheated_relative_wall_shear": -0.04999998123981846,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.012447523950543984,
+      "axial_force_relative_residual": 1.0302869668521453e-13,
+      "observed_midpoint": 0.12330854701454379,
+      "observed_midpoint_band": 0.03135008589093542,
+      "fixed": {
+        "profile_mae": 0.22370183367497998,
+        "centered_profile_mae": 0.22370183367498098,
+        "midpoint": -0.1895178284035565,
+        "first_mode": 1.2410751652870924
+      },
+      "reweighted": {
+        "profile_mae": 0.2253362551580446,
+        "centered_profile_mae": 0.22533625515804562,
+        "midpoint": -0.19192513277495377,
+        "first_mode": 1.2435868095847133
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23350850177009375,
+        "centered_profile_mae": 0.2335085017700944,
+        "midpoint": -0.20528521249879272,
+        "first_mode": 1.2568419623807647
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23389640901236364,
+        "centered_profile_mae": 0.2338964090123648,
+        "midpoint": -0.20567499995561733,
+        "first_mode": 1.2573308926869677
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2240648724856993,
+        "centered_profile_mae": 0.22406487248570048,
+        "midpoint": -0.1898676290975466,
+        "first_mode": 1.2415241114776263
+      },
+      "maximum_energy_residual": 1.7620954742272931e-16,
+      "developed_mean_bore_excess_change_k": -0.015592486763346791
+    },
+    {
+      "layout": "top",
+      "source_row": 14,
+      "local_re": 30688.869600282902,
+      "relative_pressure_gradient_change": -0.016536050313119,
+      "relative_pressure_gradient_change_radial_average": -0.016070442329350842,
+      "relative_pressure_change_from_angular_viscosity": -0.0004732127215189008,
+      "relative_peak_velocity_change": 0.023105124337490023,
+      "relative_wall_shear_span": 0.024684185936581667,
+      "heated_minus_unheated_relative_wall_shear": -0.024684185936577098,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.002571904761073012,
+      "axial_force_relative_residual": 1.028066520802895e-13,
+      "observed_midpoint": 0.12812074018345385,
+      "observed_midpoint_band": 0.042969543618162756,
+      "fixed": {
+        "profile_mae": 0.22209713818033927,
+        "centered_profile_mae": 0.2220971381803412,
+        "midpoint": -0.18410739524356542,
+        "first_mode": 1.234793434766561
+      },
+      "reweighted": {
+        "profile_mae": 0.222826096929248,
+        "centered_profile_mae": 0.22282609692924996,
+        "midpoint": -0.18517943762671024,
+        "first_mode": 1.2359113662158672
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23096717250417498,
+        "centered_profile_mae": 0.23096717250417578,
+        "midpoint": -0.19836881934385475,
+        "first_mode": 1.2490543538485104
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23114544516769375,
+        "centered_profile_mae": 0.23114544516769595,
+        "midpoint": -0.19855083485486757,
+        "first_mode": 1.2492782595405074
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22226528316268088,
+        "centered_profile_mae": 0.22226528316268393,
+        "midpoint": -0.18427312618579428,
+        "first_mode": 1.235001056896606
+      },
+      "maximum_energy_residual": 1.7172817605085768e-16,
+      "developed_mean_bore_excess_change_k": -0.0032434311594453646
+    },
+    {
+      "layout": "bottom",
+      "source_row": 10,
+      "local_re": 30691.835622466064,
+      "relative_pressure_gradient_change": -0.01653458818945741,
+      "relative_pressure_gradient_change_radial_average": -0.01606905632830924,
+      "relative_pressure_change_from_angular_viscosity": -0.0004731346891185817,
+      "relative_peak_velocity_change": 0.02310315688287308,
+      "relative_wall_shear_span": 0.02468268777426696,
+      "heated_minus_unheated_relative_wall_shear": -0.024682687774248674,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.002571849205764431,
+      "axial_force_relative_residual": 1.4155343563970746e-13,
+      "observed_midpoint": 0.1540064402411659,
+      "observed_midpoint_band": 0.04172687061700135,
+      "fixed": {
+        "profile_mae": 0.1538120847304748,
+        "centered_profile_mae": 0.15381208473047256,
+        "midpoint": -0.1841262869675076,
+        "first_mode": 1.234812146431678
+      },
+      "reweighted": {
+        "profile_mae": 0.154401507634862,
+        "centered_profile_mae": 0.15440150763485977,
+        "midpoint": -0.1851983539363788,
+        "first_mode": 1.2359301026239524
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1606245144571711,
+        "centered_profile_mae": 0.16062451445717332,
+        "midpoint": -0.19838986531802122,
+        "first_mode": 1.2490752196661692
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1607974506525268,
+        "centered_profile_mae": 0.1607974506525268,
+        "midpoint": -0.19857187541245716,
+        "first_mode": 1.2492991229858905
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15397724294207693,
+        "centered_profile_mae": 0.15397724294207696,
+        "midpoint": -0.18429200999788045,
+        "first_mode": 1.2350197636944342
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.0032433455283320534
+    },
+    {
+      "layout": "bottom",
+      "source_row": 59,
+      "local_re": 30773.261451828017,
+      "relative_pressure_gradient_change": -0.032392606852174266,
+      "relative_pressure_gradient_change_radial_average": -0.030702640055522257,
+      "relative_pressure_change_from_angular_viscosity": -0.0017434967497991227,
+      "relative_peak_velocity_change": 0.045210187360261715,
+      "relative_wall_shear_span": 0.04972291415873185,
+      "heated_minus_unheated_relative_wall_shear": -0.049722914158724756,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.012291656049230097,
+      "axial_force_relative_residual": 8.715250743307479e-14,
+      "observed_midpoint": 0.15924915951137666,
+      "observed_midpoint_band": 0.030916253452744683,
+      "fixed": {
+        "profile_mae": 0.1600102031760749,
+        "centered_profile_mae": 0.1600102031760744,
+        "midpoint": -0.19068234379714227,
+        "first_mode": 1.24219983261781
+      },
+      "reweighted": {
+        "profile_mae": 0.1616359998911119,
+        "centered_profile_mae": 0.16163599989111138,
+        "midpoint": -0.19307682059171258,
+        "first_mode": 1.2446979117141515
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16987110742075143,
+        "centered_profile_mae": 0.16987110742075093,
+        "midpoint": -0.2065369342682312,
+        "first_mode": 1.2580538323861414
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1702569010311276,
+        "centered_profile_mae": 0.17025690103112706,
+        "midpoint": -0.20692462539567782,
+        "first_mode": 1.2585397549141544
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16037115181666436,
+        "centered_profile_mae": 0.16037115181666386,
+        "midpoint": -0.19103008586801884,
+        "first_mode": 1.2426458087341945
+      },
+      "maximum_energy_residual": 1.7620360811445623e-16,
+      "developed_mean_bore_excess_change_k": -0.01539518162366349
+    },
+    {
+      "layout": "top",
+      "source_row": 32,
+      "local_re": 30897.50183470676,
+      "relative_pressure_gradient_change": -0.03231069577187118,
+      "relative_pressure_gradient_change_radial_average": -0.030574545699994182,
+      "relative_pressure_change_from_angular_viscosity": -0.0017909062158167899,
+      "relative_peak_velocity_change": 0.0453844878470943,
+      "relative_wall_shear_span": 0.04922033830846622,
+      "heated_minus_unheated_relative_wall_shear": -0.04922033830846382,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.010243140761709891,
+      "axial_force_relative_residual": 4.796163466380676e-14,
+      "observed_midpoint": 0.1212887702464771,
+      "observed_midpoint_band": 0.034383689919176376,
+      "fixed": {
+        "profile_mae": 0.22253427557043065,
+        "centered_profile_mae": 0.2225342755704312,
+        "midpoint": -0.18621303128830188,
+        "first_mode": 1.2369107694778398
+      },
+      "reweighted": {
+        "profile_mae": 0.22398676978506676,
+        "centered_profile_mae": 0.22398676978506732,
+        "midpoint": -0.18834935363912747,
+        "first_mode": 1.2391383964327913
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23155754294432704,
+        "centered_profile_mae": 0.23155754294432773,
+        "midpoint": -0.20072083194607176,
+        "first_mode": 1.2514180542054083
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23190638432507815,
+        "centered_profile_mae": 0.23190638432507887,
+        "midpoint": -0.20107326232560557,
+        "first_mode": 1.2518542964044417
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22286270276085646,
+        "centered_profile_mae": 0.22286270276085715,
+        "midpoint": -0.18653263711101772,
+        "first_mode": 1.2373141891675212
+      },
+      "maximum_energy_residual": 8.60978843342058e-17,
+      "developed_mean_bore_excess_change_k": -0.012864269809919726
+    },
+    {
+      "layout": "bottom",
+      "source_row": 26,
+      "local_re": 31025.14649450354,
+      "relative_pressure_gradient_change": -0.03219023267135912,
+      "relative_pressure_gradient_change_radial_average": -0.030464147274535502,
+      "relative_pressure_change_from_angular_viscosity": -0.0017803213692112463,
+      "relative_peak_velocity_change": 0.04524001692352358,
+      "relative_wall_shear_span": 0.04906266459066605,
+      "heated_minus_unheated_relative_wall_shear": -0.049062664590645885,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.010170686769302904,
+      "axial_force_relative_residual": 7.926992395823618e-14,
+      "observed_midpoint": 0.16013562450965768,
+      "observed_midpoint_band": 0.033157046529031606,
+      "fixed": {
+        "profile_mae": 0.1574958844872117,
+        "centered_profile_mae": 0.15749588448720833,
+        "midpoint": -0.18685967195568337,
+        "first_mode": 1.237517652662522
+      },
+      "reweighted": {
+        "profile_mae": 0.15866688478400925,
+        "centered_profile_mae": 0.15866688478400592,
+        "midpoint": -0.1889895397514932,
+        "first_mode": 1.2397384282583506
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16473768526737123,
+        "centered_profile_mae": 0.16473768526736954,
+        "midpoint": -0.20141350058062216,
+        "first_mode": 1.2520709636454157
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1650853997752113,
+        "centered_profile_mae": 0.1650853997752102,
+        "midpoint": -0.2017648153397844,
+        "first_mode": 1.2525056061615079
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15781862294848584,
+        "centered_profile_mae": 0.1578186229484833,
+        "midpoint": -0.18717817800830538,
+        "first_mode": 1.2379194885179627
+      },
+      "maximum_energy_residual": 1.7219715058433066e-16,
+      "developed_mean_bore_excess_change_k": -0.012772284407163603
+    },
+    {
+      "layout": "top",
+      "source_row": 25,
+      "local_re": 31030.003346251127,
+      "relative_pressure_gradient_change": -0.02297515258590377,
+      "relative_pressure_gradient_change_radial_average": -0.022082936288478017,
+      "relative_pressure_change_from_angular_viscosity": -0.0009123639729115007,
+      "relative_peak_velocity_change": 0.03219464235384874,
+      "relative_wall_shear_span": 0.0346196912248599,
+      "heated_minus_unheated_relative_wall_shear": -0.034619691224854775,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.005052540232812484,
+      "axial_force_relative_residual": 1.4144241333724494e-13,
+      "observed_midpoint": 0.12082181394090383,
+      "observed_midpoint_band": 0.03761616995137781,
+      "fixed": {
+        "profile_mae": 0.22017849880088144,
+        "centered_profile_mae": 0.22017849880088283,
+        "midpoint": -0.18626442240059965,
+        "first_mode": 1.2368735461839826
+      },
+      "reweighted": {
+        "profile_mae": 0.22120063726380318,
+        "centered_profile_mae": 0.22120063726380457,
+        "midpoint": -0.18776763818830625,
+        "first_mode": 1.2384408930645863
+      },
+      "developed_fixed": {
+        "profile_mae": 0.22916730165686328,
+        "centered_profile_mae": 0.22916730165686444,
+        "midpoint": -0.20071681133915661,
+        "first_mode": 1.2513254223376546
+      },
+      "developed_coupled": {
+        "profile_mae": 0.22941537976738263,
+        "centered_profile_mae": 0.22941537976738302,
+        "midpoint": -0.20096899859106704,
+        "first_mode": 1.2516361834517362
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2204122372640951,
+        "centered_profile_mae": 0.22041223726409528,
+        "midpoint": -0.18649355252838276,
+        "first_mode": 1.2371612516044344
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.006359935809720163
+    },
+    {
+      "layout": "bottom",
+      "source_row": 19,
+      "local_re": 31041.601927503572,
+      "relative_pressure_gradient_change": -0.02296662242461056,
+      "relative_pressure_gradient_change_radial_average": -0.02207493970757035,
+      "relative_pressure_change_from_angular_viscosity": -0.0009118108874044406,
+      "relative_peak_velocity_change": 0.03218451733563783,
+      "relative_wall_shear_span": 0.03461054614519865,
+      "heated_minus_unheated_relative_wall_shear": -0.03461054614518805,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.005050807625274931,
+      "axial_force_relative_residual": 1.3389289676979388e-13,
+      "observed_midpoint": 0.15514322452338342,
+      "observed_midpoint_band": 0.036323014808913104,
+      "fixed": {
+        "profile_mae": 0.15450444619354817,
+        "centered_profile_mae": 0.15450444619354858,
+        "midpoint": -0.18633121410834785,
+        "first_mode": 1.2369382820844075
+      },
+      "reweighted": {
+        "profile_mae": 0.15533101959920612,
+        "centered_profile_mae": 0.1553310195992065,
+        "midpoint": -0.18783430323993006,
+        "first_mode": 1.2385054906903419
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16141017297976312,
+        "centered_profile_mae": 0.16141017297976348,
+        "midpoint": -0.20079014790485586,
+        "first_mode": 1.2513967028148427
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1616512904334164,
+        "centered_profile_mae": 0.16165129043341678,
+        "midpoint": -0.20104228383904663,
+        "first_mode": 1.2517074006533904
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15473454933137323,
+        "centered_profile_mae": 0.1547345493313752,
+        "midpoint": -0.18656028606634875,
+        "first_mode": 1.2372259173778493
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.006357659671538229
+    },
+    {
+      "layout": "bottom",
+      "source_row": 11,
+      "local_re": 34423.78506201287,
+      "relative_pressure_gradient_change": -0.01488323382309198,
+      "relative_pressure_gradient_change_radial_average": -0.014489685900647808,
+      "relative_pressure_change_from_angular_viscosity": -0.00039933414883019935,
+      "relative_peak_velocity_change": 0.02105724138104353,
+      "relative_wall_shear_span": 0.022544494824077548,
+      "heated_minus_unheated_relative_wall_shear": -0.022544494824069426,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.002095669289608988,
+      "axial_force_relative_residual": 1.0857981180834031e-13,
+      "observed_midpoint": 0.1414810356733295,
+      "observed_midpoint_band": 0.045653188954417494,
+      "fixed": {
+        "profile_mae": 0.15668370959174194,
+        "centered_profile_mae": 0.1566837095917468,
+        "midpoint": -0.20178794183094112,
+        "first_mode": 1.250986708905868
+      },
+      "reweighted": {
+        "profile_mae": 0.15722458469906103,
+        "centered_profile_mae": 0.1572245846990659,
+        "midpoint": -0.20276826665086198,
+        "first_mode": 1.2520071662406813
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16409217389478892,
+        "centered_profile_mae": 0.16409217389479377,
+        "midpoint": -0.21729962188856236,
+        "first_mode": 1.2664978432260607
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16425172386000197,
+        "centered_profile_mae": 0.16425172386000927,
+        "midpoint": -0.21746595278739905,
+        "first_mode": 1.2666990867728978
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15683565435699723,
+        "centered_profile_mae": 0.15683565435700453,
+        "midpoint": -0.20193834718843928,
+        "first_mode": 1.2511720278756506
+      },
+      "maximum_energy_residual": 1.71653808175247e-16,
+      "developed_mean_bore_excess_change_k": -0.0026374758717633284
+    },
+    {
+      "layout": "top",
+      "source_row": 15,
+      "local_re": 34483.86687930195,
+      "relative_pressure_gradient_change": -0.014859219293767434,
+      "relative_pressure_gradient_change_radial_average": -0.014466680621333383,
+      "relative_pressure_change_from_angular_viscosity": -0.0003983007623542534,
+      "relative_peak_velocity_change": 0.021026638812809785,
+      "relative_wall_shear_span": 0.02251251759931927,
+      "heated_minus_unheated_relative_wall_shear": -0.02251251759931487,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0020886642449079143,
+      "axial_force_relative_residual": 2.432498646953718e-13,
+      "observed_midpoint": 0.11428270604787248,
+      "observed_midpoint_band": 0.047265376752781085,
+      "fixed": {
+        "profile_mae": 0.22612343837203172,
+        "centered_profile_mae": 0.2261234383720351,
+        "midpoint": -0.20204707855217688,
+        "first_mode": 1.2512156329989428
+      },
+      "reweighted": {
+        "profile_mae": 0.22678920144325623,
+        "centered_profile_mae": 0.2267892014432596,
+        "midpoint": -0.20302591194363181,
+        "first_mode": 1.2522345046083352
+      },
+      "developed_fixed": {
+        "profile_mae": 0.2357819993690143,
+        "centered_profile_mae": 0.2357819993690177,
+        "midpoint": -0.21757637199502133,
+        "first_mode": 1.2667443802657132
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23594394237673366,
+        "centered_profile_mae": 0.23594394237673855,
+        "midpoint": -0.21774246848048714,
+        "first_mode": 1.2669452725637302
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22627548324338842,
+        "centered_profile_mae": 0.22627548324339303,
+        "midpoint": -0.2021972594559978,
+        "first_mode": 1.251400610678355
+      },
+      "maximum_energy_residual": 1.7164792101632855e-16,
+      "developed_mean_bore_excess_change_k": -0.00262860256607933
+    },
+    {
+      "layout": "bottom",
+      "source_row": 20,
+      "local_re": 34727.2601433468,
+      "relative_pressure_gradient_change": -0.02074064748127835,
+      "relative_pressure_gradient_change_radial_average": -0.019982240813775642,
+      "relative_pressure_change_from_angular_viscosity": -0.0007738703308116657,
+      "relative_peak_velocity_change": 0.029412653219014484,
+      "relative_wall_shear_span": 0.031671191737112914,
+      "heated_minus_unheated_relative_wall_shear": -0.031671191737106884,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004134800791545981,
+      "axial_force_relative_residual": 1.7841284005726266e-13,
+      "observed_midpoint": 0.14307954642161153,
+      "observed_midpoint_band": 0.039714721213525706,
+      "fixed": {
+        "profile_mae": 0.15850870223641095,
+        "centered_profile_mae": 0.15850870223641134,
+        "midpoint": -0.20354722709644932,
+        "first_mode": 1.2526492756622367
+      },
+      "reweighted": {
+        "profile_mae": 0.15926880062392865,
+        "centered_profile_mae": 0.15926880062392904,
+        "midpoint": -0.20492472431953218,
+        "first_mode": 1.254082971706624
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16600036956981679,
+        "centered_profile_mae": 0.16600036956981717,
+        "midpoint": -0.2192331279218952,
+        "first_mode": 1.2683346242483562
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16622348164780967,
+        "centered_profile_mae": 0.16622348164781353,
+        "midpoint": -0.21946440585627722,
+        "first_mode": 1.2686149056334253
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.15872104026353012,
+        "centered_profile_mae": 0.158721040263534,
+        "midpoint": -0.20375594377191136,
+        "first_mode": 1.252906997158285
+      },
+      "maximum_energy_residual": 1.2160759691622169e-16,
+      "developed_mean_bore_excess_change_k": -0.005195378377832238
+    },
+    {
+      "layout": "top",
+      "source_row": 26,
+      "local_re": 34754.611728955635,
+      "relative_pressure_gradient_change": -0.020726386380857886,
+      "relative_pressure_gradient_change_radial_average": -0.01996878606371255,
+      "relative_pressure_change_from_angular_viscosity": -0.0007730369261428338,
+      "relative_peak_velocity_change": 0.029394281016159072,
+      "relative_wall_shear_span": 0.03164981218135408,
+      "heated_minus_unheated_relative_wall_shear": -0.03164981218135078,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004126726223770538,
+      "axial_force_relative_residual": 1.6409096303959814e-13,
+      "observed_midpoint": 0.10660472901808142,
+      "observed_midpoint_band": 0.04134298633401658,
+      "fixed": {
+        "profile_mae": 0.22325511405970244,
+        "centered_profile_mae": 0.22325511405970092,
+        "midpoint": -0.2036508671525632,
+        "first_mode": 1.2527353322405592
+      },
+      "reweighted": {
+        "profile_mae": 0.22419108564253143,
+        "centered_profile_mae": 0.2241910856425299,
+        "midpoint": -0.20502702818166732,
+        "first_mode": 1.254167612639351
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23301367386480817,
+        "centered_profile_mae": 0.23301367386480662,
+        "midpoint": -0.21934094608307989,
+        "first_mode": 1.2684248589552802
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23323988899978526,
+        "centered_profile_mae": 0.2332398889997837,
+        "midpoint": -0.2195720464238897,
+        "first_mode": 1.268704859768451
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22346730909243553,
+        "centered_profile_mae": 0.223467309092434,
+        "midpoint": -0.20385942403197307,
+        "first_mode": 1.2529927909604084
+      },
+      "maximum_energy_residual": 2.4319711319180135e-16,
+      "developed_mean_bore_excess_change_k": -0.0051852405727599304
+    },
+    {
+      "layout": "bottom",
+      "source_row": 27,
+      "local_re": 35058.48523435207,
+      "relative_pressure_gradient_change": -0.028839588309546693,
+      "relative_pressure_gradient_change_radial_average": -0.0273879925909859,
+      "relative_pressure_change_from_angular_viscosity": -0.0014924715174221559,
+      "relative_peak_velocity_change": 0.04102117653426104,
+      "relative_wall_shear_span": 0.04454766332847266,
+      "heated_minus_unheated_relative_wall_shear": -0.044547663328457325,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.008185553164914138,
+      "axial_force_relative_residual": 2.5623947408348613e-13,
+      "observed_midpoint": 0.14676362047623911,
+      "observed_midpoint_band": 0.036484114296896845,
+      "fixed": {
+        "profile_mae": 0.16043099014393603,
+        "centered_profile_mae": 0.16043099014393694,
+        "midpoint": -0.205595228475959,
+        "first_mode": 1.2546069826864885
+      },
+      "reweighted": {
+        "profile_mae": 0.16150059512950032,
+        "centered_profile_mae": 0.16150059512950124,
+        "midpoint": -0.2075334735939254,
+        "first_mode": 1.2566240243947844
+      },
+      "developed_fixed": {
+        "profile_mae": 0.16802589189497052,
+        "centered_profile_mae": 0.16802589189497147,
+        "midpoint": -0.22149729285050637,
+        "first_mode": 1.2705084864539933
+      },
+      "developed_coupled": {
+        "profile_mae": 0.16833742061919418,
+        "centered_profile_mae": 0.16833742061919388,
+        "midpoint": -0.22181780817611224,
+        "first_mode": 1.2708977730487223
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16072720931812448,
+        "centered_profile_mae": 0.1607272093181254,
+        "midpoint": -0.20588368498148446,
+        "first_mode": 1.2549642124140847
+      },
+      "maximum_energy_residual": 2.5814694193475165e-16,
+      "developed_mean_bore_excess_change_k": -0.010261746339359945
+    },
+    {
+      "layout": "top",
+      "source_row": 33,
+      "local_re": 35250.178377259785,
+      "relative_pressure_gradient_change": -0.02870128978781261,
+      "relative_pressure_gradient_change_radial_average": -0.027260827816443345,
+      "relative_pressure_change_from_angular_viscosity": -0.001480830640484876,
+      "relative_peak_velocity_change": 0.040837949832683615,
+      "relative_wall_shear_span": 0.044353543662556075,
+      "heated_minus_unheated_relative_wall_shear": -0.04435354366254481,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.00810112205501842,
+      "axial_force_relative_residual": 1.9473311851925246e-13,
+      "observed_midpoint": 0.10366321543779693,
+      "observed_midpoint_band": 0.03830190968999559,
+      "fixed": {
+        "profile_mae": 0.22594077156385836,
+        "centered_profile_mae": 0.22594077156385756,
+        "midpoint": -0.20640040202587878,
+        "first_mode": 1.255312448693805
+      },
+      "reweighted": {
+        "profile_mae": 0.22725283565943946,
+        "centered_profile_mae": 0.22725283565943866,
+        "midpoint": -0.20832965344359886,
+        "first_mode": 1.2573199192792404
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23586586229241657,
+        "centered_profile_mae": 0.23586586229241452,
+        "midpoint": -0.22235824224908274,
+        "first_mode": 1.2712697270175384
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23617985653203727,
+        "centered_profile_mae": 0.23617985653203585,
+        "midpoint": -0.22267744101674283,
+        "first_mode": 1.271657012956997
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22623486504675902,
+        "centered_profile_mae": 0.2262348650467576,
+        "midpoint": -0.20668760156479515,
+        "first_mode": 1.2556677373499772
+      },
+      "maximum_energy_residual": 2.58117800489682e-16,
+      "developed_mean_bore_excess_change_k": -0.010155488188872575
+    },
+    {
+      "layout": "bottom",
+      "source_row": 38,
+      "local_re": 35283.247615772896,
+      "relative_pressure_gradient_change": -0.014564499137601827,
+      "relative_pressure_gradient_change_radial_average": -0.01419609457195048,
+      "relative_pressure_change_from_angular_viscosity": -0.0003737097851032045,
+      "relative_peak_velocity_change": 0.02053188640725939,
+      "relative_wall_shear_span": 0.02232273941496225,
+      "heated_minus_unheated_relative_wall_shear": -0.02232273941494842,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0024038637889390755,
+      "axial_force_relative_residual": 6.750155989720952e-14,
+      "observed_midpoint": 0.14350984209913153,
+      "observed_midpoint_band": 0.043261134333624225,
+      "fixed": {
+        "profile_mae": 0.1621618631809244,
+        "centered_profile_mae": 0.1621618631809296,
+        "midpoint": -0.2111986805692091,
+        "first_mode": 1.2613730200272137
+      },
+      "reweighted": {
+        "profile_mae": 0.16275603848209078,
+        "centered_profile_mae": 0.16275603848209597,
+        "midpoint": -0.21227881772680246,
+        "first_mode": 1.262497902253701
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17045863062062244,
+        "centered_profile_mae": 0.17045863062062763,
+        "midpoint": -0.22857031364618938,
+        "first_mode": 1.2787440069924396
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17063168271006351,
+        "centered_profile_mae": 0.17063168271006401,
+        "midpoint": -0.22875128457830976,
+        "first_mode": 1.278965102114523
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16232563126950303,
+        "centered_profile_mae": 0.1623256312695053,
+        "midpoint": -0.2113602103900489,
+        "first_mode": 1.2615746752977655
+      },
+      "maximum_energy_residual": 1.7567936057834323e-16,
+      "developed_mean_bore_excess_change_k": -0.0030164241185572926
+    },
+    {
+      "layout": "top",
+      "source_row": 70,
+      "local_re": 35347.99292835829,
+      "relative_pressure_gradient_change": -0.02862002759152027,
+      "relative_pressure_gradient_change_radial_average": -0.027226947871551888,
+      "relative_pressure_change_from_angular_viscosity": -0.001432070632425897,
+      "relative_peak_velocity_change": 0.040512094656959,
+      "relative_wall_shear_span": 0.044638641613363214,
+      "heated_minus_unheated_relative_wall_shear": -0.04463864161335036,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.00964037259174067,
+      "axial_force_relative_residual": 8.304468224196171e-14,
+      "observed_midpoint": 0.10323518072296864,
+      "observed_midpoint_band": 0.0353419299886461,
+      "fixed": {
+        "profile_mae": 0.2279405594399904,
+        "centered_profile_mae": 0.22794055943999314,
+        "midpoint": -0.212585703434728,
+        "first_mode": 1.2628221923926521
+      },
+      "reweighted": {
+        "profile_mae": 0.22940700583848736,
+        "centered_profile_mae": 0.22940700583849014,
+        "midpoint": -0.21474405052080595,
+        "first_mode": 1.2650699581311602
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23887033397846966,
+        "centered_profile_mae": 0.23887033397847227,
+        "midpoint": -0.23015893441985408,
+        "first_mode": 1.2803947672146958
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23921874026674556,
+        "centered_profile_mae": 0.2392187402667482,
+        "midpoint": -0.23051125298103164,
+        "first_mode": 1.2808280437893618
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2282646384949607,
+        "centered_profile_mae": 0.22826463849496334,
+        "midpoint": -0.21289890509300297,
+        "first_mode": 1.2632163546241222
+      },
+      "maximum_energy_residual": 1.7608481971312414e-16,
+      "developed_mean_bore_excess_change_k": -0.012052233682481983
+    },
+    {
+      "layout": "bottom",
+      "source_row": 51,
+      "local_re": 35381.159425553036,
+      "relative_pressure_gradient_change": -0.02039701143772865,
+      "relative_pressure_gradient_change_radial_average": -0.01968060873245936,
+      "relative_pressure_change_from_angular_viscosity": -0.0007307849989002246,
+      "relative_peak_velocity_change": 0.028806342959901917,
+      "relative_wall_shear_span": 0.03150108529460574,
+      "heated_minus_unheated_relative_wall_shear": -0.0315010852946035,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004793746002199536,
+      "axial_force_relative_residual": 2.1360690993788012e-13,
+      "observed_midpoint": 0.14320543376814507,
+      "observed_midpoint_band": 0.03742453442922573,
+      "fixed": {
+        "profile_mae": 0.16318941041975243,
+        "centered_profile_mae": 0.16318941041974916,
+        "midpoint": -0.212122264482423,
+        "first_mode": 1.2623037747096506
+      },
+      "reweighted": {
+        "profile_mae": 0.16402803399708754,
+        "centered_profile_mae": 0.16402803399708427,
+        "midpoint": -0.21364687727860623,
+        "first_mode": 1.2638915060334497
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17154297909182328,
+        "centered_profile_mae": 0.1715429790918204,
+        "midpoint": -0.2296128318172196,
+        "first_mode": 1.279793690331891
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17178590376255903,
+        "centered_profile_mae": 0.1717859037625578,
+        "midpoint": -0.22986553770598311,
+        "first_mode": 1.2801032647515052
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16341917051539165,
+        "centered_profile_mae": 0.16341917051539046,
+        "midpoint": -0.21234740314278397,
+        "first_mode": 1.262585783695551
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.006005881194375728
+    },
+    {
+      "layout": "top",
+      "source_row": 57,
+      "local_re": 35420.644132370966,
+      "relative_pressure_gradient_change": -0.020375815902605843,
+      "relative_pressure_gradient_change_radial_average": -0.01966060194286534,
+      "relative_pressure_change_from_angular_viscosity": -0.0007295574993291254,
+      "relative_peak_velocity_change": 0.028779646406903125,
+      "relative_wall_shear_span": 0.031474343898540535,
+      "heated_minus_unheated_relative_wall_shear": -0.03147434389853033,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.004785913234913118,
+      "axial_force_relative_residual": 8.37108160567368e-14,
+      "observed_midpoint": 0.10587054660242708,
+      "observed_midpoint_band": 0.03846202126054647,
+      "fixed": {
+        "profile_mae": 0.2262113198125506,
+        "centered_profile_mae": 0.22621131981255083,
+        "midpoint": -0.21230710790692336,
+        "first_mode": 1.2624762257639064
+      },
+      "reweighted": {
+        "profile_mae": 0.2272465861167,
+        "centered_profile_mae": 0.22724658611670023,
+        "midpoint": -0.21383074491831805,
+        "first_mode": 1.2640629157132055
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23710036433270193,
+        "centered_profile_mae": 0.23710036433270215,
+        "midpoint": -0.22981485189088577,
+        "first_mode": 1.279983317386969
+      },
+      "developed_coupled": {
+        "profile_mae": 0.23734864462556543,
+        "centered_profile_mae": 0.23734864462556565,
+        "midpoint": -0.23006739707172894,
+        "first_mode": 1.2802926557023664
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22644245285422332,
+        "centered_profile_mae": 0.2264424528542227,
+        "midpoint": -0.2125320812232244,
+        "first_mode": 1.2627579940096325
+      },
+      "maximum_energy_residual": 1.2446726751525342e-16,
+      "developed_mean_bore_excess_change_k": -0.00599594597612807
+    },
+    {
+      "layout": "top",
+      "source_row": 44,
+      "local_re": 35452.37476366271,
+      "relative_pressure_gradient_change": -0.014501192350379388,
+      "relative_pressure_gradient_change_radial_average": -0.014135372623314546,
+      "relative_pressure_change_from_angular_viscosity": -0.0003710648672305972,
+      "relative_peak_velocity_change": 0.020451988609174316,
+      "relative_wall_shear_span": 0.022240677496265147,
+      "heated_minus_unheated_relative_wall_shear": -0.02224067749625381,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0023851144808501746,
+      "axial_force_relative_residual": 4.3076653355456074e-14,
+      "observed_midpoint": 0.1101069206138708,
+      "observed_midpoint_band": 0.044301405661680573,
+      "fixed": {
+        "profile_mae": 0.22841593043752112,
+        "centered_profile_mae": 0.2284159304375197,
+        "midpoint": -0.21196291222894642,
+        "first_mode": 1.2620778819954142
+      },
+      "reweighted": {
+        "profile_mae": 0.22914750170691633,
+        "centered_profile_mae": 0.22914750170691492,
+        "midpoint": -0.2130395353110677,
+        "first_mode": 1.2631990237114525
+      },
+      "developed_fixed": {
+        "profile_mae": 0.23926127553051532,
+        "centered_profile_mae": 0.23926127553051305,
+        "midpoint": -0.22940039426149822,
+        "first_mode": 1.2795147156109723
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2394378507706167,
+        "centered_profile_mae": 0.23943785077061527,
+        "midpoint": -0.2295808156692271,
+        "first_mode": 1.2797349983856945
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.22858041718511482,
+        "centered_profile_mae": 0.22858041718511107,
+        "midpoint": -0.21212389599249198,
+        "first_mode": 1.2622787283847412
+      },
+      "maximum_energy_residual": 2.6353413706638886e-16,
+      "developed_mean_bore_excess_change_k": -0.0029926846677814645
+    },
+    {
+      "layout": "bottom",
+      "source_row": 60,
+      "local_re": 35487.416492560995,
+      "relative_pressure_gradient_change": -0.028518174051384904,
+      "relative_pressure_gradient_change_radial_average": -0.027132889831123497,
+      "relative_pressure_change_from_angular_viscosity": -0.0014239192648016763,
+      "relative_peak_velocity_change": 0.04038272296741406,
+      "relative_wall_shear_span": 0.04450116229590276,
+      "heated_minus_unheated_relative_wall_shear": -0.04450116229589564,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.009576241026510411,
+      "axial_force_relative_residual": 1.0724754417879012e-13,
+      "observed_midpoint": 0.1435606293592188,
+      "observed_midpoint_band": 0.03453369120619691,
+      "fixed": {
+        "profile_mae": 0.16329381264705686,
+        "centered_profile_mae": 0.1632938126470554,
+        "midpoint": -0.21320611150177182,
+        "first_mode": 1.2633928717234588
+      },
+      "reweighted": {
+        "profile_mae": 0.16447759751835542,
+        "centered_profile_mae": 0.16447759751835397,
+        "midpoint": -0.21535837093676363,
+        "first_mode": 1.2656341637862745
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1720963030337598,
+        "centered_profile_mae": 0.17209630303375908,
+        "midpoint": -0.2308318584319405,
+        "first_mode": 1.281017960688495
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17244374472262305,
+        "centered_profile_mae": 0.17244374472262292,
+        "midpoint": -0.2311832925994348,
+        "first_mode": 1.2814498863507355
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1636153513133577,
+        "centered_profile_mae": 0.16361535131335742,
+        "midpoint": -0.2135184443752777,
+        "first_mode": 1.2637856986487215
+      },
+      "maximum_energy_residual": 1.7608742264619817e-16,
+      "developed_mean_bore_excess_change_k": -0.011971517386252906
+    },
+    {
+      "layout": "top",
+      "source_row": 45,
+      "local_re": 40223.49199997656,
+      "relative_pressure_gradient_change": -0.012921167704541547,
+      "relative_pressure_gradient_change_radial_average": -0.012617540839314212,
+      "relative_pressure_change_from_angular_viscosity": -0.00030750684540770123,
+      "relative_peak_velocity_change": 0.018412714319614953,
+      "relative_wall_shear_span": 0.02012496971160393,
+      "heated_minus_unheated_relative_wall_shear": -0.020124969711592878,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0019075498889320876,
+      "axial_force_relative_residual": 1.1746159600534156e-13,
+      "observed_midpoint": 0.09728229195804554,
+      "observed_midpoint_band": 0.04903775049336119,
+      "fixed": {
+        "profile_mae": 0.23360840080138898,
+        "centered_profile_mae": 0.23360840080138934,
+        "midpoint": -0.23137645586205932,
+        "first_mode": 1.2793233443848988
+      },
+      "reweighted": {
+        "profile_mae": 0.23427213651200918,
+        "centered_profile_mae": 0.23427213651200954,
+        "midpoint": -0.23235330705658,
+        "first_mode": 1.2803382318559002
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24547433762066706,
+        "centered_profile_mae": 0.2454743376206674,
+        "midpoint": -0.25045495001198137,
+        "first_mode": 1.2984011466079652
+      },
+      "developed_coupled": {
+        "profile_mae": 0.24563493636059397,
+        "centered_profile_mae": 0.2456349363605933,
+        "midpoint": -0.2506209548855177,
+        "first_mode": 1.2985992401589528
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.23375720286745524,
+        "centered_profile_mae": 0.2337572028674543,
+        "midpoint": -0.23152349219700502,
+        "first_mode": 1.2795024705752953
+      },
+      "maximum_energy_residual": 8.780806030488955e-17,
+      "developed_mean_bore_excess_change_k": -0.0023906215065836456
+    },
+    {
+      "layout": "top",
+      "source_row": 58,
+      "local_re": 40242.24448337156,
+      "relative_pressure_gradient_change": -0.018151611194858197,
+      "relative_pressure_gradient_change_radial_average": -0.01755753848902175,
+      "relative_pressure_change_from_angular_viscosity": -0.000604689566168326,
+      "relative_peak_velocity_change": 0.02590689229334636,
+      "relative_wall_shear_span": 0.028450564696639286,
+      "heated_minus_unheated_relative_wall_shear": -0.02845056469663638,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.003819603989763397,
+      "axial_force_relative_residual": 2.992051051364797e-13,
+      "observed_midpoint": 0.09083785252541735,
+      "observed_midpoint_band": 0.04269197174746017,
+      "fixed": {
+        "profile_mae": 0.230709750404889,
+        "centered_profile_mae": 0.23070975040488964,
+        "midpoint": -0.2319117783947342,
+        "first_mode": 1.2799075027742557
+      },
+      "reweighted": {
+        "profile_mae": 0.23164845263421782,
+        "centered_profile_mae": 0.23164845263421846,
+        "midpoint": -0.23329336024480612,
+        "first_mode": 1.2813429115483386
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24263223964720484,
+        "centered_profile_mae": 0.24263223964720548,
+        "midpoint": -0.2510812013507772,
+        "first_mode": 1.2990762289782516
+      },
+      "developed_coupled": {
+        "profile_mae": 0.242858122691914,
+        "centered_profile_mae": 0.2428581226919156,
+        "midpoint": -0.25131371618268206,
+        "first_mode": 1.2993544838278641
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.2309188986107547,
+        "centered_profile_mae": 0.2309188986107563,
+        "midpoint": -0.23211738432121706,
+        "first_mode": 1.2801588503992496
+      },
+      "maximum_energy_residual": 1.2440621146688685e-16,
+      "developed_mean_bore_excess_change_k": -0.004780301659628616
+    },
+    {
+      "layout": "bottom",
+      "source_row": 52,
+      "local_re": 40265.2253892374,
+      "relative_pressure_gradient_change": -0.018142559133240255,
+      "relative_pressure_gradient_change_radial_average": -0.017548961151282128,
+      "relative_pressure_change_from_angular_viscosity": -0.0006042010832963962,
+      "relative_peak_velocity_change": 0.025895725300946422,
+      "relative_wall_shear_span": 0.028436326566514816,
+      "heated_minus_unheated_relative_wall_shear": -0.028436326566497423,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.003814312281263132,
+      "axial_force_relative_residual": 1.0158540675320182e-13,
+      "observed_midpoint": 0.13395692114920496,
+      "observed_midpoint_band": 0.04119830389668718,
+      "fixed": {
+        "profile_mae": 0.16810840848070996,
+        "centered_profile_mae": 0.16810840848071182,
+        "midpoint": -0.23198508060484144,
+        "first_mode": 1.2799650011075545
+      },
+      "reweighted": {
+        "profile_mae": 0.1688706356588233,
+        "centered_profile_mae": 0.16887063565882512,
+        "midpoint": -0.23336571990605384,
+        "first_mode": 1.281399409699449
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17726558715099575,
+        "centered_profile_mae": 0.17726558715099758,
+        "midpoint": -0.25115844849357494,
+        "first_mode": 1.2991376723305155
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17748949491300656,
+        "centered_profile_mae": 0.17748949491300653,
+        "midpoint": -0.25139084585357296,
+        "first_mode": 1.2994157357573335
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16831947314737944,
+        "centered_profile_mae": 0.1683194731473794,
+        "midpoint": -0.2321905833645102,
+        "first_mode": 1.2802161716131366
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.004773701552387433
+    },
+    {
+      "layout": "bottom",
+      "source_row": 39,
+      "local_re": 40296.77792607891,
+      "relative_pressure_gradient_change": -0.012899347302490316,
+      "relative_pressure_gradient_change_radial_average": -0.01259653595809418,
+      "relative_pressure_change_from_angular_viscosity": -0.0003066743792417004,
+      "relative_peak_velocity_change": 0.018386228206947325,
+      "relative_wall_shear_span": 0.020094525715458784,
+      "heated_minus_unheated_relative_wall_shear": -0.02009452571545045,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0019005625923804992,
+      "axial_force_relative_residual": 3.836930773104541e-13,
+      "observed_midpoint": 0.12869163669100558,
+      "observed_midpoint_band": 0.0480166569935669,
+      "fixed": {
+        "profile_mae": 0.1652271578853095,
+        "centered_profile_mae": 0.16522715788530046,
+        "midpoint": -0.23163853095899667,
+        "first_mode": 1.2795426304296673
+      },
+      "reweighted": {
+        "profile_mae": 0.1657656234585262,
+        "centered_profile_mae": 0.16576562345851714,
+        "midpoint": -0.2326137186882034,
+        "first_mode": 1.2805557477046037
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17434865422458432,
+        "centered_profile_mae": 0.17434865422457593,
+        "midpoint": -0.2507371875118419,
+        "first_mode": 1.298640594844065
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1745076188312037,
+        "centered_profile_mae": 0.17450761883120056,
+        "midpoint": -0.25090296988209126,
+        "first_mode": 1.2988383303814082
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16537707220287065,
+        "centered_profile_mae": 0.1653770722028649,
+        "midpoint": -0.23178536121223806,
+        "first_mode": 1.279721415025545
+      },
+      "maximum_energy_residual": 8.780306815670817e-17,
+      "developed_mean_bore_excess_change_k": -0.002381853667992484
+    },
+    {
+      "layout": "bottom",
+      "source_row": 61,
+      "local_re": 40387.46041095707,
+      "relative_pressure_gradient_change": -0.025394880062846625,
+      "relative_pressure_gradient_change_radial_average": -0.024243499361428444,
+      "relative_pressure_change_from_angular_viscosity": -0.001179987733276322,
+      "relative_peak_velocity_change": 0.03634166497011381,
+      "relative_wall_shear_span": 0.04017655859423735,
+      "heated_minus_unheated_relative_wall_shear": -0.04017655859423307,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.007624165392725288,
+      "axial_force_relative_residual": 1.5987211554602254e-13,
+      "observed_midpoint": 0.1305150771097387,
+      "observed_midpoint_band": 0.03811695280855272,
+      "fixed": {
+        "profile_mae": 0.16733099482173938,
+        "centered_profile_mae": 0.167330994821741,
+        "midpoint": -0.23304561025957735,
+        "first_mode": 1.2810273984756355
+      },
+      "reweighted": {
+        "profile_mae": 0.16840761331902304,
+        "centered_profile_mae": 0.16840761331902465,
+        "midpoint": -0.23499584838644336,
+        "first_mode": 1.2830535266685263
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17655703542343232,
+        "centered_profile_mae": 0.17655703542343262,
+        "midpoint": -0.2523631677753534,
+        "first_mode": 1.3003442529088642
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17687112468358335,
+        "centered_profile_mae": 0.1768711246835863,
+        "midpoint": -0.25268710949133366,
+        "first_mode": 1.300732952532159
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16762685547548067,
+        "centered_profile_mae": 0.1676268554754836,
+        "midpoint": -0.23333137959541517,
+        "first_mode": 1.281377928113201
+      },
+      "maximum_energy_residual": 8.799613864822084e-17,
+      "developed_mean_bore_excess_change_k": -0.009523105937787157
+    },
+    {
+      "layout": "top",
+      "source_row": 71,
+      "local_re": 40490.98311790058,
+      "relative_pressure_gradient_change": -0.025337222485522615,
+      "relative_pressure_gradient_change_radial_average": -0.024190059031205524,
+      "relative_pressure_change_from_angular_viscosity": -0.0011756013196362325,
+      "relative_peak_velocity_change": 0.03626966713669882,
+      "relative_wall_shear_span": 0.04009449209942505,
+      "heated_minus_unheated_relative_wall_shear": -0.040094492099418816,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.007588067633674861,
+      "axial_force_relative_residual": 1.0236256287043943e-13,
+      "observed_midpoint": 0.08509713902108072,
+      "observed_midpoint_band": 0.03952637207931648,
+      "fixed": {
+        "profile_mae": 0.23159486840716081,
+        "centered_profile_mae": 0.23159486840716276,
+        "midpoint": -0.23342566678016985,
+        "first_mode": 1.281350937433023
+      },
+      "reweighted": {
+        "profile_mae": 0.2329170723864391,
+        "centered_profile_mae": 0.23291707238644108,
+        "midpoint": -0.2353718013705361,
+        "first_mode": 1.2833726898976414
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24362942417110645,
+        "centered_profile_mae": 0.24362942417110825,
+        "midpoint": -0.25277527931000193,
+        "first_mode": 1.3006998463592334
+      },
+      "developed_coupled": {
+        "profile_mae": 0.2439450449696495,
+        "centered_profile_mae": 0.24394504496965064,
+        "midpoint": -0.25309869571043847,
+        "first_mode": 1.301087696971637
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.23188676760594198,
+        "centered_profile_mae": 0.23188676760594376,
+        "midpoint": -0.23371093983509172,
+        "first_mode": 1.2817006470893941
+      },
+      "maximum_energy_residual": 0.0,
+      "developed_mean_bore_excess_change_k": -0.00947798734708627
+    },
+    {
+      "layout": "top",
+      "source_row": 46,
+      "local_re": 41562.68344256317,
+      "relative_pressure_gradient_change": -0.012539206381457224,
+      "relative_pressure_gradient_change_radial_average": -0.012250059747295872,
+      "relative_pressure_change_from_angular_viscosity": -0.0002927326263237884,
+      "relative_peak_velocity_change": 0.017937587946011566,
+      "relative_wall_shear_span": 0.019603869484731376,
+      "heated_minus_unheated_relative_wall_shear": -0.01960386948472305,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.001799193049024328,
+      "axial_force_relative_residual": 7.138734048339757e-14,
+      "observed_midpoint": 0.09502777558737781,
+      "observed_midpoint_band": 0.05034965353602014,
+      "fixed": {
+        "profile_mae": 0.23545542556217622,
+        "centered_profile_mae": 0.23545542556217422,
+        "midpoint": -0.2363359056065915,
+        "first_mode": 1.2835522801884467
+      },
+      "reweighted": {
+        "profile_mae": 0.23610225891319087,
+        "centered_profile_mae": 0.23610225891318884,
+        "midpoint": -0.23728799922858104,
+        "first_mode": 1.2845407348098126
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24759188592507642,
+        "centered_profile_mae": 0.24759188592507575,
+        "midpoint": -0.255849374367066,
+        "first_mode": 1.3030650495485512
+      },
+      "developed_coupled": {
+        "profile_mae": 0.24774856213181273,
+        "centered_profile_mae": 0.24774856213181207,
+        "midpoint": -0.2560119796537848,
+        "first_mode": 1.30325775064075
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.23560039136748392,
+        "centered_profile_mae": 0.2356003913674833,
+        "midpoint": -0.23647968105006248,
+        "first_mode": 1.2837261525870596
+      },
+      "maximum_energy_residual": 3.5118365824533186e-16,
+      "developed_mean_bore_excess_change_k": -0.0022544140723197437
+    },
+    {
+      "layout": "bottom",
+      "source_row": 40,
+      "local_re": 41578.410443221306,
+      "relative_pressure_gradient_change": -0.01253466037072204,
+      "relative_pressure_gradient_change_radial_average": -0.012245675912966103,
+      "relative_pressure_change_from_angular_viscosity": -0.0002925671401368124,
+      "relative_peak_velocity_change": 0.01793193731681672,
+      "relative_wall_shear_span": 0.01959712628270465,
+      "heated_minus_unheated_relative_wall_shear": -0.01959712628269173,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.0017976149558830853,
+      "axial_force_relative_residual": 1.6542323066914832e-13,
+      "observed_midpoint": 0.12604968563456606,
+      "observed_midpoint_band": 0.049122869444892255,
+      "fixed": {
+        "profile_mae": 0.16620333005855112,
+        "centered_profile_mae": 0.1662033300585426,
+        "midpoint": -0.23638634409929693,
+        "first_mode": 1.2835917956606897
+      },
+      "reweighted": {
+        "profile_mae": 0.16672924786172125,
+        "centered_profile_mae": 0.16672924786171273,
+        "midpoint": -0.23733802616676847,
+        "first_mode": 1.284579813119564
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17552443887122193,
+        "centered_profile_mae": 0.1755244388712134,
+        "midpoint": -0.25590300389497334,
+        "first_mode": 1.3031077561021076
+      },
+      "developed_coupled": {
+        "profile_mae": 0.1756802637987137,
+        "centered_profile_mae": 0.1756802637987025,
+        "midpoint": -0.25606555623316957,
+        "first_mode": 1.3033003702522665
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.1663501659059292,
+        "centered_profile_mae": 0.1663501659059234,
+        "midpoint": -0.23653007240107093,
+        "first_mode": 1.283765586923286
+      },
+      "maximum_energy_residual": 1.75587530420794e-16,
+      "developed_mean_bore_excess_change_k": -0.0022524397186938216
+    },
+    {
+      "layout": "bottom",
+      "source_row": 53,
+      "local_re": 41839.978227023574,
+      "relative_pressure_gradient_change": -0.01752106236338624,
+      "relative_pressure_gradient_change_radial_average": -0.016960109367016085,
+      "relative_pressure_change_from_angular_viscosity": -0.0005706309598575432,
+      "relative_peak_velocity_change": 0.025119336537251295,
+      "relative_wall_shear_span": 0.02757936386661305,
+      "heated_minus_unheated_relative_wall_shear": -0.027579363866608097,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.003563744369889189,
+      "axial_force_relative_residual": 1.0103029524088925e-13,
+      "observed_midpoint": 0.12845928591941458,
+      "observed_midpoint_band": 0.04254358614561622,
+      "fixed": {
+        "profile_mae": 0.1681580711605082,
+        "centered_profile_mae": 0.16815807116051013,
+        "midpoint": -0.23780177459225657,
+        "first_mode": 1.2849261096103834
+      },
+      "reweighted": {
+        "profile_mae": 0.16889877338615938,
+        "centered_profile_mae": 0.1688987733861613,
+        "midpoint": -0.2391420810567751,
+        "first_mode": 1.286317442864617
+      },
+      "developed_fixed": {
+        "profile_mae": 0.1775614909438315,
+        "centered_profile_mae": 0.17756149094383342,
+        "midpoint": -0.25749078969173034,
+        "first_mode": 1.3046144191328053
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17778008822044794,
+        "centered_profile_mae": 0.17778008822044603,
+        "midpoint": -0.25771777734321855,
+        "first_mode": 1.3048838200723478
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16836392783732065,
+        "centered_profile_mae": 0.16836392783731874,
+        "midpoint": -0.23800208211048274,
+        "first_mode": 1.2851688320499381
+      },
+      "maximum_energy_residual": 2.4876965680233917e-16,
+      "developed_mean_bore_excess_change_k": -0.004459341823404905
+    },
+    {
+      "layout": "top",
+      "source_row": 59,
+      "local_re": 41870.713699314474,
+      "relative_pressure_gradient_change": -0.01750902192581183,
+      "relative_pressure_gradient_change_radial_average": -0.016948708430595594,
+      "relative_pressure_change_from_angular_viscosity": -0.0005699738152233902,
+      "relative_peak_velocity_change": 0.025104098558312943,
+      "relative_wall_shear_span": 0.027564923233328403,
+      "heated_minus_unheated_relative_wall_shear": -0.02756492323332015,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.003560966142180642,
+      "axial_force_relative_residual": 6.039613253960852e-14,
+      "observed_midpoint": 0.08659337132735109,
+      "observed_midpoint_band": 0.044134835077478,
+      "fixed": {
+        "profile_mae": 0.2320314200007691,
+        "centered_profile_mae": 0.23203142000076862,
+        "midpoint": -0.23793177344364663,
+        "first_mode": 1.2850446002348161
+      },
+      "reweighted": {
+        "profile_mae": 0.2329417266282805,
+        "centered_profile_mae": 0.23294172662828005,
+        "midpoint": -0.23927176967038485,
+        "first_mode": 1.286435593625926
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24428649402684055,
+        "centered_profile_mae": 0.24428649402684008,
+        "midpoint": -0.2576359592251319,
+        "first_mode": 1.3047480799493258
+      },
+      "developed_coupled": {
+        "profile_mae": 0.24450587962038722,
+        "centered_profile_mae": 0.24450587962038628,
+        "midpoint": -0.25786289366891024,
+        "first_mode": 1.305017402061656
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.23223420608012607,
+        "centered_profile_mae": 0.23223420608012466,
+        "midpoint": -0.23813201653112748,
+        "first_mode": 1.2852872326247462
+      },
+      "maximum_energy_residual": 2.4878494429884068e-16,
+      "developed_mean_bore_excess_change_k": -0.004455807625033614
+    },
+    {
+      "layout": "bottom",
+      "source_row": 62,
+      "local_re": 42251.56854816135,
+      "relative_pressure_gradient_change": -0.02438457406489447,
+      "relative_pressure_gradient_change_radial_average": -0.023306119994434216,
+      "relative_pressure_change_from_angular_viscosity": -0.0011041884182318995,
+      "relative_peak_velocity_change": 0.03506425135420413,
+      "relative_wall_shear_span": 0.03875684992127945,
+      "heated_minus_unheated_relative_wall_shear": -0.038756849921273095,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.007038353322998349,
+      "axial_force_relative_residual": 4.6407322429331543e-14,
+      "observed_midpoint": 0.12671421842115543,
+      "observed_midpoint_band": 0.03944202524215807,
+      "fixed": {
+        "profile_mae": 0.16929854235922182,
+        "centered_profile_mae": 0.1692985423592248,
+        "midpoint": -0.23986565977568566,
+        "first_mode": 1.2868271556233761
+      },
+      "reweighted": {
+        "profile_mae": 0.1703395521332209,
+        "centered_profile_mae": 0.17033955213322394,
+        "midpoint": -0.24174917348889502,
+        "first_mode": 1.288782009824746
+      },
+      "developed_fixed": {
+        "profile_mae": 0.17881478508183207,
+        "centered_profile_mae": 0.1788147850818351,
+        "midpoint": -0.2597909230982654,
+        "first_mode": 1.3067517058219436
+      },
+      "developed_coupled": {
+        "profile_mae": 0.17912026781306367,
+        "centered_profile_mae": 0.17912026781306772,
+        "midpoint": -0.2601062640494358,
+        "first_mode": 1.3071264061367633
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.16958596883404997,
+        "centered_profile_mae": 0.169585968834053,
+        "midpoint": -0.24014318898340675,
+        "first_mode": 1.2871640465112213
+      },
+      "maximum_energy_residual": 8.797957143186514e-17,
+      "developed_mean_bore_excess_change_k": -0.008790354038663573
+    },
+    {
+      "layout": "top",
+      "source_row": 72,
+      "local_re": 42388.87374448353,
+      "relative_pressure_gradient_change": -0.02431374706621592,
+      "relative_pressure_gradient_change_radial_average": -0.023240363055027635,
+      "relative_pressure_change_from_angular_viscosity": -0.0010989233897354955,
+      "relative_peak_velocity_change": 0.03497282952015223,
+      "relative_wall_shear_span": 0.038655995353290874,
+      "heated_minus_unheated_relative_wall_shear": -0.03865599535328109,
+      "mixed_temperature_shift_for_fixed_thermal_field_k": 0.006997397873286608,
+      "axial_force_relative_residual": 3.83026943495679e-14,
+      "observed_midpoint": 0.07942636228155558,
+      "observed_midpoint_band": 0.040967535094462604,
+      "fixed": {
+        "profile_mae": 0.23289136211237843,
+        "centered_profile_mae": 0.23289136211237843,
+        "midpoint": -0.2403513927171123,
+        "first_mode": 1.287233253742821
+      },
+      "reweighted": {
+        "profile_mae": 0.2341675052884968,
+        "centered_profile_mae": 0.2341675052884968,
+        "midpoint": -0.24223008948675848,
+        "first_mode": 1.2891829600678089
+      },
+      "developed_fixed": {
+        "profile_mae": 0.24531079586678503,
+        "centered_profile_mae": 0.24531079586678503,
+        "midpoint": -0.26031985025545845,
+        "first_mode": 1.3072009976328516
+      },
+      "developed_coupled": {
+        "profile_mae": 0.24561609126496167,
+        "centered_profile_mae": 0.24561609126496237,
+        "midpoint": -0.2606345813472327,
+        "first_mode": 1.3075746968952136
+      },
+      "entry_with_developed_difference": {
+        "profile_mae": 0.23317316078540964,
+        "centered_profile_mae": 0.23317316078541034,
+        "midpoint": -0.24062834197700106,
+        "first_mode": 1.2875691734834172
+      },
+      "maximum_energy_residual": 8.797748934747456e-17,
+      "developed_mean_bore_excess_change_k": -0.008739178088900346
+    }
+  ]
+}
