@@ -884,3 +884,39 @@ state. Each result records the mechanism digest, Cantera version,
 requested solver tolerances, integrator step count, and maximum
 conservation residuals across the samples. The packaged mechanism's
 shared thermodynamic temperature range is 300–3000 K.
+
+## Steady design chain
+
+Five routes size one engine branch in steady state (model metadata version 1.0;
+equations, refusal codes and limits in `DESIGN_CHAIN.md`). All inputs are SI.
+No field has a default: a missing required field is an `InputError` naming it,
+and an out-of-domain value is refused, never clamped. The injector and chamber
+responses also carry a top-level `warnings` list.
+
+- `POST /api/v1/design/injector-orifice`: `mass_flow_kg_s`, `density_kg_m3`,
+  `pressure_drop_pa`, `discharge_coefficient` (0 < Cd <= 1); optionally one of
+  `hole_count` (whole number) or `hole_diameter_m`. Returns `sizing` and
+  `holes` (null without a split), including the whole-hole pressure drop.
+- `POST /api/v1/design/chamber-geometry`: `throat_area_m2`,
+  `characteristic_length_m`, `contraction_ratio`, `convergent_half_angle_deg`.
+  Returns `geometry`; a convergent larger than `L* At` is refused with
+  `convergent_exceeds_chamber_volume` and the smallest admissible `L*`.
+- `POST /api/v1/design/tank-geometry`: `shape` (`sphere` or `cylinder`),
+  `liquid_mass_kg`, `density_kg_m3`, exactly one of `ullage_fraction` or
+  `ullage_volume_m3`; a cylinder also needs `dome_height_ratio` and exactly one
+  of `diameter_m` or `total_length_m`; optional `envelope_diameter_m` and
+  `envelope_length_m`. Returns `volumes` and `geometry`.
+- `POST /api/v1/design/propellant-budget`: `mass_flow_kg_s`, `burn_time_s`,
+  `reserve` and `boiloff` terms, an `allowances` list (may be empty) and a
+  `residual` statement (`mode` = `expulsion_efficiency`, `residual_mass` or
+  `unresolved`). A term is `{"key", "status", "value"?, "reason"?}` with
+  `status` `resolved`, `not_applicable` or `unresolved`; only a resolved term
+  has a value, and the others need a reason. Totals that depend on an
+  unresolved term are null; the known lower bounds are returned beside them.
+- `POST /api/v1/design/feed-network`: `mass_flow_kg_s`, `density_kg_m3`,
+  optional `viscosity_pa_s` (absent means unknown, and pipes are unresolved),
+  `components` (each with `kind` and exactly that kind's inputs),
+  `chamber_pressure_pa`, `injector_pressure_drop_pa`, a `ledger` of terms keyed
+  `cooling_jacket`, `dynamic_head`, `margin` or `other`, and optional
+  `tank_pressure_pa`. Returns `feed` and `closure`; a ledger `dynamic_head` next
+  to a final `velocity_head` component is refused as `double_counted`.

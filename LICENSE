@@ -20,6 +20,36 @@ change:
   - Sunumatik rocket scene presets (src/rocket_propulsion/web/vendor/sunumatik/):
     work of the same copyright holder, vendored with SHA-256 provenance in
     src/rocket_propulsion/web/vendor/sunumatik/PROVENANCE.json.
+  - RocketForge (https://github.com/halici21/rocketforge, commit
+    5e769dca4fd09a5ae708e0874583974982d9686c): the steady design chain in
+    src/rocket_propulsion/design/ is adapted from its injector, chamber
+    geometry and propulsion-system modules, and its TDK 1985 comparison
+    modules served as a map for the V&V cases in
+    tests/reference_data/vv/tdk_1985_ideal.json (values re-transcribed from
+    the NASA reports). MIT License; its notice follows:
+
+      MIT License
+
+      Copyright (c) 2026 Cemil Eray
+
+      Permission is hereby granted, free of charge, to any person obtaining a
+      copy of this software and associated documentation files (the
+      "Software"), to deal in the Software without restriction, including
+      without limitation the rights to use, copy, modify, merge, publish,
+      distribute, sublicense, and/or sell copies of the Software, and to
+      permit persons to whom the Software is furnished to do so, subject to
+      the following conditions:
+
+      The above copyright notice and this permission notice shall be included
+      in all copies or substantial portions of the Software.
+
+      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+      OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+      MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+      IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+      CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+      TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+      SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
