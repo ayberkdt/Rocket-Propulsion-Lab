@@ -31,6 +31,11 @@
    "text": "J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors (web catalog, cited by Lienhard as ref. [10.6], 2nd ed. 2001), Section C factors C-11 (identical parallel rectangles), C-14 (perpendicular rectangles with a common edge), C-40 and C-41 (coaxial parallel disks), C-78 (cylinder interior to itself), C-111 (interior of a conical frustum to its base). Accessed 2026-10-25. , ,",
    "url": "https://www.thermalradiation.net/indexCat.html"
   },
+  "LIENHARD-AHTT-6.00": {
+   "key": "LIENHARD-AHTT-6.00",
+   "text": "J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00 (2024), Phlogiston Press, free PDF (same work as the heatradiation draft entry; merge the locator lists). Used by heattransfer/convection.py: Eqs. (6.58), (6.68) and Example 6.5 (printed pp. 308-311); Eqs. (6.102), (6.111)-(6.113) (pp. 322, 325-327); Eqs. (7.22)-(7.30), Examples 7.1-7.2, Fig. 7.4 (pp. 359-364);",
+   "url": "https://ahtt.mit.edu/"
+  },
   "Lienhard & Lienhard, A Heat Transfer Textbook, v6.00 (2024)": {
    "key": "AHTT-V6",
    "text": "J. H. Lienhard IV and J. H. Lienhard V, A Heat Transfer Textbook, 6th ed., version 6.00 (19 April 2024), Phlogiston Press; Chs. 1, 2, 4 and 5 (Eqs. (1.19)-(1.35), (2.10)-(2.36), (4.27)-(4.61), (5.1)-(5.62); Tables 2.1, 5.1, 5.2, 5.3; Examples 1.4-1.6, 2.1-2.10, 4.8-4.10, 5.2-5.7; Problems 2.1, 2.2, 2.15, 2.20, 2.21). Printed page = PDF page - 14. Accessed 2026-10-25.  (landing page )",
@@ -275,6 +280,11 @@
    "key": "PAULE-MANDEL-1982",
    "text": "R. C. Paule and J. Mandel, Consensus Values and Weighting Factors, J. Res. Natl. Bur. Stand. 87(5), 377–385, 1982 — Mandel–Paule between-group variance. doi:10.6028/jres.087.022",
    "url": "https://doi.org/10.6028/jres.087.022"
+  },
+  "ROCKETFORGE-2026": {
+   "key": "ROCKETFORGE-2026",
+   "text": "C. Eray, RocketForge, MIT licence, commit 5e769dca4fd09a5ae708e0874583974982d9686c. Source of the relations adapted in rocketpropulsion.design (injector orifice, chamber geometry, tank geometry, propellant budget, feed network) and the map to the TDK 1985 sample cases; its code was read, not executed, and every TDK value was re-transcribed from the NASA reports below.",
+   "url": "https://github.com/halici21/rocketforge"
   },
   "Rao thrust-optimized parabola construction": {
    "key": "RAO-1958",
