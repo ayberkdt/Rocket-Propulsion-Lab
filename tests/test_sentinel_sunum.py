@@ -308,6 +308,8 @@ class F_KanitDefteri(unittest.TestCase):
             "sure_6kasim_s": "314.1", "da_2c": "10.6 km", "occ_sayi": "64 orbit control", "occ_ort": "1.56 cm/s",
             "cam_cift": "24 pairs", "cam_ornek": "4 cm/s", "gozlem_bas": "02 July 2015", "gozlem_son": "March 2024",
             "h_s2": "786 km", "h_1b_apogee": "610 km", "ufuk_yil": "12 years",
+            "h_s2_eol": "653 km", "dv_eol": "73 m/s", "yakit_eol": "47 kg", "eol_yanma_sayi": "116 delta-v",
+            "eol_yanma_s": "10 min",
         }
         for anahtar, metin in beklenen.items():
             kaynak = H.KAYNAK[anahtar][1]
@@ -326,11 +328,13 @@ class F_KanitDefteri(unittest.TestCase):
 
     def test_depo_kaynakli_kayitlar_acikca_isaretli(self):
         depo = sorted(k["id"] for k in KANIT["kanitlar"] if k["durum"] == "depo")
-        self.assertIn("S2-AOCS", depo)
         self.assertTrue(all(not self.kayit[i]["alintilar"] for i in depo))
+        # Bertaraf planı 2026-11-30'dan beri birincil belgeye bağlı (Wiedermann vd. 2014, s. 24).
+        self.assertNotIn("S2-AOCS", depo)
+        self.assertEqual(self.kayit["S2-AOCS"]["belge"], "WIED2014")
 
     def test_alinti_dogrulama_raporu_tamam(self):
-        rapor = (URETIM / "kanit_dogrulama_2026-11-19.txt").read_text(encoding="utf-8")
+        rapor = (URETIM / "kanit_dogrulama_2026-11-30.txt").read_text(encoding="utf-8")
         birincil_alinti = sum(len(k["alintilar"]) for k in KANIT["kanitlar"] if k["durum"] == "birincil")
         self.assertIn("sonuç: TAMAM", rapor)
         self.assertEqual(rapor.count("BULUNDU"), birincil_alinti)

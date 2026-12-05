@@ -63,6 +63,11 @@
       "url": "https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-1/Sentinel-1C_fuelled_ahead_of_liftoff",
       "yerel": "s1fuel.txt"
     },
+    "WIED2014": {
+      "ad": "Wiedermann, Gockel et al. (Airbus), The Sentinel-2 Satellite Attitude Control System - Challenges and Solutions, ESA GNC 2014",
+      "url": "https://www.researchgate.net/publication/271584776_THE_SENTINEL-2_SATELLITE_ATTITUDE_CONTROL_SYSTEM_-_CHALLENGES_AND_SOLUTIONS",
+      "yerel": "wiedermann2014.txt"
+    },
     "REPO": {
       "ad": "Depodaki görev raporları (SENTINEL-1C.md, SENTINEL-2C.md, SENTINEL-2_SERISI.md, HESAPLAR.md, DERIN_ITKI_ANALIZI.md, KAYNAKLAR.md)",
       "url": "",
@@ -397,12 +402,22 @@
     },
     {
       "id": "S2-AOCS",
-      "belge": "REPO",
-      "sayfa": "Airbus GNC 2014 s. 24 (SENTINEL-2C.md B7, D4)",
-      "durum": "depo",
-      "iddia": "Bertaraf planı 786 → 653 km, 116 × 10 dk, 73 m/s, 47 kg; CHT1N-6; eğik iticiler; dört itici birlikte",
-      "alintilar": [],
-      "not": "ResearchGate otomatik indirmeyi engelliyor; bu tarihte birincil metin açılmadı."
+      "belge": "WIED2014",
+      "sayfa": "s. 24 (ayrıca s. 9, 12, 15)",
+      "durum": "birincil",
+      "iddia": "Bertaraf planı 786 → 653 km, 116 × 10 dk, 73 m/s, 47 kg; CHT1N-6; iki soğuk yedekli dal × 4 eğik itici; blowdown tankı; dört itici birlikte",
+      "alintilar": [
+        "circular 653 km altitude disposal orbit",
+        "116 delta-v manoeuvres of 10 min each",
+        "The total delta-v is 73 m/s consuming 47 kg of fuel",
+        "Due to the low thruster capacity at end of life",
+        "CHT1N-6",
+        "two cold redundant branches with four 1N monopropellant thrusters each",
+        "Hydrazine blow down tank",
+        "tilted with respect to the satellite x-axis",
+        "four thrusters are fired simultaneously for orbit control"
+      ],
+      "not": "2026-11-19'da ResearchGate otomatik indirmeyi engelledi; kullanıcı 2026-11-30'da tarayıcıyla indirdi, alıntılar kanit_dogrula.py ile metne karşı denetlendi."
     },
     {
       "id": "VV24-KIT",
