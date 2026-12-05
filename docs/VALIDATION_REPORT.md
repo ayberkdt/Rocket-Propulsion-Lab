@@ -174,7 +174,8 @@ python -m scripts.vv --json verification/evidence.json --markdown verification/s
 Use `--require-external` with the configured CEA installation to require live
 solver evidence. The offline run permits skips for an unavailable optional
 provider. The strict run fails on an external skip or a catalog without external
-acceptance cases. Calculation errors and acceptance failures fail both runs.
+acceptance cases. Both runs require at least one evaluated acceptance case
+and fail on any calculation error or acceptance failure.
 CI publishes offline reports for each Python version and a strict CEA report.
 
 The strict run on Windows with CEA 3.3.4 evaluated **538 reference rows and

@@ -113,7 +113,8 @@ class VerificationGateTests(unittest.TestCase):
         case = next(case for case in CATALOG.cases if case.dataset == "nist-n2-compressed-acoustics")
         report = make_report(Catalog((case,), {}))
         measurement = report["cases"][0]["metrics"]["speed_of_sound_m_s"]
-        self.assertTrue(report["gate_passed"])
+        self.assertFalse(report["gate_passed"])
+        self.assertEqual(report["gate_errors"], ["No acceptance case was evaluated."])
         self.assertEqual(report["counts_by_source_kind"], {"experiment": {"observed": 1}})
         self.assertGreater(measurement["reference_uncertainty"], 0.0)
         self.assertEqual(measurement["reference_uncertainty_kind"], "expanded")
@@ -143,6 +144,13 @@ class VerificationGateTests(unittest.TestCase):
         self.assertTrue(offline["gate_passed"])
         self.assertFalse(strict["gate_passed"])
         self.assertEqual(strict["required_skips"], [self.external.identifier])
+
+    def test_skipped_acceptance_cases_cannot_satisfy_the_offline_gate(self):
+        with patch.dict(os.environ, {"RPLAB_CEA_EXECUTABLE": ""}):
+            report = make_report(Catalog((self.external,), {}))
+        self.assertFalse(report["gate_passed"])
+        self.assertEqual(report["gate_errors"], ["No acceptance case was evaluated."])
+        self.assertEqual(report["counts"], {"skipped": 1})
 
     def test_strict_gate_needs_an_external_acceptance_case(self):
         observational = replace(self.external, applicability="observation")

@@ -312,6 +312,8 @@ def make_report(catalog: Catalog, *, require_external: bool = False) -> dict:
         for result in results
     )
     gate_errors = []
+    if not (totals["pass"] or totals["fail"]):
+        gate_errors.append("No acceptance case was evaluated.")
     if require_external and not external_acceptance_cases:
         gate_errors.append("The catalog contains no external acceptance cases.")
     source_counts: dict[str, Counter] = {}
