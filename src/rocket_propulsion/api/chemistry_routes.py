@@ -223,7 +223,7 @@ CHEMISTRY_ROUTE_METADATA = {
             "Gated against NASA CEA 3.3.4 at nine points and 0.5-25 MPa",
         ),
         units={"pressure": "Pa", "temperature": "K", "velocity": "m/s", "specific_impulse": "s"},
-        references=("NASA RP-1311", "NASA CEA 3.3.4 (cea Python package)"),
+        references=("NASA RP-1311", "NASA-CEA-PY"),
     ),
     "/api/v1/nozzle-chemistry": ModelMetadata(
         model="chemistry-calibrated off-design nozzle",

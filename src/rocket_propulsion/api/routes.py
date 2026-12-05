@@ -3064,7 +3064,7 @@ ROUTE_METADATA = {
         assumptions=_PERFECT_GAS + ("adiabatic reversible flow",),
         units={"mach": "1", "*_ratio": "1", "*_deg": "deg"},
         validity=(ValidityRange("mach", minimum=0.0, inclusive_minimum=False),),
-        references=("NASA Glenn isentropic flow equations",),
+        references=("NACA-TR-1135", "NASA-GRC-ISENTROPIC"),
     ),
     "/api/v1/normal-shock": ModelMetadata(
         model="perfect-gas normal shock",
@@ -3072,7 +3072,7 @@ ROUTE_METADATA = {
         assumptions=_PERFECT_GAS + ("planar normal discontinuity",),
         units={"mach": "1", "*_ratio": "1", "stagnation_pressure_loss_fraction": "1"},
         validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
-        references=("NASA Glenn normal shock equations",),
+        references=("NACA-TR-1135",),
     ),
     "/api/v1/oblique-shock": ModelMetadata(
         model="theta-beta-M attached oblique shock",
@@ -3083,13 +3083,14 @@ ROUTE_METADATA = {
             "stagnation_pressure_loss_fraction": "1",
         },
         validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
-        references=("theta-beta-M relation",),
+        references=("NACA-TR-1135",),
     ),
     "/api/v1/isentropic-sweep": ModelMetadata(
         model="perfect-gas isentropic sweep",
         version="1.0",
         assumptions=_PERFECT_GAS + ("adiabatic reversible flow",),
         units={"mach": "1", "*_ratio": "1", "*_deg": "deg"},
+        references=("NACA-TR-1135",),
     ),
     "/api/v1/ideal-gas": ModelMetadata(
         model="calorically perfect ideal gas",
@@ -3102,6 +3103,7 @@ ROUTE_METADATA = {
             "*_j_kg_k": "J/kg/K",
             "speed_of_sound_m_s": "m/s",
         },
+        references=("NASA-GAS", "NASA Glenn Specific Heats"),
     ),
     "/api/v1/stagnation": ModelMetadata(
         model="perfect-gas static-to-stagnation state",
@@ -3109,6 +3111,7 @@ ROUTE_METADATA = {
         assumptions=("ideal gas", "adiabatic reversible deceleration",
                      "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_m_s": "m/s"},
+        references=("NACA-TR-1135", "NASA/TP-2002-211556"),
     ),
     "/api/v1/thermo-process": ModelMetadata(
         model="efficiency-corrected compression or expansion",
@@ -3116,6 +3119,7 @@ ROUTE_METADATA = {
         assumptions=("ideal gas", "adiabatic steady component",
                      "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_j_kg_k": "J/kg/K"},
+        references=("NACA-TR-1135", "NASA-ENGINESIM-THEORY", "NASA/TP-2002-211556"),
     ),
     "/api/v1/polytropic": ModelMetadata(
         model="closed-system polytropic process",
@@ -3123,6 +3127,7 @@ ROUTE_METADATA = {
         assumptions=("ideal gas", "quasistatic path", "constant exponent",
                      "NASA9 variable cp when a mixture composition is supplied"),
         units={"*_pa": "Pa", "*_k": "K", "*_j_kg": "J/kg", "*_m3_kg": "m3/kg"},
+        references=("NASA-GAS", "NASA Glenn Specific Heats", "NASA/TP-2002-211556"),
     ),
     "/api/v1/duct-flow": ModelMetadata(
         model="perfect-gas Fanno or Rayleigh line",
@@ -3132,7 +3137,7 @@ ROUTE_METADATA = {
             "mach": "1", "*_ratio": "1", "friction_parameter_to_sonic": "1",
             "stagnation_temperature_deficit_fraction": "1",
         },
-        references=("NASA NTRS 20070036728",),
+        references=("NACA-TN-1336", "NASA-GFSSP-COMPRESSIBLE-2007"),
     ),
     "/api/v1/nozzle": ModelMetadata(
         model="ideal choked converging-diverging nozzle",
@@ -3147,6 +3152,7 @@ ROUTE_METADATA = {
             "specific_impulse_s": "s",
         },
         validity=(ValidityRange("area_ratio", minimum=1.0),),
+        references=("NACA-TR-1135", "SUTTON-BIBLARZ-2017", "NASA-STEADY-ROCKET-THRUST"),
     ),
     "/api/v1/nozzle-off-design": ModelMetadata(
         model="perfect-gas back-pressure-driven C-D nozzle",
@@ -3170,7 +3176,8 @@ ROUTE_METADATA = {
         },
         validity=(ValidityRange("area_ratio", minimum=1.0),),
         references=(
-            "quasi-one-dimensional normal-shock nozzle relations",
+            "SUTTON-BIBLARZ-2017",
+            "NACA-TR-1135",
             "NASA SP-8120 p.17 exit-pressure-ratio separation screen",
             "U.S. Standard Atmosphere 1976",
         ),
@@ -3189,7 +3196,7 @@ ROUTE_METADATA = {
             "*_kg_s": "kg/s", "density_kg_m3": "kg/m³", "*_j_kg_k": "J/(kg K)",
         },
         references=(
-            "NASA thermally perfect gas formulation, NTRS 19950005582",
+            "NASA-TP-3447",
             "NASA/TP-2002-211556",
         ),
     ),
@@ -3206,7 +3213,8 @@ ROUTE_METADATA = {
         units={"*_m": "m", "*_m2": "m2", "mach": "1", "*_ratio": "1"},
         references=(
             "Rao thrust-optimized parabola construction",
-            "NASA method-of-characteristics nozzle design literature",
+            "NASA-MOC-CARTESIAN-1993",
+            "NASA-TRR33-AXISYMMETRIC",
         ),
     ),
     "/api/v1/rocket-equation": ModelMetadata(
@@ -3217,6 +3225,7 @@ ROUTE_METADATA = {
                      "finite precision directed log/exp enclosures; no hardware validation"),
         units={"*_kg": "kg", "*_m_s": "m/s", "specific_impulse_s": "s", "*_ratio": "1",
                "propellant_mass_fraction": "1"},
+        references=("NASA-ROCKET", "NASA-ISP"),
     ),
     "/api/v1/thrust": ModelMetadata(
         model="steady rocket thrust equation",
@@ -3225,6 +3234,7 @@ ROUTE_METADATA = {
                      "exact binary-input pressure/momentum ledger; retained impulse duration"),
         units={"*_kg_s": "kg/s", "*_m_s": "m/s", "*_m2": "m2", "*_pa": "Pa", "*_n": "N",
                "specific_impulse_s": "s", "burn_time_s": "s", "total_impulse_n_s": "N s"},
+        references=("NASA-STEADY-ROCKET-THRUST", "NASA-ISP"),
     ),
     "/api/v1/burn/simulate": ModelMetadata(
         model="standalone analytic constant/profiled propulsion burn",
@@ -3255,6 +3265,7 @@ ROUTE_METADATA = {
             "constant total oxidizer/fuel ratio for bipropellant mode",
         ),
         units={"*_n": "N", "*_s": "s", "*_kg_s": "kg/s", "*_pa": "Pa"},
+        references=("NASA-ISP", "SUTTON-BIBLARZ-2017"),
     ),
     "/api/v1/burn/report": ModelMetadata(
         model="standalone propulsion-burn HTML report",
@@ -3272,6 +3283,7 @@ ROUTE_METADATA = {
             "equivalent_constant mode preserves duration, impulse, and propellant only",
         ),
         units={"t_start_s": "s", "duration_s": "s", "thrust_n": "N", "isp_s": "s"},
+        references=("NASA-ISP", "CCSDS 502.0-B-3"),
     ),
     "/api/v1/integrations/sidera/capabilities": ModelMetadata(
         model="Sidera public finite-burn capability probe",
@@ -3280,6 +3292,7 @@ ROUTE_METADATA = {
                      "checking means unknown; flags are omitted until inspection completes",
                      "process-local snapshot; restart server after installation changes"),
         units={},
+        references=("Python 3.12 threading",),
     ),
     "/api/v1/loss-budget": ModelMetadata(
         model="declared operating-basis factor ratios and first-order covariance proxy",
@@ -3292,6 +3305,12 @@ ROUTE_METADATA = {
             "sequential attribution does not prove nonoverlapping physical losses; no coupled gas/nozzle closure",
         ),
         units={"*_n": "N", "*_s": "s", "*_efficiency": "1", "*_residual_*": "varies"},
+        references=(
+            "SUTTON-BIBLARZ-2017",
+            "NASA-SP8120-DISCHARGE",
+            "ROCKETISP-CSTAR-CD-CONVENTION",
+            "NIST-TN1297-COVARIANCE",
+        ),
     ),
     "/api/v1/nozzle-thermal": ModelMetadata(
         model="prescribed signed Bartz profile and optional experimental bulk coolant balance",
@@ -3307,7 +3326,8 @@ ROUTE_METADATA = {
             "zero gas-side residual is an integral ledger identity, not measured energy closure",
         ),
         units={"*_w_m2": "W/m2", "*_w": "W", "*_k": "K", "*_pa": "Pa", "*_m": "m"},
-        references=("Bartz correlation, NASA SP-125", "Darcy-Weisbach pressure loss"),
+        references=("Bartz correlation, NASA SP-125", "NASA-GFSSP6-NONCIRCULAR",
+                    "SWAMEE-JAIN-1976-IDENTITY"),
     ),
     "/api/v1/two-phase-band": ModelMetadata(
         model="conditional gas/particle exit-state scenarios with separated pressure thrust",
@@ -3318,6 +3338,7 @@ ROUTE_METADATA = {
             "scenario endpoints are not validated physical bounds or statistical coverage",
             "nonpositive conditional thrust is retained; actual nozzle compatibility is not solved"),
         units={"*_n": "N", "*_s": "s", "*_fraction": "1", "*_efficiency*": "1", "*_ratio*": "1"},
+        references=("DREWNIAK-TWO-PHASE-2022", "KIBBEY-TWO-PHASE-2012"),
     ),
     "/api/v1/staging": ModelMetadata(
         model="conditional finite-grid multi-stage initial-mass optimizer",
@@ -3330,6 +3351,7 @@ ROUTE_METADATA = {
             "two-grid mass difference is diagnostic; no continuous-optimum or physical qualification",
         ),
         units={"*_m_s": "m/s", "*_kg": "kg", "*_s": "s", "*_fraction": "1"},
+        references=("NASA-ROCKET", "SUTTON-BIBLARZ-2017"),
     ),
     "/api/v1/engine-cycle": ModelMetadata(
         model="preliminary engine-cycle component energy balance",
@@ -3342,6 +3364,7 @@ ROUTE_METADATA = {
             "pressure-fed requirements sizing; hot-gas pressure and hardware feasibility not closed",
         ),
         units={"*_pa": "Pa", "*_w": "W", "*_kg_s": "kg/s", "*_j_kg": "J/kg", "*_fraction": "1"},
+        references=("NASA-TMX64749-CYCLE", "NASA-ENGINESIM-THEORY"),
     ),
     "/api/v1/uncertainty": ModelMetadata(
         model="seeded bounded uncertainty propagation",
@@ -3351,12 +3374,20 @@ ROUTE_METADATA = {
                      "Pearson linear screening; undefined for constant vectors",
                      "ideal Tsiolkovsky relation; platform math.log and checked product"),
         units={"output_*": "m/s", "specific_impulse_s": "s", "mass_ratio": "1"},
+        references=(
+            "MCKAY-1979",
+            "NASA-ROCKET",
+            "NIST-PEARSON",
+            "SAND2001-0417",
+            "SALTELLI-2010-CPC",
+        ),
     ),
     "/api/v1/workspace": ModelMetadata(
         model="versioned Rocket Propulsion Lab workspace schema",
         version="2",
         assumptions=("JSON finite-number contract", "deterministic sorted serialization"),
         units={},
+        references=("IETF RFC 8259",),
     ),
     "/api/v1/case-comparison": ModelMetadata(
         model="workspace scalar result comparison",
@@ -3369,7 +3400,7 @@ ROUTE_METADATA = {
         version="1.0",
         assumptions=("representative performance ranges", "not an equilibrium calculation"),
         units={"vacuum_isp_*_s": "s"},
-        references=("NASA propulsion screening references listed in docs/REFERENCES.md",),
+        references=("KSC-2010-233", "SUTTON-BIBLARZ-2017", "TX01 Propulsion Systems"),
     ),
     "/api/v1/species": ModelMetadata(
         model="NASA Glenn thermodynamic species catalog",

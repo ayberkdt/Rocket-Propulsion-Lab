@@ -16,10 +16,20 @@
    "text": "NASA SP-125, Design of Liquid Propellant Rocket Engines — Bartz heat-transfer use in preliminary liquid-engine design:",
    "url": "https://ntrs.nasa.gov/citations/19710019929"
   },
+  "CCSDS 502.0-B-3": {
+   "key": "",
+   "text": "CCSDS 502.0-B-3, Orbit Data Messages — versioned, unit-explicit exchange and maneuver-metadata context:",
+   "url": "https://ccsds.org/Pubs/502x0b3e1.pdf"
+  },
   "Cantera 3.2 homogeneous ideal-gas reactors": {
    "key": "CANTERA-32-IDEAL-MIXTURE",
    "text": "IdealGasPhase, frozen ideal gas standard/partial molar thermodynamic relations. Cross-implementation comparison shares NASA coefficients and is not empirical validation.",
    "url": "https://cantera.org/3.2/cxx/d7/dfa/classCantera_1_1IdealGasPhase.html"
+  },
+  "DREWNIAK-TWO-PHASE-2022": {
+   "key": "DREWNIAK-TWO-PHASE-2022",
+   "text": "Drewniak, Boyer and Yetter, 2022, Eq.(3), separate gas/particle momentum and pressure. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/citations/20220006969"
   },
   "GRI-Mech 3.0": {
    "key": "GRI-MECH-3.0",
@@ -30,6 +40,26 @@
    "key": "HOWELL-CATALOG-C",
    "text": "J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors (web catalog, cited by Lienhard as ref. [10.6], 2nd ed. 2001), Section C factors C-11 (identical parallel rectangles), C-14 (perpendicular rectangles with a common edge), C-40 and C-41 (coaxial parallel disks), C-78 (cylinder interior to itself), C-111 (interior of a conical frustum to its base). Accessed 2026-10-25. , ,",
    "url": "https://www.thermalradiation.net/indexCat.html"
+  },
+  "IETF RFC 8259": {
+   "key": "",
+   "text": "IETF RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format — the document grammar the readers enforce (no NaN/Infinity):",
+   "url": "https://www.rfc-editor.org/rfc/rfc8259"
+  },
+  "KIBBEY-TWO-PHASE-2012": {
+   "key": "KIBBEY-TWO-PHASE-2012",
+   "text": "Kibbey, 2012, coupled gas/particle flow and momentum debit. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/citations/20120015678"
+  },
+  "KSC-2010-233": {
+   "key": "KSC-2010-233",
+   "text": "L. G. Delgado, Expendable Launch Vehicles Briefing and Basic Rocketry Physics, NASA Kennedy Space Center, KSC-2010-233, 2010, NTRS 20100036816, PDF p.46 \"Examples of Specific Impulse\": LH2/LOX 455 s, kerosene (RP-1)/LOX 358 s, hydrazine/N2O4 305 s, solid motor 250 s; vacuum or sea-level condition not stated. Accessed 2026-10-25.",
+   "url": "https://ntrs.nasa.gov/citations/20100036816"
+  },
+  "LEACHMAN-2009-H2": {
+   "key": "LEACHMAN-2009-H2",
+   "text": "J. W. Leachman, R. T Jacobsen, S. G. Penoncello and E. W. Lemmon, Fundamental Equations of State for Parahydrogen, Normal Hydrogen, and Orthohydrogen, J. Phys. Chem. Ref. Data 38(3), 721-748, 2009, doi:10.1063/1.3160306 — R on p. 724; Table 3 p. 728; Table 4 p. 729; Tables 5-6 and Eqs. (31)-(32) p. 730; Table 7 p. 731; Table 8 p. 732; Eq. (33) p. 733; validity (13.8033/13.957-1000 K, 2000 MPa) in ",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.3160306.pdf"
   },
   "Lienhard & Lienhard, A Heat Transfer Textbook, v6.00 (2024)": {
    "key": "AHTT-V6",
@@ -86,6 +116,21 @@
    "text": "D. R. Chapman, An Approximate Analytical Method for Studying Entry into Planetary Atmospheres, NACA TN 4276, May 1958 — polar-coordinate equations of motion, Eqs. (3)-(7). Accessed 2026-10-25.",
    "url": "https://ntrs.nasa.gov/citations/19930085059"
   },
+  "NACA-TN-1336": {
+   "key": "NACA-TN-1336",
+   "text": "B. L. Hicks, D. J. Montgomery and R. H. Wasserman, On the One-Dimensional Theory of Steady Compressible Fluid Flow in Ducts with Friction and Heat Addition, NACA TN 1336, 1947 — constant-area duct flow with friction (Fanno) and heat addition (Rayleigh).",
+   "url": "https://ntrs.nasa.gov/citations/19930081963"
+  },
+  "NACA-TR-1135": {
+   "key": "NACA-TR-1135",
+   "text": "Ames Research Staff, Equations, Tables, and Charts for Compressible Flow, NACA Report 1135, 1953 — one-dimensional isentropic flow, normal and oblique shocks, Prandtl–Meyer expansion.",
+   "url": "https://ntrs.nasa.gov/citations/19930091059"
+  },
+  "NAKAMURA-2018-THERMOCOUPLE": {
+   "key": "NAKAMURA-2018-THERMOCOUPLE",
+   "text": "H. Nakamura (中村 元), Error Analysis of Surface Temperature Measurement by Thermocouple (熱電対による表面温度測定の誤差解析), Transactions of the JSME 84(867), paper 18-00216, 2018, in Japanese; English title from the Crossref record — the contact thermal-resistance model used for the sensor-mount terms in docs/KITWATERREPLAY.md.",
+   "url": "https://doi.org/10.1299/transjsme.18-00216"
+  },
   "NASA CR-107268": {
    "key": "NASA-CR-107268-PWA-1969",
    "text": "Pratt & Whitney Aircraft, Investigation of Methods for Transpiration Cooling Liquid Rocket Chambers, PWA FR-3390 / NASA CR-107268, 1969. Used: Eq. (III-9) (p. III-12) and the two-temperature porous-wall solution Eqs. (III-11)-(III-29) (pp. III-13 to III-16). Accessed 2026-10-25.",
@@ -95,6 +140,11 @@
    "key": "NASA-CR-168066-AEROJET-1983",
    "text": "J. Fang, LOX/Hydrocarbon Fuel Carbon Formation and Mixing Data Analysis, Aerojet Liquid Rocket Company, NASA CR-168066, 1983. Used: generalized-length eq. (1) (p. 38, attributed to Priem and Heidmann, NASA TR R-67, 1960, which is not on NTRS and was not read), Fig. 26 (p. 39), program listing with DATA LG/EV, the CVO statement and SUBROUTINE SINTP (pp. C-6 to C-8). Accessed 2026-10-25.",
    "url": "https://ntrs.nasa.gov/citations/19830023615"
+  },
+  "NASA Glenn Specific Heats": {
+   "key": "",
+   "text": "NASA Glenn, Specific Heats, ideal-gas cp=cv+R and gamma=cp/cv.",
+   "url": "https://www.grc.nasa.gov/www/k-12/airplane/specheat.html"
   },
   "NASA RP-1311": {
    "key": "",
@@ -201,6 +251,11 @@
    "text": "NASA, Nodal Modeling of Liquid Propellant Feed and Pressurization System — mass, energy, equation-of-state and branch-flow formulation for coupled feed networks:",
    "url": "https://ntrs.nasa.gov/citations/20240003493"
   },
+  "NASA-CEA-PY": {
+   "key": "NASA-CEA-PY",
+   "text": "NASA Glenn Research Center, CEA: Chemical Equilibrium with Applications, Python package 3.3.4 (released 2026-08-28), Apache-2.0, packaged thermo.lib SHA-256 8e5df1cca92d4a48663d1ee5a1372e6508c59cddc2247ceeca32f041a03ec52a. Independent implementation used for the nine-point release gate (tests/referencedata/ceagatepoints.json).",
+   "url": "https://pypi.org/project/cea/"
+  },
   "NASA-CR-122347": {
    "key": "",
    "text": "NASA CR-122347, Monopropellant Hydrazine Resisto Jet — measured supply-pressure effects on thrust/Isp plus pulse rise and tailoff behavior:",
@@ -211,10 +266,40 @@
    "text": "NASA CR-131400, Reliability Model of a Monopropellant Auxiliary Propulsion System — performance time histories for an unregulated hydrazine blowdown system:",
    "url": "https://ntrs.nasa.gov/citations/19730012094"
   },
+  "NASA-ENGINESIM-THEORY": {
+   "key": "NASA-ENGINESIM-THEORY",
+   "text": "NASA Glenn, ideal gas turbine temperature/pressure and shaft-work relations. Accessed 2026-10-24.",
+   "url": "https://www.grc.nasa.gov/www/k-12/airplane/EngineTheory.pdf"
+  },
+  "NASA-GAS": {
+   "key": "NASA-GAS",
+   "text": "NASA Glenn Research Center, Equation of State (Ideal Gas). Deriving an Equation: pV=nRT and p=rho R T; absolute temperature and ideal-gas limit. Accessed 2026-10-18.",
+   "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/equation-of-state-ideal-gas-2/"
+  },
+  "NASA-GFSSP-COMPRESSIBLE-2007": {
+   "key": "NASA-GFSSP-COMPRESSIBLE-2007",
+   "text": "A. Bandyopadhyay and A. Majumdar, Modeling of Compressible Flow with Friction and Heat Transfer Using the Generalized Fluid System Simulation Program (GFSSP), Thermal Fluid Analysis Workshop, Cleveland, OH, 10-14 September 2007 (preprint, NTRS 20070036728) — GFSSP predictions compared with Fanno and Rayleigh analytical solutions; the duct-flow verification study cited in docs/VALIDATIONREPORT.md.",
+   "url": "https://ntrs.nasa.gov/citations/20070036728"
+  },
+  "NASA-GFSSP6-NONCIRCULAR": {
+   "key": "NASA-GFSSP6-NONCIRCULAR",
+   "text": "GFSSP v6 manual, printed p.40/PDF p.80, equation 28 and cross-section-dependent Poiseuille convention. Accessed 2026-10-24.",
+   "url": "https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-v6-usermanual.pdf"
+  },
+  "NASA-GRC-ISENTROPIC": {
+   "key": "NASA-GRC-ISENTROPIC",
+   "text": "NASA Glenn Research Center, Isentropic Flow: eqs. 6-7 (p/pt and T/Tt against Mach number). Accessed 2026-10-25.",
+   "url": "https://www.grc.nasa.gov/www/k-12/airplane/isentrop.html"
+  },
   "NASA-ISP": {
    "key": "NASA-ISP",
    "text": "NASA Glenn Research Center, Specific Impulse. Total Impulse and Specific Impulse sections: I = integral F dt; Isp = F/(mdot g0). Accessed 2026-10-18.",
    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/"
+  },
+  "NASA-MOC-CARTESIAN-1993": {
+   "key": "NASA-MOC-CARTESIAN-1993",
+   "text": "Aldo and Argrow, Cartesian characteristic and compatibility equations (1a,b), PDF pp.3-4; printed sigma convention inconsistency retained and checked against cylindrical continuity. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/citations/19940019183"
   },
   "NASA-ROCKET": {
    "key": "NASA-ROCKET",
@@ -246,10 +331,35 @@
    "text": "NASA, Pressurization Systems for Liquid Rockets. NASA SP-8112 (1975): preliminary blowdown and regulated pressurization design. Accessed 2026-10-18.",
    "url": "https://ntrs.nasa.gov/citations/19760015212"
   },
+  "NASA-SP8120-DISCHARGE": {
+   "key": "NASA-SP8120-DISCHARGE",
+   "text": "NASA SP-8120, Liquid Rocket Engine Nozzles, 1976, discharge coefficient and flow effects, printed pp.10,19-20,93. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf"
+  },
   "NASA-STD-7009B": {
    "key": "NASA-7009B",
    "text": "NASA-STD-7009B, approved 2024-03-05; verification, empirical validation, uncertainty and reporting.",
    "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf"
+  },
+  "NASA-STEADY-ROCKET-THRUST": {
+   "key": "NASA-STEADY-ROCKET-THRUST",
+   "text": "NASA Glenn, momentum and pressure thrust equation. Accessed 2026-10-21.",
+   "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-thrust/"
+  },
+  "NASA-TMX64749-CYCLE": {
+   "key": "NASA-TMX64749-CYCLE",
+   "text": "R. H. Schmucker, 1973, equivalent cycle power balances and whole pumped mass flows. Theory source, not selected hardware validation. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/citations/19730016059"
+  },
+  "NASA-TP-3447": {
+   "key": "NASA-TP-3447",
+   "text": "D. W. Witte and K. E. Tatum, Computer Code for Determination of Thermally Perfect Gas Properties, NASA TP-3447 (L-17327), NASA Langley Research Center, September 1994 — one-dimensional compressible-flow relations for a thermally perfect, calorically imperfect gas; Table 15 is the thermally perfect nitrogen benchmark in docs/VALIDATIONREPORT.md.",
+   "url": "https://ntrs.nasa.gov/citations/19950005582"
+  },
+  "NASA-TRR33-AXISYMMETRIC": {
+   "key": "NASA-TRR33-AXISYMMETRIC",
+   "text": "Guentert and Neumann, 1959, radius source and averaged characteristic coefficients, printed pp.3-4/PDF pp.5-6; full variable-composition results not reproduced here. Accessed 2026-10-24.",
+   "url": "https://ntrs.nasa.gov/citations/19980232191"
   },
   "NASA/TM-1998-206313": {
    "key": "NASA-TM-1998-206313-WADEL",
@@ -266,25 +376,100 @@
    "text": "E. W. Lemmon, M. O. McLinden and D. G. Friend, Thermophysical Properties of Fluid Systems, NIST Chemistry WebBook SRD 69. fluid.cgi isobaric queries at 1.0000 MPa (Digits=5): parahydrogen ID B5000001 row 20.000 K, methane ID C74828 row 111.00 K, water ID C7732185 row 300.00 K; critical points from the final row of each full Type=SatT saturation table. Accessed 2026-10-25.",
    "url": "https://webbook.nist.gov/chemistry/fluid/"
   },
+  "NIST-PEARSON": {
+   "key": "NIST-PEARSON",
+   "text": "NIST Dataplot, centered-product correlation definition. Accessed 2026-10-21.",
+   "url": "https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/correlat.htm"
+  },
+  "NIST-SEMATECH-7.4.4": {
+   "key": "NIST-SEMATECH-7.4.4",
+   "text": "NIST/SEMATECH e-Handbook §7.4.4, Variance Components — one-way random-effects models:",
+   "url": "https://www.itl.nist.gov/div898/handbook/prc/section4/prc44.htm"
+  },
   "NIST-TN-1297": {
    "key": "",
    "text": "NIST TN 1297, Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results, 1994 — Type A/Type B uncertainty:",
    "url": "https://www.nist.gov/pml/nist-technical-note-1297"
+  },
+  "NIST-TN1297-COVARIANCE": {
+   "key": "NIST-TN1297-COVARIANCE",
+   "text": "NIST TN1297 Appendix A, first-order measurement uncertainty with sensitivity and covariance. Accessed 2026-10-24.",
+   "url": "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty"
+  },
+  "OREKIT-13.1.5-PROPULSION-MODEL": {
+   "key": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "text": "Orekit 13.1.5 PropulsionModel / EventDetector API — the propagation-time force, mass-derivative, parameter-driver and event contract the bridge follows:",
+   "url": "https://www.orekit.org/static/apidocs/org/orekit/forces/maneuvers/propulsion/PropulsionModel.html"
+  },
+  "ORTIZVEGA-2023-HE": {
+   "key": "ORTIZVEGA-2023-HE",
+   "text": "D. O. Ortiz Vega, K. R. Hall, J. C. Holste, A. H. Harvey and E. W. Lemmon, An Equation of State for the Thermodynamic Properties of Helium, NIST IR 8474, National Institute of Standards and Technology, August 2023 — Table 1 p. 2; Eqs. (1)-(4) pp. 2-3; Table 2 p. 4; range of validity p. 15; check values Tables 3-4 p. 16. Accessed 2026-10-25.",
+   "url": "https://doi.org/10.6028/NIST.IR.8474"
   },
   "PAULE-MANDEL-1982": {
    "key": "PAULE-MANDEL-1982",
    "text": "R. C. Paule and J. Mandel, Consensus Values and Weighting Factors, J. Res. Natl. Bur. Stand. 87(5), 377–385, 1982 — Mandel–Paule between-group variance. doi:10.6028/jres.087.022",
    "url": "https://doi.org/10.6028/jres.087.022"
   },
+  "Python 3.12 threading": {
+   "key": "",
+   "text": "Python 3.12 threading: Thread, Lock, Event and daemon shutdown semantics,  (HTTP capability probe implementation only; no propulsion or physical validation claim).",
+   "url": "https://docs.python.org/3.12/library/threading.html"
+  },
+  "ROCKETISP-CSTAR-CD-CONVENTION": {
+   "key": "ROCKETISP-CSTAR-CD-CONVENTION",
+   "text": "RocketIsp 0.1.13 project documentation, its declared intrinsic cstar/discharge relation; not independent NASA qualification. Accessed 2026-10-24.",
+   "url": "https://rocketisp.readthedocs.io/en/latest/efficiencies.html"
+  },
   "Rao thrust-optimized parabola construction": {
    "key": "RAO-1958",
    "text": "G. V. R. Rao, Exhaust Nozzle Contour for Optimum Thrust, Jet Propulsion 28(6), 377–382, 1958. doi:10.2514/8.7324",
    "url": "https://doi.org/10.2514/8.7324"
   },
+  "SALTELLI-2010-CPC": {
+   "key": "SALTELLI-2010-CPC",
+   "text": "A. Saltelli, P. Annoni, I. Azzini, F. Campolongo, M. Ratto and S. Tarantola, Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index, Computer Physics Communications 181(2), 259-270, 2010, doi:10.1016/j.cpc.2009.09.018 (bibliographic record via Crossref; publisher page not accessible). Estimators and output centring as implemented in SALib analyze/",
+   "url": "https://github.com/SALib/SALib/blob/main/src/SALib/analyze/sobol.py"
+  },
+  "SAND2001-0417": {
+   "key": "SAND2001-0417",
+   "text": "J. C. Helton and F. J. Davis, Latin Hypercube Sampling and the Propagation of Uncertainty in Analyses of Complex Systems, SAND2001-0417, Sandia National Laboratories, 2002 — Sect. 6: rank correlation (RCC), partial rank correlation (PRCC) and standardized rank regression coefficients (SRRC), rank-regression R^2, and RCC = SRRC for independent inputs (PDF pp. 43-44 inspected 2026-10-26). . Journal ",
+   "url": "https://doi.org/10.2172/806696"
+  },
+  "SCHMIDT-WAGNER-1985-O2": {
+   "key": "SCHMIDT-WAGNER-1985-O2",
+   "text": "R. Schmidt and W. Wagner, A New Form of the Equation of State for Pure Substances and its Application to Oxygen, Fluid Phase Equilib. 19(3), 175-200, 1985 — original source of the oxygen equation; not opened (publisher paywall); coefficients taken from STEWART-1991-O2 Table 4, which states that it presents this formulation. Citation as displayed on the NIST WebBook oxygen page.",
+   "url": "https://doi.org/10.1016/0378-3812(85)87016-3"
+  },
+  "SETZMANN-WAGNER-1991-CH4": {
+   "key": "SETZMANN-WAGNER-1991-CH4",
+   "text": "U. Setzmann and W. Wagner, A New Equation of State and Tables of Thermodynamic Properties for Methane Covering the Range from the Melting Line to 625 K at Pressures up to 1000 MPa, J. Phys. Chem. Ref. Data 20(6), 1061-1155, 1991, doi:10.1063/1.555898 — physical constants p. 1064 (prints pc = 4.5922 MPa, a misprint of the 4.5992 MPa used in Eq. (2.3), Table 26 and p. 1091); Eqs. (3.2), (3.4) p. 108",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.555898.pdf"
+  },
+  "SPAN-2000-N2": {
+   "key": "SPAN-2000-N2",
+   "text": "R. Span, E. W. Lemmon, R. T Jacobsen, W. Wagner and A. Yokozeki, A Reference Equation of State for the Thermodynamic Properties of Nitrogen for Temperatures from 63.151 to 1000 K and Pressures to 2200 MPa, J. Phys. Chem. Ref. Data 29(6), 1361-1433, 2000, doi:10.1063/1.1349047 — physical constants p. 1364; Maxwell criterion p. 1365; ancillary Eqs. (4)-(6) p. 1368; Eq. (53) p. 1382; Eq. (55) p. 1384",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.1349047.pdf"
+  },
+  "STEWART-1991-O2": {
+   "key": "STEWART-1991-O2",
+   "text": "R. B. Stewart, R. T Jacobsen and W. Wagner, Thermodynamic Properties of Oxygen from the Triple Point to 300 K with Pressures to 80 MPa, J. Phys. Chem. Ref. Data 20(5), 917-1021, 1991, doi:10.1063/1.555897 — R, M, fixed points and ideal-gas reference state p. 919; Eq. (7) form p. 924; Eq. (7) and (8) coefficients p. 925; Eq. (10) and Eq. (11) p. 926; Eqs. (13)-(14) p. 927; Table 4 and Eq. (15) p. 9",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.555897.pdf"
+  },
   "SUTTON-BIBLARZ-2017": {
    "key": "SUTTON-BIBLARZ-2017",
    "text": "G. P. Sutton and O. Biblarz, Rocket Propulsion Elements, 9th ed., Wiley, 2017, ISBN 978-1-118-75365-1 — ideal rocket, nozzle, thrust-coefficient, staging and feed-system relations (bibliographic citation).",
    "url": ""
+  },
+  "SWAMEE-JAIN-1976-IDENTITY": {
+   "key": "SWAMEE-JAIN-1976-IDENTITY",
+   "text": "Swamee and Jain, Explicit Equations for Pipe-Flow Problems, J. Hydraulics Division 102(5), 657-664; publisher abstract consulted, full text not recovered. Accessed 2026-10-24.",
+   "url": "https://doi.org/10.1061/JYCEAJ.0004542"
+  },
+  "TX01 Propulsion Systems": {
+   "key": "",
+   "text": "NASA Technology Taxonomy, TX01 Propulsion Systems — liquid, solid, hybrid, cryogenic, storable, and gelled propulsion categories:",
+   "url": "https://www.nasa.gov/wp-content/uploads/2015/03/2020_nasa_technology_taxonomy_lowres.pdf"
   },
   "Tsiolkovsky ideal rocket equation": {
    "key": "",
@@ -322,20 +507,5 @@
    "url": "https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf"
   }
  },
- "unresolved": [
-  "Darcy-Weisbach pressure loss",
-  "Leachman 2009; Stewart 1991; Span 2000; Setzmann-Wagner 1991; NIST IR 8474",
-  "NASA CEA 3.3.4 (cea Python package)",
-  "NASA Glenn isentropic flow equations",
-  "NASA Glenn normal shock equations",
-  "NASA NTRS 20070036728",
-  "NASA method-of-characteristics nozzle design literature",
-  "NASA propulsion screening references listed in docs/REFERENCES.md",
-  "NASA thermally perfect gas formulation, NTRS 19950005582",
-  "NIST-SEMATECH-7.4.4",
-  "OREKIT-13.1.5-PROPULSION-MODEL",
-  "https://doi.org/10.1299/transjsme.18-00216",
-  "quasi-one-dimensional normal-shock nozzle relations",
-  "theta-beta-M relation"
- ]
+ "unresolved": []
 }

@@ -177,7 +177,7 @@ Registered with value, unit and source in `rocket_propulsion.core.constants`;
 - NIST TN 1297, **Guidelines for Evaluating and Expressing the Uncertainty of
   NIST Measurement Results**, 1994 — Type A/Type B uncertainty:
   <https://www.nist.gov/pml/nist-technical-note-1297>
-- NIST/SEMATECH e-Handbook §7.4.4, **Variance Components** — one-way
+- **NIST-SEMATECH-7.4.4**: NIST/SEMATECH e-Handbook §7.4.4, *Variance Components* — one-way
   random-effects models:
   <https://www.itl.nist.gov/div898/handbook/prc/section4/prc44.htm>
 - NIST Dataplot, **Consensus Mean** — heteroscedastic random effects and
@@ -310,7 +310,7 @@ Registered with value, unit and source in `rocket_propulsion.core.constants`;
 - NASA/TP-2018-219822, **Navigation Filter Best Practices** — prior/consider
   covariance, Gauss-Markov process noise and maneuver execution errors:
   <https://ntrs.nasa.gov/citations/20180003657>
-- Orekit 13.1.5 **PropulsionModel / EventDetector** API — the propagation-time
+- **OREKIT-13.1.5-PROPULSION-MODEL**: Orekit 13.1.5 *PropulsionModel / EventDetector* API — the propagation-time
   force, mass-derivative, parameter-driver and event contract the bridge
   follows: <https://www.orekit.org/static/apidocs/org/orekit/forces/maneuvers/propulsion/PropulsionModel.html>
 - C. R. Gates, **A Simplified Model of Midcourse Maneuver Execution Errors**,
@@ -716,3 +716,11 @@ own link text; the sources were not re-read during that integration.
 - DASHLINK_947 — cited in `TRL_ASSESSMENT.md`. <https://data.nasa.gov/dataset/application-of-model-based-prognostics-to-pneumatic-valves-in-a-cryogenic-propellant-loadi>
 - DASHLINK_948 — cited in `TRL_ASSESSMENT.md`. <https://data.nasa.gov/dataset/a-testbed-for-implementing-prognostic-methodologies-on-cryogenic-propellant-loading-system>
 - NASA/TM-2012-217271, §§2 and 4 — cited in `TRL_ASSESSMENT.md`. <https://ntrs.nasa.gov/citations/20120003741>
+
+## API route sources (verified 2026-12-06)
+
+Records opened on 2026-12-06 (NTRS citation pages and API records; Crossref and J-STAGE for the JSME paper) for API route labels that had no entry.
+
+- **NASA-TP-3447**: D. W. Witte and K. E. Tatum, *Computer Code for Determination of Thermally Perfect Gas Properties*, NASA TP-3447 (L-17327), NASA Langley Research Center, September 1994 — one-dimensional compressible-flow relations for a thermally perfect, calorically imperfect gas; Table 15 is the thermally perfect nitrogen benchmark in `docs/VALIDATION_REPORT.md`. <https://ntrs.nasa.gov/citations/19950005582>
+- **NASA-GFSSP-COMPRESSIBLE-2007**: A. Bandyopadhyay and A. Majumdar, *Modeling of Compressible Flow with Friction and Heat Transfer Using the Generalized Fluid System Simulation Program (GFSSP)*, Thermal Fluid Analysis Workshop, Cleveland, OH, 10-14 September 2007 (preprint, NTRS 20070036728) — GFSSP predictions compared with Fanno and Rayleigh analytical solutions; the duct-flow verification study cited in `docs/VALIDATION_REPORT.md`. <https://ntrs.nasa.gov/citations/20070036728>
+- **NAKAMURA-2018-THERMOCOUPLE**: H. Nakamura (中村 元), *Error Analysis of Surface Temperature Measurement by Thermocouple* (熱電対による表面温度測定の誤差解析), Transactions of the JSME 84(867), paper 18-00216, 2018, in Japanese; English title from the Crossref record — the contact thermal-resistance model used for the sensor-mount terms in `docs/KIT_WATER_REPLAY.md`. <https://doi.org/10.1299/transjsme.18-00216>

@@ -573,7 +573,8 @@ AERO_ROUTE_METADATA = {
         assumptions=("Single-component reference EOS within the published T/p range",
                      "Verified against NIST WebBook within 11 ppm"),
         units={"temperature": "K", "pressure": "Pa", "density": "kg/m^3"},
-        references=("Leachman 2009; Stewart 1991; Span 2000; Setzmann-Wagner 1991; NIST IR 8474",)),
+        references=("LEACHMAN-2009-H2", "STEWART-1991-O2", "SCHMIDT-WAGNER-1985-O2",
+                    "SPAN-2000-N2", "SETZMANN-WAGNER-1991-CH4", "ORTIZVEGA-2023-HE")),
     "/api/v1/airfoil": ModelMetadata(
         model="thin airfoil theory and lifting panel method", version="1.0",
         assumptions=("Inviscid incompressible flow", "Kutta condition at the trailing edge"),

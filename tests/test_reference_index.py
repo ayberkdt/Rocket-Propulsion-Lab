@@ -15,24 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "src" / "rocket_propulsion" / "web" / "references.json"
 
-# Labels with no docs/REFERENCES.md entry yet (generic method names, compound labels, records
-# not yet added). Add an entry or a matching key to remove one; never add to this list.
-KNOWN_UNRESOLVED = {
-    "Darcy-Weisbach pressure loss",
-    "Leachman 2009; Stewart 1991; Span 2000; Setzmann-Wagner 1991; NIST IR 8474",
-    "NASA CEA 3.3.4 (cea Python package)",
-    "NASA Glenn isentropic flow equations",
-    "NASA Glenn normal shock equations",
-    "NASA NTRS 20070036728",
-    "NASA method-of-characteristics nozzle design literature",
-    "NASA propulsion screening references listed in docs/REFERENCES.md",
-    "NASA thermally perfect gas formulation, NTRS 19950005582",
-    "NIST-SEMATECH-7.4.4",
-    "OREKIT-13.1.5-PROPULSION-MODEL",
-    "https://doi.org/10.1299/transjsme.18-00216",
-    "quasi-one-dimensional normal-shock nozzle relations",
-    "theta-beta-M relation",
-}
+# Labels with no docs/REFERENCES.md entry. Every route label resolves as of 2026-12-06; add an
+# entry or a matching key instead of a label here. This set may only shrink.
+KNOWN_UNRESOLVED: set[str] = set()
 
 
 class ReferenceIndexTests(unittest.TestCase):
