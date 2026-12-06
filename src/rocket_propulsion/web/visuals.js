@@ -239,6 +239,15 @@
    * Horizontal bars from zero. rows: [{label, segments: [{value, slot, name}]}].
    * Stacked segments share a row; negative values extend left of zero.
    */
+  /** Splits a label longer than 22 characters at the space nearest its middle. */
+  function wrapLabel(text) {
+    if (text.length <= 22 || !text.includes(" ")) return [text];
+    const middle = text.length / 2;
+    let cut = -1;
+    for (let i = 0; i < text.length; i++) if (text[i] === " " && (cut < 0 || Math.abs(i - middle) < Math.abs(cut - middle))) cut = i;
+    return [text.slice(0, cut), text.slice(cut + 1)];
+  }
+
   function renderBars(svg, rows, { unit, xLabel }) {
     frame(svg);
     if (!rows.length) return;
@@ -248,7 +257,11 @@
     for (const row of rows) for (const s of row.segments) if (s.name && !kinds.has(s.slot)) kinds.set(s.slot, s.name);
     const stacked = rows.some((row) => row.segments.length > 1);
     const top = stacked ? 34 : 12;
-    const plot = { left: 168, top, width: W - 168 - 64, height: H - top - 48 };
+    // Category labels: long ones wrap onto two lines; the left margin fits the longest line.
+    const lines = rows.map((row) => wrapLabel(String(row.label)));
+    const longest = Math.max(...lines.flat().map((line) => line.length));
+    const left = Math.round(Math.min(Math.max(longest * 6.8 + 24, 96), W * 0.4));
+    const plot = { left, top, width: W - left - 64, height: H - top - 48 };
     if (stacked) {
       let x = plot.left;
       for (const [slot, name] of kinds) {
@@ -269,7 +282,9 @@
     const zero = plot.left + xAxis.fraction(0) * plot.width;
     rows.forEach((row, index) => {
       const cy = plot.top + band * (index + 0.5);
-      svg.append(el("text", { x: plot.left - 12, y: cy + 4, "text-anchor": "end", class: "bar-label" }, row.label));
+      const label = el("text", { x: plot.left - 12, y: cy + 4 - (lines[index].length - 1) * 7, "text-anchor": "end", class: "bar-label" });
+      lines[index].forEach((line, n) => label.append(el("tspan", { x: plot.left - 12, dy: n ? 14 : 0 }, line)));
+      svg.append(label);
       let positive = 0;
       let negative = 0;
       for (const segment of row.segments) {

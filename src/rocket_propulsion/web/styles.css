@@ -460,6 +460,8 @@ details[open] > summary::before { content: "−"; }
 .form-message.success { color: var(--tone-ok); font-weight: 600; }
 .form-message.error { color: var(--tone-bad); font-weight: 600; }
 .model-warning:empty { display: none; }
+/* solver warnings arrive one per line (app.js joins them with a newline) */
+.method-note { white-space: pre-line; max-width: 80ch; }
 .model-warning {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--color-rule);
@@ -509,16 +511,18 @@ details[open] > summary::before { content: "−"; }
 .result-group dl { display: grid; margin: 0; }
 .result-group dl[hidden] { display: none; }
 .result-group dl div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  /* label wraps on the left, the value stays on its line at the right */
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(min-content, max-content);
   align-items: baseline;
-  gap: var(--space-4);
+  column-gap: var(--space-4);
   min-height: 36px;
   padding: var(--space-1) 0;
   border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 70%, transparent);
 }
 .result-group dl div:last-child { border-bottom: 0; }
+/* a text value wraps at its spaces; a number never breaks */
+.result-group dl dd { overflow-wrap: normal; }
 .result-group dl div[hidden] { display: none; }
 .result-group dt { color: var(--color-muted); font-size: var(--fs-md); }
 .result-group dd {
@@ -760,7 +764,7 @@ details[open] > summary::before { content: "−"; }
 
 /* ── overview ─────────────────────────────────────────────────────── */
 
-.overview .module-heading h2 { max-width: 24ch; }
+.overview .module-heading h2 { max-width: 36ch; }
 .overview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -921,12 +925,56 @@ details[open] > summary::before { content: "−"; }
   .stage-figure .scene-frame { aspect-ratio: 1 / 1; }   /* room for the regime card, scale and buttons */
 }
 
+/* calculator views on a wide main area: inputs pinned on the left, and everything they produce
+   (result, warning, charts, tables) stacked on the right, so a short result no longer leaves a hole
+   beside the form and the chart sits next to the fields that drive it. The workbench box dissolves
+   (display: contents); the form spans the rows its outputs take and stays in view while they scroll.
+   Not for the nozzle stage (its own layout) or panes that hold several workbenches. */
+@container (min-width: 861px) {
+  :is(.pane, .view):not([hidden]):has(> .workbench:not(.workbench--stage)) {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  :is(.pane, .view):has(> .workbench:not(.workbench--stage)) > * { grid-column: 2; min-width: 0; }
+  :is(.pane, .view):has(> .workbench:not(.workbench--stage)) > .module-heading { grid-column: 1 / -1; }
+  :is(.pane, .view) > .workbench:not(.workbench--stage) { display: contents; }
+  :is(.pane, .view) > .workbench:not(.workbench--stage) > :is(form, .control-panel) {
+    grid-column: 1;
+    grid-row: span 12;
+    position: sticky;
+    top: calc(60px + var(--space-4));
+    max-height: calc(100vh - 60px - 2 * var(--space-4));
+    overflow-y: auto;
+  }
+  /* a pane that is itself the workbench (form, result, charts as its children): same arrangement.
+     No row gap: the form spans 12 implicit rows and empty rows would each add one. */
+  .pane.workbench:not(.workbench--stage) { row-gap: 0; }
+  .pane.workbench:not(.workbench--stage) > * { grid-column: 2; min-width: 0; }
+  .pane.workbench:not(.workbench--stage) > * + * { margin-top: var(--space-6); }
+  .pane.workbench:not(.workbench--stage) > :is(form, .control-panel) + * { margin-top: 0; }
+  .pane.workbench:not(.workbench--stage) > :is(form, .control-panel) {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    margin-top: 0;
+    position: sticky;
+    top: calc(60px + var(--space-4));
+    max-height: calc(100vh - 60px - 2 * var(--space-4));
+    overflow-y: auto;
+  }
+  /* long result lists read in two columns instead of one 700 px line per value */
+  .results-panel .result-group dl { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: var(--space-6); }
+  .results-panel .result-group dl div:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .stage .result-group dl { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}
+
 /* overview: live nozzle field + key numbers */
 .hero-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+  grid-template-columns: minmax(0, 2.6fr) minmax(220px, 1fr);
   gap: var(--space-4);
-  align-items: center;
+  align-items: end;
   margin-bottom: var(--space-6);
   padding: var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-rule));
@@ -936,7 +984,9 @@ details[open] > summary::before { content: "−"; }
 }
 .hero-figure { padding: 0; }
 .hero-figure figcaption { color: var(--color-muted); font-size: var(--fs-sm); font-weight: 600; }
-.hero-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+/* the four numbers stand in one column the height of the 3D frame */
+.hero-kpis { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: var(--space-3); margin: 0; align-self: stretch; }
+.hero-kpis > div { display: grid; align-content: center; }
 .hero-kpis > div { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--surface-sunken); }
 .hero-kpis dt { color: var(--color-muted); font-size: var(--fs-sm); font-weight: 600; }
 .hero-kpis dd { margin: var(--space-1) 0 0; font: 500 var(--fs-xl) / 1.2 var(--font-mono); overflow-wrap: anywhere; }
@@ -1029,6 +1079,7 @@ details[open] > summary::before { content: "−"; }
 
 @media (max-width: 860px) {
   .hero-panel { grid-template-columns: minmax(0, 1fr); }
+  .hero-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .sci-chart.is-revealing * { animation: none !important; }

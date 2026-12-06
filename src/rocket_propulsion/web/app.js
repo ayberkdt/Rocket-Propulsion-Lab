@@ -253,10 +253,10 @@ let latestGeometryExports = null;
 
 function renderGeometryExportScope(exports) {
   const units = exports?.coordinate_unit === "m"
-    ? "Coordinates are in meters; select meters as the unit when importing the STL."
-    : "The STL unit is not carried in the file as standard; verify the import unit.";
+    ? "Coordinates in metres: select meters as the unit when importing the STL."
+    : "STL files carry no unit: verify the import unit.";
   document.getElementById("geometry-export-scope-note").textContent =
-    `The exported STL is the surface of the sampled closed flow volume. It contains no wall thickness or manufacturing drawing. ${units} Physical validation of the flow solution and hardware is open. In the SVG view the axes scale separately.`;
+    `STL: surface of the closed flow volume — no wall thickness or manufacturing drawing. ${units} Physical validation of flow and hardware is open. In the SVG view the axes scale separately.`;
 }
 
 function renderGeometryComparison(records = []) {
@@ -350,10 +350,11 @@ function renderLossBudget(data) {
   document.getElementById("loss-isp-band-low").textContent = formatValue(ispBand[0], "specific_impulse_s");
   document.getElementById("loss-isp-band-high").textContent = formatValue(ispBand[1], "specific_impulse_s");
   const basis = data.operating_basis === "fixed-pressure-area"
-    ? "Constant Pc × At: c*, flow coefficient and net thrust coefficient carry separate effects. Coefficient compatibility and real gas/nozzle flow are not solved; an Isp increase is not proof of physical performance."
-    : "Legacy constant-flow multiplier model: the multiplier called discharge is not the real throat discharge coefficient.";
-  const warnings = (data.warnings || []).map(w => w.message).join(" ");
-  document.getElementById("loss-scope-note").textContent = `${basis} Flow ratio: ${formatValue(data.mass_flow_ratio, "mass_flow_ratio")}. Bands are a first-order coefficient-covariance approximation; they are not a validated confidence/coverage interval. A zero balance is an algebraic identity; it does not prove that loss effects do not overlap. ${warnings}`;
+    ? "Fixed Pc × At: c*, flow and thrust coefficients act separately; real-gas nozzle flow is not solved."
+    : "Fixed flow rate: the \"discharge\" multiplier scales F and Isp; it is not the real throat discharge coefficient.";
+  const warnings = (data.warnings || []).map(w => `
+${w.message}`).join("");
+  document.getElementById("loss-scope-note").textContent = `${basis} Flow ratio ${formatValue(data.mass_flow_ratio, "mass_flow_ratio")}. Bands are first-order covariance, not a validated confidence/coverage interval.${warnings}`;
   const terms = data.terms.map((term, index) => ({ ...term, index: index + 1 }));
   renderLineChart(
     document.getElementById("loss-budget-chart"),
@@ -368,15 +369,16 @@ function renderTwoPhaseBand(data) {
   document.getElementById("two-phase-isp-low").textContent = formatValue(data.specific_impulse_range_s[0], "specific_impulse_s");
   document.getElementById("two-phase-isp-high").textContent = formatValue(data.specific_impulse_range_s[1], "specific_impulse_s");
   const definition = data.coupling_definition === "specific-kinetic-energy-ratio"
-    ? "Input is the particle/gas kinetic energy ratio per unit mass; it is converted to a velocity ratio for momentum."
-    : "Input is the particle/gas exit velocity ratio.";
+    ? "Input: particle/gas kinetic energy ratio per unit mass (converted to a velocity ratio)."
+    : "Input: particle/gas exit velocity ratio.";
   const pressure = data.reference_pressure_thrust_n === 0
-    ? "Zero pressure thrust is an input assumption; it does not prove matched nozzle expansion."
-    : `Reference pressure thrust held constant: ${formatValue(data.reference_pressure_thrust_n, "thrust_n")} N.`;
+    ? "Zero pressure thrust is an input assumption, not proof of matched expansion."
+    : `Pressure thrust held at ${formatValue(data.reference_pressure_thrust_n, "thrust_n")} N.`;
   const sign = data.contains_nonpositive_thrust
-    ? " At least one end has zero or negative conditional thrust; real nozzle/back-pressure compatibility was not solved." : "";
-  const warnings = (data.warnings || []).map(w => w.message).join(" ");
-  document.getElementById("two-phase-scope-note").textContent = `${definition} ${pressure}${sign} Total flow rate and gas exit state are fixed; the response of the particles' momentum and energy to the gas is not solved. This range is not a validated physical bound or confidence/coverage interval. ${warnings}`;
+    ? " One end has zero or negative thrust; nozzle/back-pressure compatibility is not solved." : "";
+  const warnings = (data.warnings || []).map(w => `
+${w.message}`).join("");
+  document.getElementById("two-phase-scope-note").textContent = `${definition} ${pressure}${sign} Flow rate and gas exit state fixed; particle lag is not solved. This range is not a validated bound or confidence/coverage interval.${warnings}`;
 }
 
 function renderNozzleThermal(data) {
@@ -390,12 +392,12 @@ function renderNozzleThermal(data) {
     ? `${formatValue(wall.wall_limit_temperature_k, "temperature_k")} · ${wall.wall_limit_exceeded ? "EXCEEDED" : "not exceeded"}`
     : "—";
   const limit = cooling.temperature_limit_exceeded === true
-    ? "The given coolant temperature limit was EXCEEDED in the full calculation; the displayed exit temperature may round to the same value as the limit."
-    : cooling.temperature_limit_exceeded === false ? "The given temperature limit was not exceeded in the full calculation; this verdict does not validate boiling or hardware adequacy." : "No coolant temperature limit verdict is available.";
+    ? "Coolant temperature limit EXCEEDED (the shown exit temperature may round to the same value as the limit)."
+    : cooling.temperature_limit_exceeded === false ? "Coolant temperature limit not exceeded; boiling and hardware are not checked." : "No coolant temperature limit verdict is available.";
   const regime = cooling.flow_regime === "transition"
-    ? " The Swamee–Jain extension in the transition regime is not a validated transition correlation."
-    : cooling.flow_regime === "laminar" ? ` Laminar Darcy f × Re coefficient: ${formatValue(cooling.inputs?.laminar_darcy_poiseuille_number, "coefficient")}; 64 is a circular-equivalent assumption.` : "";
-  document.getElementById("coolant-scope-note").textContent = `${limit}${regime} Constant properties and equal channel flow rates are assumed; the physical suitability of the cross-section, roughness and flow correlation must be verified separately.`;
+    ? " Transition regime: Swamee–Jain is not a validated transition correlation."
+    : cooling.flow_regime === "laminar" ? ` Laminar f·Re = ${formatValue(cooling.inputs?.laminar_darcy_poiseuille_number, "coefficient")} (64 is a circular-equivalent assumption).` : "";
+  document.getElementById("coolant-scope-note").textContent = `${limit}${regime} Constant properties, equal flow per channel.`;
   renderLineChart(
     document.getElementById("heat-flux-chart"),
     [{ data: data.stations, x: "x_m", y: "heat_flux_w_m2", className: "series-2" }],
@@ -547,6 +549,7 @@ async function runBurn(form) {
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn solution could not be completed."));
     renderBurn(payload.data, simulationRequest);
     announceResult(form, payload.data);
+    renderSources(form, payload.meta);
     message.textContent = payload.data.summary.target_achieved
       ? "Burn target closed analytically."
       : `Target not reached: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`;
@@ -564,9 +567,9 @@ async function runBurn(form) {
 function renderStaging(data) {
   latestStagingResult = data;
   const grid = data.refinement_performed
-    ? (data.refinement_grid_nested ? "The mass difference of two nested grids is shown." : "The compared grids are not nested; the difference is not an error bound.")
-    : "A second grid was not solved; no mesh difference is available.";
-  document.getElementById("staging-scope-note").textContent = `Smallest initial mass on the specified Δv grid with constant Isp and structural ratio. ${grid} The continuous optimum, real flight and hardware adequacy are not validated.`;
+    ? (data.refinement_grid_nested ? "Mass difference between two nested grids shown." : "Grids not nested: the difference is not an error bound.")
+    : "One grid only: no mesh difference is available.";
+  document.getElementById("staging-scope-note").textContent = `Lightest stack on the Δv grid, constant Isp and structural ratio. ${grid}`;
   document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   const stages = data.stages.map((stage, index) => ({ ...stage, index: index + 1 }));
   renderLineChart(
@@ -590,15 +593,16 @@ function renderEngineCycle(data) {
   let scope;
   if (data.cycle === "pressure-fed") {
     scope = data.pressure_fed_supply_sufficient === true
-      ? "Input pressure meets the specified injector target; this is a pressure-requirement calculation."
-      : "Input pressure does not meet the specified injector target; the result does not show an achieved feed state.";
+      ? "Supply pressure meets the injector target."
+      : "Supply pressure does not meet the injector target; the feed state is not achieved.";
   } else {
     scope = data.cycle === "gas-generator" && data.inputs?.pump_feed_policy === "external-gg-feed"
-      ? "The GG flow is fed from a separate source; that source's pressure and power requirement are outside this calculation."
-      : "The listed flows are balanced in the shared pump/turbine component model.";
+      ? "GG flow comes from a separate source, outside this balance."
+      : "Flows balanced in the shared pump/turbine model.";
   }
-  const messages = (data.warnings || []).map(warning => warning.message).join(" ");
-  document.getElementById("cycle-scope-note").textContent = `${scope} A zero power residual is a model identity; it is not experimental validation. ${messages}`;
+  const messages = (data.warnings || []).map(warning => `
+${warning.message}`).join("");
+  document.getElementById("cycle-scope-note").textContent = `${scope}${messages}`;
 }
 
 function renderUncertainty(data) {
@@ -987,6 +991,15 @@ async function renderSources(form, meta) {
     // Notes with an id are live status lines and stay where they are.
     const about = Object.assign(document.createElement("div"), { className: "model-about" });
     about.append(...form.querySelectorAll(":scope > p.form-note:not([id])"));
+    // A view's "Model assumptions" block belongs here too, when the view has this one workbench.
+    const host = form.parentElement?.classList.contains("workbench") ? form.parentElement.parentElement : null;
+    if (host && host.querySelectorAll(":scope > .workbench").length === 1) {
+      for (const block of host.querySelectorAll(":scope > details.model-notes")) {
+        for (const paragraph of block.querySelectorAll("p")) paragraph.classList.add("form-note");
+        about.append(...block.querySelectorAll("p"));
+        block.remove();
+      }
+    }
     panel.append(about, Object.assign(document.createElement("div"), { className: "model-body" }));
     form.append(panel);
   }

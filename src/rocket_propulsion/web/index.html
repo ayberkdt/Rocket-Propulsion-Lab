@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=13" />
+    <link rel="stylesheet" href="/styles.css?v=21" />
     <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
          browser's six connections are busy with solves and routing waits for them. -->
     <link rel="modulepreload" href="/shell.mjs?v=8" />
@@ -21,8 +21,8 @@
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <script src="/app.js?v=7" defer></script>
-    <script src="/visuals.js?v=7" defer></script>
+    <script src="/app.js?v=10" defer></script>
+    <script src="/visuals.js?v=8" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
@@ -230,7 +230,7 @@
                 <input name="gamma" type="number" value="1.4" min="1.000001" step="any" required />
               </label>
               <button class="btn-primary" type="submit">Calculate state</button>
-              <p class="form-note">Angles are in degrees. The physical branch is chosen explicitly for A/A*.</p>
+              <p class="form-note">Angles in degrees. A/A* needs its branch: subsonic or supersonic.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
 
@@ -280,7 +280,7 @@
           <details class="model-notes">
             <summary>Model assumptions and basic relation</summary>
             <p>
-              One-dimensional, adiabatic, reversible, calorically perfect gas. Basic energy relation: T/T₀ = [1 + (γ − 1)M²/2]⁻¹.
+              1D, adiabatic, reversible, calorically perfect gas: T/T₀ = [1 + (γ − 1)M²/2]⁻¹.
             </p>
           </details>
         </section>
@@ -331,7 +331,7 @@
                   <label><span>Specific heat ratio, γ</span><input name="gamma" type="number" value="1.4" min="1.000001" step="any" required /></label>
                 </div>
                 <button class="btn-primary" type="submit">Solve oblique shock</button>
-                <p class="form-note">No attached-shock solution above the maximum deflection angle θ.</p>
+                <p class="form-note">No attached shock above the maximum deflection θ.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -375,7 +375,7 @@
                 <label><span>Specific heat ratio, γ</span><input name="gamma" type="number" value="1.4" step="any" required /></label>
               </div>
               <button class="btn-primary" type="submit">Solve flow line</button>
-              <p class="form-note">The asterisk (*) denotes the sonic reference at the same mass and momentum flux.</p>
+              <p class="form-note">* is the sonic state at the same mass and momentum flux.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -420,7 +420,7 @@
                 <label><span>Specific heat ratio, γ</span><input name="gamma" type="number" value="1.4" min="1.000001" step="any" required /></label>
               </div>
               <button class="btn-primary" type="submit">Complete state</button>
-              <p class="form-note">Fill in only two of the p, T and ρ fields.</p>
+              <p class="form-note">Enter any two of p, T and ρ.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel thermo-results" aria-live="polite">
@@ -490,7 +490,7 @@
                   <label><span>R (J/kg·K)</span><input name="gas_constant_j_kg_k" type="number" value="287.05" step="any" required /></label>
                 </div>
                 <button class="btn-primary" type="submit">Solve process</button>
-                <p class="form-note">p₂ &gt; p₁ compression; p₂ &lt; p₁ is solved as an expansion.</p>
+                <p class="form-note">p₂ &gt; p₁ is a compression; p₂ &lt; p₁ an expansion.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -519,7 +519,7 @@
                 </div>
                 <input name="point_count" type="hidden" value="61" />
                 <button class="btn-primary" type="submit">Solve polytropic path</button>
-                <p class="form-note">Q − W<sub>gas</sub> = ΔU sign convention; n = γ is reversible adiabatic.</p>
+                <p class="form-note">Sign convention Q − W = ΔU; n = γ is reversible adiabatic.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -583,7 +583,7 @@
               <input name="maximum_temperature_k" type="hidden" value="6000" />
               <input name="point_count" type="hidden" value="101" />
               <button class="btn-primary" type="submit">Calculate properties</button>
-              <p class="form-note">Source: NASA/TP-2002-211556 and NASA CEA thermo.inp (commit 2f79a64). No extrapolation outside the range.</p>
+              <p class="form-note">Data: NASA/TP-2002-211556 and CEA thermo.inp (2f79a64). No extrapolation outside the fitted range.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -609,7 +609,7 @@
           <details class="model-notes">
             <summary>Model and data limit</summary>
             <p>
-              This is the NASA Glenn representation using seven cₚ terms and two integration constants. Enthalpy includes the enthalpy of formation. The composition is frozen in this section; the equilibrium module solves dissociation separately.
+              NASA Glenn 7-term cₚ fit; enthalpy includes formation. Composition is frozen here (dissociation: Equilibrium and O/F).
             </p>
           </details>
         </section>
@@ -645,7 +645,7 @@
               <input name="provider" type="hidden" value="local" />
               <input name="point_count" type="hidden" value="5" />
               <button class="btn-primary" type="submit">Run equilibrium scan</button>
-              <p class="form-note">Reactants enter with NASA CEA storage-state enthalpies (e.g. O₂(L) 90.17 K). This sweep uses fast hybrid expansion; CEA-equivalent values are in the Rocket performance module.</p>
+              <p class="form-note">Liquid reactants enter at CEA storage enthalpy (O₂(L) 90.17 K). Fast expansion; CEA-equivalent values are in Rocket performance.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -674,8 +674,7 @@
           <details class="model-notes">
             <summary>Model limit and CEA adapter</summary>
             <p>
-              The local model is gas-phase; product species and liquid reactants come from the NASA CEA
-              <code>thermo.inp</code> database (commit 2f79a64). Chamber equilibrium matches NASA CEA 3.3.4 at nine points within a relative difference of 2×10⁻⁵. The throat mass flow rate in this sweep comes from frozen chamber properties; the full shifting-equilibrium solution is in the Rocket performance module.
+              Gas-phase products; species data from CEA <code>thermo.inp</code> (2f79a64). Chamber state within 2×10⁻⁵ of NASA CEA 3.3.4 at nine points. Throat flow uses frozen chamber properties.
             </p>
           </details>
         </section>
@@ -710,7 +709,7 @@
               </div>
               <input name="area_ratios" type="hidden" value="5,10,25,40,80" />
               <button class="btn-primary" type="submit">Calculate performance</button>
-              <p class="form-note">Validity: within 2×10⁻⁵ of NASA CEA 3.3.4 at the 0.5–25 MPa ends and nine gate points. No kinetics, friction, divergence or condensed-phase lag.</p>
+              <p class="form-note">Within 2×10⁻⁵ of NASA CEA 3.3.4 from 0.5 to 25 MPa. No kinetics, friction, divergence or condensed-phase lag.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -737,7 +736,7 @@
           <details class="model-notes">
             <summary>Method and validation</summary>
             <p>
-              The chamber is solved by minimizing Gibbs energy at assigned enthalpy and pressure (HP). Expansion is isentropic; the throat is the pressure at which ρu is greatest along the isentrope; exits are (ρu)<sub>t</sub>/(ρu)<sub>e</sub> = found from the Aₑ/A* condition (same problem as NASA RP-1311). Gate points and CEA version <code>tests/reference_data/cea_gate_points.json</code> is in the file.
+              Chamber: Gibbs minimum at fixed enthalpy and pressure (HP). Isentropic expansion; throat at maximum ρu, exit from Aₑ/A* (as NASA RP-1311). Gate points and CEA version: <code>tests/reference_data/cea_gate_points.json</code>.
             </p>
           </details>
         </section>
@@ -791,7 +790,7 @@
                 </div>
                 <label><span>Combustion gas R (J/kg·K)</span><input name="gas_constant_j_kg_k" type="number" value="355" step="any" required /></label>
                 <button class="btn-primary" type="submit">Solve nozzle</button>
-                <p class="form-note">Ideal, one-dimensional preliminary sizing model with frozen properties.</p>
+                <p class="form-note">Ideal 1D sizing with frozen properties.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="stage">
@@ -837,7 +836,7 @@
                   <input name="altitude_point_count" type="hidden" value="31" />
                   <input name="include_altitude_sweep" type="hidden" value="true" />
                   <button class="btn-primary" type="submit">Solve off-design condition</button>
-                  <p class="form-note">Separation is scanned only with the pₑ/pₐ = 0.4 rule in NASA SP-8120 (p. 17); viscous flow and side load are not solved.</p>
+                  <p class="form-note">Separation uses the pₑ/pₐ = 0.4 rule (NASA SP-8120, p. 17); viscous flow and side loads are not solved.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="stage">
@@ -889,7 +888,7 @@
                   <input name="throat_area_m2" type="hidden" value="0.01" />
                   <input name="point_count" type="hidden" value="26" />
                   <button class="btn-primary" type="submit">Solve with chemistry</button>
-                  <p class="form-note">γ and R are calibrated to the shifting equilibrium solution at the design area ratio: mass flow rate and design exit pressure match equilibrium; the Isp difference is reported.</p>
+                  <p class="form-note">γ and R are fitted to shifting equilibrium at the design ε: mass flow and exit pressure match; the Isp difference is reported.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -952,7 +951,7 @@
               <input name="include_comparison" type="hidden" value="true" />
               <input name="angular_segments" type="hidden" value="32" />
               <button class="btn-primary" type="submit">Generate geometry</button>
-              <p class="form-note">MOC maps the planar characteristic grid to axisymmetric flow at first order; residuals are listed in the results.</p>
+              <p class="form-note">Planar MOC grid mapped to axisymmetric flow at first order; residuals are in the results.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -1041,7 +1040,7 @@
                   <article><span>Isp approximation lower</span><strong id="loss-isp-band-low">—</strong><small>s</small></article>
                   <article><span>Isp approximation upper</span><strong id="loss-isp-band-high">—</strong><small>s</small></article>
                 </div>
-                <p class="method-note" id="loss-scope-note">The coefficient model and first-order covariance bands are not physical validation or a confidence/coverage interval.</p>
+                <p class="method-note" id="loss-scope-note">Coefficient model; bands are first-order covariance, not a confidence/coverage interval.</p>
                 <div class="chart-grid"><figure class="chart-figure"><figcaption>Loss by term</figcaption><svg class="sci-chart engineering-chart" id="loss-terms-chart" role="img" aria-label="Thrust loss by loss term, largest to smallest"></svg></figure><figure class="chart-figure"><figcaption>By term order</figcaption><svg class="sci-chart engineering-chart" id="loss-budget-chart" role="img" aria-label="Thrust loss by loss term"></svg></figure></div>
               </div>
             </div>
@@ -1060,7 +1059,7 @@
                   <label><span>Particle/gas ratio upper</span><input name="maximum_particle_coupling_efficiency" type="number" value="0.9" min="0" max="1" step="any" required /></label>
                 </div>
                 <button class="btn-primary" type="submit">Calculate two-phase band</button>
-                <p class="form-note">Conditional scenarios for a fixed total flow rate and a specified gas exit state; coupled gas/particle flow, particle diameter and phase change are not solved.</p>
+                <p class="form-note">Scenarios at fixed total flow and gas exit state; gas–particle coupling, particle size and phase change are not solved.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel result-cards">
@@ -1068,7 +1067,7 @@
                 <article><span>Thrust upper</span><strong id="two-phase-thrust-high">—</strong><small>N</small></article>
                 <article><span>Isp lower</span><strong id="two-phase-isp-low">—</strong><small>s</small></article>
                 <article><span>Isp upper</span><strong id="two-phase-isp-high">—</strong><small>s</small></article>
-                <p class="method-note" id="two-phase-scope-note">Conditional interval; not a validated physical bound or confidence interval.</p>
+                <p class="method-note" id="two-phase-scope-note">Conditional range, not a validated bound or confidence interval.</p>
               </div>
             </div>
 
@@ -1135,7 +1134,7 @@
                 <input name="include_cooling" type="hidden" value="true" />
                 <input name="station_count" type="hidden" value="121" />
                 <button class="btn-primary" type="submit">Solve thermal loads</button>
-                <p class="form-note">Wall temperature and gas properties are inputs; the wall–coolant coupling is not solved. The channel model is a single-phase energy balance for a positive net heat load and is not validated.</p>
+                <p class="form-note">Wall temperature and gas properties are inputs; wall–coolant coupling is not solved. Single-phase channel energy balance, not validated.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -1182,7 +1181,7 @@
                   <label><span>or vₑ,eff (m/s)</span><input name="effective_exhaust_velocity_m_s" type="number" placeholder="Fill in instead of Isp" step="any" /></label>
                 </div>
                 <button class="btn-primary" type="submit">Solve rocket equation</button>
-                <p class="form-note">Fill in only one of the final mass or target Δv fields.</p>
+                <p class="form-note">Enter either final mass or target Δv.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel result-cards">
@@ -1288,10 +1287,10 @@
                   <label><span>Steady (s)</span><input name="steady_duration_s" type="number" value="40" min="0" step="any" /></label>
                   <label><span>Ramp-down (s)</span><input name="ramp_down_s" type="number" value="2" min="0" step="any" /></label>
                 </div>
-                <p class="form-note">In L1 mode, thrust and all tank flows scale linearly with throttle; system Isp stays constant.</p>
+                <p class="form-note">L1 mode: thrust and every tank flow scale with throttle; system Isp stays constant.</p>
               </fieldset></details>
               <button class="btn-primary" type="submit">Solve burn</button>
-              <p class="form-note">System Isp covers the total tank flow rate. Gravity, drag, attitude and orbit effects are not in this solution.</p>
+              <p class="form-note">System Isp over total tank flow. No gravity, drag, attitude or orbit.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -1323,7 +1322,7 @@
                   <label><span>Frame</span><select id="sidera-frame"><option value="inertial">Inertial</option><option value="ric">RIC</option><option value="vnb">VNB</option></select></label>
                 </div>
                 <label><span>Transfer mode</span><select id="sidera-mode"><option value="exact">Exact · constant L0 only</option><option value="equivalent_constant">Equivalent constant · approximate</option></select></label>
-                <p class="form-note">The approximate transfer keeps only duration, total impulse and thrust; the force–time history and the orbit response are not carried over.</p>
+                <p class="form-note">Transfer keeps duration, total impulse and thrust only; the thrust history and orbit response are not carried.</p>
                 <div class="field-row three-columns">
                   <label><span>Direction X</span><input id="sidera-x" type="number" value="1" step="any" /></label>
                   <label><span>Direction Y</span><input id="sidera-y" type="number" value="0" step="any" /></label>
@@ -1366,7 +1365,7 @@
                 </div>
                 <input name="resolution" type="hidden" value="240" />
                 <button class="btn-primary" type="submit">Optimize stages</button>
-                <p class="form-note">Mass is minimized over a Δv grid with constant Isp and structural ratio. The gap between the two grid resolutions is not an error bound.</p>
+                <p class="form-note">Mass minimised on a Δv grid, constant Isp and structural ratio. The two-grid gap is not an error bound.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -1376,7 +1375,7 @@
                   <article><span>Achieved Δv</span><strong data-key="achieved_delta_v_m_s">—</strong><small>m/s</small></article>
                   <article><span>Grid difference</span><strong data-key="convergence_delta_initial_mass_relative">—</strong><small>relative</small></article>
                 </div>
-                <p class="form-note" id="staging-scope-note">Grid optimum; continuous optimum and hardware feasibility not verified.</p>
+                <p class="form-note" id="staging-scope-note">Grid optimum; continuous optimum and hardware not checked.</p>
                 <div class="chart-grid"><figure class="chart-figure"><figcaption>Mass distribution</figcaption><svg class="sci-chart engineering-chart" id="staging-mass-chart" role="img" aria-label="Propellant and dry structural mass and payload by stage"></svg></figure><figure class="chart-figure"><figcaption>Stage Δv distribution</figcaption><svg class="sci-chart engineering-chart" id="staging-chart" role="img" aria-label="Delta v distribution by stage"></svg></figure></div>
               </div>
             </div>
@@ -1416,7 +1415,7 @@
                 <article><span>Turbine power</span><strong data-key="turbine_power_w">—</strong><small>W</small></article>
                 <article><span>Turbine flow rate ratio</span><strong data-key="turbine_flow_fraction">—</strong><small>—</small></article>
                 <article><span>Power surplus</span><strong data-key="power_balance_residual_w">—</strong><small>W</small></article>
-                <p class="method-note" id="cycle-scope-note">Component sizing; does not verify that the whole engine is operable.</p>
+                <p class="method-note" id="cycle-scope-note">Component sizing; whole-engine operability not checked.</p>
               </div>
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>Power balance</figcaption><svg class="sci-chart engineering-chart" id="cycle-power-chart" role="img" aria-label="Pump and turbine shaft power"></svg></figure>
@@ -1488,7 +1487,7 @@
                   <div class="field-row two-columns"><label><span>Propellant mass (kg)</span><input name="initial_propellant_mass_kg" type="number" value="10" min="0.001" step="any" required /></label><label><span>Initial ullage volume (m³)</span><input name="initial_ullage_volume_m3" type="number" value="0.01" min="0.000001" step="any" required /></label></div>
                   <label><span>Nominal thrust (N)</span><input name="delivered_thrust_n" type="number" value="100" min="0.001" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve blowdown</button>
-                  <p class="form-note">Polytropic ullage, pressure-dependent thrust/Isp law; grid convergence is reported. Example: examples/pressure_fed_blowdown.py.</p>
+                  <p class="form-note">Polytropic ullage, pressure-dependent thrust and Isp; grid convergence reported. Example: examples/pressure_fed_blowdown.py.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1517,7 +1516,7 @@
                   <div class="field-row two-columns"><label><span>Regulator set pressure (Pa)</span><input name="regulator_set_pressure_pa" type="number" value="2100000" min="1" step="any" required /></label><label><span>Bottle pressure (Pa)</span><input name="bottle_pressure_pa" type="number" value="20000000" min="1" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Tank pressure (Pa)</span><input name="tank_pressure_pa" type="number" value="2000000" min="1" step="any" required /></label><label><span>Propellant mass (kg)</span><input name="propellant_mass_kg" type="number" value="10" min="0.001" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve feed point</button>
-                  <p class="form-note">Six-state helium pressurization: bottle and ullage energy balance, choked regulator, line loss. Example: examples/coupled_feed_propagator.py.</p>
+                  <p class="form-note">Helium pressurisation, six states: bottle and ullage energy, choked regulator, line loss. Example: examples/coupled_feed_propagator.py.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1543,7 +1542,7 @@
                 <form class="control-panel" id="transient-line-form">
                   <div class="field-row two-columns"><label><span>Line mass flow rate (kg/s)</span><input name="line_mass_flow_kg_s" type="number" value="0.217" step="any" required /></label><label><span>Manifold pressure (Pa)</span><input name="manifold_pressure_pa" type="number" value="1800000" min="1" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Evaluate line</button>
-                  <p class="form-note">Surrogate of a two-state line with hydraulic inertia and compliance; distributed water hammer is a separate model. Example: examples/dynamic_feed_line_propagator.py.</p>
+                  <p class="form-note">Two-state line with inertia and compliance; distributed water hammer is a separate model. Example: examples/dynamic_feed_line_propagator.py.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1581,7 +1580,7 @@
                   <div class="field-row two-columns"><label><span>Propellant mass (kg)</span><input name="propellant_mass_kg" type="number" value="20" min="0" step="any" required /></label><label><span>Upward transition hysteresis (W)</span><input name="up_switch_hysteresis_w" type="number" value="50" min="0" step="any" required /></label></div>
                   <label><span>Purpose</span><select name="objective"><option value="thrust" selected>Highest thrust</option><option value="specific_impulse">Highest Isp</option></select></label>
                   <button class="btn-primary" type="submit">Select level</button>
-                  <p class="form-note">The table is a synthetic three-level example (examples/electric_propulsion.py); a real propellant needs a measured table.</p>
+                  <p class="form-note">Synthetic three-level table (examples/electric_propulsion.py); a real propellant needs a measured table.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1608,7 +1607,7 @@
                   <div class="field-row two-columns"><label><span>Target Δv (m/s)</span><input name="delta_v_m_s" type="number" value="0.05" min="0" step="any" required /></label><label><span>Vehicle mass (kg)</span><input name="initial_mass_kg" type="number" value="12" min="0.001" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Pulse interval (s)</span><input name="pulse_off_time_s" type="number" value="0.05" min="0" step="any" required /></label><label><span>Quantization</span><select name="quantization"><option value="nearest" selected>Nearest</option><option value="no_overshoot">Without overshoot</option></select></label></div>
                   <button class="btn-primary" type="submit">Solve pulse plan</button>
-                  <p class="form-note">1 N synthetic pulse table (examples/pulse_mode_trim.py); does not replace measured impulse bits.</p>
+                  <p class="form-note">Synthetic 1 N pulse table (examples/pulse_mode_trim.py); not a substitute for measured impulse bits.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1646,7 +1645,7 @@
                   <div class="field-row two-columns"><label><span>Sample count</span><input name="sample_count" type="number" value="16" min="4" max="256" step="1" required /></label><label><span>Seed</span><input name="seed" type="number" value="42" min="0" step="1" required /></label></div>
                   <label><span>Method</span><select name="method"><option value="latin-hypercube" selected>Latin hypercube</option><option value="monte-carlo">Monte Carlo</option></select></label>
                   <button class="btn-primary" type="submit">Run sampling</button>
-                  <p class="form-note">Tank pressure (aleatory) and nominal thrust (epistemic) are sampled; each sample is a full blowdown solution. Example: examples/blowdown_uncertainty.py.</p>
+                  <p class="form-note">Samples tank pressure (aleatory) and nominal thrust (epistemic); each sample is a full blowdown. Example: examples/blowdown_uncertainty.py.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1672,7 +1671,7 @@
                 <form class="control-panel" id="transient-scenarios-form">
                   <div class="field-row two-columns"><label><span>Nominal thrust (N)</span><input name="delivered_thrust_n" type="number" value="100" min="0.001" step="any" required /></label><label><span>Burn time (s)</span><input name="burn_duration_s" type="number" value="10" min="0.001" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Evaluate scenarios</button>
-                  <p class="form-note">Two engines; nominal 90%, single-engine loss 8%, common-cause loss 2% (examples/propulsion_scenarios.py). Probabilities are example values.</p>
+                  <p class="form-note">Two engines: nominal 90%, one engine lost 8%, common cause 2% — example probabilities (examples/propulsion_scenarios.py).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1694,7 +1693,7 @@
                 <form class="control-panel" id="transient-calibration-form">
                   <div class="field-row two-columns"><label><span>Scale</span><select name="parameter_name"><option value="thrust_scale" selected>Thrust scale</option><option value="specific_impulse_scale">Isp scale</option><option value="time_scale">Time scale</option><option value="axial_efficiency_scale">Axial efficiency scale</option></select></label><label><span>Coverage factor</span><input name="coverage_factor" type="number" value="3" min="0.1" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Calibrate</button>
-                  <p class="form-note">Six motors × three runs of synthetic data; heteroskedastic Mandel–Paule random effects (examples/hot_fire_calibration.py).</p>
+                  <p class="form-note">Synthetic data, six motors × three runs; Mandel–Paule random effects (examples/hot_fire_calibration.py).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1731,7 +1730,7 @@
                   <div class="field-row two-columns"><label><span>Initial vehicle mass (kg)</span><input name="initial_vehicle_mass_kg" type="number" value="6000" min="0.001" step="any" required /></label><label><span>Oxidizer (kg)</span><input name="oxidizer_mass_kg" type="number" value="2400" min="0" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Fuel (kg)</span><input name="fuel_mass_kg" type="number" value="700" min="0" step="any" required /></label><label><span>End time (s)</span><input name="end_time_s" type="number" value="500" min="0.001" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve timeline</button>
-                  <p class="form-note">Perigee and apogee burns with 150 kg adapter separation (examples/propulsion_timeline.py). The orbit is not solved.</p>
+                  <p class="form-note">Perigee and apogee burns, 150 kg adapter separation (examples/propulsion_timeline.py). Orbit not solved.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1770,7 +1769,7 @@
                   <div class="field-row two-columns"><label><span>Bus dry mass (kg)</span><input name="bus_dry_mass_kg" type="number" value="50" min="0.001" step="any" required /></label><label><span>Residual propellant fraction</span><input name="residual_fraction" type="number" value="0.02" min="0" max="0.5" step="any" required /></label></div>
                   <label><span>Fixed reserve (kg)</span><input name="fixed_reserve_kg" type="number" value="0.2" min="0" step="any" required /></label>
                   <button class="btn-primary" type="submit">Compare options</button>
-                  <p class="form-note">Mission, mass and weights are a synthetic design assumption (docs/SASS_PROJECT_PREPARATION.md); catalog fields are sourced.</p>
+                  <p class="form-note">Mission, masses and weights are synthetic (docs/SASS_PROJECT_PREPARATION.md); catalog fields are sourced.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1807,7 +1806,7 @@
                   <div class="field-row two-columns"><label><span>Fluid</span><select name="fluid"><option value="oxygen" selected>Oxygen (O₂)</option><option value="parahydrogen">Parahydrogen (H₂)</option><option value="methane">Methane (CH₄)</option><option value="nitrogen">Nitrogen (N₂)</option><option value="helium">Helium (He)</option><option value="normal_hydrogen">Normal hydrogen</option></select></label><label><span>Temperature, T (K)</span><input name="temperature_k" type="number" value="90" min="1" step="any" required /></label></div>
                   <label><span>Pressure, p (Pa)</span><input name="pressure_pa" type="number" value="1000000" min="1" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve state</button>
-                  <p class="form-note">Reference equations (Leachman 2009, Stewart 1991, Span 2000, Setzmann–Wagner 1991, NIST IR 8474) agree with NIST WebBook within 11 ppm. Cubic comparison: Peng–Robinson.</p>
+                  <p class="form-note">Reference equations (Leachman 2009, Stewart 1991, Span 2000, Setzmann–Wagner 1991, NIST IR 8474) within 11 ppm of NIST WebBook. Cubic comparison: Peng–Robinson.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1848,7 +1847,7 @@
                   <div class="field-row two-columns"><label><span>NACA airfoil</span><input name="designation" type="text" value="2412" required /></label><label><span>Angle of attack α (°)</span><input name="angle_of_attack_deg" type="number" value="4" min="-15" max="20" step="any" required /></label></div>
                   <label><span>Panels per surface</span><input name="panels_per_surface" type="number" value="50" min="20" max="120" step="1" required /></label>
                   <button class="btn-primary" type="submit">Solve profile</button>
-                  <p class="form-note">Inviscid, incompressible flow; panel lift is about 10–15% higher than measured (comparison with NACA Report 824 in docs/AERODYNAMICS_SUBSONIC.md).</p>
+                  <p class="form-note">Inviscid, incompressible; panel lift runs 10–15% above NACA Report 824 data (docs/AERODYNAMICS_SUBSONIC.md).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1887,7 +1886,7 @@
                   <div class="field-row two-columns"><label><span>Aspect ratio AR</span><input name="aspect_ratio" type="number" value="8" min="1" max="40" step="any" required /></label><label><span>Taper λ</span><input name="taper_ratio" type="number" value="0.4" min="0.05" max="1" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Root angle of attack α (°)</span><input name="angle_of_attack_deg" type="number" value="5" min="-10" max="15" step="any" required /></label><label><span>Tip twist (°)</span><input name="tip_twist_deg" type="number" value="0" min="-10" max="10" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve wing</button>
-                  <p class="form-note">Read δ values are about 70–80% of Anderson Fig. 5.20; the discrepancy is recorded explicitly in docs/AERODYNAMICS_SUBSONIC.md.</p>
+                  <p class="form-note">δ reads 70–80% of Anderson Fig. 5.20; the gap is recorded in docs/AERODYNAMICS_SUBSONIC.md.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1924,7 +1923,7 @@
                   <div class="field-row two-columns"><label><span>Mach M∞</span><input name="mach" type="number" value="2" min="1.05" max="20" step="any" required /></label><label><span>Cone half-angle (°)</span><input name="cone_half_angle_deg" type="number" value="10" min="0.5" max="50" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Profile half-angle (°)</span><input name="airfoil_half_angle_deg" type="number" value="5" min="0.5" max="20" step="any" required /></label><label><span>Angle of attack α (°)</span><input name="angle_of_attack_deg" type="number" value="2" min="0" max="20" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve flow</button>
-                  <p class="form-note">Cone shock angles match the NASA SP-3004 tables within 7×10⁻⁶ rad; shock–expansion is inviscid. On a symmetric diamond airfoil Busemann's second-order terms cancel, so its curve lies on Ackeret's.</p>
+                  <p class="form-note">Cone shock angles within 7×10⁻⁶ rad of NASA SP-3004; shock–expansion is inviscid. On a symmetric diamond Busemann's second-order terms cancel, so it lies on Ackeret.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1963,7 +1962,7 @@
                   <div class="field-row two-columns"><label><span>Mach</span><input name="mach" type="number" value="2" min="0.1" max="10" step="any" required /></label><label><span>Altitude (m)</span><input name="altitude_m" type="number" value="15000" min="0" max="85000" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Plate length (m)</span><input name="length_m" type="number" value="5" min="0.01" step="any" required /></label><label><span>Wall temperature (K, blank = adiabatic)</span><input name="wall_temperature_k" type="number" value="" min="1" step="any" /></label></div>
                   <button class="btn-primary" type="submit">Solve boundary layer</button>
-                  <p class="form-note">Transition is not predicted; laminar and turbulent results are shown together. Atmosphere: U.S. Standard Atmosphere 1976 (below 86 km).</p>
+                  <p class="form-note">Transition not predicted: laminar and turbulent shown together. Atmosphere: US Standard 1976 (below 86 km).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1989,7 +1988,7 @@
                   <div class="field-row two-columns"><label><span>Mass (kg)</span><input name="mass_kg" type="number" value="1500" min="0.1" step="any" required /></label><label><span>Nose radius (m)</span><input name="nose_radius_m" type="number" value="1" min="0.01" step="any" required /></label></div>
                   <label><span>L/D</span><input name="lift_to_drag" type="number" value="0" min="0" max="2" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve inlet</button>
-                  <p class="form-note">Non-rotating spherical Earth, constant C<sub>D</sub> = 1 and 4 m² area; stagnation-point heating from Tauber (NASA TP-2914, Eq. 40), cold wall. No radiative heating.</p>
+                  <p class="form-note">Non-rotating spherical Earth, CD = 1, 4 m²; cold-wall stagnation heating (Tauber, NASA TP-2914 Eq. 40). No radiative heating.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2029,7 +2028,7 @@
                   <div class="field-row two-columns"><label><span>Body length (m)</span><input name="body_length_m" type="number" value="40" min="0.1" step="any" required /></label><label><span>Diameter (m)</span><input name="diameter_m" type="number" value="3.7" min="0.01" step="any" required /></label></div>
                   <label><span>Mach</span><input name="mach" type="number" value="0.8" min="0.05" max="5" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve body</button>
-                  <p class="form-note">Barrowman (1967) slender-body and drag, Allen–Perkins (NACA TR 1048) viscous crossflow; 11 km, α = 4°. No fins, jet or protuberances; SLS database values are not publicly available.</p>
+                  <p class="form-note">Barrowman (1967) body and drag, Allen–Perkins (NACA TR 1048) crossflow; 11 km, α = 4°. No fins, jet or protuberances.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2070,7 +2069,7 @@
                   <div class="field-row two-columns"><label><span>Gas h (W/m²·K)</span><input name="gas_heat_transfer_coefficient_w_m2_k" type="number" value="20000" min="1" step="any" required /></label><label><span>Gas temperature (K)</span><input name="gas_temperature_k" type="number" value="3000" min="1" step="any" required /></label></div>
                   <label><span>Duration (s)</span><input name="duration_s" type="number" value="0.2" min="0.001" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve transient conduction</button>
-                  <p class="form-note">Crank–Nicolson finite volume; coolant side h = 5×10⁴ W/m²·K, 150 K. The energy check is reported with every result (Lienhard, A Heat Transfer Textbook v6.00, Ch. 5).</p>
+                  <p class="form-note">Crank–Nicolson finite volume; coolant h = 5×10⁴ W/m²·K at 150 K. Energy check shown with each result (Lienhard v6.00, Ch. 5).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2095,7 +2094,7 @@
                   <div class="field-row two-columns"><label><span>Pressure (Pa)</span><input name="pressure_pa" type="number" value="15000000" min="1" step="any" required /></label><label><span>Hydraulic diameter (m)</span><input name="hydraulic_diameter_m" type="number" value="0.002" min="0.00001" step="any" required /></label></div>
                   <label><span>Mass flux (kg/m²·s)</span><input name="mass_flux_kg_m2_s" type="number" value="20000" min="1" step="any" required /></label>
                   <button class="btn-primary" type="submit">Compare correlations</button>
-                  <p class="form-note">Density, cₚ, μ and k come from real-fluid equations validated against NIST; no property-ratio correction (for Taylor in hydrogen, see the Regenerative cooling module).</p>
+                  <p class="form-note">ρ, cₚ, μ and k from real-fluid equations checked against NIST; no property-ratio correction (Taylor for hydrogen: Regenerative cooling).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2148,32 +2147,28 @@
                     <label><span>Circumferential heat convection</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT calibration</option><option value="kit_buoyancy">Lift force correction</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
                   </div>
                   <div hidden><label><span>Circumferential mixing coefficient β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
-                  <details class="form-note">
-                    <summary>Pressure model settings</summary>
+                  <details class="form-note"><summary>Pressure model settings</summary><fieldset class="field-group" aria-label="Pressure model settings">
                     <div class="field-row two-columns">
                       <label><span>Friction correlation</span><select name="pressure_friction_model"><option value="filonenko">Filonenko</option><option value="blasius">Blasius</option><option value="colebrook">Colebrook</option></select></label>
                       <label><span>Nickel roughness (m, Colebrook)</span><input name="nickel_absolute_roughness_m" type="number" value="0" min="0" step="any" required disabled /></label>
                     </div>
-                  </details>
-                  <details class="form-note">
-                    <summary>Measured nickel tube diameters</summary>
+                  </fieldset></details>
+                  <details class="form-note"><summary>Measured nickel tube diameters</summary><fieldset class="field-group" aria-label="Measured nickel tube diameters">
                     <div class="field-row two-columns">
                       <label><span>Inner diameter (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
                       <label><span>Outer diameter (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
                     </div>
-                  </details>
-                  <details class="form-note">
-                    <summary>Heat exchange with ambient at unheated ends</summary>
+                  </fieldset></details>
+                  <details class="form-note"><summary>Heat exchange with ambient at unheated ends</summary><fieldset class="field-group" aria-label="Heat exchange with ambient at unheated ends">
                     <div class="field-row two-columns">
                       <label><span>Inlet end (W/m²·K)</span><input name="upstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
                       <label><span>Exit end (W/m²·K)</span><input name="downstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
                     </div>
-                  </details>
-                  <details class="form-note">
-                    <summary>Water calorimetry</summary>
+                  </fieldset></details>
+                  <details class="form-note"><summary>Water calorimetry</summary><fieldset class="field-group" aria-label="Water calorimetry">
                     <label><span>Measured nickel exit temperature (K)</span><input name="outlet_calorimetry_temperature_k" type="number" min="1" step="any" /></label>
                     <label><span>Predetermined power multiplier</span><input name="heater_input_gain" type="number" min="0" step="any" placeholder="1" /></label>
-                  </details>
+                  </fieldset></details>
                   <button class="btn-primary" type="submit">Solve assembly</button>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
@@ -2269,31 +2264,28 @@
                     <label><span>Circumferential mixing</span><select name="angular_mixing_model"><option value="kit_calibrated">KIT calibration</option><option value="kit_buoyancy">KIT natural convection</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
                   </div>
                   <label><span>Exit temperature model</span><select name="outlet_temperature_model" disabled><option value="cell_average">Mean of the last cell</option><option value="advected_face">Water passing through the exit section</option></select></label>
-                  <details class="form-note">
-                    <summary>Axial heat diffusion in water</summary>
+                  <details class="form-note"><summary>Axial heat diffusion in water</summary><fieldset class="field-group" aria-label="Axial heat diffusion in water">
                     <div class="field-row two-columns">
                       <label><span>Diffusion model</span><select name="axial_dispersion_model"><option value="constant">Constant coefficient</option><option value="taylor">Taylor turbulence scale</option></select></label>
                       <label><span>Diffusion coefficient (m²/s)</span><input type="number" name="axial_thermal_diffusivity_m2_s" value="0" min="0" step="any" required /></label>
                     </div>
-                  </details>
+                  </fieldset></details>
                   <div hidden><label><span>Circumferential mixing coefficient β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
-                  <p class="form-note" id="kit-heater-contact-note" hidden>The sample contact resistance is taken from the TEL-Z-SI datasheet. The KIT archive has no assembly measurement.</p>
-                  <details class="form-note">
-                    <summary>Measured nickel tube diameters</summary>
+                  <p class="form-note" id="kit-heater-contact-note" hidden>Sample contact resistance from the TEL-Z-SI datasheet; the KIT archive has no assembly measurement.</p>
+                  <details class="form-note"><summary>Measured nickel tube diameters</summary><fieldset class="field-group" aria-label="Measured nickel tube diameters">
                     <div class="field-row two-columns">
                       <label><span>Inner diameter (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
                       <label><span>Outer diameter (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
                     </div>
                     <label><span>Axial wall profile</span><select name="nickel_wall_profile"><option value="drawn">Diameter steps in the plot</option><option value="uniform">Constant wall thickness</option></select></label>
-                  </details>
-                  <details class="form-note">
-                    <summary>Heat exchange with ambient at unheated ends</summary>
+                  </fieldset></details>
+                  <details class="form-note"><summary>Heat exchange with ambient at unheated ends</summary><fieldset class="field-group" aria-label="Heat exchange with ambient at unheated ends">
                     <label><span>Ambient temperature (K)</span><input name="ambient_temperature_k" type="number" min="1" step="any" value="293.15" required /></label>
                     <div class="field-row two-columns">
                       <label><span>Inlet end (W/m²·K)</span><input name="upstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
                       <label><span>Exit end (W/m²·K)</span><input name="downstream_ambient_coefficient" type="number" min="0" step="any" placeholder="0" /></label>
                     </div>
-                  </details>
+                  </fieldset></details>
                   <button class="btn-primary" type="submit">Calculate time series</button>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
@@ -2331,7 +2323,7 @@
                 <form class="control-panel" id="kit-water-replay-form">
                   <label><span>Replay settings (JSON)</span><input name="replay_file" type="file" accept=".json,application/json" required /></label>
                   <label><span>Measurement file (CSV, optional)</span><input name="telemetry_file" type="file" accept=".csv,text/csv" /></label>
-                  <p class="form-note">Mass flow rate, inlet temperature, six power channels and sensor measurements must be in the JSON or in a separate CSV file.</p>
+                  <p class="form-note">The JSON, or a separate CSV, must hold mass flow, inlet temperature, six power channels and the sensor readings.</p>
                   <button class="btn-primary" type="submit">Compare measurement with model</button>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
@@ -2421,7 +2413,7 @@
                   <div class="field-row two-columns"><label><span>Length (m)</span><input name="length_m" type="number" value="1" min="0.001" step="any" required /></label><label><span>Emissivity ε</span><input name="emissivity" type="number" value="0.8" min="0.01" max="1" step="any" required /></label></div>
                   <label><span>Gas h (W/m²·K)</span><input name="heat_transfer_coefficient_w_m2_k" type="number" value="200" min="0" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve equilibrium temperature</button>
-                  <p class="form-note">The inner surface of the conical extension radiates through the openings and the outer surface radiates directly to 3 K space; recovery temperature is 2000 K. View factors from Howell C-41 and closed-surface algebra.</p>
+                  <p class="form-note">Extension inner surface radiates through the openings, outer surface to 3 K space; recovery 2000 K. View factors: Howell C-41.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2456,7 +2448,7 @@
                   <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Number of channels</span><input name="channel_count" type="number" value="100" min="4" max="1000" step="1" required /></label></div>
                   <label><span>Wall material</span><select name="wall_material"><option value="grcop-84" selected>GRCop-84</option><option value="ofhc-copper">OFHC copper</option><option value="inconel-718">Inconel 718</option><option value="stainless-304">304 stainless</option></select></label>
                   <button class="btn-primary" type="submit">Solve cooling</button>
-                  <p class="form-note">NASA RTE method (Wadel, NASA/TM-1998-206313): reverse flow, Chen friction and momentum pressure drop; Taylor for hydrogen, Gnielinski for others. Channel 1.5×5 mm, wall 1 mm, A* = 0.01 m², ε = 10, coolant 15 MPa.</p>
+                  <p class="form-note">NASA RTE method (Wadel, NASA/TM-1998-206313): counterflow, Chen friction, momentum loss; Taylor for hydrogen, Gnielinski otherwise. Channel 1.5×5 mm, wall 1 mm, A* 0.01 m², ε 10, coolant 15 MPa.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2485,7 +2477,7 @@
                   <div class="field-row two-columns"><label><span>Target wall temperature (K)</span><input name="target_wall_temperature_k" type="number" value="900" min="1" step="any" /></label><label><span>Coolant inlet temperature (K)</span><input name="coolant_temperature_k" type="number" value="100" min="1" step="any" /></label></div>
                   <div class="field-row two-columns"><label><span>Coolant c<sub>p</sub> (J/(kg·K))</span><input name="coolant_specific_heat_j_kg_k" type="number" value="14300" min="1" step="any" /></label><label><span>Wall efficiency η</span><input name="wall_efficiency" type="number" value="1" min="0.01" max="1" step="any" /></label></div>
                   <button class="btn-primary" type="submit">Solve mass flow rate</button>
-                  <p class="form-note">Film theory h/h* = φ/(e<sup>φ</sup> − 1) (Mickley, NACA TN 3208) and the wall energy balance; enter the Bartz value for h*. Default c<sub>p</sub> applies to hydrogen.</p>
+                  <p class="form-note">Film theory h/h* = φ/(eᵠ − 1) (Mickley, NACA TN 3208) with a wall energy balance; h* is the Bartz value. Default cₚ is hydrogen.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2523,7 +2515,7 @@
                   <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_LH2" selected>LOX / LH₂</option><option value="LOX_CH4">LOX / CH₄</option><option value="LOX_RP1">LOX / RP-1</option><option value="NTO_MMH">NTO / MMH</option></select></label><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label></div>
                   <label><span>Area ratio</span><input name="area_ratio" type="number" value="40" min="1.01" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve products</button>
-                  <p class="form-note">Shifting equilibrium; compositions agree with NASA CEA 3.3.4 to within 2.5×10⁻⁴ down to a 10⁻¹⁰ mole fraction. O/F is the pair's reference value.</p>
+                  <p class="form-note">Shifting equilibrium; compositions within 2.5×10⁻⁴ of NASA CEA 3.3.4 down to 10⁻¹⁰ mole fraction. O/F is the pair's reference value.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2549,7 +2541,7 @@
                   <div class="field-row two-columns"><label><span>Divergence efficiency</span><input name="divergence_efficiency" type="number" value="0.985" min="0.5" max="1" step="any" required /></label><label><span>c* efficiency</span><input name="characteristic_velocity_efficiency" type="number" value="0.98" min="0.5" max="1" step="any" required /></label></div>
                   <label><span>Boundary layer loss (s)</span><input name="boundary_layer_decrement_s" type="number" value="3" min="0" step="any" required /></label>
                   <button class="btn-primary" type="submit">Solve losses</button>
-                  <p class="form-note">ODE → ODK → 2B → boundary layer → η<sub>c*</sub> (JANNAF style). For LOX/LH₂, kinetic efficiency comes from the finite-rate nozzle solution (GRI-Mech 3.0 H₂–O₂); for the others it is 1.</p>
+                  <p class="form-note">ODE → ODK → 2B → boundary layer → ηc* (JANNAF). LOX/LH₂ kinetic efficiency from the finite-rate nozzle (GRI-Mech 3.0); 1 for the others.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2576,7 +2568,7 @@
                   <div class="field-row two-columns"><label><span>Oxidizer Δp / p<sub>c</sub></span><input name="oxidizer_drop_fraction" type="number" value="0.2" min="0.01" step="any" /></label><label><span>Fuel Δp / p<sub>c</sub></span><input name="fuel_drop_fraction" type="number" value="0.2" min="0.01" step="any" /></label></div>
                   <label><span>Combustion time delay τ (s)</span><input name="combustion_time_lag_s" type="number" value="0.0008" min="0" step="any" /></label>
                   <button class="btn-primary" type="submit">Solve stability</button>
-                  <p class="form-note">NASA SP-194: single-delay model (Example 5.5.1.1), rigid feed, Nyquist counting; chamber modes from Bessel roots. p<sub>c</sub> = 7 MPa, c* and speed of sound from CEA equilibrium.</p>
+                  <p class="form-note">NASA SP-194 single-delay model (Ex. 5.5.1.1), rigid feed, Nyquist count; chamber modes from Bessel roots. pc 7 MPa; c* and sound speed from CEA.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -2604,7 +2596,7 @@
                   <div class="field-row two-columns"><label><span>Cylindrical chamber length (m)</span><input name="chamber_length_m" type="number" value="0.25" min="0.001" step="any" /></label><label><span>Contraction ratio A<sub>c</sub>/A*</span><input name="contraction_ratio" type="number" value="3" min="1" step="any" /></label></div>
                   <div class="field-row two-columns"><label><span>Droplet radius (m)</span><input name="drop_radius_m" type="number" value="0.0000762" min="0.000001" step="any" /></label><label><span>Injection velocity (m/s)</span><input name="injection_velocity_m_s" type="number" value="30.48" min="0.1" step="any" /></label></div>
                   <button class="btn-primary" type="submit">Solve evaporation</button>
-                  <p class="form-note">Priem–Heidmann generalized length and TR R-67 curve (NASA CR-168066 table); c* efficiency NACA TN 4219. T<sub>c</sub>, H<sub>v</sub> and M from the reference equation of state, saturated liquid at 1 atm.</p>
+                  <p class="form-note">Priem–Heidmann length with the TR R-67 curve (NASA CR-168066); c* efficiency NACA TN 4219. Tc, Hv, M from the reference EOS, saturated liquid at 1 atm.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
