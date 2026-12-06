@@ -1,0 +1,130 @@
+const form = document.getElementById("cavity-form");
+const submit = form.querySelector('[type="submit"]');
+const message = document.getElementById("cavity-message");
+const results = document.getElementById("cavity-results");
+const drawing = form.elements.drawing;
+let revision = 0;
+let current = null;
+
+function status(text, tone = "") {
+  message.textContent = text;
+  message.className = tone ? `form-message ${tone}` : "form-message";
+}
+
+function clearResult() {
+  current = null;
+  results.hidden = true;
+}
+
+function handleEdit() {
+  revision++;
+  form.elements.side_m.disabled = drawing.files.length > 0;
+  clearResult();
+  status(submit.disabled
+    ? "Settings changed. The previous solve is still running."
+    : "Settings changed. Solve to refresh the field.");
+}
+
+form.addEventListener("input", handleEdit);
+form.addEventListener("change", (event) => {
+  if (event.target === drawing) handleEdit();
+});
+
+function drawField(velocity) {
+  const { u, v } = velocity;
+  const n = u.length;
+  const canvas = document.getElementById("cavity-field");
+  canvas.width = canvas.height = n;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("The browser could not display the field.");
+  const pixels = context.createImageData(n, n);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const speed = Math.min(1, Math.hypot(u[j][i], v[j][i]));
+      const index = 4 * ((n - j - 1) * n + i);
+      pixels.data[index] = 20 + 231 * speed;
+      pixels.data[index + 1] = 27 + 188 * speed;
+      pixels.data[index + 2] = 44 + 104 * speed;
+      pixels.data[index + 3] = 255;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+}
+
+function renderResult(data) {
+  drawField(data.velocity_over_lid_speed);
+  document.getElementById("cavity-field-note").textContent =
+    `Gold marks speeds at or above the lid speed. Grid: ${data.case.nodes} × ${data.case.nodes}. Side: ${data.outline_m.side_m.toPrecision(6)} m.`;
+  document.getElementById("cavity-residual").textContent = data.diagnostics.vorticity_residual_inf.toExponential(2);
+  document.getElementById("cavity-divergence").textContent = data.diagnostics.interior_divergence_inf.toExponential(2);
+  const reference = data.ghia_re100_comparison;
+  document.getElementById("cavity-reference").textContent = reference
+    ? `u ${reference.u_at_mid_x.rms_error.toFixed(4)} · v ${reference.v_at_mid_y.rms_error.toFixed(4)}`
+    : "Available for Re = 100";
+  const lines = data.centerlines;
+  const rows = lines.coordinate_over_side.map((coordinate, index) => {
+    const row = document.createElement("tr");
+    for (const value of [coordinate, lines.u_over_lid_speed_at_mid_x[index], lines.v_over_lid_speed_at_mid_y[index]]) {
+      const cell = document.createElement("td");
+      cell.textContent = value.toFixed(6);
+      row.append(cell);
+    }
+    return row;
+  });
+  document.getElementById("cavity-centerline").replaceChildren(...rows);
+  current = data;
+  results.hidden = false;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  const submittedRevision = ++revision;
+  clearResult();
+  submit.disabled = true;
+  status("Solving the cavity. Fine grids can take longer.");
+  try {
+    const request = {
+      reynolds: Number(form.elements.reynolds.value),
+      nodes: Number(form.elements.nodes.value),
+      include_field: true,
+      include_vti: true,
+    };
+    const file = drawing.files[0];
+    if (file) {
+      if (file.size > 65_536) throw new Error("The DXF must be 64 KiB or smaller.");
+      request.dxf = await file.text();
+    } else {
+      request.side_m = Number(form.elements.side_m.value);
+    }
+    if (submittedRevision !== revision) return;
+    const response = await fetch("/api/v1/verification/cavity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(request.nodes === 129 ? 900_000 : 300_000),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error?.message ?? "The cavity could not be solved.");
+    if (submittedRevision !== revision) return;
+    renderResult(payload.data);
+    status(`Converged in ${payload.data.diagnostics.steps.toLocaleString("en-US")} steps.`, "success");
+  } catch (error) {
+    if (submittedRevision === revision) status(error.message, "error");
+  } finally {
+    submit.disabled = false;
+    if (submittedRevision !== revision) status("Settings changed. Solve to refresh the field.");
+  }
+});
+
+results.addEventListener("click", (event) => {
+  const format = event.target.closest("[data-export]")?.dataset.export;
+  if ((format !== "dxf" && format !== "vti") || !current) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([current[format]], {
+    type: format === "dxf" ? "application/dxf" : "application/xml",
+  }));
+  link.download = `square-cavity.${format}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
+});

@@ -3010,7 +3010,62 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
     )
 
 
+def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Solve the isolated square cavity reference case and optionally export its field."""
+    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "include_field",
+               "include_vti"}
+    unknown = sorted(payload.keys() - allowed)
+    if unknown:
+        raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
+    from rocket_propulsion.flow_benchmarks.cavity_exchange import (
+        CavityOutline,
+        cavity_dxf,
+        cavity_vti,
+        read_cavity_dxf,
+    )
+
+    if "dxf" in payload:
+        if "side_m" in payload:
+            raise InputError("Choose either a DXF drawing or side_m.", field="dxf")
+        outline = read_cavity_dxf(payload["dxf"])
+    else:
+        outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
+    include_field = _boolean(payload, "include_field", default=False)
+    include_vti = _boolean(payload, "include_vti", default=False)
+    try:
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, solve_cavity
+        from rocket_propulsion.flow_benchmarks.cavity_reference import ghia_re100_comparison
+    except ModuleNotFoundError as error:
+        if error.name != "numpy":
+            raise
+        raise FeatureUnavailableError(
+            "The cavity solver requires the cavity-cfd package extra (NumPy)."
+        ) from error
+
+    case = CavityCase(
+        reynolds=_number(payload, "reynolds", default=100.0),
+        nodes=_study_request_integer(payload, "nodes", 65),
+        tolerance=_number(payload, "tolerance", default=1e-5),
+        max_steps=_study_request_integer(payload, "max_steps", 60_000),
+    )
+    result = solve_cavity(case)
+    data: dict[str, Any] = {
+        "case": asdict(case),
+        "outline_m": asdict(outline),
+        "diagnostics": asdict(result.diagnostics),
+        "centerlines": result.centerlines(),
+        "ghia_re100_comparison": ghia_re100_comparison(result),
+        "dxf": cavity_dxf(outline),
+    }
+    if include_field:
+        data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
+    if include_vti:
+        data["vti"] = cavity_vti(result, outline)
+    return data
+
+
 ROUTES = {
+    "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3059,6 +3114,19 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/verification/cavity": ModelMetadata(
+        model="2D incompressible square lid-driven cavity",
+        version="1.0",
+        assumptions=(
+            "closed square with a moving lid",
+            "steady laminar Newtonian flow",
+            "constant density and viscosity",
+            "discontinuous lid corner velocities excluded from wall vorticity",
+        ),
+        units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
+        validity=(ValidityRange("reynolds", minimum=25.0, maximum=400.0),),
+        references=("GHIA-GHIA-SHIN-1982",),
+    ),
     "/api/v1/isentropic": ModelMetadata(
         model="perfect-gas isentropic relations",
         version="1.0",

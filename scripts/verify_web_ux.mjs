@@ -268,6 +268,41 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }
   });
 
+  await suite.test("cavity page solves an imported DXF and invalidates downloads on edit", async () => {
+    await send("Page.navigate", { url: "about:blank" });
+    await P.open("/cavity.html", 390, 844);
+    const square = [
+      0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC",
+      0, "SECTION", 2, "ENTITIES", 0, "LWPOLYLINE", 90, 4, 70, 1,
+      10, 1250, 20, -750, 10, 1375, 20, -750, 10, 1375, 20, -625, 10, 1250, 20, -625,
+      0, "ENDSEC", 0, "EOF",
+    ].join("\n") + "\n";
+    const upload = (text) => evaluate((source) => {
+      const form = document.getElementById("cavity-form");
+      const file = new DataTransfer();
+      file.items.add(new File([source], "outline.dxf"));
+      form.elements.drawing.files = file.files;
+      form.elements.drawing.dispatchEvent(new Event("change", { bubbles: true }));
+      form.elements.nodes.value = "33";
+      form.requestSubmit();
+    }, text);
+    await upload(square);
+    await P.until("!document.getElementById('cavity-results').hidden");
+    const solved = await evaluate(() => [
+      document.getElementById("cavity-field").width,
+      document.getElementById("cavity-field-note").textContent,
+      document.querySelectorAll("#cavity-centerline tr").length,
+      document.querySelectorAll("#cavity-results [data-export]").length,
+      document.documentElement.scrollWidth,
+    ]);
+    assert.equal(solved[0], 33);
+    assert.match(solved[1], /0\.125000 m/);
+    assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    await upload(square.replace("$INSUNITS\n70\n4", "$INSUNITS\n70\n0"));
+    await P.until("document.getElementById('cavity-message').classList.contains('error')");
+    assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+  });
+
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {
     await open("genel-bakis", 390);
     await evaluate(() => window.scrollTo(0, 500));

@@ -31,6 +31,11 @@
    "text": "Drewniak, Boyer and Yetter, 2022, Eq.(3), separate gas/particle momentum and pressure. Accessed 2026-10-24.",
    "url": "https://ntrs.nasa.gov/citations/20220006969"
   },
+  "GHIA-GHIA-SHIN-1982": {
+   "key": "GHIA-GHIA-SHIN-1982",
+   "text": "U. Ghia, K. N. Ghia, and C. T. Shin, \"High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method\", Journal of Computational Physics 48(3), 387–411, 1982. Tables I and II provide the square cavity centerline reference data.",
+   "url": "https://doi.org/10.1016/0021-9991(82)90058-4"
+  },
   "GRI-Mech 3.0": {
    "key": "GRI-MECH-3.0",
    "text": "G. P. Smith, D. M. Golden, M. Frenklach, N. W. Moriarty, B. Eiteneer, M. Goldenberg, C. T. Bowman, R. K. Hanson, S. Song, W. C. Gardiner Jr., V. V. Lissianski and Z. Qin, \"GRI-Mech 3.0\": documentation page (design target \"natural gas combustion\", 325 reactions, 53 species) and mechanism file grimech30.dat (SHA-256 a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763), H2-O2 reactions o",

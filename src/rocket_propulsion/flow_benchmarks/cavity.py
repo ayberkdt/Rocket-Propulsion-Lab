@@ -1,0 +1,217 @@
+"""Steady 2D incompressible laminar flow in a square lid-driven cavity.
+
+Coordinates, velocities, streamfunction and vorticity are scaled by cavity
+side L and lid speed U. The top wall moves in +x, all other walls are fixed,
+and all walls are impermeable. At the two discontinuous lid corners, output
+velocities are set to zero and corner vorticity is outside the stencil.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import isfinite
+
+import numpy as np
+from numpy.typing import NDArray
+
+from rocket_propulsion.core.errors import ConvergenceError, InputError
+
+FloatGrid = NDArray[np.float64]
+GRID_NODES = (33, 65, 129)
+REYNOLDS_RANGE = (25.0, 400.0)
+RESIDUAL_RANGE = (1e-8, 1e-3)
+MAX_STEPS = 60_000
+_INTERIOR = np.s_[1:-1, 1:-1]
+
+
+@dataclass(frozen=True)
+class CavityCase:
+    reynolds: float = 100.0
+    nodes: int = 65
+    tolerance: float = 1e-5
+    max_steps: int = MAX_STEPS
+
+    def __post_init__(self) -> None:
+        for field, bounds in (("reynolds", REYNOLDS_RANGE), ("tolerance", RESIDUAL_RANGE)):
+            value = getattr(self, field)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not bounds[0] <= value <= bounds[1]
+            ):
+                raise InputError(
+                    f"{field} must be between {bounds[0]} and {bounds[1]}.", field=field
+                )
+        if type(self.nodes) is not int or self.nodes not in GRID_NODES:
+            raise InputError(f"nodes must be one of {GRID_NODES}.", field="nodes")
+        if type(self.max_steps) is not int or not 1 <= self.max_steps <= MAX_STEPS:
+            raise InputError(
+                f"max_steps must be an integer from 1 to {MAX_STEPS}.", field="max_steps"
+            )
+
+
+@dataclass(frozen=True)
+class CavityDiagnostics:
+    steps: int
+    initialization_steps: int
+    pseudo_time: float
+    vorticity_residual_inf: float
+    poisson_residual_inf: float
+    interior_divergence_inf: float
+
+
+@dataclass(frozen=True, eq=False)
+class CavityResult:
+    case: CavityCase
+    diagnostics: CavityDiagnostics
+    u: FloatGrid
+    v: FloatGrid
+    streamfunction: FloatGrid
+    vorticity: FloatGrid
+
+    def centerlines(self) -> dict[str, list[float]]:
+        mid = self.case.nodes // 2
+        return {
+            "coordinate_over_side": np.linspace(0.0, 1.0, self.case.nodes).tolist(),
+            "u_over_lid_speed_at_mid_x": self.u[:, mid].tolist(),
+            "v_over_lid_speed_at_mid_y": self.v[mid, :].tolist(),
+        }
+
+
+def _dst_axis(values: FloatGrid, axis: int) -> FloatGrid:
+    """Unnormalized DST-I through a real FFT of a zero-ended odd extension."""
+    rows = np.swapaxes(values, axis, -1)
+    n = rows.shape[-1]
+    odd = np.zeros((*rows.shape[:-1], 2 * (n + 1)), dtype=np.float64)
+    odd[..., 1 : n + 1] = rows
+    odd[..., n + 2 :] = -rows[..., ::-1]
+    return np.swapaxes(-np.fft.rfft(odd, axis=-1).imag[..., 1 : n + 1], axis, -1)
+
+
+class _CavityOperator:
+    def __init__(self, case: CavityCase) -> None:
+        n = case.nodes
+        self.h = 1.0 / (n - 1)
+        self.inverse_h2 = (n - 1) ** 2
+        self.inverse_two_h = 0.5 * (n - 1)
+        eigenvalues = (
+            4.0 * self.inverse_h2 * np.sin(np.pi * np.arange(1, n - 1) / (2.0 * (n - 1))) ** 2
+        )
+        self.poisson_multiplier = 1.0 / (
+            (2 * (n - 1)) ** 2 * (eigenvalues[:, None] + eigenvalues[None, :])
+        )
+        self.reynolds = case.reynolds
+        self.psi = np.zeros((n, n))
+        self.omega = np.zeros_like(self.psi)
+
+    def laplacian(self, field: FloatGrid) -> FloatGrid:
+        return self.inverse_h2 * (
+            field[:-2, 1:-1]
+            + field[2:, 1:-1]
+            + field[1:-1, :-2]
+            + field[1:-1, 2:]
+            - 4.0 * field[_INTERIOR]
+        )
+
+    def streamfunction(self, interior: FloatGrid) -> FloatGrid:
+        coefficients = _dst_axis(_dst_axis(interior, -1), 0)
+        self.psi[_INTERIOR] = _dst_axis(_dst_axis(coefficients * self.poisson_multiplier, -1), 0)
+        return self.psi
+
+    def velocity(self) -> tuple[FloatGrid, FloatGrid]:
+        u = (self.psi[2:, 1:-1] - self.psi[:-2, 1:-1]) * self.inverse_two_h
+        v = (self.psi[1:-1, :-2] - self.psi[1:-1, 2:]) * self.inverse_two_h
+        return u, v
+
+    def rhs(self, interior: FloatGrid) -> tuple[FloatGrid, float]:
+        psi = self.streamfunction(interior)
+        omega = self.omega
+        omega[_INTERIOR] = interior
+        # Thom's no-slip boundary closure, including the moving top wall.
+        wall_scale = -2.0 * self.inverse_h2
+        omega[0, 1:-1] = wall_scale * psi[1, 1:-1]
+        omega[-1, 1:-1] = wall_scale * psi[-2, 1:-1] - 2.0 / self.h
+        omega[1:-1, 0] = wall_scale * psi[1:-1, 1]
+        omega[1:-1, -1] = wall_scale * psi[1:-1, -2]
+        u, v = self.velocity()
+        advection = self.inverse_two_h * (
+            u * (omega[1:-1, 2:] - omega[1:-1, :-2]) + v * (omega[2:, 1:-1] - omega[:-2, 1:-1])
+        )
+        speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
+        return self.laplacian(omega) / self.reynolds - advection, speed
+
+    def result(
+        self,
+        case: CavityCase,
+        steps: int,
+        initialization_steps: int,
+        pseudo_time: float,
+        residual: float,
+    ) -> CavityResult:
+        u, v = np.zeros_like(self.psi), np.zeros_like(self.psi)
+        u[_INTERIOR], v[_INTERIOR] = self.velocity()
+        u[-1, 1:-1] = 1.0
+        poisson_residual = self.laplacian(self.psi) + self.omega[_INTERIOR]
+        # Use the region where both differences act on derived interior velocities.
+        divergence = self.inverse_two_h * (
+            u[2:-2, 3:-1] - u[2:-2, 1:-3] + v[3:-1, 2:-2] - v[1:-3, 2:-2]
+        )
+        diagnostics = CavityDiagnostics(
+            steps,
+            initialization_steps,
+            pseudo_time,
+            residual,
+            float(np.max(np.abs(poisson_residual))),
+            float(np.max(np.abs(divergence))),
+        )
+        for field in (u, v, self.psi, self.omega):
+            field.setflags(write=False)
+        return CavityResult(case, diagnostics, u, v, self.psi, self.omega)
+
+
+def _iterate(case: CavityCase, interior: FloatGrid, initialization_steps: int = 0) -> CavityResult:
+    operator = _CavityOperator(case)
+    viscous_limit = 0.20 * case.reynolds * operator.h**2
+    pseudo_time = 0.0
+    for steps in range(initialization_steps, case.max_steps + 1):
+        rhs, speed = operator.rhs(interior)
+        residual = float(np.max(np.abs(rhs)))
+        if not isfinite(residual):
+            raise ConvergenceError(
+                "Cavity solver produced a non-finite residual.", details={"steps": steps}
+            )
+        if residual <= case.tolerance:
+            return operator.result(case, steps, initialization_steps, pseudo_time, residual)
+        if steps == case.max_steps:
+            break
+        dt = min(viscous_limit, 0.55 * operator.h / speed)
+        first = interior + dt * rhs
+        second = 0.75 * interior + 0.25 * (first + dt * operator.rhs(first)[0])
+        interior = (interior + 2.0 * (second + dt * operator.rhs(second)[0])) / 3.0
+        pseudo_time += dt
+    raise ConvergenceError(
+        "Cavity solver did not reach the requested residual within the step budget.",
+        details={"steps": case.max_steps, "residual": residual, "tolerance": case.tolerance},
+    )
+
+
+def solve_cavity(case: CavityCase | None = None) -> CavityResult:
+    """Solve to the finest-grid discrete residual under one total step budget.
+
+    An explicit three-stage SSP Runge–Kutta integrator uses both viscous and
+    advective step limits. The sine-transform Poisson solve fixes zero
+    streamfunction on all walls at each stage. The largest grid can start
+    from interpolated coarse-grid vorticity to reduce pseudo-transient work.
+    """
+    if case is None:
+        case = CavityCase()
+    if case.nodes == 129 and case.max_steps >= 8192:
+        coarse_side = 33
+        coarse_case = CavityCase(case.reynolds, coarse_side, 1e-3, case.max_steps // 2)
+        coarse = _iterate(coarse_case, np.zeros((coarse_side - 2, coarse_side - 2)))
+        source = np.linspace(0.0, 1.0, coarse_side)
+        target = np.linspace(0.0, 1.0, case.nodes)[1:-1]
+        along_x = np.asarray([np.interp(target, source, row) for row in coarse.vorticity])
+        interior = np.asarray([np.interp(target, source, col) for col in along_x.T]).T
+        return _iterate(case, interior, coarse.diagnostics.steps)
+    return _iterate(case, np.zeros((case.nodes - 2, case.nodes - 2)))

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-palette="obsidian-champagne" data-mode="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CFD cavity benchmark · Rocket Propulsion Lab</title>
+    <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
+    <link rel="stylesheet" href="/styles.css?v=22">
+    <link rel="stylesheet" href="/cavity.css">
+    <script src="/cavity.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#cavity-main">Skip to main content</a>
+    <header class="topbar">
+      <a class="brand" href="/#genel-bakis"><strong>Rocket Propulsion Lab</strong></a>
+    </header>
+    <main class="cavity-main" id="cavity-main" tabindex="-1">
+      <header class="cavity-heading">
+        <p class="eyebrow">Flow verification</p>
+        <h1>CFD cavity benchmark</h1>
+        <p>Compare a 2D incompressible solution for a square enclosure with a moving lid against published centerline velocities.</p>
+      </header>
+      <div class="workbench">
+        <form id="cavity-form" class="control-panel">
+          <label>
+            <span>Reynolds number</span>
+            <input name="reynolds" type="number" min="25" max="400" value="100" step="any" required>
+          </label>
+          <label>
+            <span>Grid nodes per side</span>
+            <select name="nodes"><option>33</option><option selected>65</option><option value="129">129 (several minutes)</option></select>
+          </label>
+          <label>
+            <span>Square side (m)</span>
+            <input name="side_m" type="number" min="0.001" max="100" step="any" value="1" required>
+          </label>
+          <label>
+            <span>Import a DXF square outline</span>
+            <input name="drawing" type="file" accept=".dxf" aria-describedby="cavity-dxf-note">
+          </label>
+          <p class="form-note" id="cavity-dxf-note">Optional. Use a closed, axis-aligned square polyline with declared units. The imported side replaces the value above.</p>
+          <button class="btn-primary" type="submit">Solve benchmark</button>
+          <p class="form-message" id="cavity-message" role="status"></p>
+        </form>
+        <section class="results-panel cavity-results" id="cavity-results" aria-labelledby="cavity-field-title" hidden>
+          <h2 id="cavity-field-title">Velocity magnitude</h2>
+          <figure class="cavity-field">
+            <canvas id="cavity-field" role="img" aria-label="Velocity magnitude in the square enclosure" aria-describedby="cavity-field-note"></canvas>
+            <figcaption id="cavity-field-note"></figcaption>
+          </figure>
+          <dl class="cavity-metrics">
+            <div><dt>Vorticity residual</dt><dd id="cavity-residual"></dd></div>
+            <div><dt>Interior divergence</dt><dd id="cavity-divergence"></dd></div>
+            <div><dt>Centerline RMS error at Re 100</dt><dd id="cavity-reference"></dd></div>
+          </dl>
+          <div class="export-actions" role="group" aria-label="Current benchmark downloads">
+            <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
+            <button class="btn-secondary" type="button" data-export="vti">Field data (VTK)</button>
+          </div>
+          <details>
+            <summary>Centerline velocity table</summary>
+            <div class="table-wrap">
+              <table class="comparison-table">
+                <caption>Normalized centerline velocities</caption>
+                <thead><tr><th scope="col">Position / L</th><th scope="col">u / U at mid x</th><th scope="col">v / U at mid y</th></tr></thead>
+                <tbody id="cavity-centerline"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
