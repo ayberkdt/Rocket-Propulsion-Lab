@@ -281,6 +281,11 @@
    "text": "NASA CR-131400, Reliability Model of a Monopropellant Auxiliary Propulsion System — performance time histories for an unregulated hydrazine blowdown system:",
    "url": "https://ntrs.nasa.gov/citations/19730012094"
   },
+  "NASA-CR-2000-210110": {
+   "key": "NASA-CR-2000-210110",
+   "text": "NASA Contractor Report 2000-210110, equation (5.6), Jensen wall-vorticity closure for the streamfunction formulation.",
+   "url": "https://ntrs.nasa.gov/citations/20000045686"
+  },
   "NASA-ENGINESIM-THEORY": {
    "key": "NASA-ENGINESIM-THEORY",
    "text": "NASA Glenn, ideal gas turbine temperature/pressure and shaft-work relations. Accessed 2026-10-24.",

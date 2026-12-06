@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from math import isfinite, log
 from sys import get_int_max_str_digits
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from rocket_propulsion.compressible import (
     NozzleAreaStation,
@@ -3013,13 +3013,16 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "include_field",
-               "include_vti", "include_grid_study", "method"}
+               "include_vti", "include_grid_study", "method", "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
     method = payload.get("method", "pseudo-time")
     if not isinstance(method, str) or method not in ("pseudo-time", "steady-newton"):
         raise InputError("Method must be pseudo-time or steady-newton.", field="method")
+    wall_closure = payload.get("wall_closure", "thom")
+    if not isinstance(wall_closure, str) or wall_closure not in ("thom", "jensen"):
+        raise InputError("Wall closure must be thom or jensen.", field="wall_closure")
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
         cavity_dxf,
@@ -3037,7 +3040,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_vti = _boolean(payload, "include_vti", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
-        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, solve_cavity
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
         from rocket_propulsion.flow_benchmarks.cavity_reference import ghia_re100_comparison
     except ModuleNotFoundError as error:
         if error.name != "numpy":
@@ -3053,6 +3056,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         max_steps=_study_request_integer(
             payload, "max_steps", 50 if method == "steady-newton" else 60_000
         ),
+        wall_closure=cast(WallClosure, wall_closure),
     )
     if method == "steady-newton":
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
@@ -3180,16 +3184,17 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.0",
+        version="1.1",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",
             "constant density and viscosity",
+            "Thom or Jensen no-slip wall-vorticity closure",
             "discontinuous lid corner velocities excluded from wall vorticity",
         ),
         units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
         validity=(ValidityRange("reynolds", minimum=25.0, maximum=400.0),),
-        references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE"),
+        references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE", "NASA-CR-2000-210110"),
     ),
     "/api/v1/isentropic": ModelMetadata(
         model="perfect-gas isentropic relations",

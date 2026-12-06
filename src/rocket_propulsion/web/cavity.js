@@ -101,9 +101,10 @@ function renderGridStudy(study) {
 function renderResult(data) {
   drawField(data.velocity_over_lid_speed);
   const { side_m: side, rotation_deg: rotation } = data.outline_m;
+  const wall = data.case.wall_closure === "jensen" ? "Jensen" : "Thom";
   const orientation = rotation ? ` Drawing rotation: ${rotation.toFixed(2)}°. VTK uses drawing coordinates.` : "";
   document.getElementById("cavity-field-note").textContent =
-    `Gold marks speeds at or above the lid speed. Grid: ${data.case.nodes} × ${data.case.nodes}. Side: ${side.toPrecision(6)} m.${orientation}`;
+    `Gold marks speeds at or above the lid speed. Grid: ${data.case.nodes} × ${data.case.nodes}. Side: ${side.toPrecision(6)} m. Wall vorticity: ${wall}.${orientation}`;
   document.getElementById("cavity-residual").textContent = data.diagnostics.vorticity_residual_inf.toExponential(2);
   document.getElementById("cavity-divergence").textContent = data.diagnostics.interior_divergence_inf.toExponential(2);
   const reference = data.ghia_re100_comparison;
@@ -143,6 +144,7 @@ form.addEventListener("submit", async (event) => {
       reynolds: Number(form.elements.reynolds.value),
       nodes: Number(form.elements.nodes.value),
       method,
+      wall_closure: form.elements.wall_closure.value,
       include_field: true,
       include_vti: true,
       include_grid_study: includeGridStudy,

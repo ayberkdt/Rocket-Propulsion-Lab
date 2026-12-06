@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import log2, ulp
 from typing import Literal
 
 import numpy as np
 
-from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid
+from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
@@ -42,6 +42,7 @@ class CavityCenterlineChange:
 
 @dataclass(frozen=True)
 class CavityGridStudy:
+    wall_closure: WallClosure
     refinement_ratio: int
     safety_factor: float
     residual_tolerance: float
@@ -97,7 +98,7 @@ def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
         ):
             results.append(field)
             continue
-        case = CavityCase(field.case.reynolds, nodes, _RESIDUAL_TOLERANCE, max_steps=50)
+        case = replace(field.case, nodes=nodes, tolerance=_RESIDUAL_TOLERANCE, max_steps=50)
         results.append(solve_cavity_steady(case))
 
     coarse, medium, fine = results
@@ -107,6 +108,7 @@ def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
         return float(values[mid, mid])
 
     return CavityGridStudy(
+        wall_closure=field.case.wall_closure,
         refinement_ratio=2,
         safety_factor=_SAFETY_FACTOR,
         residual_tolerance=_RESIDUAL_TOLERANCE,

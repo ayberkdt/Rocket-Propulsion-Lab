@@ -158,6 +158,9 @@ class CavityCadTests(unittest.TestCase):
         with self.assertRaises(InputError) as raised:
             dispatch_calculation(ROUTE, {"method": "automatic"})
         self.assertEqual(raised.exception.field, "method")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(ROUTE, {"wall_closure": "automatic"})
+        self.assertEqual(raised.exception.field, "wall_closure")
 
 
 @unittest.skipUnless(HAS_NUMPY, "optional cavity-cfd extra is not installed")
@@ -182,6 +185,35 @@ class CavityVerificationTests(unittest.TestCase):
         np.testing.assert_array_equal(result.v[[0, -1], :], 0)
         np.testing.assert_array_equal(result.v[:, [0, -1]], 0)
         self.assertFalse(result.u.flags.writeable)
+
+    def test_wall_vorticity_order_away_from_corners(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, _CavityOperator
+
+        # Along each inward normal use psi(s) = a*s + 0.75*s² + s³ + s⁴.
+        # The moving lid has a = -1. The exact wall vorticity is -1.5.
+        for nodes in (33, 65, 129):
+            h = 1 / (nodes - 1)
+            s = np.array([h, 2 * h])
+            fixed = 0.75 * s**2 + s**3 + s**4
+            mid = nodes // 2
+            for closure in ("thom", "jensen"):
+                with self.subTest(nodes=nodes, closure=closure):
+                    operator = _CavityOperator(CavityCase(nodes=nodes, wall_closure=closure))
+                    operator.psi[mid, 1:3] = fixed
+                    operator.psi[mid, -2:-4:-1] = fixed
+                    operator.psi[1:3, mid] = fixed
+                    operator.psi[-2:-4:-1, mid] = fixed - s
+                    operator.vorticity_residual(np.zeros((nodes - 2, nodes - 2)))
+                    walls = (
+                        operator.omega[mid, 0],
+                        operator.omega[mid, -1],
+                        operator.omega[0, mid],
+                        operator.omega[-1, mid],
+                    )
+                    error = -2 * h - 2 * h**2 if closure == "thom" else 4 * h**2
+                    np.testing.assert_allclose(walls, -1.5 + error, rtol=0, atol=1e-10)
 
     def test_two_resolution_results_agree_with_published_centerline_samples(self):
         from rocket_propulsion.flow_benchmarks.cavity_reference import ghia_re100_comparison
@@ -344,6 +376,7 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(len(data["centerlines"]["coordinate_over_side"]), 33)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
         study = data["grid_study"]
+        self.assertEqual(study["wall_closure"], "thom")
         self.assertEqual(study["refinement_ratio"], 2)
         self.assertEqual([level["nodes"] for level in study["levels"]], [33, 65, 129])
         self.assertEqual(
@@ -366,6 +399,37 @@ class SteadyCavityTests(unittest.TestCase):
             self.assertGreater(change["v_at_mid_y_maximum_absolute_change"], 0.0)
         json.dumps(data, allow_nan=False)
 
+    def test_jensen_grid_study_applies_the_selected_closure_at_every_level(self):
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+            wraps=solve_cavity_steady,
+        ) as solve_level:
+            data = dispatch_calculation(
+                ROUTE,
+                {
+                    "nodes": 33,
+                    "method": "steady-newton",
+                    "wall_closure": "jensen",
+                    "tolerance": 1e-8,
+                    "include_grid_study": True,
+                },
+            )
+        self.assertEqual(data["case"]["wall_closure"], "jensen")
+        study = data["grid_study"]
+        self.assertEqual(study["wall_closure"], "jensen")
+        self.assertEqual(
+            [
+                (call.args[0].nodes, call.args[0].wall_closure)
+                for call in solve_level.call_args_list
+            ],
+            [(65, "jensen"), (129, "jensen")],
+        )
+        values = study["center_estimates"]["u_over_lid_speed"]["samples"]
+        for actual, expected in zip(values, (-0.20252538, -0.20741648, -0.20869470)):
+            self.assertAlmostEqual(actual, expected, places=7)
+
     def test_linearization_matches_local_residual_including_wall_terms(self):
         import numpy as np
         from scipy import sparse
@@ -373,17 +437,20 @@ class SteadyCavityTests(unittest.TestCase):
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase
         from rocket_propulsion.flow_benchmarks.cavity_steady import _SteadyCavity
 
-        case = CavityCase(nodes=33)
-        system = _SteadyCavity(case, sparse)
         rng = np.random.default_rng(34)
-        psi, direction = rng.normal(scale=0.02, size=(2, case.nodes - 2, case.nodes - 2))
-        _, u, v = system.residual(psi)
-        product = system.jacobian(u, v) @ direction.ravel()
-        plus, _, _ = system.residual(psi + direction)
-        minus, _, _ = system.residual(psi - direction)
-        # The residual is quadratic, so this centered difference gives its
-        # exact directional derivative up to floating-point roundoff.
-        np.testing.assert_allclose(product, ((plus - minus) / 2).ravel(), rtol=2e-11, atol=1e-8)
+        for closure in ("thom", "jensen"):
+            with self.subTest(closure=closure):
+                case = CavityCase(nodes=33, wall_closure=closure)
+                system = _SteadyCavity(case, sparse)
+                psi, direction = rng.normal(scale=0.02, size=(2, case.nodes - 2, case.nodes - 2))
+                _, u, v = system.residual(psi)
+                product = system.jacobian(u, v) @ direction.ravel()
+                plus, _, _ = system.residual(psi + direction)
+                minus, _, _ = system.residual(psi - direction)
+                # The quadratic residual makes this centered derivative exact up to roundoff.
+                np.testing.assert_allclose(
+                    product, ((plus - minus) / 2).ravel(), rtol=2e-11, atol=1e-8
+                )
 
     def test_fine_grid_converges_at_both_reynolds_limits(self):
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase

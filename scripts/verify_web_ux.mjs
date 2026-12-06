@@ -355,11 +355,14 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       form.elements.include_grid_study.click();
       form.elements.method.value = "pseudo-time";
       form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
+      form.elements.wall_closure.value = "jensen";
+      form.elements.wall_closure.dispatchEvent(new Event("input", { bubbles: true }));
     });
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
     await upload(square);
     await P.until("document.getElementById('cavity-message').textContent.includes('pseudo-time steps')");
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
+    assert.match(await evaluate(() => document.getElementById("cavity-field-note").textContent), /Wall vorticity: Jensen/);
     await upload(square.replace("$INSUNITS\n70\n4", "$INSUNITS\n70\n0"));
     await P.until("document.getElementById('cavity-message').classList.contains('error')");
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);

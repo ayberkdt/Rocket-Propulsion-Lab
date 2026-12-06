@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=2">
-    <script src="/cavity.js?v=2" defer></script>
+    <script src="/cavity.js?v=3" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -35,6 +35,13 @@
             <select name="method">
               <option value="steady-newton">Steady Newton</option>
               <option value="pseudo-time">Pseudo-time</option>
+            </select>
+          </label>
+          <label>
+            <span>Wall vorticity</span>
+            <select name="wall_closure">
+              <option value="thom">Thom</option>
+              <option value="jensen">Jensen (second order)</option>
             </select>
           </label>
           <label>

@@ -17,7 +17,7 @@ in the solver are normalized by side length `L` and lid speed `U`.
 ## Numerical verification
 
 Both methods solve the steady residual defined by centered differences and
-Thom wall vorticity. **Steady Newton**, the workbench default, eliminates
+the selected wall-vorticity closure. **Steady Newton**, the workbench default, eliminates
 interior vorticity through the discrete streamfunction equation and solves
 the resulting system with a sparse analytic Jacobian and damped Newton
 iterations. The finer grids can start from an interpolated 33-node
@@ -37,20 +37,37 @@ Tables I and II of [Ghia, Ghia and Shin](https://doi.org/10.1016/0021-9991(82)90
 The tests check the discrete identities and the published samples on two grids.
 This is numerical verification against a published reference computation.
 
-| Nodes per side | RMS error in u/U | RMS error in v/U |
-|---:|---:|---:|
-| 33 | 0.00584 | 0.00579 |
-| 65 | 0.00162 | 0.00333 |
-| 129 | 0.00233 | 0.00520 |
+### Wall vorticity
 
-The 65-node grid matched these reference samples most closely. The final
-discrete residual measures convergence on the selected grid.
+The **Wall vorticity** control selects Thom or Jensen. Thom uses the first
+interior streamfunction value. Jensen uses the first two interior values and
+cancels the cubic term in the inward-normal Taylor expansion. This gives a
+second-order wall-vorticity approximation where the wall solution is smooth.
+The moving lid enters with inward normal derivative `-1` in normalized
+coordinates. The discontinuous lid corners are excluded from the wall stencil.
+[NASA report, equation (5.6)](https://ntrs.nasa.gov/citations/20000045686)
+
+A polynomial test checks wall error independently of the cavity solution.
+Halving the mesh spacing reduces Jensen's error by a factor of four for the
+test profile. The sparse Newton Jacobian and pseudo-time residual use the
+same closure.
+
+| Re 100 nodes per side | Thom RMS u/U | Jensen RMS u/U | Thom RMS v/U | Jensen RMS v/U |
+|---:|---:|---:|---:|---:|
+| 33 | 0.00583 | 0.00440 | 0.00579 | 0.00427 |
+| 65 | 0.00162 | 0.00178 | 0.00333 | 0.00351 |
+| 129 | 0.00233 | 0.00237 | 0.00520 | 0.00522 |
+
+The comparison uses the same ten Ghia samples and a steady residual limit
+of `1e-8`. Jensen gives the closest match on the 33-node grid. Thom gives
+the closest match on the two finer grids and is the default.
 
 ### Three-grid refinement study
 
 Select **Compare three grids** to solve the same cavity at 33, 65 and 129
 nodes per axis with Steady Newton and a vorticity residual limit of `1e-8`.
-Successive spacings are halved. The study reports each grid's spacing and
+All three levels use the selected wall-vorticity closure. Successive spacings
+are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
@@ -66,7 +83,7 @@ or within numerical roundoff, the study reports the samples and trend.
 
 The reported uncertainty applies to the sampled center quantities. It
 describes mesh sensitivity of this discrete model and assumes that the
-resolved refinement trend continues. At Re 100, the observed fine-grid GCI
+resolved refinement trend continues. At Re 100 with Thom, the observed fine-grid GCI
 is about 0.276% for the horizontal center velocity and 0.314% for the vertical
 center velocity. The centerline changes provide a separate check away from
 the center.
@@ -141,8 +158,9 @@ drawing coordinates.
 ## HTTP API
 
 Send a JSON object to `POST /api/v1/verification/cavity`. Optional controls
-are `reynolds`, `nodes`, `tolerance`, `max_steps`, and `method`. Requests
-with no `method` use `pseudo-time` with a 60,000-step default budget. Set
+are `reynolds`, `nodes`, `tolerance`, `max_steps`, `method` and
+`wall_closure`. The wall closure accepts `thom` (default) or `jensen`.
+Requests with no `method` use `pseudo-time` with a 60,000-step default budget. Set
 `method` to `steady-newton` for a 50-iteration default budget. The
 `diagnostics.method` field identifies the solver. `pseudo_time` records
 the final grid's pseudo-time for that method and is null for Steady Newton.

@@ -8,8 +8,9 @@ velocities are set to zero and corner vorticity is outside the stencil.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -17,11 +18,17 @@ from numpy.typing import NDArray
 from rocket_propulsion.core.errors import ConvergenceError, InputError
 
 FloatGrid = NDArray[np.float64]
+WallClosure = Literal["thom", "jensen"]
 GRID_NODES = (33, 65, 129)
 REYNOLDS_RANGE = (25.0, 400.0)
 RESIDUAL_RANGE = (1e-8, 1e-3)
 MAX_STEPS = 60_000
 _INTERIOR = np.s_[1:-1, 1:-1]
+# Contributions of the first and second interior streamfunction values and inward wall velocity.
+_WALL_STENCILS: dict[WallClosure, tuple[float, float, float]] = {
+    "thom": (-2.0, 0.0, 2.0),
+    "jensen": (-4.0, 0.5, 3.0),
+}
 
 
 @dataclass(frozen=True)
@@ -30,6 +37,7 @@ class CavityCase:
     nodes: int = 65
     tolerance: float = 1e-5
     max_steps: int = MAX_STEPS
+    wall_closure: WallClosure = "thom"
 
     def __post_init__(self) -> None:
         for field, bounds in (("reynolds", REYNOLDS_RANGE), ("tolerance", RESIDUAL_RANGE)):
@@ -48,6 +56,8 @@ class CavityCase:
             raise InputError(
                 f"max_steps must be an integer from 1 to {MAX_STEPS}.", field="max_steps"
             )
+        if self.wall_closure not in ("thom", "jensen"):
+            raise InputError("wall_closure must be thom or jensen.", field="wall_closure")
 
 
 @dataclass(frozen=True)
@@ -95,6 +105,10 @@ class _CavityOperator:
         self.h = 1.0 / (n - 1)
         self.inverse_h2 = (n - 1) ** 2
         self.inverse_two_h = 0.5 * (n - 1)
+        near, far, lid = _WALL_STENCILS[case.wall_closure]
+        self.wall_near = near * self.inverse_h2
+        self.wall_far = far * self.inverse_h2
+        self.lid_vorticity = -lid / self.h
         eigenvalues = (
             4.0 * self.inverse_h2 * np.sin(np.pi * np.arange(1, n - 1) / (2.0 * (n - 1))) ** 2
         )
@@ -138,12 +152,13 @@ class _CavityOperator:
         psi = self.psi
         omega = self.omega
         omega[_INTERIOR] = interior
-        # Thom's no-slip boundary closure, including the moving top wall.
-        wall_scale = -2.0 * self.inverse_h2
-        omega[0, 1:-1] = wall_scale * psi[1, 1:-1]
-        omega[-1, 1:-1] = wall_scale * psi[-2, 1:-1] - 2.0 / self.h
-        omega[1:-1, 0] = wall_scale * psi[1:-1, 1]
-        omega[1:-1, -1] = wall_scale * psi[1:-1, -2]
+        # The streamfunction is zero on every wall. At the lid, its inward
+        # derivative is minus the normalized lid speed.
+        near, far = self.wall_near, self.wall_far
+        omega[0, 1:-1] = near * psi[1, 1:-1] + far * psi[2, 1:-1]
+        omega[-1, 1:-1] = near * psi[-2, 1:-1] + far * psi[-3, 1:-1] + self.lid_vorticity
+        omega[1:-1, 0] = near * psi[1:-1, 1] + far * psi[1:-1, 2]
+        omega[1:-1, -1] = near * psi[1:-1, -2] + far * psi[1:-1, -3]
         u, v = self.velocity()
         dx, dy = self.differences(omega)
         return self.laplacian(omega) / self.reynolds - (u * dx + v * dy), u, v
@@ -224,7 +239,9 @@ def solve_cavity(case: CavityCase | None = None) -> CavityResult:
         case = CavityCase()
     if case.nodes == 129 and case.max_steps >= 8192:
         coarse_side = 33
-        coarse_case = CavityCase(case.reynolds, coarse_side, 1e-3, case.max_steps // 2)
+        coarse_case = replace(
+            case, nodes=coarse_side, tolerance=1e-3, max_steps=case.max_steps // 2
+        )
         coarse = _iterate(coarse_case, np.zeros((coarse_side - 2, coarse_side - 2)))
         interior = _interpolate_interior(coarse.vorticity, case.nodes)
         return _iterate(case, interior, coarse.diagnostics.steps)

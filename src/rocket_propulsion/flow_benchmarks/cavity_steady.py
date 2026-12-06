@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from importlib import import_module
 from math import isfinite
 from types import ModuleType
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableError
 
@@ -36,22 +38,25 @@ class _SteadyCavity:
             second, identity, format="csr"
         )
 
-        # Eliminate interior vorticity with omega = -laplace(psi). The wall
-        # vorticity derivative is -2/h² times the adjacent interior psi.
-        # At a corner-adjacent interior node both wall contributions apply.
-        left, right, bottom, top = np.zeros((4, n, n))
-        left[:, 0] = right[:, -1] = bottom[0, :] = top[-1, :] = 1.0
-        wall = -2.0 / h**2
-        self.omega_dx = -self.dx @ laplace + sparse.diags(
-            (right - left).ravel() * wall / (2 * h), format="csr"
-        )
-        self.omega_dy = -self.dy @ laplace + sparse.diags(
-            (top - bottom).ravel() * wall / (2 * h), format="csr"
-        )
-        self.diffusion = (
-            -laplace @ laplace
-            + sparse.diags((left + right + bottom + top).ravel() * wall / h**2, format="csr")
-        ) / case.reynolds
+        # Eliminate interior vorticity with omega = -laplace(psi). Add the
+        # wall derivative in the adjacent rows of the vorticity operators.
+        indices = np.arange(n * n, dtype=np.intp).reshape(n, n)
+
+        def wall_matrix(near: NDArray[np.intp], far: NDArray[np.intp]) -> Any:
+            coefficients = np.repeat((self.operator.wall_near, self.operator.wall_far), near.size)
+            rows = np.concatenate((near, near))
+            columns = np.concatenate((near, far))
+            matrix = sparse.csr_matrix((coefficients, (rows, columns)), shape=laplace.shape)
+            matrix.eliminate_zeros()
+            return matrix
+
+        left = wall_matrix(indices[:, 0], indices[:, 1])
+        right = wall_matrix(indices[:, -1], indices[:, -2])
+        bottom = wall_matrix(indices[0, :], indices[1, :])
+        top = wall_matrix(indices[-1, :], indices[-2, :])
+        self.omega_dx = -self.dx @ laplace + (right - left) / (2 * h)
+        self.omega_dy = -self.dy @ laplace + (top - bottom) / (2 * h)
+        self.diffusion = (-laplace @ laplace + (left + right + bottom + top) / h**2) / case.reynolds
 
     def residual(self, psi: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
         state = self.operator
@@ -140,7 +145,7 @@ def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
             "Steady Newton requires SciPy. Install the cavity-cfd package extra or choose pseudo-time."
         ) from error
     if case.nodes > GRID_NODES[0] and case.max_steps >= 16:
-        coarse = CavityCase(case.reynolds, GRID_NODES[0], 1e-3, case.max_steps // 2)
+        coarse = replace(case, nodes=GRID_NODES[0], tolerance=1e-3, max_steps=case.max_steps // 2)
         coarse_result = _solve_grid(
             coarse, np.zeros((coarse.nodes - 2, coarse.nodes - 2)), sparse, linear
         )
