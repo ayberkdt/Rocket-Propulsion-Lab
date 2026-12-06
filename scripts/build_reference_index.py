@@ -2,7 +2,7 @@
 
 Writes ``src/rocket_propulsion/web/references.json``: ``{label: {"key", "text", "url"}}`` for
 each label in the API route metadata that matches an entry, plus the list of labels that do
-not match any entry. The workbench's "Model & sources" panel reads it, so a label shows its
+not match any entry. The workbench's "About this model" panel reads it, so a label shows its
 full citation and link instead of a bare short name.
 
 Matching, in order: the label equals an entry's bold key; the label occurs in the entry text;

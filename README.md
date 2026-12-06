@@ -24,10 +24,7 @@ The workbench opens at [127.0.0.1:8765](http://127.0.0.1:8765) by default.
 Use `--port` to choose a specific port.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/workbench-overview-dark.png">
-    <img src="docs/media/workbench-overview-light.png" width="800" alt="Workbench overview: a 3D Rao nozzle in vacuum with its plume, vacuum thrust and Isp, and calculators grouped by discipline">
-  </picture>
+  <img src="docs/media/workbench-overview.png" width="800" alt="Workbench overview: a 3D Rao nozzle in vacuum with its plume, vacuum thrust and Isp, and calculators grouped by discipline">
 </p>
 
 ### Try it in Python
@@ -44,20 +41,22 @@ same calculation at `POST /api/v1/isentropic`. [API reference](docs/API.md)
 
 ## See the flow
 
-The nozzle calculators draw the case you solved in 3D. The contour, local Mach number and
-temperature come from the same API result as the numbers, the pressure regime is the
-calculator's verdict, and the plume shape and separation line come from a
-Summerfield-criterion model. Walls and particle speed are schematic. The legend in each
-view separates computed, modelled and schematic layers.
+The nozzle calculators draw the case in 3D while you type. Mach number, pressure and
+temperature along the nozzle, the throat and exit state, the pressure regime and the
+separation point come from the same quasi-1D isentropic model as the API; the tests check
+that both agree. Jet angle, shock-cell length and the Mach disk come from plume models.
+Walls and particle speed are schematic. The Model button in each view lists which layer
+is which.
 
 <p align="center">
   <img src="docs/media/anim-nozzle-flow.webp" width="800" alt="Animated 3D cutaway of an area-ratio-20 nozzle at sea level: tracers coloured by local Mach number accelerate through the throat; the overexpanded jet separates from the wall">
 </p>
 
-In the C-D nozzle calculator the view sits under the result and rebuilds on every solve:
+In the C-D nozzle calculator the view sits next to the inputs. Labels on the nozzle show the
+chamber, throat and exit values, and the card above names what forms at this back pressure:
 
 <p align="center">
-  <img src="docs/media/workbench-nozzle-3d.png" width="800" alt="C-D nozzle calculator: chamber and geometry inputs, total thrust 106,030 N with exit Mach 3.84 and Isp 263.9 s, and below it the 3D flow view of the same case with its computed, modelled and schematic legend">
+  <img src="docs/media/workbench-nozzle-3d.png" width="800" alt="C-D nozzle calculator: chamber and geometry inputs beside the 3D flow view, which labels the chamber, throat (M = 1, 3.92 MPa, 41.0 kg/s) and exit (Mach 3.84) and reports that the flow separates at area ratio 17.2; below it, total thrust 106,030 N and Isp 263.9 s">
 </p>
 
 The off-design pane shows the plume at the back pressure you set. Below, the same nozzle
@@ -67,10 +66,10 @@ The off-design pane shows the plume at the back pressure you set. Below, the sam
   <img src="docs/media/scene-plume-altitudes.png" width="800" alt="Three 3D plume views of one nozzle: at sea level the overexpanded jet separates and shows shock diamonds (pe/pa 0.33); at 26.5 kPa it is slightly underexpanded (pe/pa 1.25); in vacuum the plume fans out wide">
 </p>
 
-| 3D Library | Model & sources |
+| Off-design and altitude | About this model |
 | --- | --- |
-| <img src="docs/media/workbench-library.png" width="390" alt="3D Library view with a nozzle-flow scene and cards for twelve rocket scenes in four groups"> | <img src="docs/media/workbench-sources.png" width="390" alt="Off-design nozzle form with the Model and sources panel open, listing assumptions, the validity range and linked references"> |
-| Twelve explainer scenes (engines and cycles, parts, tanks, solid motors, advanced nozzles, vehicles, propellants), built with three.js. They are schematic, not computed. | Every result lists its model, assumptions, validity range and sources. References link to their entry in [docs/REFERENCES.md](docs/REFERENCES.md). |
+| <img src="docs/media/workbench-off-design.png" width="390" alt="Off-design nozzle pane: back-pressure inputs beside the 3D plume of the same nozzle, with the regime card and the plume results"> | <img src="docs/media/workbench-sources.png" width="390" alt="Off-design nozzle form with the About this model panel open: the method note, assumptions, the validity range and linked references"> |
+| The plume at the back pressure you set: separation and shock cells at sea level, an expansion fan in near-vacuum. | Every form keeps its method note, assumptions, validity range and sources in one panel. References link to their entry in [docs/REFERENCES.md](docs/REFERENCES.md). |
 
 3D views need WebGL 2. Without it the workbench keeps the 2D charts and says why.
 

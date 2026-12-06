@@ -6,11 +6,13 @@
    regen stations) instead of solving again; the host keeps the last solved case (the form fields at
    solve time plus the API result) and posts it as {params, result}.
      · lazy: the iframe (and three.js) loads only when the frame first becomes visible
-     · driven by results: after every solve of data-scene-form the case is posted to the scene
+     · live: every input in data-scene-form is posted to the scene (40 ms after the last keystroke),
+       and the solver's regime verdict after every solve
      · paused while scrolled out or in a hidden view/tab (the scene draws nothing then)
      · no WebGL 2: no iframe; a [data-scene-fallback] sibling (2D view) stays and one line says why */
 
-const SCENE_FIELDS = ["area_ratio", "gamma", "throat_area_m2", "chamber_pressure_pa", "ambient_pressure_pa"];
+const SCENE_FIELDS = ["area_ratio", "gamma", "throat_area_m2", "chamber_pressure_pa", "chamber_temperature_k",
+  "gas_constant_j_kg_k", "ambient_pressure_pa"];
 
 const webgl2 = (() => {
   try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; }
@@ -93,7 +95,22 @@ function mount(figure) {
       frame.removeAttribute("aria-busy");
     }
   });
-  // Re-solve → rebuild the scene for the new case (no reload of three.js).
+  const sendCurrent = () => {
+    if (!ready) return;   // still loading: the ready handler sends the latest case
+    const current = JSON.stringify(params());
+    if (current === loaded) return;
+    loaded = current;
+    post({ type: "rpl-scene-params", params: params() });
+  };
+  // Live: the scene follows the inputs as they are typed (it computes the flow itself).
+  let typing = 0;
+  // A new input makes the last solver verdict stale until the next solve.
+  if (form && !fromResult) form.addEventListener("input", () => {
+    solverRegime = null;
+    clearTimeout(typing);
+    typing = setTimeout(sendCurrent, 40);
+  });
+  // After a solve: the solver's own regime verdict joins the case (no reload of three.js).
   form?.addEventListener("calculated", (event) => {
     if (fromResult) {
       solved = { params: paramsFromForm(form, true), result: event.detail };
@@ -102,9 +119,7 @@ function mount(figure) {
     }
     const regime = event.detail?.pressure_regime ?? event.detail?.regime;
     solverRegime = typeof regime === "string" ? regime : null;
-    if (!ready) return;   // still loading: the ready handler sends the latest case
-    loaded = JSON.stringify(params());
-    post({ type: "rpl-scene-params", params: params() });
+    sendCurrent();
   });
 }
 

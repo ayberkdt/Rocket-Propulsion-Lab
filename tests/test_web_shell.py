@@ -152,16 +152,18 @@ class VendoredPresetTests(unittest.TestCase):
             with self.subTest(icon=icon):
                 self.assertIn(f'<symbol id="{icon}"', sprite)
 
-    def test_default_palettes_exist_with_six_data_series(self) -> None:
-        css = (VENDOR / "palette-library.css").read_text(encoding="utf-8")
+    def test_the_one_theme_is_dark_with_six_data_series(self) -> None:
+        html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
+        palette = re.search(r'<html[^>]*data-palette="([\w-]+)"', html).group(1)
+        self.assertEqual(palette, "obsidian-champagne")
+        self.assertIn('data-mode="dark"', re.search(r"<html[^>]*>", html).group(0))
         palettes = {item["id"]: item for item in
                     json.loads((VENDOR / "palettes.json").read_text(encoding="utf-8"))["palettes"]}
-        for palette, dark in (("cerulean-vermilion", False), ("midnight-tangerine", True),
-                              ("wada-salvia-indigo", False), ("wada-salvia-indigo-dark", True)):
-            with self.subTest(palette=palette):
-                self.assertEqual(palettes[palette]["dark"], dark)
-                block = css.split(f'[data-palette="{palette}"] {{', 1)[1].split("}", 1)[0]
-                self.assertIn("--color-data-6", block)
+        self.assertTrue(palettes[palette]["dark"])
+        css = (VENDOR / "palette-library.css").read_text(encoding="utf-8")
+        block = css.split(f'[data-palette="{palette}"] {{', 1)[1].split("}", 1)[0]
+        self.assertIn("--color-data-6", block)
+        self.assertNotIn("theme-picker", html)
 
 
 class LauncherTests(unittest.TestCase):

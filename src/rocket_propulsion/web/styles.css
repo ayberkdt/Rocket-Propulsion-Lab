@@ -1,7 +1,8 @@
 /* Rocket Propulsion Lab — workbench shell.
-   Colours come from Sunumatik palette tokens (vendor/sunumatik/palette-library.css,
-   <html data-palette>); grafikler chart-theme.css, tablolar table-presets.css, sekmeler
-   builds on pano-odak.css. Budget: 6 type sizes · 2 button styles · 1 accent · 4 radii. */
+   One theme: obsidian-champagne (near-black canvas, champagne gold accent) from the Sunumatik
+   palette tokens (vendor/sunumatik/palette-library.css, fixed on <html data-palette>); charts
+   chart-theme.css, tables table-presets.css, tabs pano-odak.css.
+   Budget: 6 type sizes · 2 button styles · 1 accent (gold) · 4 radii. */
 
 @font-face {
   font-family: "RPL Sans";
@@ -66,15 +67,7 @@
   --chart-reference: color-mix(in srgb, var(--color-muted) 50%, var(--color-surface));
 }
 
-  /* group identity colours: the palette's categorical data series (distinct in every theme) */
-[data-group="akis"] { --group: var(--color-data-1); }
-[data-group="termo"] { --group: var(--color-data-2); }
-[data-group="yanma"] { --group: var(--color-data-6); }
-[data-group="nozul"] { --group: var(--color-data-5); }
-[data-group="gorev"] { --group: var(--color-data-4); }
-[data-group="gecici"] { --group: var(--color-data-3); }
-[data-group="aero"] { --group: var(--color-data-1); }
-[data-group="genel"] { --group: var(--color-accent); }
+/* every group uses the gold accent: identity comes from names and icons, not hue */
 
 *,
 *::before,
@@ -97,6 +90,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 code { font-family: var(--font-mono); font-size: 0.92em; }
 :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .skip-link {
   position: absolute;
   left: var(--space-4);
@@ -176,15 +177,6 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
 .status-pill[data-state="bad"] { color: var(--tone-bad); }
 .status-pill[data-state="bad"] i { background: var(--tone-bad); }
 
-.theme-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-muted);
-  font-size: var(--fs-sm);
-}
-.theme-picker select { max-width: 15rem; }
-
 .nav-toggle { display: none; }
 
 .side-nav {
@@ -221,11 +213,12 @@ code { font-family: var(--font-mono); font-size: 0.92em; }
   font-size: var(--fs-md);
   text-decoration: none;
 }
-.nav-link .icon { color: var(--group); }
-.nav-group-title { color: var(--group); }
-.nav-link:hover { background: color-mix(in srgb, var(--group) 10%, transparent); }
+.nav-link .icon { color: color-mix(in srgb, var(--color-accent) 78%, var(--color-muted)); }
+.nav-group-title { color: color-mix(in srgb, var(--color-accent) 70%, var(--color-muted)); }
+.nav-link:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+.nav-link[aria-current="page"] .icon { color: var(--color-accent); }
 .nav-link[aria-current="page"] {
-  background: color-mix(in srgb, var(--group) 16%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
   border-left-color: var(--group);
   font-weight: 650;
 }
@@ -253,23 +246,19 @@ main:focus,
 .module-heading {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-6);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
-.view > .module-heading {
-  padding: var(--space-6);
-  border: 1px solid color-mix(in srgb, var(--group) 30%, var(--color-rule));
-  border-radius: var(--radius-md);
-  background: linear-gradient(115deg, color-mix(in srgb, var(--group) 18%, var(--color-surface)), var(--color-surface) 62%);
-}
-.view > .module-heading .eyebrow { color: var(--group); }
+.view > .module-heading .eyebrow { color: var(--color-accent); }
 .module-icon {
-  width: 48px;
-  height: 48px;
-  padding: 10px;
-  border-radius: var(--radius-md);
-  background: var(--group);
-  color: var(--color-surface);
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-rule));
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
 }
 .eyebrow {
   margin: 0 0 var(--space-1);
@@ -287,10 +276,10 @@ main:focus,
   letter-spacing: -0.01em;
 }
 .module-lede {
-  max-width: 72ch;
-  margin: var(--space-2) 0 0;
+  max-width: 80ch;
+  margin: var(--space-1) 0 0;
   color: var(--color-muted);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
 }
 
 /* alt hesaplar: segmentli sekme (shell.mjs kurar) */
@@ -833,10 +822,7 @@ details[open] > summary::before { content: "−"; }
     cursor: pointer;
   }
   .topbar-tools { width: 100%; justify-content: space-between; margin-left: 0; }
-  .theme-picker > span { display: none; }   /* the select keeps its aria-label */
-  .theme-picker select { max-width: 11rem; }
   .topbar-tools { flex-wrap: wrap; row-gap: var(--space-2); }
-  .theme-picker select { min-width: 9.5rem; }   /* never cut "Match system" */
   .side-nav {
     position: static;
     display: none;
@@ -878,13 +864,15 @@ details[open] > summary::before { content: "−"; }
 .workbench > .chart-grid { margin-top: var(--space-2); }
 .catalog-chart { margin-bottom: var(--space-6); }
 
-/* Model & sources (app.js renderSources): API meta under each form */
+/* About this model (app.js renderSources): the form's method note and the API meta under each form */
 .model-sources { margin-top: var(--space-3); border-top: 1px solid var(--color-rule); padding-top: var(--space-2); font-size: var(--fs-sm); }
 .model-sources summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
 .model-sources summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .model-sources h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-sm); color: var(--color-muted); }
 .model-sources ul { margin: 0; padding-left: var(--space-4); display: grid; gap: var(--space-1); }
 .model-sources a { color: var(--color-ink); overflow-wrap: anywhere; }
+.model-about { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+.model-about:empty { display: none; }
 .model-name { margin: 0; font-weight: 600; }
 .model-note { margin: var(--space-2) 0 0; color: var(--color-muted); }
 
@@ -897,7 +885,7 @@ details[open] > summary::before { content: "−"; }
   margin-top: var(--space-2);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #07090e;
+  background: #0f1013;
 }
 .scene-frame[hidden] { display: none; }
 .scene-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -911,52 +899,27 @@ details[open] > summary::before { content: "−"; }
   font-size: var(--fs-sm);
   pointer-events: none;
 }
-.scene-frame:has(iframe)[aria-busy="true"]::after { background: #07090e; }
+.scene-frame:has(iframe)[aria-busy="true"]::after { background: #0f1013; }
 .scene-note { margin: 0; padding: var(--space-3); color: var(--color-muted); font-size: var(--fs-sm); }
 .scene-figure svg[hidden] { display: none; }
 
-/* top bar: the 3D Library sits outside the seven module groups */
-.topbar-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--color-ink);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
+/* live stage (nozzle views): form | 3D view of the inputs with the solved numbers right under it,
+   so the view reacts in sight of the field being edited and no column runs empty */
+.workbench--stage { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); }
+.stage { display: grid; gap: var(--space-4); min-width: 0; }
+.stage-figure { margin: 0; }
+/* no min-height: with aspect-ratio it would force a minimum width and overflow narrow columns */
+.stage-figure .scene-frame { margin-top: 0; aspect-ratio: 16 / 9; min-height: 0; border: 1px solid var(--color-rule); }
+.stage .results-panel { gap: var(--space-3); padding: var(--space-4) var(--space-6); }
+.stage .result-group dl { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); column-gap: var(--space-6); }
+/* the 3D view needs width: below 860 px of main area the form goes above it (same container as .workbench) */
+@container (max-width: 860px) {
+  .workbench--stage { grid-template-columns: minmax(0, 1fr); }
+  .stage-figure .scene-frame { aspect-ratio: 4 / 3; }
 }
-.topbar-link:hover { background: var(--surface-sunken); }
-.topbar-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-
-/* 3D Library: one viewer, cards in four groups */
-.library-viewer { margin: 0 0 var(--space-6); }
-.library-frame { aspect-ratio: auto; height: min(78vh, 760px); min-height: 420px; }
-.library-viewer figcaption { margin-top: var(--space-2); color: var(--color-muted); font-size: var(--fs-sm); }
-.library-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
-.library-group h3 { margin: 0 0 var(--space-2); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); }
-.library-group ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.library-card {
-  display: grid;
-  gap: var(--space-1);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-3);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+@media (max-width: 520px) {
+  .stage-figure .scene-frame { aspect-ratio: 1 / 1; }   /* room for the regime card, scale and buttons */
 }
-.library-card small { color: var(--color-muted); font-size: var(--fs-sm); line-height: 1.35; }
-.library-card:hover { border-color: var(--color-muted); }
-.library-card[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: inset 3px 0 0 var(--color-accent); }
-.library-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.library-credit { margin-top: var(--space-6); color: var(--color-muted); font-size: var(--fs-sm); }
 
 /* overview: live nozzle field + key numbers */
 .hero-panel {
@@ -977,10 +940,7 @@ details[open] > summary::before { content: "−"; }
 .hero-kpis > div { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--surface-sunken); }
 .hero-kpis dt { color: var(--color-muted); font-size: var(--fs-sm); font-weight: 600; }
 .hero-kpis dd { margin: var(--space-1) 0 0; font: 500 var(--fs-xl) / 1.2 var(--font-mono); overflow-wrap: anywhere; }
-.hero-kpis > div:nth-child(1) dd { color: var(--color-data-1); }
-.hero-kpis > div:nth-child(2) dd { color: var(--color-data-2); }
-.hero-kpis > div:nth-child(3) dd { color: var(--color-data-4); }
-.hero-kpis > div:nth-child(4) dd { color: var(--color-data-5); }
+/* headline numbers in ink: they are not data series, and gold stays for the action */
 
 .group-card { border-top: 4px solid var(--group); }
 .group-card h3 { color: var(--group); }

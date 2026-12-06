@@ -982,12 +982,16 @@ async function renderSources(form, meta) {
   if (!panel) {
     panel = document.createElement("details");
     panel.className = "model-sources";
-    panel.append(Object.assign(document.createElement("summary"), { textContent: "Model & sources" }));
-    panel.append(document.createElement("div"));
+    panel.append(Object.assign(document.createElement("summary"), { textContent: "About this model" }));
+    // The form's static method note moves in here: the form keeps inputs, the action and status only.
+    // Notes with an id are live status lines and stay where they are.
+    const about = Object.assign(document.createElement("div"), { className: "model-about" });
+    about.append(...form.querySelectorAll(":scope > p.form-note:not([id])"));
+    panel.append(about, Object.assign(document.createElement("div"), { className: "model-body" }));
     form.append(panel);
   }
   const index = await loadReferenceIndex();
-  const body = panel.querySelector("div");
+  const body = panel.querySelector(":scope > .model-body");
   const section = (title, items) => {
     if (!items.length) return [];
     const list = document.createElement("ul");

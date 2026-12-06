@@ -108,28 +108,29 @@ const sceneReady = (selector) => `(() => { const d = document.querySelector(${JS
 const SCENE = "/scenes/nozzle-flow.html?export=1&t=2";
 
 const SHOTS = {
-  "workbench-overview-dark": async (P) => {
-    await P.open("/?palette=midnight-tangerine#genel-bakis", 1440, 900);
+  "workbench-overview": async (P) => {
+    await P.open("/#genel-bakis", 1440, 900);
     await P.until(`${sceneReady(".hero-figure iframe")} && document.getElementById('hero-thrust').textContent !== '—'`);
-    await sleep(1500);
-  },
-  "workbench-overview-light": async (P) => {
-    await P.open("/?palette=cerulean-vermilion#genel-bakis", 1440, 900);
-    await P.until(`${sceneReady(".hero-figure iframe")} && document.getElementById('hero-thrust').textContent !== '—'`);
+    // two frames before the capture, or it can mix stale tiles (the shell drawn twice)
+    await P.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
     await sleep(1500);
   },
   "workbench-nozzle-3d": async (P) => {
-    await P.open("/?palette=midnight-tangerine#nozzle", 1440, 1640);
-    await P.until(sceneReady('[data-scene-form="nozzle-form"] iframe'));
+    await P.open("/#nozzle", 1440, 1000);
+    await P.until(`${sceneReady('[data-scene-form="nozzle-form"] iframe')} && document.querySelector('#nozzle .results-panel')?.dataset.stale === 'false'`);
     await sleep(1500);
   },
-  "workbench-library": async (P) => {
-    await P.open("/?palette=midnight-tangerine#library", 1440, 1500);
-    await P.until("document.querySelector('.library-frame iframe')?.contentDocument?.querySelector('canvas') && !document.querySelector('.library-frame').hasAttribute('aria-busy')");
-    await sleep(4000);
+  "workbench-off-design": async (P) => {
+    await P.open("/#nozzle", 1440, 1000);
+    await P.until(sceneReady('[data-scene-form="nozzle-form"] iframe'));
+    await P.evaluate(`(() => {
+      [...document.querySelectorAll('#nozzle .pane-tabs [role=tab]')].find((tab) => tab.textContent.includes('Off-design')).click();
+      return true; })()`);
+    await P.until(sceneReady('[data-scene-form="off-design-nozzle-form"] iframe'), 180000);
+    await sleep(1500);
   },
   "workbench-sources": async (P) => {
-    await P.open("/?palette=cerulean-vermilion#nozzle", 1440, 1100);
+    await P.open("/#nozzle", 1440, 1100);
     await P.until("document.querySelector('#nozzle-form > .model-sources')");
     await P.evaluate(`(() => {
       [...document.querySelectorAll('#nozzle .pane-tabs [role=tab]')].find((tab) => tab.textContent.includes('Off-design')).click();

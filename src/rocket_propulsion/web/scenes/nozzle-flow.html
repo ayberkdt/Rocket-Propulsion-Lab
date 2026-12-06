@@ -5,27 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>3D nozzle flow · Rocket Propulsion Lab</title>
     <script type="importmap">{ "imports": { "three": "../vendor/sunumatik/presets/moon_advanced/vendor/three.module.min.js" } }</script>
-    <link rel="stylesheet" href="./scene.css" />
+    <link rel="stylesheet" href="./scene.css?v=3" />
   </head>
   <body>
     <main class="scene" id="scene" aria-busy="true" aria-label="3D nozzle flow for this case">
-      <div class="scene-card scene-legend">
-        <p class="scene-title">3D flow · this case</p>
-        <p class="scene-readout" id="readout" aria-live="polite">Building the flow…</p>
-        <dl class="scene-sources">
-          <div><dt>Computed</dt><dd>contour, local Mach and temperature (<code>/api/v1/nozzle-contour</code>); pressure regime from the calculator</dd></div>
-          <div><dt>Modelled</dt><dd>plume shape and separation line (Summerfield criterion) from this case's p<sub>c</sub>, p<sub>a</sub>, γ</dd></div>
-          <div><dt>Schematic</dt><dd>wall cutaway, particle speed (time-compressed), plume colours</dd></div>
-        </dl>
-        <p class="scene-sources-short"><b>Computed</b> contour, Mach, T, regime · <b>Modelled</b> plume · <b>Schematic</b> walls, particle speed</p>
+      <ul class="scene-labels" id="labels" aria-label="Flow values on the nozzle"></ul>
+      <svg class="scene-leaders" id="leaders" aria-hidden="true"></svg>
+      <div class="scene-card scene-regime" id="regime" data-tone="neutral" aria-live="polite">
+        <p class="regime-title" id="regime-title">Building the flow…</p>
+        <p class="regime-detail" id="regime-detail"></p>
       </div>
       <div class="scene-card scene-scale" aria-label="Colour: local Mach number, log scale">
         <span>Local Mach</span>
         <div class="scale-bar" id="scale-bar"></div>
         <div class="scale-ticks" id="scale-ticks"></div>
       </div>
-      <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause flow</button>
+      <div class="scene-card scene-sources-card" id="sources" hidden>
+        <dl class="scene-sources">
+          <div><dt>Computed</dt><dd>Mach, p and T along the nozzle, throat and exit state, regime and separation point from this case's p₀, T₀, ε, γ, R and pₐ (quasi-1D isentropic flow; separation where the wall pressure falls to 0.4 pₐ)</dd></div>
+          <div><dt>Modelled</dt><dd>jet boundary angle, shock-cell length (Pack), Mach disk (Ashkenas–Sherman, Addy)</dd></div>
+          <div><dt>Schematic</dt><dd>walls and plumbing, sonic-line curvature, particle speed (time-compressed), plume colours</dd></div>
+        </dl>
+      </div>
+      <div class="scene-actions">
+        <button class="scene-button" id="model" type="button" aria-expanded="false" aria-controls="sources">Model</button>
+        <button class="scene-button" id="pause" type="button" aria-pressed="false">Pause flow</button>
+      </div>
     </main>
-    <script type="module" src="./nozzle-flow.mjs"></script>
+    <script type="module" src="./nozzle-flow.mjs?v=4"></script>
   </body>
 </html>

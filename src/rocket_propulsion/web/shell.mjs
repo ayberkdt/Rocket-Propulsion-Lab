@@ -1,25 +1,17 @@
-/* Application shell: view routing, sub-calculator and chart tabs, theme,
+/* Application shell: view routing, sub-calculator and chart tabs,
    solver status and re-solve on field change. Calculation and drawing stay in
    app.js; this module only arranges the presentation and resubmits forms.
 
    Sunumatik presets (vendor/sunumatik, provenance: PROVENANCE.json):
      · pano-odak.mjs — click/keyboard behaviour of role=tab tabs (odakKur)
-     · palettes.json + palette-library.css — theme picker
-   3D figures (figure[data-scene]) are mounted by scenes/host.mjs, the 3D Library by scenes/library.mjs. */
+     · palette-library.css — the one theme (obsidian-champagne: black and gold), set on <html>
+   3D figures (figure[data-scene]) are mounted by scenes/host.mjs. */
 
 import { odakKur } from "/vendor/sunumatik/pano-odak.mjs";
 import { mountScenes } from "/scenes/host.mjs";
-import { mountLibrary } from "/scenes/library.mjs";
 
-const STORAGE = { palette: "rplab.palette", view: "rplab.view" };
+const STORAGE = { view: "rplab.view" };
 const DEFAULT_VIEW = "genel-bakis";
-const AUTO_PALETTES = { light: "cerulean-vermilion", dark: "midnight-tangerine" };
-// Live palettes with six data series that pass datawiz palet_denetimi with 0 errors.
-const RECOMMENDED = [
-  "cerulean-vermilion", "midnight-tangerine",
-  "royal-saffron", "heliograph",
-  "wada-salvia-indigo", "wada-salvia-indigo-dark",
-];
 
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -121,72 +113,6 @@ navToggle.addEventListener("click", () => {
   navToggle.setAttribute("aria-expanded", String(open));
 });
 
-/* ── tema ──────────────────────────────────────────────────────────── */
-
-const themeSelect = document.getElementById("theme-select");
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-let paletteModes = new Map();
-
-function applyPalette(choice) {
-  const id = choice === "auto" || !choice
-    ? AUTO_PALETTES[systemDark.matches ? "dark" : "light"]
-    : choice;
-  const dark = paletteModes.has(id) ? paletteModes.get(id) : id.endsWith("-dark");
-  document.documentElement.dataset.palette = id;
-  document.documentElement.dataset.mode = dark ? "dark" : "light";
-}
-
-function option(value, label) {
-  const element = document.createElement("option");
-  element.value = value;
-  element.textContent = label;
-  return element;
-}
-
-function group(label, items) {
-  const element = document.createElement("optgroup");
-  element.label = label;
-  element.append(...items);
-  return element;
-}
-
-async function buildThemePicker() {
-// ?palette=<id> (same contract as the Sunumatik page shell) applies without changing the saved preference.
-  const stored = new URLSearchParams(location.search).get("palette") || storage.get(STORAGE.palette) || "auto";
-  themeSelect.append(option("auto", "Match system"));
-  try {
-    const response = await fetch("/vendor/sunumatik/palettes.json");
-    const { palettes } = await response.json();
-    paletteModes = new Map(palettes.map((palette) => [palette.id, palette.dark]));
-    const byId = new Map(palettes.map((palette) => [palette.id, palette]));
-    const label = (palette) => `${palette.name}${palette.dark && !/dark/i.test(palette.name) ? " — dark" : ""}`;
-    const recommended = RECOMMENDED.filter((id) => byId.has(id)).map((id) => option(id, label(byId.get(id))));
-    const rest = palettes.filter((palette) => !RECOMMENDED.includes(palette.id))
-      .sort((a, b) => a.name.localeCompare(b.name, "en"));
-    themeSelect.append(
-      group("Recommended", recommended),
-      group("Light palettes", rest.filter((palette) => !palette.dark).map((palette) => option(palette.id, label(palette)))),
-      group("Dark palettes", rest.filter((palette) => palette.dark).map((palette) => option(palette.id, label(palette)))),
-    );
-  } catch {
-/* the automatic theme still works if the palette list fails to load */
-  }
-// The requested palette is applied even if the list fails to load (the CSS carries every palette).
-  if (stored !== "auto" && ![...themeSelect.options].some((item) => item.value === stored)) {
-    themeSelect.append(option(stored, stored));
-  }
-  themeSelect.value = stored;
-  applyPalette(themeSelect.value);
-}
-
-themeSelect.addEventListener("change", () => {
-  storage.set(STORAGE.palette, themeSelect.value);
-  applyPalette(themeSelect.value);
-});
-systemDark.addEventListener("change", () => {
-  if (themeSelect.value === "auto") applyPalette("auto");
-});
-
 /* ── hesap motoru durumu ───────────────────────────────────────────── */
 
 const status = document.getElementById("engine-status");
@@ -213,22 +139,25 @@ const AUTO_FORMS = "form.control-panel, form.catalog-controls";
 const timers = new WeakMap();
 
 function resultPanelsOf(form) {
-  return [...form.parentElement.querySelectorAll(":scope > .results-panel")];
+  return [...form.parentElement.querySelectorAll(":scope > .results-panel, :scope > .stage > .results-panel")];
 }
 
-function scheduleRecalculation(form) {
+function scheduleRecalculation(form, delay = 250) {
   clearTimeout(timers.get(form));
   timers.set(form, setTimeout(() => {
     const button = form.querySelector("button[type='submit']");
 // Do not submit while a request is in flight: out-of-order replies must not overwrite a newer result.
     if (button?.disabled) { scheduleRecalculation(form); return; }
     if (form.checkValidity()) form.requestSubmit();
-  }, 250));
+  }, delay));
 }
 
 document.addEventListener("input", (event) => {
   const form = event.target.closest?.(AUTO_FORMS);
-  if (form) for (const panel of resultPanelsOf(form)) panel.dataset.stale = "true";
+  if (!form) return;
+  for (const panel of resultPanelsOf(form)) panel.dataset.stale = "true";
+  // live stage views (3D follows every key): the numbers follow too, once typing pauses
+  if (form.parentElement.classList.contains("workbench--stage")) scheduleRecalculation(form, 350);
 });
 document.addEventListener("change", (event) => {
   const form = event.target.closest?.(AUTO_FORMS);
@@ -315,8 +244,6 @@ buildPaneTabs();
 buildChartTabs();
 odakKur();
 mountScenes();
-mountLibrary();
-buildThemePicker();
 checkEngine();
 setInterval(checkEngine, 30000);
 window.addEventListener("hashchange", () => route());

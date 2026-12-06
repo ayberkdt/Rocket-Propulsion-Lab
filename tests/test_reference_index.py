@@ -1,6 +1,6 @@
 """Route reference labels resolve to docs/REFERENCES.md entries (web/references.json).
 
-The workbench's "Model & sources" panel shows the full citation and link for each label the
+The workbench's "About this model" panel shows the full citation and link for each label the
 API returns. Labels that match no entry are listed explicitly below: the list may only shrink.
 """
 

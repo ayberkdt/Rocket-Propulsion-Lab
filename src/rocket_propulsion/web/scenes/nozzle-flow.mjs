@@ -1,79 +1,46 @@
-/* nozzle-flow.mjs — 3D flow through the nozzle of the current case, built from this workbench's
-   own results and drawn with the vendored Sunumatik layers (vendor/sunumatik, PROVENANCE.json):
-     · geometry and GPU tables  ← /api/v1/nozzle-contour stations (scenes/nozzle-adapter.mjs)
-     · regime, jet and plume    ← lule-model.mjs durum() with this case's γ, p_c and p_a
-     · walls, flow tracers, Mach map, sonic surface, plume ← lule-motor.mjs, lule-akis-gpu.mjs, plum.mjs
-   URL: ?area_ratio=&gamma=&throat_area_m2=&chamber_pressure_pa=&ambient_pressure_pa=&view=nozzle|plume
-        &t=<s>&export=1 (deterministic still frame). The parent page may post
-   {type: "rpl-scene-params", params} to rebuild and {type: "rpl-scene-visible", visible} to pause. */
+/* nozzle-flow.mjs — live 3D flow through the nozzle of the calculator's current inputs.
+
+   The state comes from scenes/nozzle-live-model.mjs (the same isentropic model as /api/v1/nozzle,
+   computed here so the view follows every keystroke); walls, flow tracers, Mach map, sonic surface
+   and plume are the vendored Sunumatik layers (vendor/sunumatik, PROVENANCE.json).
+     · p₀, T₀, R, pₐ change → new flow state only (regime, separation, plume): next frame
+     · ε, A*, γ change      → contour and flow tables rebuilt (90 ms after the last change)
+   Labels on the engine carry the chamber, throat and exit values and the plume features of the
+   current regime (expansion fan, lip shock, shock cells, Mach disk, separation line).
+
+   URL: ?area_ratio=&gamma=&throat_area_m2=&chamber_pressure_pa=&chamber_temperature_k=
+        &gas_constant_j_kg_k=&ambient_pressure_pa=&view=nozzle|plume&t=<s>&export=1 (still frame).
+   Messages from the host page: {type: "rpl-scene-params", params} and {type: "rpl-scene-visible", visible}. */
 import { THREE, ortam, kurSahne, derleEszamansiz } from "../vendor/sunumatik/presets/roket_3b_ortak/sahne.mjs";
 import { malzemeler } from "../vendor/sunumatik/presets/roket_3b_ortak/malzeme.mjs";
 import { plumKur } from "../vendor/sunumatik/presets/roket_3b_ortak/plum.mjs";
-import { ortamBasinci } from "../vendor/sunumatik/presets/roket_motor_ortak/lule.mjs";
-import { durum, sesCizgisi, sesKappa } from "../vendor/sunumatik/presets/roket_lule_akis_3b/lule-model.mjs";
+import { sesCizgisi, sesKappa, akisTablolari } from "../vendor/sunumatik/presets/roket_lule_akis_3b/lule-model.mjs";
 import { motorKur } from "../vendor/sunumatik/presets/roket_lule_akis_3b/lule-motor.mjs";
 import { akisKur, MACH_HARITASI, machHaritaT } from "../vendor/sunumatik/presets/roket_lule_akis_3b/lule-akis-gpu.mjs";
-import { geometryFromContour, flowTables } from "./nozzle-adapter.mjs";
+import { etiketKatmani } from "../vendor/sunumatik/presets/roket_lule_akis_3b/lule-arayuz.mjs";
+import { readCase, caseGeometry, caseState, regimeSummary, fixed, pressure } from "./nozzle-live-model.mjs";
 
 const $ = (id) => document.getElementById(id);
 const O = ortam();
-const query = O.q;
-const REGIME = { vakum: "vacuum", az: "underexpanded", uyumlu: "ideally expanded", asiri: "overexpanded",
-  ayrik: "overexpanded, flow separates (Summerfield)" };
-// Regime verdicts of the workbench solvers (/api/v1/nozzle pressure_regime, nozzle-off-design regime).
-const SOLVER_REGIME = { underexpanded: "underexpanded", overexpanded: "overexpanded", adapted: "ideally expanded",
-  "ideally-expanded": "ideally expanded", "internal-normal-shock": "normal shock inside the nozzle (not drawn here)" };
-const DEFAULTS = { area_ratio: 25, gamma: 1.22, throat_area_m2: 0.01, chamber_pressure_pa: 7e6, ambient_pressure_pa: 0 };
 const VISUAL_THROAT_RADIUS = 0.1;   // the vendored cameras and wall details are laid out for rt = 0.1 m
+const PHI = 0.3;                    // centre of the open cutaway slice (camera side)
+const GEOMETRY_KEYS = ["area_ratio", "throat_area_m2", "gamma"];
+const SOLVER_NOTE = { "internal-normal-shock": "Inviscid solver: normal shock inside the nozzle" };
 
-function readParams(source) {
-  const params = {};
-  for (const [key, fallback] of Object.entries(DEFAULTS)) {
-    const raw = source.get ? source.get(key) : source[key];
-    const value = raw === null || raw === undefined || raw === "" ? NaN : Number(raw);
-    params[key] = Number.isFinite(value) ? value : fallback;
-  }
-  params.view = (source.get ? source.get("view") : source.view) === "plume" ? "plume" : "nozzle";
-  const regime = source.get ? source.get("solver_regime") : source.solver_regime;
-  params.solverRegime = typeof regime === "string" && regime ? regime : null;
-  return params;
-}
-
-/** Altitude (km) whose US 1976 pressure equals p_a; the vendored plume model is indexed by altitude. */
-function altitudeFor(pressure) {
-  if (!(pressure > 0)) return 86;
-  if (pressure >= ortamBasinci(0)) return 0;
-  let low = 0, high = 86;
-  for (let i = 0; i < 50; i++) { const mid = 0.5 * (low + high); if (ortamBasinci(mid) > pressure) low = mid; else high = mid; }
-  return 0.5 * (low + high);
-}
-
-async function fetchContour(params) {
-  const response = await fetch("/api/v1/nozzle-contour", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contour: "rao", throat_area_m2: params.throat_area_m2, area_ratio: params.area_ratio, gamma: params.gamma,
-      half_angle_deg: 15, chamber_radius_ratio: 2.5, bell_length_fraction: 0.8, characteristic_count: 20,
-      throat_angle_deg: 30, exit_angle_deg: 8, station_count: 161, axisymmetric_correction: true,
-      include_exports: false, include_comparison: false, angular_segments: 32,
-    }),
-  });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body?.error?.message || "The contour could not be computed.");
-  return body.data;
-}
+const view = O.q.get("view") === "plume" ? "plume" : "nozzle";
+let current = readCase(O.q);
+let solverRegime = O.q.get("solver_regime") || null;
 
 function fail(message) {
   const host = $("scene");
   host.removeAttribute("aria-busy");
-  host.querySelectorAll(".scene-card, .scene-button").forEach((node) => { node.hidden = true; });
+  host.querySelectorAll(".scene-card, .scene-actions, .scene-labels").forEach((node) => { node.hidden = true; });
   const note = document.createElement("p");
   note.className = "scene-error";
   note.setAttribute("role", "alert");
   note.textContent = message;
   host.append(note);
-  parent.postMessage({ type: "rpl-scene-error", message }, location.origin);
+  if (parent !== window) parent.postMessage({ type: "rpl-scene-error", message }, location.origin);
 }
 
 /* ── colour scale (same map and log-symmetric range as the flow shaders) ── */
@@ -81,7 +48,7 @@ $("scale-bar").style.background = `linear-gradient(90deg, ${MACH_HARITASI.join("
 for (const mach of [0.25, 0.5, 1, 2, 4]) {
   const tick = document.createElement("span");
   tick.style.left = `${machHaritaT(mach) * 100}%`;
-  tick.textContent = mach === 1 ? "1 (sonic)" : String(mach);
+  tick.textContent = mach === 1 ? "1 sonic" : String(mach);
   $("scale-ticks").append(tick);
 }
 
@@ -101,10 +68,12 @@ S.scene.add(root);
 S.yildizEkle({ n: 1800, r: 800, tohum: 11 });
 S.kontrol.minDistance = 0.35;
 S.kontrol.maxDistance = 30;
+const placeLabels = etiketKatmani($("labels"), $("leaders"));
 
-let built = null;
+let built = null;     // { geo, motor, flow, plume, key }
+let state = null;     // caseState() of the current inputs
 let flowTime = O.t ?? 0;
-let userPaused = false, visible = true, needsFrame = true;
+let userPaused = false, visible = true, needsFrame = true, userOrbited = false;
 
 function dispose() {
   if (!built) return;
@@ -116,86 +85,148 @@ function dispose() {
   built = null;
 }
 
-/** Frames the flow path: injector face to exit plane (or into the near plume), height from the
-    larger of chamber and exit radius; the schematic feed plumbing may spill out of frame. The
-    engine sits right of centre so the legend card does not cover the throat. */
-let userOrbited = false;
-function placeCamera(geo, view) {
+/** Frames injector face to the near plume; the engine sits right of centre (regime card top left). */
+function placeCamera(geo) {
   const scale = root.scale.x;
   const start = (geo.xEnj - 0.35 * geo.rc) * scale;
-  const end = (geo.L + (view === "plume" ? 7 : 0.5) * geo.re) * scale;
-  const width = end - start, height = 2.6 * Math.max(geo.rc, geo.re) * scale;
+  const end = (geo.L + (view === "plume" ? 9 : 5.5) * geo.re) * scale;
+  const width = end - start, height = 2.4 * Math.max(geo.rc, geo.re) * scale;
   const half = THREE.MathUtils.degToRad(S.kamera.fov / 2);
   const fitWidth = (0.5 * width) / (Math.tan(half) * S.kamera.aspect);
   const fitHeight = (0.5 * height) / Math.tan(half);
-  const distance = 1.9 * Math.max(fitWidth, fitHeight);   // perspective and the legend card: leave room around the engine
-  const centre = 0.5 * (start + end) - 0.1 * width;
-  const direction = new THREE.Vector3(-0.1, 0.3, 0.95).normalize();
+  const distance = 1.3 * Math.max(fitWidth, fitHeight);
+  const centre = 0.5 * (start + end) - 0.06 * width;
+  const direction = new THREE.Vector3(-0.1, 0.28, 0.95).normalize();
   S.kamera.position.set(centre + direction.x * distance, direction.y * distance, direction.z * distance);
   S.kontrol.target.set(centre, 0, 0);
   S.kontrol.update();
   S.golgeKutusu([centre, 0, 0], 0.7 * width);
 }
 
-async function build(params) {
-  if (built) {   // a rebuild takes about a second: say so at once (Doherty)
-    $("readout").textContent = "Updating the flow…";
-    $("scene").setAttribute("aria-busy", "true");
-  }
-  const data = await fetchContour(params);
-  const geo = geometryFromContour(data);
-  const g = params.gamma;
-  const tables = flowTables(geo, data);
+const geometryKey = (c) => GEOMETRY_KEYS.map((key) => c[key]).join("|");
+
+/** Contour, walls, tracers and plume for ε, A*, γ (synchronous: the vendored page does this on its ε slider). */
+function rebuild(c) {
+  const geo = caseGeometry(c);
+  const g = c.gamma;
+  const tables = akisTablolari(geo, { g });
+  const previousScale = root.scale.x;
   dispose();
   root.scale.setScalar(VISUAL_THROAT_RADIUS / geo.rt);
-  const motor = motorKur(THREE, materials, geo, { kesit: true, phiMerkez: 0.3 });
+  const motor = motorKur(THREE, materials, geo, { kesit: true, phiMerkez: PHI });
   const flow = akisKur(THREE, { tab: tables, geo, g, ses: sesCizgisi(geo, { g }), kappa: sesKappa(g), bas: motor.bas, aci: motor.aci });
   const plume = plumKur(THREE, { re: geo.re, uzunluk: geo.re * 24, uzunlukMaks: geo.re * 64, yakit: "kerolox", parlak: 0.17, adim: 64 });
   plume.mesh.position.y = -geo.L;
   root.add(motor.grup, flow.grup, plume.mesh);
-  const state = durum(geo, { h: altitudeFor(params.ambient_pressure_pa), g, pc: params.chamber_pressure_pa });
-  flow.durumAyarla(state);
-  flow.gorunum({ iz: 1, harita: params.view === "plume" ? 0 : 0.8, ses: 0.6, ayrilma: 1 });
-  built = { geo, motor, flow, plume, state, data, view: params.view };
-  placeCamera(geo, params.view);
-  const exitMach = data.stations[data.stations.length - 1].mach;
-  // p_a = 0 is drawn at 86 km (top of US 1976), the closest state the vendored plume model takes
-  // The calculator's verdict wins when it sent one; otherwise the scene model's (Summerfield) regime.
-  const verdict = params.solverRegime
-    ? `solver: ${SOLVER_REGIME[params.solverRegime] ?? params.solverRegime.replaceAll("-", " ")}`
-    : REGIME[state.tur] ?? state.tur;
-  // Design exit pressure from the API stations (isentropic p/p0 at the exit plane); the scene model
-  // is indexed by altitude and clamps p_a above 1 atm to sea level, so its own ratio is not shown.
-  const exitPressure = data.stations[data.stations.length - 1].pressure_total_ratio * params.chamber_pressure_pa;
-  const regime = params.ambient_pressure_pa > 0
-    ? `pₑ/pₐ ${Number((exitPressure / params.ambient_pressure_pa).toPrecision(3))} · ${verdict}`
-    : "vacuum (pₐ = 0)";
-  $("readout").textContent = `ε ${geo.eps.toFixed(1)} · Mₑ ${exitMach.toFixed(2)} · ${regime}`;
-  await derleEszamansiz(S, root);
+  flow.gorunum({ iz: 1, harita: view === "plume" ? 0.35 : 0.8, ses: 0.6, ayrilma: 1 });
+  built = { geo, motor, flow, plume, key: geometryKey(c) };
+  if (!userOrbited || previousScale !== root.scale.x) placeCamera(geo);
+}
+
+/** New inputs: rebuild only if the geometry changed, then recompute the flow state. */
+function apply(c) {
+  current = c;
+  if (!built || built.key !== geometryKey(c)) rebuild(c);
+  state = caseState(built.geo, c);
+  built.flow.durumAyarla(state);
+  showRegime();
   needsFrame = true;
-  $("scene").removeAttribute("aria-busy");
-  document.documentElement.dataset.sceneReady = "1";
-  parent.postMessage({ type: "rpl-scene-ready" }, location.origin);
+}
+
+function showRegime() {
+  const summary = regimeSummary(state);
+  $("regime").dataset.tone = summary.tone;
+  $("regime-title").textContent = summary.title;
+  const notes = [summary.detail];
+  if (solverRegime && SOLVER_NOTE[solverRegime]) notes.push(SOLVER_NOTE[solverRegime]);
+  if (state.extrapolatedBell) notes.push(`bell angles extrapolated outside ε 8–50`);
+  $("regime-detail").textContent = notes.filter(Boolean).join(" · ");
+}
+
+/* ── labels: anchors in the engine's local frame (y = −x along the axis), projected every frame ── */
+const v3 = new THREE.Vector3();
+const inside = (x, eta, phi = PHI) => {
+  const geo = built.geo, r = eta * geo.R(Math.min(x, geo.L));
+  return new THREE.Vector3(r * Math.sin(phi), -x, r * Math.cos(phi));
+};
+const inPlume = (s, r, phi = Math.PI / 2) => new THREE.Vector3(r * Math.sin(phi), -built.geo.L - s, r * Math.cos(phi));
+const deg = (rad) => fixed((rad * 180) / Math.PI, 1);
+
+function labelItems() {
+  const geo = built.geo, s = state, c = current;
+  const items = [
+    { k: "chamber", p: inside(geo.xEnj * 0.55, 0.3), ad: "Chamber", alt: `p₀ ${pressure(c.chamber_pressure_pa)} · T₀ ${fixed(c.chamber_temperature_k, 0)} K`, dx: -30, dy: -80, oncelik: 1 },
+    { k: "throat", p: inside(0, 0.25), ad: "Throat · M = 1", alt: `p* ${pressure(s.throat.p)} · T* ${fixed(s.throat.T, 0)} K · ṁ ${fixed(s.mdot, s.mdot < 10 ? 2 : 1)} kg/s`, dx: -20, dy: 92, oncelik: 1 },
+    { k: "exit", p: inside(geo.L, 0.55), ad: `Exit · Mₑ ${fixed(s.Me, 2)}${s.regime === "ayrik" ? " if attached" : ""}`, alt: `pₑ ${pressure(s.pe)} · Tₑ ${fixed(s.exit.T, 0)} K · uₑ ${fixed(s.exit.u, 0)} m/s`, dx: 30, dy: -86, oncelik: 1 },
+  ];
+  const Ls = s.Ls ?? geo.re * 4;
+  if (s.regime === "ayrik" && s.ayrilma) {
+    items.push({ k: "separation", p: inside(s.ayrilma.x, 0.97, PHI + 0.55), ad: `Separation · ε ${fixed(s.ayrilma.eps, 1)}`, alt: "wall pressure 0.4 pₐ: the jet leaves the wall", dx: 40, dy: 96 });
+    items.push({ k: "cell", p: inPlume(Ls, 0), ad: "Shock cell", alt: `L₁ ${fixed(Ls, 2)} m`, dx: 20, dy: 90 });
+  } else if (s.regime === "asiri") {
+    items.push({ k: "lip", p: inPlume(0.12 * Ls, geo.re * 0.9), ad: "Lip shock", alt: "turns the jet inward", dx: -30, dy: -80 });
+    items.push({ k: "cell", p: inPlume(Ls, 0), ad: "Shock diamond", alt: `cell L₁ ${fixed(Ls, 2)} m`, dx: 20, dy: 90 });
+  } else if (s.regime === "az") {
+    items.push({ k: "fan", p: inPlume(0.25 * geo.re, geo.re * 1.12), ad: "Expansion fan", alt: `jet edge turns ${deg(s.sinirAci)}° outward`, dx: -20, dy: -84 });
+    if (s.machDiski) items.push({ k: "disk", p: inPlume(s.machDiski.x, 0), ad: "Mach disk", alt: `x ${fixed(s.machDiski.x, 2)} m · Ø ${fixed(2 * s.machDiski.r, 2)} m`, dx: 20, dy: 96 });
+    else items.push({ k: "cell", p: inPlume(Ls, 0), ad: "Shock diamond", alt: `cell L₁ ${fixed(Ls, 2)} m`, dx: 20, dy: 90 });
+  } else if (s.regime === "uyumlu") {
+    items.push({ k: "edge", p: inPlume(geo.re * 2.2, geo.re * 1.02), ad: "Jet edge parallel", alt: "pₑ ≈ pₐ: no pressure jump at the lip", dx: -10, dy: -84 });
+  } else if (s.regime === "vakum") {
+    items.push({ k: "fan", p: inPlume(0.25 * geo.re, geo.re * 1.12), ad: "Expansion fan", alt: `jet edge turns ${deg(s.sinirAci)}° outward`, dx: -20, dy: -84 });
+  }
+  return items;
+}
+
+function drawLabels() {
+  const host = $("scene"), W = host.clientWidth, H = host.clientHeight, box = host.getBoundingClientRect();
+  const obstacle = (selector) => {
+    const node = document.querySelector(selector);
+    if (!node || node.hidden) return null;
+    const r = node.getBoundingClientRect();
+    return r.width ? { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height } : null;
+  };
+  const items = [];
+  // Small frames: chamber, throat, exit and the main regime feature only. The vendored layout clamps a
+  // label onto a card when it runs out of room; the regime card still names what else forms.
+  const all = labelItems();
+  for (const item of W < 520 ? all.slice(0, 4) : all) {
+    v3.copy(item.p);
+    root.localToWorld(v3);
+    v3.project(S.kamera);
+    if (v3.z > 1) continue;
+    items.push({ ...item, x: (v3.x * 0.5 + 0.5) * W, y: (-v3.y * 0.5 + 0.5) * H });
+  }
+  const obstacles = ["#regime", ".scene-scale", ".scene-actions", "#sources"].map(obstacle).filter(Boolean);
+  placeLabels(items, W, H, obstacles);
+  // The vendored layout clamps a label onto a card when no free slot is left: hide such a label and
+  // its leader (lule-arayuz appends each label's <li> with one polyline + circle pair, in order).
+  const marks = $("leaders").children;
+  [...$("labels").children].forEach((li, i) => {
+    const r = li.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top;
+    const hit = obstacles.some((o) => x < o.x + o.w && o.x < x + r.width && y < o.y + o.h && o.y < y + r.height);
+    for (const node of [li, marks[2 * i], marks[2 * i + 1]]) if (node) node.style.visibility = hit ? "hidden" : "";
+  });
 }
 
 function frame() {
-  if (!built) return;
+  if (!built || !state) return;
   built.flow.zaman(flowTime);
-  built.plume.guncelle(built.state.plum, { zaman: flowTime });
+  built.plume.guncelle(state.plum, { zaman: flowTime });
   S.kontrol.update();
   S.ciz();
+  drawLabels();
 }
 
-/* Loop: time runs only when visible, not paused by the user and motion is allowed; otherwise a
-   frame is drawn only when something changed (orbit, resize, rebuild). */
+/* Loop: time runs only when visible, not paused and motion is allowed; otherwise a frame is drawn
+   only when something changed (input, orbit, resize). */
 let last = performance.now();
 S.kontrol.addEventListener("change", () => { needsFrame = true; });
 S.kontrol.addEventListener("start", () => { userOrbited = true; });
 new ResizeObserver(() => {
   needsFrame = true;
-  // keep the framing while the user has not moved the camera (kurSahne updates the aspect first)
   if (built && !userOrbited) requestAnimationFrame(() => {
-    placeCamera(built.geo, built.view);
+    placeCamera(built.geo);
     if (O.DISA) frame();   // export mode has no loop: redraw the still after the size settles
   });
 }).observe($("scene"));
@@ -209,29 +240,49 @@ function tick(now) {
 }
 
 const pause = $("pause");
-if (O.azHareket) { pause.hidden = true; }
+if (O.azHareket) pause.hidden = true;
 pause.addEventListener("click", () => {
   userPaused = !userPaused;
   pause.setAttribute("aria-pressed", String(userPaused));
   pause.textContent = userPaused ? "Resume flow" : "Pause flow";
 });
+const model = $("model");
+model.addEventListener("click", () => {
+  const open = $("sources").hidden;
+  $("sources").hidden = !open;
+  model.setAttribute("aria-expanded", String(open));
+  needsFrame = true;
+});
 
+/* Host messages: geometry changes wait for a pause in typing; state changes apply at once. */
+let pending = null, timer = 0;
 addEventListener("message", (event) => {
   if (event.origin !== location.origin || !event.data) return;
   if (event.data.type === "rpl-scene-visible") { visible = Boolean(event.data.visible); needsFrame = true; }
-  if (event.data.type === "rpl-scene-params") {
-    build(readParams(event.data.params)).catch((error) => {
-      $("readout").textContent = error.message;
-      $("scene").removeAttribute("aria-busy");
-    });
+  if (event.data.type !== "rpl-scene-params") return;
+  const params = event.data.params ?? {};
+  solverRegime = params.solver_regime || null;   // absent after an input: the last verdict is stale
+  const next = readCase(params);
+  try {
+    if (built && geometryKey(next) === built.key) { clearTimeout(timer); apply(next); return; }
+    pending = next;
+    clearTimeout(timer);
+    timer = setTimeout(() => { const c = pending; pending = null; apply(c); }, 90);
+  } catch (error) {
+    $("regime-title").textContent = "This case cannot be drawn";
+    $("regime-detail").textContent = error.message;
   }
 });
 
-build(readParams(query))
-  .then(() => {
-    if (O.DISA) { frame(); return; }
-    requestAnimationFrame(tick);
-  })
-  .catch((error) => fail(`The flow could not be built: ${error.message}`));
+try {
+  apply(current);
+  await derleEszamansiz(S, root);
+  $("scene").removeAttribute("aria-busy");
+  document.documentElement.dataset.sceneReady = "1";
+  if (parent !== window) parent.postMessage({ type: "rpl-scene-ready" }, location.origin);
+  if (O.DISA) frame(); else requestAnimationFrame(tick);
+} catch (error) {
+  fail(`The flow could not be built: ${error.message}`);
+}
 // Handle for checks and media capture: still(t) draws the flow at time t (deterministic frames).
-window.__nozzleFlow = { S, root, state: () => built, still(t) { flowTime = t; needsFrame = false; frame(); } };
+window.__nozzleFlow = { S, root, state: () => state, built: () => built, still(t) { flowTime = t; needsFrame = false; frame(); } };

@@ -346,11 +346,24 @@
     });
   }
 
+  /* Mach colour: the 3D scenes' map (vendor/sunumatik/.../lule-akis-gpu.mjs MACH_HARITASI, Moreland
+     cool–warm, red subsonic → grey sonic → blue supersonic), log-symmetric about M = 1 over 1/4.5…4.5.
+     Copied, not imported: this file is a classic script. One Mach encoding across 2D and 3D. */
+  const MACH_STOPS = ["#b40426", "#d65244", "#ee8468", "#f7ac8e", "#f2cbb7", "#dddcdc",
+    "#c0d4f5", "#9ebeff", "#7b9ff9", "#5977e3", "#3b4cc0"];
+  const machPosition = (mach) => Math.min(1, Math.max(0, 0.5 + Math.log(mach) / (2 * Math.log(4.5))));
+  function machColor(mach) {
+    const at = machPosition(mach) * (MACH_STOPS.length - 1);
+    const i = Math.min(MACH_STOPS.length - 2, Math.floor(at));
+    return `color-mix(in oklab, ${MACH_STOPS[i + 1]} ${Math.round((at - i) * 100)}%, ${MACH_STOPS[i]})`;
+  }
+
   /**
    * Axisymmetric flow field: the contour drawn at true aspect ratio, each station
-   * interval filled by its mean Mach number on the palette's sequential ramp.
+   * interval filled by its mean Mach number on the 3D scenes' Mach map.
    */
   function renderMachField(svg, stations, { caption } = {}) {
+    if (!svg) return;
     frame(svg);
     const valid = stations.filter((s) => Number.isFinite(s.x_m) && Number.isFinite(s.radius_m) && Number.isFinite(s.mach));
     if (valid.length < 2) return;
@@ -365,7 +378,6 @@
     const cy = H / 2;
     const X = (x) => cx + (x - xMin) * scale;
     const R = (r) => r * scale;
-    const share = (mach) => Math.round(100 * (mach - machMin) / (machMax - machMin || 1));
     for (let i = 0; i < valid.length - 1; i += 1) {
       const a = valid[i];
       const b = valid[i + 1];
@@ -375,7 +387,7 @@
           .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" "),
         class: "field-strip",
       // thin outline in the same colour: no anti-aliasing seam between neighbouring bands
-        style: `--strip: color-mix(in oklab, var(--ramp-seq-5, var(--color-accent)) ${share(mach)}%, var(--ramp-seq-2, var(--color-rule))); fill: var(--strip); stroke: var(--strip); stroke-width: 0.8`,
+        style: `--strip: ${machColor(mach)}; fill: var(--strip); stroke: var(--strip); stroke-width: 0.8`,
         "data-tip": `<span class="tip-head">x = ${fmt(a.x_m)} m</span><span class="tip-row">Mach<b>${fmt(mach)}</b></span><span class="tip-row">r<b>${fmt(a.radius_m)} m</b></span><span class="tip-row">p/p₀<b>${fmt(a.pressure_total_ratio)}</b></span>`,
       }));
     }
@@ -388,17 +400,17 @@
     const throat = valid.reduce((best, s) => (s.radius_m < best.radius_m ? s : best));
     svg.append(el("text", { x: X(throat.x_m), y: cy - R(throat.radius_m) - 8, "text-anchor": "middle", class: "field-label" }, "throat · M = 1"));
     const exit = valid.at(-1);
-    svg.append(el("text", { x: X(exit.x_m) + 8, y: cy + 4, class: "field-label" }, `Mₑ = ${fmt(exit.mach)}`));
-    // colour scale: 6 steps, labelled directly
+    svg.append(el("text", { x: X(exit.x_m) + 8, y: cy + 4, class: "field-label" }, `Mₑ = ${exit.mach.toFixed(2)}`));
+    // colour key: the 3D scale's log ticks inside this field's range, highest first
     const legendX = W - 118;
     svg.append(el("text", { x: legendX, y: 30, class: "field-label" }, caption || "Local Mach"));
-    for (let i = 0; i < 6; i += 1) {
-      const mach = machMin + (machMax - machMin) * (5 - i) / 5;
+    const ticks = [4, 2, 1, 0.5, 0.25].filter((mach) => mach <= machMax * 1.15 && mach >= machMin * 0.85);
+    ticks.forEach((mach, i) => {
       svg.append(
-        el("rect", { x: legendX, y: 42 + i * 26, width: 22, height: 22, rx: 3, class: "field-strip", style: `fill: color-mix(in oklab, var(--ramp-seq-5, var(--color-accent)) ${share(mach)}%, var(--ramp-seq-2, var(--color-rule)))` }),
-        el("text", { x: legendX + 30, y: 57 + i * 26, class: "chart-tick" }, fmt(Number(mach.toPrecision(3)))),
+        el("rect", { x: legendX, y: 42 + i * 26, width: 22, height: 22, rx: 3, class: "field-strip", style: `fill: ${machColor(mach)}` }),
+        el("text", { x: legendX + 30, y: 57 + i * 26, class: "chart-tick" }, mach === 1 ? "1 · sonic" : String(mach)),
       );
-    }
+    });
   }
 
   /** Line chart via app.js renderLineChart plus a state marker. */
@@ -611,9 +623,9 @@
       renderMachField(svg, geometry.stations);
       const set = (id, value) => { const node = byId(id); if (node) node.textContent = value; };
       set("hero-thrust", fmt(nozzle.thrust_n));
-      set("hero-isp", fmt(nozzle.specific_impulse_s));
-      set("hero-exit-mach", fmt(nozzle.exit_mach));
-      set("hero-mdot", fmt(nozzle.mass_flow_kg_s));
+      set("hero-isp", nozzle.specific_impulse_s.toFixed(1));
+      set("hero-exit-mach", nozzle.exit_mach.toFixed(2));
+      set("hero-mdot", nozzle.mass_flow_kg_s.toFixed(2));
     } catch (error) {
       console.warn("Overview figure could not be drawn:", error);
     }

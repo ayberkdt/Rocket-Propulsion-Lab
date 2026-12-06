@@ -1,7 +1,8 @@
 """Workbench 3D scenes (web/scenes/): API results → scene inputs, and the scene pages' wiring.
 
-The adapters (scenes/*-adapter.mjs) are pure JavaScript, so they run under Node against results
-computed by the real routes. Skipped when Node is not installed.
+The adapters (scenes/*-adapter.mjs) and the live nozzle model (scenes/nozzle-live-model.mjs) are pure
+JavaScript, so they run under Node against results computed by the real routes. Skipped when Node is
+not installed.
 """
 
 from __future__ import annotations
@@ -16,58 +17,12 @@ import unittest
 from pathlib import Path
 
 from rocket_propulsion.api.combustion_dynamics_routes import combustion_stability_route
-from rocket_propulsion.api.routes import calculate_nozzle_contour_route
+from rocket_propulsion.api.routes import calculate_nozzle_route
 from rocket_propulsion.api.server import WEB_ROOT, resolve_web_asset
 from rocket_propulsion.api.thermal_routes import regen_chamber_route
 from rocket_propulsion.api.transient_routes import simulate_blowdown_route
 
 SCENES = WEB_ROOT / "scenes"
-
-# Same request as scenes/nozzle-flow.mjs fetchContour().
-CONTOUR_REQUEST = {
-    "contour": "rao",
-    "throat_area_m2": 0.01,
-    "area_ratio": 25.0,
-    "gamma": 1.22,
-    "half_angle_deg": 15,
-    "chamber_radius_ratio": 2.5,
-    "bell_length_fraction": 0.8,
-    "characteristic_count": 20,
-    "throat_angle_deg": 30,
-    "exit_angle_deg": 8,
-    "station_count": 161,
-    "axisymmetric_correction": True,
-    "include_exports": False,
-    "include_comparison": False,
-    "angular_segments": 32,
-}
-
-NODE_CHECK = r"""
-import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-const [adapterPath, dataPath] = process.argv.slice(2);
-const { geometryFromContour, flowTables, interpolate } = await import(pathToFileURL(adapterPath));
-const data = JSON.parse(readFileSync(dataPath, "utf8"));
-const geo = geometryFromContour(data);
-const tab = flowTables(geo, data);
-const xs = data.stations.map((s) => s.x_m), ms = data.stations.map((s) => s.mach);
-const machAt = (x) => tab.alan[Math.round((x - tab.x0) / (tab.x1 - tab.x0) * (tab.n - 1)) * 4 + 2];
-const times = [];
-for (let k = 0; k < tab.n; k++) times.push(tab.zaman[k * 4]);
-let refused = false;
-try { geometryFromContour({ ...data, stations: [...data.stations].reverse() }); } catch { refused = true; }
-console.log(JSON.stringify({
-  rt: geo.rt, L: geo.L, xEnj: geo.xEnj, eps: geo.eps,
-  radiusAtThroat: geo.R(0), radiusAtExit: geo.R(geo.L),
-  xAlanEps: geo.xAlan(geo.eps), xAlanHalf: geo.xAlan(0.5 * geo.eps),
-  areaAtHalf: (geo.R(geo.xAlan(0.5 * geo.eps)) / geo.rt) ** 2,
-  machThroatTable: machAt(0), machThroatApi: interpolate(xs, ms, 0), machExitTable: machAt(geo.L),
-  n: tab.n, alanLength: tab.alan.length, timeFirst: times[0], timeLast: times[times.length - 1],
-  timeMonotonic: times.every((t, i) => i === 0 || t >= times[i - 1] - 1e-7),
-  totalTime: tab.T, refusesDecreasingX: refused,
-}));
-"""
-
 
 def run_node_check(script: str, adapter: str, data: dict, *args: str) -> dict:
     """Runs `script` under Node with the adapter path, a JSON file of `data` and extra arguments."""
@@ -89,61 +44,97 @@ def run_node_check(script: str, adapter: str, data: dict, *args: str) -> dict:
     return json.loads(run.stdout)
 
 
+# The nozzle-form defaults; the live 3D view (scenes/nozzle-live-model.mjs) computes its state in the
+# browser from these fields, so it must agree with /api/v1/nozzle on every value both report.
+NOZZLE_DEFAULTS = {
+    "area_ratio": 20.0,
+    "gamma": 1.22,
+    "throat_area_m2": 0.01,
+    "chamber_pressure_pa": 7.0e6,
+    "chamber_temperature_k": 3500.0,
+    "gas_constant_j_kg_k": 355.0,
+    "ambient_pressure_pa": 101325.0,
+}
+NOZZLE_CASES = {
+    "sea level, separated": {},
+    "1 kPa, underexpanded": {"ambient_pressure_pa": 1000.0},
+    "vacuum": {"ambient_pressure_pa": 0.0},
+    "short bell, attached": {"area_ratio": 8.0, "ambient_pressure_pa": 60000.0},
+    "hot gas": {"gamma": 1.3, "chamber_temperature_k": 3000.0, "ambient_pressure_pa": 20000.0},
+}
+
+LIVE_MODEL_CHECK = r"""
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const [modelPath, dataPath] = process.argv.slice(2);
+const M = await import(pathToFileURL(modelPath));
+const out = {};
+for (const [name, fields] of Object.entries(JSON.parse(readFileSync(dataPath, "utf8")))) {
+  const c = M.readCase(fields);
+  const s = M.caseState(M.caseGeometry(c), c);
+  out[name] = { Me: s.Me, pe: s.pe, Te: s.exit.T, ue: s.exit.u, mdot: s.mdot, cStar: s.cStar,
+    regime: s.regime, thrust: s.thrust, separated: Boolean(s.ayrilma), summary: M.regimeSummary(s) };
+}
+out.fallback = M.readCase({ area_ratio: "-3", gamma: "1", chamber_pressure_pa: "x", ambient_pressure_pa: "0" });
+console.log(JSON.stringify(out));
+"""
+
+# API regime → live regime code (the live model adds Summerfield separation to "overexpanded").
+REGIMES = {"underexpanded": {"az"}, "overexpanded": {"asiri", "ayrik"}, "ideally expanded": {"uyumlu"}}
+
+
 @unittest.skipIf(shutil.which("node") is None, "Node.js is not installed")
-class NozzleAdapterTests(unittest.TestCase):
+class NozzleLiveModelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.data = calculate_nozzle_contour_route(dict(CONTOUR_REQUEST))
-        with tempfile.TemporaryDirectory() as folder:
-            data_path = Path(folder) / "contour.json"
-            data_path.write_text(json.dumps(cls.data), encoding="utf-8")
-            script = Path(folder) / "check.mjs"
-            script.write_text(NODE_CHECK, encoding="utf-8")
-            run = subprocess.run(
-                ["node", str(script), str(SCENES / "nozzle-adapter.mjs"), str(data_path)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                timeout=60,
-                check=False,
-            )
-        if run.returncode != 0:
-            raise AssertionError(run.stderr)
-        cls.result = json.loads(run.stdout)
+        cls.cases = {name: {**NOZZLE_DEFAULTS, **change} for name, change in NOZZLE_CASES.items()}
+        cls.api = {name: calculate_nozzle_route(dict(case)) for name, case in cls.cases.items()}
+        cls.live = run_node_check(LIVE_MODEL_CHECK, "nozzle-live-model.mjs", cls.cases)
 
-    def test_geometry_keeps_the_api_contour(self) -> None:
-        result, data = self.result, self.data
-        self.assertAlmostEqual(result["rt"], data["throat_radius_m"])
-        self.assertAlmostEqual(result["eps"], data["area_ratio"])
-        self.assertAlmostEqual(
-            result["radiusAtThroat"], data["throat_radius_m"], delta=0.01 * data["throat_radius_m"]
-        )
-        self.assertAlmostEqual(
-            result["radiusAtExit"], data["exit_radius_m"], delta=0.01 * data["exit_radius_m"]
-        )
-        self.assertLess(result["xEnj"], 0.0)
-        self.assertGreater(result["L"], 0.0)
+    def test_exit_state_and_mass_flow_match_the_nozzle_route(self) -> None:
+        keys = {
+            "Me": "exit_mach",
+            "pe": "exit_pressure_pa",
+            "Te": "exit_temperature_k",
+            "ue": "exit_velocity_m_s",
+            "mdot": "mass_flow_kg_s",
+            "cStar": "characteristic_velocity_m_s",
+        }
+        for name, api in self.api.items():
+            for live_key, api_key in keys.items():
+                with self.subTest(case=name, value=api_key):
+                    self.assertAlmostEqual(
+                        self.live[name][live_key], api[api_key], delta=1e-9 * abs(api[api_key])
+                    )
 
-    def test_area_ratio_lookup_inverts_the_contour(self) -> None:
-        self.assertAlmostEqual(self.result["xAlanEps"], self.result["L"])
-        self.assertAlmostEqual(self.result["areaAtHalf"], 0.5 * self.result["eps"], places=6)
+    def test_attached_thrust_matches_and_separation_follows_summerfield(self) -> None:
+        for name, api in self.api.items():
+            live, case = self.live[name], self.cases[name]
+            with self.subTest(case=name):
+                pa = case["ambient_pressure_pa"]
+                separates = pa > 0 and api["exit_pressure_pa"] < 0.4 * pa
+                self.assertEqual(live["separated"], separates)
+                self.assertEqual(live["regime"] == "ayrik", separates)
+                if not separates:
+                    self.assertAlmostEqual(live["thrust"], api["thrust_n"], delta=1e-9 * api["thrust_n"])
+                else:   # the separated jet loses less to overexpansion than the attached estimate
+                    self.assertGreater(live["thrust"], api["thrust_n"])
 
-    def test_tables_carry_the_api_mach_number(self) -> None:
-        result = self.result
-        self.assertEqual(result["alanLength"], 4 * result["n"])
-        self.assertAlmostEqual(result["machThroatTable"], result["machThroatApi"], delta=0.05)
-        self.assertAlmostEqual(
-            result["machExitTable"], self.data["stations"][-1]["mach"], delta=0.02
-        )
+    def test_regime_agrees_with_the_route(self) -> None:
+        for name, api in self.api.items():
+            with self.subTest(case=name):
+                if self.cases[name]["ambient_pressure_pa"] == 0:
+                    self.assertEqual(self.live[name]["regime"], "vakum")
+                else:
+                    self.assertIn(self.live[name]["regime"], REGIMES[api["pressure_regime"]])
+                self.assertTrue(self.live[name]["summary"]["title"])
 
-    def test_flight_time_table_spans_the_domain(self) -> None:
-        self.assertAlmostEqual(self.result["timeFirst"], 0.0, places=6)
-        self.assertAlmostEqual(self.result["timeLast"], 1.0, places=4)
-        self.assertTrue(self.result["timeMonotonic"])
-        self.assertGreater(self.result["totalTime"], 0.0)
-
-    def test_refuses_stations_that_do_not_increase_in_x(self) -> None:
-        self.assertTrue(self.result["refusesDecreasingX"])
+    def test_bad_fields_fall_back_to_the_defaults(self) -> None:
+        fallback = self.live["fallback"]
+        self.assertEqual(fallback["area_ratio"], NOZZLE_DEFAULTS["area_ratio"])
+        self.assertEqual(fallback["gamma"], NOZZLE_DEFAULTS["gamma"])
+        self.assertEqual(fallback["chamber_pressure_pa"], NOZZLE_DEFAULTS["chamber_pressure_pa"])
+        self.assertEqual(fallback["ambient_pressure_pa"], 0)
 
 
 # Same fields as the workbench's combustion-stability-form defaults.
@@ -403,9 +394,12 @@ class ScenePageTests(unittest.TestCase):
         for page in sorted(SCENES.glob("*.html")):
             with self.subTest(page=page.name):
                 html = page.read_text(encoding="utf-8")
+                # either a one-line legend (small frames) or a toggle that opens the full list
+                toggled = 'aria-controls="sources"' in html
                 for layer in ("Computed", "Modelled", "Schematic"):
                     self.assertIn(f"<dt>{layer}</dt>", html)
-                    self.assertIn(f"<b>{layer}</b>", html)   # the one-line legend of small frames
+                    if not toggled:
+                        self.assertIn(f"<b>{layer}</b>", html)
 
     def test_result_scenes_use_the_shared_runtime_and_their_route(self) -> None:
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
@@ -432,18 +426,6 @@ class ScenePageTests(unittest.TestCase):
         shell = (SCENES / "scene-shell.mjs").read_text(encoding="utf-8")
         for message in ("rpl-scene-ready", "rpl-scene-params", "rpl-scene-visible"):
             self.assertIn(message, shell)
-
-    def test_every_library_card_opens_a_served_scene_page(self) -> None:
-        html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")
-        slugs = re.findall(r'data-scene-page="([\w-]+)"', html)
-        self.assertEqual(len(slugs), len(set(slugs)), "a scene is listed twice")
-        self.assertGreaterEqual(len(slugs), 12)
-        for slug in slugs:
-            with self.subTest(scene=slug):
-                self.assertIsNotNone(
-                    resolve_web_asset(f"/vendor/sunumatik/presets/{slug}/index.html")
-                )
-        self.assertIn('href="#library"', html)
 
 
 if __name__ == "__main__":

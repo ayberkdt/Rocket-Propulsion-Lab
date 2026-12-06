@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="obsidian-champagne" data-mode="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,38 +8,25 @@
       content="Local engineering workbench for compressible flow, thermodynamics, combustion, nozzle and mission calculations."
     />
     <title>Rocket Propulsion Lab</title>
-    <script>
-      /* Theme is chosen before first paint: ?palette=, saved palette, else system mode (Tesler). */
-      (function () {
-        var stored = new URLSearchParams(location.search).get("palette");
-        if (!stored) {
-          try { stored = localStorage.getItem("rplab.palette"); } catch (error) { stored = null; }
-        }
-        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.palette = stored && stored !== "auto"
-          ? stored : (dark ? "midnight-tangerine" : "cerulean-vermilion");
-      })();
-    </script>
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/chart-theme.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=8" />
+    <link rel="stylesheet" href="/styles.css?v=13" />
     <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
          browser's six connections are busy with solves and routing waits for them. -->
-    <link rel="modulepreload" href="/shell.mjs?v=7" />
+    <link rel="modulepreload" href="/shell.mjs?v=8" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <link rel="modulepreload" href="/scenes/library.mjs" />
-    <script src="/app.js?v=6" defer></script>
-    <script src="/visuals.js?v=4" defer></script>
+    <script src="/app.js?v=7" defer></script>
+    <script src="/visuals.js?v=7" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
-    <script type="module" src="/shell.mjs?v=7"></script>
+    <script type="module" src="/shell.mjs?v=8"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -51,9 +38,7 @@
           <span><strong>Rocket Propulsion Lab</strong><small>Thrust and flow workbench</small></span>
         </a>
         <div class="topbar-tools">
-          <a class="topbar-link" href="#library"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-rocket-stages"></use></svg>3D Library</a>
           <span class="status-pill" id="engine-status" role="status" aria-live="polite"><i aria-hidden="true"></i><span>Checking solver…</span></span>
-          <label class="theme-picker"><span>Theme</span><select id="theme-select" aria-label="Color theme"></select></label>
         </div>
       </header>
 
@@ -131,13 +116,11 @@
             <div>
               <p class="eyebrow">Workbench · v0.9</p>
               <h2 id="h-overview">Pick a module, change an input, see the result immediately.</h2>
-              <p class="module-lede">
-                Flow, thermodynamics, combustion, nozzle and mission calculations in one local solver. Equations are not repeated in the browser; every number comes from the Python API, and changing a field refreshes the related calculation automatically.
-              </p>
+              <p class="module-lede">Flow, combustion, nozzle and mission calculations on one local solver. Every number comes from the Python API.</p>
             </div>
           </header>
           <div class="hero-panel">
-            <figure class="chart-figure hero-figure scene-figure" data-scene="nozzle-flow" data-scene-params='{"area_ratio": 25, "gamma": 1.22, "throat_area_m2": 0.01, "chamber_pressure_pa": 7000000, "ambient_pressure_pa": 0, "view": "plume"}'>
+            <figure class="chart-figure hero-figure scene-figure" data-scene="nozzle-flow" data-scene-params='{"area_ratio": 25, "gamma": 1.22, "throat_area_m2": 0.01, "chamber_pressure_pa": 7000000, "chamber_temperature_k": 3500, "gas_constant_j_kg_k": 355, "ambient_pressure_pa": 0, "view": "plume"}'>
               <figcaption>Live example · Rao nozzle, Aₑ/A* = 25, γ = 1.22, in vacuum — computed contour and Mach number in 3D</figcaption>
               <div class="scene-frame" aria-busy="true"></div>
               <svg class="sci-chart engineering-chart" id="overview-field-chart" data-scene-fallback role="img" aria-label="Flow field colored by local Mach number along the Rao nozzle"></svg>
@@ -207,7 +190,7 @@
             <div>
               <p class="eyebrow">Flow</p>
               <h2 id="h-isentropic">Isentropic flow</h2>
-              <p class="module-lede">Pick one property and enter its value; all Mach number, stagnation and critical-state ratios are calculated at once.</p>
+              <p class="module-lede">Enter one property; get every Mach, stagnation and critical-state ratio.</p>
             </div>
           </header>
           <div class="workbench">
@@ -308,7 +291,7 @@
             <div>
               <p class="eyebrow">Flow</p>
               <h2 id="h-shock">Shock waves</h2>
-              <p class="module-lede">Calculate Rankine–Hugoniot jumps, oblique shock angle and total pressure loss from a supersonic inlet state.</p>
+              <p class="module-lede">Normal and oblique shock jumps, wave angle and total-pressure loss from a supersonic inlet state.</p>
             </div>
           </header>
           <div class="panes">
@@ -348,7 +331,7 @@
                   <label><span>Specific heat ratio, γ</span><input name="gamma" type="number" value="1.4" min="1.000001" step="any" required /></label>
                 </div>
                 <button class="btn-primary" type="submit">Solve oblique shock</button>
-                <p class="form-note">The attached shock solution is rejected if the requested θ exceeds the separation limit.</p>
+                <p class="form-note">No attached-shock solution above the maximum deflection angle θ.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -375,7 +358,7 @@
             <div>
               <p class="eyebrow">Flow</p>
               <h2 id="h-duct">Fanno &amp; Rayleigh</h2>
-              <p class="module-lede">Compare the flow ratios that friction or heat transfer produce in a constant-area duct relative to the sonic state.</p>
+              <p class="module-lede">Flow ratios in a constant-area duct with friction (Fanno) or heat addition (Rayleigh), relative to the sonic state.</p>
             </div>
           </header>
           <div class="workbench compact">
@@ -422,7 +405,7 @@
             <div>
               <p class="eyebrow">Thermodynamics</p>
               <h2 id="h-thermo">Ideal gas state</h2>
-              <p class="module-lede">Enter two of pressure, temperature and density; complete the missing state and derived caloric properties.</p>
+              <p class="module-lede">Enter two of p, T and ρ; get the third and the caloric properties.</p>
             </div>
           </header>
           <div class="workbench">
@@ -466,7 +449,7 @@
             <div>
               <p class="eyebrow">Thermodynamics</p>
               <h2 id="h-total">Static ↔ total state</h2>
-              <p class="module-lede">Combine static measurements with Mach number; solve the compression/expansion process and the polytropic path with the same gas properties.</p>
+              <p class="module-lede">Convert between static and total state, and solve compression, expansion and polytropic processes.</p>
             </div>
           </header>
           <div class="panes">
@@ -561,7 +544,7 @@
             <div>
               <p class="eyebrow">Thermodynamics</p>
               <h2 id="h-thermal-properties">Temperature-dependent gas properties</h2>
-              <p class="module-lede">Calculate cₚ, cᵥ, γ, enthalpy and entropy of a gas species over 200–6000 K using NASA Glenn coefficients; see the limit of the constant-property approximation at high temperature.</p>
+              <p class="module-lede">cₚ, cᵥ, γ, h and s of a species over 200–6000 K from NASA Glenn coefficients.</p>
             </div>
           </header>
           <div class="workbench">
@@ -637,7 +620,7 @@
             <div>
               <p class="eyebrow">Combustion · experimental</p>
               <h2 id="h-equilibrium">Combustion equilibrium and O/F sweep</h2>
-              <p class="module-lede">Find the adiabatic chamber state with an element-balanced local Gibbs solver; frozen and equilibrium expansion c*, C<sub>F</sub> and compare its effect on vacuum Isp.</p>
+              <p class="module-lede">Adiabatic chamber state and vacuum Isp across O/F, frozen and shifting equilibrium.</p>
             </div>
           </header>
           <div class="workbench">
@@ -703,7 +686,7 @@
             <div>
               <p class="eyebrow">Combustion · validated against NASA CEA</p>
               <h2 id="h-performance">Rocket performance</h2>
-              <p class="module-lede">Expand from an infinite-area combustion chamber with sliding or frozen equilibrium; find the throat at maximum mass flux, and at each area ratio c*, C<sub>F</sub> and see vacuum Isp.</p>
+              <p class="module-lede">Chamber, throat and exit state with c*, C<sub>F</sub> and vacuum Isp at each area ratio.</p>
             </div>
           </header>
           <div class="workbench">
@@ -765,7 +748,7 @@
             <div>
               <p class="eyebrow">Combustion</p>
               <h2 id="h-propellants">Common propellant families</h2>
-              <p class="module-lede">Screen liquid–liquid, solid and hybrid systems by performance range, storage, ignition, strengths and limitations.</p>
+              <p class="module-lede">Liquid, solid and hybrid systems compared by performance, storage and ignition.</p>
             </div>
           </header>
           <form class="catalog-controls" id="propellant-form">
@@ -788,11 +771,11 @@
             <div>
               <p class="eyebrow">Nozzle</p>
               <h2 id="h-nozzle">Ideal C–D nozzle</h2>
-              <p class="module-lede">From chamber total state: choked mass flow rate, exit station, c*, C<sub>F</sub> and Isp. Impose back pressure to see internal shock and altitude behavior.</p>
+              <p class="module-lede">Mass flow, exit state, thrust and Isp from chamber conditions; the 3D view shows the flow regime at the back pressure you set.</p>
             </div>
           </header>
           <div class="panes">
-            <div class="pane workbench" data-pane="Design point">
+            <div class="pane workbench workbench--stage" data-pane="Design point">
               <form class="control-panel" id="nozzle-form">
                 <div class="field-row two-columns">
                   <label><span>Chamber pressure, p₀ (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" step="any" required /></label>
@@ -811,6 +794,8 @@
                 <p class="form-note">Ideal, one-dimensional preliminary sizing model with frozen properties.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
+              <div class="stage">
+              <figure class="scene-figure stage-figure" data-scene="nozzle-flow" data-scene-form="nozzle-form"><figcaption class="sr-only">Live 3D flow of these inputs</figcaption><div class="scene-frame" aria-busy="true"></div><svg class="sci-chart engineering-chart" id="nozzle-field-chart" data-scene-fallback hidden role="img" aria-label="Flow field coloured by local Mach number along the Rao contour"></svg></figure>
               <div class="results-panel">
                 <div class="results-lead"><span>Total thrust (N)</span><strong data-key="thrust_n">—</strong></div>
                 <div class="result-group">
@@ -827,13 +812,10 @@
                   </dl>
                 </div>
               </div>
-              <div class="chart-grid">
-                <figure class="chart-figure scene-figure" data-scene="nozzle-flow" data-scene-form="nozzle-form"><figcaption>3D flow · this nozzle</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
-                <figure class="chart-figure"><figcaption>2D Mach field · Rao contour, same Aₑ/A* and γ</figcaption><svg class="sci-chart engineering-chart" id="nozzle-field-chart" role="img" aria-label="Flow field colored by local Mach number along nozzle"></svg></figure>
               </div>
             </div>
             <div class="pane submodule" data-module="nozzle-off-design" data-pane="Off-design and altitude">
-              <div class="workbench">
+              <div class="workbench workbench--stage">
                 <form class="control-panel" id="off-design-nozzle-form">
                   <div class="field-row two-columns">
                     <label><span>Chamber pressure, p₀ (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="1" step="any" required /></label>
@@ -858,6 +840,8 @@
                   <p class="form-note">Separation is scanned only with the pₑ/pₐ = 0.4 rule in NASA SP-8120 (p. 17); viscous flow and side load are not solved.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
+                <div class="stage">
+                <figure class="scene-figure stage-figure" data-scene="nozzle-flow" data-scene-form="off-design-nozzle-form" data-scene-params='{"view": "plume"}'><figcaption class="sr-only">Live 3D plume at this back pressure</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
                 <div class="results-panel">
                   <div class="results-lead"><span>Flow regime</span><strong class="result-text" data-key="regime">—</strong></div>
                   <div class="result-group"><h3>Exit and internal shock</h3><dl>
@@ -871,10 +855,10 @@
                     <div><dt>pₑ/p<sub>a</sub></dt><dd data-key="exit_ambient_ratio">—</dd></div>
                   </dl></div>
                 </div>
+                </div>
               </div>
               <p class="model-warning" id="off-design-warning" role="status"></p>
               <div class="chart-grid">
-                <figure class="chart-figure scene-figure" data-scene="nozzle-flow" data-scene-form="off-design-nozzle-form" data-scene-params='{"view": "plume"}'><figcaption>3D plume · this back pressure</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
                 <figure class="chart-figure"><figcaption>Mach</figcaption><div class="chart-legend"><span class="legend-1">M</span><span class="legend-2">normal shock</span></div><svg class="sci-chart engineering-chart" id="off-design-mach-chart" role="img" aria-label="Mach number and shock position along nozzle"></svg></figure>
                 <figure class="chart-figure"><figcaption>Pressure</figcaption><div class="chart-legend"><span class="legend-1">p/p₀</span><span class="legend-2">normal shock</span></div><svg class="sci-chart engineering-chart" id="off-design-pressure-chart" role="img" aria-label="Normalized pressure and shock position along nozzle"></svg></figure>
                 <figure class="chart-figure"><figcaption>Thrust – altitude</figcaption><div class="chart-legend"><span class="legend-1">F</span></div><svg class="sci-chart engineering-chart" id="altitude-thrust-chart" role="img" aria-label="Nozzle thrust by altitude"></svg></figure>
@@ -935,7 +919,7 @@
             <div>
               <p class="eyebrow">Nozzle</p>
               <h2 id="h-geometry">Nozzle contour &amp; stations</h2>
-              <p class="module-lede">Generate a conical, forward Hermite, Rao/TOP or method-of-characteristics contour; track model fidelity, boundary residuals and CAD-compatible outputs together.</p>
+              <p class="module-lede">Conical, Hermite, Rao/TOP and method-of-characteristics contours with stations and CAD export.</p>
             </div>
           </header>
           <div class="workbench" data-module="nozzle-geometry">
@@ -968,7 +952,7 @@
               <input name="include_comparison" type="hidden" value="true" />
               <input name="angular_segments" type="hidden" value="32" />
               <button class="btn-primary" type="submit">Generate geometry</button>
-              <p class="form-note">MOC applies a first-order axisymmetric field mapping to the planar compatibility grid; residuals are reported explicitly in the results.</p>
+              <p class="form-note">MOC maps the planar characteristic grid to axisymmetric flow at first order; residuals are listed in the results.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">
@@ -1014,7 +998,7 @@
             <div>
               <p class="eyebrow">Nozzle</p>
               <h2 id="h-losses">Losses &amp; thermal loads</h2>
-              <p class="module-lede">Build a traceable loss budget from ideal to delivered performance; solve Bartz heat flux and the experimental regenerative channel balance with separate evidence.</p>
+              <p class="module-lede">Loss budget from ideal to delivered performance, Bartz heat flux and the regenerative channel balance.</p>
             </div>
           </header>
           <div class="panes">
@@ -1151,7 +1135,7 @@
                 <input name="include_cooling" type="hidden" value="true" />
                 <input name="station_count" type="hidden" value="121" />
                 <button class="btn-primary" type="submit">Solve thermal loads</button>
-                <p class="form-note">Wall temperature and gas properties are given values; wall/coolant conjugate is not solved. Signed gas-side heat flux is preserved. The channel model gives a single-phase global balance at positive net heat load; physical adequacy is not verified.</p>
+                <p class="form-note">Wall temperature and gas properties are inputs; the wall–coolant coupling is not solved. The channel model is a single-phase energy balance for a positive net heat load and is not validated.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -1182,7 +1166,7 @@
             <div>
               <p class="eyebrow">Mission &amp; system</p>
               <h2 id="h-rocket">Tsiolkovsky &amp; thrust</h2>
-              <p class="module-lede">Convert the mass ratio to ideal Δv or back-solve the required final mass from a target Δv. Track engine thrust with separate momentum and pressure terms.</p>
+              <p class="module-lede">Ideal Δv from mass ratio, or the final mass for a target Δv; thrust split into momentum and pressure terms.</p>
             </div>
           </header>
           <div class="panes">
@@ -1252,7 +1236,7 @@
             <div>
               <p class="eyebrow">Mission &amp; system</p>
               <h2 id="h-burn">Finite burn analysis</h2>
-              <p class="module-lede">Define the engine operating point, throttle time history, separate fuel/oxidizer tanks and target; close fixed L0 or piecewise-linear L1 burn without orbit software.</p>
+              <p class="module-lede">Close a burn from the engine point, throttle history and separate fuel and oxidizer tanks.</p>
             </div>
           </header>
           <div class="workbench burn-workbench">
@@ -1339,7 +1323,7 @@
                   <label><span>Frame</span><select id="sidera-frame"><option value="inertial">Inertial</option><option value="ric">RIC</option><option value="vnb">VNB</option></select></label>
                 </div>
                 <label><span>Transfer mode</span><select id="sidera-mode"><option value="exact">Exact · constant L0 only</option><option value="equivalent_constant">Equivalent constant · approximate</option></select></label>
-                <p class="form-note">The approximate transfer preserves only duration, total impulse and total thrust; it does not preserve the force–time history or the orbit response.</p>
+                <p class="form-note">The approximate transfer keeps only duration, total impulse and thrust; the force–time history and the orbit response are not carried over.</p>
                 <div class="field-row three-columns">
                   <label><span>Direction X</span><input id="sidera-x" type="number" value="1" step="any" /></label>
                   <label><span>Direction Y</span><input id="sidera-y" type="number" value="0" step="any" /></label>
@@ -1362,7 +1346,7 @@
             <div>
               <p class="eyebrow">Mission &amp; system</p>
               <h2 id="h-studies">Workspace &amp; system analysis</h2>
-              <p class="module-lede">Solve stage distribution and engine cycle; run fixed-seed uncertainty; versioned cases <code>.rplab.json</code> — carry it in this file.</p>
+              <p class="module-lede">Stage split, engine cycle and seeded uncertainty, saved as a <code>.rplab.json</code> case file.</p>
             </div>
           </header>
           <div class="panes">
@@ -1382,7 +1366,7 @@
                 </div>
                 <input name="resolution" type="hidden" value="240" />
                 <button class="btn-primary" type="submit">Optimize stages</button>
-                <p class="form-note">Mass is minimized on a Δv grid with constant Isp and structural ratio. The difference between the two grids is neither proximity to a continuous optimum nor an error bound.</p>
+                <p class="form-note">Mass is minimized over a Δv grid with constant Isp and structural ratio. The gap between the two grid resolutions is not an error bound.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -1493,7 +1477,7 @@
             <div>
               <p class="eyebrow">Transient · feed</p>
               <h2 id="h-feed-transient">Feed and blowdown</h2>
-              <p class="module-lede">Examine in one place how a pressurized tank loses thrust as it empties, how the regulator holds the feed, and the damping of the liquid line.</p>
+              <p class="module-lede">Blowdown thrust decay, regulated pressurization and feed-line damping.</p>
             </div>
           </header>
           <div class="panes">
@@ -1586,7 +1570,7 @@
             <div>
               <p class="eyebrow">Transient · power and pulse</p>
               <h2 id="h-electric-pulse">Electric propulsion and pulse mode</h2>
-              <p class="module-lede">See how the throttle level changes with power and hysteresis in power-limited electric propulsion, and the smallest impulse bit in a pulsed small thruster.</p>
+              <p class="module-lede">Power-limited electric thrust levels and the minimum impulse bit of a pulsed thruster.</p>
             </div>
           </header>
           <div class="panes">
@@ -1652,7 +1636,7 @@
             <div>
               <p class="eyebrow">Transient · uncertainty</p>
               <h2 id="h-dispersion">Uncertainty, scenario and calibration</h2>
-              <p class="module-lede">See the dispersion of blowdown results with seeded sampling, probability-weighted failure scenarios, and thrust-scale calibration from hot-fire data.</p>
+              <p class="module-lede">Blowdown dispersion, probability-weighted failure scenarios and hot-fire thrust calibration.</p>
             </div>
           </header>
           <div class="panes">
@@ -1737,7 +1721,7 @@
             <div>
               <p class="eyebrow">Transient · mission</p>
               <h2 id="h-timeline">Multi-burn timeline</h2>
-              <p class="module-lede">Combine successive burns and separations in one mass ledger; thrust, flow rate and ejected mass appear with left/right limits at event boundaries.</p>
+              <p class="module-lede">Burns and separations in one mass ledger, with values on both sides of each event.</p>
             </div>
           </header>
           <div class="panes">
@@ -1776,7 +1760,7 @@
             <div>
               <p class="eyebrow">Transient · spacecraft</p>
               <h2 id="h-sass">Spacecraft thrust selection</h2>
-              <p class="module-lede">Compare five options from the sourced propellant catalog under the same Δv budget, mass, power and duration requirements; options with missing data are not scored.</p>
+              <p class="module-lede">Five catalog propulsion options scored against one Δv, mass, power and duration requirement.</p>
             </div>
           </header>
           <div class="panes">
@@ -1813,7 +1797,7 @@
             <div>
               <p class="eyebrow">Thermodynamics · validated against NIST</p>
               <h2 id="h-real-fluids">Real fluids</h2>
-              <p class="module-lede">Solve the liquid, vapor and supercritical states of propellants and pressurants with Helmholtz reference equations; see where the ideal gas and cubic equation of state deviate.</p>
+              <p class="module-lede">Liquid, vapour and supercritical states of propellants and pressurants from reference equations of state.</p>
             </div>
           </header>
           <div class="panes">
@@ -1854,7 +1838,7 @@
             <div>
               <p class="eyebrow">Aerodynamics · subsonic</p>
               <h2 id="h-airfoil">Airfoil</h2>
-              <p class="module-lede">Compare the lift of a NACA airfoil using thin-airfoil theory and the source–vortex panel method; view the surface pressure distribution and lift curve.</p>
+              <p class="module-lede">NACA airfoil lift from thin-airfoil theory and the panel method, with the pressure distribution.</p>
             </div>
           </header>
           <div class="panes">
@@ -1893,7 +1877,7 @@
             <div>
               <p class="eyebrow">Aerodynamics · finite wing</p>
               <h2 id="h-wing">Finite wing</h2>
-              <p class="module-lede">Find lift, induced drag and span efficiency of a trapezoidal wing with Prandtl lifting-line theory; see the effect of taper ratio.</p>
+              <p class="module-lede">Lift, induced drag and span efficiency of a tapered wing from lifting-line theory.</p>
             </div>
           </header>
           <div class="panes">
@@ -1930,7 +1914,7 @@
             <div>
               <p class="eyebrow">Aerodynamics · supersonic</p>
               <h2 id="h-supersonic">Supersonic bodies</h2>
-              <p class="module-lede">Compare the Taylor–Maccoll solution of the cone and the full shock–expansion result of the diamond airfoil with Ackeret and Busemann theories.</p>
+              <p class="module-lede">Cone (Taylor–Maccoll) and diamond airfoil (shock–expansion) against Ackeret and Busemann.</p>
             </div>
           </header>
           <div class="panes">
@@ -1940,7 +1924,7 @@
                   <div class="field-row two-columns"><label><span>Mach M∞</span><input name="mach" type="number" value="2" min="1.05" max="20" step="any" required /></label><label><span>Cone half-angle (°)</span><input name="cone_half_angle_deg" type="number" value="10" min="0.5" max="50" step="any" required /></label></div>
                   <div class="field-row two-columns"><label><span>Profile half-angle (°)</span><input name="airfoil_half_angle_deg" type="number" value="5" min="0.5" max="20" step="any" required /></label><label><span>Angle of attack α (°)</span><input name="angle_of_attack_deg" type="number" value="2" min="0" max="20" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Solve flow</button>
-                  <p class="form-note">The cone solution agrees with NASA SP-3004 tables to within 7×10⁻⁶ rad in shock angle; the shock–expansion result is a fully inviscid solution. In a symmetric diamond airfoil, Busemann's second-order terms cancel on the upper and lower surfaces, so its curve coincides with Ackeret's.</p>
+                  <p class="form-note">Cone shock angles match the NASA SP-3004 tables within 7×10⁻⁶ rad; shock–expansion is inviscid. On a symmetric diamond airfoil Busemann's second-order terms cancel, so its curve lies on Ackeret's.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
                 </form>
                 <div class="results-panel">
@@ -1969,7 +1953,7 @@
             <div>
               <p class="eyebrow">Aerodynamics · viscous and hypersonic</p>
               <h2 id="h-aeroheating">Boundary layer and heating</h2>
-              <p class="module-lede">Calculate flat-plate friction with the reference temperature and Van Driest II, and deceleration and stagnation-point heating at atmospheric entry with a point-mass trajectory.</p>
+              <p class="module-lede">Flat-plate skin friction and entry stagnation-point heating along a point-mass trajectory.</p>
             </div>
           </header>
           <div class="panes">
@@ -2034,7 +2018,7 @@
             <div>
               <p class="eyebrow">Aerodynamics · launch vehicle</p>
               <h2 id="h-launch-aero">Launch vehicle aerodynamics</h2>
-              <p class="module-lede">Calculate the normal force slope, center of pressure, viscous crossflow and drag components of a nose–cylinder body at the flight condition.</p>
+              <p class="module-lede">Normal-force slope, centre of pressure and drag of a nose–cylinder body.</p>
             </div>
           </header>
           <div class="panes">
@@ -2075,7 +2059,7 @@
             <div>
               <p class="eyebrow">Thermodynamics · heat transfer</p>
               <h2 id="h-heat-transfer">Heat transfer</h2>
-              <p class="module-lede">Solve transient wall heating, convection, radiation and the KIT heated-water test rig.</p>
+              <p class="module-lede">Transient wall heating, convection, radiation and the KIT heated-water rig.</p>
             </div>
           </header>
           <div class="panes">
@@ -2461,7 +2445,7 @@
             <div>
               <p class="eyebrow">Nozzle · coupled thermal solution</p>
               <h2 id="h-regen">Regenerative cooling</h2>
-              <p class="module-lede">Solve the gas side (Bartz, local wall temperature), wall conduction and real-fluid coolant together station by station; see hot wall, coolant and heat flux profiles.</p>
+              <p class="module-lede">Hot-wall temperature, coolant state and heat flux station by station along the chamber.</p>
             </div>
           </header>
           <div class="panes">
@@ -2529,7 +2513,7 @@
             <div>
               <p class="eyebrow">Combustion · products and losses</p>
               <h2 id="h-combustion">Combustion products and efficiency</h2>
-              <p class="module-lede">See product composition, radicals and energy retained in dissociation at chamber, throat and exit; follow the loss chain from ideal Isp to delivered Isp.</p>
+              <p class="module-lede">Product composition at chamber, throat and exit, and the loss chain from ideal to delivered Isp.</p>
             </div>
           </header>
           <div class="panes">
@@ -2639,55 +2623,6 @@
               </div>
             </div>
           </div>
-        </section>
-        <section class="view" id="library" aria-labelledby="h-library" hidden>
-          <header class="module-heading">
-            <svg class="icon module-icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-rocket-stages"></use></svg>
-            <div>
-              <p class="eyebrow">3D Library</p>
-              <h2 id="h-library">Rocket hardware and flow in 3D</h2>
-              <p class="module-lede">Explainer scenes: drag to orbit, scroll to zoom. They are schematic and not computed by this workbench; the calculators draw their own 3D views from your results.</p>
-            </div>
-          </header>
-          <figure class="library-viewer" id="library-viewer">
-            <div class="scene-frame library-frame" aria-busy="true"></div>
-            <figcaption><span id="library-caption">Nozzle flow</span> · <a id="library-open" href="/vendor/sunumatik/presets/roket_lule_akis_3b/index.html" target="_blank" rel="noopener">Open full page</a></figcaption>
-          </figure>
-          <div class="library-groups">
-            <section class="library-group" aria-label="Nozzles and plumes">
-              <h3>Nozzles and plumes</h3>
-              <ul>
-                <li><button class="library-card" type="button" data-scene-page="roket_lule_akis_3b" aria-pressed="false"><strong>Nozzle flow</strong><small>Compression, throat, expansion and wall separation, with flow tracers and a Mach map.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_ileri_motor_3b" aria-pressed="false"><strong>Advanced nozzles</strong><small>Aerospike, dual-bell, expansion–deflection, extendible nozzle and rotating detonation engine, with an altitude slider.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_yakit_tane" aria-pressed="false"><strong>Propulsion types and plumes</strong><small>Solid, hybrid, electric and nuclear thermal propulsion with their exhaust plumes.</small></button></li>
-              </ul>
-            </section>
-            <section class="library-group" aria-label="Engines and parts">
-              <h3>Engines and parts</h3>
-              <ul>
-                <li><button class="library-card" type="button" data-scene-page="roket_motor_3b" aria-pressed="false"><strong>Real engines</strong><small>Merlin 1D and Raptor cutaways, engine cycles and regenerative cooling.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_parca_3b" aria-pressed="false"><strong>Engine parts</strong><small>Valves, regulator, injector, turbopump, igniter, gimbal and system layout.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_motor_kararsizlik" aria-pressed="false"><strong>Combustion instability</strong><small>Longitudinal, tangential and radial acoustic modes of a cylindrical chamber.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_motor_hava_solumali" aria-pressed="false"><strong>Air-breathing engines</strong><small>Precooled combined cycle, turbojet, ramjet, scramjet and rocket, as 2D cross-sections.</small></button></li>
-              </ul>
-            </section>
-            <section class="library-group" aria-label="Tanks and solid motors">
-              <h3>Tanks and solid motors</h3>
-              <ul>
-                <li><button class="library-card" type="button" data-scene-page="roket_tank_3b" aria-pressed="false"><strong>Tanks and feed systems</strong><small>Blowdown, common bulkhead, plumbing and RCS.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_kati_3b" aria-pressed="false"><strong>Solid rocket motor</strong><small>Grain geometry, burn-back, case, segments and igniter.</small></button></li>
-              </ul>
-            </section>
-            <section class="library-group" aria-label="Vehicles and propellants">
-              <h3>Vehicles and propellants</h3>
-              <ul>
-                <li><button class="library-card" type="button" data-scene-page="roket_arac_3b" aria-pressed="false"><strong>Launch vehicles</strong><small>Saturn V, Falcon 9, Soyuz and the Starship catch.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="rocket_anatomy" aria-pressed="false"><strong>Rocket anatomy</strong><small>A two-stage kerosene/LOX launcher split into fairing, payload, upper stage, tanks and engine section.</small></button></li>
-                <li><button class="library-card" type="button" data-scene-page="roket_yakit_atlas" aria-pressed="false"><strong>Liquid propellants</strong><small>Atlas of cryogenic, hypergolic and monopropellant combinations.</small></button></li>
-              </ul>
-            </section>
-          </div>
-          <p class="library-credit">Scenes: Sunumatik rocket presets by the same author, vendored with SHA-256 provenance (<code>vendor/sunumatik/PROVENANCE.json</code>); rendering: three.js r184 (MIT).</p>
         </section>
       </main>
     </div>
