@@ -46,6 +46,31 @@ This is numerical verification against a published reference computation.
 The 65-node grid matched these reference samples most closely. The final
 discrete residual measures convergence on the selected grid.
 
+### Three-grid refinement study
+
+Select **Compare three grids** to solve the same cavity at 33, 65 and 129
+nodes per axis with Steady Newton and a vorticity residual limit of `1e-8`.
+Successive spacings are halved. The study reports each grid's spacing and
+residual, the two center velocity components and center streamfunction, and
+the largest changes on the shared interior nodes of each centerline.
+
+For a center quantity with same-sign changes that decrease under refinement,
+the study calculates the observed order `p = log2(|Δcoarse / Δfine|)` and
+the Richardson estimate `f_ext = f_fine + Δfine / (2^p − 1)`. The
+fine-grid convergence index (GCI) is `1.25 × |f_ext − f_fine|`. The
+percentage uses the magnitude of the fine-grid value as its reference.
+If that magnitude is at or below the absolute GCI, only the absolute
+estimate is reported. When the changes are oscillatory, non-decreasing
+or within numerical roundoff, the study reports the samples and trend.
+[NASA Glenn grid convergence guide](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
+
+The reported uncertainty applies to the sampled center quantities. It
+describes mesh sensitivity of this discrete model and assumes that the
+resolved refinement trend continues. At Re 100, the observed fine-grid GCI
+is about 0.276% for the horizontal center velocity and 0.314% for the vertical
+center velocity. The centerline changes provide a separate check away from
+the center.
+
 ### Sparse ordering
 
 The steady solver uses SuperLU's minimum-degree column ordering on the
@@ -125,6 +150,10 @@ Supply either
 `side_m` or an ASCII `dxf` string. The response always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
+Set `include_grid_study` to `true` to return the independent refinement study
+in `grid_study`. The optional study uses SciPy and can reuse the selected
+Steady Newton result when it already meets the study tolerance. The returned
+field and downloads use the requested grid.
 Within `outline_m`, `x_min_m` and `y_min_m` are drawing bounds. `rotation_deg`
 is the grid angle and `grid_origin_m` gives its first node in drawing
 coordinates. `moving_lid_m` lists the two lid endpoints in the direction of

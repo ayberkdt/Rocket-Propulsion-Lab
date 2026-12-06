@@ -336,14 +336,30 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
+    await evaluate(() => document.getElementById("cavity-form").elements.include_grid_study.click());
+    await upload(square);
+    await P.until(`!document.getElementById('cavity-grid-study').hidden &&
+      !document.getElementById('cavity-results').hidden`);
+    const study = await evaluate(() => ({
+      estimates: document.getElementById("cavity-grid-estimates").textContent,
+      rows: document.querySelectorAll("#cavity-grid-samples tr").length,
+      fieldWidth: document.getElementById("cavity-field").width,
+      pageWidth: document.documentElement.scrollWidth,
+    }));
+    assert.match(study.estimates, /0\.276%/);
+    assert.match(study.estimates, /0\.314%/);
+    assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [3, 33, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
+      form.elements.include_grid_study.click();
       form.elements.method.value = "pseudo-time";
       form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
     });
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
     await upload(square);
     await P.until("document.getElementById('cavity-message').textContent.includes('pseudo-time steps')");
+    assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await upload(square.replace("$INSUNITS\n70\n4", "$INSUNITS\n70\n0"));
     await P.until("document.getElementById('cavity-message').classList.contains('error')");
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);

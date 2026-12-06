@@ -1,0 +1,133 @@
+"""Three-grid refinement estimates for the isolated square cavity benchmark."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import log2, ulp
+from typing import Literal
+
+import numpy as np
+
+from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid
+from .cavity_steady import solve_cavity_steady
+
+_RESIDUAL_TOLERANCE = 1e-8
+_SAFETY_FACTOR = 1.25
+
+
+@dataclass(frozen=True)
+class CavityGridEstimate:
+    samples: tuple[float, float, float]
+    trend: Literal["monotone", "oscillatory", "non-decreasing", "unresolved"]
+    observed_order: float | None = None
+    extrapolated_value: float | None = None
+    fine_grid_gci_absolute: float | None = None
+    fine_grid_gci_percent: float | None = None
+
+
+@dataclass(frozen=True)
+class CavityGridLevel:
+    nodes: int
+    spacing_over_side: float
+    vorticity_residual_inf: float
+
+
+@dataclass(frozen=True)
+class CavityCenterlineChange:
+    coarse_nodes: int
+    fine_nodes: int
+    u_at_mid_x_maximum_absolute_change: float
+    v_at_mid_y_maximum_absolute_change: float
+
+
+@dataclass(frozen=True)
+class CavityGridStudy:
+    refinement_ratio: int
+    safety_factor: float
+    residual_tolerance: float
+    levels: tuple[CavityGridLevel, ...]
+    center_estimates: dict[str, CavityGridEstimate]
+    centerline_changes: tuple[CavityCenterlineChange, ...]
+
+
+def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
+    coarse, medium, fine = samples
+    coarse_delta = medium - coarse
+    fine_delta = fine - medium
+    roundoff = 32 * ulp(max(abs(value) for value in samples))
+    if min(abs(coarse_delta), abs(fine_delta)) <= roundoff:
+        return CavityGridEstimate(samples, "unresolved")
+    if (coarse_delta > 0) != (fine_delta > 0):
+        return CavityGridEstimate(samples, "oscillatory")
+    if abs(coarse_delta) - abs(fine_delta) <= roundoff:
+        return CavityGridEstimate(samples, "non-decreasing")
+
+    # Equal refinement ratios give r**p = |delta_coarse / delta_fine|.
+    ratio_to_order = abs(coarse_delta / fine_delta)
+    correction = fine_delta / (ratio_to_order - 1)
+    absolute_gci = _SAFETY_FACTOR * abs(correction)
+    percent = 100 * (absolute_gci / abs(fine)) if abs(fine) > max(roundoff, absolute_gci) else None
+    return CavityGridEstimate(
+        samples, "monotone", log2(ratio_to_order), fine + correction, absolute_gci, percent
+    )
+
+
+def _centerline_change(coarse: CavityResult, fine: CavityResult) -> CavityCenterlineChange:
+    stride = (fine.case.nodes - 1) // (coarse.case.nodes - 1)
+    coarse_mid, fine_mid = coarse.case.nodes // 2, fine.case.nodes // 2
+    shared_interior = slice(stride, -stride, stride)
+    u_difference = fine.u[shared_interior, fine_mid] - coarse.u[1:-1, coarse_mid]
+    v_difference = fine.v[fine_mid, shared_interior] - coarse.v[coarse_mid, 1:-1]
+    return CavityCenterlineChange(
+        coarse.case.nodes,
+        fine.case.nodes,
+        float(np.max(np.abs(u_difference))),
+        float(np.max(np.abs(v_difference))),
+    )
+
+
+def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
+    """Compare the fixed 33, 65 and 129 node grids at the field's Reynolds number."""
+    results = []
+    for nodes in GRID_NODES:
+        if (
+            field.case.nodes == nodes
+            and field.diagnostics.method == "steady-newton"
+            and field.diagnostics.vorticity_residual_inf <= _RESIDUAL_TOLERANCE
+        ):
+            results.append(field)
+            continue
+        case = CavityCase(field.case.reynolds, nodes, _RESIDUAL_TOLERANCE, max_steps=50)
+        results.append(solve_cavity_steady(case))
+
+    coarse, medium, fine = results
+
+    def center(values: FloatGrid) -> float:
+        mid = values.shape[0] // 2
+        return float(values[mid, mid])
+
+    return CavityGridStudy(
+        refinement_ratio=2,
+        safety_factor=_SAFETY_FACTOR,
+        residual_tolerance=_RESIDUAL_TOLERANCE,
+        levels=tuple(
+            CavityGridLevel(
+                result.case.nodes,
+                1 / (result.case.nodes - 1),
+                result.diagnostics.vorticity_residual_inf,
+            )
+            for result in results
+        ),
+        center_estimates={
+            "u_over_lid_speed": _estimate((center(coarse.u), center(medium.u), center(fine.u))),
+            "v_over_lid_speed": _estimate((center(coarse.v), center(medium.v), center(fine.v))),
+            "streamfunction_over_side_lid_speed": _estimate(
+                (
+                    center(coarse.streamfunction),
+                    center(medium.streamfunction),
+                    center(fine.streamfunction),
+                )
+            ),
+        },
+        centerline_changes=(_centerline_change(coarse, medium), _centerline_change(medium, fine)),
+    )

@@ -291,11 +291,81 @@ class CavityVerificationTests(unittest.TestCase):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("vti", compact)
+        self.assertNotIn("grid_study", compact)
         self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")
 
 
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
+    def test_three_grid_estimate_for_quadratic_and_unresolved_trends(self):
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _estimate
+
+        quadratic = _estimate((2.0, 1.25, 1.0625))
+        self.assertEqual(quadratic.trend, "monotone")
+        self.assertEqual(quadratic.observed_order, 2.0)
+        self.assertEqual(quadratic.extrapolated_value, 1.0)
+        self.assertEqual(quadratic.fine_grid_gci_absolute, 1.25 * 0.0625)
+        self.assertAlmostEqual(quadratic.fine_grid_gci_percent, 100 * 1.25 * 0.0625 / 1.0625)
+
+        for samples, trend in (
+            ((1.0, 1.0, 1.0), "unresolved"),
+            ((1.0, 0.8, 0.9), "oscillatory"),
+            ((0.0, 0.5, 1.5), "non-decreasing"),
+        ):
+            with self.subTest(trend=trend):
+                estimate = _estimate(samples)
+                self.assertEqual(estimate.trend, trend)
+                self.assertIsNone(estimate.observed_order)
+                self.assertIsNone(estimate.extrapolated_value)
+                self.assertIsNone(estimate.fine_grid_gci_absolute)
+                self.assertIsNone(estimate.fine_grid_gci_percent)
+
+        zero = _estimate((-5.0, -1.0, 0.0))
+        self.assertAlmostEqual(zero.fine_grid_gci_absolute, 1.25 / 3)
+        self.assertIsNone(zero.fine_grid_gci_percent)
+
+    def test_grid_study_route_reuses_converged_field_at_the_matching_level(self):
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+            wraps=solve_cavity_steady,
+        ) as solve_level:
+            data = dispatch_calculation(
+                ROUTE,
+                {
+                    "reynolds": 100,
+                    "nodes": 33,
+                    "method": "steady-newton",
+                    "tolerance": 1e-8,
+                    "include_grid_study": True,
+                },
+            )
+        self.assertEqual(len(data["centerlines"]["coordinate_over_side"]), 33)
+        self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
+        study = data["grid_study"]
+        self.assertEqual(study["refinement_ratio"], 2)
+        self.assertEqual([level["nodes"] for level in study["levels"]], [33, 65, 129])
+        self.assertEqual(
+            [level["spacing_over_side"] for level in study["levels"]], [1 / 32, 1 / 64, 1 / 128]
+        )
+        for level in study["levels"]:
+            self.assertLessEqual(level["vorticity_residual_inf"], 1e-8)
+        self.assertAlmostEqual(
+            study["center_estimates"]["u_over_lid_speed"]["fine_grid_gci_percent"],
+            0.27575335,
+            places=7,
+        )
+        self.assertAlmostEqual(
+            study["center_estimates"]["v_over_lid_speed"]["fine_grid_gci_percent"],
+            0.31405204,
+            places=7,
+        )
+        for change in study["centerline_changes"]:
+            self.assertGreater(change["u_at_mid_x_maximum_absolute_change"], 0.0)
+            self.assertGreater(change["v_at_mid_y_maximum_absolute_change"], 0.0)
+        json.dumps(data, allow_nan=False)
+
     def test_linearization_matches_local_residual_including_wall_terms(self):
         import numpy as np
         from scipy import sparse

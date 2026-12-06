@@ -11,3 +11,21 @@
 .cavity-metrics div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .cavity-metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
 .cavity-results summary { cursor: pointer; }
+.control-panel .cavity-grid-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+}
+.cavity-grid-option input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.cavity-grid-study:not([hidden]) { display: grid; gap: var(--space-3); }
+.cavity-grid-study h3, .cavity-grid-study p { margin: 0; }
+.cavity-grid-study caption { text-align: start; color: var(--color-muted); }
+.cavity-grid-study .comparison-table th, .cavity-grid-study .comparison-table td {
+  padding-inline: var(--space-2);
+}

@@ -51,6 +51,53 @@ function drawField(velocity) {
   context.putImageData(pixels, 0, 0);
 }
 
+function renderGridStudy(study) {
+  document.getElementById("cavity-grid-study").hidden = !study;
+  if (!study) return;
+  const labels = {
+    u_over_lid_speed: "u / U",
+    v_over_lid_speed: "v / U",
+    streamfunction_over_side_lid_speed: "ψ / (L U)",
+  };
+  const trends = {
+    unresolved: "Changes within roundoff",
+    oscillatory: "Oscillatory changes",
+    "non-decreasing": "Changes did not decrease",
+  };
+  const rows = [], estimates = [];
+  for (const [key, estimate] of Object.entries(study.center_estimates)) {
+    const row = document.createElement("tr");
+    const header = document.createElement("th");
+    header.scope = "row";
+    header.textContent = labels[key];
+    row.append(header);
+    for (const value of estimate.samples) {
+      const cell = document.createElement("td");
+      cell.textContent = value.toPrecision(5);
+      row.append(cell);
+    }
+    rows.push(row);
+    const group = document.createElement("div");
+    const label = document.createElement("dt");
+    label.textContent = `${labels[key]} fine-grid GCI`;
+    const value = document.createElement("dd");
+    if (estimate.fine_grid_gci_percent !== null) {
+      value.textContent = `${estimate.fine_grid_gci_percent.toPrecision(3)}% · p ${estimate.observed_order.toFixed(2)}`;
+    } else if (estimate.fine_grid_gci_absolute !== null) {
+      value.textContent = `${estimate.fine_grid_gci_absolute.toPrecision(3)} absolute · p ${estimate.observed_order.toFixed(2)}`;
+    } else {
+      value.textContent = trends[estimate.trend];
+    }
+    group.append(label, value);
+    estimates.push(group);
+  }
+  document.getElementById("cavity-grid-samples").replaceChildren(...rows);
+  document.getElementById("cavity-grid-estimates").replaceChildren(...estimates);
+  const change = study.centerline_changes.at(-1);
+  document.getElementById("cavity-grid-change").textContent =
+    `Largest shared centerline changes from ${change.coarse_nodes} to ${change.fine_nodes} nodes · u ${change.u_at_mid_x_maximum_absolute_change.toPrecision(3)} · v ${change.v_at_mid_y_maximum_absolute_change.toPrecision(3)}.`;
+}
+
 function renderResult(data) {
   drawField(data.velocity_over_lid_speed);
   const { side_m: side, rotation_deg: rotation } = data.outline_m;
@@ -74,6 +121,7 @@ function renderResult(data) {
     return row;
   });
   document.getElementById("cavity-centerline").replaceChildren(...rows);
+  renderGridStudy(data.grid_study);
   current = data;
   results.hidden = false;
 }
@@ -85,7 +133,11 @@ form.addEventListener("submit", async (event) => {
   clearResult();
   submit.disabled = true;
   const method = form.elements.method.value;
-  status(method === "steady-newton" ? "Solving with steady Newton." : "Solving in pseudo-time. Fine grids can take several minutes.");
+  const includeGridStudy = form.elements.include_grid_study.checked;
+  const solveMessage = method === "steady-newton"
+    ? "Solving with steady Newton."
+    : "Solving in pseudo-time. Fine grids can take several minutes.";
+  status(includeGridStudy ? `${solveMessage} Comparing grids.` : solveMessage);
   try {
     const request = {
       reynolds: Number(form.elements.reynolds.value),
@@ -93,6 +145,7 @@ form.addEventListener("submit", async (event) => {
       method,
       include_field: true,
       include_vti: true,
+      include_grid_study: includeGridStudy,
     };
     const file = drawing.files[0];
     if (file) {

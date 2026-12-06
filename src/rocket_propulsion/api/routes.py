@@ -3013,7 +3013,7 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "include_field",
-               "include_vti", "method"}
+               "include_vti", "include_grid_study", "method"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
@@ -3035,6 +3035,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
+    include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, solve_cavity
         from rocket_propulsion.flow_benchmarks.cavity_reference import ghia_re100_comparison
@@ -3076,6 +3077,10 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
     if include_vti:
         data["vti"] = cavity_vti(result, outline)
+    if include_grid_study:
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
+
+        data["grid_study"] = asdict(cavity_grid_study(result))
     return data
 
 
@@ -3184,7 +3189,7 @@ ROUTE_METADATA = {
         ),
         units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
         validity=(ValidityRange("reynolds", minimum=25.0, maximum=400.0),),
-        references=("GHIA-GHIA-SHIN-1982",),
+        references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE"),
     ),
     "/api/v1/isentropic": ModelMetadata(
         model="perfect-gas isentropic relations",

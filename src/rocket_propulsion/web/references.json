@@ -301,6 +301,11 @@
    "text": "GFSSP v6 manual, printed p.40/PDF p.80, equation 28 and cross-section-dependent Poiseuille convention. Accessed 2026-10-24.",
    "url": "https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-v6-usermanual.pdf"
   },
+  "NASA-GRC-GRID-CONVERGENCE": {
+   "key": "NASA-GRC-GRID-CONVERGENCE",
+   "text": "NASA Glenn Research Center, Examining Spatial (Grid) Convergence. Richardson extrapolation and the three-grid convergence index.",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html"
+  },
   "NASA-GRC-ISENTROPIC": {
    "key": "NASA-GRC-ISENTROPIC",
    "text": "NASA Glenn Research Center, Isentropic Flow: eqs. 6-7 (p/pt and T/Tt against Mach number). Accessed 2026-10-25.",
