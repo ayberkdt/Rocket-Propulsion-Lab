@@ -3079,8 +3079,27 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return pure-water liquid and vapor endpoints and an optional mixture."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
+
+    allowed = {"temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg"}
+    unknown = sorted(payload.keys() - allowed)
+    if unknown:
+        raise InputError(f"Unsupported water equilibrium field: {unknown[0]}.", field=unknown[0])
+    return asdict(
+        water_equilibrium(
+            temperature_k=_optional_number(payload, "temperature_k"),
+            pressure_pa=_optional_number(payload, "pressure_pa"),
+            vapor_mass_fraction=_optional_number(payload, "vapor_mass_fraction"),
+            specific_enthalpy_j_kg=_optional_number(payload, "specific_enthalpy_j_kg"),
+        )
+    )
+
+
 ROUTES = {
     "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
+    "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3129,6 +3148,31 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-equilibrium": ModelMetadata(
+        model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
+        version="1.0",
+        assumptions=(
+            "pure ordinary water between the triple point and the critical point",
+            "common temperature, pressure and specific Gibbs energy at coexistence",
+            "mixture specific volume and caloric properties are mass-weighted by phase",
+        ),
+        units={
+            "temperature_k": "K",
+            "pressure_pa": "Pa",
+            "density_kg_m3": "kg/m³",
+            "specific_volume_m3_kg": "m³/kg",
+            "*_j_kg": "J/kg",
+            "*_j_kg_k": "J/(kg·K)",
+            "vapor_mass_fraction": "1",
+        },
+        validity=(
+            ValidityRange(
+                "temperature_k", minimum=273.16, maximum=647.096, unit="K", inclusive_maximum=False
+            ),
+            ValidityRange("vapor_mass_fraction", minimum=0.0, maximum=1.0),
+        ),
+        references=("IAPWS-R6-95-2018",),
+    ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
         version="1.0",

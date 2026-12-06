@@ -241,6 +241,39 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal((await paths()).length, 2, "returning to an already solved tab must not submit again");
   });
 
+  await suite.test("pure-water equilibrium accepts pressure and enthalpy and preserves invalid results as stale", async () => {
+    await open("real-fluids", 390);
+    await evaluate(() => {
+      const tab = [...document.querySelectorAll("#real-fluids [role=tab]")]
+        .find((item) => item.textContent === "Water phase equilibrium");
+      tab.click();
+    });
+    const panel = `document.querySelector('[data-module="water-equilibrium"] .results-panel')`;
+    await P.until(`${panel}.dataset.resultState === 'current'`, 15000);
+    assert.equal(await P.evaluate(`${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent`), "0.5");
+    const set = (id, value) => evaluate((id, value) => {
+      const control = document.getElementById(id);
+      control.value = value;
+      control.dispatchEvent(new Event("change", { bubbles: true }));
+    }, id, value);
+    await set("water-equilibrium-condition", "pressure_pa");
+    await set("water-equilibrium-mixture", "specific_enthalpy_j_kg");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.479041'`, 15000);
+    await evaluate(() => {
+      const field = document.querySelector("#water-equilibrium-form [name=specific_enthalpy_j_kg]");
+      field.value = "4000000";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await P.until(`${panel}.dataset.resultState === 'failed'`, 15000);
+    assert.match(await P.evaluate(`${panel}.querySelector('.result-status').textContent`), /previous result/i);
+    await set("water-equilibrium-mixture", "");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      document.getElementById('water-equilibrium-mixture-results').hidden`, 15000);
+  });
+
   await suite.test("workspace pairs each saved result with the inputs used for that solve", async () => {
     await open("studies");
     for (const [id, name] of [

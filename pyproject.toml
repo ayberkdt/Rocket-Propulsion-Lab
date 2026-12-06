@@ -33,6 +33,7 @@ cea = ["cea==3.3.4"]
 kinetics = ["cantera>=3.2,<3.3"]
 wall-layers = ["scipy>=1.14,<2"]
 cavity-cfd = ["numpy>=2,<3", "scipy>=1.14,<2"]
+water-equilibrium = ["CoolProp>=8,<9"]
 dev = [
     "pytest>=8",
     "ruff==0.17.2",

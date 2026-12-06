@@ -1,6 +1,6 @@
 /* Rocket Propulsion Lab — real-fluid and aerodynamics modules.
  *
- * This file does not calculate: every number comes from the /api/v1/real-fluid, /airfoil, /wing,
+ * This file does not calculate: every number comes from the /api/v1/real-fluid, /water-equilibrium, /airfoil, /wing,
  * /supersonic-body, /flat-plate, /entry and /launch-vehicle-aero endpoints
  * (src/rocket_propulsion/api/aero_routes.py). It only converts units for display
  * (radian → degree) and draws charts. Shared functions come from app.js
@@ -46,6 +46,23 @@
       ], { xLabel: "T (K)", yLabel: "cₚ (J/(kg·K))" });
       line("real-fluid-saturation-chart", [[data.saturation, "temperature_k", "pressure_pa", 3]], { xLabel: "T (K)", yLabel: "p_sat (Pa)" });
       warn("real-fluid-warning", data.warnings || []);
+    }],
+
+    "water-equilibrium-form": ["/api/v1/water-equilibrium", (data) => {
+      const { saturation, mixture } = data;
+      scoped("water-equilibrium", {
+        pressure_pa: saturation.pressure_pa,
+        temperature_k: saturation.temperature_k,
+        latent_heat_j_kg: saturation.latent_heat_j_kg,
+        liquid_density_kg_m3: saturation.liquid.density_kg_m3,
+        liquid_enthalpy_j_kg: saturation.liquid.specific_enthalpy_j_kg,
+        vapor_density_kg_m3: saturation.vapor.density_kg_m3,
+        vapor_enthalpy_j_kg: saturation.vapor.specific_enthalpy_j_kg,
+        mixture_vapor_mass_fraction: mixture?.vapor_mass_fraction,
+        mixture_density_kg_m3: mixture?.properties.density_kg_m3,
+        mixture_enthalpy_j_kg: mixture?.properties.specific_enthalpy_j_kg,
+      });
+      byId("water-equilibrium-mixture-results").hidden = !mixture;
     }],
 
     "airfoil-form": ["/api/v1/airfoil", (data) => {
@@ -146,6 +163,25 @@
       warn("launch-aero-warning", [...(data.crossflow.warnings || []), ...(data.drag.base.warnings || [])]);
     }],
   };
+
+  const waterForm = byId("water-equilibrium-form");
+  if (waterForm) {
+    for (const [id, names] of [
+      ["water-equilibrium-condition", ["temperature_k", "pressure_pa"]],
+      ["water-equilibrium-mixture", ["vapor_mass_fraction", "specific_enthalpy_j_kg"]],
+    ]) {
+      const selector = byId(id);
+      const syncFields = () => {
+        for (const name of names) {
+          const field = waterForm.elements[name];
+          field.disabled = name !== selector.value;
+          field.closest("label").hidden = field.disabled;
+        }
+      };
+      selector.addEventListener("change", syncFields);
+      syncFields();
+    }
+  }
 
   for (const [formId, [endpoint, render]] of Object.entries(renderers)) {
     const form = byId(formId);

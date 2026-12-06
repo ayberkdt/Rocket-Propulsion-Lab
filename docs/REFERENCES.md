@@ -2,6 +2,8 @@
 
 ## Laboratory water and wall transport
 
+- **IAPWS-R6-95-2018**: IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance, 2018 revision. Table 8 provides reference values for liquid-vapor equilibrium.
+  <https://iapws.org/technical-guidance/release/IAPWS-95>
 - JCGM 100:2008, guide to uncertainty in measurement and the role of covariance.
   <https://doi.org/10.59161/JCGM100-2008E>
 - Laube, KIT heated-tube geometry, sensor reduction and water experiments.

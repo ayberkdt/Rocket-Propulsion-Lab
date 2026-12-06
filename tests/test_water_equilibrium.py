@@ -1,0 +1,128 @@
+"""Verify ordinary-water phase equilibrium against IAPWS-95 Table 8."""
+
+import unittest
+from importlib.util import find_spec
+from math import isclose
+from unittest.mock import patch
+
+from rocket_propulsion.api.routes import ROUTES, calculation_metadata
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
+from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
+
+PATH = "/api/v1/water-equilibrium"
+
+
+class WaterEquilibriumInputsTest(unittest.TestCase):
+    def test_input_exclusivity_and_numeric_types(self):
+        for inputs in (
+            {},
+            {"temperature_k": 300, "pressure_pa": 101325},
+            {"temperature_k": True},
+            {"pressure_pa": float("nan")},
+            {"pressure_pa": 10**1000},
+            {"temperature_k": 300, "vapor_mass_fraction": 0.5, "specific_enthalpy_j_kg": 1e6},
+        ):
+            with self.subTest(fields=list(inputs)), self.assertRaises(InputError):
+                water_equilibrium(**inputs)
+        with self.assertRaises(DomainError):
+            water_equilibrium(temperature_k=300, vapor_mass_fraction=1.001)
+        with self.assertRaises(InputError):
+            ROUTES[PATH]({"temperature_k": 300, "fluid": "other"})
+
+    def test_missing_optional_backend(self):
+        error = ModuleNotFoundError(name="CoolProp")
+        with (
+            patch(
+                "rocket_propulsion.thermodynamics.water_equilibrium.import_module",
+                side_effect=error,
+            ),
+            self.assertRaisesRegex(FeatureUnavailableError, "water-equilibrium"),
+        ):
+            water_equilibrium(temperature_k=375)
+
+
+@unittest.skipUnless(find_spec("CoolProp"), "CoolProp is an optional water-equilibrium dependency")
+class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
+    def assertRelative(self, actual, expected, tolerance=3e-8):
+        self.assertTrue(isclose(actual, expected, rel_tol=tolerance), (actual, expected))
+
+    def test_iapws95_table_8(self):
+        # Table 8 values converted from MPa and kJ to Pa and J.
+        cases = (
+            (
+                275,
+                698.451167,
+                (999.887406, 7759.72202, 28.3094670),
+                (0.00550664919, 2504289.95, 9106.60121),
+            ),
+            (
+                450,
+                932203.564,
+                (890.341250, 749161.585, 2108.65845),
+                (4.81200360, 2774410.78, 6609.21221),
+            ),
+            (
+                625,
+                16908269.3,
+                (567.090385, 1686269.76, 3801.94683),
+                (118.290280, 2550716.25, 5185.06121),
+            ),
+        )
+        for temperature, pressure, liquid, vapor in cases:
+            with self.subTest(temperature=temperature):
+                state = water_equilibrium(temperature_k=temperature).saturation
+                self.assertRelative(state.pressure_pa, pressure)
+                for actual, expected in ((state.liquid, liquid), (state.vapor, vapor)):
+                    self.assertRelative(actual.density_kg_m3, expected[0])
+                    self.assertRelative(actual.specific_enthalpy_j_kg, expected[1])
+                    self.assertRelative(actual.specific_entropy_j_kg_k, expected[2])
+                self.assertLess(abs(state.gibbs_difference_j_kg), 1e-5)
+
+    def test_inversion_and_clapeyron_relation(self):
+        for temperature in (273.16, 450.0, 647.0, 647.095):
+            with self.subTest(temperature=temperature):
+                state = water_equilibrium(temperature_k=temperature).saturation
+                inverse = water_equilibrium(pressure_pa=state.pressure_pa).saturation
+                self.assertAlmostEqual(inverse.temperature_k, temperature, places=7)
+        temperature = 450.0
+        state = water_equilibrium(temperature_k=temperature).saturation
+        above = water_equilibrium(temperature_k=temperature + 0.005).saturation
+        below = water_equilibrium(temperature_k=temperature - 0.005).saturation
+        slope = (above.pressure_pa - below.pressure_pa) / 0.01
+        delta_v = state.vapor.specific_volume_m3_kg - state.liquid.specific_volume_m3_kg
+        self.assertRelative(slope, state.latent_heat_j_kg / (temperature * delta_v))
+
+    def test_mixture_balance_and_route(self):
+        pressure = 101325.0
+        result = water_equilibrium(pressure_pa=pressure, vapor_mass_fraction=0.35)
+        state, mixture = result.saturation, result.mixture
+        assert mixture is not None
+        mass_weighted_volume = (
+            0.65 * state.liquid.specific_volume_m3_kg + 0.35 * state.vapor.specific_volume_m3_kg
+        )
+        self.assertRelative(mixture.properties.density_kg_m3, 1 / mass_weighted_volume)
+        self.assertRelative(
+            mixture.properties.specific_enthalpy_j_kg,
+            mixture.properties.specific_internal_energy_j_kg + pressure * mass_weighted_volume,
+        )
+        for fraction, phase in ((0.0, state.liquid), (1.0, state.vapor)):
+            endpoint = water_equilibrium(pressure_pa=pressure, vapor_mass_fraction=fraction).mixture
+            assert endpoint is not None
+            self.assertEqual(endpoint.properties, phase)
+        data = ROUTES[PATH]({"pressure_pa": str(pressure), "specific_enthalpy_j_kg": "1500000"})
+        self.assertRelative(data["mixture"]["vapor_mass_fraction"], 0.4790409374)
+        self.assertRelative(data["mixture"]["properties"]["specific_enthalpy_j_kg"], 1_500_000.0)
+        self.assertIn("IAPWS-R6-95-2018", calculation_metadata(PATH)["references"])
+        self.assertIsNone(ROUTES[PATH]({"temperature_k": 350})["mixture"])
+        with self.assertRaisesRegex(DomainError, "coexistence interval"):
+            water_equilibrium(pressure_pa=pressure, specific_enthalpy_j_kg=1e9)
+
+    def test_outside_coexistence_domain(self):
+        for inputs in (
+            {"temperature_k": 273.15},
+            {"temperature_k": 647.096},
+            {"pressure_pa": 600},
+            {"pressure_pa": 22_064_000},
+        ):
+            with self.subTest(inputs=inputs), self.assertRaises(DomainError):
+                water_equilibrium(**inputs)

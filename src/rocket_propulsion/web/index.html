@@ -22,7 +22,7 @@
     <script src="/app.js?v=11" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
-    <script src="/aero.js?v=4" defer></script>
+    <script src="/aero.js?v=5" defer></script>
     <script src="/thermal.js?v=6" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
@@ -1834,7 +1834,7 @@
             <div>
               <p class="eyebrow">Thermodynamics · validated against NIST</p>
               <h2 id="h-real-fluids">Real fluids</h2>
-              <p class="module-lede">Liquid, vapour and supercritical states of propellants and pressurants from reference equations of state.</p>
+              <p class="module-lede">Reference equations of state for real fluids, including liquid-vapor equilibrium of pure water.</p>
             </div>
           </header>
           <div class="panes">
@@ -1864,6 +1864,46 @@
                 <figure class="chart-figure"><figcaption>Density – temperature (isobaric)</figcaption><div class="chart-legend"><span class="legend-1">liquid</span><span class="legend-2">vapor / supercritical</span></div><svg class="sci-chart engineering-chart" id="real-fluid-density-chart" role="img" aria-label="Density vs. temperature at selected pressure"></svg></figure>
                 <figure class="chart-figure"><figcaption>cₚ – temperature (isobaric)</figcaption><div class="chart-legend"><span class="legend-1">liquid</span><span class="legend-2">vapor / supercritical</span></div><svg class="sci-chart engineering-chart" id="real-fluid-cp-chart" role="img" aria-label="Specific heat vs. temperature at selected pressure"></svg></figure>
                 <figure class="chart-figure"><figcaption>Saturation pressure</figcaption><div class="chart-legend"><span class="legend-3">p<sub>sat</sub></span></div><svg class="sci-chart engineering-chart" id="real-fluid-saturation-chart" role="img" aria-label="Saturation pressure vs. temperature"></svg></figure>
+              </div>
+            </div>
+            <div class="pane workbench" data-module="water-equilibrium" data-pane="Water phase equilibrium">
+              <form class="control-panel" id="water-equilibrium-form">
+                <label><span>Saturation input</span><select id="water-equilibrium-condition">
+                  <option value="temperature_k">Temperature</option>
+                  <option value="pressure_pa">Pressure</option>
+                </select></label>
+                <label><span>Temperature (K)</span><input name="temperature_k" type="number" value="373.15" min="273.16" max="647.096" step="any" required /></label>
+                <label hidden><span>Pressure (Pa)</span><input name="pressure_pa" type="number" value="101325" min="0" step="any" required disabled /></label>
+                <label><span>Mixture input</span><select id="water-equilibrium-mixture">
+                  <option value="vapor_mass_fraction">Vapor mass fraction</option>
+                  <option value="specific_enthalpy_j_kg">Specific enthalpy</option>
+                  <option value="">Saturation endpoints only</option>
+                </select></label>
+                <label><span>Vapor mass fraction (0–1)</span><input name="vapor_mass_fraction" type="number" value="0.5" min="0" max="1" step="any" required /></label>
+                <label hidden><span>Specific enthalpy (J/kg)</span><input name="specific_enthalpy_j_kg" type="number" value="1500000" step="any" required disabled /></label>
+                <button class="btn-primary" type="submit">Solve water equilibrium</button>
+                <p class="form-note">IAPWS-95 ordinary water from the triple point up to the critical point. An enthalpy input must be between the saturated liquid and vapor values at the chosen condition.</p>
+                <p class="form-message" role="status" aria-live="polite"></p>
+              </form>
+              <div class="results-panel">
+                <div class="results-lead"><span>Saturation pressure (Pa)</span><strong data-key="pressure_pa">—</strong></div>
+                <div class="result-group"><h3>Coexistence</h3><dl>
+                  <div><dt>Temperature (K)</dt><dd data-key="temperature_k">—</dd></div>
+                  <div><dt>Latent heat (J/kg)</dt><dd data-key="latent_heat_j_kg">—</dd></div>
+                </dl></div>
+                <div class="result-group"><h3>Saturated liquid</h3><dl>
+                  <div><dt>Density (kg/m³)</dt><dd data-key="liquid_density_kg_m3">—</dd></div>
+                  <div><dt>Enthalpy (J/kg)</dt><dd data-key="liquid_enthalpy_j_kg">—</dd></div>
+                </dl></div>
+                <div class="result-group"><h3>Saturated vapor</h3><dl>
+                  <div><dt>Density (kg/m³)</dt><dd data-key="vapor_density_kg_m3">—</dd></div>
+                  <div><dt>Enthalpy (J/kg)</dt><dd data-key="vapor_enthalpy_j_kg">—</dd></div>
+                </dl></div>
+                <div class="result-group" id="water-equilibrium-mixture-results"><h3>Equilibrium mixture</h3><dl>
+                  <div><dt>Vapor mass fraction</dt><dd data-key="mixture_vapor_mass_fraction">—</dd></div>
+                  <div><dt>Density (kg/m³)</dt><dd data-key="mixture_density_kg_m3">—</dd></div>
+                  <div><dt>Enthalpy (J/kg)</dt><dd data-key="mixture_enthalpy_j_kg">—</dd></div>
+                </dl></div>
               </div>
             </div>
           </div>
