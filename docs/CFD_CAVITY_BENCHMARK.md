@@ -1,7 +1,8 @@
 # CFD cavity benchmark
 
 Open **CFD cavity benchmark** from the workbench overview. The `cavity-cfd`
-package extra installs NumPy and SciPy. SciPy is used by Steady Newton.
+package extra installs NumPy and SciPy. Steady Newton uses SciPy for sparse
+linear solves. Pseudo-time also uses SciPy's transform when available.
 
 ```console
 python -m pip install -e ".[cavity-cfd]"
@@ -36,6 +37,25 @@ At Re 100 the response compares five interior samples from each centerline with
 Tables I and II of [Ghia, Ghia and Shin](https://doi.org/10.1016/0021-9991(82)90058-4).
 The tests check the discrete identities and the published samples on two grids.
 This is numerical verification against a published reference computation.
+
+### Pseudo-time Poisson solve
+
+The Poisson solver uses a two-dimensional discrete sine transform (DST-I)
+through `scipy.fft.dstn` with one worker. It uses the same spectral multiplier
+and zero wall streamfunction as the NumPy transform. With NumPy alone, the
+solver builds the odd extensions and transforms them with NumPy's real FFT.
+[SciPy discrete sine transform](https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.dstn.html)
+
+On the tested inputs at 33, 65 and 129 nodes, both implementations agreed
+within `2.2e-18` in normalized streamfunction units. Tests recover a
+known discrete sine field on all three grids and exercise convergence on
+the NumPy path with SciPy absent.
+
+For the complete pseudo-time solve at Re 100 on the 65-node grid, a local
+Python 3.12 run with NumPy 2.2.6 and SciPy 1.14.1 gave median times of
+26.26 s with NumPy and 18.16 s with SciPy over three runs per backend.
+Both took 4,557 updates at a residual limit of `1e-5`. The maximum
+velocity difference was about `2.7e-15` in lid-speed units.
 
 ### Wall vorticity
 

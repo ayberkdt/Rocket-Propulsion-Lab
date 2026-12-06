@@ -186,6 +186,49 @@ class CavityVerificationTests(unittest.TestCase):
         np.testing.assert_array_equal(result.v[:, [0, -1]], 0)
         self.assertFalse(result.u.flags.writeable)
 
+    def test_numpy_poisson_fallback_without_scipy_converges(self):
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, solve_cavity
+
+        case = CavityCase(nodes=33, tolerance=1e-3)
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity.import_module",
+            side_effect=ModuleNotFoundError(name="scipy"),
+        ) as backend:
+            result = solve_cavity(case)
+        backend.assert_called_once_with("scipy.fft")
+        self.assertLessEqual(result.diagnostics.vorticity_residual_inf, case.tolerance)
+        self.assertLess(result.diagnostics.poisson_residual_inf, 2e-11)
+
+    @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
+    def test_poisson_backends_recover_a_discrete_sine_field(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import (
+            GRID_NODES,
+            CavityCase,
+            _CavityOperator,
+            _numpy_poisson,
+            _poisson_solver,
+        )
+
+        optimized = _poisson_solver()
+        self.assertIsNot(optimized, _numpy_poisson)
+        for nodes in GRID_NODES:
+            with self.subTest(nodes=nodes):
+                op = _CavityOperator(CavityCase(nodes=nodes))
+                coordinate = np.linspace(0.0, 1.0, nodes)[1:-1]
+                mode1 = np.sin(np.pi * coordinate)
+                mode2 = np.sin(2 * np.pi * coordinate)
+                mode3 = np.sin(3 * np.pi * coordinate)
+                exact = np.zeros((nodes, nodes))
+                exact[1:-1, 1:-1] = np.outer(mode1, mode2) + 0.2 * np.outer(mode3, mode1)
+                interior = -op.laplacian(exact)
+                interior.setflags(write=False)
+                expected = exact[1:-1, 1:-1]
+                for solve in (_numpy_poisson, optimized):
+                    actual = solve(interior, op.poisson_multiplier)
+                    np.testing.assert_allclose(actual, expected, rtol=0, atol=8e-13)
+
     def test_wall_vorticity_order_away_from_corners(self):
         import numpy as np
 

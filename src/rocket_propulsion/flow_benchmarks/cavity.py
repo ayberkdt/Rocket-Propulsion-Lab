@@ -8,9 +8,11 @@ velocities are set to zero and corner vorticity is outside the stencil.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
+from importlib import import_module
 from math import isfinite
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -18,6 +20,7 @@ from numpy.typing import NDArray
 from rocket_propulsion.core.errors import ConvergenceError, InputError
 
 FloatGrid = NDArray[np.float64]
+_PoissonSolver = Callable[[FloatGrid, FloatGrid], FloatGrid]
 WallClosure = Literal["thom", "jensen"]
 GRID_NODES = (33, 65, 129)
 REYNOLDS_RANGE = (25.0, 400.0)
@@ -99,8 +102,31 @@ def _dst_axis(values: FloatGrid, axis: int) -> FloatGrid:
     return np.swapaxes(-np.fft.rfft(odd, axis=-1).imag[..., 1 : n + 1], axis, -1)
 
 
+def _numpy_poisson(interior: FloatGrid, multiplier: FloatGrid) -> FloatGrid:
+    coefficients = _dst_axis(_dst_axis(interior, -1), 0)
+    return _dst_axis(_dst_axis(coefficients * multiplier, -1), 0)
+
+
+def _poisson_solver() -> _PoissonSolver:
+    try:
+        dstn = import_module("scipy.fft").dstn
+    except ModuleNotFoundError as error:
+        if error.name != "scipy":
+            raise
+        return _numpy_poisson
+
+    def solve(interior: FloatGrid, multiplier: FloatGrid) -> FloatGrid:
+        # Both backends use the unnormalized DST-I. The inverse can overwrite
+        # its own transform workspace after the spectral multiplier is applied.
+        coefficients = dstn(interior, type=1, axes=(1, 0), workers=1)
+        coefficients *= multiplier
+        return cast(FloatGrid, dstn(coefficients, type=1, axes=(1, 0), workers=1, overwrite_x=True))
+
+    return solve
+
+
 class _CavityOperator:
-    def __init__(self, case: CavityCase) -> None:
+    def __init__(self, case: CavityCase, poisson_solver: _PoissonSolver = _numpy_poisson) -> None:
         n = case.nodes
         self.h = 1.0 / (n - 1)
         self.inverse_h2 = (n - 1) ** 2
@@ -116,6 +142,7 @@ class _CavityOperator:
             (2 * (n - 1)) ** 2 * (eigenvalues[:, None] + eigenvalues[None, :])
         )
         self.reynolds = case.reynolds
+        self.poisson_solver = poisson_solver
         self.psi = np.zeros((n, n))
         self.omega = np.zeros_like(self.psi)
 
@@ -129,8 +156,7 @@ class _CavityOperator:
         )
 
     def streamfunction(self, interior: FloatGrid) -> FloatGrid:
-        coefficients = _dst_axis(_dst_axis(interior, -1), 0)
-        self.psi[_INTERIOR] = _dst_axis(_dst_axis(coefficients * self.poisson_multiplier, -1), 0)
+        self.psi[_INTERIOR] = self.poisson_solver(interior, self.poisson_multiplier)
         return self.psi
 
     def velocity(self) -> tuple[FloatGrid, FloatGrid]:
@@ -194,8 +220,14 @@ class _CavityOperator:
         return CavityResult(case, diagnostics, u, v, self.psi, self.omega)
 
 
-def _iterate(case: CavityCase, interior: FloatGrid, initialization_steps: int = 0) -> CavityResult:
-    operator = _CavityOperator(case)
+def _iterate(
+    case: CavityCase,
+    interior: FloatGrid,
+    initialization_steps: int = 0,
+    *,
+    poisson_solver: _PoissonSolver,
+) -> CavityResult:
+    operator = _CavityOperator(case, poisson_solver)
     viscous_limit = 0.20 * case.reynolds * operator.h**2
     pseudo_time = 0.0
     for steps in range(initialization_steps, case.max_steps + 1):
@@ -237,12 +269,15 @@ def solve_cavity(case: CavityCase | None = None) -> CavityResult:
     """
     if case is None:
         case = CavityCase()
+    poisson_solver = _poisson_solver()
     if case.nodes == 129 and case.max_steps >= 8192:
         coarse_side = 33
         coarse_case = replace(
             case, nodes=coarse_side, tolerance=1e-3, max_steps=case.max_steps // 2
         )
-        coarse = _iterate(coarse_case, np.zeros((coarse_side - 2, coarse_side - 2)))
+        coarse = _iterate(
+            coarse_case, np.zeros((coarse_side - 2, coarse_side - 2)), poisson_solver=poisson_solver
+        )
         interior = _interpolate_interior(coarse.vorticity, case.nodes)
-        return _iterate(case, interior, coarse.diagnostics.steps)
-    return _iterate(case, np.zeros((case.nodes - 2, case.nodes - 2)))
+        return _iterate(case, interior, coarse.diagnostics.steps, poisson_solver=poisson_solver)
+    return _iterate(case, np.zeros((case.nodes - 2, case.nodes - 2)), poisson_solver=poisson_solver)
