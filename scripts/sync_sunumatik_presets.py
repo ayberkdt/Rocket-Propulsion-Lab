@@ -6,9 +6,10 @@ Sunumatik preset library (https://github.com/ayberkdt/sunumatik). Copies live
 under ``src/rocket_propulsion/web/vendor/sunumatik`` so the server works offline
 and without the source checkout.
 
-It also vendors the rocket 3D scene pages (``SCENE_PAGES``) with their whole static
-dependency closure, three.js r184 included, under ``vendor/sunumatik/presets``. The 3D
-library view embeds those pages, and the workbench's scene hosts import their modules.
+It also vendors the three.js scene modules that the workbench's own scenes
+(``web/scenes/*.mjs`` and ``*.html``) import, with their static dependency closure,
+three.js r184 included, under ``vendor/sunumatik/presets``. The entry list is read from
+those files, so a module enters the vendor tree only while a workbench scene imports it.
 
     python scripts/sync_sunumatik_presets.py --source "<sunumatik checkout>" --ref origin/main
     python scripts/sync_sunumatik_presets.py --check
@@ -81,27 +82,15 @@ COPIED = [
     ("presets/color_themes/typefaces/jetbrains-mono/LICENSE", "typefaces/jetbrains-mono.LICENSE"),
 ]
 
-# Rocket 3D scene pages. Each page is vendored with its full static dependency closure
-# (ES-module imports, lazy import() calls, <script>/<link> tags, CSS @import/url() and
-# fetch()ed JSON) under the same relative layout, so every import resolves unchanged.
-# The library view embeds these pages; the workbench's own scene hosts import their
-# three.js modules directly. Redirect-only presets (roket_motor_tvc, roket_yakit_plum...)
-# are reached through these pages' query parameters and are not vendored separately.
-SCENE_PAGES = [
-    "roket_lule_akis_3b", "roket_motor_3b", "roket_ileri_motor_3b", "roket_parca_3b",
-    "roket_tank_3b", "roket_kati_3b", "roket_arac_3b", "rocket_anatomy",
-    "roket_motor_kararsizlik", "roket_motor_hava_solumali", "roket_yakit_atlas",
-    "roket_yakit_tane",
-]
+# Scene modules: the workbench's own scene files name the vendored modules they import
+# ("../vendor/sunumatik/presets/..."). Those modules are vendored with their full static
+# dependency closure (ES-module imports, lazy import() calls, <script>/<link> tags, CSS
+# @import/url() and fetch()ed JSON) under the same relative layout, so every import
+# resolves unchanged. Whole Sunumatik scene pages and their runtime translation layer
+# (dil.js and dictionaries) are not vendored: no workbench page loads them.
+WORKBENCH_SCENES = PROJECT_ROOT / "src" / "rocket_propulsion" / "web" / "scenes"
 SCENE_PREFIX = "presets"
-# dil.js shows a scene in English from that scene's own dictionary (core/ceviri/en/<page>.json,
-# strings of the page's import closure). When text it cannot translate appears (canvas labels
-# drawn by shared modules, for example) it falls back to the central dictionary. That file is
-# 2.36 MB, so only the subset whose key fragments occur in the vendored scene code is generated.
-SCENE_RUNTIME_EXTRAS = ["presets/core/dil.js",
-                        *(f"presets/core/ceviri/en/{page}.json" for page in SCENE_PAGES)]
-CENTRAL_DICTIONARY = "presets/core/ceviri/en.json"
-DICTIONARY_NUMBER_SLOT = "⟨#⟩"   # dil.js writes numbers in keys as ⟨#⟩
+_VENDOR_IMPORT = re.compile(r"vendor/sunumatik/(presets/[\w./-]+\.(?:mjs|js|css|json))")
 # Media types the workbench server serves (api/server.py CONTENT_TYPES).
 SERVED_SUFFIXES = {".html", ".css", ".js", ".mjs", ".json", ".svg", ".woff2"}
 THREE_LICENSE_TARGET = f"{SCENE_PREFIX}/moon_advanced/vendor/three.LICENSE"
@@ -315,12 +304,25 @@ def scene_dependencies(path: Path) -> set[Path]:
     return found
 
 
+def scene_entries() -> list[str]:
+    """Checkout-relative paths of the vendored modules the workbench's scene files import."""
+
+    found = set()
+    for path in sorted(WORKBENCH_SCENES.glob("*")):
+        if path.suffix in {".mjs", ".js", ".html", ".css"}:
+            text = _COMMENTS.sub("", path.read_text(encoding="utf-8"))
+            found.update(_VENDOR_IMPORT.findall(text))
+    if not found:
+        raise SystemExit(f"No vendored scene imports found in {WORKBENCH_SCENES}")
+    return sorted(found)
+
+
 def scene_closure(source: Path) -> list[str]:
-    """Collect every scene page's dependency closure, as checkout-relative POSIX paths."""
+    """Collect the dependency closure of the workbench's scene imports, as checkout-relative
+    POSIX paths."""
 
     root = source.resolve()
-    entries = [root / SCENE_PREFIX / page / "index.html" for page in SCENE_PAGES]
-    entries += [root / extra for extra in SCENE_RUNTIME_EXTRAS]
+    entries = [root / entry for entry in scene_entries()]
     seen: set[Path] = set()
     stack = list(entries)
     missing: list[str] = []
@@ -342,24 +344,6 @@ def scene_closure(source: Path) -> list[str]:
     if unserved:
         raise SystemExit("Scene files the server would not serve:\n  " + "\n  ".join(unserved))
     return sorted(path.relative_to(root).as_posix() for path in seen)
-
-
-def dictionary_subset(source: Path, scene_paths: list[str]) -> tuple[bytes, int, int]:
-    """Keep central-dictionary entries whose literal fragments all occur in the scene code."""
-
-    entries = json.loads((source / CENTRAL_DICTIONARY).read_text(encoding="utf-8"))
-    code = " ".join(
-        (source / path).read_text(encoding="utf-8", errors="replace") for path in scene_paths
-        if Path(path).suffix in {".mjs", ".js", ".html"})
-    code = " ".join(code.split())
-    kept = {}
-    for key, value in entries.items():
-        fragments = [part.strip() for part in key.split(DICTIONARY_NUMBER_SLOT)]
-        fragments = [part for part in fragments if len(part) >= 3]
-        if fragments and all(part in code for part in fragments):
-            kept[key] = value
-    payload = (json.dumps(kept, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
-    return payload, len(kept), len(entries)
 
 
 def sync(source: Path, pinned_commit: str | None = None) -> None:
@@ -409,14 +393,6 @@ def sync(source: Path, pinned_commit: str | None = None) -> None:
         destination.write_bytes(origin.read_bytes())
         records.append({"path": relative, "source": relative, "source_sha256": sha256(origin),
                         "sha256": sha256(destination), "transform": "copy (scene closure)"})
-    subset, kept, total = dictionary_subset(source, scene_paths)
-    dictionary = VENDOR_ROOT / CENTRAL_DICTIONARY
-    dictionary.parent.mkdir(parents=True, exist_ok=True)
-    dictionary.write_bytes(subset)
-    records.append({"path": CENTRAL_DICTIONARY, "source": CENTRAL_DICTIONARY,
-                    "source_sha256": sha256(source / CENTRAL_DICTIONARY),
-                    "sha256": sha256(dictionary),
-                    "transform": f"entry subset: {kept} of {total} keys occur in the scene code"})
     licence = VENDOR_ROOT / THREE_LICENSE_TARGET
     licence.write_text(THREE_LICENSE, encoding="utf-8", newline="\n")
     records.append({"path": THREE_LICENSE_TARGET, "source": THREE_LICENSE_SOURCE,

@@ -1,6 +1,0 @@
-/* ileri.css — roket_ileri_motor_3b'ye özgü küçük ekler (kabuk.css'in punto, renk ve geçiş kümesi korunur). */
-/* etiket sütunu: uzun alt satır sarar; etiket kutusu yok (yakınlık: lider + konum) */
-.r3-etiket { white-space: normal; }
-.r3-etiket span { white-space: normal; }
-.btn-ikincil:disabled { opacity: .4; cursor: default; }
-#r3-grafik { margin-top: 4px; }

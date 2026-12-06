@@ -1,5 +1,0 @@
-/* frekans merdiveni: seçili mod tek vurgu (somon), ötekiler gri bağlam; yazılar 12 px */
-#rm-grafik text { font-family: var(--rm-metin); font-size: 12px; fill: var(--rm-soluk); }
-#rm-grafik text.deger { font-family: var(--rm-mono); fill: var(--rm-murekkep); }
-#rm-grafik text.vurgu { fill: var(--rm-murekkep); font-weight: 700; }
-#rm-grafik .izgara { stroke: #1b212c; stroke-width: 1; }

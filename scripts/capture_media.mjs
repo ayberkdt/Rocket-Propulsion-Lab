@@ -65,10 +65,17 @@ async function launch() {
     pending.set(id, { done, fail });
     socket.send(JSON.stringify({ id, method, params }));
   });
-  const close = () => {
+  // The browser keeps its profile locked until it has exited; deleting right after kill()
+  // fails and leaves hundreds of MB per run in the temp folder. Wait for the exit, then retry.
+  const close = async () => {
     socket.close();
+    const exited = new Promise((done) => child.once("exit", done));
     child.kill();
-    try { rmSync(profile, { recursive: true, force: true }); } catch { /* profile still locked */ }
+    await Promise.race([exited, sleep(5000)]);
+    for (let attempt = 0; attempt < 10; attempt++) {
+      try { rmSync(profile, { recursive: true, force: true }); return; } catch { await sleep(500); }
+    }
+    console.warn(`could not remove the browser profile ${profile}`);
   };
   return { send, close };
 }
@@ -186,5 +193,5 @@ try {
     }
   }
 } finally {
-  close();
+  await close();
 }

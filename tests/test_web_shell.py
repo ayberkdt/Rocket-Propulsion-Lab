@@ -110,12 +110,14 @@ class VendoredPresetTests(unittest.TestCase):
             with self.subTest(reference=reference):
                 self.assertIsNotNone(resolve_web_asset(reference), reference)
 
-    def test_every_scene_page_and_its_closure_is_served(self) -> None:
+    def test_scene_closure_is_served_and_holds_modules_not_pages(self) -> None:
         provenance = json.loads((VENDOR / "PROVENANCE.json").read_text(encoding="utf-8"))
         scene_files = [record["path"] for record in provenance["files"]
                        if record["transform"] == "copy (scene closure)"]
-        pages = sorted({path.split("/")[1] for path in scene_files if path.endswith("/index.html")})
-        self.assertGreaterEqual(len(pages), 12, pages)
+        self.assertTrue(scene_files)
+        # only the modules the workbench's scenes import: no whole Sunumatik pages, no dil.js
+        self.assertEqual([], [path for path in scene_files if path.endswith(".html")])
+        self.assertNotIn("presets/core/dil.js", scene_files)
         for path in scene_files:
             with self.subTest(path=path):
                 self.assertIsNotNone(resolve_web_asset(f"/vendor/sunumatik/{path}"), path)
@@ -128,9 +130,11 @@ class VendoredPresetTests(unittest.TestCase):
 
     def test_shell_module_graph_resolves(self) -> None:
         # One missing static import (pano-odak.mjs -> page-about.mjs) stops the whole shell
-        # module: no routing, tabs, theme or solver status. Walk the graph from shell.mjs.
+        # module: no routing, tabs or solver status. Walk the graph from shell.mjs and from
+        # every scene module, so a vendored module the scenes need cannot be pruned.
         pattern = re.compile(r"""(?:\bimport|\bfrom)\s*['"]([^'"]+\.mjs)['"]""")
-        pending, seen = ["/shell.mjs", "/scenes/nozzle-flow.mjs"], set()
+        pending = ["/shell.mjs", *(f"/scenes/{path.name}" for path in sorted((WEB_ROOT / "scenes").glob("*.mjs")))]
+        seen: set[str] = set()
         while pending:
             url = pending.pop()
             if url in seen:
