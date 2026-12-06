@@ -82,11 +82,13 @@ form.addEventListener("submit", async (event) => {
   const submittedRevision = ++revision;
   clearResult();
   submit.disabled = true;
-  status("Solving the cavity. Fine grids can take longer.");
+  const method = form.elements.method.value;
+  status(method === "steady-newton" ? "Solving with steady Newton." : "Solving in pseudo-time. Fine grids can take several minutes.");
   try {
     const request = {
       reynolds: Number(form.elements.reynolds.value),
       nodes: Number(form.elements.nodes.value),
+      method,
       include_field: true,
       include_vti: true,
     };
@@ -98,17 +100,20 @@ form.addEventListener("submit", async (event) => {
       request.side_m = Number(form.elements.side_m.value);
     }
     if (submittedRevision !== revision) return;
+    const timeout = method === "steady-newton" ? 120_000 : request.nodes === 129 ? 900_000 : 300_000;
     const response = await fetch("/api/v1/verification/cavity", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
-      signal: AbortSignal.timeout(request.nodes === 129 ? 900_000 : 300_000),
+      signal: AbortSignal.timeout(timeout),
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error?.message ?? "The cavity could not be solved.");
     if (submittedRevision !== revision) return;
     renderResult(payload.data);
-    status(`Converged in ${payload.data.diagnostics.steps.toLocaleString("en-US")} steps.`, "success");
+    const diagnostics = payload.data.diagnostics;
+    const unit = diagnostics.method === "steady-newton" ? "Newton iterations" : "pseudo-time steps";
+    status(`Converged in ${diagnostics.steps.toLocaleString("en-US")} ${unit}.`, "success");
   } catch (error) {
     if (submittedRevision === revision) status(error.message, "error");
   } finally {

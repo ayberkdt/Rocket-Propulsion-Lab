@@ -54,10 +54,11 @@ class CavityCase:
 class CavityDiagnostics:
     steps: int
     initialization_steps: int
-    pseudo_time: float
+    pseudo_time: float | None
     vorticity_residual_inf: float
     poisson_residual_inf: float
     interior_divergence_inf: float
+    method: str = "pseudo-time"
 
 
 @dataclass(frozen=True, eq=False)
@@ -119,12 +120,22 @@ class _CavityOperator:
         return self.psi
 
     def velocity(self) -> tuple[FloatGrid, FloatGrid]:
-        u = (self.psi[2:, 1:-1] - self.psi[:-2, 1:-1]) * self.inverse_two_h
-        v = (self.psi[1:-1, :-2] - self.psi[1:-1, 2:]) * self.inverse_two_h
-        return u, v
+        dx, dy = self.differences(self.psi)
+        return dy, -dx
+
+    def differences(self, field: FloatGrid) -> tuple[FloatGrid, FloatGrid]:
+        dx = (field[1:-1, 2:] - field[1:-1, :-2]) * self.inverse_two_h
+        dy = (field[2:, 1:-1] - field[:-2, 1:-1]) * self.inverse_two_h
+        return dx, dy
 
     def rhs(self, interior: FloatGrid) -> tuple[FloatGrid, float]:
-        psi = self.streamfunction(interior)
+        self.streamfunction(interior)
+        residual, u, v = self.vorticity_residual(interior)
+        speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
+        return residual, speed
+
+    def vorticity_residual(self, interior: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
+        psi = self.psi
         omega = self.omega
         omega[_INTERIOR] = interior
         # Thom's no-slip boundary closure, including the moving top wall.
@@ -134,19 +145,17 @@ class _CavityOperator:
         omega[1:-1, 0] = wall_scale * psi[1:-1, 1]
         omega[1:-1, -1] = wall_scale * psi[1:-1, -2]
         u, v = self.velocity()
-        advection = self.inverse_two_h * (
-            u * (omega[1:-1, 2:] - omega[1:-1, :-2]) + v * (omega[2:, 1:-1] - omega[:-2, 1:-1])
-        )
-        speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
-        return self.laplacian(omega) / self.reynolds - advection, speed
+        dx, dy = self.differences(omega)
+        return self.laplacian(omega) / self.reynolds - (u * dx + v * dy), u, v
 
     def result(
         self,
         case: CavityCase,
         steps: int,
         initialization_steps: int,
-        pseudo_time: float,
+        pseudo_time: float | None,
         residual: float,
+        method: str = "pseudo-time",
     ) -> CavityResult:
         u, v = np.zeros_like(self.psi), np.zeros_like(self.psi)
         u[_INTERIOR], v[_INTERIOR] = self.velocity()
@@ -163,6 +172,7 @@ class _CavityOperator:
             residual,
             float(np.max(np.abs(poisson_residual))),
             float(np.max(np.abs(divergence))),
+            method,
         )
         for field in (u, v, self.psi, self.omega):
             field.setflags(write=False)
@@ -195,6 +205,13 @@ def _iterate(case: CavityCase, interior: FloatGrid, initialization_steps: int = 
     )
 
 
+def _interpolate_interior(field: FloatGrid, nodes: int) -> FloatGrid:
+    source = np.linspace(0.0, 1.0, field.shape[0])
+    target = np.linspace(0.0, 1.0, nodes)[1:-1]
+    along_x = np.asarray([np.interp(target, source, row) for row in field])
+    return np.asarray([np.interp(target, source, col) for col in along_x.T]).T
+
+
 def solve_cavity(case: CavityCase | None = None) -> CavityResult:
     """Solve to the finest-grid discrete residual under one total step budget.
 
@@ -209,9 +226,6 @@ def solve_cavity(case: CavityCase | None = None) -> CavityResult:
         coarse_side = 33
         coarse_case = CavityCase(case.reynolds, coarse_side, 1e-3, case.max_steps // 2)
         coarse = _iterate(coarse_case, np.zeros((coarse_side - 2, coarse_side - 2)))
-        source = np.linspace(0.0, 1.0, coarse_side)
-        target = np.linspace(0.0, 1.0, case.nodes)[1:-1]
-        along_x = np.asarray([np.interp(target, source, row) for row in coarse.vorticity])
-        interior = np.asarray([np.interp(target, source, col) for col in along_x.T]).T
+        interior = _interpolate_interior(coarse.vorticity, case.nodes)
         return _iterate(case, interior, coarse.diagnostics.steps)
     return _iterate(case, np.zeros((case.nodes - 2, case.nodes - 2)))

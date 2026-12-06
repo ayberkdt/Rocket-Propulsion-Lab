@@ -28,7 +28,14 @@
           </label>
           <label>
             <span>Grid nodes per side</span>
-            <select name="nodes"><option>33</option><option selected>65</option><option value="129">129 (several minutes)</option></select>
+            <select name="nodes"><option>33</option><option selected>65</option><option>129</option></select>
+          </label>
+          <label>
+            <span>Solver</span>
+            <select name="method">
+              <option value="steady-newton">Steady Newton</option>
+              <option value="pseudo-time">Pseudo-time</option>
+            </select>
           </label>
           <label>
             <span>Square side (m)</span>

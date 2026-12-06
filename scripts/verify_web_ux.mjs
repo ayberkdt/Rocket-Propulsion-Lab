@@ -287,7 +287,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       form.requestSubmit();
     }, text);
     await upload(square);
-    await P.until("!document.getElementById('cavity-results').hidden");
+    await P.until("document.getElementById('cavity-message').textContent.includes('Newton iterations')");
     const solved = await evaluate(() => [
       document.getElementById("cavity-field").width,
       document.getElementById("cavity-field-note").textContent,
@@ -298,6 +298,14 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.method.value = "pseudo-time";
+      form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+    await upload(square);
+    await P.until("document.getElementById('cavity-message').textContent.includes('pseudo-time steps')");
     await upload(square.replace("$INSUNITS\n70\n4", "$INSUNITS\n70\n0"));
     await P.until("document.getElementById('cavity-message').classList.contains('error')");
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);

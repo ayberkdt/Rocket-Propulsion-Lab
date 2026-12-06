@@ -1,7 +1,7 @@
 # CFD cavity benchmark
 
-Open **CFD cavity benchmark** from the workbench overview. The runtime solver
-requires NumPy through the `cavity-cfd` package extra.
+Open **CFD cavity benchmark** from the workbench overview. The `cavity-cfd`
+package extra installs NumPy and SciPy. SciPy is used by Steady Newton.
 
 ```console
 python -m pip install -e ".[cavity-cfd]"
@@ -16,14 +16,21 @@ in the solver are normalized by side length `L` and lid speed `U`.
 
 ## Numerical verification
 
-The vorticity and streamfunction equations use centered differences, Thom wall
-vorticity, a sine-transform Poisson inversion and three-stage SSP Runge–Kutta
-pseudo-time stepping. The 129-node grid can start from interpolated 33-node
-vorticity. The total step budget includes that initialization. The reported
-pseudo-time covers the final grid. The solver checks the final discrete
-vorticity residual before returning a field. It reports the Poisson residual and
-interior divergence independently. The two lid corner velocities are set to
-zero in the output. Corner vorticity is outside the stencil and flagged in VTK.
+Both methods solve the steady residual defined by centered differences and
+Thom wall vorticity. **Steady Newton**, the workbench default, eliminates
+interior vorticity through the discrete streamfunction equation and solves
+the resulting system with a sparse analytic Jacobian and damped Newton
+iterations. The finer grids can start from an interpolated 33-node
+streamfunction. **Pseudo-time** uses a sine-transform Poisson solve and
+three-stage SSP Runge–Kutta stepping. The 129-node pseudo-time grid can
+start from interpolated 33-node vorticity.
+
+Each method counts any coarse initialization in its iteration budget and
+checks the final local vorticity residual before returning a field. Diagnostics
+also include the Poisson residual and interior divergence. The Poisson identity
+holds by construction in the steady formulation. The two lid corner velocities
+are set to zero in the output. Corner vorticity is outside the stencil and
+flagged in VTK.
 
 At Re 100 the response compares five interior samples from each centerline with
 Tables I and II of [Ghia, Ghia and Shin](https://doi.org/10.1016/0021-9991(82)90058-4).
@@ -36,10 +43,22 @@ This is numerical verification against a published reference computation.
 | 65 | 0.00162 | 0.00333 |
 | 129 | 0.00233 | 0.00520 |
 
-In the local Re 100 run, initialization reduced the 129-node step count from
-18,300 to 14,551, including 797 coarse steps. The initialized solve took about
-six minutes in that run. The 65-node grid matched these reference samples most
-closely. The final discrete residual measures convergence on the selected grid.
+The 65-node grid matched these reference samples most closely. The final
+discrete residual measures convergence on the selected grid.
+
+### Matched 129-node run
+
+At Re 100 and a residual tolerance of `1e-5`, the same local Python 3.12
+process produced the following results using NumPy 2.2.6 and SciPy 1.14.1.
+
+| Method | Wall time | Updates including initialization | Final residual |
+|---|---:|---:|---:|
+| Pseudo-time | 93.49 s | 14,551 | 1.00e-5 |
+| Steady Newton | 1.26 s | 7 | 1.06e-7 |
+
+The largest difference across both velocity fields was `1.61e-6` in lid-speed
+units. These timings describe one local run. The sparse corrections use
+[SciPy's sparse solve](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.spsolve.html).
 
 ## CAD and field exchange
 
@@ -58,9 +77,15 @@ entering the square side in meters.
 ## HTTP API
 
 Send a JSON object to `POST /api/v1/verification/cavity`. Optional controls
-are `reynolds`, `nodes`, `tolerance`, and `max_steps`. Supply either
+are `reynolds`, `nodes`, `tolerance`, `max_steps`, and `method`. Requests
+with no `method` use `pseudo-time` with a 60,000-step default budget. Set
+`method` to `steady-newton` for a 50-iteration default budget. The
+`diagnostics.method` field identifies the solver. `pseudo_time` records
+the final grid's pseudo-time for that method and is null for Steady Newton.
+Supply either
 `side_m` or an ASCII `dxf` string. The response always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
-A solve that exhausts its step budget returns HTTP 422 with the final
-residual and tolerance. An unavailable NumPy installation returns HTTP 501.
+A solve that exhausts its iteration budget returns HTTP 422 with the final
+residual and tolerance. A missing dependency for the chosen solver returns
+HTTP 501.

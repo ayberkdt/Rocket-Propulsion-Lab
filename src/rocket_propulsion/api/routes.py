@@ -3013,10 +3013,13 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "include_field",
-               "include_vti"}
+               "include_vti", "method"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
+    method = payload.get("method", "pseudo-time")
+    if not isinstance(method, str) or method not in ("pseudo-time", "steady-newton"):
+        raise InputError("Method must be pseudo-time or steady-newton.", field="method")
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
         cavity_dxf,
@@ -3046,9 +3049,16 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         reynolds=_number(payload, "reynolds", default=100.0),
         nodes=_study_request_integer(payload, "nodes", 65),
         tolerance=_number(payload, "tolerance", default=1e-5),
-        max_steps=_study_request_integer(payload, "max_steps", 60_000),
+        max_steps=_study_request_integer(
+            payload, "max_steps", 50 if method == "steady-newton" else 60_000
+        ),
     )
-    result = solve_cavity(case)
+    if method == "steady-newton":
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        result = solve_cavity_steady(case)
+    else:
+        result = solve_cavity(case)
     data: dict[str, Any] = {
         "case": asdict(case),
         "outline_m": asdict(outline),

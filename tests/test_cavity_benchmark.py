@@ -7,7 +7,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from rocket_propulsion.api.routes import calculation_metadata, dispatch_calculation
-from rocket_propulsion.core.errors import ConvergenceError, InputError
+from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableError, InputError
 from rocket_propulsion.flow_benchmarks.cavity_exchange import (
     CavityOutline,
     cavity_dxf,
@@ -17,6 +17,7 @@ from rocket_propulsion.flow_benchmarks.cavity_exchange import (
 
 ROUTE = "/api/v1/verification/cavity"
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
+HAS_SCIPY = importlib.util.find_spec("scipy") is not None
 
 
 class CavityCadTests(unittest.TestCase):
@@ -56,6 +57,9 @@ class CavityCadTests(unittest.TestCase):
             dispatch_calculation(ROUTE, {"reynolds": True})
         with self.assertRaises(InputError):
             dispatch_calculation(ROUTE, {"inlet": 1})
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(ROUTE, {"method": "automatic"})
+        self.assertEqual(raised.exception.field, "method")
 
 
 @unittest.skipUnless(HAS_NUMPY, "optional cavity-cfd extra is not installed")
@@ -101,6 +105,31 @@ class CavityVerificationTests(unittest.TestCase):
             raised.exception.details["residual"], raised.exception.details["tolerance"]
         )
 
+    @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
+    def test_steady_and_pseudo_time_agree_on_the_discrete_field(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        steady = solve_cavity_steady(self.fine.case)
+        self.assertEqual(steady.diagnostics.method, "steady-newton")
+        self.assertIsNone(steady.diagnostics.pseudo_time)
+        self.assertLessEqual(steady.diagnostics.vorticity_residual_inf, steady.case.tolerance)
+        self.assertGreater(steady.diagnostics.initialization_steps, 0)
+        np.testing.assert_allclose(steady.u, self.fine.u, rtol=0, atol=8e-6)
+        np.testing.assert_allclose(steady.v, self.fine.v, rtol=0, atol=8e-6)
+
+    def test_steady_requires_scipy_without_falling_back_to_pseudo_time(self):
+        with (
+            patch(
+                "rocket_propulsion.flow_benchmarks.cavity_steady.import_module",
+                side_effect=ModuleNotFoundError(name="scipy"),
+            ),
+            self.assertRaises(FeatureUnavailableError) as raised,
+        ):
+            dispatch_calculation(ROUTE, {"nodes": 33, "method": "steady-newton"})
+        self.assertIn("SciPy", raised.exception.message)
+
     def test_vtk_grid_orientation_points_units_and_corner_mask(self):
         result = self.coarse
         n = result.case.nodes
@@ -144,3 +173,48 @@ class CavityVerificationTests(unittest.TestCase):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("vti", compact)
+        self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")
+
+
+@unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
+class SteadyCavityTests(unittest.TestCase):
+    def test_linearization_matches_local_residual_including_wall_terms(self):
+        import numpy as np
+        from scipy import sparse
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_steady import _SteadyCavity
+
+        case = CavityCase(nodes=33)
+        system = _SteadyCavity(case, sparse)
+        rng = np.random.default_rng(34)
+        psi, direction = rng.normal(scale=0.02, size=(2, case.nodes - 2, case.nodes - 2))
+        _, u, v = system.residual(psi)
+        product = system.jacobian(u, v) @ direction.ravel()
+        plus, _, _ = system.residual(psi + direction)
+        minus, _, _ = system.residual(psi - direction)
+        # The residual is quadratic, so this centered difference gives its
+        # exact directional derivative up to floating-point roundoff.
+        np.testing.assert_allclose(product, ((plus - minus) / 2).ravel(), rtol=2e-11, atol=1e-8)
+
+    def test_fine_grid_converges_at_both_reynolds_limits(self):
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        for reynolds in (25, 400):
+            with self.subTest(reynolds=reynolds):
+                case = CavityCase(reynolds=reynolds, nodes=129, tolerance=1e-8, max_steps=50)
+                result = solve_cavity_steady(case)
+                self.assertLessEqual(result.diagnostics.vorticity_residual_inf, case.tolerance)
+                self.assertLess(result.diagnostics.poisson_residual_inf, 2e-11)
+                self.assertLess(result.diagnostics.interior_divergence_inf, 2e-13)
+                self.assertLess(result.diagnostics.steps, case.max_steps)
+
+    def test_steady_budget_failure_reports_method_and_residual(self):
+        with self.assertRaises(ConvergenceError) as raised:
+            dispatch_calculation(ROUTE, {"nodes": 33, "max_steps": 1, "method": "steady-newton"})
+        self.assertEqual(raised.exception.details["method"], "steady-newton")
+        self.assertEqual(raised.exception.details["steps"], 1)
+        self.assertGreater(
+            raised.exception.details["residual"], raised.exception.details["tolerance"]
+        )
