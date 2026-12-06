@@ -13,20 +13,18 @@
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=21" />
-    <!-- The shell module graph is fetched before app.js starts its solve burst; otherwise the
-         browser's six connections are busy with solves and routing waits for them. -->
-    <link rel="modulepreload" href="/shell.mjs?v=8" />
+    <link rel="stylesheet" href="/styles.css?v=22" />
+    <link rel="modulepreload" href="/shell.mjs?v=9" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/chrome-slot.mjs" />
     <link rel="modulepreload" href="/scenes/host.mjs" />
-    <script src="/app.js?v=10" defer></script>
-    <script src="/visuals.js?v=8" defer></script>
+    <script src="/app.js?v=11" defer></script>
+    <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=4" defer></script>
     <script src="/thermal.js?v=6" defer></script>
-    <script type="module" src="/shell.mjs?v=8"></script>
+    <script type="module" src="/shell.mjs?v=9"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -119,19 +117,6 @@
               <p class="module-lede">Flow, combustion, nozzle and mission calculations on one local solver. Every number comes from the Python API.</p>
             </div>
           </header>
-          <div class="hero-panel">
-            <figure class="chart-figure hero-figure scene-figure" data-scene="nozzle-flow" data-scene-params='{"area_ratio": 25, "gamma": 1.22, "throat_area_m2": 0.01, "chamber_pressure_pa": 7000000, "chamber_temperature_k": 3500, "gas_constant_j_kg_k": 355, "ambient_pressure_pa": 0, "view": "plume"}'>
-              <figcaption>Live example · Rao nozzle, Aₑ/A* = 25, γ = 1.22, in vacuum — computed contour and Mach number in 3D</figcaption>
-              <div class="scene-frame" aria-busy="true"></div>
-              <svg class="sci-chart engineering-chart" id="overview-field-chart" data-scene-fallback role="img" aria-label="Flow field colored by local Mach number along the Rao nozzle"></svg>
-            </figure>
-            <dl class="hero-kpis" aria-label="Vacuum performance of the same nozzle (p₀ = 7 MPa, T₀ = 3500 K, A* = 0.01 m²)">
-              <div><dt>Vacuum thrust (N)</dt><dd id="hero-thrust">—</dd></div>
-              <div><dt>Vacuum Isp (s)</dt><dd id="hero-isp">—</dd></div>
-              <div><dt>Exit Mach</dt><dd id="hero-exit-mach">—</dd></div>
-              <div><dt>Mass flow rate (kg/s)</dt><dd id="hero-mdot">—</dd></div>
-            </dl>
-          </div>
           <div class="overview-grid">
             <div class="group-card" data-group="akis">
               <h3>Flow</h3>
@@ -146,13 +131,27 @@
               <ul>
                 <li><a href="#thermo"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-pressure"></use></svg><span><strong>Ideal gas state</strong><small>Full state from two of p, T, ρ</small></span></a></li>
                 <li><a href="#total-state"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-work-energy"></use></svg><span><strong>Static ↔ total</strong><small>Stagnation state, process and polytropic path</small></span></a></li>
+                <li><a href="#real-fluids"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-molecule"></use></svg><span><strong>Real fluids</strong><small>State and phase properties</small></span></a></li>
+                <li><a href="#heat-transfer"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-heat-flow"></use></svg><span><strong>Heat transfer</strong><small>Conduction, convection and radiation</small></span></a></li>
                 <li><a href="#thermal-properties"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-entropy"></use></svg><span><strong>Gas properties</strong><small>NASA Glenn cₚ, γ, h, s — 200–6000 K</small></span></a></li>
+              </ul>
+            </div>
+            <div class="group-card" data-group="aero">
+              <h3>Aerodynamics</h3>
+              <ul>
+                <li><a href="#airfoil"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-force-vector"></use></svg><span><strong>Airfoil</strong><small>Thin-airfoil and panel methods</small></span></a></li>
+                <li><a href="#wing"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-angle-theta"></use></svg><span><strong>Finite wing</strong><small>Finite-span lift and drag</small></span></a></li>
+                <li><a href="#supersonic"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-shock-diamonds"></use></svg><span><strong>Supersonic bodies</strong><small>Cone and profile flow</small></span></a></li>
+                <li><a href="#aeroheating"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-heat-flow"></use></svg><span><strong>Boundary layer and heating</strong><small>Boundary-layer and entry-heating models</small></span></a></li>
+                <li><a href="#launch-aero"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-max-q"></use></svg><span><strong>Launch vehicle</strong><small>Aerodynamic forces and dynamic pressure</small></span></a></li>
               </ul>
             </div>
             <div class="group-card" data-group="yanma">
               <h3>Combustion</h3>
               <ul>
                 <li><a href="#equilibrium"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-mixture-ratio"></use></svg><span><strong>Equilibrium and O/F</strong><small>Flame temperature, c*, frozen/equilibrium Isp</small></span></a></li>
+                <li><a href="#performance"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-specific-impulse"></use></svg><span><strong>Rocket performance</strong><small>Chamber, throat and exit performance</small></span></a></li>
+                <li><a href="#combustion"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg><span><strong>Products and efficiency</strong><small>Products, reaction losses and stability</small></span></a></li>
                 <li><a href="#propellants"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-propellant-tank"></use></svg><span><strong>Propellant catalog</strong><small>Liquid, solid, hybrid screening</small></span></a></li>
               </ul>
             </div>
@@ -161,6 +160,7 @@
               <ul>
                 <li><a href="#nozzle"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-nozzle-expansion"></use></svg><span><strong>C–D nozzle</strong><small>Design point, back pressure, altitude</small></span></a></li>
                 <li><a href="#geometry"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-nozzle-throat"></use></svg><span><strong>Contour &amp; stations</strong><small>Conical, Rao, MOC; CSV/SVG/DXF/STL</small></span></a></li>
+                <li><a href="#regen"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-regenerative-cooling"></use></svg><span><strong>Regenerative cooling</strong><small>Cooling-channel and wall results</small></span></a></li>
                 <li><a href="#losses"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-regenerative-cooling"></use></svg><span><strong>Losses &amp; thermal load</strong><small>Loss budget, two phases, Bartz and cooling</small></span></a></li>
               </ul>
             </div>
@@ -172,6 +172,33 @@
                 <li><a href="#studies"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-rocket-stages"></use></svg><span><strong>System analysis</strong><small>Stage, cycle, uncertainty, workspace file</small></span></a></li>
               </ul>
             </div>
+            <div class="group-card" data-group="gecici">
+              <h3>Transient</h3>
+              <ul>
+                <li><a href="#feed-transient"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-pressure-fed"></use></svg><span><strong>Feed and blowdown</strong><small>Tank blowdown and feed-line dynamics</small></span></a></li>
+                <li><a href="#electric-pulse"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-hall-thruster"></use></svg><span><strong>Electric and pulse</strong><small>Operating levels and pulse plans</small></span></a></li>
+                <li><a href="#dispersion"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-hot-fire-test"></use></svg><span><strong>Uncertainty and calibration</strong><small>Distributions, scenarios and calibration</small></span></a></li>
+                <li><a href="#timeline"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-launch-trajectory"></use></svg><span><strong>Timeline</strong><small>Sequence and mass ledger</small></span></a></li>
+                <li><a href="#sass"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-satellite-bus"></use></svg><span><strong>Spacecraft thrust</strong><small>Compare spacecraft propulsion options</small></span></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="hero-panel">
+            <div class="resource-state">
+              <p class="form-message" id="overview-example-status" role="status"></p>
+              <button class="btn-secondary" type="button" hidden>Retry example</button>
+            </div>
+            <figure class="chart-figure hero-figure scene-figure" data-scene="nozzle-flow" data-scene-params='{"area_ratio": 25, "gamma": 1.22, "throat_area_m2": 0.01, "chamber_pressure_pa": 7000000, "chamber_temperature_k": 3500, "gas_constant_j_kg_k": 355, "ambient_pressure_pa": 0, "view": "plume"}'>
+              <figcaption>Live example · Rao nozzle, Aₑ/A* = 25, γ = 1.22, in vacuum — computed contour and Mach number in 3D</figcaption>
+              <div class="scene-frame" aria-busy="true"></div>
+              <svg class="sci-chart engineering-chart" id="overview-field-chart" data-scene-fallback role="img" aria-label="Flow field colored by local Mach number along the Rao nozzle"></svg>
+            </figure>
+            <dl class="hero-kpis" aria-label="Vacuum performance of the same nozzle (p₀ = 7 MPa, T₀ = 3500 K, A* = 0.01 m²)">
+              <div><dt>Vacuum thrust (N)</dt><dd id="hero-thrust">—</dd></div>
+              <div><dt>Vacuum Isp (s)</dt><dd id="hero-isp">—</dd></div>
+              <div><dt>Exit Mach</dt><dd id="hero-exit-mach">—</dd></div>
+              <div><dt>Mass flow rate (kg/s)</dt><dd id="hero-mdot">—</dd></div>
+            </dl>
           </div>
           <div class="roadmap" aria-labelledby="next-title">
             <h3 id="next-title">Next calculation layers</h3>
@@ -264,6 +291,10 @@
                 </dl>
               </div>
             </div>
+          </div>
+          <div class="resource-state">
+            <p class="form-message" id="isentropic-charts-status" role="status"></p>
+            <button class="btn-secondary" type="button" hidden>Retry reference charts</button>
           </div>
           <div class="chart-grid" id="isentropic-charts">
             <figure class="chart-figure">
@@ -706,6 +737,10 @@
               <div class="field-row two-columns">
                 <label><span>Expansion chemistry</span><select name="chemistry"><option value="equilibrium" selected>Shifting equilibrium</option><option value="frozen">Frozen in the chamber</option></select></label>
                 <label><span>Provider</span><select name="provider" id="performance-provider"><option value="local" selected>Local solver</option><option value="compare" disabled>Local + NASA CEA</option></select></label>
+                <div class="resource-state">
+                  <p class="form-message" id="chemistry-capabilities-status" role="status"></p>
+                  <button class="btn-secondary" type="button" hidden>Retry provider check</button>
+                </div>
               </div>
               <input name="area_ratios" type="hidden" value="5,10,25,40,80" />
               <button class="btn-primary" type="submit">Calculate performance</button>
@@ -967,11 +1002,12 @@
               </dl></div>
               <div class="export-actions" role="group" aria-label="Geometry export">
                 <span>Export</span>
-                <button class="btn-secondary" type="button" data-geometry-export="csv">CSV</button>
-                <button class="btn-secondary" type="button" data-geometry-export="svg">SVG</button>
-                <button class="btn-secondary" type="button" data-geometry-export="dxf">DXF</button>
-                <button class="btn-secondary" type="button" data-geometry-export="stl">STL</button>
+                <button class="btn-secondary" type="button" data-geometry-export="csv" data-current-result disabled>CSV</button>
+                <button class="btn-secondary" type="button" data-geometry-export="svg" data-current-result disabled>SVG</button>
+                <button class="btn-secondary" type="button" data-geometry-export="dxf" data-current-result disabled>DXF</button>
+                <button class="btn-secondary" type="button" data-geometry-export="stl" data-current-result disabled>STL</button>
               </div>
+              <p class="form-message" id="geometry-export-message" role="status"></p>
               <p id="geometry-export-scope-note" class="note">STL shows the sampled closed flow volume; it contains no wall thickness or manufacturing drawing. Coordinates are in meters; choose the unit when importing the STL. Flow and hardware validation is open. SVG axes are scaled independently.</p>
             </div>
           </div>
@@ -1312,11 +1348,12 @@
               </div>
               <div class="export-actions" role="group" aria-label="Burn outputs">
                 <span>Download</span>
-                <button class="btn-secondary" type="button" id="burn-json" disabled>JSON</button>
-                <button class="btn-secondary" type="button" id="burn-report" disabled>HTML report</button>
+                <button class="btn-secondary" type="button" id="burn-json" data-current-result disabled>JSON</button>
+                <button class="btn-secondary" type="button" id="burn-report" data-current-result disabled>HTML report</button>
               </div>
+              <p class="form-message" id="burn-export-message" role="status"></p>
               <details class="sidera-export"><summary>Sidera transfer</summary>
-                <p class="form-note" id="sidera-capability">Checking Sidera capabilities…</p>
+                <p class="form-note" id="sidera-capability" role="status">Checking Sidera capabilities…</p>
                 <div class="field-row two-columns">
                   <label><span>Start time (s)</span><input id="sidera-start" type="number" value="0" step="any" /></label>
                   <label><span>Frame</span><select id="sidera-frame"><option value="inertial">Inertial</option><option value="ric">RIC</option><option value="vnb">VNB</option></select></label>
@@ -1328,7 +1365,7 @@
                   <label><span>Direction Y</span><input id="sidera-y" type="number" value="0" step="any" /></label>
                   <label><span>Direction Z</span><input id="sidera-z" type="number" value="0" step="any" /></label>
                 </div>
-                <button class="btn-secondary" type="button" id="burn-sidera" disabled>Download Sidera plan</button>
+                <button class="btn-secondary" type="button" id="burn-sidera" data-current-result disabled>Download Sidera plan</button>
                 <p class="form-message" id="sidera-message" role="status" aria-live="polite"></p>
               </details>
             </div>
@@ -1457,7 +1494,7 @@
             <div class="pane workspace-panel" data-pane="Workspace file">
               <div>
                 <h3>.rplab.json workspace file</h3>
-                <p>Package stage, cycle, uncertainty and burn results as versioned cases; download as JSON or printable HTML report, then reopen.</p>
+                <p>Save results with the inputs used for each completed calculation. Download a workspace to reopen or a printable HTML report.</p>
               </div>
               <div class="workspace-actions">
                 <button class="btn-primary" type="button" id="workspace-save">Download study</button>

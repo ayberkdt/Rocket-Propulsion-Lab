@@ -34,6 +34,13 @@ jobs:
           python scripts/sync_nasa_thermo.py --source "$env:RPLAB_THERMO_INP" --check
       - name: Test
         run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        if: matrix.python-version == '3.12'
+        with:
+          node-version: "22"
+      - name: Verify browser navigation, accessibility and result freshness
+        if: matrix.python-version == '3.12'
+        run: node --test scripts/verify_web_ux.mjs
       - name: Write offline verification evidence
         if: always()
         run: python -m scripts.vv --json vv-offline/evidence.json --markdown vv-offline/summary.md

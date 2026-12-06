@@ -27,9 +27,11 @@ function buildTabList(container, panels, labelOf, extraClass) {
   const list = document.createElement("div");
   list.className = `po-sekmeler ${extraClass}`;
   list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", extraClass === "pane-tabs" ? "Calculators" : "Charts");
   panels.forEach((panel, index) => {
     panel.id ||= nextId("panel");
     panel.setAttribute("role", "tabpanel");
+    panel.tabIndex = 0;
     const tab = document.createElement("button");
     tab.type = "button";
     tab.id = nextId("tab");
@@ -67,17 +69,21 @@ const views = [...document.querySelectorAll("main > .view")];
 const navLinks = [...document.querySelectorAll(".side-nav a[href^='#']")];
 const sideNav = document.getElementById("side-nav");
 const navToggle = document.querySelector(".nav-toggle");
+const main = document.getElementById("main");
+const topbar = document.querySelector(".topbar");
+const mobile = matchMedia("(max-width: 860px)");
 
 function viewFor(hash) {
-  const id = decodeURIComponent(hash.replace(/^#/, ""));
-  if (!id || id === "top") return null;
-  const target = document.getElementById(id);
-  return target ? target.closest("main > .view") : null;
+  try {
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    return target?.closest("main > .view");
+  } catch {
+    return null;
+  }
 }
 
 function showView(view, { focus = false } = {}) {
   for (const candidate of views) candidate.hidden = candidate !== view;
-  window.rplSolveView?.(view);   // app.js: solve this view's forms first
   for (const link of navLinks) {
     if (link.getAttribute("href") === `#${view.id}`) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -87,31 +93,83 @@ function showView(view, { focus = false } = {}) {
     ? "Rocket Propulsion Lab"
     : `${heading?.textContent.trim()} · Rocket Propulsion Lab`;
   storage.set(STORAGE.view, view.id);
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: "instant" });
   if (focus && heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
+  solveView(view);
+  view.dispatchEvent(new Event("rpl-view-shown"));
 }
 
 function route({ focus = true } = {}) {
   const view = viewFor(location.hash)
     || (!location.hash && viewFor(`#${storage.get(STORAGE.view) || ""}`))
     || document.getElementById(DEFAULT_VIEW);
-  showView(view, { focus });
   closeNav();
+  showView(view, { focus });
 }
 
-function closeNav() {
+function closeNav({ restoreFocus = false } = {}) {
   sideNav.dataset.open = "false";
   navToggle.setAttribute("aria-expanded", "false");
+  main.inert = false;
+  if (restoreFocus) navToggle.focus();
 }
 
 navToggle.addEventListener("click", () => {
-  const open = sideNav.dataset.open !== "true";
-  sideNav.dataset.open = String(open);
-  navToggle.setAttribute("aria-expanded", String(open));
+  if (sideNav.dataset.open === "true") {
+    closeNav({ restoreFocus: true });
+    return;
+  }
+  sideNav.dataset.open = "true";
+  navToggle.setAttribute("aria-expanded", "true");
+  main.inert = true;
+  const firstLink = sideNav.querySelector("[aria-current='page']") || sideNav.querySelector(".nav-link");
+  firstLink?.focus({ preventScroll: true });
+  sideNav.scrollTop = (sideNav.querySelector(":focus")?.offsetTop ?? 0) - sideNav.clientHeight / 3;
 });
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && sideNav.dataset.open === "true") {
+    event.preventDefault();
+    closeNav({ restoreFocus: true });
+  }
+});
+mobile.addEventListener("change", () => {
+  const focusedLink = sideNav.contains(document.activeElement);
+  closeNav({ restoreFocus: mobile.matches && focusedLink });
+});
+
+document.querySelector(".skip-link").addEventListener("click", (event) => {
+  event.preventDefault();
+  closeNav();
+  main.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+});
+
+// The active link still needs to close the drawer and move focus on a second click.
+for (const link of [...navLinks, document.querySelector(".brand")]) {
+  link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hash !== location.hash) return;
+    event.preventDefault();
+    route();
+  });
+}
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--topbar-height", `${topbar.offsetHeight}px`);
+}).observe(topbar);
+
+function observeCalculatorTabs() {
+  for (const tabs of document.querySelectorAll(".pane-tabs")) {
+    const solveActivePane = () => {
+      const id = tabs.querySelector('[aria-selected="true"]')?.getAttribute("aria-controls");
+      if (id) solveView(document.getElementById(id));
+    };
+    tabs.addEventListener("click", solveActivePane);
+    tabs.addEventListener("keydown", solveActivePane);
+  }
+}
 
 /* ── hesap motoru durumu ───────────────────────────────────────────── */
 
@@ -120,16 +178,17 @@ const status = document.getElementById("engine-status");
 async function checkEngine(retry = true) {
   const label = status.querySelector("span");
   try {
-    const response = await fetch("/api/v1/health", { cache: "no-store" });
+    const response = await fetch("/api/v1/health", { cache: "no-store", signal: AbortSignal.timeout(5000) });
     const body = await response.json();
     if (!response.ok || body.status !== "ok") throw new Error("health");
     status.dataset.state = "ok";
-    label.textContent = `Solver ready · v${body.version}`;
+    const ready = `Solver ready · v${body.version}`;
+    if (label.textContent !== ready) label.textContent = ready;
   } catch {
-// During the start-up burst one connection may be refused: try once more.
     if (retry) { setTimeout(() => checkEngine(false), 1500); return; }
     status.dataset.state = "bad";
-    label.textContent = "Server unreachable — restart with app.cmd";
+    const unavailable = "Server unreachable — restart with app.cmd";
+    if (label.textContent !== unavailable) label.textContent = unavailable;
   }
 }
 
@@ -138,16 +197,12 @@ async function checkEngine(retry = true) {
 const AUTO_FORMS = "form.control-panel, form.catalog-controls";
 const timers = new WeakMap();
 
-function resultPanelsOf(form) {
-  return [...form.parentElement.querySelectorAll(":scope > .results-panel, :scope > .stage > .results-panel")];
-}
-
 function scheduleRecalculation(form, delay = 250) {
   clearTimeout(timers.get(form));
   timers.set(form, setTimeout(() => {
     const button = form.querySelector("button[type='submit']");
-// Do not submit while a request is in flight: out-of-order replies must not overwrite a newer result.
     if (button?.disabled) { scheduleRecalculation(form); return; }
+    normalizeFormNumbers(form);
     if (form.checkValidity()) form.requestSubmit();
   }, delay));
 }
@@ -155,31 +210,31 @@ function scheduleRecalculation(form, delay = 250) {
 document.addEventListener("input", (event) => {
   const form = event.target.closest?.(AUTO_FORMS);
   if (!form) return;
-  for (const panel of resultPanelsOf(form)) panel.dataset.stale = "true";
+  event.target.removeAttribute("aria-invalid");
+  markCalculationEdited(form);
   // live stage views (3D follows every key): the numbers follow too, once typing pauses
   if (form.parentElement.classList.contains("workbench--stage")) scheduleRecalculation(form, 350);
 });
 document.addEventListener("change", (event) => {
   const form = event.target.closest?.(AUTO_FORMS);
-  if (form && event.target.type !== "file") scheduleRecalculation(form);
+  if (!form) return;
+  event.target.removeAttribute("aria-invalid");
+  markCalculationEdited(form);
+  if (event.target.type !== "file") scheduleRecalculation(form);
 });
 
-// app.js sets the form message to a bare "form-message" when solving starts and adds success/error
-// when done. Heavy solves (off-design nozzle, O/F sweep, contour) take 0.4–2 s: meanwhile
-// results are dimmed and aria-busy, then valid again (Doherty indicator).
-new MutationObserver((records) => {
-  for (const record of records) {
-    const message = record.target;
-    if (!message.classList.contains("form-message")) continue;
-    const form = message.closest(AUTO_FORMS);
-    if (!form) continue;
-    const done = /\b(success|error)\b/.test(message.className);
-    for (const panel of resultPanelsOf(form)) {
-      panel.dataset.stale = String(!done);
-      panel.setAttribute("aria-busy", String(!done));
-    }
-  }
-}).observe(document.querySelector("main"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+document.addEventListener("invalid", (event) => {
+  const form = event.target.closest(AUTO_FORMS);
+  if (!form) return;
+  const firstInvalid = form.querySelector("input:invalid, select:invalid, textarea:invalid");
+  if (firstInvalid === event.target) markCalculationInvalid(form, firstInvalid);
+}, true);
+
+// A manual submission supersedes an automatic submission still waiting for its timer.
+document.addEventListener("submit", (event) => {
+  clearTimeout(timers.get(event.target));
+  normalizeFormNumbers(event.target);
+}, true);
 
 /* ── decimal-point number fields ──────────────────────────────────── */
 
@@ -202,6 +257,10 @@ function checkNumberField(field, { normalize = true } = {}) {
     else if (step === "1" && !Number.isInteger(value)) message = "Must be a whole number.";
   }
   field.setCustomValidity(message);
+}
+
+function normalizeFormNumbers(form) {
+  for (const field of form.querySelectorAll(".number-field")) checkNumberField(field);
 }
 
 function localizeNumberFields(root = document) {
@@ -243,8 +302,10 @@ localizeNumberFields();
 buildPaneTabs();
 buildChartTabs();
 odakKur();
+observeCalculatorTabs();
 mountScenes();
 checkEngine();
 setInterval(checkEngine, 30000);
 window.addEventListener("hashchange", () => route());
+document.documentElement.dataset.shellReady = "true";
 route({ focus: false });

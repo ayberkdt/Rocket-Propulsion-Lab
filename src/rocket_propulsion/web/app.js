@@ -314,8 +314,10 @@ function renderNozzleGeometry(data) {
 }
 
 async function downloadGeometryExport(format) {
+  const form = document.getElementById("geometry-form");
+  const isCurrent = currentCalculation(form);
+  if (!isCurrent()) return;
   if (!latestGeometryExports?.[format]) {
-    const form = document.getElementById("geometry-form");
     const payload = formPayload(form);
     payload.include_exports = "true";
     payload.include_comparison = "false";
@@ -326,6 +328,7 @@ async function downloadGeometryExport(format) {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(result, "Export could not be generated."));
+    if (!isCurrent()) return;
     latestGeometryExports = result.data.exports;
     renderGeometryExportScope(latestGeometryExports);
   }
@@ -335,7 +338,9 @@ async function downloadGeometryExport(format) {
     dxf: "application/dxf;charset=utf-8",
     stl: "model/stl;charset=utf-8",
   };
-  const blob = new Blob([latestGeometryExports[format]], { type: mediaTypes[format] });
+  const content = latestGeometryExports?.[format];
+  if (typeof content !== "string" || !content) throw new Error("The result has no export in this format.");
+  const blob = new Blob([content], { type: mediaTypes[format] });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = `rocket-nozzle.${format}`;
@@ -486,13 +491,13 @@ function burnRequest(form) {
 }
 
 function renderBurn(data, request = null) {
-  latestBurnResult = data;
-  if (request) latestBurnInput = request;
   const module = document.querySelector('[data-module="burn"]');
   renderResults(module, {
     ...data.summary,
     fidelity_level: data.schema === "rocket_propulsion_burn_v2" ? "L1 · profiled" : "L0 · constant",
   });
+  latestBurnResult = data;
+  latestBurnInput = request;
   renderLineChart(
     document.getElementById("burn-mass-chart"),
     [{ data: data.profile, x: "time_s", y: "vehicle_mass_kg", className: "series-1" }],
@@ -512,30 +517,23 @@ function renderBurn(data, request = null) {
       .forEach((value) => row.append(textElement("td", value)));
     table.append(row);
   });
-  ["burn-json", "burn-report", "burn-sidera"].forEach((id) => {
-    document.getElementById(id).disabled = false;
-  });
   const workspaceMessage = document.getElementById("workspace-message");
   if (workspaceMessage) workspaceMessage.textContent = "Burn case is ready to be added to the workspace file.";
 }
 
-async function runBurn(form) {
-  const message = form.querySelector(".form-message");
-  const button = form.querySelector("button[type='submit']");
-  message.textContent = "Solving engine operating point…";
-  message.className = "form-message";
-  button.disabled = true;
-  try {
+function runBurn(form) {
+  let simulationRequest;
+  return runCalculation(form, "Solving engine operating point…", async (isLatest) => {
     const request = burnRequest(form);
     const pointResponse = await fetch("/api/v1/engine-operating-point", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request.provider),
+      signal: AbortSignal.timeout(120_000),
     });
-    const pointPayload = await pointResponse.json();
-    if (!pointResponse.ok) throw new Error(apiErrorMessage(pointPayload, "Operating point could not be solved."));
-    message.textContent = "Solving tank inventory and burn target…";
-    const simulationRequest = {
+    const pointPayload = await calculationResponse(pointResponse, "Operating point could not be solved.");
+    if (!isLatest()) return;
+    simulationRequest = {
       definition: request.definition,
       operating_point: pointPayload.data,
     };
@@ -544,28 +542,19 @@ async function runBurn(form) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(simulationRequest),
+      signal: AbortSignal.timeout(120_000),
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn solution could not be completed."));
+    return calculationResponse(response, "Burn solution could not be completed.");
+  }, (payload) => {
     renderBurn(payload.data, simulationRequest);
-    announceResult(form, payload.data);
-    renderSources(form, payload.meta);
-    message.textContent = payload.data.summary.target_achieved
-      ? "Burn target closed analytically."
-      : `Target not reached: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`;
-    message.className = payload.data.summary.target_achieved
-      ? "form-message success"
-      : "form-message error";
-  } catch (error) {
-    message.textContent = error.message;
-    message.className = "form-message error";
-  } finally {
-    button.disabled = false;
-  }
+    return payload.data.summary.target_achieved ? { message: "Burn target closed analytically." } : {
+      message: `Target not reached: ${formatValue(payload.data.summary.cutoff_reason, "cutoff_reason")}.`,
+      tone: "warning",
+    };
+  });
 }
 
 function renderStaging(data) {
-  latestStagingResult = data;
   const grid = data.refinement_performed
     ? (data.refinement_grid_nested ? "Mass difference between two nested grids shown." : "Grids not nested: the difference is not an error bound.")
     : "One grid only: no mesh difference is available.";
@@ -577,6 +566,7 @@ function renderStaging(data) {
     [{ data: stages, x: "index", y: "delta_v_m_s", className: "series-3", points: true }],
     { xLabel: "Stage order", yLabel: "Δv (m/s)" },
   );
+  latestStagingResult = data;
 }
 
 function updateCycleControls(form) {
@@ -587,8 +577,7 @@ function updateCycleControls(form) {
   form.elements.pump_feed_policy.disabled = cycle !== "gas-generator";
 }
 
-function renderEngineCycle(data) {
-  latestCycleResult = data;
+function renderEngineCycle(data, inputs) {
   document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   let scope;
   if (data.cycle === "pressure-fed") {
@@ -603,10 +592,10 @@ function renderEngineCycle(data) {
   const messages = (data.warnings || []).map(warning => `
 ${warning.message}`).join("");
   document.getElementById("cycle-scope-note").textContent = `${scope}${messages}`;
+  latestCycleResult = { ...data, submittedInputs: inputs };
 }
 
-function renderUncertainty(data) {
-  latestUncertaintyResult = data;
+function renderUncertainty(data, inputs) {
   document.getElementById("workspace-message").textContent = "System analyses are ready to be added to the workspace file.";
   document.getElementById("uncertainty-p05").textContent = formatValue(data.output_percentiles.p05, "delta_v_m_s");
   document.getElementById("uncertainty-p95").textContent = formatValue(data.output_percentiles.p95, "delta_v_m_s");
@@ -628,6 +617,7 @@ function renderUncertainty(data) {
     [{ data: samples, x: "index", y: "output", className: "series-1", points: true }],
     { xLabel: "Sample", yLabel: "Δv (m/s)" },
   );
+  latestUncertaintyResult = { ...data, submittedInputs: inputs };
 }
 
 function analysisWorkspace() {
@@ -650,7 +640,7 @@ function analysisWorkspace() {
     case_id: "engine-cycle",
     name: "Engine cycle",
     model: latestCycleResult.cycle,
-    inputs: formPayload(document.getElementById("engine-cycle-form")),
+    inputs: latestCycleResult.submittedInputs,
     results: {
       pump_power_w: latestCycleResult.pump_power_w,
       turbine_power_w: latestCycleResult.turbine_power_w,
@@ -663,7 +653,7 @@ function analysisWorkspace() {
     case_id: "uncertainty",
     name: "Δv uncertainty",
     model: latestUncertaintyResult.method,
-    inputs: formPayload(document.getElementById("uncertainty-form")),
+    inputs: latestUncertaintyResult.submittedInputs,
     results: {
       output_mean: latestUncertaintyResult.output_mean,
       output_standard_deviation: latestUncertaintyResult.output_standard_deviation,
@@ -879,9 +869,9 @@ async function loadIsentropicCharts() {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ gamma: 1.4, minimum_mach: 0.05, maximum_mach: 5, point_count: 121 }),
+    signal: AbortSignal.timeout(15_000),
   });
-  const payload = await response.json();
-  if (!response.ok) return;
+  const payload = await calculationResponse(response, "Reference charts could not be loaded.");
   const points = payload.data.points;
   renderLineChart(
     document.getElementById("isentropic-ratios-chart"),
@@ -980,9 +970,12 @@ function bound(range) {
   return name;
 }
 
-async function renderSources(form, meta) {
-  if (!meta?.model) return;
+async function renderSources(form, meta, isCurrent) {
   let panel = form.querySelector(":scope > .model-sources");
+  if (!meta?.model) {
+    panel?.querySelector(".model-body").replaceChildren();
+    return;
+  }
   if (!panel) {
     panel = document.createElement("details");
     panel.className = "model-sources";
@@ -1003,8 +996,10 @@ async function renderSources(form, meta) {
     panel.append(about, Object.assign(document.createElement("div"), { className: "model-body" }));
     form.append(panel);
   }
-  const index = await loadReferenceIndex();
   const body = panel.querySelector(":scope > .model-body");
+  body.replaceChildren();
+  const index = await loadReferenceIndex();
+  if (!isCurrent()) return;
   const section = (title, items) => {
     if (!items.length) return [];
     const list = document.createElement("ul");
@@ -1035,79 +1030,180 @@ async function renderSources(form, meta) {
   );
 }
 
-async function calculate(form, endpoint, onSuccess = null, readPayload = formPayload) {
-  const module = form.closest("[data-module]");
-  const message = form.querySelector(".form-message");
-  const button = form.querySelector("button[type='submit']");
-  message.textContent = "Solving…";
-  message.className = "form-message";
-  button.disabled = true;
+const calculationStates = new WeakMap();
 
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(await readPayload(form)),
+function calculationState(form) {
+  if (!calculationStates.has(form)) {
+    const module = form.closest("[data-module]");
+    const surfaces = [...module.querySelectorAll(
+      ".results-panel, .chart-grid, figure.chart-figure, .catalog-grid, .table-wrap",
+    )].filter((surface) => {
+      if (form.contains(surface) || surface.closest("[data-module]") !== module) return false;
+      return !surface.parentElement.closest(".results-panel, .chart-grid, figure.chart-figure");
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Calculation could not be completed."));
-    renderResults(module, payload.data);
-    if (onSuccess) onSuccess(payload.data);
+    calculationStates.set(form, {
+      revision: 0,
+      running: false,
+      hasResult: false,
+      message: form.querySelector(".form-message"),
+      module,
+      form,
+      surfaces: surfaces.map((surface) => {
+        const notice = document.createElement("p");
+        notice.className = "result-status";
+        notice.hidden = true;
+        surface.prepend(notice);
+        return { surface, notice };
+      }),
+    });
+  }
+  return calculationStates.get(form);
+}
+
+function setCalculationState(state, phase, message, tone = "") {
+  state.phase = phase;
+  if (state.message.textContent !== message) state.message.textContent = message;
+  state.message.className = tone ? `form-message ${tone}` : "form-message";
+  const current = phase === "current";
+  const busy = phase === "pending";
+  state.form.querySelector(".model-sources")?.toggleAttribute("data-model-stale", !current);
+  for (const button of state.module.querySelectorAll("[data-current-result]")) button.disabled = !current;
+  for (const { surface, notice } of state.surfaces) {
+    surface.dataset.stale = String(!current);
+    surface.dataset.resultState = phase;
+    surface.toggleAttribute("data-result-incomplete", Boolean(state.incomplete));
+    surface.setAttribute("aria-busy", String(busy));
+    notice.hidden = current;
+    notice.textContent = current ? "" : state.incomplete
+      ? "Result could not be displayed. Solve again to retry."
+      : state.hasResult
+      ? "Previous result · inputs are not yet verified."
+      : busy ? "Waiting for result…" : "No result for these inputs.";
+  }
+}
+
+function markCalculationEdited(form) {
+  const state = calculationState(form);
+  state.revision++;
+  setCalculationState(state, "stale", "Inputs changed. Results need recalculation.");
+}
+
+function markCalculationInvalid(form, field) {
+  const state = calculationState(form);
+  state.revision++;
+  state.message.id ||= `${form.id}-status`;
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-errormessage", state.message.id);
+  const name = field.labels?.[0]?.querySelector("span")?.textContent.trim();
+  setCalculationState(state, "invalid", [name, field.validationMessage].filter(Boolean).join(": "), "error");
+}
+
+function currentCalculation(form) {
+  const state = calculationState(form);
+  const revision = state.revision;
+  return () => state.revision === revision && state.phase === "current";
+}
+
+async function runCalculation(form, progress, request, render) {
+  const state = calculationState(form);
+  if (state.running) return;
+  const button = form.querySelector("button[type='submit']");
+  const revision = ++state.revision;
+  const isLatest = () => state.revision === revision;
+  state.running = true;
+  button.disabled = true;
+  setCalculationState(state, "pending", progress);
+  try {
+    const payload = await request(isLatest);
+    if (!isLatest()) return;
+    state.incomplete = true;
+    const outcome = render(payload) ?? {};
+    state.incomplete = false;
+    state.hasResult = true;
+    setCalculationState(state, "current", outcome.message ?? "Solved.", outcome.tone ?? "success");
     announceResult(form, payload.data);
-    renderSources(form, payload.meta);
-    message.textContent = "Solved.";
-    message.className = "form-message success";
+    renderSources(form, payload.meta, currentCalculation(form)).catch(() => {
+      if (isLatest()) state.message.textContent += " Model notes are unavailable.";
+    });
   } catch (error) {
-    message.textContent = error.message;
-    message.className = "form-message error";
+    if (isLatest()) setCalculationState(state, "failed", error.message, "error");
   } finally {
+    state.running = false;
     button.disabled = false;
   }
 }
 
-// Initial solves: the open view first, then the other views one form at a time in the
-// background. Firing every form at load filled the browser's six connections for ~30 s,
-// so the shell, the health check and the view the user opened all waited behind them.
-const initialSolves = new Map();
-let warming = false;
-
-function inFlightSolves() {
-  return document.querySelectorAll("form button[type='submit']:disabled").length;
+async function calculationResponse(response, fallback) {
+  const payload = await response.json();
+  if (!response.ok || !payload?.data) throw new Error(apiErrorMessage(payload, fallback));
+  return payload;
 }
 
-function queueInitialSolve(form, start = () => form.requestSubmit()) {
-  initialSolves.set(form, start);
+function calculate(form, endpoint, onSuccess = null, readPayload = formPayload) {
+  let inputs;
+  return runCalculation(form, "Solving…", async (isLatest) => {
+    inputs = await readPayload(form);
+    if (!isLatest()) return;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(inputs),
+      signal: AbortSignal.timeout(120_000),
+    });
+    return calculationResponse(response, "Calculation could not be completed.");
+  }, (payload) => {
+    renderResults(form.closest("[data-module]"), payload.data);
+    onSuccess?.(payload.data, inputs);
+  });
 }
 
-function startInitialSolve(form) {
-  const start = initialSolves.get(form);
-  if (!start) return;
-  initialSolves.delete(form);
-  start();
+const initialSolves = new Set();
+
+function queueInitialSolve(form) {
+  initialSolves.add(form);
 }
 
-// Called by shell.mjs whenever a view is shown.
+// Called after routing and after a sub-calculator tab is selected.
 function solveView(view) {
-  for (const form of [...initialSolves.keys()]) if (view.contains(form)) startInitialSolve(form);
-  if (!warming) {
-    warming = true;
-    setTimeout(warmRemaining, 1500);
+  for (const form of initialSolves) {
+    if (!view.contains(form) || form.closest("[hidden]")) continue;
+    initialSolves.delete(form);
+    if (form.checkValidity()) form.requestSubmit();
   }
 }
-window.rplSolveView = solveView;
 
-function warmRemaining() {
-  if (!initialSolves.size) return;
-  if (inFlightSolves() === 0) startInitialSolve(initialSolves.keys().next().value);
-  setTimeout(warmRemaining, 300);
-}
-
-// A field edit or a user-started solve replaces the queued initial one.
 document.addEventListener("submit", (event) => initialSolves.delete(event.target), true);
-// Without the shell (module failed to load) every form still gets solved, one at a time.
-window.addEventListener("load", () => setTimeout(() => {
-  if (!warming) { warming = true; warmRemaining(); }
-}, 4000));
+
+function bindViewResource(viewId, messageId, load, description) {
+  const status = document.getElementById(messageId);
+  const retry = status.nextElementSibling;
+  let phase = "idle";
+  async function start() {
+    if (phase === "pending" || phase === "done") return;
+    const retrying = !retry.hidden;
+    phase = "pending";
+    status.textContent = `Loading ${description}…`;
+    if (retrying) retry.setAttribute("aria-disabled", "true");
+    try {
+      await load();
+      phase = "done";
+      status.textContent = retrying ? "Loaded." : "";
+      if (document.activeElement === retry) {
+        status.tabIndex = -1;
+        status.focus({ preventScroll: true });
+      }
+      retry.hidden = true;
+    } catch {
+      phase = "failed";
+      status.textContent = `Could not load ${description}.`;
+      retry.hidden = false;
+    } finally {
+      retry.removeAttribute("aria-disabled");
+    }
+  }
+  document.getElementById(viewId).addEventListener("rpl-view-shown", start);
+  retry.addEventListener("click", start);
+}
 
 const calculators = [
   ["isentropic-form", "/api/v1/isentropic"],
@@ -1167,7 +1263,7 @@ burnForm.addEventListener("submit", (event) => {
 queueInitialSolve(burnForm);
 
 document.getElementById("burn-json").addEventListener("click", () => {
-  if (latestBurnResult) {
+  if (latestBurnResult && currentCalculation(burnForm)()) {
     downloadText(
       "rocket-burn.json",
       `${JSON.stringify(latestBurnResult, null, 2)}\n`,
@@ -1177,8 +1273,9 @@ document.getElementById("burn-json").addEventListener("click", () => {
 });
 
 document.getElementById("burn-report").addEventListener("click", async () => {
-  if (!latestBurnResult) return;
-  const message = burnForm.querySelector(".form-message");
+  const isCurrent = currentCalculation(burnForm);
+  if (!latestBurnResult || !isCurrent()) return;
+  const message = document.getElementById("burn-export-message");
   try {
     const response = await fetch("/api/v1/burn/report", {
       method: "POST",
@@ -1187,6 +1284,7 @@ document.getElementById("burn-report").addEventListener("click", async () => {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Burn report could not be generated."));
+    if (!isCurrent()) return;
     downloadText("rocket-burn-report.html", payload.data.html, "text/html;charset=utf-8");
     message.textContent = "Burn HTML report downloaded.";
     message.className = "form-message success";
@@ -1197,8 +1295,10 @@ document.getElementById("burn-report").addEventListener("click", async () => {
 });
 
 document.getElementById("burn-sidera").addEventListener("click", async () => {
-  if (!latestBurnResult) return;
+  const isCurrent = currentCalculation(burnForm);
+  if (!latestBurnResult || !isCurrent()) return;
   const message = document.getElementById("sidera-message");
+  const mode = document.getElementById("sidera-mode").value;
   try {
     const response = await fetch("/api/v1/burn/export/sidera", {
       method: "POST",
@@ -1207,7 +1307,7 @@ document.getElementById("burn-sidera").addEventListener("click", async () => {
         burn_result: latestBurnResult,
         t_start_s: document.getElementById("sidera-start").value,
         frame: document.getElementById("sidera-frame").value,
-        mode: document.getElementById("sidera-mode").value,
+        mode,
         direction: ["sidera-x", "sidera-y", "sidera-z"].map(
           (id) => document.getElementById(id).value,
         ),
@@ -1215,12 +1315,13 @@ document.getElementById("burn-sidera").addEventListener("click", async () => {
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Sidera plan could not be generated."));
+    if (!isCurrent()) return;
     downloadText(
       "sidera-maneuver-plan.json",
       `${JSON.stringify(payload.data, null, 2)}\n`,
       "application/json;charset=utf-8",
     );
-    message.textContent = document.getElementById("sidera-mode").value === "exact"
+    message.textContent = mode === "exact"
       ? "Exact constant-burn Sidera plan downloaded."
       : "Approximate equivalent-constant Sidera plan downloaded; review the manifest warnings.";
     message.className = "form-message success";
@@ -1230,16 +1331,20 @@ document.getElementById("burn-sidera").addEventListener("click", async () => {
   }
 });
 
-async function loadSideraCapabilities() {
+async function loadSideraCapabilities(remaining = 6) {
   const label = document.getElementById("sidera-capability");
   try {
-    const response = await fetch("/api/v1/integrations/sidera/capabilities");
+    const response = await fetch("/api/v1/integrations/sidera/capabilities", { signal: AbortSignal.timeout(5000) });
     const payload = await response.json();
     if (!response.ok) throw new Error("Capability query failed.");
     const capability = payload.data;
     if (capability.status === "checking") {
-      label.textContent = "Checking Sidera capabilities; JSON export is available.";
-      setTimeout(loadSideraCapabilities, 500);
+      label.textContent = remaining > 0
+        ? "Checking Sidera capabilities. JSON export is available."
+        : "Sidera availability is still unknown. Reopen this section to check again.";
+      if (remaining > 0) setTimeout(() => {
+        if (label.closest("details").open) loadSideraCapabilities(remaining - 1);
+      }, 500);
       return;
     }
     label.textContent = capability.constant_burn_exact
@@ -1249,14 +1354,16 @@ async function loadSideraCapabilities() {
     label.textContent = error.message;
   }
 }
-loadSideraCapabilities();
+document.querySelector(".sidera-export").addEventListener("toggle", (event) => {
+  if (event.target.open) loadSideraCapabilities();
+});
 
 document.querySelectorAll("[data-geometry-export]").forEach((button) => {
   button.addEventListener("click", async () => {
     try {
       await downloadGeometryExport(button.dataset.geometryExport);
     } catch (error) {
-      const message = document.querySelector("#geometry-form .form-message");
+      const message = document.getElementById("geometry-export-message");
       message.textContent = error.message;
       message.className = "form-message error";
     }
@@ -1324,7 +1431,7 @@ document.getElementById("workspace-duplicate").addEventListener("click", async (
   }
 });
 
-loadIsentropicCharts();
+bindViewResource("isentropic", "isentropic-charts-status", loadIsentropicCharts, "reference charts");
 
 const equilibriumPair = document.getElementById("equilibrium-pair");
 equilibriumPair.addEventListener("change", () => {
@@ -1341,16 +1448,16 @@ equilibriumPair.addEventListener("change", () => {
 });
 
 const pairReferences = {};
+let chemistryCapabilities;
 
-async function loadChemistryCapabilities() {
-  try {
-    const response = await fetch("/api/v1/chemistry-capabilities", {
+function loadChemistryCapabilities() {
+  chemistryCapabilities ??= fetch("/api/v1/chemistry-capabilities", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: "{}",
-    });
-    const payload = await response.json();
-    if (!response.ok) return;
+      signal: AbortSignal.timeout(10_000),
+  }).then((response) => calculationResponse(response, "Chemistry capabilities could not be read."))
+    .then((payload) => {
     for (const pair of payload.data.propellant_pairs) pairReferences[pair.key] = pair.reference_oxidizer_fuel_ratio;
     const library = payload.data.providers.find((item) => item.key === "cea-library");
     const option = document.querySelector('#performance-provider option[value="compare"]');
@@ -1358,24 +1465,39 @@ async function loadChemistryCapabilities() {
       option.disabled = false;
       option.textContent = `Local + NASA CEA ${library.version}`;
     }
-  } catch (error) {
-    console.warn("Chemistry capabilities could not be read:", error);
-  }
+    }).catch((error) => {
+      chemistryCapabilities = undefined;
+      throw error;
+    });
+  return chemistryCapabilities;
 }
-loadChemistryCapabilities();
+bindViewResource("performance", "chemistry-capabilities-status", loadChemistryCapabilities, "optional chemistry providers");
 
-document.getElementById("performance-pair").addEventListener("change", (event) => {
-  const reference = pairReferences[event.target.value];
-  if (reference) event.target.form.elements.oxidizer_fuel_ratio.value = reference;
+const performancePair = document.getElementById("performance-pair");
+performancePair.addEventListener("change", () => {
+  const reference = pairReferences[performancePair.value];
+  if (reference) performancePair.form.elements.oxidizer_fuel_ratio.value = reference;
 });
 
-function openPerformance(pairKey) {
-  const form = document.getElementById("rocket-performance-form");
-  form.elements.propellant_pair.value = pairKey;
-  const reference = pairReferences[pairKey];
-  if (reference) form.elements.oxidizer_fuel_ratio.value = reference;
-  window.location.hash = "#performance";
-  form.requestSubmit();
+async function openPerformance(pairKey) {
+  const isCatalogCurrent = currentCalculation(propellantForm);
+  const message = propellantForm.querySelector(".form-message");
+  try {
+    await loadChemistryCapabilities();
+    if (!isCatalogCurrent()) return;
+    const reference = pairReferences[pairKey];
+    if (!Number.isFinite(reference)) throw new Error("The selected pair has no reference mixture ratio.");
+    const form = performancePair.form;
+    performancePair.value = pairKey;
+    form.elements.oxidizer_fuel_ratio.value = reference;
+    performancePair.dispatchEvent(new Event("change", { bubbles: true }));
+    window.location.hash = "#performance";
+  } catch (error) {
+    if (isCatalogCurrent()) {
+      message.textContent = error.message;
+      message.className = "form-message error";
+    }
+  }
 }
 
 const categoryLabels = { liquid: "Liquid–liquid", solid: "Solid", hybrid: "Hybrid" };
@@ -1448,6 +1570,7 @@ function propellantCard(record) {
   if (record.thermochemistry_pair) {
     const action = textElement("button", "Calculate performance", "btn-secondary");
     action.type = "button";
+    action.dataset.currentResult = "";
     action.addEventListener("click", () => openPerformance(record.thermochemistry_pair));
     chemistry.append(action);
   }
@@ -1455,30 +1578,20 @@ function propellantCard(record) {
   return card;
 }
 
-async function loadPropellants(form) {
+function loadPropellants(form) {
   const grid = document.getElementById("propellant-grid");
-  const message = form.querySelector(".form-message");
-  const button = form.querySelector("button");
-  button.disabled = true;
-  message.textContent = "Loading catalog…";
-  try {
+  return runCalculation(form, "Loading catalog…", async () => {
     const response = await fetch("/api/v1/propellants", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formPayload(form)),
     });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorMessage(payload, "Catalog could not be loaded."));
-    grid.replaceChildren(...payload.data.records.map(propellantCard));
-    announceResult(form, payload.data);
-    message.textContent = `${payload.data.count} system(s) shown.`;
-    message.className = "form-message success";
-  } catch (error) {
-    message.textContent = error.message;
-    message.className = "form-message error";
-  } finally {
-    button.disabled = false;
-  }
+    return calculationResponse(response, "Catalog could not be loaded.");
+  }, (payload) => {
+    for (const card of grid.querySelectorAll(".propellant-card")) card.remove();
+    grid.append(...payload.data.records.map(propellantCard));
+    return { message: `${payload.data.count} system(s) shown.` };
+  });
 }
 
 const propellantForm = document.getElementById("propellant-form");
