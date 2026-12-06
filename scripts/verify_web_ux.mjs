@@ -274,7 +274,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     const square = [
       0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC",
       0, "SECTION", 2, "ENTITIES", 0, "LWPOLYLINE", 90, 4, 70, 1,
-      10, 1250, 20, -750, 10, 1375, 20, -750, 10, 1375, 20, -625, 10, 1250, 20, -625,
+      10, 1250, 20, -750, 10, 1350, 20, -675, 10, 1275, 20, -575, 10, 1175, 20, -650,
       0, "ENDSEC", 0, "EOF",
     ].join("\n") + "\n";
     const upload = (text) => evaluate((source) => {
@@ -297,6 +297,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     ]);
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
+    assert.match(solved[1], /36\.87°/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");

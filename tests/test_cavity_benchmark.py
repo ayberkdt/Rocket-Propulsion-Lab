@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import unittest
+from math import atan2, degrees
 from unittest.mock import patch
 from xml.etree import ElementTree
 
@@ -18,6 +19,18 @@ from rocket_propulsion.flow_benchmarks.cavity_exchange import (
 ROUTE = "/api/v1/verification/cavity"
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
+ROTATED_SQUARE_MM = [(1250, -750), (1350, -675), (1275, -575), (1175, -650)]
+
+
+def _square_drawing(vertices, units=4):
+    header = f"0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n{units}\n0\nENDSEC\n"
+    entity = "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n90\n4\n70\n1\n"
+    return (
+        header
+        + entity
+        + "".join(f"10\n{x}\n20\n{y}\n" for x, y in vertices)
+        + "0\nENDSEC\n0\nEOF\n"
+    )
 
 
 class CavityCadTests(unittest.TestCase):
@@ -31,6 +44,31 @@ class CavityCadTests(unittest.TestCase):
         self.assertEqual(metric.y_min_m, -0.75)
         self.assertAlmostEqual(metric.side_m, 0.1)
 
+    def test_rotated_square_preserves_frame_independently_of_vertex_order(self):
+        for direction in (ROTATED_SQUARE_MM, ROTATED_SQUARE_MM[::-1]):
+            for shift in range(4):
+                vertices = direction[shift:] + direction[:shift]
+                outline = read_cavity_dxf(_square_drawing(vertices))
+                self.assertAlmostEqual(outline.rotation_deg, degrees(atan2(3, 4)), places=10)
+                self.assertAlmostEqual(outline.side_m, 0.125)
+                for actual, expected in zip(outline.corners_m, ROTATED_SQUARE_MM):
+                    for component, coordinate_mm in zip(actual, expected):
+                        self.assertAlmostEqual(component, coordinate_mm / 1000, places=12)
+                exported = read_cavity_dxf(cavity_dxf(outline))
+                self.assertAlmostEqual(exported.rotation_deg, outline.rotation_deg, places=10)
+                self.assertAlmostEqual(exported.grid_origin_m[0], 1.25)
+                self.assertAlmostEqual(exported.grid_origin_m[1], -0.75)
+
+    def test_diagonal_tie_and_export_at_the_size_limits(self):
+        diagonal = [(0, 0), (1, 1), (0, 2), (-1, 1)]
+        for vertices in (diagonal, diagonal[::-1]):
+            self.assertEqual(read_cavity_dxf(_square_drawing(vertices, units=6)).rotation_deg, -45)
+        for side in (0.001, 100.0):
+            outline = CavityOutline(1.25, -0.75, side, 20)
+            restored = read_cavity_dxf(cavity_dxf(outline))
+            self.assertAlmostEqual(restored.side_m, side, places=10)
+            self.assertAlmostEqual(restored.rotation_deg, outline.rotation_deg, places=9)
+
     def test_cad_refuses_ambiguous_or_incompatible_geometry(self):
         drawing = cavity_dxf(CavityOutline())
         variants = (
@@ -43,6 +81,9 @@ class CavityCadTests(unittest.TestCase):
             drawing.replace("10\n1\n20\n1", "10\nNaN\n20\n1"),
             drawing.removesuffix("0\nEOF\n"),
             drawing + ("x" * 65_536),
+            _square_drawing([(0, 0), (100, 0), (160, 80), (60, 80)]),  # Rhombus
+            _square_drawing([ROTATED_SQUARE_MM[i] for i in (0, 2, 1, 3)]),  # Bow tie
+            _square_drawing([(0, 0), (100, 75), (85, 95), (-15, 20)]),  # Tilted rectangle
         )
         for variant in variants:
             with self.subTest(variant=variant[:240]), self.assertRaises(InputError):
@@ -151,6 +192,23 @@ class CavityVerificationTests(unittest.TestCase):
             [i for i, value in enumerate(mask) if value == "0"], [0, n - 1, n * (n - 1), n * n - 1]
         )
 
+    def test_vtk_rotates_coordinates_and_velocity_into_drawing_axes(self):
+        result = self.coarse
+        outline = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        image = ElementTree.fromstring(cavity_vti(result, outline)).find("ImageData")
+        origin = [float(value) for value in image.attrib["Origin"].split()]
+        direction = [float(value) for value in image.attrib["Direction"].split()]
+        for actual, expected in zip(origin, (1.25, -0.75, 0)):
+            self.assertAlmostEqual(actual, expected)
+        for actual, expected in zip(direction, (0.8, -0.6, 0, 0.6, 0.8, 0, 0, 0, 1)):
+            self.assertAlmostEqual(actual, expected)
+        table = image.find('.//DataArray[@Name="velocity_over_lid_speed"]')
+        velocity = [float(value) for value in table.text.split()]
+        n = result.case.nodes
+        middle_of_lid = 3 * ((n - 1) * n + n // 2)
+        for actual, expected in zip(velocity[middle_of_lid : middle_of_lid + 3], (0.8, 0.6, 0)):
+            self.assertAlmostEqual(actual, expected)
+
     def test_real_api_includes_only_requested_fields_and_matches_imported_outline(self):
         outline = CavityOutline(1.25, -0.5, 0.125)
         result = dispatch_calculation(
@@ -165,6 +223,8 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertEqual(len(result["velocity_over_lid_speed"]["u"]), 33)
         self.assertEqual(read_cavity_dxf(result["dxf"]), outline)
         self.assertIn("ImageData", result["vti"])
+        self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
+        self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
         self.assertIn("GHIA-GHIA-SHIN-1982", calculation_metadata(ROUTE)["references"])
         with patch(

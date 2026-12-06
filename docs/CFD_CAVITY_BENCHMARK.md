@@ -63,16 +63,27 @@ units. These timings describe one local run. The sparse corrections use
 ## CAD and field exchange
 
 The importer accepts one ASCII DXF model-space LWPOLYLINE with four perimeter
-vertices, a closed flag, no curvature and an axis-aligned square in the XY
-plane. It accepts declared inches, feet, millimeters, centimeters and meters.
-Relative side differences up to `1e-8` are treated as drawing roundoff. Drawings
-may be translated, and the origin is preserved. The 64 KiB input limit applies
-to the drawing text. The normalized solution can be studied without any DXF by
-entering the square side in meters.
+vertices, a closed flag and four straight equal sides at right angles in the
+XY plane. It accepts declared inches, feet, millimeters, centimeters and
+meters. The geometric tests allow relative roundoff of `1e-8`. The input limit
+is 64 KiB. A side entered in meters creates a square at the drawing origin.
+
+Translated and rotated squares retain their position in the drawing. The
+local positive x axis follows the square side closest to drawing positive x.
+The canonical angle is in `[-45°, 45°)` and a diagonal tie maps to `-45°`.
+Vertex winding and starting corner have no effect on this convention. The lid
+at the high local y boundary moves along local positive x. The browser field
+and JSON centerlines use local axes, and the VTK points and velocity vectors
+use drawing axes.
 
 - **DXF** exports the closed 2D outline in meters for a CAD application. [LWPOLYLINE reference](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)
 - **VTK ImageData** (`.vti`) exports coordinates in meters, normalized velocity,
-  streamfunction, vorticity and a corner mask for ParaView or another VTK reader. [VTK XML format](https://docs.vtk.org/en/latest/vtk_file_formats/vtkxml_file_format.html)
+  streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
+  direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html)
+
+The rotated drawing round trip was checked with ezdxf 1.4.5. VTK 9.5.2 read
+all 1,089 points and velocity vectors of the translated, rotated 33-by-33 case
+in the expected drawing coordinates.
 
 ## HTTP API
 
@@ -86,6 +97,10 @@ Supply either
 `side_m` or an ASCII `dxf` string. The response always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
+Within `outline_m`, `x_min_m` and `y_min_m` are drawing bounds. `rotation_deg`
+is the grid angle and `grid_origin_m` gives its first node in drawing
+coordinates. `moving_lid_m` lists the two lid endpoints in the direction of
+motion.
 A solve that exhausts its iteration budget returns HTTP 422 with the final
 residual and tolerance. A missing dependency for the chosen solver returns
 HTTP 501.

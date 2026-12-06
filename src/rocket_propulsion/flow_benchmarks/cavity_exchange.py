@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isclose, isfinite, ulp
+from math import atan2, cos, degrees, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from typing import TYPE_CHECKING
 from xml.etree.ElementTree import Element, SubElement, tostring
 
@@ -14,14 +14,19 @@ if TYPE_CHECKING:
 
 DXF_MAX_BYTES = 65_536
 _UNIT_TO_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0}
+_SIDE_RANGE_M = (0.001, 100.0)
 _SQUARE_RELATIVE_TOLERANCE = 1e-8
+_ANGLE_TOLERANCE_DEG = degrees(_SQUARE_RELATIVE_TOLERANCE)
 
 
 @dataclass(frozen=True)
 class CavityOutline:
+    """A square's drawing bounds, side and canonical counterclockwise angle."""
+
     x_min_m: float = 0.0
     y_min_m: float = 0.0
     side_m: float = 1.0
+    rotation_deg: float = 0.0
 
     def __post_init__(self) -> None:
         for field in ("x_min_m", "y_min_m", "side_m"):
@@ -35,12 +40,35 @@ class CavityOutline:
                 raise InputError(
                     f"{field} must be finite and within ±10 million meters.", field=field
                 )
-        if not 0.001 <= self.side_m <= 100.0:
+        if not _SIDE_RANGE_M[0] <= self.side_m <= _SIDE_RANGE_M[1]:
             raise InputError("Cavity side must be between 0.001 and 100 meters.", field="side_m")
-        if max(ulp(self.x_min_m), ulp(self.y_min_m)) > self.side_m * _SQUARE_RELATIVE_TOLERANCE:
+        angle = self.rotation_deg
+        if isinstance(angle, bool) or not isinstance(angle, (int, float)) or not -45 <= angle < 45:
+            raise InputError("Rotation must be in [-45, 45) degrees.", field="rotation_deg")
+        if max(ulp(value) for point in self.corners_m for value in point) > (
+            self.side_m * _SQUARE_RELATIVE_TOLERANCE
+        ):
             raise InputError(
                 "CAD origin is too far from the cavity to resolve its sides.", field="dxf"
             )
+
+    @property
+    def direction_xy(self) -> tuple[float, float]:
+        angle = radians(self.rotation_deg)
+        return cos(angle), sin(angle)
+
+    @property
+    def grid_origin_m(self) -> tuple[float, float]:
+        _, sine = self.direction_xy
+        shift = sine * self.side_m
+        return self.x_min_m + max(0.0, shift), self.y_min_m + max(0.0, -shift)
+
+    @property
+    def corners_m(self) -> tuple[tuple[float, float], ...]:
+        x, y = self.grid_origin_m
+        cosine, sine = self.direction_xy
+        dx, dy = self.side_m * cosine, self.side_m * sine
+        return ((x, y), (x + dx, y + dy), (x + dx - dy, y + dy + dx), (x - dy, y + dx))
 
 
 def _pairs(text: str) -> list[tuple[int, str]]:
@@ -135,7 +163,7 @@ def _vertices(entity: list[tuple[int, str]], scale: float) -> list[tuple[float, 
 
 
 def read_cavity_dxf(text: str) -> CavityOutline:
-    """Read a single closed, axis-aligned square LWPOLYLINE in the XY plane."""
+    """Read a single closed square LWPOLYLINE in the drawing XY plane."""
     sections = _sections(_pairs(text))
     scale = _length_unit(sections.get("HEADER", []))
     entities = sections.get("ENTITIES", [])
@@ -146,32 +174,50 @@ def read_cavity_dxf(text: str) -> CavityOutline:
     ):
         raise InputError("DXF must contain exactly one LWPOLYLINE entity.", field="dxf")
     vertices = _vertices(entities[1:], scale)
-    xs, ys = zip(*vertices)
-    x_min, y_min, x_max, y_max = min(xs), min(ys), max(xs), max(ys)
-    width, height = x_max - x_min, y_max - y_min
-    if not isclose(width, height, rel_tol=_SQUARE_RELATIVE_TOLERANCE) or width <= 0.0:
-        raise InputError("DXF outline must be square.", field="dxf")
-    outline = CavityOutline(x_min, y_min, (width + height) / 2)
-    tolerance = outline.side_m * _SQUARE_RELATIVE_TOLERANCE
-    corner_ids: list[tuple[bool, bool]] = []
-    for x, y in vertices:
-        if (
-            min(abs(x - x_min), abs(x - x_max)) > tolerance
-            or min(abs(y - y_min), abs(y - y_max)) > tolerance
-        ):
-            raise InputError("DXF square must align with the drawing X and Y axes.", field="dxf")
-        corner_ids.append((abs(x - x_max) <= tolerance, abs(y - y_max) <= tolerance))
-    if len(set(corner_ids)) != 4 or any(
-        (first[0] != second[0]) == (first[1] != second[1])
-        for first, second in zip(corner_ids, corner_ids[1:] + corner_ids[:1])
+    edges = [
+        (x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(vertices, vertices[1:] + vertices[:1])
+    ]
+    lengths = [hypot(dx, dy) for dx, dy in edges]
+    side = fsum(length / 4 for length in lengths)
+    if (
+        not isfinite(side)
+        or side <= 0.0
+        or any(not isclose(length, side, rel_tol=_SQUARE_RELATIVE_TOLERANCE) for length in lengths)
     ):
+        raise InputError(
+            "DXF requires four equal square sides in the supported size range.", field="dxf"
+        )
+    turns = set()
+    for (ax, ay), (bx, by) in zip(edges, edges[1:] + edges[:1]):
+        if abs(ax * bx + ay * by) > side**2 * _SQUARE_RELATIVE_TOLERANCE:
+            raise InputError("DXF outline must have four right angles.", field="dxf")
+        turns.add(ax * by > ay * bx)
+    if len(turns) != 1:
         raise InputError("DXF outline must visit all four corners in perimeter order.", field="dxf")
+
+    # A square is invariant under quarter turns. Quadrupling the edge angles
+    # before averaging makes the frame independent of start vertex and winding.
+    angles = [4 * atan2(dy, dx) for dx, dy in edges]
+    rotation = degrees(atan2(fsum(sin(a) for a in angles), fsum(cos(a) for a in angles))) / 4
+    if abs(abs(rotation) - 45) <= _ANGLE_TOLERANCE_DEG:
+        rotation = -45.0
+    elif abs(rotation) <= _ANGLE_TOLERANCE_DEG:
+        rotation = 0.0
+    xs, ys = zip(*vertices)
+    rounded_side = min(max(side, _SIDE_RANGE_M[0]), _SIDE_RANGE_M[1])
+    if abs(rounded_side - side) > 2 * max(ulp(value) for point in vertices for value in point):
+        raise InputError("DXF square side must be between 0.001 and 100 meters.", field="dxf")
+    side = rounded_side
+    outline = CavityOutline(min(xs), min(ys), side, rotation)
+    corners = outline.corners_m
+    tolerance = 3 * side * _SQUARE_RELATIVE_TOLERANCE
+    if any(min(hypot(x - cx, y - cy) for cx, cy in corners) > tolerance for x, y in vertices):
+        raise InputError("DXF vertices do not resolve to a single square.", field="dxf")
     return outline
 
 
 def cavity_dxf(outline: CavityOutline) -> str:
     """Write the cavity outline in meters as an AutoCAD R2000 ASCII DXF."""
-    x, y, side = outline.x_min_m, outline.y_min_m, outline.side_m
     pairs: list[tuple[int, str | int]] = [
         (0, "SECTION"),
         (2, "HEADER"),
@@ -189,7 +235,7 @@ def cavity_dxf(outline: CavityOutline) -> str:
         (90, 4),
         (70, 1),
     ]
-    for px, py in ((x, y), (x + side, y), (x + side, y + side), (x, y + side)):
+    for px, py in outline.corners_m:
         pairs.extend(((10, format(px, ".17g")), (20, format(py, ".17g"))))
     pairs.extend(((0, "ENDSEC"), (0, "EOF")))
     return "".join(f"{code}\n{value}\n" for code, value in pairs)
@@ -201,13 +247,17 @@ def cavity_vti(result: CavityResult, outline: CavityOutline) -> str:
     root = Element("VTKFile", type="ImageData", version="0.1", byte_order="LittleEndian")
     extent = f"0 {n - 1} 0 {n - 1} 0 0"
     step = format(outline.side_m / (n - 1), ".17g")
+    x, y = outline.grid_origin_m
+    cosine, sine = outline.direction_xy
     image = SubElement(
         root,
         "ImageData",
         WholeExtent=extent,
         Spacing=f"{step} {step} 1",
-        Origin=f"{outline.x_min_m:.17g} {outline.y_min_m:.17g} 0",
+        Origin=f"{x:.17g} {y:.17g} 0",
     )
+    if outline.rotation_deg != 0:
+        image.set("Direction", f"{cosine:.17g} {-sine:.17g} 0 {sine:.17g} {cosine:.17g} 0 0 0 1")
     piece = SubElement(image, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
     SubElement(
@@ -217,7 +267,10 @@ def cavity_vti(result: CavityResult, outline: CavityOutline) -> str:
         Name="velocity_over_lid_speed",
         NumberOfComponents="3",
         format="ascii",
-    ).text = " ".join(f"{u:.17g} {v:.17g} 0" for u, v in zip(result.u.flat, result.v.flat))
+    ).text = " ".join(
+        f"{cosine * u - sine * v:.17g} {sine * u + cosine * v:.17g} 0"
+        for u, v in zip(result.u.flat, result.v.flat)
+    )
     for name, field in (
         ("streamfunction_over_side_lid_speed", result.streamfunction),
         ("vorticity_times_side_over_lid_speed", result.vorticity),
