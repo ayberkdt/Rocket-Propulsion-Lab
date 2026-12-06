@@ -125,6 +125,7 @@ from .combustion_dynamics_routes import (
     COMBUSTION_DYNAMICS_ROUTE_METADATA,
     COMBUSTION_DYNAMICS_ROUTES,
 )
+from .design_routes import DESIGN_ROUTE_METADATA, DESIGN_ROUTES
 from .numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
 from .thermal_routes import THERMAL_ROUTE_METADATA, THERMAL_ROUTES
 
@@ -3559,6 +3560,8 @@ ROUTES.update(THERMAL_ROUTES)
 ROUTE_METADATA.update(THERMAL_ROUTE_METADATA)
 ROUTES.update(COMBUSTION_DYNAMICS_ROUTES)
 ROUTE_METADATA.update(COMBUSTION_DYNAMICS_ROUTE_METADATA)
+ROUTES.update(DESIGN_ROUTES)
+ROUTE_METADATA.update(DESIGN_ROUTE_METADATA)
 
 
 def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:

@@ -61,6 +61,11 @@
    "text": "J. W. Leachman, R. T Jacobsen, S. G. Penoncello and E. W. Lemmon, Fundamental Equations of State for Parahydrogen, Normal Hydrogen, and Orthohydrogen, J. Phys. Chem. Ref. Data 38(3), 721-748, 2009, doi:10.1063/1.3160306 — R on p. 724; Table 3 p. 728; Table 4 p. 729; Tables 5-6 and Eqs. (31)-(32) p. 730; Table 7 p. 731; Table 8 p. 732; Eq. (33) p. 733; validity (13.8033/13.957-1000 K, 2000 MPa) in ",
    "url": "https://srd.nist.gov/jpcrdreprint/1.3160306.pdf"
   },
+  "LIENHARD-AHTT-6.00": {
+   "key": "LIENHARD-AHTT-6.00",
+   "text": "J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00 (2024), Phlogiston Press, free PDF (same work as the heatradiation draft entry; merge the locator lists). Used by heattransfer/convection.py: Eqs. (6.58), (6.68) and Example 6.5 (printed pp. 308-311); Eqs. (6.102), (6.111)-(6.113) (pp. 322, 325-327); Eqs. (7.22)-(7.30), Examples 7.1-7.2, Fig. 7.4 (pp. 359-364);",
+   "url": "https://ahtt.mit.edu/"
+  },
   "Lienhard & Lienhard, A Heat Transfer Textbook, v6.00 (2024)": {
    "key": "AHTT-V6",
    "text": "J. H. Lienhard IV and J. H. Lienhard V, A Heat Transfer Textbook, 6th ed., version 6.00 (19 April 2024), Phlogiston Press; Chs. 1, 2, 4 and 5 (Eqs. (1.19)-(1.35), (2.10)-(2.36), (4.27)-(4.61), (5.1)-(5.62); Tables 2.1, 5.1, 5.2, 5.3; Examples 1.4-1.6, 2.1-2.10, 4.8-4.10, 5.2-5.7; Problems 2.1, 2.2, 2.15, 2.20, 2.21). Printed page = PDF page - 14. Accessed 2026-10-25.  (landing page )",
@@ -415,6 +420,11 @@
    "key": "",
    "text": "Python 3.12 threading: Thread, Lock, Event and daemon shutdown semantics,  (HTTP capability probe implementation only; no propulsion or physical validation claim).",
    "url": "https://docs.python.org/3.12/library/threading.html"
+  },
+  "ROCKETFORGE-2026": {
+   "key": "ROCKETFORGE-2026",
+   "text": "C. Eray, RocketForge, MIT licence, commit 5e769dca4fd09a5ae708e0874583974982d9686c. Source of the relations adapted in rocketpropulsion.design (injector orifice, chamber geometry, tank geometry, propellant budget, feed network) and the map to the TDK 1985 sample cases; its code was read, not executed, and every TDK value was re-transcribed from the NASA reports below.",
+   "url": "https://github.com/halici21/rocketforge"
   },
   "ROCKETISP-CSTAR-CD-CONVENTION": {
    "key": "ROCKETISP-CSTAR-CD-CONVENTION",

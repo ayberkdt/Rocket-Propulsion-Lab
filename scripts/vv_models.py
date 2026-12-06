@@ -10,15 +10,19 @@ from rocket_propulsion.compressible import (
     solve_thermally_perfect_nozzle,
     standard_atmosphere_pressure_pa,
 )
+from rocket_propulsion.core.units import get_unit, to_si
 from rocket_propulsion.thermochemistry import (
     UNIVERSAL_GAS_CONSTANT_J_MOL_K,
     CeaEquilibriumProvider,
     CeaSubprocessAdapter,
     CombustionStream,
     Mixture,
+    get_reactant,
     get_species,
     solve_combustion,
+    solve_rocket_performance,
 )
+from rocket_propulsion.thermochemistry.kinetics import CALORIE_TH_J
 from rocket_propulsion.thermodynamics import complete_frozen_gas_state
 
 
@@ -116,6 +120,38 @@ def _cea_combustion(streams, control):
     }
 
 
+def _tdk_ideal(chamber_pressure_psia, oxidizer_fuel_ratio, area_ratio, fuel, oxidizer):
+    """Our equilibrium path at a TDK 1985 ODE/ODF point: vacuum Isp, chamber temperature.
+
+    TDK's ODE module computes ideal performance with shifting equilibrium, and ODF
+    with the composition frozen at chamber (stagnation) conditions (NASA-CR-178628,
+    PDF pp. 98, 155 and 167). Both are compared with the vacuum Isp of the local
+    infinite-area-combustor solver. The reactant enthalpies are reported in
+    thermochemical calories so that they can be set beside the printed cards.
+    """
+    fuel_record, oxidizer_record = get_reactant(fuel), get_reactant(oxidizer)
+    reactants = {
+        fuel_record.key: 1.0,
+        oxidizer_record.key: oxidizer_fuel_ratio * fuel_record.molecular_mass_kg_mol
+        / oxidizer_record.molecular_mass_kg_mol,
+    }
+    pressure = to_si(chamber_pressure_psia, "psi")
+    results = {
+        chemistry: solve_rocket_performance(
+            reactants=reactants, chamber_pressure_pa=pressure, area_ratios=(area_ratio,),
+            chemistry=chemistry)
+        for chemistry in ("equilibrium", "frozen")
+    }
+    kelvin_per_rankine = get_unit("degF").scale_to_si
+    return {
+        "chamber_temperature_r": results["equilibrium"].chamber.temperature_k / kelvin_per_rankine,
+        "isp_ode_vacuum_s": results["equilibrium"].exits[0].vacuum_specific_impulse_s,
+        "isp_odf_vacuum_s": results["frozen"].exits[0].vacuum_specific_impulse_s,
+        "fuel_enthalpy_cal_mol": fuel_record.enthalpy_j_mol / CALORIE_TH_J,
+        "oxidizer_enthalpy_cal_mol": oxidizer_record.enthalpy_j_mol / CALORIE_TH_J,
+    }
+
+
 MODELS = {
     "isentropic": Model(_isentropic, {
         "pressure_total_ratio": "1", "density_total_ratio": "1",
@@ -136,6 +172,10 @@ MODELS = {
         "mach": "1", "temperature_k": "K", "pressure_total_ratio": "1",
         "downstream_mach": "1", "shock_pressure_ratio": "1",
         "shock_stagnation_pressure_ratio": "1",
+    }),
+    "tdk-1985-ideal": Model(_tdk_ideal, {
+        "chamber_temperature_r": "R", "isp_ode_vacuum_s": "s", "isp_odf_vacuum_s": "s",
+        "fuel_enthalpy_cal_mol": "cal_th/mol", "oxidizer_enthalpy_cal_mol": "cal_th/mol",
     }),
     "cea-combustion": Model(_cea_combustion, {
         "temperature_k": "K", "pressure_pa": "Pa", "heat_transfer_j": "J",

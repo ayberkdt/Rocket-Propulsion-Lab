@@ -48,6 +48,53 @@ NUMBER_FIELDS = MappingProxyType(
                 "oxidizer_fuel_ratio",
             }
         ),
+        "/api/v1/design/chamber-geometry": frozenset(
+            {
+                "characteristic_length_m",
+                "contraction_ratio",
+                "convergent_half_angle_deg",
+                "throat_area_m2",
+            }
+        ),
+        "/api/v1/design/feed-network": frozenset(
+            {
+                "chamber_pressure_pa",
+                "density_kg_m3",
+                "injector_pressure_drop_pa",
+                "mass_flow_kg_s",
+                "tank_pressure_pa",
+                "viscosity_pa_s",
+            }
+        ),
+        "/api/v1/design/injector-orifice": frozenset(
+            {
+                "density_kg_m3",
+                "discharge_coefficient",
+                "hole_count",
+                "hole_diameter_m",
+                "mass_flow_kg_s",
+                "pressure_drop_pa",
+            }
+        ),
+        "/api/v1/design/propellant-budget": frozenset(
+            {
+                "burn_time_s",
+                "mass_flow_kg_s",
+            }
+        ),
+        "/api/v1/design/tank-geometry": frozenset(
+            {
+                "density_kg_m3",
+                "diameter_m",
+                "dome_height_ratio",
+                "envelope_diameter_m",
+                "envelope_length_m",
+                "liquid_mass_kg",
+                "total_length_m",
+                "ullage_fraction",
+                "ullage_volume_m3",
+            }
+        ),
         "/api/v1/duct-flow": frozenset({"gamma", "mach", "value"}),
         "/api/v1/engine-cycle": frozenset(
             {
@@ -599,6 +646,11 @@ EXACT_INTEGER_FIELDS = MappingProxyType(
         "/api/v1/combustion-losses": frozenset(),
         "/api/v1/combustion-products": frozenset(),
         "/api/v1/combustion-stability": frozenset(),
+        "/api/v1/design/chamber-geometry": frozenset(),
+        "/api/v1/design/feed-network": frozenset(),
+        "/api/v1/design/injector-orifice": frozenset(),
+        "/api/v1/design/propellant-budget": frozenset(),
+        "/api/v1/design/tank-geometry": frozenset(),
         "/api/v1/duct-flow": frozenset(),
         "/api/v1/engine-cycle": frozenset(),
         "/api/v1/engine-operating-point": frozenset(),

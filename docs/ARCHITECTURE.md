@@ -6,10 +6,14 @@ The project follows a simple ports-and-adapters boundary:
 Browser UI -> JSON API -> domain packages -> core utilities
 
 domain packages = compressible / thermochemistry / thermodynamics / geometry /
-                  propulsion / studies
+                  propulsion / studies / design / heat_transfer / aerodynamics /
+                  integrations
 ```
 
-The domain packages never import the API or web layers. They accept plain Python
+The domain packages never import the API or web layers. `tests/test_architecture.py`
+checks this, and rule 9 below, on the source tree with `ast`; it lists
+`propulsion/burns/cli.py`, which imports `api.routes`, as the one named
+exception and fails once that import is gone so the exception cannot outlive it. They accept plain Python
 values and return immutable dataclasses. This keeps calculations reusable from a
 notebook, test suite, command-line tool, or future desktop application.
 
