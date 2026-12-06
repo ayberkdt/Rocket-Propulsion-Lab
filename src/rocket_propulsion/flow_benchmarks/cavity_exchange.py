@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import atan2, cos, degrees, fsum, hypot, isclose, isfinite, radians, sin, ulp
+from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from typing import TYPE_CHECKING
 from xml.etree.ElementTree import Element, SubElement, tostring
 
@@ -17,6 +17,7 @@ _UNIT_TO_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0}
 _SIDE_RANGE_M = (0.001, 100.0)
 _SQUARE_RELATIVE_TOLERANCE = 1e-8
 _ANGLE_TOLERANCE_DEG = degrees(_SQUARE_RELATIVE_TOLERANCE)
+_Point = tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -162,18 +163,81 @@ def _vertices(entity: list[tuple[int, str]], scale: float) -> list[tuple[float, 
     return vertices
 
 
+def _line_endpoints(entity: list[tuple[int, str]], scale: float) -> tuple[_Point, _Point]:
+    fields: dict[int, str] = {}
+    zero_only = {30, 31, 39, 210, 220}
+    meaningful = zero_only | {10, 11, 20, 21, 67, 230, 410}
+    try:
+        for code, value in entity:
+            if code in meaningful:
+                if code in fields:
+                    raise ValueError("Repeated LINE attribute.")
+                fields[code] = value
+        if (
+            int(fields.get(67, "0")) != 0
+            or fields.get(410, "Model").casefold() != "model"
+            or any(float(fields.get(code, "0")) != 0 for code in zero_only)
+            or float(fields.get(230, "1")) != 1.0
+        ):
+            raise ValueError("DXF LINE entities must be flat in model-space XY.")
+        start = (float(fields[10]) * scale, float(fields[20]) * scale)
+        end = (float(fields[11]) * scale, float(fields[21]) * scale)
+        if not all(isfinite(value) for value in (*start, *end)):
+            raise ValueError("DXF LINE endpoint coordinates must be finite.")
+    except KeyError as error:
+        raise InputError("DXF LINE endpoints require x and y coordinates.", field="dxf") from error
+    except ValueError as error:
+        raise InputError(str(error), field="dxf") from error
+    return start, end
+
+
+def _line_perimeter(
+    entities: list[tuple[int, str]], starts: list[int], scale: float
+) -> list[_Point]:
+    segments = [
+        _line_endpoints(entities[start + 1 : end], scale)
+        for start, end in zip(starts, starts[1:] + [len(entities)])
+    ]
+    lengths = [dist(start, end) for start, end in segments]
+    if min(lengths) <= 0 or not all(isfinite(length) for length in lengths):
+        raise InputError("DXF LINE entities must have positive, finite lengths.", field="dxf")
+    tolerance = min(max(lengths), _SIDE_RANGE_M[1]) * _SQUARE_RELATIVE_TOLERANCE
+
+    # CAD may split an outline into lines in arbitrary order and direction.
+    first, end = segments.pop(0)
+    vertices = [first]
+    while segments:
+        vertices.append(end)
+        matches = [
+            (index, following)
+            for index, (start, finish) in enumerate(segments)
+            for endpoint, following in ((start, finish), (finish, start))
+            if dist(end, endpoint) <= tolerance
+        ]
+        if len(matches) != 1:
+            raise InputError("DXF LINE endpoints must join into one closed perimeter.", field="dxf")
+        index, end = matches[0]
+        segments.pop(index)
+    if dist(end, first) > tolerance:
+        raise InputError("DXF LINE endpoints must join into one closed perimeter.", field="dxf")
+    return vertices
+
+
 def read_cavity_dxf(text: str) -> CavityOutline:
-    """Read a single closed square LWPOLYLINE in the drawing XY plane."""
+    """Read a square outline drawn as a closed LWPOLYLINE or four LINE entities."""
     sections = _sections(_pairs(text))
     scale = _length_unit(sections.get("HEADER", []))
     entities = sections.get("ENTITIES", [])
-    if (
-        not entities
-        or entities[0] != (0, "LWPOLYLINE")
-        or any(code == 0 for code, _ in entities[1:])
-    ):
-        raise InputError("DXF must contain exactly one LWPOLYLINE entity.", field="dxf")
-    vertices = _vertices(entities[1:], scale)
+    starts = [index for index, (code, _) in enumerate(entities) if code == 0]
+    names = [entities[index][1] for index in starts]
+    if starts == [0] and names == ["LWPOLYLINE"]:
+        vertices = _vertices(entities[1:], scale)
+    elif len(starts) == 4 and starts[0] == 0 and names == ["LINE"] * 4:
+        vertices = _line_perimeter(entities, starts, scale)
+    else:
+        raise InputError(
+            "DXF must contain one LWPOLYLINE or exactly four LINE entities.", field="dxf"
+        )
     edges = [
         (x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(vertices, vertices[1:] + vertices[:1])
     ]
@@ -187,9 +251,13 @@ def read_cavity_dxf(text: str) -> CavityOutline:
         raise InputError(
             "DXF requires four equal square sides in the supported size range.", field="dxf"
         )
+    rounded_side = min(max(side, _SIDE_RANGE_M[0]), _SIDE_RANGE_M[1])
+    if abs(rounded_side - side) > 2 * max(ulp(value) for point in vertices for value in point):
+        raise InputError("DXF square side must be between 0.001 and 100 meters.", field="dxf")
     turns = set()
     for (ax, ay), (bx, by) in zip(edges, edges[1:] + edges[:1]):
-        if abs(ax * bx + ay * by) > side**2 * _SQUARE_RELATIVE_TOLERANCE:
+        ax, ay, bx, by = ax / side, ay / side, bx / side, by / side
+        if abs(ax * bx + ay * by) > _SQUARE_RELATIVE_TOLERANCE:
             raise InputError("DXF outline must have four right angles.", field="dxf")
         turns.add(ax * by > ay * bx)
     if len(turns) != 1:
@@ -204,11 +272,7 @@ def read_cavity_dxf(text: str) -> CavityOutline:
     elif abs(rotation) <= _ANGLE_TOLERANCE_DEG:
         rotation = 0.0
     xs, ys = zip(*vertices)
-    rounded_side = min(max(side, _SIDE_RANGE_M[0]), _SIDE_RANGE_M[1])
-    if abs(rounded_side - side) > 2 * max(ulp(value) for point in vertices for value in point):
-        raise InputError("DXF square side must be between 0.001 and 100 meters.", field="dxf")
-    side = rounded_side
-    outline = CavityOutline(min(xs), min(ys), side, rotation)
+    outline = CavityOutline(min(xs), min(ys), rounded_side, rotation)
     corners = outline.corners_m
     tolerance = 3 * side * _SQUARE_RELATIVE_TOLERANCE
     if any(min(hypot(x - cx, y - cy) for cx, cy in corners) > tolerance for x, y in vertices):

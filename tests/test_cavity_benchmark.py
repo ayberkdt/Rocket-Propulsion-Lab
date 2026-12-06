@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import unittest
+from itertools import permutations, product
 from math import atan2, degrees
 from unittest.mock import patch
 from xml.etree import ElementTree
@@ -20,6 +21,9 @@ ROUTE = "/api/v1/verification/cavity"
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
 ROTATED_SQUARE_MM = [(1250, -750), (1350, -675), (1275, -575), (1175, -650)]
+ROTATED_SQUARE_SEGMENTS_MM = list(
+    zip(ROTATED_SQUARE_MM, ROTATED_SQUARE_MM[1:] + ROTATED_SQUARE_MM[:1])
+)
 
 
 def _square_drawing(vertices, units=4):
@@ -31,6 +35,15 @@ def _square_drawing(vertices, units=4):
         + "".join(f"10\n{x}\n20\n{y}\n" for x, y in vertices)
         + "0\nENDSEC\n0\nEOF\n"
     )
+
+
+def _line_drawing(segments, units=4):
+    header = f"0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n{units}\n0\nENDSEC\n"
+    lines = "".join(
+        f"0\nLINE\n100\nAcDbLine\n10\n{x0}\n20\n{y0}\n30\n0\n11\n{x1}\n21\n{y1}\n31\n0\n"
+        for (x0, y0), (x1, y1) in segments
+    )
+    return header + "0\nSECTION\n2\nENTITIES\n" + lines + "0\nENDSEC\n0\nEOF\n"
 
 
 class CavityCadTests(unittest.TestCase):
@@ -68,6 +81,50 @@ class CavityCadTests(unittest.TestCase):
             restored = read_cavity_dxf(cavity_dxf(outline))
             self.assertAlmostEqual(restored.side_m, side, places=10)
             self.assertAlmostEqual(restored.rotation_deg, outline.rotation_deg, places=9)
+
+    def test_four_line_import_preserves_frame_for_shuffled_and_reversed_segments(self):
+        expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        for order in permutations(ROTATED_SQUARE_SEGMENTS_MM):
+            for reverse_edges in product((False, True), repeat=4):
+                segments = [
+                    (end, start) if reverse else (start, end)
+                    for (start, end), reverse in zip(order, reverse_edges)
+                ]
+                with self.subTest(segments=segments):
+                    actual = read_cavity_dxf(_line_drawing(segments))
+                    self.assertAlmostEqual(actual.side_m, expected.side_m, places=12)
+                    self.assertAlmostEqual(actual.rotation_deg, expected.rotation_deg, places=10)
+                    for corner, reference in zip(actual.corners_m, expected.corners_m):
+                        self.assertAlmostEqual(corner[0], reference[0], places=12)
+                        self.assertAlmostEqual(corner[1], reference[1], places=12)
+
+    def test_four_line_import_checks_connections_and_model_plane(self):
+        segments = ROTATED_SQUARE_SEGMENTS_MM
+        (x, y), tail = segments[-1]
+        baseline = _line_drawing(segments)
+        shifted = _line_drawing([*segments[:-1], ((x + 1e-8, y), tail)])
+        self.assertAlmostEqual(read_cavity_dxf(shifted).side_m, 0.125, places=10)
+        broken = _line_drawing([*segments[:-1], ((x + 0.001, y), tail)])
+        variants = (
+            broken,
+            _line_drawing(segments[:3]),
+            _line_drawing([*segments, segments[0]]),
+            _line_drawing([*segments[:3], segments[0]]),
+            _line_drawing([((0, 0), (1, 0))] * 4),
+            baseline.replace("31\n0\n", "31\n1\n", 1),
+            baseline.replace("31\n0\n", "31\n0\n67\n1\n", 1),
+            baseline.replace("31\n0\n", "31\n0\n410\nLayout1\n", 1),
+            baseline.replace("31\n0\n", "31\n0\n39\n1\n", 1),
+            baseline.replace("31\n0\n", "31\n0\n230\n-1\n", 1),
+            baseline.replace("21\n-675\n", "21\nNaN\n", 1),
+            baseline.replace("21\n-675\n", "", 1),
+            baseline.replace("21\n-675\n", "21\n-675\n21\n-675\n", 1),
+        )
+        for variant in variants:
+            with self.subTest(variant=variant[:240]):
+                with self.assertRaises(InputError) as captured:
+                    read_cavity_dxf(variant)
+                self.assertEqual(captured.exception.field, "dxf")
 
     def test_cad_refuses_ambiguous_or_incompatible_geometry(self):
         drawing = cavity_dxf(CavityOutline())
@@ -211,11 +268,12 @@ class CavityVerificationTests(unittest.TestCase):
 
     def test_real_api_includes_only_requested_fields_and_matches_imported_outline(self):
         outline = CavityOutline(1.25, -0.5, 0.125)
+        corners = [(1250, -500), (1375, -500), (1375, -375), (1250, -375)]
         result = dispatch_calculation(
             ROUTE,
             {
                 "nodes": 33,
-                "dxf": cavity_dxf(outline),
+                "dxf": _line_drawing(zip(corners, corners[1:] + corners[:1])),
                 "include_field": True,
                 "include_vti": True,
             },

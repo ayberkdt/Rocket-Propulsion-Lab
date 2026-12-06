@@ -301,13 +301,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }
   });
 
-  await suite.test("cavity page solves an imported DXF and invalidates downloads on edit", async () => {
+  await suite.test("cavity page solves an imported four-line DXF and invalidates downloads on edit", async () => {
     await send("Page.navigate", { url: "about:blank" });
     await P.open("/cavity.html", 390, 844);
+    const segments = [
+      [1275, -575, 1350, -675], [1175, -650, 1250, -750],
+      [1175, -650, 1275, -575], [1250, -750, 1350, -675],
+    ];
     const square = [
       0, "SECTION", 2, "HEADER", 9, "$INSUNITS", 70, 4, 0, "ENDSEC",
-      0, "SECTION", 2, "ENTITIES", 0, "LWPOLYLINE", 90, 4, 70, 1,
-      10, 1250, 20, -750, 10, 1350, 20, -675, 10, 1275, 20, -575, 10, 1175, 20, -650,
+      0, "SECTION", 2, "ENTITIES",
+      ...segments.flatMap(([x0, y0, x1, y1]) => [0, "LINE", 10, x0, 20, y0, 11, x1, 21, y1]),
       0, "ENDSEC", 0, "EOF",
     ].join("\n") + "\n";
     const upload = (text) => evaluate((source) => {

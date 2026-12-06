@@ -62,11 +62,13 @@ units. These timings describe one local run. The sparse corrections use
 
 ## CAD and field exchange
 
-The importer accepts one ASCII DXF model-space LWPOLYLINE with four perimeter
-vertices, a closed flag and four straight equal sides at right angles in the
-XY plane. It accepts declared inches, feet, millimeters, centimeters and
-meters. The geometric tests allow relative roundoff of `1e-8`. The input limit
-is 64 KiB. A side entered in meters creates a square at the drawing origin.
+The importer accepts one closed LWPOLYLINE with four straight perimeter edges
+or four separate LINE entities that connect into a single square. The LINE
+entities can appear in any order and face either direction. Draw the outline
+in model-space XY and declare inches, feet, millimeters, centimeters or meters.
+The geometric tests allow relative roundoff of `1e-8`. The ASCII DXF input
+limit is 64 KiB. A side entered in meters creates a square at the drawing origin.
+[DXF LINE group codes](https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm)
 
 Translated and rotated squares retain their position in the drawing. The
 local positive x axis follows the square side closest to drawing positive x.
@@ -81,9 +83,11 @@ use drawing axes.
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
   direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html)
 
-The rotated drawing round trip was checked with ezdxf 1.4.5. VTK 9.5.2 read
-all 1,089 points and velocity vectors of the translated, rotated 33-by-33 case
-in the expected drawing coordinates.
+The exchange was checked with ezdxf 1.4.5 using an R2018 file containing four
+shuffled LINE entities. The exported closed LWPOLYLINE retained the original
+corners in meters and passed the ezdxf audit. VTK 9.5.2 read all 1,089 points
+and velocity vectors of the translated, rotated 33-by-33 case in the expected
+drawing coordinates.
 
 ## HTTP API
 
