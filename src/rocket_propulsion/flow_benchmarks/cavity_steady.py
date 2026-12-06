@@ -100,8 +100,13 @@ def _solve_grid(
                 "Steady cavity solver exhausted its iteration budget.", details=details
             )
         try:
+            # The centered stencil has a nearly symmetric sparsity pattern.
+            # Ordering A.T + A reduces fill in the cavity's LU factors.
             correction = linear.spsolve(
-                system.jacobian(u, v), -residual.ravel(), use_umfpack=False
+                system.jacobian(u, v),
+                -residual.ravel(),
+                permc_spec="MMD_AT_PLUS_A",
+                use_umfpack=False,
             ).reshape(psi.shape)
         except (RuntimeError, linear.MatrixRankWarning) as error:
             raise ConvergenceError("Steady cavity linear solve failed.", details=details) from error

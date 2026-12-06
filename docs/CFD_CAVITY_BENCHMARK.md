@@ -46,7 +46,31 @@ This is numerical verification against a published reference computation.
 The 65-node grid matched these reference samples most closely. The final
 discrete residual measures convergence on the selected grid.
 
-### Matched 129-node run
+### Sparse ordering
+
+The steady solver uses SuperLU's minimum-degree column ordering on the
+structure of `A.T + A` (`MMD_AT_PLUS_A`). The ordering uses the sparsity of the
+cavity stencil and leaves the discrete residual and convergence tolerance intact.
+[SuperLU column ordering](https://portal.nersc.gov/project/sparse/superlu/ug.pdf#page=27)
+
+In a separate local Python 3.12 run with NumPy 2.2.6, SciPy 1.14.1 and one
+OpenBLAS thread, each timing below is the median of five interleaved runs.
+Both orderings used the existing coarse initialization and the same final
+residual tolerance of `1e-8`.
+
+| Reynolds number | Nodes per side | COLAMD | MMD_AT_PLUS_A |
+|---:|---:|---:|---:|
+| 25 | 129 | 2.27 s | 1.13 s |
+| 100 | 129 | 2.87 s | 1.51 s |
+| 400 | 129 | 3.21 s | 1.64 s |
+
+Across 33, 65 and 129 nodes at those three Reynolds numbers, the orderings
+took the same number of Newton steps. The maximum absolute velocity difference
+was below `1e-14` in lid-speed units. On the 129-node Re 100 Jacobian evaluated
+at zero interior streamfunction, the combined nonzero count in the L and U
+factors fell from 3,670,398 to 2,203,668.
+
+### Matched 129-node run before the ordering change
 
 At Re 100 and a residual tolerance of `1e-5`, the same local Python 3.12
 process produced the following results using NumPy 2.2.6 and SciPy 1.14.1.
