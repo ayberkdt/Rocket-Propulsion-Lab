@@ -1,10 +1,12 @@
 """Selected interior centerline samples from Ghia, Ghia & Shin (1982).
 
-Tables I and II, Re = 100. Compare dimensionless velocities in lid-speed
+Tables I and II, Re = 100 and 400. Compare dimensionless velocities in lid-speed
 units. Rounded spatial coordinates are used exactly as tabulated.
 """
 
 from __future__ import annotations
+
+from typing import TypedDict
 
 import numpy as np
 
@@ -23,19 +25,69 @@ _REFERENCE_RE100 = (
     ),
 )
 
+_REFERENCE_RE400 = (
+    (
+        "u_at_mid_x",
+        (0.1016, 0.2813, 0.5, 0.7344, 0.8516),
+        (-0.14612, -0.32726, -0.11477, 0.16256, 0.29093),
+    ),
+    (
+        "v_at_mid_y",
+        (0.0938, 0.1563, 0.2344, 0.8047, 0.8594),
+        (0.22965, 0.28124, 0.30174, -0.38598, -0.44993),
+    ),
+)
+_REFERENCE_BY_REYNOLDS = {100.0: _REFERENCE_RE100, 400.0: _REFERENCE_RE400}
+
+
+class CenterlineSample(TypedDict):
+    coordinate_over_side: float
+    computed_over_lid_speed: float
+    reference_over_lid_speed: float
+
+
+class CenterlineComparison(TypedDict):
+    rms_error: float
+    maximum_absolute_error: float
+    samples: list[CenterlineSample]
+
+
+def ghia_centerline_comparison(result: CavityResult) -> dict[str, CenterlineComparison] | None:
+    profiles = _REFERENCE_BY_REYNOLDS.get(result.case.reynolds)
+    if profiles is None:
+        return None
+    mid = result.case.nodes // 2
+    axis = np.linspace(0.0, 1.0, result.case.nodes)
+    comparisons: dict[str, CenterlineComparison] = {}
+    for (name, positions, reference), field in zip(
+        profiles, (result.u[:, mid], result.v[mid, :]), strict=True
+    ):
+        computed = np.interp(positions, axis, field)
+        errors = computed - np.asarray(reference)
+        comparisons[name] = {
+            "rms_error": float(np.sqrt(np.mean(errors * errors))),
+            "maximum_absolute_error": float(np.max(np.abs(errors))),
+            "samples": [
+                {
+                    "coordinate_over_side": position,
+                    "computed_over_lid_speed": float(value),
+                    "reference_over_lid_speed": target,
+                }
+                for position, value, target in zip(positions, computed, reference, strict=True)
+            ],
+        }
+    return comparisons
+
 
 def ghia_re100_comparison(result: CavityResult) -> dict[str, dict[str, float]] | None:
     if result.case.reynolds != 100.0:
         return None
-    mid = result.case.nodes // 2
-    axis = np.linspace(0.0, 1.0, result.case.nodes)
-    comparisons = {}
-    for (name, positions, reference), field in zip(
-        _REFERENCE_RE100, (result.u[:, mid], result.v[mid, :]), strict=True
-    ):
-        errors = np.interp(positions, axis, field) - np.asarray(reference)
-        comparisons[name] = {
-            "rms_error": float(np.sqrt(np.mean(errors * errors))),
-            "maximum_absolute_error": float(np.max(np.abs(errors))),
+    comparisons = ghia_centerline_comparison(result)
+    assert comparisons is not None
+    return {
+        name: {
+            "rms_error": comparison["rms_error"],
+            "maximum_absolute_error": comparison["maximum_absolute_error"],
         }
-    return comparisons
+        for name, comparison in comparisons.items()
+    }

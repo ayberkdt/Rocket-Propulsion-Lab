@@ -3053,7 +3053,10 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
-        from rocket_propulsion.flow_benchmarks.cavity_reference import ghia_re100_comparison
+        from rocket_propulsion.flow_benchmarks.cavity_reference import (
+            ghia_centerline_comparison,
+            ghia_re100_comparison,
+        )
     except ModuleNotFoundError as error:
         if error.name != "numpy":
             raise
@@ -3087,6 +3090,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "diagnostics": asdict(result.diagnostics),
         "centerlines": result.centerlines(),
         "ghia_re100_comparison": ghia_re100_comparison(result),
+        "ghia_centerline_comparison": ghia_centerline_comparison(result),
         "dxf": cavity_dxf(outline),
     }
     if include_field:

@@ -511,6 +511,10 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
         self.assertIn("GHIA-GHIA-SHIN-1982", calculation_metadata(ROUTE)["references"])
+        detailed = result["ghia_centerline_comparison"]
+        for component, errors in result["ghia_re100_comparison"].items():
+            self.assertEqual(set(errors), {"rms_error", "maximum_absolute_error"})
+            self.assertEqual(errors, {key: detailed[component][key] for key in errors})
         with patch(
             "rocket_propulsion.flow_benchmarks.cavity.solve_cavity", return_value=self.coarse
         ):
@@ -525,6 +529,47 @@ class CavityVerificationTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
+    def test_re400_api_reports_published_samples_and_grid_agreement(self):
+        from math import sqrt
+
+        def calculate(nodes, reynolds=400):
+            return dispatch_calculation(
+                ROUTE,
+                {
+                    "nodes": nodes,
+                    "reynolds": reynolds,
+                    "method": "steady-newton",
+                    "tolerance": 1e-8,
+                },
+            )
+
+        coarse, fine = calculate(65), calculate(129)
+        self.assertIsNone(fine["ghia_re100_comparison"])
+        self.assertIsNone(calculate(33, 250)["ghia_centerline_comparison"])
+        for component, last_position, last_reference in (
+            ("u_at_mid_x", 0.8516, 0.29093),
+            ("v_at_mid_y", 0.8594, -0.44993),
+        ):
+            with self.subTest(component=component):
+                comparison = fine["ghia_centerline_comparison"][component]
+                samples = comparison["samples"]
+                self.assertEqual(len(samples), 5)
+                self.assertEqual(samples[-1]["coordinate_over_side"], last_position)
+                self.assertEqual(samples[-1]["reference_over_lid_speed"], last_reference)
+                differences = [
+                    point["computed_over_lid_speed"] - point["reference_over_lid_speed"]
+                    for point in samples
+                ]
+                self.assertAlmostEqual(
+                    comparison["rms_error"], sqrt(sum(d * d for d in differences) / 5)
+                )
+                self.assertEqual(comparison["maximum_absolute_error"], max(map(abs, differences)))
+                self.assertLess(comparison["rms_error"], 0.004)
+                self.assertLess(
+                    comparison["rms_error"],
+                    coarse["ghia_centerline_comparison"][component]["rms_error"],
+                )
+
     def test_257_grid_study_reuses_the_fine_field_at_low_reynolds(self):
         from scipy.sparse import linalg
 

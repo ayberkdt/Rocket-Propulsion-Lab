@@ -35,10 +35,21 @@ holds by construction in the steady formulation. The two lid corner velocities
 are set to zero in the output. Corner vorticity is outside the stencil and
 flagged in VTK.
 
-At Re 100 the response compares five interior samples from each centerline with
-Tables I and II of [Ghia, Ghia and Shin](https://doi.org/10.1016/0021-9991(82)90058-4).
-The tests check the discrete identities and the published samples on two grids.
-This is numerical verification against a published reference computation.
+At Re 100 and 400 the response compares five interior samples from each
+centerline with Tables I and II of Ghia, Ghia and Shin. The solver interpolates
+to the published coordinates. The Re 400 sample set excludes the disputed Table
+II entry at `x/L = 0.9063`. The RMS scores summarize the errors at the sampled
+positions. [Ghia, Ghia and Shin](https://doi.org/10.1016/0021-9991(82)90058-4) ·
+[Note on the disputed Table II entry](https://www.flow-deck.com/validation/benchmarks/lid-driven-cavity.html)
+
+At Re 400 with Thom wall vorticity and a residual limit of `1e-8`, the
+centerline RMS errors were as follows in lid-speed units.
+
+| Nodes per side | Horizontal velocity on vertical centerline | Vertical velocity on horizontal centerline |
+|---:|---:|---:|
+| 65 | 0.013015 | 0.017758 |
+| 129 | 0.002785 | 0.002855 |
+| 257 | 0.000590 | 0.001347 |
 
 ### Pseudo-time Poisson solve
 
@@ -311,6 +322,10 @@ Requests with no `method` use `pseudo-time` with a 60,000-step default budget. S
 `diagnostics.method` field identifies the solver. `pseudo_time` records
 the final grid's pseudo-time for that method and is null for Steady Newton.
 Requests for 257 nodes require `method: "steady-newton"`.
+`ghia_centerline_comparison` contains RMS and maximum absolute errors and
+individual computed and reference samples for Re 100 and 400. It is null
+at other Reynolds numbers. `ghia_re100_comparison` retains the earlier
+summary of errors for Re 100.
 Supply either
 `side_m` or an ASCII `dxf` string. For a file without declared drawing units,
 also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The optional

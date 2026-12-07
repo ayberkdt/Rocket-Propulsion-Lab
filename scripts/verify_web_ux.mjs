@@ -357,6 +357,13 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.reynolds.value = "400";
+      form.elements.reynolds.dispatchEvent(new Event("input", { bubbles: true }));
+      form.requestSubmit();
+    });
+    await P.until("!document.getElementById('cavity-results').hidden && document.getElementById('cavity-reference').textContent === 'u 0.0569 · v 0.0827'");
     const vtkDownload = (extension) => evaluate(async (extension) => {
       const savedCreate = URL.createObjectURL;
       const savedClick = HTMLAnchorElement.prototype.click;
@@ -386,6 +393,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
+      form.elements.reynolds.value = "100";
       form.elements.include_grid_study.click();
       form.elements.include_pressure.click();
       form.elements.field_export.value = "vts";

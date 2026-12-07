@@ -159,10 +159,10 @@ function renderResult(data) {
     `Gold marks speeds at or above the lid speed. Grid: ${data.case.nodes} × ${data.case.nodes}. Side: ${side.toPrecision(6)} m. Wall vorticity: ${wall}.${orientation}`;
   document.getElementById("cavity-residual").textContent = data.diagnostics.vorticity_residual_inf.toExponential(2);
   document.getElementById("cavity-divergence").textContent = data.diagnostics.interior_divergence_inf.toExponential(2);
-  const reference = data.ghia_re100_comparison;
+  const reference = data.ghia_centerline_comparison;
   document.getElementById("cavity-reference").textContent = reference
     ? `u ${reference.u_at_mid_x.rms_error.toFixed(4)} · v ${reference.v_at_mid_y.rms_error.toFixed(4)}`
-    : "Available for Re = 100";
+    : "Available at Re 100 and 400";
   const lines = data.centerlines;
   const rows = lines.coordinate_over_side.map((coordinate, index) => {
     const row = document.createElement("tr");
