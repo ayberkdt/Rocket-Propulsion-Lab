@@ -98,12 +98,22 @@ function renderGridStudy(study) {
     oscillatory: "Oscillatory changes",
     "non-decreasing": "Changes did not decrease",
   };
+  const quantities = Object.entries(study.center_estimates).map(([key, estimate]) =>
+    [labels[key], estimate]);
+  const difference = study.pressure_difference;
+  const pressureNote = document.getElementById("cavity-grid-pressure-note");
+  pressureNote.hidden = !difference;
+  if (difference) {
+    quantities.push(["Δp / (ρ U²)", difference.estimate]);
+    pressureNote.textContent =
+      `Pressure at (${difference.to_point_over_side.join(", ")}) minus pressure at (${difference.from_point_over_side.join(", ")}). Local coordinates are divided by the side length.`;
+  }
   const rows = [], estimates = [];
-  for (const [key, estimate] of Object.entries(study.center_estimates)) {
+  for (const [name, estimate] of quantities) {
     const row = document.createElement("tr");
     const header = document.createElement("th");
     header.scope = "row";
-    header.textContent = labels[key];
+    header.textContent = name;
     row.append(header);
     for (const value of estimate.samples) {
       const cell = document.createElement("td");
@@ -113,7 +123,7 @@ function renderGridStudy(study) {
     rows.push(row);
     const group = document.createElement("div");
     const label = document.createElement("dt");
-    label.textContent = `${labels[key]} fine-grid GCI`;
+    label.textContent = `${name} fine-grid GCI`;
     const value = document.createElement("dd");
     if (estimate.fine_grid_gci_percent !== null) {
       value.textContent = `${estimate.fine_grid_gci_percent.toPrecision(3)}% · p ${estimate.observed_order.toFixed(2)}`;

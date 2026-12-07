@@ -9,6 +9,7 @@ from typing import Literal
 import numpy as np
 
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
+from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
@@ -42,6 +43,13 @@ class CavityCenterlineChange:
 
 
 @dataclass(frozen=True)
+class CavityPressureDifference:
+    from_point_over_side: tuple[float, float]
+    to_point_over_side: tuple[float, float]
+    estimate: CavityGridEstimate
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -50,6 +58,7 @@ class CavityGridStudy:
     levels: tuple[CavityGridLevel, ...]
     center_estimates: dict[str, CavityGridEstimate]
     centerline_changes: tuple[CavityCenterlineChange, ...]
+    pressure_difference: CavityPressureDifference | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -88,8 +97,18 @@ def _centerline_change(coarse: CavityResult, fine: CavityResult) -> CavityCenter
     )
 
 
-def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
-    """Compare the three aligned grids suited to the selected cavity resolution."""
+def _vertical_pressure_difference(interior: FloatGrid) -> float:
+    # The normalized sample points align with every grid in GRID_NODES.
+    quarter = (interior.shape[0] + 1) // 4
+    return float(
+        interior[3 * quarter - 1, 2 * quarter - 1] - interior[quarter - 1, 2 * quarter - 1]
+    )
+
+
+def cavity_grid_study(
+    field: CavityResult, *, pressure: CavityPressure | None = None
+) -> CavityGridStudy:
+    """Compare three aligned grids, using the supplied pressure when its field is reused."""
     fine_study = field.case.nodes == GRID_NODES[-1]
     grids = GRID_NODES[-3:] if fine_study else GRID_NODES[:3]
     tolerance = _FINE_RESIDUAL_TOLERANCE if fine_study else _RESIDUAL_TOLERANCE
@@ -110,6 +129,18 @@ def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
     def center(values: FloatGrid) -> float:
         mid = values.shape[0] // 2
         return float(values[mid, mid])
+
+    pressure_difference = None
+    if pressure is not None:
+        samples = [
+            _vertical_pressure_difference(
+                (pressure if result is field else reconstruct_cavity_pressure(result)).interior
+            )
+            for result in results
+        ]
+        pressure_difference = CavityPressureDifference(
+            (0.5, 0.25), (0.5, 0.75), _estimate((samples[0], samples[1], samples[2]))
+        )
 
     return CavityGridStudy(
         wall_closure=field.case.wall_closure,
@@ -136,4 +167,5 @@ def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
             ),
         },
         centerline_changes=(_centerline_change(coarse, medium), _centerline_change(medium, fine)),
+        pressure_difference=pressure_difference,
     )

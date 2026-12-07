@@ -644,6 +644,7 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(len(data["centerlines"]["coordinate_over_side"]), 33)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
         study = data["grid_study"]
+        self.assertNotIn("pressure_difference", study)
         self.assertEqual(study["wall_closure"], "thom")
         self.assertEqual(study["refinement_ratio"], 2)
         self.assertEqual([level["nodes"] for level in study["levels"]], [33, 65, 129])
@@ -666,6 +667,56 @@ class SteadyCavityTests(unittest.TestCase):
             self.assertGreater(change["u_at_mid_x_maximum_absolute_change"], 0.0)
             self.assertGreater(change["v_at_mid_y_maximum_absolute_change"], 0.0)
         json.dumps(data, allow_nan=False)
+
+    def test_grid_pressure_difference_samples_aligned_interior_nodes(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import GRID_NODES
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import (
+            _vertical_pressure_difference,
+        )
+
+        for nodes in GRID_NODES:
+            with self.subTest(nodes=nodes):
+                coordinate = np.linspace(0, 1, nodes)[1:-1]
+                x, y = np.meshgrid(coordinate, coordinate)
+                pressure = 2 * x + y
+                self.assertEqual(_vertical_pressure_difference(pressure), 0.5)
+                self.assertEqual(_vertical_pressure_difference(pressure + 17), 0.5)
+
+    def test_pressure_grid_study_reuses_pressure_from_the_matching_field(self):
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.reconstruct_cavity_pressure",
+            wraps=reconstruct_cavity_pressure,
+        ) as recover_level:
+            data = dispatch_calculation(
+                ROUTE,
+                {
+                    "reynolds": 100,
+                    "nodes": 33,
+                    "method": "steady-newton",
+                    "tolerance": 1e-8,
+                    "include_pressure": True,
+                    "include_grid_study": True,
+                },
+            )
+        self.assertEqual(
+            [call.args[0].case.nodes for call in recover_level.call_args_list], [65, 129]
+        )
+        difference = data["grid_study"]["pressure_difference"]
+        self.assertEqual(difference["from_point_over_side"], (0.5, 0.25))
+        self.assertEqual(difference["to_point_over_side"], (0.5, 0.75))
+        estimate = difference["estimate"]
+        pressure = data["pressure"]["interior"]
+        self.assertEqual(estimate["samples"][0], pressure[23][15] - pressure[7][15])
+        for actual, expected in zip(
+            estimate["samples"], (-0.078183525, -0.083054402, -0.084254695)
+        ):
+            self.assertAlmostEqual(actual, expected, places=7)
+        self.assertEqual(estimate["trend"], "monotone")
+        self.assertAlmostEqual(estimate["fine_grid_gci_percent"], 0.58231, places=4)
 
     def test_jensen_grid_study_applies_the_selected_closure_at_every_level(self):
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady

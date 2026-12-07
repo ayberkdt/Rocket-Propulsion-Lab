@@ -100,12 +100,8 @@ closely the recovered differences match the discrete momentum gradients.
 [Least-squares pressure reconstruction](https://meetings-archive.aps.org/dfd/2016/g31/3/)
 
 The analytical solid-body rotation test recovers its known quadratic
-pressure field to roundoff. In the Re 100 Thom cavity, the pressure at
-`(x/L, y/L) = (0.5, 0.75)` minus that at `(0.5, 0.25)` was
-`−0.07818`, `−0.08305` and `−0.08425` on the 33, 65 and 129 node
-grids. These pressure differences describe interior mesh sensitivity.
-The reconstruction covers interior nodes. The cavity's discontinuous lid
-corners affect nearby pressure values.
+pressure field to roundoff. The reconstruction covers interior nodes.
+The cavity's discontinuous lid corners affect nearby pressure values.
 
 ### Three-grid refinement study
 
@@ -119,7 +115,13 @@ are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
-For a center quantity with same-sign changes that decrease under refinement,
+With **Reconstruct relative pressure** also enabled, the study reports
+`Δp / (ρ U²)` at the same two interior nodes on every grid. It subtracts the
+pressure at `(x/L, y/L) = (0.5, 0.25)` from that at `(0.5, 0.75)` in local
+coordinates. Both locations align exactly on the supported grids and the
+arbitrary pressure reference cancels in the subtraction.
+
+For a sampled quantity with same-sign changes that decrease under refinement,
 the study calculates the observed order `p = log2(|Δcoarse / Δfine|)` and
 the Richardson estimate `f_ext = f_fine + Δfine / (2^p − 1)`. The
 fine-grid convergence index (GCI) is `1.25 × |f_ext − f_fine|`. The
@@ -129,15 +131,17 @@ estimate is reported. When the changes are oscillatory, non-decreasing
 or within numerical roundoff, the study reports the samples and trend.
 [NASA Glenn grid convergence guide](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
 
-The reported uncertainty applies to the sampled center quantities. It
+The reported uncertainty applies to the sampled quantities. It
 describes mesh sensitivity of this discrete model and assumes that the
 resolved refinement trend continues. At Re 100 with Thom, the observed fine-grid GCI
 is about 0.276% for the horizontal center velocity and 0.314% for the vertical
 center velocity. The centerline changes provide a separate check away from
-the center.
+the center. For the pressure difference in the same Re 100 case, the
+fine-grid GCI is about 0.582% on the 33/65/129 set and 0.145% on 65/129/257.
 
 At Re 400 with Thom, the vertical center velocity's fine-grid GCI was
-1.77% on the 33/65/129 set and 0.314% on 65/129/257. A local Python 3.12
+1.77% on the 33/65/129 set and 0.314% on 65/129/257. For the sampled pressure
+difference, it was 1.134% and 0.270% on the same sets. A local Python 3.12
 run using NumPy 2.2.6 and SciPy 1.14.1 solved the 257-node grid at Re 25,
 100 and 400 for both wall closures below the `1e-7` limit. The six wall
 times were about 5–9 seconds and the process peaked at about 278 MB of
@@ -252,7 +256,10 @@ placeholders.
 Set `include_grid_study` to `true` to return the independent refinement study
 in `grid_study`. The optional study uses SciPy and can reuse the selected
 Steady Newton result when it already meets the study tolerance. The returned
-field and downloads use the requested grid.
+field and downloads use the requested grid. With both `include_grid_study`
+and `include_pressure`, `grid_study.pressure_difference` gives the two local
+coordinates in `from_point_over_side` and `to_point_over_side` and the
+three-grid samples and convergence statistics in `estimate`.
 Within `outline_m`, `x_min_m` and `y_min_m` are drawing bounds. `rotation_deg`
 is the grid angle and `grid_origin_m` gives its first node in drawing
 coordinates. `moving_lid_m` lists the two lid endpoints in the direction of

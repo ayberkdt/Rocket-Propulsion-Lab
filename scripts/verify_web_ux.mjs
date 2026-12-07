@@ -366,6 +366,9 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     const study = await evaluate(() => ({
       estimates: document.getElementById("cavity-grid-estimates").textContent,
       rows: document.querySelectorAll("#cavity-grid-samples tr").length,
+      pressureRow: document.querySelector("#cavity-grid-samples tr:last-child th").textContent,
+      pressureNote: document.getElementById("cavity-grid-pressure-note").textContent,
+      pressureNoteVisible: !document.getElementById("cavity-grid-pressure-note").hidden,
       fieldWidth: document.getElementById("cavity-field").width,
       pageWidth: document.documentElement.scrollWidth,
       pressureVisible: !document.getElementById("cavity-pressure").hidden,
@@ -374,7 +377,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }));
     assert.match(study.estimates, /0\.276%/);
     assert.match(study.estimates, /0\.314%/);
-    assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [3, 33, 390]);
+    assert.match(study.estimates, /0\.582%/);
+    assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [4, 33, 390]);
+    assert.equal(study.pressureRow, "Δp / (ρ U²)");
+    assert.equal(study.pressureNoteVisible, true);
+    assert.match(study.pressureNote, /Pressure at \(0\.5, 0\.75\) minus pressure at \(0\.5, 0\.25\)/);
     assert.deepEqual([study.pressureVisible, study.pressureWidth], [true, 31]);
     assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
     await evaluate(() => {
@@ -443,9 +450,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       width: document.getElementById("cavity-field").width,
       pressureWidth: document.getElementById("cavity-pressure-field").width,
       columns: [...document.querySelectorAll("#cavity-grid-columns th")].slice(1).map(th => th.textContent),
+      pressureSamples: document.querySelector("#cavity-grid-samples tr:last-child").cells.length - 1,
       pageWidth: document.documentElement.scrollWidth,
     }));
-    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pageWidth: 390 });
+    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, pageWidth: 390 });
   });
 
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {

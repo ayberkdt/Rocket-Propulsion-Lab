@@ -3100,7 +3100,10 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 
-        data["grid_study"] = asdict(cavity_grid_study(result))
+        study = asdict(cavity_grid_study(result, pressure=pressure))
+        if pressure is None:
+            del study["pressure_difference"]
+        data["grid_study"] = study
     return data
 
 
