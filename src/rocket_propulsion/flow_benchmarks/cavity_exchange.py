@@ -152,12 +152,12 @@ def _length_unit(header: list[tuple[int, str]], units: str | None) -> float:
     return scale
 
 
+def _model_space(attributes: dict[int, str]) -> bool:
+    return int(attributes.get(67, "0")) == 0 and attributes.get(410, "Model").casefold() == "model"
+
+
 def _model_space_xy(attributes: dict[int, str]) -> bool:
-    return (
-        int(attributes.get(67, "0")) == 0
-        and attributes.get(410, "Model").casefold() == "model"
-        and float(attributes.get(230, "1")) == 1.0
-    )
+    return _model_space(attributes) and float(attributes.get(230, "1")) == 1.0
 
 
 def _single_attributes(
@@ -307,15 +307,57 @@ def _legacy_polyline(
     return vertices
 
 
-def read_cavity_dxf(text: str, *, units: str | None = None) -> CavityOutline:
-    """Read a square DXF outline, using explicit units when the file is unitless."""
+def _layer_entities(
+    entities: list[tuple[int, str]], starts: list[int], layer: str
+) -> list[tuple[int, str]]:
+    boundaries = [*starts, len(entities)]
+    selected = []
+    key = layer.casefold()
+    sequence_child = {"POLYLINE": "VERTEX", "INSERT": "ATTRIB"}
+    index = 0
+    while index < len(starts):
+        start = starts[index]
+        name = entities[start][1]
+        following = index + 1
+        child = sequence_child.get(name)
+        if child is not None:
+            # Vertices and attributes stay with their owning entity.
+            while following < len(starts) and entities[starts[following]][1] == child:
+                following += 1
+            if following < len(starts) and entities[starts[following]][1] == "SEQEND":
+                following += 1
+        try:
+            fields = _single_attributes(
+                entities[start + 1 : boundaries[index + 1]], {8, 67, 410}, name
+            )
+            if fields.get(8, "0").casefold() == key and _model_space(fields):
+                selected.extend(entities[start : boundaries[following]])
+        except ValueError as error:
+            raise InputError(str(error), field="dxf") from error
+        index = following
+    if not selected:
+        raise InputError(
+            f"No model-space entities found on DXF layer {layer!r}.", field="dxf_layer"
+        )
+    return selected
+
+
+def read_cavity_dxf(
+    text: str, *, units: str | None = None, layer: str | None = None
+) -> CavityOutline:
+    """Read a square outline from a DXF, optionally selecting one model-space layer."""
+    if layer is not None and (not isinstance(layer, str) or not layer.strip()):
+        raise InputError("Choose a non-empty DXF layer name.", field="dxf_layer")
     sections = _sections(_pairs(text))
     scale = _length_unit(sections.get("HEADER", []), units)
     entities = sections.get("ENTITIES", [])
     starts = [index for index, (code, _) in enumerate(entities) if code == 0]
-    names = [entities[index][1] for index in starts]
     if not starts or starts[0] != 0:
         raise InputError("DXF requires a square outline in its ENTITIES section.", field="dxf")
+    if layer is not None:
+        entities = _layer_entities(entities, starts, layer.strip())
+        starts = [index for index, (code, _) in enumerate(entities) if code == 0]
+    names = [entities[index][1] for index in starts]
     if names == ["LWPOLYLINE"]:
         vertices = _vertices(entities[1:], scale)
     elif names == ["POLYLINE", "VERTEX", "VERTEX", "VERTEX", "VERTEX", "SEQEND"]:

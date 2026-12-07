@@ -61,6 +61,41 @@ def _legacy_square_drawing(vertices, units=None):
 
 
 class CavityCadTests(unittest.TestCase):
+    def test_explicit_layer_selects_one_model_space_outline(self):
+        expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        extra_entities = (
+            "0\nLINE\n8\nConstruction\n10\n0\n20\n0\n11\n1\n21\n0\n"
+            "0\nLINE\n8\nCavity\n67\n1\n10\n0\n20\n0\n11\n1\n21\n0\n"
+            "0\nINSERT\n8\nAnnotations\n66\n1\n"
+            "0\nATTRIB\n8\nCavity\n0\nSEQEND\n8\nCavity\n"
+        )
+        for entity, source in (
+            ("LWPOLYLINE", _square_drawing(ROTATED_SQUARE_MM)),
+            ("POLYLINE", _legacy_square_drawing(ROTATED_SQUARE_MM, units=4)),
+            ("LINE", _line_drawing(ROTATED_SQUARE_SEGMENTS_MM)),
+        ):
+            with self.subTest(entity=entity):
+                drawing = source.replace(f"0\n{entity}\n", f"0\n{entity}\n8\nCavity\n")
+                drawing = drawing.replace(
+                    "0\nENDSEC\n0\nEOF\n", extra_entities + "0\nENDSEC\n0\nEOF\n"
+                )
+                self.assertEqual(read_cavity_dxf(drawing, layer=" cavity "), expected)
+                with self.assertRaises(InputError):
+                    read_cavity_dxf(drawing)
+                with self.assertRaises(InputError) as missing:
+                    read_cavity_dxf(drawing, layer="Missing")
+                self.assertEqual(missing.exception.field, "dxf_layer")
+
+    def test_layer_does_not_skip_extra_geometry_on_the_selected_layer(self):
+        source = _square_drawing(ROTATED_SQUARE_MM)
+        drawing = source.replace("0\nENDSEC\n0\nEOF\n", "0\nCIRCLE\n8\n0\n0\nENDSEC\n0\nEOF\n")
+        with self.assertRaises(InputError):
+            read_cavity_dxf(drawing, layer="0")
+        for payload in ({"dxf_layer": "Cavity"}, {"dxf": source, "dxf_layer": 0}):
+            with self.assertRaises(InputError) as error:
+                dispatch_calculation(ROUTE, payload)
+            self.assertEqual(error.exception.field, "dxf_layer")
+
     def test_dxf_round_trip_preserves_meters_and_translation(self):
         outline = CavityOutline(1.25, -0.75, 0.125)
         self.assertEqual(read_cavity_dxf(cavity_dxf(outline)), outline)

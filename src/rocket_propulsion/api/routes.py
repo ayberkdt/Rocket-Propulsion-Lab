@@ -3012,7 +3012,7 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
-    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "include_field",
+    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "dxf_layer", "include_field",
                "include_vti", "compress_vti", "include_vts", "compress_vts", "include_pressure",
                "include_grid_study", "method", "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
@@ -3035,10 +3035,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     units = payload.get("dxf_units")
     if "dxf_units" in payload and ("dxf" not in payload or not isinstance(units, str)):
         raise InputError("Drawing units require a DXF file and a unit code.", field="dxf_units")
+    layer = payload.get("dxf_layer")
+    if "dxf_layer" in payload and ("dxf" not in payload or not isinstance(layer, str)):
+        raise InputError("Drawing layer requires a DXF file and a layer name.", field="dxf_layer")
     if "dxf" in payload:
         if "side_m" in payload:
             raise InputError("Choose either a DXF drawing or side_m.", field="dxf")
-        outline = read_cavity_dxf(payload["dxf"], units=units)
+        outline = read_cavity_dxf(payload["dxf"], units=units, layer=layer)
     else:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_field = _boolean(payload, "include_field", default=False)

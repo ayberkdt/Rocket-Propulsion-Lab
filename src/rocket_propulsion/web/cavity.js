@@ -6,6 +6,8 @@ const fieldDownload = document.getElementById("cavity-field-download");
 const drawing = form.elements.drawing;
 const drawingUnits = form.elements.dxf_units;
 const unitsControl = document.getElementById("cavity-dxf-unit-control");
+const drawingLayer = form.elements.dxf_layer;
+const layerControl = document.getElementById("cavity-dxf-layer-control");
 let revision = 0;
 let current = null;
 
@@ -32,6 +34,8 @@ function handleEdit() {
   form.elements.side_m.disabled = hasDrawing;
   drawingUnits.disabled = !hasDrawing;
   unitsControl.hidden = !hasDrawing;
+  drawingLayer.disabled = !hasDrawing;
+  layerControl.hidden = !hasDrawing;
   clearResult();
   status(submit.disabled
     ? "Settings changed. The previous solve is still running."
@@ -42,6 +46,7 @@ form.addEventListener("input", handleEdit);
 form.addEventListener("change", (event) => {
   if (event.target === drawing) {
     drawingUnits.value = "";
+    drawingLayer.value = "";
     handleEdit();
   }
 });
@@ -208,6 +213,7 @@ form.addEventListener("submit", async (event) => {
       if (file.size > 65_536) throw new Error("The DXF must be 64 KiB or smaller.");
       request.dxf = await file.text();
       if (drawingUnits.value) request.dxf_units = drawingUnits.value;
+      if (drawingLayer.value.trim()) request.dxf_layer = drawingLayer.value.trim();
     } else {
       request.side_m = Number(form.elements.side_m.value);
     }

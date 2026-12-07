@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=9" defer></script>
+    <script src="/cavity.js?v=10" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -64,6 +64,10 @@
               <option value="ft">Feet (ft)</option>
             </select>
             <small id="cavity-dxf-unit-note">Choose the original units for a file without a unit declaration.</small>
+          </label>
+          <label id="cavity-dxf-layer-control" hidden>
+            <span>Drawing layer (optional)</span>
+            <input name="dxf_layer" type="text" placeholder="Whole drawing" disabled />
           </label>
           <label class="cavity-option">
             <input name="include_pressure" type="checkbox">

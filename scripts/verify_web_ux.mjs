@@ -310,10 +310,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }
   });
 
-  await suite.test("cavity page imports modern and unitless DXF squares", async () => {
+  await suite.test("cavity page imports modern, layered and unitless DXF squares", async () => {
     await send("Page.navigate", { url: "about:blank" });
     await P.open("/cavity.html", 390, 844);
     assert.equal(await evaluate(() => getComputedStyle(document.getElementById("cavity-dxf-unit-control")).display), "none");
+    assert.equal(await evaluate(() => document.getElementById("cavity-dxf-layer-control").hidden), true);
     const segments = [
       [1275, -575, 1350, -675], [1175, -650, 1250, -750],
       [1175, -650, 1275, -575], [1250, -750, 1350, -675],
@@ -333,7 +334,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       form.elements.nodes.value = "33";
       form.requestSubmit();
     }, text);
-    await upload(square);
+    const layered = square.replaceAll("0\nLINE\n", "0\nLINE\n8\nCavity\n")
+      .replace("0\nENDSEC\n0\nEOF\n", "0\nLINE\n8\nConstruction\n10\n0\n20\n0\n11\n1\n21\n0\n0\nENDSEC\n0\nEOF\n");
+    await upload(layered);
+    await P.until("document.getElementById('cavity-message').classList.contains('error')");
+    assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.dxf_layer.value = "cavity";
+      form.elements.dxf_layer.dispatchEvent(new Event("input", { bubbles: true }));
+      form.requestSubmit();
+    });
     await P.until("document.getElementById('cavity-message').textContent.includes('Newton iterations')");
     const solved = await evaluate(() => [
       document.getElementById("cavity-field").width,
@@ -383,6 +394,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await upload(square);
     await P.until(`!document.getElementById('cavity-grid-study').hidden &&
       !document.getElementById('cavity-results').hidden`);
+    assert.equal(await evaluate(() => document.getElementById("cavity-form").elements.dxf_layer.value), "");
     const study = await evaluate(() => ({
       estimates: document.getElementById("cavity-grid-estimates").textContent,
       rows: document.querySelectorAll("#cavity-grid-samples tr").length,
