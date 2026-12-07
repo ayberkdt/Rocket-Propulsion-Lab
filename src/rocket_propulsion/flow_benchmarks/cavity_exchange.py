@@ -86,6 +86,11 @@ class CavityOutline:
         dx, dy = self.side_m * cosine, self.side_m * sine
         return ((x, y), (x + dx, y + dy), (x + dx - dy, y + dy + dx), (x - dy, y + dx))
 
+    @property
+    def moving_lid_m(self) -> tuple[_Point, _Point]:
+        corners = self.corners_m
+        return corners[3], corners[2]
+
 
 def _pairs(text: str) -> list[tuple[int, str]]:
     if not isinstance(text, str) or not text.isascii() or len(text) > DXF_MAX_BYTES:
@@ -496,6 +501,68 @@ def _vtk_data_array(
         element.text = " ".join(format(value, ".17g") for value in field.flat)
 
 
+def _vtk_field_data(
+    grid: Element,
+    result: CavityResult,
+    outline: CavityOutline,
+    pressure: CavityPressure | None,
+) -> None:
+    metadata = SubElement(grid, "FieldData")
+    case, diagnostics = result.case, result.diagnostics
+    labels = {
+        "coordinate_units": "m",
+        "solver_method": diagnostics.method,
+        "wall_closure": case.wall_closure,
+    }
+    scalars: dict[str, float] = {
+        "reynolds": case.reynolds,
+        "nodes_per_side": case.nodes,
+        "side_m": outline.side_m,
+        "drawing_rotation_deg": outline.rotation_deg,
+        "steps": diagnostics.steps,
+        "initialization_steps": diagnostics.initialization_steps,
+        "requested_vorticity_residual_inf": case.tolerance,
+        "vorticity_residual_inf": diagnostics.vorticity_residual_inf,
+        "poisson_residual_inf": diagnostics.poisson_residual_inf,
+        "interior_divergence_inf": diagnostics.interior_divergence_inf,
+    }
+    if diagnostics.pseudo_time is not None:
+        scalars["pseudo_time"] = diagnostics.pseudo_time
+    if pressure is not None:
+        labels["relative_pressure_reference"] = "interior_mean_zero"
+        scalars["pressure_gradient_fit_rms"] = pressure.gradient_fit_rms
+
+    for name, label in labels.items():
+        array = SubElement(
+            metadata, "Array", type="String", Name=name, NumberOfTuples="1", format="ascii"
+        )
+        # VTK's inline ASCII string arrays store byte values with a null terminator.
+        array.text = " ".join(str(byte) for byte in label.encode("utf-8") + b"\0")
+    for name, value in scalars.items():
+        integer = name in ("nodes_per_side", "steps", "initialization_steps")
+        array = SubElement(
+            metadata,
+            "DataArray",
+            type="Int32" if integer else "Float64",
+            Name=name,
+            NumberOfTuples="1",
+            format="ascii",
+        )
+        array.text = format(value, ".17g")
+    lid = SubElement(
+        metadata,
+        "DataArray",
+        type="Float64",
+        Name="moving_lid_m",
+        NumberOfTuples="2",
+        NumberOfComponents="3",
+        format="ascii",
+    )
+    lid.text = " ".join(
+        format(value, ".17g") for x, y in outline.moving_lid_m for value in (x, y, 0)
+    )
+
+
 def _cavity_vtk(
     result: CavityResult,
     outline: CavityOutline,
@@ -522,6 +589,7 @@ def _cavity_vtk(
         grid.set("Origin", f"{x:.17g} {y:.17g} 0")
         if outline.rotation_deg != 0:
             grid.set("Direction", f"{cosine:.17g} {-sine:.17g} 0 {sine:.17g} {cosine:.17g} 0 0 0 1")
+    _vtk_field_data(grid, result, outline, pressure)
     piece = SubElement(grid, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
     velocity = np.zeros((n * n, 3), dtype="<f8")

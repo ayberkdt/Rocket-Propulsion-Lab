@@ -3079,13 +3079,12 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         result = solve_cavity_steady(case)
     else:
         result = solve_cavity(case)
-    corners = outline.corners_m
     data: dict[str, Any] = {
         "case": asdict(case),
         "outline_m": {
             **asdict(outline),
             "grid_origin_m": outline.grid_origin_m,
-            "moving_lid_m": (corners[3], corners[2]),
+            "moving_lid_m": outline.moving_lid_m,
         },
         "diagnostics": asdict(result.diagnostics),
         "centerlines": result.centerlines(),

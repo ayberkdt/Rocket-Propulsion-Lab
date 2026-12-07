@@ -421,7 +421,23 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertEqual(image.attrib["Origin"], "0.25 -0.5 0")
         self.assertEqual(image.attrib["WholeExtent"], "0 32 0 32 0 0")
         self.assertEqual(float(image.attrib["Spacing"].split()[0]), outline.side_m / (n - 1))
-        data = {item.attrib["Name"]: item for item in image.findall(".//DataArray")}
+        metadata = {item.attrib["Name"]: item for item in image.find("FieldData")}
+        self.assertEqual(metadata["reynolds"].text, "100")
+        self.assertEqual(metadata["nodes_per_side"].attrib["type"], "Int32")
+        self.assertEqual(int(metadata["nodes_per_side"].text), n)
+        self.assertEqual(float(metadata["side_m"].text), outline.side_m)
+        self.assertEqual(
+            float(metadata["vorticity_residual_inf"].text),
+            result.diagnostics.vorticity_residual_inf,
+        )
+        self.assertEqual(float(metadata["pseudo_time"].text), result.diagnostics.pseudo_time)
+        self.assertEqual(bytes(map(int, metadata["solver_method"].text.split())), b"pseudo-time\0")
+        self.assertEqual(
+            [float(value) for value in metadata["moving_lid_m"].text.split()],
+            [0.25, -0.375, 0.0, 0.375, -0.375, 0.0],
+        )
+        self.assertNotIn("relative_pressure_reference", metadata)
+        data = {item.attrib["Name"]: item for item in image.findall("Piece/PointData/DataArray")}
         vectors = [float(v) for v in data["velocity_over_lid_speed"].text.split()]
         self.assertEqual(len(vectors), n * n * 3)
         last_row_mid = 3 * ((n - 1) * n + n // 2)
@@ -460,10 +476,16 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertEqual(binary_root.attrib["compressor"], "vtkZLibDataCompressor")
         self.assertEqual(binary_root.attrib["header_type"], "UInt32")
         self.assertEqual(ascii_root.find("ImageData").attrib, binary_root.find("ImageData").attrib)
+        self.assertEqual(
+            ElementTree.tostring(ascii_root.find("ImageData/FieldData")),
+            ElementTree.tostring(binary_root.find("ImageData/FieldData")),
+        )
         self.assertLess(len(binary_vti), len(ascii_vti))
 
         arrays = zip(
-            ascii_root.findall(".//DataArray"), binary_root.findall(".//DataArray"), strict=True
+            ascii_root.findall("ImageData/Piece/PointData/DataArray"),
+            binary_root.findall("ImageData/Piece/PointData/DataArray"),
+            strict=True,
         )
         for plain, packed in arrays:
             with self.subTest(name=plain.attrib["Name"]):
@@ -709,6 +731,15 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(structured.attrib["type"], "StructuredGrid")
         grid = structured.find("StructuredGrid")
         self.assertEqual(grid.attrib, {"WholeExtent": "0 32 0 32 0 0"})
+        field_data = grid.find("FieldData")
+        self.assertEqual(
+            ElementTree.tostring(field_data), ElementTree.tostring(root.find("ImageData/FieldData"))
+        )
+        reference_label = field_data.find('Array[@Name="relative_pressure_reference"]')
+        self.assertEqual(bytes(map(int, reference_label.text.split())), b"interior_mean_zero\0")
+        fit = field_data.find('DataArray[@Name="pressure_gradient_fit_rms"]')
+        self.assertEqual(float(fit.text), pressure["gradient_fit_rms"])
+        self.assertIsNone(field_data.find('DataArray[@Name="pseudo_time"]'))
         point_table = grid.find("Piece/Points/DataArray")
         self.assertEqual(point_table.attrib["NumberOfComponents"], "3")
         points = np.fromstring(point_table.text, sep=" ").reshape(33, 33, 3)

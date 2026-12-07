@@ -298,6 +298,21 @@ use drawing axes.
   format** before solving. The workbench downloads the selected format with
   lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
+Both VTK formats store the solve context as dataset `FieldData`. This includes
+the Reynolds number, nodes per side, side length in meters, drawing rotation,
+wall closure, solver method, iteration counts and residual diagnostics. The
+`moving_lid_m` array contains the two drawing coordinates in the direction of
+lid motion. Pseudo-time solves record their final grid's dimensionless
+`pseudo_time`. Pressure exports record the pressure reference and gradient fit
+RMS. Metadata uses inline ASCII in both formats. Compressed downloads still
+store the point data in lossless zlib blocks.
+[VTK XML writer](https://github.com/Kitware/VTK/blob/v9.5.2/IO/XML/vtkXMLWriter.cxx)
+
+VTK 9.5.2 read all the metadata and recovered identical point-data arrays
+from both formats for a 33-node pseudo-time case in ASCII and a 257-node
+Steady Newton case with pressure and compressed point data. The respective
+`FieldData` blocks were 1,722 and 1,882 bytes.
+
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
 The exported closed LWPOLYLINE retained the original corners in meters and
@@ -352,6 +367,7 @@ gradient fit RMS. The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall
 placeholders.
+VTK file metadata describes the returned field at the requested grid resolution.
 Set `include_grid_study` to `true` to return the independent refinement study
 in `grid_study`. The optional study uses SciPy and can reuse the selected
 Steady Newton result when it already meets the study tolerance. The returned

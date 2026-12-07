@@ -377,9 +377,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
           filename,
           type: xml.documentElement.getAttribute("type"),
           compressor: xml.documentElement.getAttribute("compressor"),
-          encoding: xml.querySelector("DataArray").getAttribute("format"),
+          encoding: xml.querySelector("PointData DataArray").getAttribute("format"),
           components: xml.querySelector("Points DataArray")?.getAttribute("NumberOfComponents") ?? null,
           pressureMask: xml.querySelector('PointData DataArray[Name="pressure_defined"]') !== null,
+          reynolds: Number(xml.querySelector('FieldData DataArray[Name="reynolds"]').textContent),
+          lidTuples: xml.querySelector('FieldData DataArray[Name="moving_lid_m"]').getAttribute("NumberOfTuples"),
         };
       } finally {
         URL.createObjectURL = savedCreate;
@@ -388,7 +390,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }, extension);
     assert.deepEqual(await vtkDownload("vti"), {
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
-      encoding: "binary", components: null, pressureMask: false,
+      encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
     });
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await evaluate(() => {
@@ -431,7 +433,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
     assert.deepEqual(await vtkDownload("vts"), {
       filename: "square-cavity.vts", type: "StructuredGrid", compressor: "vtkZLibDataCompressor",
-      encoding: "binary", components: "3", pressureMask: true,
+      encoding: "binary", components: "3", pressureMask: true, reynolds: 100, lidTuples: "2",
     });
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
