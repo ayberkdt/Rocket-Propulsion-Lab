@@ -23,7 +23,11 @@ the selected wall-vorticity closure. **Steady Newton**, the workbench default, e
 interior vorticity through the discrete streamfunction equation and solves
 the resulting system with a sparse analytic Jacobian and damped Newton
 iterations. The finer grids can start from an interpolated 33-node
-streamfunction. The 257-node grid can start from a 65-node solution.
+streamfunction. The 257-node grid can start from a 65-node solution. The 129-
+and 257-node Steady Newton solves interpolate the coarse streamfunction with
+a tensor-product cubic spline. The coarse samples include the walls. The fine
+solve transfers interior values and imposes its wall conditions on the target
+grid. [SciPy bivariate spline interpolation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html)
 **Pseudo-time** uses a sine-transform Poisson solve and
 three-stage SSP Runge–Kutta stepping. The 129-node pseudo-time grid can
 start from interpolated 33-node vorticity.
@@ -50,6 +54,23 @@ centerline RMS errors were as follows in lid-speed units.
 | 65 | 0.013015 | 0.017758 |
 | 129 | 0.002785 | 0.002855 |
 | 257 | 0.000590 | 0.001347 |
+
+### Coarse-grid interpolation
+
+With a residual limit of `1e-8`, the table reports the median of three paired
+API runs per case on one OpenBLAS thread. The bilinear runs used `851e4f9`.
+Wall time includes the coarse solve and building the API response. The counts
+are factorizations on the requested grid.
+
+| Reynolds and wall closure | Nodes per side | Bilinear | Cubic | Bilinear factors | Cubic factors |
+|---|---:|---:|---:|---:|---:|
+| Re 100, Thom | 129 | 0.665 s | 0.515 s | 2 | 1 |
+| Re 25, Jensen | 257 | 6.574 s | 4.567 s | 3 | 2 |
+
+Four additional paired 257-node API solves at Re 100 and 400 used limits
+from `1e-5` to `1e-8`. They reached the requested residuals. Across all
+comparisons the largest absolute change in either velocity component was
+below `1.7e-11` in lid-speed units.
 
 ### Pseudo-time Poisson solve
 

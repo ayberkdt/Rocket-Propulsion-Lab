@@ -6,7 +6,7 @@ from dataclasses import replace
 from importlib import import_module
 from math import isfinite
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -182,6 +182,18 @@ def _solve_grid(
     raise AssertionError("Steady cavity iteration budget invariant was violated.")
 
 
+def _interpolate_streamfunction(field: FloatGrid, nodes: int) -> FloatGrid:
+    if nodes < GRID_NODES[-2]:
+        return _interpolate_interior(field, nodes)
+    interpolate = import_module("scipy.interpolate")
+    source = np.linspace(0.0, 1.0, field.shape[0])
+    target = np.linspace(0.0, 1.0, nodes)[1:-1]
+    # The coarse field includes the zero-valued walls. Only the interior
+    # is transferred, so the fine grid imposes its own boundary conditions.
+    spline = interpolate.RectBivariateSpline(source, source, field, kx=3, ky=3, s=0)
+    return cast(FloatGrid, spline(target, target))
+
+
 def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
     """Use damped Newton iterations to solve the same discrete cavity residual."""
     if case is None:
@@ -203,7 +215,7 @@ def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
         )
         return _solve_grid(
             case,
-            _interpolate_interior(coarse_result.streamfunction, case.nodes),
+            _interpolate_streamfunction(coarse_result.streamfunction, case.nodes),
             sparse,
             linear,
             coarse_result.diagnostics.steps,

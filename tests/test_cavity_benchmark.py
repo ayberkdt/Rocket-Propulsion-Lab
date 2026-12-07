@@ -551,6 +551,24 @@ class CavityVerificationTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
+    def test_fine_grid_transfer_reproduces_a_cubic_streamfunction(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_steady import _interpolate_streamfunction
+
+        def streamfunction(x, y):
+            return x * (1 - x) * y * (1 - y) * (x + 2 * y)
+
+        for coarse, fine in ((33, 129), (65, 257)):
+            with self.subTest(nodes=fine):
+                source = np.linspace(0, 1, coarse)
+                target = np.linspace(0, 1, fine)[1:-1]
+                field = streamfunction(source[None, :], source[:, None])
+                expected = streamfunction(target[None, :], target[:, None])
+                np.testing.assert_allclose(
+                    _interpolate_streamfunction(field, fine), expected, rtol=0, atol=5e-16
+                )
+
     def test_re400_api_reports_published_samples_and_grid_agreement(self):
         from math import sqrt
 
