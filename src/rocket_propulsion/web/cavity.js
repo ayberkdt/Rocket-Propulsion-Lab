@@ -89,6 +89,20 @@ function renderPressure(pressure) {
   document.getElementById("cavity-pressure-fit").textContent = pressure.gradient_fit_rms.toExponential(2);
 }
 
+function gridSampleRow(name, samples) {
+  const row = document.createElement("tr");
+  const header = document.createElement("th");
+  header.scope = "row";
+  header.textContent = name;
+  row.append(header);
+  for (const value of samples) {
+    const cell = document.createElement("td");
+    cell.textContent = value.toPrecision(5);
+    row.append(cell);
+  }
+  return row;
+}
+
 function renderGridStudy(study) {
   document.getElementById("cavity-grid-study").hidden = !study;
   if (!study) return;
@@ -116,17 +130,7 @@ function renderGridStudy(study) {
   }
   const rows = [], estimates = [];
   for (const [name, estimate] of quantities) {
-    const row = document.createElement("tr");
-    const header = document.createElement("th");
-    header.scope = "row";
-    header.textContent = name;
-    row.append(header);
-    for (const value of estimate.samples) {
-      const cell = document.createElement("td");
-      cell.textContent = value.toPrecision(5);
-      row.append(cell);
-    }
-    rows.push(row);
+    rows.push(gridSampleRow(name, estimate.samples));
     const group = document.createElement("div");
     const label = document.createElement("dt");
     label.textContent = `${name} fine-grid GCI`;
@@ -142,6 +146,14 @@ function renderGridStudy(study) {
     estimates.push(group);
   }
   document.getElementById("cavity-grid-samples").replaceChildren(...rows);
+  const ghia = study.ghia_centerline_errors;
+  const ghiaRows = document.getElementById("cavity-grid-ghia");
+  const ghiaHeading = ghiaRows.firstElementChild;
+  ghiaRows.hidden = !ghia;
+  ghiaRows.replaceChildren(ghiaHeading, ...(ghia ? [
+    gridSampleRow("u / U", ghia.u_at_mid_x.rms_error),
+    gridSampleRow("v / U", ghia.v_at_mid_y.rms_error),
+  ] : []));
   document.getElementById("cavity-grid-estimates").replaceChildren(...estimates);
   const change = study.centerline_changes.at(-1);
   document.getElementById("cavity-grid-change").textContent =

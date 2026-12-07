@@ -532,7 +532,7 @@ class SteadyCavityTests(unittest.TestCase):
     def test_re400_api_reports_published_samples_and_grid_agreement(self):
         from math import sqrt
 
-        def calculate(nodes, reynolds=400):
+        def calculate(nodes, reynolds=400, include_grid_study=False):
             return dispatch_calculation(
                 ROUTE,
                 {
@@ -540,12 +540,15 @@ class SteadyCavityTests(unittest.TestCase):
                     "reynolds": reynolds,
                     "method": "steady-newton",
                     "tolerance": 1e-8,
+                    "include_grid_study": include_grid_study,
                 },
             )
 
-        coarse, fine = calculate(65), calculate(129)
+        coarse, fine = calculate(65), calculate(129, include_grid_study=True)
         self.assertIsNone(fine["ghia_re100_comparison"])
         self.assertIsNone(calculate(33, 250)["ghia_centerline_comparison"])
+        study = fine["grid_study"]
+        self.assertEqual([level["nodes"] for level in study["levels"]], [33, 65, 129])
         for component, last_position, last_reference in (
             ("u_at_mid_x", 0.8516, 0.29093),
             ("v_at_mid_y", 0.8594, -0.44993),
@@ -569,6 +572,17 @@ class SteadyCavityTests(unittest.TestCase):
                     comparison["rms_error"],
                     coarse["ghia_centerline_comparison"][component]["rms_error"],
                 )
+                grid_errors = study["ghia_centerline_errors"][component]
+                for metric in ("rms_error", "maximum_absolute_error"):
+                    self.assertEqual(len(grid_errors[metric]), 3)
+                    self.assertEqual(
+                        grid_errors[metric][1:],
+                        (
+                            coarse["ghia_centerline_comparison"][component][metric],
+                            comparison[metric],
+                        ),
+                    )
+                    self.assertGreater(grid_errors[metric][0], grid_errors[metric][1])
 
     def test_257_grid_study_reuses_the_fine_field_at_low_reynolds(self):
         from scipy.sparse import linalg
@@ -602,6 +616,7 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertLess(fine_factorizations, fine_updates)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
         study = data["grid_study"]
+        self.assertNotIn("ghia_centerline_errors", study)
         self.assertEqual(study["residual_tolerance"], 1e-7)
         self.assertEqual([level["nodes"] for level in study["levels"]], [65, 129, 257])
         self.assertEqual(

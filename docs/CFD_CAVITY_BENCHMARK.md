@@ -126,6 +126,15 @@ are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
+At Re 100 and 400, **Ghia centerline RMS errors** shows how the sampled
+velocity errors against the published reference change across the same three
+grids. The errors use each converged field already available to the study.
+The GCI below estimates discretization uncertainty from differences between
+the computed grids. The Ghia scores compare the computed and published velocities.
+At Re 100 with Thom, the `u/U` RMS difference to Ghia was about 0.001620 on
+65 nodes and 0.002334 on 129 nodes, while the center `u/U` samples had a
+monotone refinement trend.
+
 With **Reconstruct relative pressure** also enabled, the study reports
 `Δp / (ρ U²)` at the same two interior nodes on every grid. It subtracts the
 pressure at `(x/L, y/L) = (0.5, 0.25)` from that at `(0.5, 0.75)` in local
@@ -350,6 +359,9 @@ field and downloads use the requested grid. With both `include_grid_study`
 and `include_pressure`, `grid_study.pressure_difference` gives the two local
 coordinates in `from_point_over_side` and `to_point_over_side` and the
 three-grid samples and convergence statistics in `estimate`.
+At Re 100 and 400, `grid_study.ghia_centerline_errors` contains the RMS and
+maximum absolute errors for each velocity component. Its arrays follow the
+node counts in `grid_study.levels` from coarse to fine.
 Within `outline_m`, `x_min_m` and `y_min_m` are drawing bounds. `rotation_deg`
 is the grid angle and `grid_origin_m` gives its first node in drawing
 coordinates. `moving_lid_m` lists the two lid endpoints in the direction of

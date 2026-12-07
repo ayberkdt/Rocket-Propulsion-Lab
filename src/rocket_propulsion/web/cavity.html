@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=11" defer></script>
+    <script src="/cavity.js?v=12" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -121,6 +121,9 @@
                 <caption>Values by nodes per side</caption>
                 <thead><tr id="cavity-grid-columns"><th scope="col">Quantity</th><th scope="col">33</th><th scope="col">65</th><th scope="col">129</th></tr></thead>
                 <tbody id="cavity-grid-samples"></tbody>
+                <tbody id="cavity-grid-ghia" hidden>
+                  <tr><th colspan="4" scope="rowgroup">Ghia centerline RMS errors</th></tr>
+                </tbody>
               </table>
             </div>
             <dl class="cavity-metrics" id="cavity-grid-estimates"></dl>

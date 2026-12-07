@@ -10,6 +10,7 @@ import numpy as np
 
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
+from .cavity_reference import ghia_centerline_comparison
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
@@ -50,6 +51,12 @@ class CavityPressureDifference:
 
 
 @dataclass(frozen=True)
+class CavityGridReferenceErrors:
+    rms_error: tuple[float, ...]
+    maximum_absolute_error: tuple[float, ...]
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -59,6 +66,7 @@ class CavityGridStudy:
     center_estimates: dict[str, CavityGridEstimate]
     centerline_changes: tuple[CavityCenterlineChange, ...]
     pressure_difference: CavityPressureDifference | None = None
+    ghia_centerline_errors: dict[str, CavityGridReferenceErrors] | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -126,6 +134,21 @@ def cavity_grid_study(
 
     coarse, medium, fine = results
 
+    comparisons = [
+        comparison
+        for result in results
+        if (comparison := ghia_centerline_comparison(result)) is not None
+    ]
+    ghia_errors = None
+    if comparisons:
+        ghia_errors = {
+            name: CavityGridReferenceErrors(
+                tuple(comparison[name]["rms_error"] for comparison in comparisons),
+                tuple(comparison[name]["maximum_absolute_error"] for comparison in comparisons),
+            )
+            for name in comparisons[0]
+        }
+
     def center(values: FloatGrid) -> float:
         mid = values.shape[0] // 2
         return float(values[mid, mid])
@@ -168,4 +191,5 @@ def cavity_grid_study(
         },
         centerline_changes=(_centerline_change(coarse, medium), _centerline_change(medium, fine)),
         pressure_difference=pressure_difference,
+        ghia_centerline_errors=ghia_errors,
     )

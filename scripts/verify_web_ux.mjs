@@ -406,6 +406,8 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     const study = await evaluate(() => ({
       estimates: document.getElementById("cavity-grid-estimates").textContent,
       rows: document.querySelectorAll("#cavity-grid-samples tr").length,
+      ghiaVisible: getComputedStyle(document.getElementById("cavity-grid-ghia")).display === "table-row-group",
+      ghiaErrors: [...document.querySelectorAll("#cavity-grid-ghia td")].map(cell => Number(cell.textContent)),
       pressureRow: document.querySelector("#cavity-grid-samples tr:last-child th").textContent,
       pressureNote: document.getElementById("cavity-grid-pressure-note").textContent,
       pressureNoteVisible: !document.getElementById("cavity-grid-pressure-note").hidden,
@@ -419,6 +421,9 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(study.estimates, /0\.314%/);
     assert.match(study.estimates, /0\.582%/);
     assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [4, 33, 390]);
+    assert.equal(study.ghiaVisible, true);
+    assert.equal(study.ghiaErrors.length, 6);
+    assert.ok(study.ghiaErrors[0] > study.ghiaErrors[2] && study.ghiaErrors[3] > study.ghiaErrors[5]);
     assert.equal(study.pressureRow, "Δp / (ρ U²)");
     assert.equal(study.pressureNoteVisible, true);
     assert.match(study.pressureNote, /Pressure at \(0\.5, 0\.75\) minus pressure at \(0\.5, 0\.25\)/);
@@ -475,6 +480,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await P.open("/cavity.html", 390, 844);
     const validity = await evaluate(() => {
       const form = document.getElementById("cavity-form");
+      form.elements.reynolds.value = "25";
       form.elements.nodes.value = "257";
       form.elements.method.value = "pseudo-time";
       form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
@@ -495,9 +501,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       pressureWidth: document.getElementById("cavity-pressure-field").width,
       columns: [...document.querySelectorAll("#cavity-grid-columns th")].slice(1).map(th => th.textContent),
       pressureSamples: document.querySelector("#cavity-grid-samples tr:last-child").cells.length - 1,
+      ghiaHidden: getComputedStyle(document.getElementById("cavity-grid-ghia")).display === "none",
       pageWidth: document.documentElement.scrollWidth,
     }));
-    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, pageWidth: 390 });
+    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, ghiaHidden: true, pageWidth: 390 });
   });
 
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {

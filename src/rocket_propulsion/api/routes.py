@@ -3115,6 +3115,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         study = asdict(cavity_grid_study(result, pressure=pressure))
         if pressure is None:
             del study["pressure_difference"]
+        if study["ghia_centerline_errors"] is None:
+            del study["ghia_centerline_errors"]
         data["grid_study"] = study
     return data
 
