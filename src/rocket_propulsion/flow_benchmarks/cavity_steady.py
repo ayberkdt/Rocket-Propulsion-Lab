@@ -145,7 +145,8 @@ def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
             "Steady Newton requires SciPy. Install the cavity-cfd package extra or choose pseudo-time."
         ) from error
     if case.nodes > GRID_NODES[0] and case.max_steps >= 16:
-        coarse = replace(case, nodes=GRID_NODES[0], tolerance=1e-3, max_steps=case.max_steps // 2)
+        coarse_nodes = GRID_NODES[1] if case.nodes == GRID_NODES[-1] else GRID_NODES[0]
+        coarse = replace(case, nodes=coarse_nodes, tolerance=1e-3, max_steps=case.max_steps // 2)
         coarse_result = _solve_grid(
             coarse, np.zeros((coarse.nodes - 2, coarse.nodes - 2)), sparse, linear
         )

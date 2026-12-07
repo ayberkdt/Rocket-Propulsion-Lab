@@ -20,6 +20,13 @@ function clearResult() {
 
 function handleEdit() {
   revision++;
+  const fineGrid = form.elements.nodes.value === "257";
+  const incompatibleGrid = fineGrid && form.elements.method.value !== "steady-newton";
+  const gridMessage = incompatibleGrid ? "The 257-node grid requires Steady Newton." : "";
+  form.elements.nodes.setCustomValidity(gridMessage);
+  const levels = fineGrid ? "65, 129 and 257" : "33, 65 and 129";
+  document.getElementById("cavity-grid-note").textContent =
+    `Compare ${levels} nodes per side with Steady Newton at the selected Reynolds number.`;
   const hasDrawing = drawing.files.length > 0;
   form.elements.side_m.disabled = hasDrawing;
   drawingUnits.disabled = !hasDrawing;
@@ -27,7 +34,7 @@ function handleEdit() {
   clearResult();
   status(submit.disabled
     ? "Settings changed. The previous solve is still running."
-    : "Settings changed. Solve to refresh the field.");
+    : gridMessage || "Settings changed. Solve to refresh the field.");
 }
 
 form.addEventListener("input", handleEdit);
@@ -63,8 +70,11 @@ function renderPressure(pressure) {
   const panel = document.getElementById("cavity-pressure");
   panel.hidden = !pressure;
   if (!pressure) return;
-  const values = pressure.interior.flat();
-  const low = Math.min(...values), high = Math.max(...values);
+  let low = Infinity, high = -Infinity;
+  for (const row of pressure.interior) {
+    low = Math.min(low, ...row);
+    high = Math.max(high, ...row);
+  }
   const scale = Math.max(Math.abs(low), Math.abs(high)) || 1;
   drawField("cavity-pressure-field", pressure.interior.length, (i, j) =>
     pressure.interior[j][i] / scale);
@@ -76,6 +86,8 @@ function renderPressure(pressure) {
 function renderGridStudy(study) {
   document.getElementById("cavity-grid-study").hidden = !study;
   if (!study) return;
+  const columns = document.getElementById("cavity-grid-columns").children;
+  study.levels.forEach((level, index) => { columns[index + 1].textContent = level.nodes; });
   const labels = {
     u_over_lid_speed: "u / U",
     v_over_lid_speed: "v / U",
@@ -175,6 +187,7 @@ form.addEventListener("submit", async (event) => {
       include_pressure: form.elements.include_pressure.checked,
       include_grid_study: includeGridStudy,
     };
+    if (includeGridStudy && request.nodes === 257) request.tolerance = 1e-7;
     const file = drawing.files[0];
     if (file) {
       if (file.size > 65_536) throw new Error("The DXF must be 64 KiB or smaller.");

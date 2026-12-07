@@ -12,6 +12,7 @@ from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
+_FINE_RESIDUAL_TOLERANCE = 1e-7
 _SAFETY_FACTOR = 1.25
 
 
@@ -88,17 +89,20 @@ def _centerline_change(coarse: CavityResult, fine: CavityResult) -> CavityCenter
 
 
 def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
-    """Compare the fixed 33, 65 and 129 node grids at the field's Reynolds number."""
+    """Compare the three aligned grids suited to the selected cavity resolution."""
+    fine_study = field.case.nodes == GRID_NODES[-1]
+    grids = GRID_NODES[-3:] if fine_study else GRID_NODES[:3]
+    tolerance = _FINE_RESIDUAL_TOLERANCE if fine_study else _RESIDUAL_TOLERANCE
     results = []
-    for nodes in GRID_NODES:
+    for nodes in grids:
         if (
             field.case.nodes == nodes
             and field.diagnostics.method == "steady-newton"
-            and field.diagnostics.vorticity_residual_inf <= _RESIDUAL_TOLERANCE
+            and field.diagnostics.vorticity_residual_inf <= tolerance
         ):
             results.append(field)
             continue
-        case = replace(field.case, nodes=nodes, tolerance=_RESIDUAL_TOLERANCE, max_steps=50)
+        case = replace(field.case, nodes=nodes, tolerance=tolerance, max_steps=50)
         results.append(solve_cavity_steady(case))
 
     coarse, medium, fine = results
@@ -111,7 +115,7 @@ def cavity_grid_study(field: CavityResult) -> CavityGridStudy:
         wall_closure=field.case.wall_closure,
         refinement_ratio=2,
         safety_factor=_SAFETY_FACTOR,
-        residual_tolerance=_RESIDUAL_TOLERANCE,
+        residual_tolerance=tolerance,
         levels=tuple(
             CavityGridLevel(
                 result.case.nodes,

@@ -229,6 +229,12 @@ class CavityCadTests(unittest.TestCase):
             dispatch_calculation(ROUTE, {"dxf_units": "mm"})
         self.assertEqual(raised.exception.field, "dxf_units")
 
+    @unittest.skipUnless(HAS_NUMPY, "optional NumPy is not installed")
+    def test_257_nodes_requires_steady_newton(self):
+        with self.assertRaisesRegex(InputError, "requires Steady Newton") as raised:
+            dispatch_calculation(ROUTE, {"nodes": 257, "method": "pseudo-time"})
+        self.assertEqual(raised.exception.field, "nodes")
+
 
 @unittest.skipUnless(HAS_NUMPY, "optional cavity-cfd extra is not installed")
 class CavityVerificationTests(unittest.TestCase):
@@ -482,6 +488,36 @@ class CavityVerificationTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
+    def test_257_grid_study_reuses_the_fine_field_at_low_reynolds(self):
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+            wraps=solve_cavity_steady,
+        ) as solve_level:
+            data = dispatch_calculation(
+                ROUTE,
+                {
+                    "reynolds": 25,
+                    "nodes": 257,
+                    "method": "steady-newton",
+                    "tolerance": 1e-7,
+                    "include_grid_study": True,
+                },
+            )
+        self.assertEqual(len(data["centerlines"]["coordinate_over_side"]), 257)
+        self.assertGreater(data["diagnostics"]["initialization_steps"], 0)
+        self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
+        study = data["grid_study"]
+        self.assertEqual(study["residual_tolerance"], 1e-7)
+        self.assertEqual([level["nodes"] for level in study["levels"]], [65, 129, 257])
+        self.assertEqual(
+            [level["spacing_over_side"] for level in study["levels"]], [1 / 64, 1 / 128, 1 / 256]
+        )
+        for level in study["levels"]:
+            self.assertLessEqual(level["vorticity_residual_inf"], 1e-7)
+        self.assertEqual(study["center_estimates"]["u_over_lid_speed"]["trend"], "monotone")
+
     def test_pressure_reconstruction_recovers_solid_body_rotation(self):
         import numpy as np
 

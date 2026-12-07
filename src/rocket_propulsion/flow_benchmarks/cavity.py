@@ -22,7 +22,8 @@ from rocket_propulsion.core.errors import ConvergenceError, InputError
 FloatGrid = NDArray[np.float64]
 _PoissonSolver = Callable[[FloatGrid, FloatGrid], FloatGrid]
 WallClosure = Literal["thom", "jensen"]
-GRID_NODES = (33, 65, 129)
+GRID_NODES = (33, 65, 129, 257)
+PSEUDO_TIME_MAX_NODES = 129
 REYNOLDS_RANGE = (25.0, 400.0)
 RESIDUAL_RANGE = (1e-8, 1e-3)
 MAX_STEPS = 60_000
@@ -147,12 +148,18 @@ class _CavityOperator:
         self.omega = np.zeros_like(self.psi)
 
     def laplacian(self, field: FloatGrid) -> FloatGrid:
+        center = field[_INTERIOR]
+        if field.shape[0] == GRID_NODES[-1]:
+            # Sum local differences before scaling to reduce cancellation
+            # in the vorticity residual on the finest grid.
+            return self.inverse_h2 * (
+                (field[:-2, 1:-1] - center)
+                + (field[2:, 1:-1] - center)
+                + (field[1:-1, :-2] - center)
+                + (field[1:-1, 2:] - center)
+            )
         return self.inverse_h2 * (
-            field[:-2, 1:-1]
-            + field[2:, 1:-1]
-            + field[1:-1, :-2]
-            + field[1:-1, 2:]
-            - 4.0 * field[_INTERIOR]
+            field[:-2, 1:-1] + field[2:, 1:-1] + field[1:-1, :-2] + field[1:-1, 2:] - 4.0 * center
         )
 
     def streamfunction(self, interior: FloatGrid) -> FloatGrid:
@@ -269,8 +276,10 @@ def solve_cavity(case: CavityCase | None = None) -> CavityResult:
     """
     if case is None:
         case = CavityCase()
+    if case.nodes > PSEUDO_TIME_MAX_NODES:
+        raise InputError("The 257-node grid requires Steady Newton.", field="nodes")
     poisson_solver = _poisson_solver()
-    if case.nodes == 129 and case.max_steps >= 8192:
+    if case.nodes == PSEUDO_TIME_MAX_NODES and case.max_steps >= 8192:
         coarse_side = 33
         coarse_case = replace(
             case, nodes=coarse_side, tolerance=1e-3, max_steps=case.max_steps // 2

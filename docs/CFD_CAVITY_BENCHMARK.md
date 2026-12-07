@@ -12,8 +12,9 @@ python -m rocket_propulsion.api.server
 The reference problem is a closed square with a moving upper wall and three
 stationary walls. The solver computes 2D steady, incompressible, isothermal
 laminar flow at constant density and viscosity. It supports Reynolds numbers
-from 25 to 400 and 33, 65 or 129 nodes on each side. Positions and velocities
-in the solver are normalized by side length `L` and lid speed `U`.
+from 25 to 400 and 33, 65 or 129 nodes on each side with either solver.
+Steady Newton also supports 257 nodes per side. Positions and velocities in
+the solver are normalized by side length `L` and lid speed `U`.
 
 ## Numerical verification
 
@@ -22,7 +23,8 @@ the selected wall-vorticity closure. **Steady Newton**, the workbench default, e
 interior vorticity through the discrete streamfunction equation and solves
 the resulting system with a sparse analytic Jacobian and damped Newton
 iterations. The finer grids can start from an interpolated 33-node
-streamfunction. **Pseudo-time** uses a sine-transform Poisson solve and
+streamfunction. The 257-node grid can start from a 65-node solution.
+**Pseudo-time** uses a sine-transform Poisson solve and
 three-stage SSP Runge–Kutta stepping. The 129-node pseudo-time grid can
 start from interpolated 33-node vorticity.
 
@@ -109,7 +111,10 @@ corners affect nearby pressure values.
 
 Select **Compare three grids** to solve the same cavity at 33, 65 and 129
 nodes per axis with Steady Newton and a vorticity residual limit of `1e-8`.
-All three levels use the selected wall-vorticity closure. Successive spacings
+Selecting 257 nodes compares 65, 129 and 257 at a common residual limit of
+`1e-7`. The finest stencil subtracts the central value from each neighbor
+before summing. This reduces cancellation when evaluating the residual
+at small spacing. All levels use the selected wall-vorticity closure. Successive spacings
 are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
@@ -130,6 +135,13 @@ resolved refinement trend continues. At Re 100 with Thom, the observed fine-grid
 is about 0.276% for the horizontal center velocity and 0.314% for the vertical
 center velocity. The centerline changes provide a separate check away from
 the center.
+
+At Re 400 with Thom, the vertical center velocity's fine-grid GCI was
+1.77% on the 33/65/129 set and 0.314% on 65/129/257. A local Python 3.12
+run using NumPy 2.2.6 and SciPy 1.14.1 solved the 257-node grid at Re 25,
+100 and 400 for both wall closures below the `1e-7` limit. The six wall
+times were about 5–9 seconds and the process peaked at about 278 MB of
+working memory.
 
 ### Sparse ordering
 
@@ -222,6 +234,7 @@ Requests with no `method` use `pseudo-time` with a 60,000-step default budget. S
 `method` to `steady-newton` for a 50-iteration default budget. The
 `diagnostics.method` field identifies the solver. `pseudo_time` records
 the final grid's pseudo-time for that method and is null for Steady Newton.
+Requests for 257 nodes require `method: "steady-newton"`.
 Supply either
 `side_m` or an ASCII `dxf` string. For a file without declared drawing units,
 also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The response

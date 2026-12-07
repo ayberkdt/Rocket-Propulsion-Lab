@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=6" defer></script>
+    <script src="/cavity.js?v=7" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -28,7 +28,7 @@
           </label>
           <label>
             <span>Grid nodes per side</span>
-            <select name="nodes"><option>33</option><option selected>65</option><option>129</option></select>
+            <select name="nodes"><option>33</option><option selected>65</option><option>129</option><option value="257">257 (Steady Newton)</option></select>
           </label>
           <label>
             <span>Solver</span>
@@ -108,7 +108,7 @@
             <div class="table-wrap">
               <table class="comparison-table">
                 <caption>Center values by nodes per side</caption>
-                <thead><tr><th scope="col">Quantity</th><th scope="col">33</th><th scope="col">65</th><th scope="col">129</th></tr></thead>
+                <thead><tr id="cavity-grid-columns"><th scope="col">Quantity</th><th scope="col">33</th><th scope="col">65</th><th scope="col">129</th></tr></thead>
                 <tbody id="cavity-grid-samples"></tbody>
               </table>
             </div>

@@ -419,6 +419,35 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(await evaluate(() => document.getElementById("cavity-form").elements.dxf_units.value), "");
   });
 
+  await suite.test("fine cavity grid uses Steady Newton and the three finer levels", async () => {
+    await send("Page.navigate", { url: "about:blank" });
+    await P.open("/cavity.html", 390, 844);
+    const validity = await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.nodes.value = "257";
+      form.elements.method.value = "pseudo-time";
+      form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
+      return [form.elements.nodes.value, form.checkValidity(), form.elements.nodes.validationMessage];
+    });
+    assert.deepEqual(validity, ["257", false, "The 257-node grid requires Steady Newton."]);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.method.value = "steady-newton";
+      form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
+      form.elements.include_grid_study.click();
+      form.elements.include_pressure.click();
+      form.requestSubmit();
+    });
+    await P.until("!document.getElementById('cavity-results').hidden && !document.getElementById('cavity-grid-study').hidden", 85000);
+    const result = await evaluate(() => ({
+      width: document.getElementById("cavity-field").width,
+      pressureWidth: document.getElementById("cavity-pressure-field").width,
+      columns: [...document.querySelectorAll("#cavity-grid-columns th")].slice(1).map(th => th.textContent),
+      pageWidth: document.documentElement.scrollWidth,
+    }));
+    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pageWidth: 390 });
+  });
+
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {
     await open("genel-bakis", 390);
     await evaluate(() => window.scrollTo(0, 500));
