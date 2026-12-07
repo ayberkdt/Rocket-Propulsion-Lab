@@ -82,6 +82,29 @@ The comparison uses the same ten Ghia samples and a steady residual limit
 of `1e-8`. Jensen gives the closest match on the 33-node grid. Thom gives
 the closest match on the two finer grids and is the default.
 
+### Relative pressure
+
+Select **Reconstruct relative pressure** to recover pressure on the interior
+nodes of the solved square. The reference is the mean over those nodes. Values
+are scaled by density times lid speed squared, `ρ U²`. The map uses a
+symmetric color scale about zero.
+
+The recovery computes the two steady momentum gradients with the same
+centered velocity differences used for the cavity. It then fits pressure
+differences to trapezoidal integrals along the interior grid edges. The
+normal matrix is the grid graph Laplacian. A discrete cosine transform solves
+it with the constant mode set to zero. The gradient fit RMS measures how
+closely the recovered differences match the discrete momentum gradients.
+[Least-squares pressure reconstruction](https://meetings-archive.aps.org/dfd/2016/g31/3/)
+
+The analytical solid-body rotation test recovers its known quadratic
+pressure field to roundoff. In the Re 100 Thom cavity, the pressure at
+`(x/L, y/L) = (0.5, 0.75)` minus that at `(0.5, 0.25)` was
+`−0.07818`, `−0.08305` and `−0.08425` on the 33, 65 and 129 node
+grids. These pressure differences describe interior mesh sensitivity.
+The reconstruction covers interior nodes. The cavity's discontinuous lid
+corners affect nearby pressure values.
+
 ### Three-grid refinement study
 
 Select **Compare three grids** to solve the same cavity at 33, 65 and 129
@@ -207,6 +230,12 @@ diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
 With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
 VTK XML string. The API defaults to ASCII.
+Set `include_pressure` to `true` for the SciPy pressure reconstruction.
+The response includes the `pressure.interior` grid, the reference and the
+gradient fit RMS. An accompanying VTI contains
+`relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
+The mask identifies the interior nodes and marks zero-filled wall
+placeholders.
 Set `include_grid_study` to `true` to return the independent refinement study
 in `grid_study`. The optional study uses SciPy and can reuse the selected
 Steady Newton result when it already meets the study tolerance. The returned

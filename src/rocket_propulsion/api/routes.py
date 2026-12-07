@@ -3013,7 +3013,8 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "include_field",
-               "include_vti", "compress_vti", "include_grid_study", "method", "wall_closure"}
+               "include_vti", "compress_vti", "include_pressure", "include_grid_study", "method",
+               "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
@@ -3042,6 +3043,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
     compress_vti = _boolean(payload, "compress_vti", default=False)
+    include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
@@ -3083,8 +3085,18 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     }
     if include_field:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
+    pressure = None
+    if include_pressure:
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
+
+        pressure = reconstruct_cavity_pressure(result)
+        data["pressure"] = {
+            "interior": pressure.interior.tolist(),
+            "reference": "interior_mean_zero",
+            "gradient_fit_rms": pressure.gradient_fit_rms,
+        }
     if include_vti:
-        data["vti"] = cavity_vti(result, outline, compressed=compress_vti)
+        data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 

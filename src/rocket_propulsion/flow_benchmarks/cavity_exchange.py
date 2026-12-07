@@ -15,6 +15,7 @@ from rocket_propulsion.core.errors import InputError
 
 if TYPE_CHECKING:
     from .cavity import CavityResult
+    from .cavity_pressure import CavityPressure
 
 DXF_MAX_BYTES = 65_536
 _DXF_UNITS = {
@@ -402,7 +403,13 @@ def _vtk_zlib(raw: bytes) -> str:
     return (b64encode(header) + b64encode(b"".join(blocks))).decode("ascii")
 
 
-def cavity_vti(result: CavityResult, outline: CavityOutline, *, compressed: bool = False) -> str:
+def cavity_vti(
+    result: CavityResult,
+    outline: CavityOutline,
+    *,
+    compressed: bool = False,
+    pressure: CavityPressure | None = None,
+) -> str:
     """Write VTK ImageData in meters with optional inline zlib compression."""
     import numpy as np
 
@@ -432,12 +439,24 @@ def cavity_vti(result: CavityResult, outline: CavityOutline, *, compressed: bool
     velocity[:, 1] = sine * u + cosine * v
     mask = np.ones((n, n), dtype=np.uint8)
     mask[np.ix_([0, n - 1], [0, n - 1])] = 0
-    for name, field, vtk_type, components in (
+    fields = [
         ("velocity_over_lid_speed", velocity, "Float64", 3),
         ("streamfunction_over_side_lid_speed", result.streamfunction, "Float64", 1),
         ("vorticity_times_side_over_lid_speed", result.vorticity, "Float64", 1),
         ("vorticity_defined", mask, "UInt8", 1),
-    ):
+    ]
+    if pressure is not None:
+        values = np.zeros((n, n), dtype="<f8")
+        values[1:-1, 1:-1] = pressure.interior
+        defined = np.zeros((n, n), dtype=np.uint8)
+        defined[1:-1, 1:-1] = 1
+        fields.extend(
+            (
+                ("relative_pressure_over_density_lid_speed_squared", values, "Float64", 1),
+                ("pressure_defined", defined, "UInt8", 1),
+            )
+        )
+    for name, field, vtk_type, components in fields:
         element = SubElement(
             data, "DataArray", type=vtk_type, Name=name, format="binary" if compressed else "ascii"
         )

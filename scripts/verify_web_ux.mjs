@@ -355,7 +355,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     });
     assert.deepEqual(vtkDownload, ["square-cavity.vti", "vtkZLibDataCompressor", "binary"]);
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
-    await evaluate(() => document.getElementById("cavity-form").elements.include_grid_study.click());
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.include_grid_study.click();
+      form.elements.include_pressure.click();
+    });
     await upload(square);
     await P.until(`!document.getElementById('cavity-grid-study').hidden &&
       !document.getElementById('cavity-results').hidden`);
@@ -364,13 +368,19 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       rows: document.querySelectorAll("#cavity-grid-samples tr").length,
       fieldWidth: document.getElementById("cavity-field").width,
       pageWidth: document.documentElement.scrollWidth,
+      pressureVisible: !document.getElementById("cavity-pressure").hidden,
+      pressureWidth: document.getElementById("cavity-pressure-field").width,
+      pressureRange: document.getElementById("cavity-pressure-range").textContent,
     }));
     assert.match(study.estimates, /0\.276%/);
     assert.match(study.estimates, /0\.314%/);
     assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [3, 33, 390]);
+    assert.deepEqual([study.pressureVisible, study.pressureWidth], [true, 31]);
+    assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.include_grid_study.click();
+      form.elements.include_pressure.click();
       form.elements.method.value = "pseudo-time";
       form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
       form.elements.wall_closure.value = "jensen";

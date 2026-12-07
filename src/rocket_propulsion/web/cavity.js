@@ -38,25 +38,39 @@ form.addEventListener("change", (event) => {
   }
 });
 
-function drawField(velocity) {
-  const { u, v } = velocity;
-  const n = u.length;
-  const canvas = document.getElementById("cavity-field");
+function drawField(id, n, intensity) {
+  const canvas = document.getElementById(id);
   canvas.width = canvas.height = n;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("The browser could not display the field.");
   const pixels = context.createImageData(n, n);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
-      const speed = Math.min(1, Math.hypot(u[j][i], v[j][i]));
+      const value = intensity(i, j);
+      const magnitude = Math.min(1, Math.abs(value));
+      const negative = value < 0;
       const index = 4 * ((n - j - 1) * n + i);
-      pixels.data[index] = 20 + 231 * speed;
-      pixels.data[index + 1] = 27 + 188 * speed;
-      pixels.data[index + 2] = 44 + 104 * speed;
+      pixels.data[index] = 20 + (negative ? 49 : 231) * magnitude;
+      pixels.data[index + 1] = 27 + (negative ? 135 : 188) * magnitude;
+      pixels.data[index + 2] = 44 + (negative ? 202 : 104) * magnitude;
       pixels.data[index + 3] = 255;
     }
   }
   context.putImageData(pixels, 0, 0);
+}
+
+function renderPressure(pressure) {
+  const panel = document.getElementById("cavity-pressure");
+  panel.hidden = !pressure;
+  if (!pressure) return;
+  const values = pressure.interior.flat();
+  const low = Math.min(...values), high = Math.max(...values);
+  const scale = Math.max(Math.abs(low), Math.abs(high)) || 1;
+  drawField("cavity-pressure-field", pressure.interior.length, (i, j) =>
+    pressure.interior[j][i] / scale);
+  document.getElementById("cavity-pressure-range").textContent =
+    `${low.toPrecision(4)} to ${high.toPrecision(4)}`;
+  document.getElementById("cavity-pressure-fit").textContent = pressure.gradient_fit_rms.toExponential(2);
 }
 
 function renderGridStudy(study) {
@@ -107,7 +121,9 @@ function renderGridStudy(study) {
 }
 
 function renderResult(data) {
-  drawField(data.velocity_over_lid_speed);
+  const { u, v } = data.velocity_over_lid_speed;
+  drawField("cavity-field", u.length, (i, j) => Math.hypot(u[j][i], v[j][i]));
+  renderPressure(data.pressure);
   const { side_m: side, rotation_deg: rotation } = data.outline_m;
   const wall = data.case.wall_closure === "jensen" ? "Jensen" : "Thom";
   const orientation = rotation ? ` Drawing rotation: ${rotation.toFixed(2)}°. VTK uses drawing coordinates.` : "";
@@ -156,6 +172,7 @@ form.addEventListener("submit", async (event) => {
       include_field: true,
       include_vti: true,
       compress_vti: true,
+      include_pressure: form.elements.include_pressure.checked,
       include_grid_study: includeGridStudy,
     };
     const file = drawing.files[0];

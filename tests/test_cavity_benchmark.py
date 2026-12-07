@@ -476,11 +476,91 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("vti", compact)
         self.assertNotIn("grid_study", compact)
+        self.assertNotIn("pressure", compact)
         self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")
 
 
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
+    def test_pressure_reconstruction_recovers_solid_body_rotation(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import (
+            _fit_pressure,
+            _momentum_gradient,
+        )
+
+        for nodes in (33, 65, 129):
+            with self.subTest(nodes=nodes):
+                coordinate = np.linspace(0, 1, nodes) - 0.5
+                x, y = np.meshgrid(coordinate, coordinate)
+                gx, gy = _momentum_gradient(CavityCase(nodes=nodes), -0.5 * y, 0.5 * x)
+                expected = 0.125 * (x[1:-1, 1:-1] ** 2 + y[1:-1, 1:-1] ** 2)
+                expected -= np.mean(expected)
+                result = _fit_pressure(gx, gy, 1 / (nodes - 1))
+                np.testing.assert_allclose(result.interior, expected, rtol=0, atol=1e-14)
+                self.assertLess(result.gradient_fit_rms, 1e-14)
+                self.assertFalse(result.interior.flags.writeable)
+
+    def test_pressure_fit_matches_an_independent_least_squares_solve(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import _fit_pressure
+
+        y, x = np.mgrid[0:3, 0:3]
+        recovered = _fit_pressure(-y.astype(float), x.astype(float), 1)
+        matrix, targets = [], []
+        for row in range(3):
+            for col in range(3):
+                start = row * 3 + col
+                if col < 2:
+                    edge = np.zeros(9)
+                    edge[start + 1], edge[start] = 1, -1
+                    matrix.append(edge)
+                    targets.append(-row)
+                if row < 2:
+                    edge = np.zeros(9)
+                    edge[start + 3], edge[start] = 1, -1
+                    matrix.append(edge)
+                    targets.append(col)
+        expected = np.linalg.lstsq(matrix, targets, rcond=None)[0].reshape(3, 3)
+        np.testing.assert_allclose(recovered.interior, expected, rtol=0, atol=1e-14)
+        self.assertGreater(recovered.gradient_fit_rms, 0)
+
+    def test_pressure_api_and_vtk_agree_on_interior_values_and_wall_mask(self):
+        import numpy as np
+
+        data = dispatch_calculation(
+            ROUTE,
+            {
+                "nodes": 33,
+                "method": "steady-newton",
+                "tolerance": 1e-8,
+                "include_pressure": True,
+                "include_vti": True,
+            },
+        )
+        pressure = data["pressure"]
+        self.assertEqual(pressure["reference"], "interior_mean_zero")
+        interior = np.asarray(pressure["interior"])
+        self.assertEqual(interior.shape, (31, 31))
+        self.assertAlmostEqual(float(interior.mean()), 0, places=14)
+        self.assertAlmostEqual(interior[23, 15] - interior[7, 15], -0.0781835255, places=8)
+        root = ElementTree.fromstring(data["vti"])
+        arrays = {item.attrib["Name"]: item for item in root.findall(".//DataArray")}
+        values = np.fromstring(
+            arrays["relative_pressure_over_density_lid_speed_squared"].text, sep=" "
+        ).reshape(33, 33)
+        mask = np.fromstring(arrays["pressure_defined"].text, sep=" ", dtype=np.uint8).reshape(
+            33, 33
+        )
+        np.testing.assert_array_equal(values[1:-1, 1:-1], interior)
+        self.assertEqual(int(mask.sum()), 31 * 31)
+        np.testing.assert_array_equal(mask[1:-1, 1:-1], 1)
+        np.testing.assert_array_equal(values[mask == 0], 0)
+        json.dumps(data, allow_nan=False)
+
     def test_three_grid_estimate_for_quadratic_and_unresolved_trends(self):
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import _estimate
 
