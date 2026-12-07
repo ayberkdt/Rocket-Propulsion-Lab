@@ -174,13 +174,21 @@ use drawing axes.
 - **DXF** exports the closed 2D outline in meters for a CAD application. [LWPOLYLINE reference](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)
 - **VTK ImageData** (`.vti`) exports coordinates in meters, normalized velocity,
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
-  direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html)
+  direction matrix supported by VTK 9 and later. The workbench downloads
+  lossless zlib-compressed VTI. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html) ·
+  [VTK binary XML writer](https://vtk.org/doc/nightly/release/9.5/html/classvtkXMLWriterBase.html)
 
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
 The exported closed LWPOLYLINE retained the original corners in meters and
 passed the ezdxf audit. VTK 9.5.2 read all 1,089 points and velocity vectors of
 the translated, rotated 33-by-33 case in the expected drawing coordinates.
+
+VTK 9.5.2 also read identical point coordinates and all four point-data
+arrays from the ASCII and compressed exports at 33, 65 and 129 nodes per
+side. In a local test on a rotated 129-by-129 Re 100 field, compression
+reduced the VTI from 1,452,431 to 664,726 bytes. The median serialization
+time over ten runs per format fell from 266 ms to 43 ms.
 
 ## HTTP API
 
@@ -197,6 +205,8 @@ also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The response
 always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
+With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
+VTK XML string. The API defaults to ASCII.
 Set `include_grid_study` to `true` to return the independent refinement study
 in `grid_study`. The optional study uses SciPy and can reuse the selected
 Steady Newton result when it already meets the study tolerance. The returned

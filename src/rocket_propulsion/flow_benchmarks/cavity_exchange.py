@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from base64 import b64encode
 from dataclasses import dataclass
 from itertools import pairwise
 from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
+from struct import pack
 from typing import TYPE_CHECKING
 from xml.etree.ElementTree import Element, SubElement, tostring
+from zlib import compress
 
 from rocket_propulsion.core.errors import InputError
 
@@ -387,10 +390,27 @@ def cavity_dxf(outline: CavityOutline) -> str:
     return "".join(f"{code}\n{value}\n" for code, value in pairs)
 
 
-def cavity_vti(result: CavityResult, outline: CavityOutline) -> str:
-    """Write a VTK ImageData XY plane with coordinates in meters and scaled fields."""
+def _vtk_zlib(raw: bytes) -> str:
+    block_size = 32_768
+    blocks = [
+        compress(raw[start : start + block_size], level=1)
+        for start in range(0, len(raw), block_size)
+    ]
+    words = (len(blocks), block_size, len(raw) % block_size, *(len(block) for block in blocks))
+    header = pack(f"<{len(words)}I", *words)
+    # VTK encodes the compression header and the concatenated blocks separately.
+    return (b64encode(header) + b64encode(b"".join(blocks))).decode("ascii")
+
+
+def cavity_vti(result: CavityResult, outline: CavityOutline, *, compressed: bool = False) -> str:
+    """Write VTK ImageData in meters with optional inline zlib compression."""
+    import numpy as np
+
     n = result.case.nodes
     root = Element("VTKFile", type="ImageData", version="0.1", byte_order="LittleEndian")
+    if compressed:
+        root.set("header_type", "UInt32")
+        root.set("compressor", "vtkZLibDataCompressor")
     extent = f"0 {n - 1} 0 {n - 1} 0 0"
     step = format(outline.side_m / (n - 1), ".17g")
     x, y = outline.grid_origin_m
@@ -406,27 +426,26 @@ def cavity_vti(result: CavityResult, outline: CavityOutline) -> str:
         image.set("Direction", f"{cosine:.17g} {-sine:.17g} 0 {sine:.17g} {cosine:.17g} 0 0 0 1")
     piece = SubElement(image, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
-    SubElement(
-        data,
-        "DataArray",
-        type="Float64",
-        Name="velocity_over_lid_speed",
-        NumberOfComponents="3",
-        format="ascii",
-    ).text = " ".join(
-        f"{cosine * u - sine * v:.17g} {sine * u + cosine * v:.17g} 0"
-        for u, v in zip(result.u.flat, result.v.flat)
-    )
-    for name, field in (
-        ("streamfunction_over_side_lid_speed", result.streamfunction),
-        ("vorticity_times_side_over_lid_speed", result.vorticity),
+    velocity = np.zeros((n * n, 3), dtype="<f8")
+    u, v = result.u.ravel(), result.v.ravel()
+    velocity[:, 0] = cosine * u - sine * v
+    velocity[:, 1] = sine * u + cosine * v
+    mask = np.ones((n, n), dtype=np.uint8)
+    mask[np.ix_([0, n - 1], [0, n - 1])] = 0
+    for name, field, vtk_type, components in (
+        ("velocity_over_lid_speed", velocity, "Float64", 3),
+        ("streamfunction_over_side_lid_speed", result.streamfunction, "Float64", 1),
+        ("vorticity_times_side_over_lid_speed", result.vorticity, "Float64", 1),
+        ("vorticity_defined", mask, "UInt8", 1),
     ):
-        SubElement(data, "DataArray", type="Float64", Name=name, format="ascii").text = " ".join(
-            format(value, ".17g") for value in field.flat
+        element = SubElement(
+            data, "DataArray", type=vtk_type, Name=name, format="binary" if compressed else "ascii"
         )
-    SubElement(
-        data, "DataArray", type="UInt8", Name="vorticity_defined", format="ascii"
-    ).text = " ".join(
-        "0" if i in (0, n - 1) and j in (0, n - 1) else "1" for j in range(n) for i in range(n)
-    )
+        if components > 1:
+            element.set("NumberOfComponents", str(components))
+        if compressed:
+            dtype = "u1" if vtk_type == "UInt8" else "<f8"
+            element.text = _vtk_zlib(field.astype(dtype, copy=False).tobytes())
+        else:
+            element.text = " ".join(format(value, ".17g") for value in field.flat)
     return tostring(root, encoding="unicode", xml_declaration=True)

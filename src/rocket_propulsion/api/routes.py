@@ -3013,7 +3013,7 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "include_field",
-               "include_vti", "include_grid_study", "method", "wall_closure"}
+               "include_vti", "compress_vti", "include_grid_study", "method", "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
@@ -3041,6 +3041,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
+    compress_vti = _boolean(payload, "compress_vti", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
@@ -3083,7 +3084,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     if include_field:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
     if include_vti:
-        data["vti"] = cavity_vti(result, outline)
+        data["vti"] = cavity_vti(result, outline, compressed=compress_vti)
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 

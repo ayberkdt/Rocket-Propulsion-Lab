@@ -337,6 +337,23 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    const vtkDownload = await evaluate(async () => {
+      const savedCreate = URL.createObjectURL;
+      const savedClick = HTMLAnchorElement.prototype.click;
+      let blob, filename;
+      try {
+        URL.createObjectURL = (file) => { blob = file; return savedCreate.call(URL, file); };
+        HTMLAnchorElement.prototype.click = function () { filename = this.download; };
+        document.querySelector('#cavity-results [data-export="vti"]').click();
+        const xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
+        return [filename, xml.documentElement.getAttribute("compressor"),
+          xml.querySelector("DataArray").getAttribute("format")];
+      } finally {
+        URL.createObjectURL = savedCreate;
+        HTMLAnchorElement.prototype.click = savedClick;
+      }
+    });
+    assert.deepEqual(vtkDownload, ["square-cavity.vti", "vtkZLibDataCompressor", "binary"]);
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await evaluate(() => document.getElementById("cavity-form").elements.include_grid_study.click());
     await upload(square);

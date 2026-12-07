@@ -155,6 +155,7 @@ form.addEventListener("submit", async (event) => {
       wall_closure: form.elements.wall_closure.value,
       include_field: true,
       include_vti: true,
+      compress_vti: true,
       include_grid_study: includeGridStudy,
     };
     const file = drawing.files[0];

@@ -3,10 +3,13 @@
 import importlib.util
 import json
 import unittest
+from base64 import b64decode
 from itertools import permutations, product
 from math import atan2, degrees
+from struct import unpack
 from unittest.mock import patch
 from xml.etree import ElementTree
+from zlib import decompress
 
 from rocket_propulsion.api.routes import calculation_metadata, dispatch_calculation
 from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableError, InputError
@@ -405,6 +408,45 @@ class CavityVerificationTests(unittest.TestCase):
         for actual, expected in zip(velocity[middle_of_lid : middle_of_lid + 3], (0.8, 0.6, 0)):
             self.assertAlmostEqual(actual, expected)
 
+    def test_compressed_vti_preserves_all_field_values_and_coordinates(self):
+        import numpy as np
+
+        outline = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        ascii_vti = cavity_vti(self.fine, outline)
+        binary_vti = cavity_vti(self.fine, outline, compressed=True)
+        ascii_root = ElementTree.fromstring(ascii_vti)
+        binary_root = ElementTree.fromstring(binary_vti)
+        self.assertEqual(binary_root.attrib["compressor"], "vtkZLibDataCompressor")
+        self.assertEqual(binary_root.attrib["header_type"], "UInt32")
+        self.assertEqual(ascii_root.find("ImageData").attrib, binary_root.find("ImageData").attrib)
+        self.assertLess(len(binary_vti), len(ascii_vti))
+
+        arrays = zip(
+            ascii_root.findall(".//DataArray"), binary_root.findall(".//DataArray"), strict=True
+        )
+        for plain, packed in arrays:
+            with self.subTest(name=plain.attrib["Name"]):
+                self.assertEqual(packed.attrib["format"], "binary")
+                self.assertEqual(packed.attrib["Name"], plain.attrib["Name"])
+                self.assertEqual(packed.attrib["type"], plain.attrib["type"])
+                self.assertEqual(packed.get("NumberOfComponents"), plain.get("NumberOfComponents"))
+                encoded = packed.text
+                count, block_size, last_size = unpack("<3I", b64decode(encoded[:16]))
+                header_end = ((4 * (3 + count) + 2) // 3) * 4
+                lengths = unpack(f"<{3 + count}I", b64decode(encoded[:header_end]))[3:]
+                payload = b64decode(encoded[header_end:])
+                blocks = []
+                offset = 0
+                for size in lengths:
+                    blocks.append(decompress(payload[offset : offset + size]))
+                    offset += size
+                self.assertEqual(offset, len(payload))
+                self.assertEqual([len(block) for block in blocks[:-1]], [block_size] * (count - 1))
+                self.assertEqual(len(blocks[-1]), last_size or block_size)
+                dtype = "u1" if plain.attrib["type"] == "UInt8" else "<f8"
+                expected = np.asarray(plain.text.split(), dtype=dtype)
+                self.assertEqual(b"".join(blocks), expected.tobytes())
+
     def test_real_api_includes_only_requested_fields_and_matches_imported_outline(self):
         outline = CavityOutline(1.25, -0.5, 0.125)
         corners = [(1250, -500), (1375, -500), (1375, -375), (1250, -375)]
@@ -416,11 +458,13 @@ class CavityVerificationTests(unittest.TestCase):
                 "dxf_units": "mm",
                 "include_field": True,
                 "include_vti": True,
+                "compress_vti": True,
             },
         )
         self.assertEqual(len(result["velocity_over_lid_speed"]["u"]), 33)
         self.assertEqual(read_cavity_dxf(result["dxf"]), outline)
         self.assertIn("ImageData", result["vti"])
+        self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
