@@ -365,7 +365,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
-    assert.deepEqual(solved.slice(2), [33, 2, 390]);
+    assert.deepEqual(solved.slice(2), [33, 3, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "400";
@@ -373,7 +373,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       form.requestSubmit();
     });
     await P.until("!document.getElementById('cavity-results').hidden && document.getElementById('cavity-reference').textContent === 'u 0.0569 · v 0.0827'");
-    const vtkDownload = (extension) => evaluate(async (extension) => {
+    const inspectDownload = (extension) => evaluate(async (extension) => {
       const savedCreate = URL.createObjectURL;
       const savedClick = HTMLAnchorElement.prototype.click;
       let blob, filename;
@@ -381,7 +381,9 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         URL.createObjectURL = (file) => { blob = file; return savedCreate.call(URL, file); };
         HTMLAnchorElement.prototype.click = function () { filename = this.download; };
         document.querySelector(`#cavity-results [data-export="${extension}"]`).click();
-        const xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
+        const contents = await blob.text();
+        if (extension === "step") return { filename, type: blob.type, contents };
+        const xml = new DOMParser().parseFromString(contents, "application/xml");
         return {
           filename,
           type: xml.documentElement.getAttribute("type"),
@@ -397,7 +399,12 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         HTMLAnchorElement.prototype.click = savedClick;
       }
     }, extension);
-    assert.deepEqual(await vtkDownload("vti"), {
+    const step = await inspectDownload("step");
+    assert.equal(step.filename, "square-cavity.step");
+    assert.equal(step.type, "model/step");
+    assert.match(step.contents, /^ISO-10303-21;\n/);
+    assert.match(step.contents, /EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION/);
+    assert.deepEqual(await inspectDownload("vti"), {
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
     });
@@ -440,7 +447,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(study.pressureNote, /Pressure at \(0\.5, 0\.75\) minus pressure at \(0\.5, 0\.25\)/);
     assert.deepEqual([study.pressureVisible, study.pressureWidth], [true, 31]);
     assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
-    assert.deepEqual(await vtkDownload("vts"), {
+    assert.deepEqual(await inspectDownload("vts"), {
       filename: "square-cavity.vts", type: "StructuredGrid", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: "3", pressureMask: true, reynolds: 100, lidTuples: "2",
     });

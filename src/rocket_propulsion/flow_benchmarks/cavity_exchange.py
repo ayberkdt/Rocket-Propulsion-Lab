@@ -1,9 +1,10 @@
-"""DXF outline exchange and VTK field export for the square cavity benchmark."""
+"""CAD outline exchange and VTK field export for the square cavity benchmark."""
 
 from __future__ import annotations
 
 from base64 import b64encode
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from itertools import pairwise
 from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from struct import pack
@@ -439,6 +440,87 @@ def cavity_dxf(outline: CavityOutline) -> str:
         pairs.extend(((10, format(px, ".17g")), (20, format(py, ".17g"))))
     pairs.extend(((0, "ENDSEC"), (0, "EOF")))
     return "".join(f"{code}\n{value}\n" for code, value in pairs)
+
+
+def cavity_step(outline: CavityOutline) -> str:
+    """Write a closed AP214 edge-based wireframe in drawing coordinates (millimeters)."""
+    records: list[str] = []
+
+    def record(entity: str) -> str:
+        reference = f"#{len(records) + 1}"
+        records.append(f"{reference}={entity};")
+        return reference
+
+    points = tuple((x * 1000, y * 1000) for x, y in outline.corners_m)
+    coordinates = [record(f"CARTESIAN_POINT('',({x:.16E},{y:.16E},0.))") for x, y in points]
+    vertices = [record(f"VERTEX_POINT('',{point})") for point in coordinates]
+    edges = []
+    for start, end in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        x, y = points[start]
+        next_x, next_y = points[end]
+        dx, dy = next_x - x, next_y - y
+        length = hypot(dx, dy)
+        direction = record(f"DIRECTION('',({dx / length:.16E},{dy / length:.16E},0.))")
+        vector = record(f"VECTOR('',{direction},1.)")
+        line = record(f"LINE('',{coordinates[start]},{vector})")
+        edges.append(record(f"EDGE_CURVE('',{vertices[start]},{vertices[end]},{line},.T.)"))
+    connected_edges = record(f"CONNECTED_EDGE_SET('',({','.join(edges)}))")
+    wire = record(f"EDGE_BASED_WIREFRAME_MODEL('',({connected_edges}))")
+
+    origin = record("CARTESIAN_POINT('',(0.,0.,0.))")
+    z_axis = record("DIRECTION('',(0.,0.,1.))")
+    x_axis = record("DIRECTION('',(1.,0.,0.))")
+    placement = record(f"AXIS2_PLACEMENT_3D('',{origin},{z_axis},{x_axis})")
+    millimeter = record("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))")
+    radian = record("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))")
+    steradian = record("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())")
+    accuracy = record(
+        f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),{millimeter},"
+        "'distance_accuracy_value','')"
+    )
+    context = record(
+        "(GEOMETRIC_REPRESENTATION_CONTEXT(3) "
+        f"GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({accuracy})) "
+        f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({millimeter},{radian},{steradian})) "
+        "REPRESENTATION_CONTEXT('',''))"
+    )
+    representation = record(
+        f"EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION('',({placement},{wire}),{context})"
+    )
+
+    application = record(
+        "APPLICATION_CONTEXT('core data for automotive mechanical design processes')"
+    )
+    record(
+        f"APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,{application})"
+    )
+    product_context = record(f"PRODUCT_CONTEXT('',{application},'mechanical')")
+    product = record(f"PRODUCT('square-cavity','Square cavity','',({product_context}))")
+    formation = record(f"PRODUCT_DEFINITION_FORMATION('','',{product})")
+    definition_context = record(
+        f"PRODUCT_DEFINITION_CONTEXT('part definition',{application},'design')"
+    )
+    definition = record(f"PRODUCT_DEFINITION('design','',{formation},{definition_context})")
+    shape = record(f"PRODUCT_DEFINITION_SHAPE('','',{definition})")
+    record(f"SHAPE_DEFINITION_REPRESENTATION({shape},{representation})")
+    record(f"PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,({product}))")
+
+    timestamp = datetime.now(UTC).isoformat(timespec="seconds")
+    return "\n".join(
+        (
+            "ISO-10303-21;",
+            "HEADER;",
+            "FILE_DESCRIPTION(('Square cavity outline'),'2;1');",
+            f"FILE_NAME('square-cavity.step','{timestamp}',(''),(''),'','Rocket Propulsion Lab','');",
+            "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",
+            "ENDSEC;",
+            "DATA;",
+            *records,
+            "ENDSEC;",
+            "END-ISO-10303-21;",
+            "",
+        )
+    )
 
 
 def _vtk_zlib(raw: bytes) -> str:

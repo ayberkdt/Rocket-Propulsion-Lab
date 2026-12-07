@@ -213,6 +213,7 @@ form.addEventListener("submit", async (event) => {
       nodes: Number(form.elements.nodes.value),
       method,
       wall_closure: form.elements.wall_closure.value,
+      include_step: true,
       include_field: true,
       [`include_${fieldFormat}`]: true,
       [`compress_${fieldFormat}`]: true,
@@ -252,13 +253,19 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+const downloadTypes = new Map([
+  ["dxf", "application/dxf"],
+  ["step", "model/step"],
+  ["vti", "application/xml"],
+  ["vts", "application/xml"],
+]);
+
 results.addEventListener("click", (event) => {
   const format = event.target.closest("[data-export]")?.dataset.export;
-  if ((format !== "dxf" && format !== "vti" && format !== "vts") || !current?.[format]) return;
+  const type = downloadTypes.get(format);
+  if (!type || !current?.[format]) return;
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([current[format]], {
-    type: format === "dxf" ? "application/dxf" : "application/xml",
-  }));
+  link.href = URL.createObjectURL(new Blob([current[format]], { type }));
   link.download = `square-cavity.${format}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 0);

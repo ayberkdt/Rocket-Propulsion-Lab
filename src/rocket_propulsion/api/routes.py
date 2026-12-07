@@ -3011,10 +3011,27 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 
 
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
-    """Solve the isolated square cavity reference case and optionally export its field."""
-    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "dxf_layer", "include_field",
-               "include_vti", "compress_vti", "include_vts", "compress_vts", "include_pressure",
-               "include_grid_study", "method", "wall_closure"}
+    """Solve the isolated square cavity reference case and export its outline and field."""
+    allowed = {
+        "reynolds",
+        "nodes",
+        "tolerance",
+        "max_steps",
+        "side_m",
+        "dxf",
+        "dxf_units",
+        "dxf_layer",
+        "include_step",
+        "include_field",
+        "include_vti",
+        "compress_vti",
+        "include_vts",
+        "compress_vts",
+        "include_pressure",
+        "include_grid_study",
+        "method",
+        "wall_closure",
+    }
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
@@ -3027,6 +3044,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
         cavity_dxf,
+        cavity_step,
         cavity_vti,
         cavity_vts,
         read_cavity_dxf,
@@ -3044,6 +3062,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         outline = read_cavity_dxf(payload["dxf"], units=units, layer=layer)
     else:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
+    include_step = _boolean(payload, "include_step", default=False)
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
     compress_vti = _boolean(payload, "compress_vti", default=False)
@@ -3092,6 +3111,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "ghia_centerline_comparison": ghia_centerline_comparison(result),
         "dxf": cavity_dxf(outline),
     }
+    if include_step:
+        data["step"] = cavity_step(outline)
     if include_field:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
     pressure = None

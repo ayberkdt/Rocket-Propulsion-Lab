@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 import unittest
 from base64 import b64decode
 from itertools import permutations, product
@@ -519,6 +520,7 @@ class CavityVerificationTests(unittest.TestCase):
                 "nodes": 33,
                 "dxf": _legacy_square_drawing(corners),
                 "dxf_units": "mm",
+                "include_step": True,
                 "include_field": True,
                 "include_vti": True,
                 "compress_vti": True,
@@ -526,6 +528,13 @@ class CavityVerificationTests(unittest.TestCase):
         )
         self.assertEqual(len(result["velocity_over_lid_speed"]["u"]), 33)
         self.assertEqual(read_cavity_dxf(result["dxf"]), outline)
+        step = result["step"]
+        self.assertTrue(step.isascii())
+        self.assertIn("SI_UNIT(.MILLI.,.METRE.)", step)
+        self.assertEqual(step.count("=EDGE_CURVE("), 4)
+        self.assertIn("EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION", step)
+        step_points = re.findall(r"CARTESIAN_POINT\('',\(([^,]+),([^,]+),0\.\)\)", step)
+        self.assertEqual({(float(x), float(y)) for x, y in step_points}, {*corners, (0, 0)})
         self.assertIn("ImageData", result["vti"])
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertNotIn("vts", result)
@@ -542,6 +551,7 @@ class CavityVerificationTests(unittest.TestCase):
         ):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
+        self.assertNotIn("step", compact)
         self.assertNotIn("vti", compact)
         self.assertNotIn("vts", compact)
         self.assertNotIn("grid_study", compact)
