@@ -123,6 +123,21 @@ Python 3.12 run with NumPy 2.2.6 and SciPy 1.14.1 gave median times of
 Both took 4,557 updates at a residual limit of `1e-5`. The maximum
 velocity difference was about `2.7e-15` in lid-speed units.
 
+### Stencil arithmetic and pseudo-time stepping
+
+The solver scales its centered differences and assembles the momentum
+transport terms in arrays already allocated for the stencil. The pseudo-time
+integrator measures the maximum advective speed once per step and uses the
+resulting step size for all three Runge–Kutta stages. The stage test checks
+every update against the explicit three-stage formula with the diffusive
+and advective step limits.
+
+In three paired local runs with NumPy 2.2.6 and SciPy 1.14.1, the full Re 100
+Thom solve at 65 nodes took a median of 12.17 s before this change and
+12.06 s after it. Both versions converged in 4,557 steps with identical fields
+and diagnostics. At Re 1000 with Jensen and 129 nodes, a fixed 400-step
+run took 2.77 s before and 2.53 s after, with an identical final residual.
+
 ### Wall vorticity
 
 The **Wall vorticity** control selects Thom or Jensen. Thom uses the first
@@ -159,13 +174,26 @@ The recovery computes the two steady momentum gradients with the same
 centered velocity differences used for the cavity. It then fits pressure
 differences to trapezoidal integrals along the interior grid edges. The
 normal matrix is the grid graph Laplacian. A discrete cosine transform solves
-it with the constant mode set to zero. The gradient fit RMS measures how
-closely the recovered differences match the discrete momentum gradients.
+it with the constant mode set to zero. Its read-only spectrum is reused
+between pressure recoveries at the same grid size. On an existing 257-node
+field, the median for 180 paired recoveries went from 18.63 ms to 18.11 ms.
+Pressure and the gradient fit RMS were identical on all four grid sizes.
+The gradient fit RMS measures how closely the recovered differences match
+the discrete momentum gradients.
 [Least-squares pressure reconstruction](https://meetings-archive.aps.org/dfd/2016/g31/3/)
 
 The analytical solid-body rotation test recovers its known quadratic
 pressure field to roundoff. The reconstruction covers interior nodes.
 The cavity's discontinuous lid corners affect nearby pressure values.
+
+At Re 1000 on the 257-node grid, 15 interior pressure values on each
+centerline were checked against Botella and Peyret's spectral solution
+with both pressure references shifted to zero at the cavity center.
+Horizontal reference positions were mirrored to match the right-moving lid.
+The vertical and horizontal RMS errors were `8.77e-4` and `9.06e-4` for Thom,
+and `7.84e-4` and `7.75e-4` for Jensen, in units of `ρU²`. The largest
+sample error across the two closures was `1.51e-3`.
+[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=7)
 
 ### Three-grid refinement study
 

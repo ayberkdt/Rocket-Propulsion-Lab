@@ -395,6 +395,47 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertLessEqual(result.diagnostics.vorticity_residual_inf, case.tolerance)
         self.assertLess(result.diagnostics.poisson_residual_inf, 2e-11)
 
+    def test_pseudo_time_matches_the_three_stage_update_at_both_step_limits(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import (
+            CavityCase,
+            _CavityOperator,
+            _iterate,
+            _numpy_poisson,
+        )
+
+        coordinates = np.linspace(0.0, 1.0, 33)[1:-1]
+        initial = np.outer(np.sin(np.pi * coordinates), np.sin(2 * np.pi * coordinates))
+        initial.setflags(write=False)
+        for reynolds in (25, 1000):
+            with self.subTest(reynolds=reynolds):
+                case = CavityCase(reynolds=reynolds, nodes=33, max_steps=3, wall_closure="jensen")
+                operator = _CavityOperator(case)
+                expected = [initial]
+                viscous_limit = 0.20 * reynolds * operator.h**2
+                for _ in range(case.max_steps):
+                    interior = expected[-1]
+                    residual, u, v = operator.rhs(interior)
+                    speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
+                    dt = min(viscous_limit, 0.55 * operator.h / speed)
+                    first = interior + dt * residual
+                    second = 0.75 * interior + 0.25 * (first + dt * operator.rhs(first)[0])
+                    updated = (interior + 2.0 * (second + dt * operator.rhs(second)[0])) / 3.0
+                    expected.extend((first, second, updated))
+
+                actual = []
+
+                def record_poisson(vorticity, multiplier, history=actual):
+                    history.append(vorticity.copy())
+                    return _numpy_poisson(vorticity, multiplier)
+
+                with self.assertRaises(ConvergenceError):
+                    _iterate(case, initial, poisson_solver=record_poisson)
+                self.assertEqual(len(actual), len(expected))
+                for stage, reference in zip(actual, expected, strict=True):
+                    np.testing.assert_array_equal(stage, reference)
+
     @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
     def test_poisson_backends_recover_a_discrete_sine_field(self):
         import numpy as np
@@ -850,6 +891,10 @@ class SteadyCavityTests(unittest.TestCase):
         expected = np.linalg.lstsq(matrix, targets, rcond=None)[0].reshape(3, 3)
         np.testing.assert_allclose(recovered.interior, expected, rtol=0, atol=1e-14)
         self.assertGreater(recovered.gradient_fit_rms, 0)
+        previous = recovered.interior.copy()
+        doubled = _fit_pressure(-2.0 * y, 2.0 * x, 1)
+        np.testing.assert_allclose(doubled.interior, 2 * expected, rtol=0, atol=2e-14)
+        np.testing.assert_array_equal(recovered.interior, previous)
 
     def test_pressure_api_and_vtk_agree_on_interior_values_and_wall_mask(self):
         import numpy as np

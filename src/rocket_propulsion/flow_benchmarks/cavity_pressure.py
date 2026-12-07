@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib import import_module
 from typing import cast
 
@@ -10,7 +11,7 @@ import numpy as np
 
 from rocket_propulsion.core.errors import FeatureUnavailableError
 
-from .cavity import CavityCase, CavityResult, FloatGrid, _CavityOperator
+from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid, _CavityOperator
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,15 @@ def _momentum_gradient(case: CavityCase, u: FloatGrid, v: FloatGrid) -> tuple[Fl
     )
 
 
+@lru_cache(maxsize=len(GRID_NODES))
+def _graph_laplacian_spectrum(nodes: int) -> FloatGrid:
+    eigenvalues = 4 * np.sin(np.pi * np.arange(nodes) / (2 * nodes)) ** 2
+    spectrum = eigenvalues[:, None] + eigenvalues[None, :]
+    spectrum[0, 0] = 1
+    spectrum.setflags(write=False)
+    return spectrum
+
+
 def _fit_pressure(gx: FloatGrid, gy: FloatGrid, h: float) -> CavityPressure:
     try:
         fft = import_module("scipy.fft")
@@ -51,11 +61,9 @@ def _fit_pressure(gx: FloatGrid, gy: FloatGrid, h: float) -> CavityPressure:
 
     # The normal matrix is the rectangular graph Laplacian. The constant
     # cosine mode is its nullspace and sets the interior-mean pressure gauge.
-    n = rhs.shape[0]
-    eigenvalues = 4 * np.sin(np.pi * np.arange(n) / (2 * n)) ** 2
-    denominator = eigenvalues[:, None] + eigenvalues[None, :]
-    denominator[0, 0] = 1
-    coefficients = fft.dctn(rhs, type=2, norm="ortho", workers=1) / denominator
+    coefficients = fft.dctn(rhs, type=2, norm="ortho", workers=1) / _graph_laplacian_spectrum(
+        rhs.shape[0]
+    )
     coefficients[0, 0] = 0
     pressure = cast(FloatGrid, fft.idctn(coefficients, type=2, norm="ortho", workers=1))
 

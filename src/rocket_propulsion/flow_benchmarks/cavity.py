@@ -171,15 +171,15 @@ class _CavityOperator:
         return dy, -dx
 
     def differences(self, field: FloatGrid) -> tuple[FloatGrid, FloatGrid]:
-        dx = (field[1:-1, 2:] - field[1:-1, :-2]) * self.inverse_two_h
-        dy = (field[2:, 1:-1] - field[:-2, 1:-1]) * self.inverse_two_h
+        dx = field[1:-1, 2:] - field[1:-1, :-2]
+        dy = field[2:, 1:-1] - field[:-2, 1:-1]
+        dx *= self.inverse_two_h
+        dy *= self.inverse_two_h
         return dx, dy
 
-    def rhs(self, interior: FloatGrid) -> tuple[FloatGrid, float]:
+    def rhs(self, interior: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
         self.streamfunction(interior)
-        residual, u, v = self.vorticity_residual(interior)
-        speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
-        return residual, speed
+        return self.vorticity_residual(interior)
 
     def update_vorticity(self, interior: FloatGrid, lid_vorticity: float) -> None:
         psi = self.psi
@@ -197,7 +197,13 @@ class _CavityOperator:
         omega = self.omega
         u, v = self.velocity()
         dx, dy = self.differences(omega)
-        return self.laplacian(omega) / self.reynolds - (u * dx + v * dy), u, v
+        dx *= u
+        dy *= v
+        dx += dy
+        residual = self.laplacian(omega)
+        residual /= self.reynolds
+        residual -= dx
+        return residual, u, v
 
     def vorticity_residual(self, interior: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
         self.update_vorticity(interior, self.lid_vorticity)
@@ -245,7 +251,7 @@ def _iterate(
     viscous_limit = 0.20 * case.reynolds * operator.h**2
     pseudo_time = 0.0
     for steps in range(initialization_steps, case.max_steps + 1):
-        rhs, speed = operator.rhs(interior)
+        rhs, u, v = operator.rhs(interior)
         residual = float(np.max(np.abs(rhs)))
         if not isfinite(residual):
             raise ConvergenceError(
@@ -255,6 +261,8 @@ def _iterate(
             return operator.result(case, steps, initialization_steps, pseudo_time, residual)
         if steps == case.max_steps:
             break
+        # All three stages use this step size, so only the first stage needs the speed.
+        speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
         dt = min(viscous_limit, 0.55 * operator.h / speed)
         first = interior + dt * rhs
         second = 0.75 * interior + 0.25 * (first + dt * operator.rhs(first)[0])
