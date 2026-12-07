@@ -17,13 +17,16 @@ from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableEr
 from rocket_propulsion.flow_benchmarks.cavity_exchange import (
     CavityOutline,
     cavity_dxf,
+    cavity_step,
     cavity_vti,
     read_cavity_dxf,
 )
+from rocket_propulsion.flow_benchmarks.cavity_step_import import read_cavity_step
 
 ROUTE = "/api/v1/verification/cavity"
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
+HAS_OCP = importlib.util.find_spec("OCP") is not None
 ROTATED_SQUARE_MM = [(1250, -750), (1350, -675), (1275, -575), (1175, -650)]
 ROTATED_SQUARE_SEGMENTS_MM = list(
     zip(ROTATED_SQUARE_MM, ROTATED_SQUARE_MM[1:] + ROTATED_SQUARE_MM[:1])
@@ -62,6 +65,73 @@ def _legacy_square_drawing(vertices, units=None):
 
 
 class CavityCadTests(unittest.TestCase):
+    def test_step_import_requires_one_source_and_optional_reader(self):
+        source = cavity_step(CavityOutline())
+        for fields, expected in (
+            ({"side_m": 1}, "step"),
+            ({"dxf": "drawing"}, "step"),
+            ({"dxf_units": "mm"}, "dxf_units"),
+            ({"dxf_layer": "outline"}, "dxf_layer"),
+        ):
+            with self.subTest(fields=fields):
+                with self.assertRaises(InputError) as raised:
+                    dispatch_calculation(ROUTE, {"step": source, **fields})
+                self.assertEqual(raised.exception.field, expected)
+
+        original_import = __import__
+
+        def import_without_ocp(name, *args, **kwargs):
+            if name == "OCP.BRepAdaptor":
+                raise ModuleNotFoundError(name)
+            return original_import(name, *args, **kwargs)
+
+        with (
+            patch("builtins.__import__", side_effect=import_without_ocp),
+            self.assertRaises(FeatureUnavailableError) as raised,
+        ):
+            read_cavity_step(source)
+        self.assertEqual(raised.exception.field, "step")
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_round_trip_preserves_origin_rotation_and_declared_scale(self):
+        expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        source = cavity_step(expected)
+        for scale, unit in ((1, ".MILLI."), (10, ".CENTI."), (100, ".DECI.")):
+            with self.subTest(unit=unit):
+                outline = read_cavity_step(source.replace(".MILLI.,.METRE.", f"{unit},.METRE."))
+                self.assertAlmostEqual(outline.side_m, expected.side_m * scale)
+                self.assertAlmostEqual(outline.rotation_deg, expected.rotation_deg)
+                for corner, target in zip(outline.corners_m, expected.corners_m, strict=True):
+                    for value, original in zip(corner, target, strict=True):
+                        self.assertAlmostEqual(value, original * scale)
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_rejects_invalid_or_non_square_geometry(self):
+        source = cavity_step(CavityOutline(side_m=0.125))
+        rectangle = re.sub(
+            r"(CARTESIAN_POINT\('',\()([^,]+)",
+            lambda match: f"{match[1]}{float(match[2]) * 2:.16E}",
+            source,
+        )
+        missing_edge = re.sub(r"(CONNECTED_EDGE_SET\('',\([^)]*),#\d+", r"\1", source)
+        variants = {
+            "rectangle": rectangle,
+            "open perimeter": missing_edge,
+            "missing length unit": re.sub(
+                r"GLOBAL_UNIT_ASSIGNED_CONTEXT\(\([^)]*\)\) ", "", source
+            ),
+            "unknown entity": source.replace("\nDATA;\n", "\nDATA;\n#100=UNSUPPORTED_ENTITY();\n"),
+            "unresolved reference": re.sub(
+                r"(SHAPE_DEFINITION_REPRESENTATION\(#\d+,)#\d+", r"\g<1>#100", source
+            ),
+            "oversized": source + " " * 65_536,
+        }
+        for name, text in variants.items():
+            with self.subTest(name=name):
+                with self.assertRaises(InputError) as raised:
+                    read_cavity_step(text)
+                self.assertEqual(raised.exception.field, "step")
+
     def test_explicit_layer_selects_one_model_space_outline(self):
         expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
         extra_entities = (
@@ -280,6 +350,23 @@ class CavityVerificationTests(unittest.TestCase):
 
         cls.coarse = solve_cavity(CavityCase(nodes=33))
         cls.fine = solve_cavity(CavityCase(nodes=65))
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_route_runs_the_cavity_and_can_export_the_imported_outline(self):
+        expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        result = dispatch_calculation(
+            ROUTE, {"nodes": 33, "step": cavity_step(expected), "include_step": True}
+        )
+        self.assertEqual(result["case"]["nodes"], 33)
+        self.assertLessEqual(
+            result["diagnostics"]["vorticity_residual_inf"], result["case"]["tolerance"]
+        )
+        self.assertAlmostEqual(result["outline_m"]["side_m"], expected.side_m)
+        self.assertAlmostEqual(result["outline_m"]["rotation_deg"], expected.rotation_deg)
+        returned = read_cavity_step(result["step"])
+        for corner, reference in zip(returned.corners_m, expected.corners_m, strict=True):
+            for coordinate, target in zip(corner, reference, strict=True):
+                self.assertAlmostEqual(coordinate, target)
 
     def test_discrete_poisson_wall_and_divergence_constraints(self):
         import numpy as np

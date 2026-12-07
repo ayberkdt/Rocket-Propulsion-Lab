@@ -319,7 +319,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }
   });
 
-  await suite.test("cavity page imports modern, layered and unitless DXF squares", async () => {
+  await suite.test("cavity page imports DXF and round-trips a STEP square", async () => {
     await send("Page.navigate", { url: "about:blank" });
     await P.open("/cavity.html", 390, 844);
     assert.equal(await evaluate(() => getComputedStyle(document.getElementById("cavity-dxf-unit-control")).display), "none");
@@ -334,15 +334,15 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       ...segments.flatMap(([x0, y0, x1, y1]) => [0, "LINE", 10, x0, 20, y0, 11, x1, 21, y1]),
       0, "ENDSEC", 0, "EOF",
     ].join("\n") + "\n";
-    const upload = (text) => evaluate((source) => {
+    const upload = (text, filename = "outline.dxf") => evaluate((source, filename) => {
       const form = document.getElementById("cavity-form");
       const file = new DataTransfer();
-      file.items.add(new File([source], "outline.dxf"));
+      file.items.add(new File([source], filename));
       form.elements.drawing.files = file.files;
       form.elements.drawing.dispatchEvent(new Event("change", { bubbles: true }));
       form.elements.nodes.value = "33";
       form.requestSubmit();
-    }, text);
+    }, text, filename);
     const layered = square.replaceAll("0\nLINE\n", "0\nLINE\n8\nCavity\n")
       .replace("0\nENDSEC\n0\nEOF\n", "0\nLINE\n8\nConstruction\n10\n0\n20\n0\n11\n1\n21\n0\n0\nENDSEC\n0\nEOF\n");
     await upload(layered);
@@ -491,6 +491,22 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await upload(legacy);
     await P.until("document.getElementById('cavity-message').textContent.includes('no drawing units')");
     assert.equal(await evaluate(() => document.getElementById("cavity-form").elements.dxf_units.value), "");
+    await upload(step.contents, "outline.STP");
+    await P.until("Boolean(document.querySelector('#cavity-message.success, #cavity-message.error'))");
+    const stepImport = await evaluate(() => [
+      document.getElementById("cavity-results").hidden,
+      document.getElementById("cavity-dxf-unit-control").hidden,
+      document.getElementById("cavity-dxf-layer-control").hidden,
+      document.getElementById("cavity-message").textContent,
+      document.getElementById("cavity-field-note").textContent,
+    ]);
+    assert.deepEqual(stepImport.slice(1, 3), [true, true]);
+    if (stepImport[0]) {
+      assert.match(stepImport[3], /STEP import requires the cavity-cad package extra/);
+    } else {
+      assert.match(stepImport[4], /0\.125000 m/);
+      assert.match(stepImport[4], /36\.87°/);
+    }
   });
 
   await suite.test("fine cavity grid compares Re 1000 on the three finer levels", async () => {

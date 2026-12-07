@@ -311,6 +311,18 @@ units. These timings describe one local run. The sparse corrections use
 
 ## CAD and field exchange
 
+To import STEP outlines, install the optional Open CASCADE reader.
+
+```console
+python -m pip install -e ".[cavity-cfd,cavity-cad]"
+```
+
+The STEP importer reads one ASCII `.step` or `.stp` outline up to 64 KiB.
+Supply a declared length unit and four straight edges that join into one
+square in drawing XY. The edges can be a closed wire or four separate
+line edges. The importer applies the declared unit and reports the
+outline in meters. [Open CASCADE STEP reader](https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html)
+
 The importer accepts a closed LWPOLYLINE, a closed legacy 2D POLYLINE with
 four VERTEX records and a SEQEND record, or four connected LINE entities. All
 three representations describe one square of four straight sides in
@@ -320,13 +332,13 @@ ASCII DXF input limit is 64 KiB.
 [Autodesk R12 DXF reference](https://damassets.autodesk.net/content/dam/autodesk/www/developer-network/platform-technologies/autocad-dxf-archive/acad_r12_dxf.pdf#page=51) ·
 [DXF LINE group codes](https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm)
 
-For a drawing with several layers, enter the layer name in **Drawing layer**.
+For a DXF with several layers, enter the layer name in **DXF drawing layer**.
 The importer matches the name without regard to case and checks the model-space
 entities of that layer for one square outline. A legacy polyline belongs to the
 layer of its parent record. Leave the field blank to check the whole drawing.
 [DXF common entity group codes](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-3610039E-27D1-4E23-B6D3-7E60B22BB5BD.htm)
 
-For a drawing with a unit declaration, **Drawing units** defaults to the
+For a DXF with a unit declaration, **DXF drawing units** defaults to the
 file's units. When the declaration is absent or set to unitless, select the
 original units explicitly. The choices are inches, feet, millimeters,
 centimeters and meters. A conflicting selection is rejected. A side entered
@@ -378,6 +390,8 @@ All three returned the same 0.125 m square at a rotation of 36.87 degrees.
 Open CASCADE 7.9 read the exported STEP as one closed wire with four line
 edges. The translated 36.87-degree case retained its four XYZ corner
 coordinates and its 125 mm side length.
+The importer also recovered the same four corners from Open CASCADE's own
+AP214 files in millimeters and meters and its AP242 file in inches.
 VTK 9.5.2 read all 1,089 points and velocity vectors of
 the translated, rotated 33-by-33 case in the expected drawing coordinates.
 
@@ -408,8 +422,8 @@ Requests for 257 nodes require `method: "steady-newton"`.
 individual computed and reference samples for Re 100, 400 and 1000. It is null
 at other Reynolds numbers. `ghia_re100_comparison` retains the earlier
 summary of errors for Re 100.
-Supply either
-`side_m` or an ASCII `dxf` string. For a file without declared drawing units,
+Supply one of `side_m`, an ASCII `step` string, or an ASCII `dxf` string.
+For a DXF without declared drawing units,
 also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The optional
 `dxf_layer` string selects one model-space layer of the supplied drawing. The response
 always includes centerlines,

@@ -11,6 +11,8 @@ const layerControl = document.getElementById("cavity-dxf-layer-control");
 let revision = 0;
 let current = null;
 
+const isStepDrawing = (file) => /\.(?:step|stp)$/i.test(file.name);
+
 function status(text, tone = "") {
   message.textContent = text;
   message.className = tone ? `form-message ${tone}` : "form-message";
@@ -30,12 +32,13 @@ function handleEdit() {
   const levels = fineGrid ? "65, 129 and 257" : "33, 65 and 129";
   document.getElementById("cavity-grid-note").textContent =
     `Compare ${levels} nodes per side with Steady Newton at the selected Reynolds number.`;
-  const hasDrawing = drawing.files.length > 0;
-  form.elements.side_m.disabled = hasDrawing;
-  drawingUnits.disabled = !hasDrawing;
-  unitsControl.hidden = !hasDrawing;
-  drawingLayer.disabled = !hasDrawing;
-  layerControl.hidden = !hasDrawing;
+  const file = drawing.files[0];
+  const hasDxf = Boolean(file && !isStepDrawing(file));
+  form.elements.side_m.disabled = Boolean(file);
+  drawingUnits.disabled = !hasDxf;
+  unitsControl.hidden = !hasDxf;
+  drawingLayer.disabled = !hasDxf;
+  layerControl.hidden = !hasDxf;
   clearResult();
   status(submit.disabled
     ? "Settings changed. The previous solve is still running."
@@ -223,10 +226,15 @@ form.addEventListener("submit", async (event) => {
     if (includeGridStudy && request.nodes === 257) request.tolerance = 1e-7;
     const file = drawing.files[0];
     if (file) {
-      if (file.size > 65_536) throw new Error("The DXF must be 64 KiB or smaller.");
-      request.dxf = await file.text();
-      if (drawingUnits.value) request.dxf_units = drawingUnits.value;
-      if (drawingLayer.value.trim()) request.dxf_layer = drawingLayer.value.trim();
+      if (file.size > 65_536) throw new Error("The CAD file must be 64 KiB or smaller.");
+      const text = await file.text();
+      if (isStepDrawing(file)) {
+        request.step = text;
+      } else {
+        request.dxf = text;
+        if (drawingUnits.value) request.dxf_units = drawingUnits.value;
+        if (drawingLayer.value.trim()) request.dxf_layer = drawingLayer.value.trim();
+      }
     } else {
       request.side_m = Number(form.elements.side_m.value);
     }

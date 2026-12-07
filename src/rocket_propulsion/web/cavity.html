@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=14" defer></script>
+    <script src="/cavity.js?v=15" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -49,12 +49,12 @@
             <input name="side_m" type="number" min="0.001" max="100" step="any" value="1" required>
           </label>
           <label>
-            <span>Import a DXF square outline</span>
-            <input name="drawing" type="file" accept=".dxf" aria-describedby="cavity-dxf-note">
+            <span>Import a square CAD outline</span>
+            <input name="drawing" type="file" accept=".dxf,.step,.stp" aria-describedby="cavity-drawing-note">
           </label>
-          <p class="form-note" id="cavity-dxf-note">Use a closed square polyline or four connected lines in the XY plane.</p>
+          <p class="form-note" id="cavity-drawing-note">Use a closed square outline in the XY plane. STEP uses the file's units and requires the cavity-cad extra.</p>
           <label id="cavity-dxf-unit-control" hidden>
-            <span>Drawing units</span>
+            <span>DXF drawing units</span>
             <select name="dxf_units" disabled aria-describedby="cavity-dxf-unit-note">
               <option value="">Use units from the file</option>
               <option value="mm">Millimeters (mm)</option>
@@ -66,7 +66,7 @@
             <small id="cavity-dxf-unit-note">Choose the original units for a file without a unit declaration.</small>
           </label>
           <label id="cavity-dxf-layer-control" hidden>
-            <span>Drawing layer (optional)</span>
+            <span>DXF drawing layer (optional)</span>
             <input name="dxf_layer" type="text" placeholder="Whole drawing" disabled />
           </label>
           <label class="cavity-option">

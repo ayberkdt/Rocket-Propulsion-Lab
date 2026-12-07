@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from itertools import pairwise
 from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from struct import pack
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from xml.etree.ElementTree import Element, SubElement, tostring
 from zlib import compress
 
@@ -34,6 +34,7 @@ _SIDE_RANGE_M = (0.001, 100.0)
 _SQUARE_RELATIVE_TOLERANCE = 1e-8
 _ANGLE_TOLERANCE_DEG = degrees(_SQUARE_RELATIVE_TOLERANCE)
 _Point = tuple[float, float]
+_OutlineFormat = Literal["dxf", "step"]
 
 
 @dataclass(frozen=True)
@@ -247,12 +248,20 @@ def _line_perimeter(
         _line_endpoints(entities[start + 1 : end], scale)
         for start, end in zip(starts, starts[1:] + [len(entities)])
     ]
+    return _perimeter_vertices(segments, "dxf")
+
+
+def _perimeter_vertices(
+    segments: list[tuple[_Point, _Point]], field: _OutlineFormat
+) -> list[_Point]:
+    label = "DXF LINE entities" if field == "dxf" else "STEP edges"
+    endpoints = "DXF LINE endpoints" if field == "dxf" else "STEP edge endpoints"
     lengths = [dist(start, end) for start, end in segments]
     if min(lengths) <= 0 or not all(isfinite(length) for length in lengths):
-        raise InputError("DXF LINE entities must have positive, finite lengths.", field="dxf")
+        raise InputError(f"{label} must have positive, finite lengths.", field=field)
     tolerance = min(max(lengths), _SIDE_RANGE_M[1]) * _SQUARE_RELATIVE_TOLERANCE
 
-    # CAD may split an outline into lines in arbitrary order and direction.
+    # CAD may list the edges in arbitrary order and direction.
     first, end = segments.pop(0)
     vertices = [first]
     while segments:
@@ -264,11 +273,11 @@ def _line_perimeter(
             if dist(end, endpoint) <= tolerance
         ]
         if len(matches) != 1:
-            raise InputError("DXF LINE endpoints must join into one closed perimeter.", field="dxf")
+            raise InputError(f"{endpoints} must join into one closed perimeter.", field=field)
         index, end = matches[0]
         segments.pop(index)
     if dist(end, first) > tolerance:
-        raise InputError("DXF LINE endpoints must join into one closed perimeter.", field="dxf")
+        raise InputError(f"{endpoints} must join into one closed perimeter.", field=field)
     return vertices
 
 
@@ -375,6 +384,11 @@ def read_cavity_dxf(
             "DXF must contain one square LWPOLYLINE, POLYLINE or set of four LINE entities.",
             field="dxf",
         )
+    return _square_outline(vertices, "dxf")
+
+
+def _square_outline(vertices: list[_Point], field: _OutlineFormat) -> CavityOutline:
+    label = field.upper()
     edges = [
         (x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(vertices, vertices[1:] + vertices[:1])
     ]
@@ -386,19 +400,21 @@ def read_cavity_dxf(
         or any(not isclose(length, side, rel_tol=_SQUARE_RELATIVE_TOLERANCE) for length in lengths)
     ):
         raise InputError(
-            "DXF requires four equal square sides in the supported size range.", field="dxf"
+            f"{label} requires four equal square sides in the supported size range.", field=field
         )
     rounded_side = min(max(side, _SIDE_RANGE_M[0]), _SIDE_RANGE_M[1])
     if abs(rounded_side - side) > 2 * max(ulp(value) for point in vertices for value in point):
-        raise InputError("DXF square side must be between 0.001 and 100 meters.", field="dxf")
+        raise InputError(f"{label} square side must be between 0.001 and 100 meters.", field=field)
     turns = set()
     for (ax, ay), (bx, by) in zip(edges, edges[1:] + edges[:1]):
         ax, ay, bx, by = ax / side, ay / side, bx / side, by / side
         if abs(ax * bx + ay * by) > _SQUARE_RELATIVE_TOLERANCE:
-            raise InputError("DXF outline must have four right angles.", field="dxf")
+            raise InputError(f"{label} outline must have four right angles.", field=field)
         turns.add(ax * by > ay * bx)
     if len(turns) != 1:
-        raise InputError("DXF outline must visit all four corners in perimeter order.", field="dxf")
+        raise InputError(
+            f"{label} outline must visit all four corners in perimeter order.", field=field
+        )
 
     # A square is invariant under quarter turns. Quadrupling the edge angles
     # before averaging makes the frame independent of start vertex and winding.
@@ -413,7 +429,7 @@ def read_cavity_dxf(
     corners = outline.corners_m
     tolerance = 3 * side * _SQUARE_RELATIVE_TOLERANCE
     if any(min(hypot(x - cx, y - cy) for cx, cy in corners) > tolerance for x, y in vertices):
-        raise InputError("DXF vertices do not resolve to a single square.", field="dxf")
+        raise InputError(f"{label} vertices do not resolve to a single square.", field=field)
     return outline
 
 

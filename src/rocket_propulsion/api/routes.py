@@ -3021,6 +3021,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "dxf",
         "dxf_units",
         "dxf_layer",
+        "step",
         "include_step",
         "include_field",
         "include_vti",
@@ -3056,7 +3057,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     layer = payload.get("dxf_layer")
     if "dxf_layer" in payload and ("dxf" not in payload or not isinstance(layer, str)):
         raise InputError("Drawing layer requires a DXF file and a layer name.", field="dxf_layer")
-    if "dxf" in payload:
+    if "step" in payload:
+        if "dxf" in payload or "side_m" in payload:
+            raise InputError("Choose exactly one of STEP, DXF or side_m.", field="step")
+        from rocket_propulsion.flow_benchmarks.cavity_step_import import read_cavity_step
+
+        outline = read_cavity_step(payload["step"])
+    elif "dxf" in payload:
         if "side_m" in payload:
             raise InputError("Choose either a DXF drawing or side_m.", field="dxf")
         outline = read_cavity_dxf(payload["dxf"], units=units, layer=layer)
@@ -3246,7 +3253,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.2",
+        version="1.3",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",
