@@ -301,9 +301,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }
   });
 
-  await suite.test("cavity page solves an imported four-line DXF and invalidates downloads on edit", async () => {
+  await suite.test("cavity page imports modern and unitless DXF squares", async () => {
     await send("Page.navigate", { url: "about:blank" });
     await P.open("/cavity.html", 390, 844);
+    assert.equal(await evaluate(() => getComputedStyle(document.getElementById("cavity-dxf-unit-control")).display), "none");
     const segments = [
       [1275, -575, 1350, -675], [1175, -650, 1250, -750],
       [1175, -650, 1275, -575], [1250, -750, 1350, -675],
@@ -366,6 +367,29 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await upload(square.replace("$INSUNITS\n70\n4", "$INSUNITS\n70\n0"));
     await P.until("document.getElementById('cavity-message').classList.contains('error')");
     assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+    const legacy = [
+      0, "SECTION", 2, "HEADER", 9, "$ACADVER", 1, "AC1009", 0, "ENDSEC",
+      0, "SECTION", 2, "ENTITIES", 0, "POLYLINE", 66, 1, 70, 1, 10, 0, 20, 0, 30, 0,
+      ...[[1250, -750], [1350, -675], [1275, -575], [1175, -650]]
+        .flatMap(([x, y]) => [0, "VERTEX", 10, x, 20, y, 30, 0, 70, 0]),
+      0, "SEQEND", 0, "ENDSEC", 0, "EOF",
+    ].join("\n") + "\n";
+    await upload(legacy);
+    await P.until("document.getElementById('cavity-message').textContent.includes('no drawing units')");
+    assert.equal(await evaluate(() => document.getElementById("cavity-dxf-unit-control").hidden), false);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.dxf_units.value = "mm";
+      form.elements.dxf_units.dispatchEvent(new Event("input", { bubbles: true }));
+      form.requestSubmit();
+    });
+    await P.until("document.getElementById('cavity-message').textContent.includes('pseudo-time steps')");
+    const imported = await evaluate(() => document.getElementById("cavity-field-note").textContent);
+    assert.match(imported, /0\.125000 m/);
+    assert.match(imported, /36\.87°/);
+    await upload(legacy);
+    await P.until("document.getElementById('cavity-message').textContent.includes('no drawing units')");
+    assert.equal(await evaluate(() => document.getElementById("cavity-form").elements.dxf_units.value), "");
   });
 
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {

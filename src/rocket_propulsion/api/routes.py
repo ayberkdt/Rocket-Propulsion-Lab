@@ -3012,7 +3012,7 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
-    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "include_field",
+    allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "include_field",
                "include_vti", "include_grid_study", "method", "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
@@ -3030,10 +3030,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         read_cavity_dxf,
     )
 
+    units = payload.get("dxf_units")
+    if "dxf_units" in payload and ("dxf" not in payload or not isinstance(units, str)):
+        raise InputError("Drawing units require a DXF file and a unit code.", field="dxf_units")
     if "dxf" in payload:
         if "side_m" in payload:
             raise InputError("Choose either a DXF drawing or side_m.", field="dxf")
-        outline = read_cavity_dxf(payload["dxf"])
+        outline = read_cavity_dxf(payload["dxf"], units=units)
     else:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_field = _boolean(payload, "include_field", default=False)

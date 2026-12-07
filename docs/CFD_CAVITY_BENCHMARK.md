@@ -148,13 +148,20 @@ units. These timings describe one local run. The sparse corrections use
 
 ## CAD and field exchange
 
-The importer accepts one closed LWPOLYLINE with four straight perimeter edges
-or four separate LINE entities that connect into a single square. The LINE
-entities can appear in any order and face either direction. Draw the outline
-in model-space XY and declare inches, feet, millimeters, centimeters or meters.
-The geometric tests allow relative roundoff of `1e-8`. The ASCII DXF input
-limit is 64 KiB. A side entered in meters creates a square at the drawing origin.
+The importer accepts a closed LWPOLYLINE, a closed legacy 2D POLYLINE with
+four VERTEX records and a SEQEND record, or four connected LINE entities. All
+three representations describe one square of four straight sides in
+model-space XY. LINE entities can appear in any order and face either
+direction. The geometric tests allow relative roundoff of `1e-8`. The
+ASCII DXF input limit is 64 KiB.
+[Autodesk R12 DXF reference](https://damassets.autodesk.net/content/dam/autodesk/www/developer-network/platform-technologies/autocad-dxf-archive/acad_r12_dxf.pdf#page=51) ·
 [DXF LINE group codes](https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm)
+
+For a drawing with a unit declaration, **Drawing units** defaults to the
+file's units. When the declaration is absent or set to unitless, select the
+original units explicitly. The choices are inches, feet, millimeters,
+centimeters and meters. A conflicting selection is rejected. A side entered
+directly in meters creates a square at the drawing origin.
 
 Translated and rotated squares retain their position in the drawing. The
 local positive x axis follows the square side closest to drawing positive x.
@@ -169,11 +176,11 @@ use drawing axes.
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
   direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html)
 
-The exchange was checked with ezdxf 1.4.5 using an R2018 file containing four
-shuffled LINE entities. The exported closed LWPOLYLINE retained the original
-corners in meters and passed the ezdxf audit. VTK 9.5.2 read all 1,089 points
-and velocity vectors of the translated, rotated 33-by-33 case in the expected
-drawing coordinates.
+The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
+an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
+The exported closed LWPOLYLINE retained the original corners in meters and
+passed the ezdxf audit. VTK 9.5.2 read all 1,089 points and velocity vectors of
+the translated, rotated 33-by-33 case in the expected drawing coordinates.
 
 ## HTTP API
 
@@ -185,7 +192,9 @@ Requests with no `method` use `pseudo-time` with a 60,000-step default budget. S
 `diagnostics.method` field identifies the solver. `pseudo_time` records
 the final grid's pseudo-time for that method and is null for Steady Newton.
 Supply either
-`side_m` or an ASCII `dxf` string. The response always includes centerlines,
+`side_m` or an ASCII `dxf` string. For a file without declared drawing units,
+also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The response
+always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
 Set `include_grid_study` to `true` to return the independent refinement study

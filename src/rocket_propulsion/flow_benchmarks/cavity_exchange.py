@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from typing import TYPE_CHECKING
 from xml.etree.ElementTree import Element, SubElement, tostring
@@ -13,7 +14,14 @@ if TYPE_CHECKING:
     from .cavity import CavityResult
 
 DXF_MAX_BYTES = 65_536
-_UNIT_TO_M = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0}
+_DXF_UNITS = {
+    1: ("in", 0.0254),
+    2: ("ft", 0.3048),
+    4: ("mm", 0.001),
+    5: ("cm", 0.01),
+    6: ("m", 1.0),
+}
+_UNIT_TO_M = dict(_DXF_UNITS.values())
 _SIDE_RANGE_M = (0.001, 100.0)
 _SQUARE_RELATIVE_TOLERANCE = 1e-8
 _ANGLE_TOLERANCE_DEG = degrees(_SQUARE_RELATIVE_TOLERANCE)
@@ -105,18 +113,56 @@ def _sections(pairs: list[tuple[int, str]]) -> dict[str, list[tuple[int, str]]]:
     raise InputError("DXF requires complete sections and a final EOF marker.", field="dxf")
 
 
-def _length_unit(header: list[tuple[int, str]]) -> float:
+def _length_unit(header: list[tuple[int, str]], units: str | None) -> float:
+    if units is not None and (not isinstance(units, str) or units not in _UNIT_TO_M):
+        raise InputError("Choose DXF units in, ft, mm, cm or m.", field="dxf_units")
     positions = [i for i, pair in enumerate(header) if pair == (9, "$INSUNITS")]
-    if len(positions) == 1:
-        pos = positions[0]
-        if pos + 1 < len(header) and header[pos + 1][0] == 70:
-            try:
-                return _UNIT_TO_M[int(header[pos + 1][1])]
-            except (KeyError, ValueError):
-                pass
-    raise InputError(
-        "DXF must declare inches, feet, millimeters, centimeters or meters.", field="dxf"
+    code = 0
+    if positions:
+        next_index = positions[0] + 1
+        if len(positions) != 1 or next_index == len(header) or header[next_index][0] != 70:
+            raise InputError("DXF has a malformed or repeated $INSUNITS declaration.", field="dxf")
+        try:
+            code = int(header[next_index][1])
+        except ValueError as error:
+            raise InputError("DXF $INSUNITS must be an integer.", field="dxf") from error
+    if code == 0:
+        if units is None:
+            raise InputError(
+                "The DXF has no drawing units. Choose units for the drawing.", field="dxf_units"
+            )
+        return _UNIT_TO_M[units]
+    if code not in _DXF_UNITS:
+        raise InputError(
+            "DXF units must be inches, feet, millimeters, centimeters or meters.", field="dxf"
+        )
+    name, scale = _DXF_UNITS[code]
+    if units is not None and units != name:
+        raise InputError(
+            f"Selected units {units} conflict with the DXF declaration of {name}.",
+            field="dxf_units",
+        )
+    return scale
+
+
+def _model_space_xy(attributes: dict[int, str]) -> bool:
+    return (
+        int(attributes.get(67, "0")) == 0
+        and attributes.get(410, "Model").casefold() == "model"
+        and float(attributes.get(230, "1")) == 1.0
     )
+
+
+def _single_attributes(
+    entity: list[tuple[int, str]], meaningful: set[int], name: str
+) -> dict[int, str]:
+    fields: dict[int, str] = {}
+    for code, value in entity:
+        if code in meaningful:
+            if code in fields:
+                raise ValueError(f"Repeated {name} attribute.")
+            fields[code] = value
+    return fields
 
 
 def _vertices(entity: list[tuple[int, str]], scale: float) -> list[tuple[float, float]]:
@@ -148,10 +194,8 @@ def _vertices(entity: list[tuple[int, str]], scale: float) -> list[tuple[float, 
                 x = None
         if (
             x is not None
-            or int(attributes.get(67, "0")) != 0
-            or attributes.get(410, "Model").casefold() != "model"
+            or not _model_space_xy(attributes)
             or int(attributes.get(70, "0")) not in (1, 129)
-            or float(attributes.get(230, "1")) != 1.0
             or int(attributes.get(90, "0")) != 4
             or len(vertices) != 4
         ):
@@ -164,20 +208,12 @@ def _vertices(entity: list[tuple[int, str]], scale: float) -> list[tuple[float, 
 
 
 def _line_endpoints(entity: list[tuple[int, str]], scale: float) -> tuple[_Point, _Point]:
-    fields: dict[int, str] = {}
     zero_only = {30, 31, 39, 210, 220}
     meaningful = zero_only | {10, 11, 20, 21, 67, 230, 410}
     try:
-        for code, value in entity:
-            if code in meaningful:
-                if code in fields:
-                    raise ValueError("Repeated LINE attribute.")
-                fields[code] = value
-        if (
-            int(fields.get(67, "0")) != 0
-            or fields.get(410, "Model").casefold() != "model"
-            or any(float(fields.get(code, "0")) != 0 for code in zero_only)
-            or float(fields.get(230, "1")) != 1.0
+        fields = _single_attributes(entity, meaningful, "LINE")
+        if not _model_space_xy(fields) or any(
+            float(fields.get(code, "0")) != 0 for code in zero_only
         ):
             raise ValueError("DXF LINE entities must be flat in model-space XY.")
         start = (float(fields[10]) * scale, float(fields[20]) * scale)
@@ -223,20 +259,66 @@ def _line_perimeter(
     return vertices
 
 
-def read_cavity_dxf(text: str) -> CavityOutline:
-    """Read a square outline drawn as a closed LWPOLYLINE or four LINE entities."""
+def _legacy_polyline(
+    entities: list[tuple[int, str]], starts: list[int], scale: float
+) -> list[_Point]:
+    normal_fields = {67, 230, 410}
+    zero_geometry = {30, 38, 39, 40, 41, 42, 43, 50, 71, 72, 73, 74, 210, 220}
+    header_zero = zero_geometry | {10, 20, 75}
+    vertices = []
+    try:
+        header = _single_attributes(
+            entities[1 : starts[1]], header_zero | normal_fields | {70}, "POLYLINE"
+        )
+        if (
+            not _model_space_xy(header)
+            or int(header.get(70, "0")) not in (1, 129)
+            or any(float(header.get(code, "0")) != 0 for code in header_zero)
+        ):
+            raise ValueError("DXF POLYLINE must be closed, straight and flat in model-space XY.")
+        for start, end in pairwise(starts[1:]):
+            vertex = _single_attributes(
+                entities[start + 1 : end], zero_geometry | normal_fields | {10, 20, 70}, "VERTEX"
+            )
+            if (
+                not _model_space_xy(vertex)
+                or int(vertex.get(70, "0")) != 0
+                or any(float(vertex.get(code, "0")) != 0 for code in zero_geometry)
+            ):
+                raise ValueError("DXF VERTEX must be a flat, straight polyline vertex.")
+            x, y = float(vertex[10]) * scale, float(vertex[20]) * scale
+            if not (isfinite(x) and isfinite(y)):
+                raise ValueError("DXF VERTEX coordinates must be finite.")
+            vertices.append((x, y))
+        terminator = _single_attributes(entities[starts[-1] + 1 :], normal_fields, "SEQEND")
+        if not _model_space_xy(terminator):
+            raise ValueError("DXF SEQEND must belong to the model-space polyline.")
+    except KeyError as error:
+        raise InputError("DXF VERTEX requires x and y coordinates.", field="dxf") from error
+    except ValueError as error:
+        raise InputError(str(error), field="dxf") from error
+    return vertices
+
+
+def read_cavity_dxf(text: str, *, units: str | None = None) -> CavityOutline:
+    """Read a square DXF outline, using explicit units when the file is unitless."""
     sections = _sections(_pairs(text))
-    scale = _length_unit(sections.get("HEADER", []))
+    scale = _length_unit(sections.get("HEADER", []), units)
     entities = sections.get("ENTITIES", [])
     starts = [index for index, (code, _) in enumerate(entities) if code == 0]
     names = [entities[index][1] for index in starts]
-    if starts == [0] and names == ["LWPOLYLINE"]:
+    if not starts or starts[0] != 0:
+        raise InputError("DXF requires a square outline in its ENTITIES section.", field="dxf")
+    if names == ["LWPOLYLINE"]:
         vertices = _vertices(entities[1:], scale)
-    elif len(starts) == 4 and starts[0] == 0 and names == ["LINE"] * 4:
+    elif names == ["POLYLINE", "VERTEX", "VERTEX", "VERTEX", "VERTEX", "SEQEND"]:
+        vertices = _legacy_polyline(entities, starts, scale)
+    elif names == ["LINE"] * 4:
         vertices = _line_perimeter(entities, starts, scale)
     else:
         raise InputError(
-            "DXF must contain one LWPOLYLINE or exactly four LINE entities.", field="dxf"
+            "DXF must contain one square LWPOLYLINE, POLYLINE or set of four LINE entities.",
+            field="dxf",
         )
     edges = [
         (x1 - x0, y1 - y0) for (x0, y0), (x1, y1) in zip(vertices, vertices[1:] + vertices[:1])

@@ -46,6 +46,17 @@ def _line_drawing(segments, units=4):
     return header + "0\nSECTION\n2\nENTITIES\n" + lines + "0\nENDSEC\n0\nEOF\n"
 
 
+def _legacy_square_drawing(vertices, units=None):
+    version = "AC1009" if units is None else "AC1015"
+    unit_field = "" if units is None else f"9\n$INSUNITS\n70\n{units}\n"
+    return (
+        f"0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\n{version}\n{unit_field}0\nENDSEC\n"
+        "0\nSECTION\n2\nENTITIES\n0\nPOLYLINE\n66\n1\n70\n1\n10\n0\n20\n0\n30\n0\n"
+        + "".join(f"0\nVERTEX\n10\n{x}\n20\n{y}\n30\n0\n70\n0\n" for x, y in vertices)
+        + "0\nSEQEND\n0\nENDSEC\n0\nEOF\n"
+    )
+
+
 class CavityCadTests(unittest.TestCase):
     def test_dxf_round_trip_preserves_meters_and_translation(self):
         outline = CavityOutline(1.25, -0.75, 0.125)
@@ -126,6 +137,56 @@ class CavityCadTests(unittest.TestCase):
                     read_cavity_dxf(variant)
                 self.assertEqual(captured.exception.field, "dxf")
 
+    def test_legacy_square_keeps_rotation_and_uses_explicit_units(self):
+        drawing = _legacy_square_drawing(ROTATED_SQUARE_MM)
+        with self.assertRaises(InputError) as error:
+            read_cavity_dxf(drawing)
+        self.assertEqual(error.exception.field, "dxf_units")
+
+        outline = read_cavity_dxf(drawing, units="mm")
+        self.assertEqual(outline, read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM)))
+        self.assertEqual(
+            outline, read_cavity_dxf(_legacy_square_drawing(ROTATED_SQUARE_MM, units=4))
+        )
+        square = [(0, 0), (1, 0), (1, 1), (0, 1)]
+        for unit, size in (("in", 0.0254), ("ft", 0.3048), ("mm", 0.001), ("cm", 0.01), ("m", 1.0)):
+            with self.subTest(unit=unit):
+                self.assertEqual(
+                    read_cavity_dxf(_legacy_square_drawing(square, units=0), units=unit).side_m,
+                    size,
+                )
+        self.assertEqual(
+            read_cavity_dxf(_line_drawing(ROTATED_SQUARE_SEGMENTS_MM, units=0), units="mm"),
+            outline,
+        )
+
+    def test_legacy_polyline_rejects_open_curved_or_nonplanar_geometry(self):
+        drawing = _legacy_square_drawing(ROTATED_SQUARE_MM)
+        malformed = (
+            drawing.replace("66\n1\n70\n1", "66\n1\n70\n0"),
+            drawing.replace("66\n1\n70\n1", "66\n1\n70\n9"),
+            drawing.replace("66\n1\n70\n1", "66\n1\n70\n3"),
+            drawing.replace("30\n0\n70\n0", "30\n8\n70\n0", 1),
+            drawing.replace("30\n0\n70\n0", "30\n0\n42\n0.5\n70\n0", 1),
+            drawing.replace("30\n0\n70\n0", "30\n0\n67\n1\n70\n0", 1),
+            drawing.replace("0\nSEQEND\n", ""),
+            _legacy_square_drawing([*ROTATED_SQUARE_MM, ROTATED_SQUARE_MM[0]]),
+        )
+        for variant in malformed:
+            with self.subTest(variant=variant[:200]), self.assertRaises(InputError):
+                read_cavity_dxf(variant, units="mm")
+
+    def test_explicit_dxf_units_cannot_replace_a_conflicting_declaration(self):
+        drawing = cavity_dxf(CavityOutline(side_m=0.125))
+        self.assertEqual(read_cavity_dxf(drawing, units="m").side_m, 0.125)
+        with self.assertRaises(InputError) as error:
+            read_cavity_dxf(drawing, units="mm")
+        self.assertEqual(error.exception.field, "dxf_units")
+        for declaration in ("70\nabc", "70\n7", "70\n6\n9\n$INSUNITS\n70\n0", "40\n6"):
+            malformed = drawing.replace("$INSUNITS\n70\n6", f"$INSUNITS\n{declaration}")
+            with self.subTest(declaration=declaration), self.assertRaises(InputError):
+                read_cavity_dxf(malformed, units="m")
+
     def test_cad_refuses_ambiguous_or_incompatible_geometry(self):
         drawing = cavity_dxf(CavityOutline())
         variants = (
@@ -161,6 +222,9 @@ class CavityCadTests(unittest.TestCase):
         with self.assertRaises(InputError) as raised:
             dispatch_calculation(ROUTE, {"wall_closure": "automatic"})
         self.assertEqual(raised.exception.field, "wall_closure")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(ROUTE, {"dxf_units": "mm"})
+        self.assertEqual(raised.exception.field, "dxf_units")
 
 
 @unittest.skipUnless(HAS_NUMPY, "optional cavity-cfd extra is not installed")
@@ -348,7 +412,8 @@ class CavityVerificationTests(unittest.TestCase):
             ROUTE,
             {
                 "nodes": 33,
-                "dxf": _line_drawing(zip(corners, corners[1:] + corners[:1])),
+                "dxf": _legacy_square_drawing(corners),
+                "dxf_units": "mm",
                 "include_field": True,
                 "include_vti": True,
             },
