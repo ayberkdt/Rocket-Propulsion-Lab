@@ -14,7 +14,7 @@ NUMBER_FIELDS = MappingProxyType(
         "/api/v1/water-equilibrium": frozenset(
             {
                 "temperature_k", "pressure_pa", "vapor_mass_fraction",
-                "specific_enthalpy_j_kg", "specific_entropy_j_kg_k",
+                "specific_enthalpy_j_kg", "specific_entropy_j_kg_k", "specific_volume_m3_kg",
             }
         ),
         "/api/v1/airfoil": frozenset({"angle_of_attack_deg", "panels_per_surface"}),

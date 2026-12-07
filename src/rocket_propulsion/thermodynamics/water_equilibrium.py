@@ -191,11 +191,12 @@ def water_equilibrium(
     vapor_mass_fraction: float | None = None,
     specific_enthalpy_j_kg: float | None = None,
     specific_entropy_j_kg_k: float | None = None,
+    specific_volume_m3_kg: float | None = None,
 ) -> WaterEquilibrium:
     """Find saturated water endpoints and, optionally, a two-phase state.
 
     Supply exactly one of temperature and pressure. A vapor mass fraction,
-    enthalpy or entropy inside the saturation dome selects the mixture.
+    enthalpy, entropy or specific volume inside the saturation dome selects the mixture.
     With no mixture input, return the two endpoints. All dimensional values are in SI.
     """
     if (temperature_k is None) == (pressure_pa is None):
@@ -204,10 +205,15 @@ def water_equilibrium(
         temperature_k = _finite(temperature_k, "temperature_k")
     if pressure_pa is not None:
         pressure_pa = _finite(pressure_pa, "pressure_pa")
-    mixture_inputs = (vapor_mass_fraction, specific_enthalpy_j_kg, specific_entropy_j_kg_k)
+    mixture_inputs = (
+        vapor_mass_fraction,
+        specific_enthalpy_j_kg,
+        specific_entropy_j_kg_k,
+        specific_volume_m3_kg,
+    )
     if sum(value is not None for value in mixture_inputs) > 1:
         raise InputError(
-            "Supply at most one of vapor mass fraction, specific enthalpy and specific entropy."
+            "Supply at most one mixture input: vapor mass fraction, specific enthalpy, entropy or volume."
         )
     if vapor_mass_fraction is not None:
         vapor_mass_fraction = _finite(vapor_mass_fraction, "vapor_mass_fraction")
@@ -219,6 +225,8 @@ def water_equilibrium(
         specific_enthalpy_j_kg = _finite(specific_enthalpy_j_kg, "specific_enthalpy_j_kg")
     if specific_entropy_j_kg_k is not None:
         specific_entropy_j_kg_k = _finite(specific_entropy_j_kg_k, "specific_entropy_j_kg_k")
+    if specific_volume_m3_kg is not None:
+        specific_volume_m3_kg = _finite(specific_volume_m3_kg, "specific_volume_m3_kg")
 
     saturation = _saturation(temperature_k, pressure_pa)
     if specific_enthalpy_j_kg is not None:
@@ -236,6 +244,14 @@ def water_equilibrium(
             field="specific_entropy_j_kg_k",
             label="Specific entropy",
             units="j_kg_k",
+        )
+    elif specific_volume_m3_kg is not None:
+        vapor_mass_fraction = _quality_from_property(
+            saturation,
+            specific_volume_m3_kg,
+            field="specific_volume_m3_kg",
+            label="Specific volume",
+            units="m3_kg",
         )
     mixture = _mix(saturation, vapor_mass_fraction) if vapor_mass_fraction is not None else None
     return WaterEquilibrium(saturation, mixture)

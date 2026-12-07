@@ -25,6 +25,8 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
             {"temperature_k": 300, "specific_enthalpy_j_kg": 1e6, "specific_entropy_j_kg_k": 4000},
             {"temperature_k": 300, "specific_entropy_j_kg_k": float("inf")},
             {"temperature_k": 300, "specific_entropy_j_kg_k": True},
+            {"temperature_k": 300, "specific_volume_m3_kg": float("nan")},
+            {"temperature_k": 300, "specific_entropy_j_kg_k": 4000, "specific_volume_m3_kg": 0.5},
         ):
             with self.subTest(fields=list(inputs)), self.assertRaises(InputError):
                 water_equilibrium(**inputs)
@@ -35,6 +37,9 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
         with self.assertRaises(InputError) as raised:
             dispatch_calculation(PATH, {"pressure_pa": 101325, "specific_entropy_j_kg_k": []})
         self.assertEqual(raised.exception.field, "specific_entropy_j_kg_k")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(PATH, {"pressure_pa": 101325, "specific_volume_m3_kg": True})
+        self.assertEqual(raised.exception.field, "specific_volume_m3_kg")
 
     def test_missing_optional_backend(self):
         error = ModuleNotFoundError(name="CoolProp")
@@ -173,3 +178,40 @@ class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
                 "saturated_vapor_j_kg_k": saturation.vapor.specific_entropy_j_kg_k,
             },
         )
+
+    def test_specific_volume_uses_phase_volumes_from_iapws95(self):
+        # IAPWS-95 Table 8 gives the phase densities at 450 K in kg/m³.
+        liquid_volume, vapor_volume = 1 / 890.341250, 1 / 4.81200360
+        volume = 0.06
+        quality = (volume - liquid_volume) / (vapor_volume - liquid_volume)
+        for condition in ({"temperature_k": 450.0}, {"pressure_pa": 932203.564}):
+            with self.subTest(condition=condition):
+                mixture = water_equilibrium(**condition, specific_volume_m3_kg=volume).mixture
+                assert mixture is not None
+                self.assertRelative(mixture.vapor_mass_fraction, quality)
+                self.assertRelative(mixture.properties.specific_volume_m3_kg, volume, 1e-14)
+                self.assertRelative(mixture.properties.density_kg_m3, 1 / volume, 1e-14)
+        result = dispatch_calculation(PATH, {"pressure_pa": 101325, "specific_volume_m3_kg": "0.5"})
+        self.assertRelative(result["mixture"]["vapor_mass_fraction"], 0.2983908476)
+        self.assertRelative(result["mixture"]["properties"]["density_kg_m3"], 2.0)
+
+    def test_specific_volume_preserves_endpoints_and_reports_bounds(self):
+        saturation = water_equilibrium(temperature_k=647.095).saturation
+        for fraction, phase in ((0.0, saturation.liquid), (1.0, saturation.vapor)):
+            mixture = water_equilibrium(
+                temperature_k=647.095, specific_volume_m3_kg=phase.specific_volume_m3_kg
+            ).mixture
+            assert mixture is not None
+            self.assertEqual(mixture.vapor_mass_fraction, fraction)
+            self.assertEqual(mixture.properties, phase)
+        for outside in (0.0, 1.0):
+            with self.subTest(volume=outside), self.assertRaises(DomainError) as raised:
+                water_equilibrium(temperature_k=647.095, specific_volume_m3_kg=outside)
+            self.assertEqual(raised.exception.field, "specific_volume_m3_kg")
+            self.assertEqual(
+                raised.exception.details,
+                {
+                    "saturated_liquid_m3_kg": saturation.liquid.specific_volume_m3_kg,
+                    "saturated_vapor_m3_kg": saturation.vapor.specific_volume_m3_kg,
+                },
+            )

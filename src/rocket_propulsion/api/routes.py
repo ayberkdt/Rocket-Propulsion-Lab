@@ -3130,6 +3130,7 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
         "vapor_mass_fraction",
         "specific_enthalpy_j_kg",
         "specific_entropy_j_kg_k",
+        "specific_volume_m3_kg",
     }
     unknown = sorted(payload.keys() - allowed)
     if unknown:
@@ -3141,6 +3142,7 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
             vapor_mass_fraction=_optional_number(payload, "vapor_mass_fraction"),
             specific_enthalpy_j_kg=_optional_number(payload, "specific_enthalpy_j_kg"),
             specific_entropy_j_kg_k=_optional_number(payload, "specific_entropy_j_kg_k"),
+            specific_volume_m3_kg=_optional_number(payload, "specific_volume_m3_kg"),
         )
     )
 
@@ -3198,7 +3200,7 @@ _PERFECT_GAS = (
 ROUTE_METADATA = {
     "/api/v1/water-equilibrium": ModelMetadata(
         model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
-        version="1.1",
+        version="1.2",
         assumptions=(
             "pure ordinary water between the triple point and the critical point",
             "common temperature, pressure and specific Gibbs energy at coexistence",

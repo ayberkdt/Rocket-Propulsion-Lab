@@ -2,7 +2,7 @@
 
 Open **Real fluids → Water phase equilibrium** to find the two saturation
 endpoints of ordinary water from temperature or pressure. You can also specify
-a vapor mass fraction, mixture enthalpy or mixture entropy. Install the optional
+a vapor mass fraction, specific enthalpy, entropy or volume. Install the optional
 EOS backend from the checkout with `python -m pip install -e ".[water-equilibrium]"`.
 
 The CoolProp HEOS backend uses the IAPWS-95 Helmholtz-energy formulation. The
@@ -20,15 +20,18 @@ Send `POST /api/v1/water-equilibrium` with exactly one of `temperature_k`
 and `pressure_pa`. The saturation response contains the properties of each
 phase, latent heat and the signed vapor-minus-liquid Gibbs energy difference.
 To return a mixture, add one of `vapor_mass_fraction` in [0, 1],
-`specific_enthalpy_j_kg` between the two endpoint enthalpies or
-`specific_entropy_j_kg_k` between the two endpoint entropies. All properties
-use SI units. At 101325 Pa, a mixture enthalpy of 1.5 MJ/kg gives a vapor mass
+`specific_enthalpy_j_kg`, `specific_entropy_j_kg_k` or `specific_volume_m3_kg`
+between the respective saturated phase values. All properties use SI units.
+At 101325 Pa, a mixture enthalpy of 1.5 MJ/kg gives a vapor mass
 fraction of about 0.479. An entropy of 4000 J/(kg·K) at that pressure gives a
 vapor mass fraction of about 0.44532 and an enthalpy of 1.42391 MJ/kg.
+A specific volume of 0.5 m³/kg at the same pressure gives a vapor mass
+fraction of about 0.29839 and a mixture density of 2 kg/m³.
 
 For specified enthalpy, the vapor mass fraction is
 `x = (h − h_liquid) / (h_vapor − h_liquid)`. For specified entropy, it is
-`x = (s − s_liquid) / (s_vapor − s_liquid)`. Mixture specific volume, enthalpy,
+`x = (s − s_liquid) / (s_vapor − s_liquid)`. The specific-volume input uses
+`x = (v − v_liquid) / (v_vapor − v_liquid)`. Mixture specific volume, enthalpy,
 entropy and internal energy follow the mass-weighted lever rule. Density is the
 reciprocal of mixture specific volume. At either endpoint the mixture returns
 the saturated phase properties directly.
@@ -45,6 +48,12 @@ With CoolProp 8.0.0, eight API cases at 4000 and 4500 J/(kg·K) and pressures
 from 0.1 to 10 MPa agreed with the backend's direct pressure–entropy solve
 to within `5e-10` relative difference in vapor mass fraction, temperature,
 enthalpy and density.
+The volume-input tests use the reciprocals of the 450 K Table 8 densities to
+check the vapor mass fraction at the tabulated temperature and pressure. They
+also check both endpoints and out-of-range inputs near the critical point.
+Twelve API cases at 0.1, 1, 10 and 20 MPa agreed with CoolProp 8.0.0's direct
+pressure–density solve to within `1.7e-15` relative discrepancy for vapor mass
+fraction, enthalpy, entropy and temperature.
 
 - [IAPWS-95 release, R6-95(2018)](https://iapws.org/technical-guidance/release/IAPWS-95)
 - [CoolProp documentation for the water backends](https://coolprop.org/fluid_properties/IF97.html)
