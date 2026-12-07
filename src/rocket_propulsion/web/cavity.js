@@ -2,6 +2,7 @@ const form = document.getElementById("cavity-form");
 const submit = form.querySelector('[type="submit"]');
 const message = document.getElementById("cavity-message");
 const results = document.getElementById("cavity-results");
+const fieldDownload = document.getElementById("cavity-field-download");
 const drawing = form.elements.drawing;
 const drawingUnits = form.elements.dxf_units;
 const unitsControl = document.getElementById("cavity-dxf-unit-control");
@@ -169,6 +170,9 @@ function renderResult(data) {
   });
   document.getElementById("cavity-centerline").replaceChildren(...rows);
   renderGridStudy(data.grid_study);
+  const fieldFormat = data.vts ? "vts" : "vti";
+  fieldDownload.dataset.export = fieldFormat;
+  fieldDownload.textContent = `Field data (${fieldFormat.toUpperCase()})`;
   current = data;
   results.hidden = false;
 }
@@ -181,6 +185,7 @@ form.addEventListener("submit", async (event) => {
   submit.disabled = true;
   const method = form.elements.method.value;
   const includeGridStudy = form.elements.include_grid_study.checked;
+  const fieldFormat = form.elements.field_export.value;
   const solveMessage = method === "steady-newton"
     ? "Solving with steady Newton."
     : "Solving in pseudo-time. Fine grids can take several minutes.";
@@ -192,8 +197,8 @@ form.addEventListener("submit", async (event) => {
       method,
       wall_closure: form.elements.wall_closure.value,
       include_field: true,
-      include_vti: true,
-      compress_vti: true,
+      [`include_${fieldFormat}`]: true,
+      [`compress_${fieldFormat}`]: true,
       include_pressure: form.elements.include_pressure.checked,
       include_grid_study: includeGridStudy,
     };
@@ -231,7 +236,7 @@ form.addEventListener("submit", async (event) => {
 
 results.addEventListener("click", (event) => {
   const format = event.target.closest("[data-export]")?.dataset.export;
-  if ((format !== "dxf" && format !== "vti") || !current) return;
+  if ((format !== "dxf" && format !== "vti" && format !== "vts") || !current?.[format]) return;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([current[format]], {
     type: format === "dxf" ? "application/dxf" : "application/xml",

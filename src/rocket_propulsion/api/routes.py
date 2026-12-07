@@ -3013,8 +3013,8 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
 def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Solve the isolated square cavity reference case and optionally export its field."""
     allowed = {"reynolds", "nodes", "tolerance", "max_steps", "side_m", "dxf", "dxf_units", "include_field",
-               "include_vti", "compress_vti", "include_pressure", "include_grid_study", "method",
-               "wall_closure"}
+               "include_vti", "compress_vti", "include_vts", "compress_vts", "include_pressure",
+               "include_grid_study", "method", "wall_closure"}
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
@@ -3028,6 +3028,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         CavityOutline,
         cavity_dxf,
         cavity_vti,
+        cavity_vts,
         read_cavity_dxf,
     )
 
@@ -3043,6 +3044,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
     compress_vti = _boolean(payload, "compress_vti", default=False)
+    include_vts = _boolean(payload, "include_vts", default=False)
+    compress_vts = _boolean(payload, "compress_vts", default=False)
     include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
@@ -3097,6 +3100,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         }
     if include_vti:
         data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
+    if include_vts:
+        data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 

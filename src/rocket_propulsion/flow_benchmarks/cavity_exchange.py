@@ -14,6 +14,9 @@ from zlib import compress
 from rocket_propulsion.core.errors import InputError
 
 if TYPE_CHECKING:
+    import numpy as np
+    from numpy.typing import NDArray
+
     from .cavity import CavityResult
     from .cavity_pressure import CavityPressure
 
@@ -411,27 +414,73 @@ def cavity_vti(
     pressure: CavityPressure | None = None,
 ) -> str:
     """Write VTK ImageData in meters with optional inline zlib compression."""
+    return _cavity_vtk(
+        result, outline, compressed=compressed, pressure=pressure, explicit_points=False
+    )
+
+
+def cavity_vts(
+    result: CavityResult,
+    outline: CavityOutline,
+    *,
+    compressed: bool = False,
+    pressure: CavityPressure | None = None,
+) -> str:
+    """Write VTK StructuredGrid with explicit drawing coordinates in meters."""
+    return _cavity_vtk(
+        result, outline, compressed=compressed, pressure=pressure, explicit_points=True
+    )
+
+
+def _vtk_data_array(
+    parent: Element,
+    field: NDArray[np.float64] | NDArray[np.uint8],
+    *,
+    name: str | None = None,
+    vtk_type: str = "Float64",
+    components: int = 1,
+    compressed: bool,
+) -> None:
+    element = SubElement(parent, "DataArray", type=vtk_type)
+    if name is not None:
+        element.set("Name", name)
+    element.set("format", "binary" if compressed else "ascii")
+    if components > 1:
+        element.set("NumberOfComponents", str(components))
+    if compressed:
+        dtype = "u1" if vtk_type == "UInt8" else "<f8"
+        element.text = _vtk_zlib(field.astype(dtype, copy=False).tobytes())
+    else:
+        element.text = " ".join(format(value, ".17g") for value in field.flat)
+
+
+def _cavity_vtk(
+    result: CavityResult,
+    outline: CavityOutline,
+    *,
+    compressed: bool,
+    pressure: CavityPressure | None,
+    explicit_points: bool,
+) -> str:
     import numpy as np
 
     n = result.case.nodes
-    root = Element("VTKFile", type="ImageData", version="0.1", byte_order="LittleEndian")
+    grid_type = "StructuredGrid" if explicit_points else "ImageData"
+    root = Element("VTKFile", type=grid_type, version="0.1", byte_order="LittleEndian")
     if compressed:
         root.set("header_type", "UInt32")
         root.set("compressor", "vtkZLibDataCompressor")
     extent = f"0 {n - 1} 0 {n - 1} 0 0"
-    step = format(outline.side_m / (n - 1), ".17g")
+    step = outline.side_m / (n - 1)
     x, y = outline.grid_origin_m
     cosine, sine = outline.direction_xy
-    image = SubElement(
-        root,
-        "ImageData",
-        WholeExtent=extent,
-        Spacing=f"{step} {step} 1",
-        Origin=f"{x:.17g} {y:.17g} 0",
-    )
-    if outline.rotation_deg != 0:
-        image.set("Direction", f"{cosine:.17g} {-sine:.17g} 0 {sine:.17g} {cosine:.17g} 0 0 0 1")
-    piece = SubElement(image, "Piece", Extent=extent)
+    grid = SubElement(root, grid_type, WholeExtent=extent)
+    if not explicit_points:
+        grid.set("Spacing", f"{step:.17g} {step:.17g} 1")
+        grid.set("Origin", f"{x:.17g} {y:.17g} 0")
+        if outline.rotation_deg != 0:
+            grid.set("Direction", f"{cosine:.17g} {-sine:.17g} 0 {sine:.17g} {cosine:.17g} 0 0 0 1")
+    piece = SubElement(grid, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
     velocity = np.zeros((n * n, 3), dtype="<f8")
     u, v = result.u.ravel(), result.v.ravel()
@@ -457,14 +506,14 @@ def cavity_vti(
             )
         )
     for name, field, vtk_type, components in fields:
-        element = SubElement(
-            data, "DataArray", type=vtk_type, Name=name, format="binary" if compressed else "ascii"
+        _vtk_data_array(
+            data, field, name=name, vtk_type=vtk_type, components=components, compressed=compressed
         )
-        if components > 1:
-            element.set("NumberOfComponents", str(components))
-        if compressed:
-            dtype = "u1" if vtk_type == "UInt8" else "<f8"
-            element.text = _vtk_zlib(field.astype(dtype, copy=False).tobytes())
-        else:
-            element.text = " ".join(format(value, ".17g") for value in field.flat)
+    if explicit_points:
+        coordinate = np.arange(n) * step
+        local_x, local_y = coordinate[None, :], coordinate[:, None]
+        points = np.zeros((n, n, 3), dtype="<f8")
+        points[..., 0] = x + (cosine * local_x - sine * local_y)
+        points[..., 1] = y + (sine * local_x + cosine * local_y)
+        _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
     return tostring(root, encoding="unicode", xml_declaration=True)

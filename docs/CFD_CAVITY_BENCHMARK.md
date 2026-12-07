@@ -241,9 +241,13 @@ use drawing axes.
 - **DXF** exports the closed 2D outline in meters for a CAD application. [LWPOLYLINE reference](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)
 - **VTK ImageData** (`.vti`) exports coordinates in meters, normalized velocity,
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
-  direction matrix supported by VTK 9 and later. The workbench downloads
-  lossless zlib-compressed VTI. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html) ·
+  direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html) ·
   [VTK binary XML writer](https://vtk.org/doc/nightly/release/9.5/html/classvtkXMLWriterBase.html)
+- **VTK StructuredGrid** (`.vts`) writes the same point data with explicit
+  XYZ coordinates in meters. This carries the drawing rotation directly in
+  the points for readers that use explicit geometry. Pick a **Field download
+  format** before solving. The workbench downloads the selected format with
+  lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
@@ -256,6 +260,13 @@ arrays from the ASCII and compressed exports at 33, 65 and 129 nodes per
 side. In a local test on a rotated 129-by-129 Re 100 field, compression
 reduced the VTI from 1,452,431 to 664,726 bytes. The median serialization
 time over ten runs per format fell from 266 ms to 43 ms.
+
+VTK 9.5.2 read the same point coordinates and all six point-data arrays
+from VTI and VTS with pressure enabled. This covered a rotated 33-node
+ASCII case, an aligned 65-node compressed case and a rotated 257-node
+compressed case. In the last case, the VTS stored 66,049 explicit points
+with a `−36.87°` drawing rotation and used 3,805,526 bytes. Its VTI used
+3,290,605 bytes.
 
 ## HTTP API
 
@@ -274,10 +285,12 @@ always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
 `include_field` for normalized velocity arrays and `include_vti` for VTK text.
 With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
-VTK XML string. The API defaults to ASCII.
+VTK XML string. Set `include_vts` for the explicit-coordinate StructuredGrid
+string under `vts` and `compress_vts` for its zlib-compressed form. The flags
+may be used together. The API defaults to ASCII for each format.
 Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
-gradient fit RMS. An accompanying VTI contains
+gradient fit RMS. The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall
 placeholders.

@@ -471,6 +471,7 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertEqual(read_cavity_dxf(result["dxf"]), outline)
         self.assertIn("ImageData", result["vti"])
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
+        self.assertNotIn("vts", result)
         self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
@@ -481,6 +482,7 @@ class CavityVerificationTests(unittest.TestCase):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("vti", compact)
+        self.assertNotIn("vts", compact)
         self.assertNotIn("grid_study", compact)
         self.assertNotIn("pressure", compact)
         self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")
@@ -584,8 +586,10 @@ class SteadyCavityTests(unittest.TestCase):
                 "nodes": 33,
                 "method": "steady-newton",
                 "tolerance": 1e-8,
+                "dxf": _square_drawing(ROTATED_SQUARE_MM),
                 "include_pressure": True,
                 "include_vti": True,
+                "include_vts": True,
             },
         )
         pressure = data["pressure"]
@@ -606,6 +610,23 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(int(mask.sum()), 31 * 31)
         np.testing.assert_array_equal(mask[1:-1, 1:-1], 1)
         np.testing.assert_array_equal(values[mask == 0], 0)
+        structured = ElementTree.fromstring(data["vts"])
+        self.assertEqual(structured.attrib["type"], "StructuredGrid")
+        grid = structured.find("StructuredGrid")
+        self.assertEqual(grid.attrib, {"WholeExtent": "0 32 0 32 0 0"})
+        point_table = grid.find("Piece/Points/DataArray")
+        self.assertEqual(point_table.attrib["NumberOfComponents"], "3")
+        points = np.fromstring(point_table.text, sep=" ").reshape(33, 33, 3)
+        np.testing.assert_allclose(
+            points[[0, 0, -1, -1], [0, -1, -1, 0], :2],
+            np.asarray(ROTATED_SQUARE_MM) / 1000,
+            atol=2e-15,
+            rtol=0,
+        )
+        np.testing.assert_array_equal(points[..., 2], 0)
+        image_data = root.find("ImageData/Piece/PointData")
+        structured_data = grid.find("Piece/PointData")
+        self.assertEqual(ElementTree.tostring(structured_data), ElementTree.tostring(image_data))
         json.dumps(data, allow_nan=False)
 
     def test_three_grid_estimate_for_quadratic_and_unresolved_trends(self):

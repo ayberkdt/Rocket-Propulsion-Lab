@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
     <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=8" defer></script>
+    <script src="/cavity.js?v=9" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -74,6 +74,13 @@
             <span>Compare three grids</span>
           </label>
           <p class="form-note" id="cavity-grid-note">Compare 33, 65 and 129 nodes per side with Steady Newton at the selected Reynolds number.</p>
+          <label>
+            <span>Field download format</span>
+            <select name="field_export">
+              <option value="vti">Image data (VTI)</option>
+              <option value="vts">Structured grid (VTS, explicit coordinates)</option>
+            </select>
+          </label>
           <button class="btn-primary" type="submit">Solve benchmark</button>
           <p class="form-message" id="cavity-message" role="status"></p>
         </form>
@@ -90,7 +97,7 @@
           </dl>
           <div class="export-actions" role="group" aria-label="Current benchmark downloads">
             <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
-            <button class="btn-secondary" type="button" data-export="vti">Field data (VTK)</button>
+            <button class="btn-secondary" type="button" id="cavity-field-download" data-export="vti">Field data (VTI)</button>
           </div>
           <section id="cavity-pressure" class="cavity-pressure" aria-labelledby="cavity-pressure-title" hidden>
             <h3 id="cavity-pressure-title">Relative pressure</h3>

@@ -337,28 +337,39 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
     assert.deepEqual(solved.slice(2), [33, 2, 390]);
-    const vtkDownload = await evaluate(async () => {
+    const vtkDownload = (extension) => evaluate(async (extension) => {
       const savedCreate = URL.createObjectURL;
       const savedClick = HTMLAnchorElement.prototype.click;
       let blob, filename;
       try {
         URL.createObjectURL = (file) => { blob = file; return savedCreate.call(URL, file); };
         HTMLAnchorElement.prototype.click = function () { filename = this.download; };
-        document.querySelector('#cavity-results [data-export="vti"]').click();
+        document.querySelector(`#cavity-results [data-export="${extension}"]`).click();
         const xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
-        return [filename, xml.documentElement.getAttribute("compressor"),
-          xml.querySelector("DataArray").getAttribute("format")];
+        return {
+          filename,
+          type: xml.documentElement.getAttribute("type"),
+          compressor: xml.documentElement.getAttribute("compressor"),
+          encoding: xml.querySelector("DataArray").getAttribute("format"),
+          components: xml.querySelector("Points DataArray")?.getAttribute("NumberOfComponents") ?? null,
+          pressureMask: xml.querySelector('PointData DataArray[Name="pressure_defined"]') !== null,
+        };
       } finally {
         URL.createObjectURL = savedCreate;
         HTMLAnchorElement.prototype.click = savedClick;
       }
+    }, extension);
+    assert.deepEqual(await vtkDownload("vti"), {
+      filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
+      encoding: "binary", components: null, pressureMask: false,
     });
-    assert.deepEqual(vtkDownload, ["square-cavity.vti", "vtkZLibDataCompressor", "binary"]);
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.include_grid_study.click();
       form.elements.include_pressure.click();
+      form.elements.field_export.value = "vts";
+      form.elements.field_export.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await upload(square);
     await P.until(`!document.getElementById('cavity-grid-study').hidden &&
@@ -384,6 +395,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.match(study.pressureNote, /Pressure at \(0\.5, 0\.75\) minus pressure at \(0\.5, 0\.25\)/);
     assert.deepEqual([study.pressureVisible, study.pressureWidth], [true, 31]);
     assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
+    assert.deepEqual(await vtkDownload("vts"), {
+      filename: "square-cavity.vts", type: "StructuredGrid", compressor: "vtkZLibDataCompressor",
+      encoding: "binary", components: "3", pressureMask: true,
+    });
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.include_grid_study.click();
