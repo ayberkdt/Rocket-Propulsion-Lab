@@ -85,6 +85,8 @@ def _solve_grid(
 ) -> CavityResult:
     system = _SteadyCavity(case, sparse)
     residual, u, v = system.residual(psi)
+    reuse_factorization = case.nodes >= GRID_NODES[-2] and case.max_steps >= 16
+    factor = None
     for steps in range(initialization_steps, case.max_steps + 1):
         maximum = float(np.max(np.abs(residual)))
         details = {
@@ -104,20 +106,39 @@ def _solve_grid(
             raise ConvergenceError(
                 "Steady cavity solver exhausted its iteration budget.", details=details
             )
+
+        merit = float(np.linalg.norm(residual))
+        # A reused factor must give a strong full-step decrease. If it does not,
+        # restore the current cavity state before assembling its exact Jacobian.
+        if factor is not None and steps + 1 < case.max_steps:
+            candidate = psi + factor.solve(-residual.ravel()).reshape(psi.shape)
+            if np.isfinite(candidate).all():
+                candidate_residual, candidate_u, candidate_v = system.residual(candidate)
+                if float(np.linalg.norm(candidate_residual)) <= 0.25 * merit:
+                    psi = candidate
+                    residual, u, v = candidate_residual, candidate_u, candidate_v
+                    continue
+                residual, u, v = system.residual(psi)
+
+        factor = None
         try:
             # The centered stencil has a nearly symmetric sparsity pattern.
             # Ordering A.T + A reduces fill in the cavity's LU factors.
-            correction = linear.spsolve(
-                system.jacobian(u, v),
-                -residual.ravel(),
-                permc_spec="MMD_AT_PLUS_A",
-                use_umfpack=False,
-            ).reshape(psi.shape)
+            if reuse_factorization:
+                factor = linear.splu(system.jacobian(u, v), permc_spec="MMD_AT_PLUS_A")
+                correction = factor.solve(-residual.ravel())
+            else:
+                correction = linear.spsolve(
+                    system.jacobian(u, v),
+                    -residual.ravel(),
+                    permc_spec="MMD_AT_PLUS_A",
+                    use_umfpack=False,
+                )
+            correction = correction.reshape(psi.shape)
         except (RuntimeError, linear.MatrixRankWarning) as error:
             raise ConvergenceError("Steady cavity linear solve failed.", details=details) from error
         if not np.isfinite(correction).all():
             raise ConvergenceError("Steady cavity correction became non-finite.", details=details)
-        merit = float(np.linalg.norm(residual))
         for halving in range(21):
             weight = 0.5**halving
             candidate = psi + weight * correction
@@ -125,6 +146,8 @@ def _solve_grid(
             if float(np.linalg.norm(candidate_residual)) < (1.0 - 1e-4 * weight) * merit:
                 psi = candidate
                 residual, u, v = candidate_residual, candidate_u, candidate_v
+                if halving:
+                    factor = None
                 break
         else:
             raise ConvergenceError("Steady cavity line search stalled.", details=details)

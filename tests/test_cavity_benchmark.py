@@ -489,12 +489,17 @@ class CavityVerificationTests(unittest.TestCase):
 @unittest.skipUnless(HAS_NUMPY and HAS_SCIPY, "optional steady solver is not installed")
 class SteadyCavityTests(unittest.TestCase):
     def test_257_grid_study_reuses_the_fine_field_at_low_reynolds(self):
+        from scipy.sparse import linalg
+
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
 
-        with patch(
-            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
-            wraps=solve_cavity_steady,
-        ) as solve_level:
+        with (
+            patch(
+                "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+                wraps=solve_cavity_steady,
+            ) as solve_level,
+            patch.object(linalg, "splu", wraps=linalg.splu) as factorize,
+        ):
             data = dispatch_calculation(
                 ROUTE,
                 {
@@ -507,6 +512,12 @@ class SteadyCavityTests(unittest.TestCase):
             )
         self.assertEqual(len(data["centerlines"]["coordinate_over_side"]), 257)
         self.assertGreater(data["diagnostics"]["initialization_steps"], 0)
+        fine_updates = data["diagnostics"]["steps"] - data["diagnostics"]["initialization_steps"]
+        fine_factorizations = sum(
+            call.args[0].shape[0] == 255**2 for call in factorize.call_args_list
+        )
+        self.assertGreater(fine_factorizations, 0)
+        self.assertLess(fine_factorizations, fine_updates)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
         study = data["grid_study"]
         self.assertEqual(study["residual_tolerance"], 1e-7)

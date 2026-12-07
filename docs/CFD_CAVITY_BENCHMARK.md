@@ -141,11 +141,39 @@ fine-grid GCI is about 0.582% on the 33/65/129 set and 0.145% on 65/129/257.
 
 At Re 400 with Thom, the vertical center velocity's fine-grid GCI was
 1.77% on the 33/65/129 set and 0.314% on 65/129/257. For the sampled pressure
-difference, it was 1.134% and 0.270% on the same sets. A local Python 3.12
-run using NumPy 2.2.6 and SciPy 1.14.1 solved the 257-node grid at Re 25,
-100 and 400 for both wall closures below the `1e-7` limit. The six wall
+difference, it was 1.134% and 0.270% on the same sets. Before factor reuse, a
+local Python 3.12 run using NumPy 2.2.6 and SciPy 1.14.1 solved the 257-node
+grid at Re 25, 100 and 400 for both wall closures below the `1e-7` limit. The six wall
 times were about 5–9 seconds and the process peaked at about 278 MB of
 working memory.
+
+### Reusing sparse LU factors
+
+On the 129- and 257-node grids, Steady Newton can retain the most recent
+SuperLU factors after an undamped update. A step using those factors is
+accepted only if it reduces the discrete residual's Euclidean norm by at
+least a factor of four. If it fails that check, the solver assembles the
+current Jacobian and runs the damped Newton update. Each accepted update
+counts against the iteration budget. Convergence requires the requested
+infinity-norm residual tolerance. Budgets below 16 updates and the last
+available update use a fresh factorization.
+[SciPy sparse LU documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.splu.html)
+
+At Re 100 with Thom wall vorticity, local Python 3.12 timings with NumPy
+2.2.6, SciPy 1.14.1, and one OpenBLAS thread were the medians of three paired
+runs against `d40173c`. Wall time includes coarse initialization. The table
+counts factorizations on the requested grid.
+
+| Nodes per side | Residual limit | Previous wall time | Wall time with reuse | Previous factors | Factors with reuse |
+|---:|---:|---:|---:|---:|---:|
+| 129 | `1e-8` | 1.201 s | 0.666 s | 4 | 2 |
+| 257 | `1e-7` | 6.101 s | 4.531 s | 3 | 2 |
+
+Across the 257-node comparisons at Re 25, 100 and 400 for Thom and Jensen,
+each solve met `1e-7`. The largest change in a normalized velocity component
+was below `7e-13`. The change in the sampled normalized pressure difference
+was below `1e-15`. A separate 257-node Re 100 Thom solve requested `1e-8`
+and stalled near `1.5e-8` in both versions.
 
 ### Sparse ordering
 
