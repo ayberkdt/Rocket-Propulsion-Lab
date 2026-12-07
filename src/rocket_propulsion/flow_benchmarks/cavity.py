@@ -181,7 +181,7 @@ class _CavityOperator:
         speed = max(1.0, float(np.max(np.abs(u) + np.abs(v))))
         return residual, speed
 
-    def vorticity_residual(self, interior: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
+    def update_vorticity(self, interior: FloatGrid, lid_vorticity: float) -> None:
         psi = self.psi
         omega = self.omega
         omega[_INTERIOR] = interior
@@ -189,12 +189,19 @@ class _CavityOperator:
         # derivative is minus the normalized lid speed.
         near, far = self.wall_near, self.wall_far
         omega[0, 1:-1] = near * psi[1, 1:-1] + far * psi[2, 1:-1]
-        omega[-1, 1:-1] = near * psi[-2, 1:-1] + far * psi[-3, 1:-1] + self.lid_vorticity
+        omega[-1, 1:-1] = near * psi[-2, 1:-1] + far * psi[-3, 1:-1] + lid_vorticity
         omega[1:-1, 0] = near * psi[1:-1, 1] + far * psi[1:-1, 2]
         omega[1:-1, -1] = near * psi[1:-1, -2] + far * psi[1:-1, -3]
+
+    def transport_residual(self) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
+        omega = self.omega
         u, v = self.velocity()
         dx, dy = self.differences(omega)
         return self.laplacian(omega) / self.reynolds - (u * dx + v * dy), u, v
+
+    def vorticity_residual(self, interior: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
+        self.update_vorticity(interior, self.lid_vorticity)
+        return self.transport_residual()
 
     def result(
         self,

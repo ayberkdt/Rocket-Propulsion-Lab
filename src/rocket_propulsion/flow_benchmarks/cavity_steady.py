@@ -65,6 +65,22 @@ class _SteadyCavity:
         # biharmonic operator when measuring a small residual on a fine grid.
         return state.vorticity_residual(-state.laplacian(state.psi))
 
+    def corrected_residual(self, psi: FloatGrid, correction: FloatGrid) -> FloatGrid:
+        state = self.operator
+        interior = np.s_[1:-1, 1:-1]
+        state.psi[interior] = psi
+        state.update_vorticity(-state.laplacian(state.psi), state.lid_vorticity)
+        vorticity = state.omega.copy()
+
+        # Apply the linear vorticity stencil to the Newton increment before
+        # rounding the updated streamfunction. The lid forcing cancels in the increment.
+        state.psi[interior] = correction
+        state.update_vorticity(-state.laplacian(state.psi), 0.0)
+        state.omega += vorticity
+        state.psi[interior] = psi + correction
+        residual, _, _ = state.transport_residual()
+        return residual
+
     def jacobian(self, u: FloatGrid, v: FloatGrid) -> Any:
         omega_x, omega_y = self.operator.differences(self.operator.omega)
         return (
@@ -139,6 +155,18 @@ def _solve_grid(
             raise ConvergenceError("Steady cavity linear solve failed.", details=details) from error
         if not np.isfinite(correction).all():
             raise ConvergenceError("Steady cavity correction became non-finite.", details=details)
+        if case.nodes == GRID_NODES[-1] and maximum <= 1e-7:
+            corrected = system.corrected_residual(psi, correction)
+            corrected_maximum = float(np.max(np.abs(corrected)))
+            if corrected_maximum <= case.tolerance:
+                return system.operator.result(
+                    case,
+                    steps + 1,
+                    initialization_steps,
+                    None,
+                    corrected_maximum,
+                    method="steady-newton",
+                )
         for halving in range(21):
             weight = 0.5**halving
             candidate = psi + weight * correction

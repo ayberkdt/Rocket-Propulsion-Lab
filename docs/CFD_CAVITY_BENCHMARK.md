@@ -173,7 +173,30 @@ Across the 257-node comparisons at Re 25, 100 and 400 for Thom and Jensen,
 each solve met `1e-7`. The largest change in a normalized velocity component
 was below `7e-13`. The change in the sampled normalized pressure difference
 was below `1e-15`. A separate 257-node Re 100 Thom solve requested `1e-8`
-and stalled near `1.5e-8` in both versions.
+and stalled near `1.5e-8` before the refinement below.
+
+### Fine-grid residual refinement
+
+On the 257-node grid, rounding a small Newton increment when it is added to
+the streamfunction can erase part of that increment before the two Laplacians
+in the transport residual are evaluated. Near convergence, the solver now
+applies the linear vorticity stencil separately to the current streamfunction
+and the Newton increment. The increment uses homogeneous wall forcing. This
+preserves the small vorticity update through the first Laplacian.
+[Finite-difference roundoff](https://fncbook.github.io/v1.0/localapprox/fd-converge.html#roundoff-error)
+
+The solver recomputes the transport residual from the updated vorticity and
+velocity derived from the rounded streamfunction. It accepts this refinement
+only if the recomputed infinity norm satisfies the requested tolerance. The
+update counts against the same Newton iteration budget. The Poisson residual
+measures the consistency of the rounded streamfunction and updated vorticity.
+
+At `1e-8`, all ten 257-node solves at Re 25, 100, 200, 300 and 400 with Thom
+and Jensen met the requested tolerance. Recomputing the transport residual
+from their velocity and vorticity fields gave a maximum of `7.33e-9` across
+the cases. The largest Poisson residual was `3.28e-12`. At Re 100 with Thom,
+VTK read the compressed VTS output, and the residual recomputed from its
+66,049 points was `2.55e-11`.
 
 ### Sparse ordering
 

@@ -824,3 +824,28 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertGreater(
             raised.exception.details["residual"], raised.exception.details["tolerance"]
         )
+
+    def test_257_tight_tolerance_matches_residual_of_returned_fields(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        case = CavityCase(nodes=257, tolerance=1e-8, max_steps=50)
+        result = solve_cavity_steady(case)
+        omega = result.vorticity
+        inverse_h = case.nodes - 1
+        laplacian = (
+            np.diff(omega, n=2, axis=0)[:, 1:-1] + np.diff(omega, n=2, axis=1)[1:-1, :]
+        ) * inverse_h**2
+        omega_x = (omega[1:-1, 2:] - omega[1:-1, :-2]) * (0.5 * inverse_h)
+        omega_y = (omega[2:, 1:-1] - omega[:-2, 1:-1]) * (0.5 * inverse_h)
+        residual = laplacian / case.reynolds - (
+            result.u[1:-1, 1:-1] * omega_x + result.v[1:-1, 1:-1] * omega_y
+        )
+        recomputed = float(np.max(np.abs(residual)))
+        self.assertLessEqual(recomputed, case.tolerance)
+        self.assertAlmostEqual(recomputed, result.diagnostics.vorticity_residual_inf, delta=1e-10)
+        self.assertLess(result.diagnostics.poisson_residual_inf, 1e-10)
+        self.assertLess(result.diagnostics.interior_divergence_inf, 1e-12)
+        self.assertLessEqual(result.diagnostics.steps, case.max_steps)
