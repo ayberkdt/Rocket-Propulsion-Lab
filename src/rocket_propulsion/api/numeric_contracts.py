@@ -12,7 +12,10 @@ NUMBER_FIELDS = MappingProxyType(
     {
         "/api/v1/verification/cavity": frozenset({"reynolds", "side_m", "tolerance"}),
         "/api/v1/water-equilibrium": frozenset(
-            {"temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg"}
+            {
+                "temperature_k", "pressure_pa", "vapor_mass_fraction",
+                "specific_enthalpy_j_kg", "specific_entropy_j_kg_k",
+            }
         ),
         "/api/v1/airfoil": frozenset({"angle_of_attack_deg", "panels_per_surface"}),
         "/api/v1/burn/export/sidera": frozenset({"t_start_s"}),

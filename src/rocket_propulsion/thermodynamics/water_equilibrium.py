@@ -131,6 +131,7 @@ def _saturation(temperature_k: float | None, pressure_pa: float | None) -> Water
         or (temperature_k is not None and not isclose(temperature, temperature_k, rel_tol=1e-10))
         or (pressure_pa is not None and not isclose(pressure, pressure_pa, rel_tol=1e-10))
         or vapor.specific_volume_m3_kg <= liquid.specific_volume_m3_kg
+        or vapor.specific_entropy_j_kg_k <= liquid.specific_entropy_j_kg_k
         or latent <= 0.0
         or abs(gibbs_difference) > 5e-8 * max(1.0, abs(vapor.specific_enthalpy_j_kg))
     ):
@@ -169,18 +170,33 @@ def _mix(saturation: WaterSaturation, quality: float) -> WaterMixture:
     )
 
 
+def _quality_from_property(
+    saturation: WaterSaturation, value: float, *, field: str, label: str, units: str
+) -> float:
+    low: float = getattr(saturation.liquid, field)
+    high: float = getattr(saturation.vapor, field)
+    if not low <= value <= high:
+        raise DomainError(
+            f"{label} is outside the liquid-vapor coexistence interval.",
+            field=field,
+            details={f"saturated_liquid_{units}": low, f"saturated_vapor_{units}": high},
+        )
+    return (value - low) / (high - low)
+
+
 def water_equilibrium(
     *,
     temperature_k: float | None = None,
     pressure_pa: float | None = None,
     vapor_mass_fraction: float | None = None,
     specific_enthalpy_j_kg: float | None = None,
+    specific_entropy_j_kg_k: float | None = None,
 ) -> WaterEquilibrium:
     """Find saturated water endpoints and, optionally, a two-phase state.
 
-    Supply exactly one of temperature and pressure. A vapor mass fraction or
-    an enthalpy inside the saturation dome selects the mixture. Without
-    either, return just the endpoints. All dimensional values are in SI.
+    Supply exactly one of temperature and pressure. A vapor mass fraction,
+    enthalpy or entropy inside the saturation dome selects the mixture.
+    With no mixture input, return the two endpoints. All dimensional values are in SI.
     """
     if (temperature_k is None) == (pressure_pa is None):
         raise InputError("Supply exactly one of temperature_k or pressure_pa.")
@@ -188,9 +204,12 @@ def water_equilibrium(
         temperature_k = _finite(temperature_k, "temperature_k")
     if pressure_pa is not None:
         pressure_pa = _finite(pressure_pa, "pressure_pa")
+    mixture_inputs = (vapor_mass_fraction, specific_enthalpy_j_kg, specific_entropy_j_kg_k)
+    if sum(value is not None for value in mixture_inputs) > 1:
+        raise InputError(
+            "Supply at most one of vapor mass fraction, specific enthalpy and specific entropy."
+        )
     if vapor_mass_fraction is not None:
-        if specific_enthalpy_j_kg is not None:
-            raise InputError("Supply either vapor mass fraction or specific enthalpy.")
         vapor_mass_fraction = _finite(vapor_mass_fraction, "vapor_mass_fraction")
         if not 0.0 <= vapor_mass_fraction <= 1.0:
             raise DomainError(
@@ -198,17 +217,25 @@ def water_equilibrium(
             )
     if specific_enthalpy_j_kg is not None:
         specific_enthalpy_j_kg = _finite(specific_enthalpy_j_kg, "specific_enthalpy_j_kg")
+    if specific_entropy_j_kg_k is not None:
+        specific_entropy_j_kg_k = _finite(specific_entropy_j_kg_k, "specific_entropy_j_kg_k")
 
     saturation = _saturation(temperature_k, pressure_pa)
     if specific_enthalpy_j_kg is not None:
-        low = saturation.liquid.specific_enthalpy_j_kg
-        high = saturation.vapor.specific_enthalpy_j_kg
-        if not low <= specific_enthalpy_j_kg <= high:
-            raise DomainError(
-                "Specific enthalpy is outside the liquid-vapor coexistence interval.",
-                field="specific_enthalpy_j_kg",
-                details={"saturated_liquid_j_kg": low, "saturated_vapor_j_kg": high},
-            )
-        vapor_mass_fraction = (specific_enthalpy_j_kg - low) / saturation.latent_heat_j_kg
+        vapor_mass_fraction = _quality_from_property(
+            saturation,
+            specific_enthalpy_j_kg,
+            field="specific_enthalpy_j_kg",
+            label="Specific enthalpy",
+            units="j_kg",
+        )
+    elif specific_entropy_j_kg_k is not None:
+        vapor_mass_fraction = _quality_from_property(
+            saturation,
+            specific_entropy_j_kg_k,
+            field="specific_entropy_j_kg_k",
+            label="Specific entropy",
+            units="j_kg_k",
+        )
     mixture = _mix(saturation, vapor_mass_fraction) if vapor_mass_fraction is not None else None
     return WaterEquilibrium(saturation, mixture)

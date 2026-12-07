@@ -5,7 +5,7 @@ from importlib.util import find_spec
 from math import isclose
 from unittest.mock import patch
 
-from rocket_propulsion.api.routes import ROUTES, calculation_metadata
+from rocket_propulsion.api.routes import ROUTES, calculation_metadata, dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
 
@@ -21,6 +21,10 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
             {"pressure_pa": float("nan")},
             {"pressure_pa": 10**1000},
             {"temperature_k": 300, "vapor_mass_fraction": 0.5, "specific_enthalpy_j_kg": 1e6},
+            {"temperature_k": 300, "vapor_mass_fraction": 0.5, "specific_entropy_j_kg_k": 4000},
+            {"temperature_k": 300, "specific_enthalpy_j_kg": 1e6, "specific_entropy_j_kg_k": 4000},
+            {"temperature_k": 300, "specific_entropy_j_kg_k": float("inf")},
+            {"temperature_k": 300, "specific_entropy_j_kg_k": True},
         ):
             with self.subTest(fields=list(inputs)), self.assertRaises(InputError):
                 water_equilibrium(**inputs)
@@ -28,6 +32,9 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
             water_equilibrium(temperature_k=300, vapor_mass_fraction=1.001)
         with self.assertRaises(InputError):
             ROUTES[PATH]({"temperature_k": 300, "fluid": "other"})
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(PATH, {"pressure_pa": 101325, "specific_entropy_j_kg_k": []})
+        self.assertEqual(raised.exception.field, "specific_entropy_j_kg_k")
 
     def test_missing_optional_backend(self):
         error = ModuleNotFoundError(name="CoolProp")
@@ -126,3 +133,43 @@ class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
         ):
             with self.subTest(inputs=inputs), self.assertRaises(DomainError):
                 water_equilibrium(**inputs)
+
+    def test_entropy_selects_the_mixture_from_pressure_or_temperature(self):
+        # IAPWS-95 Table 8, the saturation endpoints at 450 K in J/(kg K).
+        liquid, vapor = 2108.65845, 6609.21221
+        target = 4000.0
+        expected_quality = (target - liquid) / (vapor - liquid)
+        for condition in ({"temperature_k": 450.0}, {"pressure_pa": 932203.564}):
+            with self.subTest(condition=condition):
+                solution = water_equilibrium(**condition, specific_entropy_j_kg_k=target)
+                mixture = solution.mixture
+                assert mixture is not None
+                self.assertRelative(mixture.vapor_mass_fraction, expected_quality)
+                self.assertRelative(mixture.properties.specific_entropy_j_kg_k, target)
+                self.assertRelative(solution.saturation.temperature_k, 450.0)
+
+        data = dispatch_calculation(
+            PATH, {"pressure_pa": 101325, "specific_entropy_j_kg_k": "4000"}
+        )
+        self.assertRelative(data["mixture"]["vapor_mass_fraction"], 0.4453205965)
+        self.assertRelative(data["mixture"]["properties"]["specific_enthalpy_j_kg"], 1423911.009)
+
+    def test_entropy_endpoints_and_domain_error(self):
+        temperature = 647.095
+        saturation = water_equilibrium(temperature_k=temperature).saturation
+        for quality, phase in ((0.0, saturation.liquid), (1.0, saturation.vapor)):
+            entropy = phase.specific_entropy_j_kg_k
+            result = water_equilibrium(temperature_k=temperature, specific_entropy_j_kg_k=entropy)
+            assert result.mixture is not None
+            self.assertEqual(result.mixture.vapor_mass_fraction, quality)
+            self.assertEqual(result.mixture.properties, phase)
+        with self.assertRaises(DomainError) as raised:
+            water_equilibrium(temperature_k=temperature, specific_entropy_j_kg_k=0.0)
+        self.assertEqual(raised.exception.field, "specific_entropy_j_kg_k")
+        self.assertEqual(
+            raised.exception.details,
+            {
+                "saturated_liquid_j_kg_k": saturation.liquid.specific_entropy_j_kg_k,
+                "saturated_vapor_j_kg_k": saturation.vapor.specific_entropy_j_kg_k,
+            },
+        )

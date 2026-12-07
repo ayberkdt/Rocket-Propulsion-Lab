@@ -241,7 +241,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal((await paths()).length, 2, "returning to an already solved tab must not submit again");
   });
 
-  await suite.test("pure-water equilibrium accepts pressure and enthalpy and preserves invalid results as stale", async () => {
+  await suite.test("pure-water equilibrium accepts pressure, enthalpy and entropy and marks stale results", async () => {
     await open("real-fluids", 390);
     await evaluate(() => {
       const tab = [...document.querySelectorAll("#real-fluids [role=tab]")]
@@ -261,8 +261,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await P.until(`${panel}.dataset.resultState === 'current' &&
       ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&
       ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.479041'`, 15000);
+    await set("water-equilibrium-mixture", "specific_entropy_j_kg_k");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.445321'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const fields = new FormData(document.getElementById("water-equilibrium-form"));
+      return [fields.get("specific_entropy_j_kg_k"), fields.has("specific_enthalpy_j_kg"),
+        document.querySelector('[data-key=mixture_entropy_j_kg_k]').textContent,
+        document.documentElement.scrollWidth];
+    }), ["4000", false, "4,000", 390]);
     await evaluate(() => {
-      const field = document.querySelector("#water-equilibrium-form [name=specific_enthalpy_j_kg]");
+      const field = document.querySelector("#water-equilibrium-form [name=specific_entropy_j_kg_k]");
       field.value = "4000000";
       field.dispatchEvent(new Event("input", { bubbles: true }));
       field.dispatchEvent(new Event("change", { bubbles: true }));

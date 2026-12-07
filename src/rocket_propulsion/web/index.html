@@ -22,7 +22,7 @@
     <script src="/app.js?v=11" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
-    <script src="/aero.js?v=5" defer></script>
+    <script src="/aero.js?v=6" defer></script>
     <script src="/thermal.js?v=6" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
@@ -1877,12 +1877,14 @@
                 <label><span>Mixture input</span><select id="water-equilibrium-mixture">
                   <option value="vapor_mass_fraction">Vapor mass fraction</option>
                   <option value="specific_enthalpy_j_kg">Specific enthalpy</option>
+                  <option value="specific_entropy_j_kg_k">Specific entropy</option>
                   <option value="">Saturation endpoints only</option>
                 </select></label>
                 <label><span>Vapor mass fraction (0–1)</span><input name="vapor_mass_fraction" type="number" value="0.5" min="0" max="1" step="any" required /></label>
                 <label hidden><span>Specific enthalpy (J/kg)</span><input name="specific_enthalpy_j_kg" type="number" value="1500000" step="any" required disabled /></label>
+                <label hidden><span>Specific entropy (J/(kg·K))</span><input name="specific_entropy_j_kg_k" type="number" value="4000" step="any" required disabled /></label>
                 <button class="btn-primary" type="submit">Solve water equilibrium</button>
-                <p class="form-note">IAPWS-95 ordinary water from the triple point up to the critical point. An enthalpy input must be between the saturated liquid and vapor values at the chosen condition.</p>
+                <p class="form-note">IAPWS-95 ordinary water from the triple point up to the critical point. The specified enthalpy or entropy must lie between the saturated liquid and vapor values.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
@@ -1894,15 +1896,18 @@
                 <div class="result-group"><h3>Saturated liquid</h3><dl>
                   <div><dt>Density (kg/m³)</dt><dd data-key="liquid_density_kg_m3">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="liquid_enthalpy_j_kg">—</dd></div>
+                  <div><dt>Entropy (J/(kg·K))</dt><dd data-key="liquid_entropy_j_kg_k">—</dd></div>
                 </dl></div>
                 <div class="result-group"><h3>Saturated vapor</h3><dl>
                   <div><dt>Density (kg/m³)</dt><dd data-key="vapor_density_kg_m3">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="vapor_enthalpy_j_kg">—</dd></div>
+                  <div><dt>Entropy (J/(kg·K))</dt><dd data-key="vapor_entropy_j_kg_k">—</dd></div>
                 </dl></div>
                 <div class="result-group" id="water-equilibrium-mixture-results"><h3>Equilibrium mixture</h3><dl>
                   <div><dt>Vapor mass fraction</dt><dd data-key="mixture_vapor_mass_fraction">—</dd></div>
                   <div><dt>Density (kg/m³)</dt><dd data-key="mixture_density_kg_m3">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="mixture_enthalpy_j_kg">—</dd></div>
+                  <div><dt>Entropy (J/(kg·K))</dt><dd data-key="mixture_entropy_j_kg_k">—</dd></div>
                 </dl></div>
               </div>
             </div>

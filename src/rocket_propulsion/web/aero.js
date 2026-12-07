@@ -56,11 +56,14 @@
         latent_heat_j_kg: saturation.latent_heat_j_kg,
         liquid_density_kg_m3: saturation.liquid.density_kg_m3,
         liquid_enthalpy_j_kg: saturation.liquid.specific_enthalpy_j_kg,
+        liquid_entropy_j_kg_k: saturation.liquid.specific_entropy_j_kg_k,
         vapor_density_kg_m3: saturation.vapor.density_kg_m3,
         vapor_enthalpy_j_kg: saturation.vapor.specific_enthalpy_j_kg,
+        vapor_entropy_j_kg_k: saturation.vapor.specific_entropy_j_kg_k,
         mixture_vapor_mass_fraction: mixture?.vapor_mass_fraction,
         mixture_density_kg_m3: mixture?.properties.density_kg_m3,
         mixture_enthalpy_j_kg: mixture?.properties.specific_enthalpy_j_kg,
+        mixture_entropy_j_kg_k: mixture?.properties.specific_entropy_j_kg_k,
       });
       byId("water-equilibrium-mixture-results").hidden = !mixture;
     }],
@@ -168,7 +171,7 @@
   if (waterForm) {
     for (const [id, names] of [
       ["water-equilibrium-condition", ["temperature_k", "pressure_pa"]],
-      ["water-equilibrium-mixture", ["vapor_mass_fraction", "specific_enthalpy_j_kg"]],
+      ["water-equilibrium-mixture", ["vapor_mass_fraction", "specific_enthalpy_j_kg", "specific_entropy_j_kg_k"]],
     ]) {
       const selector = byId(id);
       const syncFields = () => {

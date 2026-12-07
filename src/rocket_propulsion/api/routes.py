@@ -3116,7 +3116,13 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
     """Return pure-water liquid and vapor endpoints and an optional mixture."""
     from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
 
-    allowed = {"temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg"}
+    allowed = {
+        "temperature_k",
+        "pressure_pa",
+        "vapor_mass_fraction",
+        "specific_enthalpy_j_kg",
+        "specific_entropy_j_kg_k",
+    }
     unknown = sorted(payload.keys() - allowed)
     if unknown:
         raise InputError(f"Unsupported water equilibrium field: {unknown[0]}.", field=unknown[0])
@@ -3126,6 +3132,7 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
             pressure_pa=_optional_number(payload, "pressure_pa"),
             vapor_mass_fraction=_optional_number(payload, "vapor_mass_fraction"),
             specific_enthalpy_j_kg=_optional_number(payload, "specific_enthalpy_j_kg"),
+            specific_entropy_j_kg_k=_optional_number(payload, "specific_entropy_j_kg_k"),
         )
     )
 
@@ -3183,7 +3190,7 @@ _PERFECT_GAS = (
 ROUTE_METADATA = {
     "/api/v1/water-equilibrium": ModelMetadata(
         model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
-        version="1.0",
+        version="1.1",
         assumptions=(
             "pure ordinary water between the triple point and the critical point",
             "common temperature, pressure and specific Gibbs energy at coexistence",
