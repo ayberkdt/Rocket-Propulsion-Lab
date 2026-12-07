@@ -1,6 +1,6 @@
 """Selected interior centerline samples from Ghia, Ghia & Shin (1982).
 
-Tables I and II, Re = 100 and 400. Compare dimensionless velocities in lid-speed
+Tables I and II, Re = 100, 400 and 1000. Compare dimensionless velocities in lid-speed
 units. Rounded spatial coordinates are used exactly as tabulated.
 """
 
@@ -37,7 +37,24 @@ _REFERENCE_RE400 = (
         (0.22965, 0.28124, 0.30174, -0.38598, -0.44993),
     ),
 )
-_REFERENCE_BY_REYNOLDS = {100.0: _REFERENCE_RE100, 400.0: _REFERENCE_RE400}
+_REFERENCE_RE1000 = (
+    (
+        "u_at_mid_x",
+        (0.1016, 0.2813, 0.5, 0.7344, 0.8516),
+        (-0.29730, -0.27805, -0.06080, 0.18719, 0.33304),
+    ),
+    (
+        "v_at_mid_y",
+        (0.0938, 0.1563, 0.5, 0.8594, 0.9063),
+        (0.32627, 0.37095, 0.02526, -0.42665, -0.51550),
+    ),
+)
+
+_REFERENCE_BY_REYNOLDS = {
+    100.0: _REFERENCE_RE100,
+    400.0: _REFERENCE_RE400,
+    1000.0: _REFERENCE_RE1000,
+}
 
 
 class CenterlineSample(TypedDict):

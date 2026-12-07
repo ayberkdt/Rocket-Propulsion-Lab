@@ -12,7 +12,7 @@ python -m rocket_propulsion.api.server
 The reference problem is a closed square with a moving upper wall and three
 stationary walls. The solver computes 2D steady, incompressible, isothermal
 laminar flow at constant density and viscosity. It supports Reynolds numbers
-from 25 to 400 and 33, 65 or 129 nodes on each side with either solver.
+from 25 to 1000 and 33, 65 or 129 nodes on each side with either solver.
 Steady Newton also supports 257 nodes per side. Positions and velocities in
 the solver are normalized by side length `L` and lid speed `U`.
 
@@ -28,6 +28,13 @@ and 257-node Steady Newton solves interpolate the coarse streamfunction with
 a tensor-product cubic spline. The coarse samples include the walls. The fine
 solve transfers interior values and imposes its wall conditions on the target
 grid. [SciPy bivariate spline interpolation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html)
+
+Above Re 400, with a budget of at least 16 iterations, Steady Newton first
+solves the 33-node grid at Re 400 and increases Reynolds number to the target
+in increments of at most 200.
+The 257-node solve transfers this result through a 65-node grid. All
+continuation and grid iterations count toward the same iteration budget.
+
 **Pseudo-time** uses a sine-transform Poisson solve and
 three-stage SSP Runge–Kutta stepping. The 129-node pseudo-time grid can
 start from interpolated 33-node vorticity.
@@ -39,7 +46,7 @@ holds by construction in the steady formulation. The two lid corner velocities
 are set to zero in the output. Corner vorticity is outside the stencil and
 flagged in VTK.
 
-At Re 100 and 400 the response compares five interior samples from each
+At Re 100, 400 and 1000 the response compares five interior samples from each
 centerline with Tables I and II of Ghia, Ghia and Shin. The solver interpolates
 to the published coordinates. The Re 400 sample set excludes the disputed Table
 II entry at `x/L = 0.9063`. The RMS scores summarize the errors at the sampled
@@ -54,6 +61,31 @@ centerline RMS errors were as follows in lid-speed units.
 | 65 | 0.013015 | 0.017758 |
 | 129 | 0.002785 | 0.002855 |
 | 257 | 0.000590 | 0.001347 |
+
+At Re 1000, the same refinement with Thom and a residual limit of `1e-8`
+gave these centerline RMS errors in lid-speed units. The 257-node run took
+28 Newton iterations, including 20 for continuation and initialization.
+The 33-node result at Re 1000 had larger errors of 0.139 and 0.206, so use
+the finer grids for quantitative comparison.
+
+| Nodes per side | Horizontal velocity on vertical centerline | Vertical velocity on horizontal centerline |
+|---:|---:|---:|
+| 65 | 0.034146 | 0.042372 |
+| 129 | 0.007029 | 0.006523 |
+| 257 | 0.001164 | 0.003693 |
+
+With Jensen, the 257-node RMS errors were 0.001186 and 0.004032. The
+vorticity residual was `1.50e-9` in 27 iterations.
+
+An independent comparison used the same five velocity stations per centerline
+from Botella and Peyret's spectral solution at their exact grid coordinates.
+Their lid moves to the left, so the comparison reverses horizontal position
+and horizontal velocity.
+At 257 nodes the RMS errors were 0.002398 and 0.003025 for Thom, and
+0.002025 and 0.002650 for Jensen. Between `y/L = 36/128` and `94/128` on
+the vertical centerline, the recovered pressure change in units of `ρU²` was
+`-0.028112` for Thom and `-0.028106` for Jensen against `-0.028255` from
+the spectral reference. [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=7)
 
 ### Coarse-grid interpolation
 
@@ -147,7 +179,7 @@ are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
-At Re 100 and 400, **Ghia centerline RMS errors** shows how the sampled
+At Re 100, 400 and 1000, **Ghia centerline RMS errors** shows how the sampled
 velocity errors against the published reference change across the same three
 grids. The errors use each converged field already available to the study.
 The GCI below estimates discretization uncertainty from differences between
@@ -373,7 +405,7 @@ Requests with no `method` use `pseudo-time` with a 60,000-step default budget. S
 the final grid's pseudo-time for that method and is null for Steady Newton.
 Requests for 257 nodes require `method: "steady-newton"`.
 `ghia_centerline_comparison` contains RMS and maximum absolute errors and
-individual computed and reference samples for Re 100 and 400. It is null
+individual computed and reference samples for Re 100, 400 and 1000. It is null
 at other Reynolds numbers. `ghia_re100_comparison` retains the earlier
 summary of errors for Re 100.
 Supply either
@@ -402,7 +434,7 @@ field and downloads use the requested grid. With both `include_grid_study`
 and `include_pressure`, `grid_study.pressure_difference` gives the two local
 coordinates in `from_point_over_side` and `to_point_over_side` and the
 three-grid samples and convergence statistics in `estimate`.
-At Re 100 and 400, `grid_study.ghia_centerline_errors` contains the RMS and
+At Re 100, 400 and 1000, `grid_study.ghia_centerline_errors` contains the RMS and
 maximum absolute errors for each velocity component. Its arrays follow the
 node counts in `grid_study.levels` from coarse to fine.
 Within `outline_m`, `x_min_m` and `y_min_m` are drawing bounds. `rotation_deg`

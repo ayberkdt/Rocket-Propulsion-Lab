@@ -634,6 +634,48 @@ class SteadyCavityTests(unittest.TestCase):
                     )
                     self.assertGreater(grid_errors[metric][0], grid_errors[metric][1])
 
+    def test_re1000_fine_grid_converges_and_matches_reference(self):
+        result = dispatch_calculation(
+            ROUTE,
+            {
+                "reynolds": 1000,
+                "nodes": 257,
+                "method": "steady-newton",
+                "tolerance": 1e-8,
+                "include_grid_study": True,
+            },
+        )
+        self.assertEqual(result["case"]["reynolds"], 1000)
+        diagnostics = result["diagnostics"]
+        self.assertLessEqual(diagnostics["vorticity_residual_inf"], 1e-8)
+        self.assertLess(0, diagnostics["initialization_steps"])
+        self.assertLess(diagnostics["initialization_steps"], diagnostics["steps"])
+        self.assertLessEqual(diagnostics["steps"], result["case"]["max_steps"])
+        self.assertIsNone(result["ghia_re100_comparison"])
+        study = result["grid_study"]
+        self.assertEqual([level["nodes"] for level in study["levels"]], [65, 129, 257])
+        for component, position, target, limit in (
+            ("u_at_mid_x", 0.8516, 0.33304, 0.002),
+            ("v_at_mid_y", 0.9063, -0.51550, 0.005),
+        ):
+            with self.subTest(component=component):
+                comparison = result["ghia_centerline_comparison"][component]
+                self.assertEqual(len(comparison["samples"]), 5)
+                self.assertEqual(comparison["samples"][-1]["coordinate_over_side"], position)
+                self.assertEqual(comparison["samples"][-1]["reference_over_lid_speed"], target)
+                errors = study["ghia_centerline_errors"][component]["rms_error"]
+                self.assertEqual(errors[-1], comparison["rms_error"])
+                self.assertGreater(errors[0], errors[1])
+                self.assertGreater(errors[1], errors[2])
+                self.assertLess(errors[-1], limit)
+
+    def test_reynolds_continuation_counts_against_the_iteration_budget(self):
+        with self.assertRaises(ConvergenceError) as raised:
+            dispatch_calculation(
+                ROUTE, {"reynolds": 1000, "nodes": 257, "max_steps": 16, "method": "steady-newton"}
+            )
+        self.assertEqual(raised.exception.details["steps"], 16)
+
     def test_257_grid_study_reuses_the_fine_field_at_low_reynolds(self):
         from scipy.sparse import linalg
 

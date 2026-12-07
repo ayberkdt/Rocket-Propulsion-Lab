@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from importlib import import_module
-from math import isfinite
+from math import ceil, isfinite
 from types import ModuleType
 from typing import Any, cast
 
@@ -21,6 +21,9 @@ from .cavity import (
     _CavityOperator,
     _interpolate_interior,
 )
+
+_CONTINUATION_START_REYNOLDS = 400.0
+_CONTINUATION_MAX_REYNOLDS_INCREMENT = 200.0
 
 
 class _SteadyCavity:
@@ -194,6 +197,45 @@ def _interpolate_streamfunction(field: FloatGrid, nodes: int) -> FloatGrid:
     return cast(FloatGrid, spline(target, target))
 
 
+def _solve_with_reynolds_continuation(
+    case: CavityCase, sparse: ModuleType, linear: ModuleType
+) -> CavityResult:
+    """Follow the coarse solution to the target Reynolds number within the total budget."""
+    coarse_nodes = GRID_NODES[0]
+    coarse = replace(
+        case, nodes=coarse_nodes, reynolds=_CONTINUATION_START_REYNOLDS, tolerance=1e-3
+    )
+    result = _solve_grid(coarse, np.zeros((coarse_nodes - 2, coarse_nodes - 2)), sparse, linear)
+    reynolds_change = case.reynolds - coarse.reynolds
+    stages = ceil(reynolds_change / _CONTINUATION_MAX_REYNOLDS_INCREMENT)
+    for stage in range(1, stages + 1):
+        if stage == stages:
+            level = case if case.nodes == coarse_nodes else replace(coarse, reynolds=case.reynolds)
+        else:
+            level = replace(coarse, reynolds=coarse.reynolds + reynolds_change * stage / stages)
+        result = _solve_grid(
+            level, result.streamfunction[1:-1, 1:-1], sparse, linear, result.diagnostics.steps
+        )
+    if case.nodes == coarse_nodes:
+        return result
+    if case.nodes == GRID_NODES[-1]:
+        intermediate = replace(case, nodes=GRID_NODES[1], tolerance=coarse.tolerance)
+        result = _solve_grid(
+            intermediate,
+            _interpolate_streamfunction(result.streamfunction, intermediate.nodes),
+            sparse,
+            linear,
+            result.diagnostics.steps,
+        )
+    return _solve_grid(
+        case,
+        _interpolate_streamfunction(result.streamfunction, case.nodes),
+        sparse,
+        linear,
+        result.diagnostics.steps,
+    )
+
+
 def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
     """Use damped Newton iterations to solve the same discrete cavity residual."""
     if case is None:
@@ -207,6 +249,8 @@ def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
         raise FeatureUnavailableError(
             "Steady Newton requires SciPy. Install the cavity-cfd package extra or choose pseudo-time."
         ) from error
+    if case.reynolds > _CONTINUATION_START_REYNOLDS and case.max_steps >= 16:
+        return _solve_with_reynolds_continuation(case, sparse, linear)
     if case.nodes > GRID_NODES[0] and case.max_steps >= 16:
         coarse_nodes = GRID_NODES[1] if case.nodes == GRID_NODES[-1] else GRID_NODES[0]
         coarse = replace(case, nodes=coarse_nodes, tolerance=1e-3, max_steps=case.max_steps // 2)

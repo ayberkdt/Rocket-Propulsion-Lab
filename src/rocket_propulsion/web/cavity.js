@@ -174,7 +174,7 @@ function renderResult(data) {
   const reference = data.ghia_centerline_comparison;
   document.getElementById("cavity-reference").textContent = reference
     ? `u ${reference.u_at_mid_x.rms_error.toFixed(4)} · v ${reference.v_at_mid_y.rms_error.toFixed(4)}`
-    : "Available at Re 100 and 400";
+    : "Available at Re 100, 400 and 1000";
   const lines = data.centerlines;
   const rows = lines.coordinate_over_side.map((coordinate, index) => {
     const row = document.createElement("tr");

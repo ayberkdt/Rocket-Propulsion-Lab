@@ -493,18 +493,19 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(await evaluate(() => document.getElementById("cavity-form").elements.dxf_units.value), "");
   });
 
-  await suite.test("fine cavity grid uses Steady Newton and the three finer levels", async () => {
+  await suite.test("fine cavity grid compares Re 1000 on the three finer levels", async () => {
     await send("Page.navigate", { url: "about:blank" });
     await P.open("/cavity.html", 390, 844);
     const validity = await evaluate(() => {
       const form = document.getElementById("cavity-form");
-      form.elements.reynolds.value = "25";
+      form.elements.reynolds.value = "1000";
       form.elements.nodes.value = "257";
       form.elements.method.value = "pseudo-time";
       form.elements.method.dispatchEvent(new Event("input", { bubbles: true }));
-      return [form.elements.nodes.value, form.checkValidity(), form.elements.nodes.validationMessage];
+      return [form.elements.nodes.value, form.checkValidity(), form.elements.nodes.validationMessage,
+        form.elements.reynolds.validity.valid];
     });
-    assert.deepEqual(validity, ["257", false, "The 257-node grid requires Steady Newton."]);
+    assert.deepEqual(validity, ["257", false, "The 257-node grid requires Steady Newton.", true]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.method.value = "steady-newton";
@@ -520,9 +521,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       columns: [...document.querySelectorAll("#cavity-grid-columns th")].slice(1).map(th => th.textContent),
       pressureSamples: document.querySelector("#cavity-grid-samples tr:last-child").cells.length - 1,
       ghiaHidden: getComputedStyle(document.getElementById("cavity-grid-ghia")).display === "none",
+      ghiaSummary: document.getElementById("cavity-reference").textContent,
       pageWidth: document.documentElement.scrollWidth,
     }));
-    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, ghiaHidden: true, pageWidth: 390 });
+    assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, ghiaHidden: false, ghiaSummary: "u 0.0012 · v 0.0037", pageWidth: 390 });
   });
 
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {

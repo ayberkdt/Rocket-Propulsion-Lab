@@ -3246,7 +3246,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.1",
+        version="1.2",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",
@@ -3255,7 +3255,7 @@ ROUTE_METADATA = {
             "discontinuous lid corner velocities excluded from wall vorticity",
         ),
         units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
-        validity=(ValidityRange("reynolds", minimum=25.0, maximum=400.0),),
+        validity=(ValidityRange("reynolds", minimum=25.0, maximum=1000.0),),
         references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE", "NASA-CR-2000-210110"),
     ),
     "/api/v1/isentropic": ModelMetadata(
