@@ -10,7 +10,7 @@ import numpy as np
 
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
-from .cavity_pressure_reference import compare_spectral_pressure
+from .cavity_pressure_reference import SpectralPressureComparison, compare_spectral_pressure
 from .cavity_reference import ghia_centerline_comparison
 from .cavity_steady import solve_cavity_steady
 
@@ -63,6 +63,16 @@ class CavityGridPressureErrors(CavityGridReferenceErrors):
 
 
 @dataclass(frozen=True)
+class CavityPressureExtrapolation:
+    medium_nodes: int
+    fine_nodes: int
+    assumed_order: int
+    reference: Literal["cavity_center_zero"]
+    interior: list[list[float]]
+    spectral_comparison: SpectralPressureComparison | None
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -74,6 +84,7 @@ class CavityGridStudy:
     pressure_difference: CavityPressureDifference | None = None
     ghia_centerline_errors: dict[str, CavityGridReferenceErrors] | None = None
     spectral_pressure_errors: dict[str, CavityGridPressureErrors] | None = None
+    pressure_extrapolation: CavityPressureExtrapolation | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -120,6 +131,14 @@ def _vertical_pressure_difference(interior: FloatGrid) -> float:
     )
 
 
+def _richardson_pressure(medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
+    # Fine interior index 1 is the first shared node. Both levels use the same cavity axes.
+    shared_fine = fine[1::2, 1::2]
+    estimate = shared_fine + (shared_fine - medium) / 3.0
+    mid = estimate.shape[0] // 2
+    return estimate - estimate[mid, mid]
+
+
 def cavity_grid_study(
     field: CavityResult, *, pressure: CavityPressure | None = None
 ) -> CavityGridStudy:
@@ -162,6 +181,7 @@ def cavity_grid_study(
 
     pressure_difference = None
     spectral_pressure_errors = None
+    pressure_extrapolation = None
     if pressure is not None:
         pressure_fields = [
             pressure if result is field else reconstruct_cavity_pressure(result)
@@ -170,6 +190,19 @@ def cavity_grid_study(
         samples = [_vertical_pressure_difference(level.interior) for level in pressure_fields]
         pressure_difference = CavityPressureDifference(
             (0.5, 0.25), (0.5, 0.75), _estimate((samples[0], samples[1], samples[2]))
+        )
+        extrapolated = _richardson_pressure(
+            pressure_fields[1].interior, pressure_fields[2].interior
+        )
+        pressure_extrapolation = CavityPressureExtrapolation(
+            medium_nodes=grids[1],
+            fine_nodes=grids[2],
+            assumed_order=2,
+            reference="cavity_center_zero",
+            interior=extrapolated.tolist(),
+            spectral_comparison=compare_spectral_pressure(
+                extrapolated, reynolds=field.case.reynolds, coarsest_nodes=grids[0]
+            ),
         )
         pressure_comparisons = [
             spectral["centerlines"]
@@ -221,4 +254,5 @@ def cavity_grid_study(
         pressure_difference=pressure_difference,
         ghia_centerline_errors=ghia_errors,
         spectral_pressure_errors=spectral_pressure_errors,
+        pressure_extrapolation=pressure_extrapolation,
     )

@@ -627,6 +627,25 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       assert.equal(fine, rms);
       assert.ok(rms < maximum && maximum < 0.0018);
     }
+    const requestsBeforeMapChange = (await paths()).length;
+    const map = await evaluate(() => {
+      const select = document.getElementById("cavity-pressure-view");
+      select.value = "extrapolated";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return {
+        width: document.getElementById("cavity-pressure-field").width,
+        fitHidden: getComputedStyle(document.getElementById("cavity-pressure-fit-row")).display === "none",
+        note: document.getElementById("cavity-pressure-note").textContent,
+        rms: [...document.querySelectorAll("#cavity-pressure-reference-rows tr")].map(row => Number(row.cells[1].textContent)),
+        pageWidth: document.documentElement.scrollWidth,
+      };
+    });
+    assert.equal(map.width, 127);
+    assert.equal(map.fitHidden, true);
+    assert.match(map.note, /129 and 257 grids/);
+    assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.00003);
+    assert.equal(map.pageWidth, 390);
+    assert.equal((await paths()).length, requestsBeforeMapChange);
     const vortices = await evaluate(() => {
       document.getElementById("cavity-vortices").open = true;
       const nodes = [...document.querySelectorAll(".cavity-vortex-marker")];

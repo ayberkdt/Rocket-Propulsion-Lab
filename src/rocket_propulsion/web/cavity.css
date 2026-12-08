@@ -27,6 +27,8 @@
 .cavity-vortex-legend:not([hidden]) { display: block; }
 .cavity-metrics { display: grid; margin: 0; gap: var(--space-2); }
 .cavity-metrics div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.cavity-metrics div[hidden] { display: none; }
+.cavity-pressure-view:not([hidden]) { display: grid; gap: var(--space-1); max-width: 30ch; }
 .cavity-metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
 .cavity-results summary { cursor: pointer; }
 :is(#cavity-dxf-unit-control, #cavity-dxf-layer-control)[hidden] { display: none; }

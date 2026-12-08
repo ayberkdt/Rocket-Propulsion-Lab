@@ -6,8 +6,8 @@
     <title>CFD cavity benchmark · Rocket Propulsion Lab</title>
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
-    <link rel="stylesheet" href="/cavity.css?v=6">
-    <script src="/cavity.js?v=18" defer></script>
+    <link rel="stylesheet" href="/cavity.css?v=7">
+    <script src="/cavity.js?v=19" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -119,18 +119,24 @@
           <div class="export-actions" role="group" aria-label="Current benchmark downloads">
             <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
             <button class="btn-secondary" type="button" data-export="step">CAD outline (STEP)</button>
-            <button class="btn-secondary" type="button" id="cavity-field-download" data-export="vti">Field data (VTI)</button>
+            <button class="btn-secondary" type="button" id="cavity-field-download" data-export="vti">Solved field (VTI)</button>
             <button class="btn-secondary" type="button" data-export="vtp" disabled>Vortex centers (VTP)</button>
           </div>
           <section id="cavity-pressure" class="cavity-pressure" aria-labelledby="cavity-pressure-title" hidden>
             <h3 id="cavity-pressure-title">Relative pressure</h3>
+            <label class="cavity-pressure-view" hidden>Pressure map
+              <select id="cavity-pressure-view">
+                <option value="solved">Solved pressure</option>
+                <option value="extrapolated">Richardson extrapolation</option>
+              </select>
+            </label>
             <figure class="cavity-field">
               <canvas id="cavity-pressure-field" role="img" aria-label="Relative pressure at interior grid nodes" aria-describedby="cavity-pressure-note"></canvas>
               <figcaption id="cavity-pressure-note">Blue is below the interior mean and gold is above it. The map shows interior nodes with pressure scaled by ρU².</figcaption>
             </figure>
             <dl class="cavity-metrics">
               <div><dt>Pressure range</dt><dd id="cavity-pressure-range"></dd></div>
-              <div><dt>Gradient fit RMS</dt><dd id="cavity-pressure-fit"></dd></div>
+              <div id="cavity-pressure-fit-row"><dt>Gradient fit RMS</dt><dd id="cavity-pressure-fit"></dd></div>
             </dl>
             <details id="cavity-pressure-reference" hidden>
               <summary>Re 1000 spectral pressure comparison</summary>

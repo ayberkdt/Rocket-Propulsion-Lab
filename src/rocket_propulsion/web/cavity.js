@@ -3,6 +3,7 @@ const submit = form.querySelector('[type="submit"]');
 const message = document.getElementById("cavity-message");
 const results = document.getElementById("cavity-results");
 const fieldDownload = document.getElementById("cavity-field-download");
+const pressureView = document.getElementById("cavity-pressure-view");
 const vortexDownload = document.querySelector('[data-export="vtp"]');
 const drawing = form.elements.drawing;
 const drawingUnits = form.elements.dxf_units;
@@ -76,10 +77,15 @@ function drawField(id, n, intensity) {
   context.putImageData(pixels, 0, 0);
 }
 
-function renderPressure(pressure) {
+function renderPressure(data) {
+  const solved = data.pressure;
   const panel = document.getElementById("cavity-pressure");
-  panel.hidden = !pressure;
-  if (!pressure) return;
+  panel.hidden = !solved;
+  if (!solved) return;
+  const estimate = data.grid_study?.pressure_extrapolation;
+  pressureView.closest("label").hidden = !estimate;
+  const extrapolation = pressureView.value === "extrapolated" ? estimate : null;
+  const pressure = extrapolation ?? solved;
   let low = Infinity, high = -Infinity;
   for (const row of pressure.interior) {
     low = Math.min(low, ...row);
@@ -90,7 +96,11 @@ function renderPressure(pressure) {
     pressure.interior[j][i] / scale);
   document.getElementById("cavity-pressure-range").textContent =
     `${low.toPrecision(4)} to ${high.toPrecision(4)}`;
-  document.getElementById("cavity-pressure-fit").textContent = pressure.gradient_fit_rms.toExponential(2);
+  document.getElementById("cavity-pressure-fit-row").hidden = Boolean(extrapolation);
+  document.getElementById("cavity-pressure-fit").textContent = solved.gradient_fit_rms.toExponential(2);
+  document.getElementById("cavity-pressure-note").textContent = extrapolation
+    ? `Second-order Richardson estimate at shared nodes of the ${extrapolation.medium_nodes} and ${extrapolation.fine_nodes} grids. Pressure is zero at the cavity center and scaled by ρU².`
+    : "Blue is below the interior mean and gold is above it. The map shows interior nodes with pressure scaled by ρU².";
   const comparison = pressure.spectral_comparison;
   document.getElementById("cavity-pressure-reference").hidden = !comparison;
   const profiles = comparison?.centerlines;
@@ -101,6 +111,10 @@ function renderPressure(pressure) {
     pressureErrors("Horizontal", profiles.p_at_mid_y),
   ] : []));
 }
+
+pressureView.addEventListener("change", () => {
+  if (current) renderPressure(current);
+});
 
 function renderVortices(vortices, nodes) {
   const labels = [
@@ -227,7 +241,8 @@ function renderResult(data) {
   const { u, v } = data.velocity_over_lid_speed;
   drawField("cavity-field", u.length, (i, j) => Math.hypot(u[j][i], v[j][i]));
   renderVortices(data.vortices ?? {}, u.length);
-  renderPressure(data.pressure);
+  pressureView.value = "solved";
+  renderPressure(data);
   const { side_m: side, rotation_deg: rotation } = data.outline_m;
   const wall = data.case.wall_closure === "jensen" ? "Jensen" : "Thom";
   const orientation = rotation ? ` Drawing rotation: ${rotation.toFixed(2)}°. VTK uses drawing coordinates.` : "";
@@ -253,7 +268,7 @@ function renderResult(data) {
   renderGridStudy(data.grid_study);
   const fieldFormat = data.vts ? "vts" : "vti";
   fieldDownload.dataset.export = fieldFormat;
-  fieldDownload.textContent = `Field data (${fieldFormat.toUpperCase()})`;
+  fieldDownload.textContent = `Solved field (${fieldFormat.toUpperCase()})`;
   vortexDownload.disabled = !data.vtp || !Object.values(data.vortices ?? {}).some(Boolean);
   current = data;
   results.hidden = false;

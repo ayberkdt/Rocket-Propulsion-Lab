@@ -6,6 +6,7 @@ from typing import Literal, TypedDict
 
 import numpy as np
 
+from .cavity import FloatGrid
 from .cavity_pressure import CavityPressure
 
 # Botella and Peyret (1998), N = 160. Use the 129-grid positions underlying
@@ -66,12 +67,12 @@ class SpectralPressureComparison(TypedDict):
 
 
 def compare_spectral_pressure(
-    pressure: CavityPressure, *, reynolds: float, coarsest_nodes: int | None = None
+    pressure: CavityPressure | FloatGrid, *, reynolds: float, coarsest_nodes: int | None = None
 ) -> SpectralPressureComparison | None:
     """Compare both centerlines after shifting pressure to zero at the center."""
     if reynolds != 1000:
         return None
-    interior = pressure.interior
+    interior = pressure.interior if isinstance(pressure, CavityPressure) else pressure
     nodes = interior.shape[0] + 2
     mid = interior.shape[0] // 2
     axis = np.arange(1, nodes - 1) / (nodes - 1)

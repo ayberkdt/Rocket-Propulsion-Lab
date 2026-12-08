@@ -232,6 +232,30 @@ The fine-grid study uses 15 samples on each centerline. RMS errors in units of
 
 The largest 257-node sample error across the two closures is `1.69e-3`.
 
+### Richardson pressure map
+
+With pressure recovery and grid refinement enabled, the **Pressure map**
+selector includes a second-order Richardson estimate. At nodes shared by
+the medium and fine grids it computes `p_fine + (p_fine − p_medium) / 3`
+and subtracts the value at the cavity center. The estimate uses the pressure
+fields already available for the study. The solved field download carries the
+requested grid's pressure referenced to its interior mean.
+[NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
+
+At Re 1000 the 129/257 pair gave these centerline RMS errors in `ρU²` units.
+
+| Wall closure | Solved vertical | Extrapolated vertical | Solved horizontal | Extrapolated horizontal |
+|---|---:|---:|---:|---:|
+| Thom | 0.0009791 | 0.0004281 | 0.0009062 | 0.00001057 |
+| Jensen | 0.0008964 | 0.0004285 | 0.0007753 | 0.00001861 |
+
+The largest extrapolated vertical sample error was `1.66e-3` near the lid.
+At two additional interior points from Table 16, the absolute errors with
+extrapolation were between `1.95e-6` and `6.76e-5`, using bilinear interpolation
+on the shared 129-node grid and reflecting the published horizontal positions.
+The corresponding fine-grid samples on those same nodes gave errors between
+`4.67e-4` and `1.58e-3`. [Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
+
 ### Three-grid refinement study
 
 Select **Compare three grids** to solve the same cavity at 33, 65 and 129
@@ -528,6 +552,10 @@ also gives the per-level errors and sample count for each centerline at Re 1000.
 The study
 uses one set of points across all levels, so the 33/65/129 study omits the
 lid-nearest vertical point and compares 14 vertical and 15 horizontal samples.
+When both features are enabled, `grid_study.pressure_extrapolation` contains
+the source grid node counts, assumed order, center-zero reference, and an
+interior pressure array of size `(medium_nodes - 2) × (medium_nodes - 2)`.
+Its `spectral_comparison` is available at Re 1000.
 The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall

@@ -834,6 +834,8 @@ class SteadyCavityTests(unittest.TestCase):
                     self.assertGreater(grid_errors[metric][0], grid_errors[metric][1])
 
     def test_re1000_fine_grid_converges_and_matches_reference(self):
+        import numpy as np
+
         result = dispatch_calculation(
             ROUTE,
             {
@@ -897,6 +899,27 @@ class SteadyCavityTests(unittest.TestCase):
                 self.assertEqual(errors[2], profile["rms_error"])
                 self.assertLess(errors[2], 1e-3)
                 self.assertLess(profile["maximum_absolute_error"], 1.8e-3)
+        extrapolation = study["pressure_extrapolation"]
+        self.assertEqual(
+            (
+                extrapolation["medium_nodes"],
+                extrapolation["fine_nodes"],
+                extrapolation["assumed_order"],
+            ),
+            (129, 257, 2),
+        )
+        self.assertEqual(extrapolation["reference"], "cavity_center_zero")
+        extrapolated = np.asarray(extrapolation["interior"])
+        self.assertEqual(extrapolated.shape, (127, 127))
+        self.assertEqual(extrapolated[63, 63], 0.0)
+        profiles = extrapolation["spectral_comparison"]["centerlines"]
+        self.assertLess(profiles["p_at_mid_x"]["rms_error"], 4.5e-4)
+        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 3e-5)
+        # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
+        axis = np.arange(1, 128) / 128
+        for x, y, target in ((0.9, 0.1, 0.1067353), (0.2, 0.5, 0.055743)):
+            along_x = [np.interp(x, axis, row) for row in extrapolated]
+            self.assertAlmostEqual(np.interp(y, axis, along_x), target, delta=3e-5)
         self.assertEqual(set(result["vortices"]), {"primary", "lower_left", "lower_right"})
         for name, table, position, streamfunction, limit in (
             ("primary", 6, (0.5308, 0.5652), -0.1189366, 9e-4),
@@ -1178,6 +1201,23 @@ class SteadyCavityTests(unittest.TestCase):
                 pressure = 2 * x + y
                 self.assertEqual(_vertical_pressure_difference(pressure), 0.5)
                 self.assertEqual(_vertical_pressure_difference(pressure + 17), 0.5)
+
+    def test_richardson_pressure_cancels_quadratic_grid_error_on_shared_nodes(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _richardson_pressure
+
+        def pressure(nodes, offset):
+            h = 1 / (nodes - 1)
+            axis = np.arange(1, nodes - 1) * h
+            x, y = np.meshgrid(axis, axis)
+            exact = 2 * x * x - 3 * y
+            return exact, exact + h**2 * (3 * x + y * y) + offset
+
+        exact, medium = pressure(9, 3.0)
+        _, fine = pressure(17, -5.0)
+        extrapolated = _richardson_pressure(medium, fine)
+        np.testing.assert_allclose(extrapolated, exact - exact[3, 3], rtol=0, atol=2e-15)
 
     def test_spectral_pressure_uses_local_coordinates_and_cancels_the_gauge(self):
         import numpy as np

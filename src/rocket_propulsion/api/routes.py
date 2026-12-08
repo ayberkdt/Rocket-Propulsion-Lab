@@ -3157,6 +3157,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         study = asdict(cavity_grid_study(result, pressure=pressure))
         if pressure is None:
             del study["pressure_difference"]
+            del study["pressure_extrapolation"]
         if study["ghia_centerline_errors"] is None:
             del study["ghia_centerline_errors"]
         data["grid_study"] = study
@@ -3313,7 +3314,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.6",
+        version="1.7",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",
