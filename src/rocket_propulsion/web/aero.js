@@ -1,6 +1,6 @@
 /* Rocket Propulsion Lab — real-fluid and aerodynamics modules.
  *
- * This file does not calculate: every number comes from the /api/v1/real-fluid, /airfoil, /wing,
+ * This file does not calculate: every number comes from the /api/v1/real-fluid, /water-equilibrium, /airfoil, /wing,
  * /supersonic-body, /flat-plate, /entry and /launch-vehicle-aero endpoints
  * (src/rocket_propulsion/api/aero_routes.py). It only converts units for display
  * (radian → degree) and draws charts. Shared functions come from app.js
@@ -46,6 +46,44 @@
       ], { xLabel: "T (K)", yLabel: "cₚ (J/(kg·K))" });
       line("real-fluid-saturation-chart", [[data.saturation, "temperature_k", "pressure_pa", 3]], { xLabel: "T (K)", yLabel: "p_sat (Pa)" });
       warn("real-fluid-warning", data.warnings || []);
+    }],
+
+    "water-equilibrium-form": [(form) => form.elements.temperature_k.disabled && form.elements.pressure_pa.disabled
+      ? "/api/v1/water-volume-energy" : "/api/v1/water-equilibrium", (data) => {
+      const { saturation, mixture, single_phase: single } = data;
+      const properties = single?.properties ?? mixture?.properties;
+      const phases = { liquid: "Liquid", vapor: "Vapor", gas: "Gas", supercritical: "Supercritical fluid", critical: "Critical point" };
+      scoped("water-equilibrium", {
+        pressure_pa: single?.pressure_pa ?? saturation?.pressure_pa,
+        temperature_k: single?.temperature_k ?? saturation?.temperature_k,
+        water_phase: single ? phases[single.phase] : undefined,
+        latent_heat_j_kg: saturation?.latent_heat_j_kg,
+        liquid_density_kg_m3: saturation?.liquid.density_kg_m3,
+        liquid_volume_m3_kg: saturation?.liquid.specific_volume_m3_kg,
+        liquid_enthalpy_j_kg: saturation?.liquid.specific_enthalpy_j_kg,
+        liquid_internal_energy_j_kg: saturation?.liquid.specific_internal_energy_j_kg,
+        liquid_entropy_j_kg_k: saturation?.liquid.specific_entropy_j_kg_k,
+        vapor_density_kg_m3: saturation?.vapor.density_kg_m3,
+        vapor_volume_m3_kg: saturation?.vapor.specific_volume_m3_kg,
+        vapor_enthalpy_j_kg: saturation?.vapor.specific_enthalpy_j_kg,
+        vapor_internal_energy_j_kg: saturation?.vapor.specific_internal_energy_j_kg,
+        vapor_entropy_j_kg_k: saturation?.vapor.specific_entropy_j_kg_k,
+        mixture_vapor_mass_fraction: mixture?.vapor_mass_fraction,
+        mixture_density_kg_m3: properties?.density_kg_m3,
+        mixture_volume_m3_kg: properties?.specific_volume_m3_kg,
+        mixture_enthalpy_j_kg: properties?.specific_enthalpy_j_kg,
+        mixture_internal_energy_j_kg: properties?.specific_internal_energy_j_kg,
+        mixture_entropy_j_kg_k: properties?.specific_entropy_j_kg_k,
+      });
+      byId("water-equilibrium-pressure-label").textContent = single ? "Pressure (Pa)" : "Saturation pressure (Pa)";
+      byId("water-equilibrium-state-title").textContent = single ? "State" : "Coexistence";
+      byId("water-equilibrium-properties-title").textContent = single ? "Fluid properties" : "Equilibrium mixture";
+      byId("water-equilibrium-phase-row").hidden = !single;
+      byId("water-equilibrium-mixture-results").hidden = !properties;
+      byId("water-equilibrium-quality-row").hidden = !mixture;
+      for (const name of ["latent-row", "saturated-liquid", "saturated-vapor"]) {
+        byId(`water-equilibrium-${name}`).hidden = !saturation;
+      }
     }],
 
     "airfoil-form": ["/api/v1/airfoil", (data) => {
@@ -147,12 +185,37 @@
     }],
   };
 
+  const waterForm = byId("water-equilibrium-form");
+  if (waterForm) {
+    const condition = byId("water-equilibrium-condition");
+    const mixture = byId("water-equilibrium-mixture");
+    const fixedVolumeFields = ["specific_volume_m3_kg", "specific_internal_energy_j_kg"];
+    const waterFields = [
+      "temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg",
+      "specific_entropy_j_kg_k", ...fixedVolumeFields,
+    ];
+    const syncFields = () => {
+      const volumeEnergy = condition.value === "volume_energy";
+      const active = volumeEnergy ? fixedVolumeFields : [condition.value, mixture.value];
+      mixture.disabled = volumeEnergy;
+      mixture.closest("label").hidden = volumeEnergy;
+      for (const name of waterFields) {
+        const field = waterForm.elements[name];
+        field.disabled = !active.includes(name);
+        field.closest("label").hidden = field.disabled;
+      }
+    };
+    condition.addEventListener("change", syncFields);
+    mixture.addEventListener("change", syncFields);
+    syncFields();
+  }
+
   for (const [formId, [endpoint, render]] of Object.entries(renderers)) {
     const form = byId(formId);
     if (!form) continue;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      calculate(form, endpoint, render);
+      calculate(form, typeof endpoint === "function" ? endpoint(form) : endpoint, render);
     });
     queueInitialSolve(form);
   }

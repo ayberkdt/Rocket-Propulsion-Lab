@@ -1,0 +1,54 @@
+.cavity-main { max-width: 1060px; margin-inline: auto; }
+.cavity-heading { margin-block-end: var(--space-6); }
+.cavity-heading h1 { margin: 0; font-size: var(--fs-2xl); }
+.cavity-heading p:last-child { max-width: 62ch; color: var(--color-muted); }
+.cavity-results[hidden] { display: none; }
+.cavity-results h2 { margin: 0; font-size: var(--fs-xl); }
+.cavity-field { margin: 0; }
+.cavity-field canvas { display: block; width: min(100%, 300px); border: 1px solid var(--color-rule); }
+.cavity-field figcaption { margin-block-start: var(--space-2); color: var(--color-muted); }
+.cavity-field-image { position: relative; width: min(100%, 300px); }
+.cavity-vortex-markers { position: absolute; inset: 1px; pointer-events: none; }
+.cavity-vortex-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.cavity-vortex-legend:not([hidden]) { display: block; }
+.cavity-metrics { display: grid; margin: 0; gap: var(--space-2); }
+.cavity-metrics div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.cavity-metrics div[hidden] { display: none; }
+.cavity-pressure-view:not([hidden]) { display: grid; gap: var(--space-1); max-width: 30ch; }
+#cavity-extrapolated-export[hidden] { display: none; }
+.cavity-metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
+.cavity-results summary { cursor: pointer; }
+:is(#cavity-dxf-unit-control, #cavity-dxf-layer-control)[hidden] { display: none; }
+.control-panel .cavity-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+}
+.cavity-option input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+:is(.cavity-grid-study, .cavity-pressure):not([hidden]) { display: grid; gap: var(--space-3); }
+:is(.cavity-grid-study, .cavity-pressure) h3, .cavity-grid-study p { margin: 0; }
+:is(.cavity-grid-study, .cavity-detail-table) caption { text-align: start; color: var(--color-muted); }
+.cavity-grid-study .comparison-table :is(th, td), .cavity-detail-table :is(th, td) {
+  padding-inline: var(--space-2);
+}
+.cavity-detail-table :is(th, td) { text-align: start; }

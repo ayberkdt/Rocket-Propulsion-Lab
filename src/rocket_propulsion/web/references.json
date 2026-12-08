@@ -31,6 +31,11 @@
    "text": "Drewniak, Boyer and Yetter, 2022, Eq.(3), separate gas/particle momentum and pressure. Accessed 2026-10-24.",
    "url": "https://ntrs.nasa.gov/citations/20220006969"
   },
+  "GHIA-GHIA-SHIN-1982": {
+   "key": "GHIA-GHIA-SHIN-1982",
+   "text": "U. Ghia, K. N. Ghia, and C. T. Shin, \"High-Re solutions for incompressible flow using the Navier-Stokes equations and a multigrid method\", Journal of Computational Physics 48(3), 387–411, 1982. Tables I and II provide the square cavity centerline reference data.",
+   "url": "https://doi.org/10.1016/0021-9991(82)90058-4"
+  },
   "GRI-Mech 3.0": {
    "key": "GRI-MECH-3.0",
    "text": "G. P. Smith, D. M. Golden, M. Frenklach, N. W. Moriarty, B. Eiteneer, M. Goldenberg, C. T. Bowman, R. K. Hanson, S. Song, W. C. Gardiner Jr., V. V. Lissianski and Z. Qin, \"GRI-Mech 3.0\": documentation page (design target \"natural gas combustion\", 325 reactions, 53 species) and mechanism file grimech30.dat (SHA-256 a7726208619d27b50e43b9fb6b27dc0a737003c049cc79e0a849bc75301cd763), H2-O2 reactions o",
@@ -40,6 +45,16 @@
    "key": "HOWELL-CATALOG-C",
    "text": "J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors (web catalog, cited by Lienhard as ref. [10.6], 2nd ed. 2001), Section C factors C-11 (identical parallel rectangles), C-14 (perpendicular rectangles with a common edge), C-40 and C-41 (coaxial parallel disks), C-78 (cylinder interior to itself), C-111 (interior of a conical frustum to its base). Accessed 2026-10-25. , ,",
    "url": "https://www.thermalradiation.net/indexCat.html"
+  },
+  "IAPWS-R14-08-2011": {
+   "key": "IAPWS-R14-08-2011",
+   "text": "IAPWS reference correlations for the melting and sublimation curves of ordinary water.",
+   "url": "https://iapws.org/technical-guidance/release/MeltSub"
+  },
+  "IAPWS-R6-95-2018": {
+   "key": "IAPWS-R6-95-2018",
+   "text": "IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance, 2018 revision. Tables 7 and 8 provide single-phase and liquid–vapor equilibrium reference values.",
+   "url": "https://iapws.org/technical-guidance/release/IAPWS-95"
   },
   "IETF RFC 8259": {
    "key": "",
@@ -271,6 +286,11 @@
    "text": "NASA CR-131400, Reliability Model of a Monopropellant Auxiliary Propulsion System — performance time histories for an unregulated hydrazine blowdown system:",
    "url": "https://ntrs.nasa.gov/citations/19730012094"
   },
+  "NASA-CR-2000-210110": {
+   "key": "NASA-CR-2000-210110",
+   "text": "NASA Contractor Report 2000-210110, equation (5.6), Jensen wall-vorticity closure for the streamfunction formulation.",
+   "url": "https://ntrs.nasa.gov/citations/20000045686"
+  },
   "NASA-ENGINESIM-THEORY": {
    "key": "NASA-ENGINESIM-THEORY",
    "text": "NASA Glenn, ideal gas turbine temperature/pressure and shaft-work relations. Accessed 2026-10-24.",
@@ -290,6 +310,11 @@
    "key": "NASA-GFSSP6-NONCIRCULAR",
    "text": "GFSSP v6 manual, printed p.40/PDF p.80, equation 28 and cross-section-dependent Poiseuille convention. Accessed 2026-10-24.",
    "url": "https://www.nasa.gov/wp-content/uploads/2024/04/gfssp-v6-usermanual.pdf"
+  },
+  "NASA-GRC-GRID-CONVERGENCE": {
+   "key": "NASA-GRC-GRID-CONVERGENCE",
+   "text": "NASA Glenn Research Center, Examining Spatial (Grid) Convergence. Richardson extrapolation and the three-grid convergence index.",
+   "url": "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html"
   },
   "NASA-GRC-ISENTROPIC": {
    "key": "NASA-GRC-ISENTROPIC",

@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from math import isfinite, log
 from sys import get_int_max_str_digits
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 
 from rocket_propulsion.compressible import (
     NozzleAreaStation,
@@ -3010,7 +3010,227 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
     )
 
 
+def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Solve the isolated square cavity reference case and export its outline and field."""
+    allowed = {
+        "reynolds",
+        "nodes",
+        "tolerance",
+        "max_steps",
+        "side_m",
+        "dxf",
+        "dxf_units",
+        "dxf_layer",
+        "step",
+        "include_step",
+        "include_field",
+        "include_vti",
+        "compress_vti",
+        "include_vts",
+        "compress_vts",
+        "include_extrapolated_vts",
+        "compress_extrapolated_vts",
+        "include_vtp",
+        "include_pressure",
+        "include_grid_study",
+        "method",
+        "wall_closure",
+    }
+    unknown = sorted(payload.keys() - allowed)
+    if unknown:
+        raise InputError(f"Unsupported cavity field: {unknown[0]}.", field=unknown[0])
+    method = payload.get("method", "pseudo-time")
+    if not isinstance(method, str) or method not in ("pseudo-time", "steady-newton"):
+        raise InputError("Method must be pseudo-time or steady-newton.", field="method")
+    wall_closure = payload.get("wall_closure", "thom")
+    if not isinstance(wall_closure, str) or wall_closure not in ("thom", "jensen"):
+        raise InputError("Wall closure must be thom or jensen.", field="wall_closure")
+    from rocket_propulsion.flow_benchmarks.cavity_exchange import (
+        CavityOutline,
+        cavity_dxf,
+        cavity_extrapolated_pressure_vts,
+        cavity_step,
+        cavity_vti,
+        cavity_vtp,
+        cavity_vts,
+        read_cavity_dxf,
+    )
+
+    units = payload.get("dxf_units")
+    if "dxf_units" in payload and ("dxf" not in payload or not isinstance(units, str)):
+        raise InputError("Drawing units require a DXF file and a unit code.", field="dxf_units")
+    layer = payload.get("dxf_layer")
+    if "dxf_layer" in payload and ("dxf" not in payload or not isinstance(layer, str)):
+        raise InputError("Drawing layer requires a DXF file and a layer name.", field="dxf_layer")
+    if "step" in payload:
+        if "dxf" in payload or "side_m" in payload:
+            raise InputError("Choose exactly one of STEP, DXF or side_m.", field="step")
+        from rocket_propulsion.flow_benchmarks.cavity_step_import import read_cavity_step
+
+        outline = read_cavity_step(payload["step"])
+    elif "dxf" in payload:
+        if "side_m" in payload:
+            raise InputError("Choose either a DXF drawing or side_m.", field="dxf")
+        outline = read_cavity_dxf(payload["dxf"], units=units, layer=layer)
+    else:
+        outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
+    include_step = _boolean(payload, "include_step", default=False)
+    include_field = _boolean(payload, "include_field", default=False)
+    include_vti = _boolean(payload, "include_vti", default=False)
+    compress_vti = _boolean(payload, "compress_vti", default=False)
+    include_vts = _boolean(payload, "include_vts", default=False)
+    compress_vts = _boolean(payload, "compress_vts", default=False)
+    include_vtp = _boolean(payload, "include_vtp", default=False)
+    include_pressure = _boolean(payload, "include_pressure", default=False)
+    include_grid_study = _boolean(payload, "include_grid_study", default=False)
+    include_extrapolated_vts = _boolean(payload, "include_extrapolated_vts", default=False)
+    compress_extrapolated_vts = _boolean(payload, "compress_extrapolated_vts", default=False)
+    if include_extrapolated_vts and not (include_pressure and include_grid_study):
+        raise InputError(
+            "Extrapolated VTS requires include_pressure and include_grid_study.",
+            field="include_extrapolated_vts",
+        )
+    try:
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
+        from rocket_propulsion.flow_benchmarks.cavity_reference import (
+            ghia_centerline_comparison,
+            ghia_re100_comparison,
+        )
+        from rocket_propulsion.flow_benchmarks.cavity_vortices import cavity_vortices
+    except ModuleNotFoundError as error:
+        if error.name != "numpy":
+            raise
+        raise FeatureUnavailableError(
+            "The cavity solver requires the cavity-cfd package extra (NumPy)."
+        ) from error
+
+    case = CavityCase(
+        reynolds=_number(payload, "reynolds", default=100.0),
+        nodes=_study_request_integer(payload, "nodes", 65),
+        tolerance=_number(payload, "tolerance", default=1e-5),
+        max_steps=_study_request_integer(
+            payload, "max_steps", 50 if method == "steady-newton" else 60_000
+        ),
+        wall_closure=cast(WallClosure, wall_closure),
+    )
+    if method == "steady-newton":
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        result = solve_cavity_steady(case)
+    else:
+        result = solve_cavity(case)
+    vortices = cavity_vortices(result)
+    data: dict[str, Any] = {
+        "case": asdict(case),
+        "outline_m": {
+            **asdict(outline),
+            "grid_origin_m": outline.grid_origin_m,
+            "moving_lid_m": outline.moving_lid_m,
+        },
+        "diagnostics": asdict(result.diagnostics),
+        "centerlines": result.centerlines(),
+        "ghia_re100_comparison": ghia_re100_comparison(result),
+        "ghia_centerline_comparison": ghia_centerline_comparison(result),
+        "vortices": {
+            name: asdict(center) if center is not None else None
+            for name, center in vortices.items()
+        },
+        "dxf": cavity_dxf(outline),
+    }
+    if include_step:
+        data["step"] = cavity_step(outline)
+    if include_field:
+        data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
+    pressure = None
+    if include_pressure:
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
+        from rocket_propulsion.flow_benchmarks.cavity_pressure_reference import (
+            compare_spectral_pressure,
+        )
+
+        pressure = reconstruct_cavity_pressure(result)
+        data["pressure"] = {
+            "interior": pressure.interior.tolist(),
+            "reference": "interior_mean_zero",
+            "gradient_fit_rms": pressure.gradient_fit_rms,
+            "spectral_comparison": compare_spectral_pressure(pressure, reynolds=case.reynolds),
+        }
+    if include_vti:
+        data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
+    if include_vts:
+        data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
+    if include_vtp:
+        data["vtp"] = cavity_vtp(result, outline, vortices)
+    if include_grid_study:
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
+
+        grid_study = cavity_grid_study(result, pressure=pressure)
+        study = asdict(grid_study)
+        if pressure is None:
+            del study["pressure_difference"]
+            del study["pressure_extrapolation"]
+        if study["ghia_centerline_errors"] is None:
+            del study["ghia_centerline_errors"]
+        data["grid_study"] = study
+        if include_extrapolated_vts:
+            data["extrapolated_vts"] = cavity_extrapolated_pressure_vts(
+                grid_study, outline, reynolds=case.reynolds, compressed=compress_extrapolated_vts
+            )
+    return data
+
+
+def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return pure-water liquid and vapor endpoints and an optional mixture."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
+
+    allowed = {
+        "temperature_k",
+        "pressure_pa",
+        "vapor_mass_fraction",
+        "specific_enthalpy_j_kg",
+        "specific_entropy_j_kg_k",
+        "specific_volume_m3_kg",
+        "specific_internal_energy_j_kg",
+    }
+    unknown = sorted(payload.keys() - allowed)
+    if unknown:
+        raise InputError(f"Unsupported water equilibrium field: {unknown[0]}.", field=unknown[0])
+    return asdict(
+        water_equilibrium(
+            temperature_k=_optional_number(payload, "temperature_k"),
+            pressure_pa=_optional_number(payload, "pressure_pa"),
+            vapor_mass_fraction=_optional_number(payload, "vapor_mass_fraction"),
+            specific_enthalpy_j_kg=_optional_number(payload, "specific_enthalpy_j_kg"),
+            specific_entropy_j_kg_k=_optional_number(payload, "specific_entropy_j_kg_k"),
+            specific_volume_m3_kg=_optional_number(payload, "specific_volume_m3_kg"),
+            specific_internal_energy_j_kg=_optional_number(payload, "specific_internal_energy_j_kg"),
+        )
+    )
+
+
+def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from fixed volume and internal energy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        WaterSinglePhase,
+        water_state_from_volume_energy,
+    )
+
+    unknown = sorted(payload.keys() - {"specific_volume_m3_kg", "specific_internal_energy_j_kg"})
+    if unknown:
+        raise InputError(f"Unsupported water volume–energy field: {unknown[0]}.", field=unknown[0])
+    state = water_state_from_volume_energy(
+        specific_volume_m3_kg=_number(payload, "specific_volume_m3_kg"),
+        specific_internal_energy_j_kg=_number(payload, "specific_internal_energy_j_kg"),
+    )
+    if isinstance(state, WaterSinglePhase):
+        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
+    return {**asdict(state), "single_phase": None}
+
+
 ROUTES = {
+    "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
+    "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
+    "/api/v1/water-volume-energy": calculate_water_volume_energy_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3059,6 +3279,68 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-volume-energy": ModelMetadata(
+        model="IAPWS-95 ordinary-water volume–energy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed specific volume and specific internal energy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={
+            "temperature_k": "K",
+            "pressure_pa": "Pa",
+            "density_kg_m3": "kg/m³",
+            "specific_volume_m3_kg": "m³/kg",
+            "*_j_kg": "J/kg",
+            "*_j_kg_k": "J/(kg·K)",
+            "vapor_mass_fraction": "1",
+        },
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
+    "/api/v1/water-equilibrium": ModelMetadata(
+        model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
+        version="1.3",
+        assumptions=(
+            "pure ordinary water between the triple point and the critical point",
+            "common temperature, pressure and specific Gibbs energy at coexistence",
+            "mixture specific volume and caloric properties are mass-weighted by phase",
+        ),
+        units={
+            "temperature_k": "K",
+            "pressure_pa": "Pa",
+            "density_kg_m3": "kg/m³",
+            "specific_volume_m3_kg": "m³/kg",
+            "*_j_kg": "J/kg",
+            "*_j_kg_k": "J/(kg·K)",
+            "vapor_mass_fraction": "1",
+        },
+        validity=(
+            ValidityRange(
+                "temperature_k", minimum=273.16, maximum=647.096, unit="K", inclusive_maximum=False
+            ),
+            ValidityRange("vapor_mass_fraction", minimum=0.0, maximum=1.0),
+        ),
+        references=("IAPWS-R6-95-2018",),
+    ),
+    "/api/v1/verification/cavity": ModelMetadata(
+        model="2D incompressible square lid-driven cavity",
+        version="1.8",
+        assumptions=(
+            "closed square with a moving lid",
+            "steady laminar Newtonian flow",
+            "constant density and viscosity",
+            "Thom or Jensen no-slip wall-vorticity closure",
+            "discontinuous lid corner velocities excluded from wall vorticity",
+        ),
+        units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
+        validity=(ValidityRange("reynolds", minimum=25.0, maximum=1000.0),),
+        references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE", "NASA-CR-2000-210110"),
+    ),
     "/api/v1/isentropic": ModelMetadata(
         model="perfect-gas isentropic relations",
         version="1.0",

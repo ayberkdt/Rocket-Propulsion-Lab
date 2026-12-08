@@ -23,11 +23,16 @@ keystroke; `tests/test_web_scenes.py` checks it against `/api/v1/nozzle`.
   (model, assumptions, validity, references); reference labels
   are resolved through `references.json`, generated from `docs/REFERENCES.md` by
   `scripts/build_reference_index.py`.
-- `shell.mjs` routes `#view` hashes, builds sub-calculator and chart tabs,
-  restores the last view, re-solves a form when a field changes (350 ms after
-  typing stops in the live 3D views) and dims results while a request is in
-  flight. Number fields accept a decimal
-  point in every browser locale.
+- `shell.mjs` routes `#view` hashes, builds labeled keyboard-accessible tabs
+  and manages focus in the mobile module menu. A calculator runs on its first
+  visible visit. Field changes request a recalculation, with a typing delay in
+  the live 3D views. Numeric fields accept either decimal separator.
+- The calculation state keeps the last completed output visibly marked while
+  inputs change or a solve fails. A response for superseded inputs cannot
+  publish a result, and result downloads require a current solve. Workspace
+  cases keep the inputs submitted with the result. The overview,
+  reference charts and optional providers load with their respective views and
+  offer a retry if loading fails.
 - `scenes/` holds the workbench's own 3D views:
   - `nozzle-flow.html`/`.mjs` draws the case being typed with the vendored
     Sunumatik three.js layers, next to the form. `nozzle-live-model.mjs` turns
@@ -58,6 +63,11 @@ README media come from the running workbench:
 `node scripts/capture_media.mjs` (headless Edge or Chrome over the DevTools
 protocol, SwiftShader WebGL) and then `python scripts/assemble_media.py`
 (animated WebP and the plume strip; needs Pillow).
+
+Run the browser regression suite with `node --test scripts/verify_web_ux.mjs`
+from the repository root after installing the package in Python. It starts a
+local server and opens headless Edge or Chrome. Set `PYTHON` or `BROWSER` to
+select different executables.
 
 The standalone Burn workbench resolves an engine operating point through
 `/api/v1/engine-operating-point`, then sends the immutable point and burn

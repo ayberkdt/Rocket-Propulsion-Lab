@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-palette="obsidian-champagne" data-mode="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CFD cavity benchmark · Rocket Propulsion Lab</title>
+    <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
+    <link rel="stylesheet" href="/styles.css?v=22">
+    <link rel="stylesheet" href="/cavity.css?v=8">
+    <script src="/cavity.js?v=20" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#cavity-main">Skip to main content</a>
+    <header class="topbar">
+      <a class="brand" href="/#genel-bakis"><strong>Rocket Propulsion Lab</strong></a>
+    </header>
+    <main class="cavity-main" id="cavity-main" tabindex="-1">
+      <header class="cavity-heading">
+        <p class="eyebrow">Flow verification</p>
+        <h1>CFD cavity benchmark</h1>
+        <p>Compare a 2D incompressible solution for a square enclosure with a moving lid against published centerline velocities.</p>
+      </header>
+      <div class="workbench">
+        <form id="cavity-form" class="control-panel">
+          <label>
+            <span>Reynolds number</span>
+            <input name="reynolds" type="number" min="25" max="1000" value="100" step="any" required>
+          </label>
+          <label>
+            <span>Grid nodes per side</span>
+            <select name="nodes"><option>33</option><option selected>65</option><option>129</option><option value="257">257 (Steady Newton)</option></select>
+          </label>
+          <label>
+            <span>Solver</span>
+            <select name="method">
+              <option value="steady-newton">Steady Newton</option>
+              <option value="pseudo-time">Pseudo-time</option>
+            </select>
+          </label>
+          <label>
+            <span>Wall vorticity</span>
+            <select name="wall_closure">
+              <option value="thom">Thom</option>
+              <option value="jensen">Jensen (second order)</option>
+            </select>
+          </label>
+          <label>
+            <span>Square side (m)</span>
+            <input name="side_m" type="number" min="0.001" max="100" step="any" value="1" required>
+          </label>
+          <label>
+            <span>Import a square CAD outline</span>
+            <input name="drawing" type="file" accept=".dxf,.step,.stp" aria-describedby="cavity-drawing-note">
+          </label>
+          <p class="form-note" id="cavity-drawing-note">Use a closed square outline in the XY plane. STEP uses the file's units and requires the cavity-cad extra.</p>
+          <label id="cavity-dxf-unit-control" hidden>
+            <span>DXF drawing units</span>
+            <select name="dxf_units" disabled aria-describedby="cavity-dxf-unit-note">
+              <option value="">Use units from the file</option>
+              <option value="mm">Millimeters (mm)</option>
+              <option value="cm">Centimeters (cm)</option>
+              <option value="m">Meters (m)</option>
+              <option value="in">Inches (in)</option>
+              <option value="ft">Feet (ft)</option>
+            </select>
+            <small id="cavity-dxf-unit-note">Choose the original units for a file without a unit declaration.</small>
+          </label>
+          <label id="cavity-dxf-layer-control" hidden>
+            <span>DXF drawing layer (optional)</span>
+            <input name="dxf_layer" type="text" placeholder="Whole drawing" disabled />
+          </label>
+          <label class="cavity-option">
+            <input name="include_pressure" type="checkbox">
+            <span>Reconstruct relative pressure</span>
+          </label>
+          <label class="cavity-option">
+            <input name="include_grid_study" type="checkbox" aria-describedby="cavity-grid-note">
+            <span>Compare three grids</span>
+          </label>
+          <p class="form-note" id="cavity-grid-note">Compare 33, 65 and 129 nodes per side with Steady Newton at the selected Reynolds number.</p>
+          <label>
+            <span>Field download format</span>
+            <select name="field_export">
+              <option value="vti">Image data (VTI)</option>
+              <option value="vts">Structured grid (VTS, explicit coordinates)</option>
+            </select>
+          </label>
+          <button class="btn-primary" type="submit">Solve benchmark</button>
+          <p class="form-message" id="cavity-message" role="status"></p>
+        </form>
+        <section class="results-panel cavity-results" id="cavity-results" aria-labelledby="cavity-field-title" hidden>
+          <h2 id="cavity-field-title">Velocity magnitude</h2>
+          <figure class="cavity-field">
+            <div class="cavity-field-image">
+              <canvas id="cavity-field" role="img" aria-label="Velocity magnitude in the square enclosure" aria-describedby="cavity-field-note cavity-vortex-legend"></canvas>
+              <div id="cavity-vortex-markers" class="cavity-vortex-markers" aria-hidden="true"></div>
+            </div>
+            <figcaption>
+              <span id="cavity-field-note"></span>
+              <span id="cavity-vortex-legend" class="cavity-vortex-legend" hidden></span>
+            </figcaption>
+          </figure>
+          <dl class="cavity-metrics">
+            <div><dt>Vorticity residual</dt><dd id="cavity-residual"></dd></div>
+            <div><dt>Interior divergence</dt><dd id="cavity-divergence"></dd></div>
+            <div><dt>Ghia centerline RMS error</dt><dd id="cavity-reference"></dd></div>
+          </dl>
+          <details id="cavity-vortices">
+            <summary>Vortex centers</summary>
+            <div class="table-wrap">
+              <table class="comparison-table cavity-detail-table">
+                <caption>Local cavity coordinates</caption>
+                <thead><tr><th scope="col">Vortex</th><th scope="col">(x / L, y / L)</th><th scope="col">ψ / (L U)</th><th scope="col" id="cavity-vortex-error-title" hidden>Position error / L</th></tr></thead>
+                <tbody id="cavity-vortex-rows"></tbody>
+              </table>
+            </div>
+            <p class="form-note" id="cavity-vortex-reference" hidden>Re 1000 reference from <a href="https://doi.org/10.1016/S0045-7930(98)00002-4">Botella and Peyret, Tables 6, 12 and 13</a>.</p>
+          </details>
+          <div class="export-actions" role="group" aria-label="Current benchmark downloads">
+            <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
+            <button class="btn-secondary" type="button" data-export="step">CAD outline (STEP)</button>
+            <button class="btn-secondary" type="button" id="cavity-field-download" data-export="vti">Solved field (VTI)</button>
+            <button class="btn-secondary" type="button" data-export="vtp" disabled>Vortex centers (VTP)</button>
+          </div>
+          <section id="cavity-pressure" class="cavity-pressure" aria-labelledby="cavity-pressure-title" hidden>
+            <h3 id="cavity-pressure-title">Relative pressure</h3>
+            <label class="cavity-pressure-view" hidden>Pressure map
+              <select id="cavity-pressure-view">
+                <option value="solved">Solved pressure</option>
+                <option value="extrapolated">Richardson extrapolation</option>
+              </select>
+            </label>
+            <div class="export-actions" id="cavity-extrapolated-export" hidden>
+              <button class="btn-secondary" type="button" data-export="extrapolated_vts">Extrapolated pressure (VTS)</button>
+            </div>
+            <figure class="cavity-field">
+              <canvas id="cavity-pressure-field" role="img" aria-label="Relative pressure at interior grid nodes" aria-describedby="cavity-pressure-note"></canvas>
+              <figcaption id="cavity-pressure-note">Blue is below the interior mean and gold is above it. The map shows interior nodes with pressure scaled by ρU².</figcaption>
+            </figure>
+            <dl class="cavity-metrics">
+              <div><dt>Pressure range</dt><dd id="cavity-pressure-range"></dd></div>
+              <div id="cavity-pressure-fit-row"><dt>Gradient fit RMS</dt><dd id="cavity-pressure-fit"></dd></div>
+            </dl>
+            <details id="cavity-pressure-reference" hidden>
+              <summary>Re 1000 spectral pressure comparison</summary>
+              <div class="table-wrap">
+                <table class="comparison-table cavity-detail-table">
+                  <caption>Centerline pressure errors in ρU² units</caption>
+                  <thead><tr><th scope="col">Centerline</th><th scope="col">RMS</th><th scope="col">Maximum</th></tr></thead>
+                  <tbody id="cavity-pressure-reference-rows"></tbody>
+                </table>
+              </div>
+              <p class="form-note">Pressure is set to zero at the cavity center for this comparison. Source <a href="https://cats2d.com/documentation/botellapeyret98.pdf#page=6">Botella and Peyret, Tables 9 and 10</a>.</p>
+            </details>
+          </section>
+          <section id="cavity-grid-study" class="cavity-grid-study" aria-labelledby="cavity-grid-title" hidden>
+            <h3 id="cavity-grid-title">Grid refinement</h3>
+            <div class="table-wrap">
+              <table class="comparison-table">
+                <caption>Values by nodes per side</caption>
+                <thead><tr id="cavity-grid-columns"><th scope="col">Quantity</th><th scope="col">33</th><th scope="col">65</th><th scope="col">129</th></tr></thead>
+                <tbody id="cavity-grid-samples"></tbody>
+                <tbody id="cavity-grid-ghia" hidden>
+                  <tr><th colspan="4" scope="rowgroup">Ghia centerline RMS errors</th></tr>
+                </tbody>
+                <tbody id="cavity-grid-spectral-pressure" hidden>
+                  <tr><th colspan="4" scope="rowgroup">Spectral pressure RMS errors in ρU² units, shared samples</th></tr>
+                </tbody>
+              </table>
+            </div>
+            <dl class="cavity-metrics" id="cavity-grid-estimates"></dl>
+            <p class="form-note" id="cavity-grid-pressure-note" hidden></p>
+            <p class="form-note" id="cavity-grid-change"></p>
+            <p class="form-note">The grid convergence index estimates discretization uncertainty for each quantity. Observed order is denoted by p.</p>
+          </section>
+          <details>
+            <summary>Centerline velocity table</summary>
+            <div class="table-wrap">
+              <table class="comparison-table">
+                <caption>Normalized centerline velocities</caption>
+                <thead><tr><th scope="col">Position / L</th><th scope="col">u / U at mid x</th><th scope="col">v / U at mid y</th></tr></thead>
+                <tbody id="cavity-centerline"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

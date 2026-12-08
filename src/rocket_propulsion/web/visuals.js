@@ -29,23 +29,26 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(apiErrorMessage(payload, "Request failed."));
     return payload.data;
   }
 
-  /** Run promise factories with bounded concurrency; failed items resolve to null. */
-  async function pool(factories, limit = 6) {
+  /** Run a complete sweep with bounded concurrency; never cache a partial curve. */
+  async function pool(factories, limit = 2) {
     const results = new Array(factories.length).fill(null);
     let next = 0;
+    let failure;
     async function worker() {
-      while (next < factories.length) {
+      while (!failure && next < factories.length) {
         const index = next++;
-        try { results[index] = await factories[index](); } catch { results[index] = null; }
+        try { results[index] = await factories[index](); } catch (error) { failure = error; }
       }
     }
     await Promise.all(Array.from({ length: Math.min(limit, factories.length) }, worker));
+    if (failure) throw failure;
     return results;
   }
 
@@ -439,19 +442,22 @@
   /* ── module-specific visuals ─────────────────────────────────────── */
 
   const handlers = {
-    "isentropic-form"(data) {
+    "isentropic-form"(data, form) {
       const label = `M = ${fmt(data.mach)}`;
-      setMarker("isentropic-ratios-chart", { x: data.mach, ys: [data.pressure_total_ratio, data.temperature_total_ratio, data.density_total_ratio], label });
-      setMarker("area-mach-chart", { x: data.mach, ys: [data.area_critical_ratio], label });
+      const onReferenceCurve = Number(form.elements.gamma.value) === 1.4;
+      setMarker("isentropic-ratios-chart", onReferenceCurve
+        ? { x: data.mach, ys: [data.pressure_total_ratio, data.temperature_total_ratio, data.density_total_ratio], label } : null);
+      setMarker("area-mach-chart", onReferenceCurve ? { x: data.mach, ys: [data.area_critical_ratio], label } : null);
     },
 
-    async "shock-form"(data, form) {
+    async "shock-form"(data, form, isCurrent) {
       const gamma = Number(values(form).gamma);
       const sweep = await cached(`normal:${gamma}`, async () => {
         const machs = linspace(1.02, 5, 40);
         const rows = await pool(machs.map((m) => () => post("/api/v1/normal-shock", { upstream_mach: m, gamma })));
-        return rows.map((row, i) => row && { m1: machs[i], ...row }).filter(Boolean);
+        return rows.map((row, i) => ({ m1: machs[i], ...row }));
       });
+      if (!isCurrent()) return;
       const m1 = Number(values(form).upstream_mach);
       lineChart("normal-shock-jump-chart", [
         { data: sweep, x: "m1", y: "pressure_ratio", className: "series-1" },
@@ -464,7 +470,7 @@
       ], { xLabel: "M₁", yLabel: "Dimensionless" }, { x: m1, ys: [data.downstream_mach, data.stagnation_pressure_ratio], label: `M₁ = ${fmt(m1)}` });
     },
 
-    async "oblique-shock-form"(data, form) {
+    async "oblique-shock-form"(data, form, isCurrent) {
       const input = values(form);
       const m1 = Number(input.upstream_mach);
       const gamma = Number(input.gamma);
@@ -474,10 +480,11 @@
         const call = (branch) => pool(thetas.map((t) => () => post("/api/v1/oblique-shock", { upstream_mach: m1, turning_angle_deg: t, branch, gamma })));
         const [weak, strong] = await Promise.all([call("weak"), call("strong")]);
         return {
-          weak: weak.map((row, i) => row && { theta: thetas[i], beta: row.wave_angle_deg }).filter(Boolean),
-          strong: strong.map((row, i) => row && { theta: thetas[i], beta: row.wave_angle_deg }).filter(Boolean),
+          weak: weak.map((row, i) => ({ theta: thetas[i], beta: row.wave_angle_deg })),
+          strong: strong.map((row, i) => ({ theta: thetas[i], beta: row.wave_angle_deg })),
         };
       });
+      if (!isCurrent()) return;
       const theta = Number(input.turning_angle_deg);
       lineChart("oblique-shock-polar-chart", [
         { data: sweep.weak, x: "theta", y: "beta", className: "series-1" },
@@ -485,14 +492,15 @@
       ], { xLabel: "Flow deflection θ (°)", yLabel: "Shock angle β (°)" }, { x: theta, ys: [data.wave_angle_deg], label: `θ = ${fmt(theta)}°` });
     },
 
-    async "duct-flow-form"(data, form) {
+    async "duct-flow-form"(data, form, isCurrent) {
       const input = values(form);
       const gamma = Number(input.gamma);
       const sweep = await cached(`duct:${input.model}:${gamma}`, async () => {
         const machs = [...linspace(0.12, 0.98, 22), ...linspace(1.02, 3, 18)];
         const rows = await pool(machs.map((m) => () => post("/api/v1/duct-flow", { model: input.model, mach: m, gamma })));
-        return rows.map((row, i) => row && { mach: machs[i], ...row }).filter(Boolean);
+        return rows.map((row, i) => ({ mach: machs[i], ...row }));
       });
+      if (!isCurrent()) return;
       const mach = Number(input.mach);
       lineChart("duct-flow-chart", [
         { data: sweep, x: "mach", y: "temperature_critical_ratio", className: "series-1" },
@@ -503,13 +511,14 @@
       if (caption) caption.textContent = input.model === "fanno" ? "Fanno line" : "Rayleigh line";
     },
 
-    async "rocket-form"(data) {
+    async "rocket-form"(data, form, isCurrent) {
       const ve = data.effective_exhaust_velocity_m_s;
       const sweep = await cached(`rocket:${ve}`, async () => {
         const ratios = linspace(1.05, 12, 36);
         const rows = await pool(ratios.map((ratio) => () => post("/api/v1/rocket-equation", { initial_mass_kg: ratio, final_mass_kg: 1, effective_exhaust_velocity_m_s: ve })));
-        return rows.map((row) => row && { ratio: row.mass_ratio, dv: row.delta_v_m_s }).filter(Boolean);
+        return rows.map((row) => ({ ratio: row.mass_ratio, dv: row.delta_v_m_s }));
       });
+      if (!isCurrent()) return;
       lineChart("rocket-dv-chart", [{ data: sweep, x: "ratio", y: "dv", className: "series-1" }],
         { xLabel: "Mass ratio m₀/mₓ", yLabel: "Ideal Δv (m/s)" }, { x: data.mass_ratio, ys: [data.delta_v_m_s], label: `m₀/mₓ = ${fmt(data.mass_ratio)}` });
     },
@@ -522,7 +531,7 @@
       ], { unit: "N", xLabel: "Thrust (N)" });
     },
 
-    async "nozzle-form"(data, form) {
+    async "nozzle-form"(data, form, isCurrent) {
       const input = values(form);
       const geometry = await cached(`field:${input.area_ratio}:${input.gamma}:${input.throat_area_m2}`, () => post("/api/v1/nozzle-contour", {
         contour: "rao", throat_area_m2: input.throat_area_m2, area_ratio: input.area_ratio, gamma: input.gamma,
@@ -530,7 +539,7 @@
         throat_angle_deg: 30, exit_angle_deg: 8, station_count: 121, axisymmetric_correction: true,
         include_exports: false, include_comparison: false, angular_segments: 32,
       }));
-      renderMachField(byId("nozzle-field-chart"), geometry.stations);
+      if (isCurrent()) renderMachField(byId("nozzle-field-chart"), geometry.stations);
     },
 
     "geometry-form"(data) {
@@ -609,12 +618,49 @@
     },
   };
 
-  document.addEventListener("calculated", (event) => {
-    const handler = handlers[event.target.id];
+  const supplementaryCharts = {
+    "shock-form": ["normal-shock-jump-chart", "normal-shock-loss-chart"],
+    "oblique-shock-form": ["oblique-shock-polar-chart"],
+    "duct-flow-form": ["duct-flow-chart"],
+    "rocket-form": ["rocket-dv-chart"],
+    "nozzle-form": ["nozzle-field-chart"],
+  };
+
+  document.addEventListener("calculated", async (event) => {
+    const form = event.target;
+    const handler = handlers[form.id];
     if (!handler) return;
-    Promise.resolve(handler(event.detail, event.target)).catch((error) => {
-      console.warn(`Figure could not be drawn (${event.target.id}):`, error);
+    const isCurrent = currentCalculation(form);
+    const figures = (supplementaryCharts[form.id] ?? []).map((id) => {
+      const figure = byId(id).closest("figure");
+      let status = figure.querySelector(".chart-status");
+      if (!status) {
+        status = Object.assign(document.createElement("p"), { className: "form-message chart-status" });
+        status.setAttribute("role", "status");
+        figure.append(status);
+      }
+      figure.dataset.chartState = "pending";
+      status.textContent = "Updating chart…";
+      return { figure, status };
     });
+    try {
+      await handler(event.detail, form, isCurrent);
+      if (!isCurrent()) return;
+      for (const { figure, status } of figures) {
+        delete figure.dataset.chartState;
+        status.textContent = "";
+      }
+    } catch {
+      if (!isCurrent()) return;
+      for (const { figure, status } of figures) {
+        figure.dataset.chartState = "failed";
+        status.textContent = "Chart could not be drawn. Solve again to retry.";
+      }
+      if (!figures.length) {
+        const message = form.querySelector(".form-message");
+        message.textContent += " A chart could not be drawn.";
+      }
+    }
   });
 
   /* ── overview: live nozzle flow field ────────────────────────────── */
@@ -622,8 +668,7 @@
   async function overviewHero() {
     const svg = byId("overview-field-chart");
     if (!svg) return;
-    try {
-      const [geometry, nozzle] = await Promise.all([
+    const [geometry, nozzle] = await Promise.all([
         post("/api/v1/nozzle-contour", {
           contour: "rao", throat_area_m2: 0.01, area_ratio: 25, gamma: 1.22, half_angle_deg: 15,
           chamber_radius_ratio: 2.5, bell_length_fraction: 0.8, characteristic_count: 20, throat_angle_deg: 30,
@@ -634,18 +679,15 @@
           chamber_pressure_pa: 7e6, chamber_temperature_k: 3500, throat_area_m2: 0.01, area_ratio: 25,
           ambient_pressure_pa: 0, gamma: 1.22, gas_constant_j_kg_k: 355,
         }),
-      ]);
-      renderMachField(svg, geometry.stations);
-      const set = (id, value) => { const node = byId(id); if (node) node.textContent = value; };
-      set("hero-thrust", fmt(nozzle.thrust_n));
-      set("hero-isp", nozzle.specific_impulse_s.toFixed(1));
-      set("hero-exit-mach", nozzle.exit_mach.toFixed(2));
-      set("hero-mdot", nozzle.mass_flow_kg_s.toFixed(2));
-    } catch (error) {
-      console.warn("Overview figure could not be drawn:", error);
-    }
+    ]);
+    renderMachField(svg, geometry.stations);
+    const set = (id, value) => { const node = byId(id); if (node) node.textContent = value; };
+    set("hero-thrust", fmt(nozzle.thrust_n));
+    set("hero-isp", nozzle.specific_impulse_s.toFixed(1));
+    set("hero-exit-mach", nozzle.exit_mach.toFixed(2));
+    set("hero-mdot", nozzle.mass_flow_kg_s.toFixed(2));
   }
-  overviewHero();
+  bindViewResource("genel-bakis", "overview-example-status", overviewHero, "the overview example");
 
   // transient.js draws its bar, range and histogram charts with the same renderers.
   window.labCharts = { renderBars, renderRanges, renderHistogram };
