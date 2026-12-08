@@ -1435,6 +1435,37 @@ class SteadyCavityTests(unittest.TestCase):
             raised.exception.details["residual"], raised.exception.details["tolerance"]
         )
 
+    def test_converged_reused_correction_needs_no_fresh_factorization(self):
+        import numpy as np
+        from scipy import sparse
+        from scipy.sparse import linalg
+
+        from rocket_propulsion.flow_benchmarks import cavity_steady
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+
+        case = CavityCase(nodes=257, tolerance=1e-8)
+        psi = np.zeros((1, 1))
+        for candidate, expected in ((9e-9, 9e-9), (1.5e-8, 5e-9)):
+            with (
+                self.subTest(candidate=candidate),
+                patch.object(linalg, "splu") as factorize,
+                patch.object(cavity_steady, "_SteadyCavity") as build_system,
+            ):
+                system = build_system.return_value
+                system.residual.side_effect = [
+                    (np.full_like(psi, value), psi, psi) for value in (1e-4, 2e-8, candidate)
+                ]
+                system.corrected_residual.return_value = np.full_like(psi, 5e-9)
+                factorize.return_value.solve.return_value = psi.ravel()
+
+                result = cavity_steady._solve_grid(case, psi, sparse, linalg)
+
+                self.assertIs(result, system.operator.result.return_value)
+                system.operator.result.assert_called_once_with(
+                    case, 2, 0, None, expected, method="steady-newton"
+                )
+                factorize.assert_called_once()
+
     def test_257_tight_tolerance_matches_residual_of_returned_fields(self):
         import numpy as np
 

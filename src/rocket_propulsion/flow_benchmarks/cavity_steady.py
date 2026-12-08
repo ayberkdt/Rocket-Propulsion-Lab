@@ -134,16 +134,35 @@ def _solve_grid(
             )
 
         merit = float(np.linalg.norm(residual))
-        # A reused factor must give a strong full-step decrease. If it does not,
-        # restore the current cavity state before assembling its exact Jacobian.
+        check_corrected_residual = case.nodes == GRID_NODES[-1] and maximum <= 1e-7
+        # Reuse the factor if the step converges or gives a strong decrease.
         if factor is not None and steps + 1 < case.max_steps:
-            candidate = psi + factor.solve(-residual.ravel()).reshape(psi.shape)
+            correction = factor.solve(-residual.ravel()).reshape(psi.shape)
+            candidate = psi + correction
             if np.isfinite(candidate).all():
                 candidate_residual, candidate_u, candidate_v = system.residual(candidate)
-                if float(np.linalg.norm(candidate_residual)) <= 0.25 * merit:
+                if (
+                    float(np.linalg.norm(candidate_residual)) <= 0.25 * merit
+                    or float(np.max(np.abs(candidate_residual))) <= case.tolerance
+                ):
                     psi = candidate
                     residual, u, v = candidate_residual, candidate_u, candidate_v
                     continue
+                # Near the fine-grid roundoff limit, check the increment before
+                # paying for a fresh Jacobian and factorization.
+                if check_corrected_residual:
+                    corrected = system.corrected_residual(psi, correction)
+                    corrected_maximum = float(np.max(np.abs(corrected)))
+                    if corrected_maximum <= case.tolerance:
+                        return system.operator.result(
+                            case,
+                            steps + 1,
+                            initialization_steps,
+                            None,
+                            corrected_maximum,
+                            method="steady-newton",
+                        )
+                # Restore the current state before assembling its exact Jacobian.
                 residual, u, v = system.residual(psi)
 
         factor = None
@@ -165,7 +184,7 @@ def _solve_grid(
             raise ConvergenceError("Steady cavity linear solve failed.", details=details) from error
         if not np.isfinite(correction).all():
             raise ConvergenceError("Steady cavity correction became non-finite.", details=details)
-        if case.nodes == GRID_NODES[-1] and maximum <= 1e-7:
+        if check_corrected_residual:
             corrected = system.corrected_residual(psi, correction)
             corrected_maximum = float(np.max(np.abs(corrected)))
             if corrected_maximum <= case.tolerance:

@@ -336,12 +336,12 @@ working memory.
 
 On the 129- and 257-node grids, Steady Newton can retain the most recent
 SuperLU factors after an undamped update. A step using those factors is
-accepted only if it reduces the discrete residual's Euclidean norm by at
-least a factor of four. If it fails that check, the solver assembles the
-current Jacobian and runs the damped Newton update. Each accepted update
-counts against the iteration budget. Convergence requires the requested
-infinity-norm residual tolerance. Budgets below 16 updates and the last
-available update use a fresh factorization.
+accepted if it meets the requested infinity-norm residual tolerance or
+reduces the discrete residual's Euclidean norm by at least a factor of four.
+Near the 257-node roundoff limit, a rejected reused update also gets the
+residual refinement check below before the solver assembles the current
+Jacobian. Each accepted update counts against the iteration budget. Budgets
+below 16 updates and the last available update use a fresh factorization.
 [SciPy sparse LU documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.splu.html)
 
 At Re 100 with Thom wall vorticity, local Python 3.12 timings with NumPy
@@ -375,6 +375,13 @@ velocity derived from the rounded streamfunction. It accepts this refinement
 only if the recomputed infinity norm satisfies the requested tolerance. The
 update counts against the same Newton iteration budget. The Poisson residual
 measures the consistency of the rounded streamfunction and updated vorticity.
+
+In a paired local comparison against `4b8a638` at a `1e-8` tolerance, applying
+this check to reused corrections reduced 257-node LU factorizations from
+three to two at Re 100 and 1,000 with Thom. At Re 1,000 with Jensen, both runs
+used two factorizations. All three pairs took the same number of updates and
+met the tolerance. The largest velocity change was `1.78e-15` in lid-speed
+units.
 
 At `1e-8`, all ten 257-node solves at Re 25, 100, 200, 300 and 400 with Thom
 and Jensen met the requested tolerance. Recomputing the transport residual
