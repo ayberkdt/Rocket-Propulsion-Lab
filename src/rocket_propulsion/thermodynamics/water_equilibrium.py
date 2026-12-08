@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from math import fsum, isclose, isfinite
 from types import ModuleType
-from typing import Any
+from typing import Any, Literal
 
 from rocket_propulsion.core.errors import (
     ConvergenceError,
@@ -18,7 +18,11 @@ from rocket_propulsion.core.numerics import bisect_monotonic
 
 _CRITICAL_TEMPERATURE_K = 647.096
 _CRITICAL_PRESSURE_PA = 22_064_000.0
+_CRITICAL_DENSITY_KG_M3 = 322.0
+_FLUID_MAXIMUM_TEMPERATURE_K = 1273.0
+_FLUID_MAXIMUM_PRESSURE_PA = 1e9
 _UV_ENERGY_TOLERANCE_J_KG = 1e-6
+_WaterPhase = Literal["liquid", "vapor", "gas", "supercritical", "critical"]
 
 
 @dataclass(frozen=True)
@@ -53,6 +57,14 @@ class WaterEquilibrium:
     mixture: WaterMixture | None
 
 
+@dataclass(frozen=True)
+class WaterSinglePhase:
+    phase: _WaterPhase
+    temperature_k: float
+    pressure_pa: float
+    properties: WaterPhaseProperties
+
+
 def _finite(value: float, field: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise InputError(f"{field} must be finite.", field=field)
@@ -69,6 +81,10 @@ def _saturated_phase(
     state: Any, pair: Any, first: float, second: float
 ) -> tuple[float, float, WaterPhaseProperties]:
     state.update(pair, first, second)
+    return _state_properties(state)
+
+
+def _state_properties(state: Any) -> tuple[float, float, WaterPhaseProperties]:
     temperature, pressure = float(state.T()), float(state.p())
     density = float(state.rhomass())
     enthalpy = float(state.hmass())
@@ -79,7 +95,7 @@ def _saturated_phase(
         isfinite(value)
         for value in (temperature, pressure, density, enthalpy, entropy, internal_energy, gibbs)
     ):
-        raise ConvergenceError("IAPWS-95 returned an invalid saturated water endpoint.")
+        raise ConvergenceError("IAPWS-95 returned an invalid water state.")
     return (
         temperature,
         pressure,
@@ -201,7 +217,7 @@ def _quality_from_property(
 
 
 def _temperature_from_volume_energy(
-    coolprop: ModuleType, state: Any, density: float, energy: float
+    coolprop: ModuleType, state: Any, density: float, energy: float, *, fluid_range: bool = False
 ) -> float:
     def energy_at(temperature: float) -> float:
         state.update(coolprop.DmassT_INPUTS, density, temperature)
@@ -213,19 +229,32 @@ def _temperature_from_volume_energy(
     try:
         low_energy = energy_at(lower)
         high_energy = energy_at(upper)
+        if fluid_range and energy >= high_energy:
+            # Preserve the saturation solve's bracket below the critical temperature.
+            lower, low_energy = upper, high_energy
+            upper = _FLUID_MAXIMUM_TEMPERATURE_K
+            high_energy = energy_at(upper)
     except (ValueError, RuntimeError) as error:
         raise ConvergenceError(
             "IAPWS-95 could not bracket the given volume and internal energy.", field=field
         ) from error
     if not (isfinite(low_energy) and isfinite(high_energy) and low_energy < high_energy):
         raise ConvergenceError("IAPWS-95 returned an invalid energy bracket.", field=field)
-    if low_energy - energy > _UV_ENERGY_TOLERANCE_J_KG or energy >= high_energy:
+    above_range = (
+        energy - high_energy > _UV_ENERGY_TOLERANCE_J_KG if fluid_range else energy >= high_energy
+    )
+    if low_energy - energy > _UV_ENERGY_TOLERANCE_J_KG or above_range:
+        limit = "273.16–1273 K fluid" if fluid_range else "triple-to-critical temperature"
         raise DomainError(
-            "The internal energy at this volume is outside the triple-to-critical temperature interval.",
+            f"The internal energy at this volume is outside the {limit} interval.",
             field=field,
         )
     if isclose(low_energy, energy, abs_tol=_UV_ENERGY_TOLERANCE_J_KG, rel_tol=0.0):
         return lower
+    if upper == _FLUID_MAXIMUM_TEMPERATURE_K and isclose(
+        high_energy, energy, abs_tol=_UV_ENERGY_TOLERANCE_J_KG, rel_tol=0.0
+    ):
+        return upper
     try:
         # Solve the energy residual to an absolute tolerance in J/kg.
         return bisect_monotonic(
@@ -243,7 +272,7 @@ def _temperature_from_volume_energy(
         ) from error
 
 
-def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium:
+def _volume_energy_inputs(volume: float) -> tuple[ModuleType, Any, float]:
     if volume <= 0.0 or not isfinite(1.0 / volume):
         raise DomainError(
             "Specific volume must give a positive finite water density.",
@@ -254,21 +283,17 @@ def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium
         state = coolprop.AbstractState("HEOS", "Water")
     except (ValueError, RuntimeError) as error:
         raise ConvergenceError("IAPWS-95 could not initialize the water state.") from error
-    temperature = _temperature_from_volume_energy(coolprop, state, 1.0 / volume, energy)
-    if temperature == _CRITICAL_TEMPERATURE_K:
-        raise ConvergenceError(
-            "The volume–energy state is too close to the critical point to resolve two phases.",
-            field="specific_internal_energy_j_kg",
-        )
-    saturation = _saturation(coolprop, temperature, None, state=state)
+    return coolprop, state, 1.0 / volume
+
+
+def _volume_energy_mixture(
+    saturation: WaterSaturation, volume: float, energy: float
+) -> WaterEquilibrium | None:
     lower = saturation.liquid.specific_volume_m3_kg
     upper = saturation.vapor.specific_volume_m3_kg
     bounded_volume = min(max(volume, lower), upper)
     if not isclose(volume, bounded_volume, rel_tol=1e-9):
-        raise DomainError(
-            "The specified volume and internal energy are outside liquid-vapor coexistence.",
-            field="specific_volume_m3_kg",
-        )
+        return None
     mixture = _mix(saturation, (bounded_volume - lower) / (upper - lower))
     if not isclose(
         mixture.properties.specific_internal_energy_j_kg,
@@ -281,6 +306,111 @@ def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium
             field="specific_internal_energy_j_kg",
         )
     return WaterEquilibrium(saturation, mixture)
+
+
+def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium:
+    coolprop, state, density = _volume_energy_inputs(volume)
+    temperature = _temperature_from_volume_energy(coolprop, state, density, energy)
+    if temperature == _CRITICAL_TEMPERATURE_K:
+        raise ConvergenceError(
+            "The volume–energy state is too close to the critical point to resolve two phases.",
+            field="specific_internal_energy_j_kg",
+        )
+    mixture = _volume_energy_mixture(
+        _saturation(coolprop, temperature, None, state=state), volume, energy
+    )
+    if mixture is None:
+        raise DomainError(
+            "The specified volume and internal energy are outside liquid-vapor coexistence.",
+            field="specific_volume_m3_kg",
+        )
+    return mixture
+
+
+def water_state_from_volume_energy(
+    *, specific_volume_m3_kg: float, specific_internal_energy_j_kg: float
+) -> WaterEquilibrium | WaterSinglePhase:
+    """Recover the stable fluid state of ordinary water at fixed volume and internal energy."""
+    volume = _finite(specific_volume_m3_kg, "specific_volume_m3_kg")
+    energy = _finite(specific_internal_energy_j_kg, "specific_internal_energy_j_kg")
+    coolprop, state, density = _volume_energy_inputs(volume)
+    temperature = _temperature_from_volume_energy(
+        coolprop, state, density, energy, fluid_range=True
+    )
+    energy_field = "specific_internal_energy_j_kg"
+    try:
+        critical = isclose(density, _CRITICAL_DENSITY_KG_M3, rel_tol=0, abs_tol=1e-9) and isclose(
+            temperature, _CRITICAL_TEMPERATURE_K, rel_tol=0, abs_tol=1e-10
+        )
+        if critical:
+            temperature = _CRITICAL_TEMPERATURE_K
+        state.update(coolprop.DmassT_INPUTS, density, temperature)
+        backend_phase = state.phase()
+        if temperature < _CRITICAL_TEMPERATURE_K:
+            try:
+                saturation = _saturation(coolprop, temperature, None)
+            except ConvergenceError:
+                if backend_phase == coolprop.iphase_twophase:
+                    raise
+            else:
+                mixture = _volume_energy_mixture(saturation, volume, energy)
+                if mixture is not None:
+                    return mixture
+        temperature, pressure, properties = _state_properties(state)
+        if pressure <= 0.0 or (
+            pressure > _FLUID_MAXIMUM_PRESSURE_PA
+            and not isclose(pressure, _FLUID_MAXIMUM_PRESSURE_PA, rel_tol=2e-12)
+        ):
+            raise DomainError(
+                "The recovered pressure is outside the IAPWS-95 fluid range.", field=energy_field
+            )
+        # At and above 355 K all pressures in the supported range are above the melting temperature.
+        if temperature < 355.0 and pressure >= 611.657:
+            melting_temperature = state.melting_line(coolprop.iT, coolprop.iP, pressure)
+            if temperature < melting_temperature - 1e-8:
+                raise DomainError(
+                    "The specified state is below the stable water melting boundary.",
+                    field=energy_field,
+                )
+        phase: _WaterPhase | None
+        if critical:
+            phase = "critical"
+        else:
+            phases: dict[Any, _WaterPhase] = {
+                coolprop.iphase_liquid: "liquid",
+                coolprop.iphase_supercritical_liquid: "liquid",
+                coolprop.iphase_gas: "vapor",
+                coolprop.iphase_supercritical_gas: "gas",
+                coolprop.iphase_supercritical: "supercritical",
+            }
+            phase = phases.get(backend_phase)
+            if phase is None:
+                raise ConvergenceError(
+                    "IAPWS-95 did not resolve a stable fluid phase.", field=energy_field
+                )
+            heat_capacity = state.cvmass()
+            pressure_slope = state.first_partial_deriv(coolprop.iP, coolprop.iDmass, coolprop.iT)
+            if not all(isfinite(value) and value > 0 for value in (heat_capacity, pressure_slope)):
+                raise ConvergenceError(
+                    "The recovered single-phase state did not pass stability checks.",
+                    field=energy_field,
+                )
+    except DomainError:
+        raise
+    except (ValueError, RuntimeError) as error:
+        raise ConvergenceError(
+            "IAPWS-95 could not evaluate the recovered fluid state.", field=energy_field
+        ) from error
+    if not isclose(
+        properties.specific_internal_energy_j_kg,
+        energy,
+        rel_tol=2e-9,
+        abs_tol=_UV_ENERGY_TOLERANCE_J_KG,
+    ):
+        raise ConvergenceError(
+            "The recovered fluid state did not reproduce internal energy.", field=energy_field
+        )
+    return WaterSinglePhase(phase, temperature, pressure, properties)
 
 
 def water_equilibrium(

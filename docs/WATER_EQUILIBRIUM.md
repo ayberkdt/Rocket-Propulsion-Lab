@@ -6,11 +6,12 @@ a vapor mass fraction, specific enthalpy, entropy, volume or internal energy.
 Choose **Specific volume and internal energy** to solve for both temperature
 and pressure. Install the optional
 EOS backend from the checkout with `python -m pip install -e ".[water-equilibrium]"`.
+The volume–energy form also reports stable single-phase fluid states.
 
 The CoolProp HEOS backend uses the IAPWS-95 Helmholtz-energy formulation. The
 model checks that the two returned phases share temperature, pressure and
 specific Gibbs energy and have distinct volumes, enthalpies and entropies.
-The domain begins at the triple point, 273.16 K and about 611.655 Pa, and extends up to the
+The coexistence domain begins at the triple point, 273.16 K and about 611.655 Pa, and extends up to the
 critical point, 647.096 K and 22.064 MPa, where the two phases merge. The
 solver reports a convergence error if the backend cannot resolve two distinct
 phases near that boundary. The result describes thermodynamic equilibrium
@@ -55,6 +56,18 @@ endpoints. A single-phase state raises a domain error.
 For example, `0.5 m³/kg` and `1.2 MJ/kg` give approximately `379.277 K`,
 `125.695 kPa` and a vapor mass fraction of `0.365079`.
 
+The form uses `POST /api/v1/water-volume-energy` for this input pair. This
+endpoint also covers stable single-phase states from 273.16 to 1273 K at
+positive pressures up to 1000 MPa. It brackets the internal-energy solve at
+fixed density, then checks the recovered pressure and relevant melting
+boundary. A single-phase calculation also checks positive isochoric heat
+capacity and isothermal pressure slope away from the critical point. Its
+response stores temperature, pressure, phase and properties in `single_phase`,
+with null `saturation` and `mixture` fields. At coexistence those two fields
+carry the saturation and mixture result and `single_phase` is null.
+[IAPWS-95 validity](https://iapws.org/technical-guidance/release/IAPWS-95) ·
+[IAPWS melting curves](https://iapws.org/technical-guidance/release/MeltSub)
+
 ## Verification
 
 Tests compare saturation pressure and the density, enthalpy and entropy of
@@ -77,6 +90,11 @@ fraction, enthalpy, entropy and temperature.
 The volume–energy test constructs a mixture with vapor mass fraction
 `0.37` from the 450 K IAPWS-95 Table 8 row using `u = h − pv`. It recovers
 the tabulated temperature and pressure from the two resulting inputs.
+For the fluid endpoint the tests use published Table 7 pressure and entropy
+at five tabulated temperature and density pairs. They also cover the upper
+temperature endpoint, the critical point, and states beyond the pressure,
+temperature and melting limits.
+The water test suite passed with CoolProp 8.0.0 and 8.1.0.
 An additional 55-case round trip on each of CoolProp 8.0.0 and 8.1.0
 covered 273.16 through 647.09599 K and both saturated endpoints. The largest
 temperature discrepancy was `2.7e-10 K` and the largest vapor mass fraction

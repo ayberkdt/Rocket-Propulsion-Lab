@@ -3192,9 +3192,29 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
     )
 
 
+def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from fixed volume and internal energy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        WaterSinglePhase,
+        water_state_from_volume_energy,
+    )
+
+    unknown = sorted(payload.keys() - {"specific_volume_m3_kg", "specific_internal_energy_j_kg"})
+    if unknown:
+        raise InputError(f"Unsupported water volume–energy field: {unknown[0]}.", field=unknown[0])
+    state = water_state_from_volume_energy(
+        specific_volume_m3_kg=_number(payload, "specific_volume_m3_kg"),
+        specific_internal_energy_j_kg=_number(payload, "specific_internal_energy_j_kg"),
+    )
+    if isinstance(state, WaterSinglePhase):
+        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
+    return {**asdict(state), "single_phase": None}
+
+
 ROUTES = {
     "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
     "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
+    "/api/v1/water-volume-energy": calculate_water_volume_energy_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3243,6 +3263,29 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-volume-energy": ModelMetadata(
+        model="IAPWS-95 ordinary-water volume–energy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed specific volume and specific internal energy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={
+            "temperature_k": "K",
+            "pressure_pa": "Pa",
+            "density_kg_m3": "kg/m³",
+            "specific_volume_m3_kg": "m³/kg",
+            "*_j_kg": "J/kg",
+            "*_j_kg_k": "J/(kg·K)",
+            "vapor_mass_fraction": "1",
+        },
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
     "/api/v1/water-equilibrium": ModelMetadata(
         model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
         version="1.3",

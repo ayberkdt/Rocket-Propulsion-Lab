@@ -22,7 +22,7 @@
     <script src="/app.js?v=11" defer></script>
     <script src="/visuals.js?v=9" defer></script>
     <script src="/transient.js?v=4" defer></script>
-    <script src="/aero.js?v=8" defer></script>
+    <script src="/aero.js?v=9" defer></script>
     <script src="/thermal.js?v=6" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
@@ -1889,31 +1889,32 @@
                 <label hidden><span>Specific volume (m³/kg)</span><input name="specific_volume_m3_kg" type="number" value="0.5" min="0" step="any" required disabled /></label>
                 <label hidden><span>Specific internal energy (J/kg)</span><input name="specific_internal_energy_j_kg" type="number" value="1200000" step="any" required disabled /></label>
                 <button class="btn-primary" type="submit">Solve water equilibrium</button>
-                <p class="form-note">IAPWS-95 ordinary water from the triple point up to the critical point. To solve for both temperature and pressure, enter the specific volume and internal energy of a liquid–vapor mixture.</p>
+                <p class="form-note">The IAPWS-95 volume–energy solve returns the phase, temperature and pressure of stable pure water. Temperature or pressure alone locates the saturation endpoints.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">
-                <div class="results-lead"><span>Saturation pressure (Pa)</span><strong data-key="pressure_pa">—</strong></div>
-                <div class="result-group"><h3>Coexistence</h3><dl>
+                <div class="results-lead"><span id="water-equilibrium-pressure-label">Saturation pressure (Pa)</span><strong data-key="pressure_pa">—</strong></div>
+                <div class="result-group"><h3 id="water-equilibrium-state-title">Coexistence</h3><dl>
                   <div><dt>Temperature (K)</dt><dd data-key="temperature_k">—</dd></div>
-                  <div><dt>Latent heat (J/kg)</dt><dd data-key="latent_heat_j_kg">—</dd></div>
+                  <div id="water-equilibrium-phase-row" hidden><dt>Phase</dt><dd data-key="water_phase">—</dd></div>
+                  <div id="water-equilibrium-latent-row"><dt>Latent heat (J/kg)</dt><dd data-key="latent_heat_j_kg">—</dd></div>
                 </dl></div>
-                <div class="result-group"><h3>Saturated liquid</h3><dl>
+                <div class="result-group" id="water-equilibrium-saturated-liquid"><h3>Saturated liquid</h3><dl>
                   <div><dt>Density (kg/m³)</dt><dd data-key="liquid_density_kg_m3">—</dd></div>
                   <div><dt>Specific volume (m³/kg)</dt><dd data-key="liquid_volume_m3_kg">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="liquid_enthalpy_j_kg">—</dd></div>
                   <div><dt>Internal energy (J/kg)</dt><dd data-key="liquid_internal_energy_j_kg">—</dd></div>
                   <div><dt>Entropy (J/(kg·K))</dt><dd data-key="liquid_entropy_j_kg_k">—</dd></div>
                 </dl></div>
-                <div class="result-group"><h3>Saturated vapor</h3><dl>
+                <div class="result-group" id="water-equilibrium-saturated-vapor"><h3>Saturated vapor</h3><dl>
                   <div><dt>Density (kg/m³)</dt><dd data-key="vapor_density_kg_m3">—</dd></div>
                   <div><dt>Specific volume (m³/kg)</dt><dd data-key="vapor_volume_m3_kg">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="vapor_enthalpy_j_kg">—</dd></div>
                   <div><dt>Internal energy (J/kg)</dt><dd data-key="vapor_internal_energy_j_kg">—</dd></div>
                   <div><dt>Entropy (J/(kg·K))</dt><dd data-key="vapor_entropy_j_kg_k">—</dd></div>
                 </dl></div>
-                <div class="result-group" id="water-equilibrium-mixture-results"><h3>Equilibrium mixture</h3><dl>
-                  <div><dt>Vapor mass fraction</dt><dd data-key="mixture_vapor_mass_fraction">—</dd></div>
+                <div class="result-group" id="water-equilibrium-mixture-results"><h3 id="water-equilibrium-properties-title">Equilibrium mixture</h3><dl>
+                  <div id="water-equilibrium-quality-row"><dt>Vapor mass fraction</dt><dd data-key="mixture_vapor_mass_fraction">—</dd></div>
                   <div><dt>Density (kg/m³)</dt><dd data-key="mixture_density_kg_m3">—</dd></div>
                   <div><dt>Specific volume (m³/kg)</dt><dd data-key="mixture_volume_m3_kg">—</dd></div>
                   <div><dt>Enthalpy (J/kg)</dt><dd data-key="mixture_enthalpy_j_kg">—</dd></div>

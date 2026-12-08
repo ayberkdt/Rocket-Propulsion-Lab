@@ -302,6 +302,24 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         document.documentElement.scrollWidth,
       ];
     }), [[["specific_volume_m3_kg", "0.5"], ["specific_internal_energy_j_kg", "1200000"]], true, "1,200,000", 390]);
+    await evaluate(() => {
+      const form = document.getElementById("water-equilibrium-form");
+      form.elements.specific_volume_m3_kg.value = String(1 / 996.556);
+      form.elements.specific_internal_energy_j_kg.value = "112553.396818363";
+      form.elements.specific_internal_energy_j_kg.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=water_phase]').textContent === 'Liquid'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const hidden = (id) => getComputedStyle(document.getElementById(`water-equilibrium-${id}`)).display === "none";
+      return [
+        hidden("saturated-liquid"), hidden("saturated-vapor"), hidden("latent-row"), hidden("quality-row"),
+        hidden("phase-row"), hidden("mixture-results"),
+        document.getElementById("water-equilibrium-pressure-label").textContent,
+        document.getElementById("water-equilibrium-properties-title").textContent,
+        document.documentElement.scrollWidth,
+      ];
+    }), [true, true, true, true, false, false, "Pressure (Pa)", "Fluid properties", 390]);
 
     await set("water-equilibrium-condition", "pressure_pa");
     await P.until(`${panel}.dataset.resultState === 'current' &&

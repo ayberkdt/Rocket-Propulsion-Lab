@@ -46,9 +46,14 @@
    "text": "J. R. Howell, A Catalog of Radiation Heat Transfer Configuration Factors (web catalog, cited by Lienhard as ref. [10.6], 2nd ed. 2001), Section C factors C-11 (identical parallel rectangles), C-14 (perpendicular rectangles with a common edge), C-40 and C-41 (coaxial parallel disks), C-78 (cylinder interior to itself), C-111 (interior of a conical frustum to its base). Accessed 2026-10-25. , ,",
    "url": "https://www.thermalradiation.net/indexCat.html"
   },
+  "IAPWS-R14-08-2011": {
+   "key": "IAPWS-R14-08-2011",
+   "text": "IAPWS reference correlations for the melting and sublimation curves of ordinary water.",
+   "url": "https://iapws.org/technical-guidance/release/MeltSub"
+  },
   "IAPWS-R6-95-2018": {
    "key": "IAPWS-R6-95-2018",
-   "text": "IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance, 2018 revision. Table 8 provides reference values for liquid-vapor equilibrium.",
+   "text": "IAPWS formulation 1995 for the thermodynamic properties of ordinary water substance, 2018 revision. Tables 7 and 8 provide single-phase and liquid–vapor equilibrium reference values.",
    "url": "https://iapws.org/technical-guidance/release/IAPWS-95"
   },
   "IETF RFC 8259": {

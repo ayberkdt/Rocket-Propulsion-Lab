@@ -10,9 +10,31 @@ from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, 
 from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
 
 PATH = "/api/v1/water-equilibrium"
+FLUID_PATH = "/api/v1/water-volume-energy"
 
 
 class WaterEquilibriumInputsTest(unittest.TestCase):
+    def test_volume_energy_state_route_requires_only_the_two_inputs(self):
+        for payload, field in (
+            ({"specific_volume_m3_kg": 0.5}, "specific_internal_energy_j_kg"),
+            ({"specific_internal_energy_j_kg": 1.2e6}, "specific_volume_m3_kg"),
+            (
+                {"specific_volume_m3_kg": True, "specific_internal_energy_j_kg": 1.2e6},
+                "specific_volume_m3_kg",
+            ),
+            (
+                {
+                    "specific_volume_m3_kg": 0.5,
+                    "specific_internal_energy_j_kg": 1.2e6,
+                    "temperature_k": 300,
+                },
+                "temperature_k",
+            ),
+        ):
+            with self.subTest(field=field), self.assertRaises(InputError) as raised:
+                dispatch_calculation(FLUID_PATH, payload)
+            self.assertEqual(raised.exception.field, field)
+
     def test_input_exclusivity_and_numeric_types(self):
         for inputs in (
             {},
@@ -78,6 +100,113 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
 class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
     def assertRelative(self, actual, expected, tolerance=3e-8):
         self.assertTrue(isclose(actual, expected, rel_tol=tolerance), (actual, expected))
+
+    def test_volume_energy_state_recovers_iapws_table_7_fluid_properties(self):
+        from CoolProp import CoolProp
+
+        water = CoolProp.AbstractState("HEOS", "Water")
+        for temperature, density, pressure, entropy, phase in (
+            (300.0, 996.556, 99241.8352, 393.062643, "liquid"),
+            (300.0, 1188.202, 700004704.0, 132.609616, "liquid"),
+            (500.0, 0.435, 99967.9423, 7944.88271, "vapor"),
+            (900.0, 52.615, 20000069.0, 6590.70225, "gas"),
+            (900.0, 870.769, 700000006.0, 4172.23802, "supercritical"),
+        ):
+            with self.subTest(temperature=temperature, density=density, phase=phase):
+                water.update(CoolProp.DmassT_INPUTS, density, temperature)
+                volume, energy = 1 / density, water.umass()
+                result = dispatch_calculation(
+                    FLUID_PATH,
+                    {
+                        "specific_volume_m3_kg": volume,
+                        "specific_internal_energy_j_kg": energy,
+                    },
+                )
+                self.assertIsNone(result["saturation"])
+                self.assertIsNone(result["mixture"])
+                state = result["single_phase"]
+                self.assertEqual(state["phase"], phase)
+                self.assertAlmostEqual(state["temperature_k"], temperature, places=7)
+                self.assertRelative(state["pressure_pa"], pressure)
+                properties = state["properties"]
+                self.assertRelative(properties["specific_entropy_j_kg_k"], entropy)
+                self.assertRelative(properties["specific_volume_m3_kg"], volume, 1e-13)
+                self.assertAlmostEqual(
+                    properties["specific_internal_energy_j_kg"], energy, delta=1e-6
+                )
+
+    def test_volume_energy_state_retains_mixtures_and_recognizes_the_critical_point(self):
+        from CoolProp import CoolProp
+
+        for temperature, quality in ((273.16, 0), (450.0, 0.37), (647.09599, 1)):
+            with self.subTest(temperature=temperature, quality=quality):
+                original = water_equilibrium(temperature_k=temperature, vapor_mass_fraction=quality)
+                properties = original.mixture.properties
+                state = dispatch_calculation(
+                    FLUID_PATH,
+                    {
+                        "specific_volume_m3_kg": properties.specific_volume_m3_kg,
+                        "specific_internal_energy_j_kg": properties.specific_internal_energy_j_kg,
+                    },
+                )
+                self.assertIsNone(state["single_phase"])
+                self.assertAlmostEqual(state["saturation"]["temperature_k"], temperature, places=8)
+                self.assertAlmostEqual(state["mixture"]["vapor_mass_fraction"], quality, delta=2e-7)
+        water = CoolProp.AbstractState("HEOS", "Water")
+        water.update(CoolProp.DmassT_INPUTS, 322.0, 647.096)
+        critical = dispatch_calculation(
+            FLUID_PATH,
+            {
+                "specific_volume_m3_kg": 1 / 322.0,
+                "specific_internal_energy_j_kg": water.umass(),
+            },
+        )
+        self.assertEqual(critical["single_phase"]["phase"], "critical")
+        self.assertRelative(critical["single_phase"]["pressure_pa"], 22.064e6)
+
+    def test_volume_energy_state_respects_melting_and_iapws_temperature_and_pressure_limits(self):
+        from CoolProp import CoolProp
+
+        water = CoolProp.AbstractState("HEOS", "Water")
+        for temperature, density, message in (
+            (285.0, 1230.0, "melting boundary"),
+            (300.0, 1250.0, "pressure is outside"),
+            (1274.0, 2.0, "273.16–1273 K"),
+        ):
+            with self.subTest(temperature=temperature, density=density):
+                water.update(CoolProp.DmassT_INPUTS, density, temperature)
+                with self.assertRaisesRegex(DomainError, message) as raised:
+                    dispatch_calculation(
+                        FLUID_PATH,
+                        {
+                            "specific_volume_m3_kg": 1 / density,
+                            "specific_internal_energy_j_kg": water.umass(),
+                        },
+                    )
+                self.assertEqual(raised.exception.code, "physical_domain")
+        water.update(CoolProp.DmassT_INPUTS, 2.0, 1273.0)
+        state = dispatch_calculation(
+            FLUID_PATH,
+            {
+                "specific_volume_m3_kg": 0.5,
+                "specific_internal_energy_j_kg": water.umass(),
+            },
+        )
+        self.assertEqual(state["single_phase"]["temperature_k"], 1273.0)
+        for temperature in (500.0, 1273.0):
+            with self.subTest(temperature=temperature, pressure=1e9):
+                water.update(CoolProp.PT_INPUTS, 1e9, temperature)
+                state = dispatch_calculation(
+                    FLUID_PATH,
+                    {
+                        "specific_volume_m3_kg": 1 / water.rhomass(),
+                        "specific_internal_energy_j_kg": water.umass(),
+                    },
+                )
+                self.assertAlmostEqual(
+                    state["single_phase"]["temperature_k"], temperature, places=7
+                )
+                self.assertAlmostEqual(state["single_phase"]["pressure_pa"], 1e9, delta=0.002)
 
     def test_iapws95_table_8(self):
         # Table 8 values converted from MPa and kJ to Pa and J.
