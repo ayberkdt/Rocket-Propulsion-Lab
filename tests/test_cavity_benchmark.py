@@ -795,6 +795,7 @@ class SteadyCavityTests(unittest.TestCase):
                 "method": "steady-newton",
                 "tolerance": 1e-8,
                 "include_grid_study": True,
+                "include_pressure": True,
             },
         )
         self.assertEqual(result["case"]["reynolds"], 1000)
@@ -820,6 +821,34 @@ class SteadyCavityTests(unittest.TestCase):
                 self.assertGreater(errors[0], errors[1])
                 self.assertGreater(errors[1], errors[2])
                 self.assertLess(errors[-1], limit)
+        pressure = result["pressure"]
+        self.assertEqual(pressure["reference"], "interior_mean_zero")
+        spectral = pressure["spectral_comparison"]
+        self.assertEqual(spectral["reference"], "cavity_center_zero")
+        self.assertEqual(spectral["source_doi"], "10.1016/S0045-7930(98)00002-4")
+        for component, table, first_coordinate, first_reference in (
+            ("p_at_mid_x", 9, 7 / 128, 0.109689),
+            ("p_at_mid_y", 10, 8 / 128, 0.088445),
+        ):
+            with self.subTest(pressure_centerline=component):
+                profile = spectral["centerlines"][component]
+                self.assertEqual(profile["source_table"], table)
+                self.assertEqual(len(profile["samples"]), 15)
+                self.assertEqual(profile["samples"][0]["coordinate_over_side"], first_coordinate)
+                self.assertEqual(
+                    profile["samples"][0]["reference_over_density_lid_speed_squared"],
+                    first_reference,
+                )
+                self.assertEqual(
+                    profile["samples"][7]["computed_over_density_lid_speed_squared"], 0.0
+                )
+                errors = study["spectral_pressure_errors"][component]["rms_error"]
+                self.assertEqual(study["spectral_pressure_errors"][component]["sample_count"], 15)
+                self.assertGreater(errors[0], errors[1])
+                self.assertGreater(errors[1], errors[2])
+                self.assertEqual(errors[2], profile["rms_error"])
+                self.assertLess(errors[2], 1e-3)
+                self.assertLess(profile["maximum_absolute_error"], 1.8e-3)
         self.assertEqual(set(result["vortices"]), {"primary", "lower_left", "lower_right"})
         for name, table, position, streamfunction, limit in (
             ("primary", 6, (0.5308, 0.5652), -0.1189366, 9e-4),
@@ -956,6 +985,7 @@ class SteadyCavityTests(unittest.TestCase):
         )
         pressure = data["pressure"]
         self.assertEqual(pressure["reference"], "interior_mean_zero")
+        self.assertIsNone(pressure["spectral_comparison"])
         interior = np.asarray(pressure["interior"])
         self.assertEqual(interior.shape, (31, 31))
         self.assertAlmostEqual(float(interior.mean()), 0, places=14)
@@ -1087,6 +1117,40 @@ class SteadyCavityTests(unittest.TestCase):
                 self.assertEqual(_vertical_pressure_difference(pressure), 0.5)
                 self.assertEqual(_vertical_pressure_difference(pressure + 17), 0.5)
 
+    def test_spectral_pressure_uses_local_coordinates_and_cancels_the_gauge(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import CavityPressure
+        from rocket_propulsion.flow_benchmarks.cavity_pressure_reference import (
+            compare_spectral_pressure,
+        )
+
+        axis = np.arange(1, 32) / 32
+        x, y = np.meshgrid(axis, axis)
+        field = 2 * x - 3 * y
+        for gauge in (0, 17):
+            with self.subTest(gauge=gauge):
+                pressure = CavityPressure(field + gauge, 0.0)
+                self.assertIsNone(compare_spectral_pressure(pressure, reynolds=400))
+                spectral = compare_spectral_pressure(pressure, reynolds=1000)
+                self.assertEqual(len(spectral["centerlines"]["p_at_mid_x"]["samples"]), 14)
+                self.assertEqual(len(spectral["centerlines"]["p_at_mid_y"]["samples"]), 15)
+                for name, slope in (("p_at_mid_x", -3), ("p_at_mid_y", 2)):
+                    for sample in spectral["centerlines"][name]["samples"]:
+                        self.assertEqual(
+                            sample["computed_over_density_lid_speed_squared"],
+                            slope * (sample["coordinate_over_side"] - 0.5),
+                        )
+        fine_axis = np.arange(1, 64) / 64
+        fine_x, fine_y = np.meshgrid(fine_axis, fine_axis)
+        fine = CavityPressure(2 * fine_x - 3 * fine_y, 0.0)
+        full = compare_spectral_pressure(fine, reynolds=1000)
+        common = compare_spectral_pressure(fine, reynolds=1000, coarsest_nodes=33)
+        self.assertEqual(
+            full["centerlines"]["p_at_mid_x"]["samples"][:-1],
+            common["centerlines"]["p_at_mid_x"]["samples"],
+        )
+
     def test_pressure_grid_study_reuses_pressure_from_the_matching_field(self):
         from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
 
@@ -1109,6 +1173,7 @@ class SteadyCavityTests(unittest.TestCase):
             [call.args[0].case.nodes for call in recover_level.call_args_list], [65, 129]
         )
         difference = data["grid_study"]["pressure_difference"]
+        self.assertIsNone(data["grid_study"]["spectral_pressure_errors"])
         self.assertEqual(difference["from_point_over_side"], (0.5, 0.25))
         self.assertEqual(difference["to_point_over_side"], (0.5, 0.75))
         estimate = difference["estimate"]

@@ -449,6 +449,8 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       fieldWidth: document.getElementById("cavity-field").width,
       pageWidth: document.documentElement.scrollWidth,
       pressureVisible: !document.getElementById("cavity-pressure").hidden,
+      spectralPressureHidden: ["cavity-pressure-reference", "cavity-grid-spectral-pressure"]
+        .every((id) => getComputedStyle(document.getElementById(id)).display === "none"),
       pressureWidth: document.getElementById("cavity-pressure-field").width,
       pressureRange: document.getElementById("cavity-pressure-range").textContent,
     }));
@@ -463,6 +465,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(study.pressureNoteVisible, true);
     assert.match(study.pressureNote, /Pressure at \(0\.5, 0\.75\) minus pressure at \(0\.5, 0\.25\)/);
     assert.deepEqual([study.pressureVisible, study.pressureWidth], [true, 31]);
+    assert.equal(study.spectralPressureHidden, true);
     assert.match(study.pressureRange, /^-0\.[0-9]+ to 0\.[0-9]+$/);
     assert.deepEqual(await inspectDownload("vts"), {
       filename: "square-cavity.vts", type: "StructuredGrid", compressor: "vtkZLibDataCompressor",
@@ -558,6 +561,30 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       pageWidth: document.documentElement.scrollWidth,
     }));
     assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, ghiaHidden: false, ghiaSummary: "u 0.0012 · v 0.0037", pageWidth: 390 });
+    const pressure = await evaluate(() => {
+      const panel = document.getElementById("cavity-pressure-reference");
+      panel.open = true;
+      const study = document.getElementById("cavity-grid-spectral-pressure");
+      const cells = (row) => [...row.cells].slice(1).map((cell) => Number(cell.textContent));
+      return {
+        hidden: panel.hidden || getComputedStyle(study).display === "none",
+        comparison: [...document.querySelectorAll("#cavity-pressure-reference-rows tr")].map(cells),
+        levels: [...study.rows].slice(1).map(cells),
+        counts: [...study.rows].slice(1).map((row) => row.cells[0].textContent),
+        pageWidth: document.documentElement.scrollWidth,
+      };
+    });
+    assert.equal(pressure.hidden, false);
+    assert.equal(pressure.pageWidth, 390);
+    assert.equal(pressure.comparison.length, 2);
+    assert.equal(pressure.levels.length, 2);
+    assert.deepEqual(pressure.counts, ["Vertical (15)", "Horizontal (15)"]);
+    for (const [index, [rms, maximum]] of pressure.comparison.entries()) {
+      const [coarse, medium, fine] = pressure.levels[index];
+      assert.ok(coarse > medium && medium > fine && fine > 0);
+      assert.equal(fine, rms);
+      assert.ok(rms < maximum && maximum < 0.0018);
+    }
     const vortices = await evaluate(() => {
       document.getElementById("cavity-vortices").open = true;
       const nodes = [...document.querySelectorAll(".cavity-vortex-marker")];

@@ -211,14 +211,26 @@ The analytical solid-body rotation test recovers its known quadratic
 pressure field to roundoff. The reconstruction covers interior nodes.
 The cavity's discontinuous lid corners affect nearby pressure values.
 
-At Re 1000 on the 257-node grid, 15 interior pressure values on each
-centerline were checked against Botella and Peyret's spectral solution
-with both pressure references shifted to zero at the cavity center.
-Horizontal reference positions were mirrored to match the right-moving lid.
-The vertical and horizontal RMS errors were `8.77e-4` and `9.06e-4` for Thom,
-and `7.84e-4` and `7.75e-4` for Jensen, in units of `ρU²`. The largest
-sample error across the two closures was `1.51e-3`.
-[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=7)
+At Re 1000 the pressure panel compares the vertical and horizontal centerlines
+with the `N = 160` spectral solution. The comparison sets pressure to zero at
+the cavity center and mirrors the horizontal reference positions to match the
+right-moving lid. It uses the 129-grid positions underlying the published
+rounded coordinates, linearly interpolating pressure between interior nodes.
+The wall values and any sample outside the interior pressure grid are excluded.
+The map and field export use the existing interior-mean pressure reference.
+[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
+
+The fine-grid study uses 15 samples on each centerline. RMS errors in units of
+`ρU²` are shown below for the steady Newton fine-grid study driven by a
+257-node solve at residual tolerance `1e-8`.
+
+| Nodes per side | Thom vertical | Thom horizontal | Jensen vertical | Jensen horizontal |
+|---:|---:|---:|---:|---:|
+| 65 | 0.01346 | 0.01374 | 0.01145 | 0.01135 |
+| 129 | 0.003524 | 0.003604 | 0.003113 | 0.003051 |
+| 257 | 0.0009791 | 0.0009062 | 0.0008964 | 0.0007753 |
+
+The largest 257-node sample error across the two closures is `1.69e-3`.
 
 ### Three-grid refinement study
 
@@ -494,7 +506,15 @@ string under `vts` and `compress_vts` for its zlib-compressed form. The flags
 may be used together. The API defaults to ASCII for each format.
 Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
-gradient fit RMS. The requested VTK formats contain
+gradient fit RMS. At Re 1000, `pressure.spectral_comparison` includes the DOI,
+the comparison's center-zero reference, table numbers, sample positions and
+values, and RMS and maximum absolute errors. It is null at other Reynolds
+numbers. With `include_grid_study`, `grid_study.spectral_pressure_errors`
+also gives the per-level errors and sample count for each centerline at Re 1000.
+The study
+uses one set of points across all levels, so the 33/65/129 study omits the
+lid-nearest vertical point and compares 14 vertical and 15 horizontal samples.
+The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall
 placeholders.

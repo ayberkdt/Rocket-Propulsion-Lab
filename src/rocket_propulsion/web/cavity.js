@@ -90,6 +90,15 @@ function renderPressure(pressure) {
   document.getElementById("cavity-pressure-range").textContent =
     `${low.toPrecision(4)} to ${high.toPrecision(4)}`;
   document.getElementById("cavity-pressure-fit").textContent = pressure.gradient_fit_rms.toExponential(2);
+  const comparison = pressure.spectral_comparison;
+  document.getElementById("cavity-pressure-reference").hidden = !comparison;
+  const profiles = comparison?.centerlines;
+  const pressureErrors = (label, profile) =>
+    gridSampleRow(label, [profile.rms_error, profile.maximum_absolute_error]);
+  document.getElementById("cavity-pressure-reference-rows").replaceChildren(...(profiles ? [
+    pressureErrors("Vertical", profiles.p_at_mid_x),
+    pressureErrors("Horizontal", profiles.p_at_mid_y),
+  ] : []));
 }
 
 function renderVortices(vortices, nodes) {
@@ -199,6 +208,13 @@ function renderGridStudy(study) {
   ghiaRows.replaceChildren(ghiaHeading, ...(ghia ? [
     gridSampleRow("u / U", ghia.u_at_mid_x.rms_error),
     gridSampleRow("v / U", ghia.v_at_mid_y.rms_error),
+  ] : []));
+  const spectral = study.spectral_pressure_errors;
+  const spectralRows = document.getElementById("cavity-grid-spectral-pressure");
+  spectralRows.hidden = !spectral;
+  spectralRows.replaceChildren(spectralRows.firstElementChild, ...(spectral ? [
+    gridSampleRow(`Vertical (${spectral.p_at_mid_x.sample_count})`, spectral.p_at_mid_x.rms_error),
+    gridSampleRow(`Horizontal (${spectral.p_at_mid_y.sample_count})`, spectral.p_at_mid_y.rms_error),
   ] : []));
   document.getElementById("cavity-grid-estimates").replaceChildren(...estimates);
   const change = study.centerline_changes.at(-1);

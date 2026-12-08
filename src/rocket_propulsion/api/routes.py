@@ -3130,12 +3130,16 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     pressure = None
     if include_pressure:
         from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
+        from rocket_propulsion.flow_benchmarks.cavity_pressure_reference import (
+            compare_spectral_pressure,
+        )
 
         pressure = reconstruct_cavity_pressure(result)
         data["pressure"] = {
             "interior": pressure.interior.tolist(),
             "reference": "interior_mean_zero",
             "gradient_fit_rms": pressure.gradient_fit_rms,
+            "spectral_comparison": compare_spectral_pressure(pressure, reynolds=case.reynolds),
         }
     if include_vti:
         data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
@@ -3260,7 +3264,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.4",
+        version="1.5",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",

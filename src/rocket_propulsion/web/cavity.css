@@ -44,8 +44,8 @@
 }
 :is(.cavity-grid-study, .cavity-pressure):not([hidden]) { display: grid; gap: var(--space-3); }
 :is(.cavity-grid-study, .cavity-pressure) h3, .cavity-grid-study p { margin: 0; }
-:is(.cavity-grid-study, .cavity-vortex-table) caption { text-align: start; color: var(--color-muted); }
-.cavity-grid-study .comparison-table :is(th, td), .cavity-vortex-table :is(th, td) {
+:is(.cavity-grid-study, .cavity-detail-table) caption { text-align: start; color: var(--color-muted); }
+.cavity-grid-study .comparison-table :is(th, td), .cavity-detail-table :is(th, td) {
   padding-inline: var(--space-2);
 }
-.cavity-vortex-table :is(th, td) { text-align: start; }
+.cavity-detail-table :is(th, td) { text-align: start; }

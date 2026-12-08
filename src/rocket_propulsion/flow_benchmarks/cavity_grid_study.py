@@ -10,6 +10,7 @@ import numpy as np
 
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
+from .cavity_pressure_reference import compare_spectral_pressure
 from .cavity_reference import ghia_centerline_comparison
 from .cavity_steady import solve_cavity_steady
 
@@ -57,6 +58,11 @@ class CavityGridReferenceErrors:
 
 
 @dataclass(frozen=True)
+class CavityGridPressureErrors(CavityGridReferenceErrors):
+    sample_count: int
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -67,6 +73,7 @@ class CavityGridStudy:
     centerline_changes: tuple[CavityCenterlineChange, ...]
     pressure_difference: CavityPressureDifference | None = None
     ghia_centerline_errors: dict[str, CavityGridReferenceErrors] | None = None
+    spectral_pressure_errors: dict[str, CavityGridPressureErrors] | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -154,16 +161,37 @@ def cavity_grid_study(
         return float(values[mid, mid])
 
     pressure_difference = None
+    spectral_pressure_errors = None
     if pressure is not None:
-        samples = [
-            _vertical_pressure_difference(
-                (pressure if result is field else reconstruct_cavity_pressure(result)).interior
-            )
+        pressure_fields = [
+            pressure if result is field else reconstruct_cavity_pressure(result)
             for result in results
         ]
+        samples = [_vertical_pressure_difference(level.interior) for level in pressure_fields]
         pressure_difference = CavityPressureDifference(
             (0.5, 0.25), (0.5, 0.75), _estimate((samples[0], samples[1], samples[2]))
         )
+        pressure_comparisons = [
+            spectral["centerlines"]
+            for level in pressure_fields
+            if (
+                spectral := compare_spectral_pressure(
+                    level, reynolds=field.case.reynolds, coarsest_nodes=grids[0]
+                )
+            )
+            is not None
+        ]
+        if pressure_comparisons:
+            spectral_pressure_errors = {
+                name: CavityGridPressureErrors(
+                    tuple(profile[name]["rms_error"] for profile in pressure_comparisons),
+                    tuple(
+                        profile[name]["maximum_absolute_error"] for profile in pressure_comparisons
+                    ),
+                    len(pressure_comparisons[0][name]["samples"]),
+                )
+                for name in pressure_comparisons[0]
+            }
 
     return CavityGridStudy(
         wall_closure=field.case.wall_closure,
@@ -192,4 +220,5 @@ def cavity_grid_study(
         centerline_changes=(_centerline_change(coarse, medium), _centerline_change(medium, fine)),
         pressure_difference=pressure_difference,
         ghia_centerline_errors=ghia_errors,
+        spectral_pressure_errors=spectral_pressure_errors,
     )
