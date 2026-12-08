@@ -618,6 +618,53 @@ class CavityVerificationTests(unittest.TestCase):
         for actual, expected in zip(velocity[middle_of_lid : middle_of_lid + 3], (0.8, 0.6, 0)):
             self.assertAlmostEqual(actual, expected)
 
+    def test_vortex_vtp_places_centers_on_the_rotated_vts_grid(self):
+        import numpy as np
+
+        data = dispatch_calculation(
+            ROUTE,
+            {
+                "nodes": 33,
+                "method": "steady-newton",
+                "dxf": _square_drawing(ROTATED_SQUARE_MM),
+                "include_vtp": True,
+                "include_vts": True,
+            },
+        )
+        piece = ElementTree.fromstring(data["vtp"]).find("PolyData/Piece")
+        field_points = ElementTree.fromstring(data["vts"]).find(
+            "StructuredGrid/Piece/Points/DataArray"
+        )
+        lattice = np.fromstring(field_points.text, sep=" ").reshape(33, 33, 3)
+        coordinates = np.fromstring(piece.find("Points/DataArray").text, sep=" ").reshape(-1, 3)
+        self.assertEqual(piece.attrib["NumberOfPoints"], piece.attrib["NumberOfVerts"])
+        self.assertEqual(len(coordinates), int(piece.attrib["NumberOfPoints"]))
+        self.assertEqual(
+            len(coordinates), sum(vortex is not None for vortex in data["vortices"].values())
+        )
+        self.assertGreater(len(coordinates), 0)
+        arrays = {array.attrib["Name"]: array for array in piece.find("PointData")}
+        names = (
+            bytes(map(int, arrays["vortex_name"].text.split())).decode().rstrip("\0").split("\0")
+        )
+        positions = np.fromstring(arrays["local_position_over_side"].text, sep=" ").reshape(-1, 2)
+        for index, name in enumerate(names):
+            x, y = data["vortices"][name]["position_over_side"]
+            np.testing.assert_array_equal(positions[index], (x, y))
+            expected = (
+                lattice[0, 0]
+                + x * (lattice[0, -1] - lattice[0, 0])
+                + y * (lattice[-1, 0] - lattice[0, 0])
+            )
+            np.testing.assert_allclose(coordinates[index], expected, rtol=0, atol=2e-15)
+        for name, expected in (
+            ("connectivity", range(len(coordinates))),
+            ("offsets", range(1, len(coordinates) + 1)),
+        ):
+            array = piece.find(f"Verts/DataArray[@Name='{name}']")
+            self.assertEqual(list(map(int, array.text.split())), list(expected))
+        self.assertNotIn("spectral_position_error_over_side", arrays)
+
     def test_compressed_vti_preserves_all_field_values_and_coordinates(self):
         import numpy as np
 
@@ -796,6 +843,7 @@ class SteadyCavityTests(unittest.TestCase):
                 "tolerance": 1e-8,
                 "include_grid_study": True,
                 "include_pressure": True,
+                "include_vtp": True,
             },
         )
         self.assertEqual(result["case"]["reynolds"], 1000)
@@ -868,6 +916,20 @@ class SteadyCavityTests(unittest.TestCase):
                 )
                 self.assertLess(vortex["comparison"]["position_error_over_side"], 5e-4)
                 self.assertLess(vortex["comparison"]["streamfunction_absolute_error"], limit)
+        polydata = ElementTree.fromstring(result["vtp"]).find("PolyData")
+        self.assertEqual(polydata.find("Piece").attrib["NumberOfVerts"], "3")
+        self.assertEqual(polydata.find(".//DataArray[@Name='vortex_id']").text, "1 2 3")
+        self.assertEqual(
+            polydata.find(".//DataArray[@Name='spectral_reference_table']").text, "6 13 12"
+        )
+        exported_errors = polydata.find(".//DataArray[@Name='spectral_position_error_over_side']")
+        self.assertEqual(
+            list(map(float, exported_errors.text.split())),
+            [
+                vortex["comparison"]["position_error_over_side"]
+                for vortex in result["vortices"].values()
+            ],
+        )
 
     def test_reynolds_continuation_counts_against_the_iteration_budget(self):
         with self.assertRaises(ConvergenceError) as raised:

@@ -382,7 +382,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
-    assert.deepEqual(solved.slice(2), [33, 3, 390]);
+    assert.deepEqual(solved.slice(2), [33, 4, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "400";
@@ -401,6 +401,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         const contents = await blob.text();
         if (extension === "step") return { filename, type: blob.type, contents };
         const xml = new DOMParser().parseFromString(contents, "application/xml");
+        if (extension === "vtp") {
+          const numbers = (name) => xml.querySelector(`DataArray[Name="${name}"]`).textContent.trim().split(/\s+/).map(Number);
+          return {
+            filename,
+            type: xml.documentElement.getAttribute("type"),
+            verts: Number(xml.querySelector("Piece").getAttribute("NumberOfVerts")),
+            local: numbers("local_position_over_side"),
+            coordinates: xml.querySelector("Points DataArray").textContent.trim().split(/\s+/).map(Number),
+            reynolds: numbers("reynolds")[0],
+          };
+        }
         return {
           filename,
           type: xml.documentElement.getAttribute("type"),
@@ -425,6 +436,19 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
     });
+    const vortices = await inspectDownload("vtp");
+    assert.equal(vortices.filename, "square-cavity-vortices.vtp");
+    assert.equal(vortices.type, "PolyData");
+    assert.equal(vortices.reynolds, 400);
+    assert.ok(vortices.verts > 0 && vortices.verts <= 3);
+    assert.equal(vortices.coordinates.length, vortices.verts * 3);
+    for (let index = 0; index < vortices.verts; index++) {
+      const [x, y] = vortices.local.slice(index * 2, index * 2 + 2);
+      const [drawingX, drawingY, drawingZ] = vortices.coordinates.slice(index * 3, index * 3 + 3);
+      assert.ok(Math.abs(drawingX - (1.25 + 0.1 * x - 0.075 * y)) < 1e-12);
+      assert.ok(Math.abs(drawingY - (-0.75 + 0.075 * x + 0.1 * y)) < 1e-12);
+      assert.equal(drawingZ, 0);
+    }
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");

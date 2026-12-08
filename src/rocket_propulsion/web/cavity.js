@@ -3,6 +3,7 @@ const submit = form.querySelector('[type="submit"]');
 const message = document.getElementById("cavity-message");
 const results = document.getElementById("cavity-results");
 const fieldDownload = document.getElementById("cavity-field-download");
+const vortexDownload = document.querySelector('[data-export="vtp"]');
 const drawing = form.elements.drawing;
 const drawingUnits = form.elements.dxf_units;
 const unitsControl = document.getElementById("cavity-dxf-unit-control");
@@ -253,6 +254,7 @@ function renderResult(data) {
   const fieldFormat = data.vts ? "vts" : "vti";
   fieldDownload.dataset.export = fieldFormat;
   fieldDownload.textContent = `Field data (${fieldFormat.toUpperCase()})`;
+  vortexDownload.disabled = !data.vtp || !Object.values(data.vortices ?? {}).some(Boolean);
   current = data;
   results.hidden = false;
 }
@@ -278,6 +280,7 @@ form.addEventListener("submit", async (event) => {
       wall_closure: form.elements.wall_closure.value,
       include_step: true,
       include_field: true,
+      include_vtp: true,
       [`include_${fieldFormat}`]: true,
       [`compress_${fieldFormat}`]: true,
       include_pressure: form.elements.include_pressure.checked,
@@ -325,6 +328,7 @@ const downloadTypes = new Map([
   ["dxf", "application/dxf"],
   ["step", "model/step"],
   ["vti", "application/xml"],
+  ["vtp", "application/xml"],
   ["vts", "application/xml"],
 ]);
 
@@ -334,7 +338,7 @@ results.addEventListener("click", (event) => {
   if (!type || !current?.[format]) return;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([current[format]], { type }));
-  link.download = `square-cavity.${format}`;
+  link.download = format === "vtp" ? "square-cavity-vortices.vtp" : `square-cavity.${format}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 0);
 });

@@ -429,14 +429,21 @@ use drawing axes.
   the points for readers that use explicit geometry. Pick a **Field download
   format** before solving. The workbench downloads the selected format with
   lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+- **VTK PolyData** (`.vtp`) exports the **Vortex centers** as vertices in the
+  same drawing coordinates in meters. Open it alongside the VTI or VTS field
+  from the same run to overlay the resolved centers without a coordinate
+  transform. Its point arrays give the vortex name, ID (`1` primary, `2` lower
+  left, `3` lower right), local normalized position, signed streamfunction and
+  whether a quadratic fit was used. At Re 1000 the file also carries the
+  spectral source and normalized position error. [VTK PolyData format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#polydata)
 
-Both VTK formats store the solve context as dataset `FieldData`. This includes
+All three VTK formats store the solve context as dataset `FieldData`. This includes
 the Reynolds number, nodes per side, side length in meters, drawing rotation,
 wall closure, solver method, iteration counts and residual diagnostics. The
 `moving_lid_m` array contains the two drawing coordinates in the direction of
 lid motion. Pseudo-time solves record their final grid's dimensionless
 `pseudo_time`. Pressure exports record the pressure reference and gradient fit
-RMS. Metadata uses inline ASCII in both formats. Compressed downloads still
+RMS. Metadata uses inline ASCII. Compressed field downloads still
 store the point data in lossless zlib blocks.
 [VTK XML writer](https://github.com/Kitware/VTK/blob/v9.5.2/IO/XML/vtkXMLWriter.cxx)
 
@@ -444,6 +451,11 @@ VTK 9.5.2 read all the metadata and recovered identical point-data arrays
 from both formats for a 33-node pseudo-time case in ASCII and a 257-node
 Steady Newton case with pressure and compressed point data. The respective
 `FieldData` blocks were 1,722 and 1,882 bytes.
+For a translated, rotated 65-node square, `vtkXMLPolyDataReader` in the same
+VTK version read three vertices at both Re 100 and 1000. Their coordinates
+agreed with the placement derived independently from each VTI and VTS field
+to within `3e-16 m`. The reader also recovered the vortex names and the
+Re 1000 reference tables and errors.
 
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
@@ -503,7 +515,9 @@ arrays and `include_vti` for VTK text.
 With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
 VTK XML string. Set `include_vts` for the explicit-coordinate StructuredGrid
 string under `vts` and `compress_vts` for its zlib-compressed form. The flags
-may be used together. The API defaults to ASCII for each format.
+may be used together. Set `include_vtp` for an ASCII PolyData string under
+`vtp` with the centers resolved for that result. The VTI and VTS formats
+default to ASCII.
 Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
 gradient fit RMS. At Re 1000, `pressure.spectral_comparison` includes the DOI,

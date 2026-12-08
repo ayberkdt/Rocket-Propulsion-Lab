@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
     from .cavity import CavityResult
     from .cavity_pressure import CavityPressure
+    from .cavity_vortices import CavityVortex
 
 DXF_MAX_BYTES = 65_536
 _DXF_UNITS = {
@@ -577,6 +578,76 @@ def cavity_vts(
     )
 
 
+def cavity_vtp(
+    result: CavityResult, outline: CavityOutline, vortices: dict[str, CavityVortex | None]
+) -> str:
+    """Write the resolved vortex centers as vertices in drawing coordinates in meters."""
+    import numpy as np
+
+    centers = [
+        (number, name, vortex)
+        for number, name in enumerate(("primary", "lower_left", "lower_right"), start=1)
+        if (vortex := vortices[name]) is not None
+    ]
+    count = len(centers)
+    root = Element("VTKFile", type="PolyData", version="0.1", byte_order="LittleEndian")
+    grid = SubElement(root, "PolyData")
+    metadata = _vtk_field_data(grid, result, outline, pressure=None)
+    piece = SubElement(
+        grid,
+        "Piece",
+        NumberOfPoints=str(count),
+        NumberOfVerts=str(count),
+        NumberOfLines="0",
+        NumberOfStrips="0",
+        NumberOfPolys="0",
+    )
+    data = SubElement(piece, "PointData", Scalars="vortex_id")
+    position = np.asarray([vortex.position_over_side for _, _, vortex in centers], dtype="<f8")
+    position = position.reshape(count, 2)
+    strength = np.asarray([vortex.streamfunction_over_side_lid_speed for _, _, vortex in centers])
+    identifiers = np.asarray([number for number, _, _ in centers], dtype=np.uint8)
+    quadratic = np.asarray(
+        [vortex.location_method == "quadratic" for _, _, vortex in centers], dtype=np.uint8
+    )
+    _vtk_data_array(data, identifiers, name="vortex_id", vtk_type="UInt8", compressed=False)
+    _vtk_string_array(data, "vortex_name", [name for _, name, _ in centers])
+    _vtk_data_array(data, quadratic, name="quadratic_fit", vtk_type="UInt8", compressed=False)
+    _vtk_data_array(data, position, name="local_position_over_side", components=2, compressed=False)
+    _vtk_data_array(data, strength, name="streamfunction_over_side_lid_speed", compressed=False)
+    comparisons = [vortex.comparison for _, _, vortex in centers if vortex.comparison is not None]
+    if comparisons and len(comparisons) == count:
+        _vtk_string_array(metadata, "spectral_reference_doi", [comparisons[0].source_doi])
+        table = np.asarray([item.source_table for item in comparisons], dtype=np.uint8)
+        error = np.asarray([item.position_error_over_side for item in comparisons])
+        _vtk_data_array(
+            data, table, name="spectral_reference_table", vtk_type="UInt8", compressed=False
+        )
+        _vtk_data_array(data, error, name="spectral_position_error_over_side", compressed=False)
+
+    x, y = outline.grid_origin_m
+    cosine, sine = outline.direction_xy
+    local_x, local_y = (position * outline.side_m).T
+    points = np.zeros((count, 3), dtype="<f8")
+    points[:, 0] = x + (cosine * local_x - sine * local_y)
+    points[:, 1] = y + (sine * local_x + cosine * local_y)
+    _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=False)
+    verts = SubElement(piece, "Verts")
+    for name, indices in (("connectivity", range(count)), ("offsets", range(1, count + 1))):
+        array = SubElement(verts, "DataArray", type="Int32", Name=name, format="ascii")
+        array.text = " ".join(str(index) for index in indices)
+    return tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def _vtk_string_array(parent: Element, name: str, labels: list[str]) -> None:
+    array = SubElement(
+        parent, "Array", type="String", Name=name, NumberOfTuples=str(len(labels)), format="ascii"
+    )
+    # VTK inline ASCII string arrays store null-terminated strings as byte values.
+    data = b"".join(label.encode("utf-8") + b"\0" for label in labels)
+    array.text = " ".join(str(byte) for byte in data)
+
+
 def _vtk_data_array(
     parent: Element,
     field: NDArray[np.float64] | NDArray[np.uint8],
@@ -604,7 +675,7 @@ def _vtk_field_data(
     result: CavityResult,
     outline: CavityOutline,
     pressure: CavityPressure | None,
-) -> None:
+) -> Element:
     metadata = SubElement(grid, "FieldData")
     case, diagnostics = result.case, result.diagnostics
     labels = {
@@ -631,11 +702,7 @@ def _vtk_field_data(
         scalars["pressure_gradient_fit_rms"] = pressure.gradient_fit_rms
 
     for name, label in labels.items():
-        array = SubElement(
-            metadata, "Array", type="String", Name=name, NumberOfTuples="1", format="ascii"
-        )
-        # VTK's inline ASCII string arrays store byte values with a null terminator.
-        array.text = " ".join(str(byte) for byte in label.encode("utf-8") + b"\0")
+        _vtk_string_array(metadata, name, [label])
     for name, value in scalars.items():
         integer = name in ("nodes_per_side", "steps", "initialization_steps")
         array = SubElement(
@@ -659,6 +726,7 @@ def _vtk_field_data(
     lid.text = " ".join(
         format(value, ".17g") for x, y in outline.moving_lid_m for value in (x, y, 0)
     )
+    return metadata
 
 
 def _cavity_vtk(

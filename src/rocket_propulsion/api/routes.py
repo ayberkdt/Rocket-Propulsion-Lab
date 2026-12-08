@@ -3028,6 +3028,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "compress_vti",
         "include_vts",
         "compress_vts",
+        "include_vtp",
         "include_pressure",
         "include_grid_study",
         "method",
@@ -3047,6 +3048,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         cavity_dxf,
         cavity_step,
         cavity_vti,
+        cavity_vtp,
         cavity_vts,
         read_cavity_dxf,
     )
@@ -3075,6 +3077,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     compress_vti = _boolean(payload, "compress_vti", default=False)
     include_vts = _boolean(payload, "include_vts", default=False)
     compress_vts = _boolean(payload, "compress_vts", default=False)
+    include_vtp = _boolean(payload, "include_vtp", default=False)
     include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     try:
@@ -3106,6 +3109,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         result = solve_cavity_steady(case)
     else:
         result = solve_cavity(case)
+    vortices = cavity_vortices(result)
     data: dict[str, Any] = {
         "case": asdict(case),
         "outline_m": {
@@ -3119,7 +3123,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "ghia_centerline_comparison": ghia_centerline_comparison(result),
         "vortices": {
             name: asdict(center) if center is not None else None
-            for name, center in cavity_vortices(result).items()
+            for name, center in vortices.items()
         },
         "dxf": cavity_dxf(outline),
     }
@@ -3145,6 +3149,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
     if include_vts:
         data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
+    if include_vtp:
+        data["vtp"] = cavity_vtp(result, outline, vortices)
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 
@@ -3264,7 +3270,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.5",
+        version="1.6",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",
