@@ -29,14 +29,15 @@ _CONTINUATION_MAX_REYNOLDS_INCREMENT = 200.0
 class _SteadyCavity:
     def __init__(self, case: CavityCase, sparse: ModuleType) -> None:
         self.operator = _CavityOperator(case)
+        self._sparse = sparse
         n = case.nodes - 2
         h = self.operator.h
         shape = (n, n)
         identity = sparse.eye(n, format="csr")
         difference = sparse.diags((-0.5 / h, 0.5 / h), (-1, 1), shape, format="csr")
         second = sparse.diags((1, -2, 1), (-1, 0, 1), shape, format="csr") / h**2
-        self.dx = sparse.kron(identity, difference, format="csr")
-        self.dy = sparse.kron(difference, identity, format="csr")
+        dx = sparse.kron(identity, difference, format="csr")
+        dy = sparse.kron(difference, identity, format="csr")
         laplace = sparse.kron(identity, second, format="csr") + sparse.kron(
             second, identity, format="csr"
         )
@@ -57,8 +58,11 @@ class _SteadyCavity:
         right = wall_matrix(indices[:, -1], indices[:, -2])
         bottom = wall_matrix(indices[0, :], indices[1, :])
         top = wall_matrix(indices[-1, :], indices[-2, :])
-        self.omega_dx = -self.dx @ laplace + (right - left) / (2 * h)
-        self.omega_dy = -self.dy @ laplace + (top - bottom) / (2 * h)
+        omega_dx = -dx @ laplace + (right - left) / (2 * h)
+        omega_dy = -dy @ laplace + (top - bottom) / (2 * h)
+        self._transport_terms = tuple(
+            (term, np.diff(term.indptr)) for term in (dy, dx, omega_dx, omega_dy)
+        )
         self.diffusion = (-laplace @ laplace + (left + right + bottom + top) / h**2) / case.reynolds
 
     def residual(self, psi: FloatGrid) -> tuple[FloatGrid, FloatGrid, FloatGrid]:
@@ -86,13 +90,16 @@ class _SteadyCavity:
 
     def jacobian(self, u: FloatGrid, v: FloatGrid) -> Any:
         omega_x, omega_y = self.operator.differences(self.operator.omega)
-        return (
-            self.diffusion
-            - self.dy.multiply(omega_x.reshape(-1, 1))
-            + self.dx.multiply(omega_y.reshape(-1, 1))
-            - self.omega_dx.multiply(u.reshape(-1, 1))
-            - self.omega_dy.multiply(v.reshape(-1, 1))
-        ).tocsc()
+        # Scale rows within CSR so sparse addition can reuse the column indices
+        # and row pointers without converting each broadcast product from COO.
+        dy, dx, omega_dx, omega_dy = (
+            self._sparse.csr_matrix(
+                (term.data * np.repeat(field.ravel(), counts), term.indices, term.indptr),
+                shape=term.shape,
+            )
+            for (term, counts), field in zip(self._transport_terms, (omega_x, omega_y, u, v))
+        )
+        return (self.diffusion - dy + dx - omega_dx - omega_dy).tocsc()
 
 
 def _solve_grid(

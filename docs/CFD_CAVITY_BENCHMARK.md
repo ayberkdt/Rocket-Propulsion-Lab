@@ -407,6 +407,32 @@ was below `1e-14` in lid-speed units. On the 129-node Re 100 Jacobian evaluated
 at zero interior streamfunction, the combined nonzero count in the L and U
 factors fell from 3,670,398 to 2,203,668.
 
+### Jacobian assembly
+
+The steady solver scales the transport derivatives within compressed sparse row
+(CSR) storage and converts the assembled Jacobian to compressed sparse column
+(CSC) storage for SuperLU. This avoids the intermediate coordinate-format
+matrices produced by sparse column broadcasting.
+
+At Re 1,000, seven interleaved assemblies per case used smooth interior
+streamfunctions with amplitudes from `0` through `0.48` multiplying
+`x(1-x)y(1-y)`. In a local Python 3.12 run with NumPy 2.2.6, SciPy 1.14.1
+and one OpenBLAS thread, the assembled coefficients and CSC indices matched
+exactly in every comparison. These are median Jacobian assembly times and
+exclude factorization.
+
+| Nodes per side | Wall closure | Sparse broadcasting | CSR row scaling |
+|---:|---|---:|---:|
+| 129 | Thom | 62.3 ms | 42.8 ms |
+| 129 | Jensen | 42.5 ms | 31.7 ms |
+| 257 | Thom | 167.4 ms | 102.5 ms |
+| 257 | Jensen | 182.0 ms | 124.3 ms |
+
+Three interleaved full solves per case returned identical streamfunctions
+and diagnostics. The median at Re 1,000 went from `4.48 s` to `3.50 s` for
+129 nodes with Jensen, and from `12.14 s` to `12.98 s` for 257 nodes with
+Thom. Full-solve timings varied across cases.
+
 ### Matched 129-node run before the ordering change
 
 At Re 100 and a residual tolerance of `1e-5`, the same local Python 3.12
