@@ -11,7 +11,7 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import NDArray
 
-from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableError
+from rocket_propulsion.core.errors import ConvergenceError, FeatureUnavailableError, InputError
 
 from .cavity import (
     GRID_NODES,
@@ -236,10 +236,20 @@ def _solve_with_reynolds_continuation(
     )
 
 
-def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
+def solve_cavity_steady(
+    case: CavityCase | None = None, *, coarse_start: CavityResult | None = None
+) -> CavityResult:
     """Use damped Newton iterations to solve the same discrete cavity residual."""
     if case is None:
         case = CavityCase(max_steps=50)
+    if coarse_start is not None and (
+        coarse_start.case.nodes >= case.nodes
+        or coarse_start.case.reynolds != case.reynolds
+        or coarse_start.case.wall_closure != case.wall_closure
+    ):
+        raise InputError(
+            "The starting cavity field must be coarser and match Reynolds number and wall closure."
+        )
     try:
         sparse = import_module("scipy.sparse")
         linear = import_module("scipy.sparse.linalg")
@@ -249,6 +259,9 @@ def solve_cavity_steady(case: CavityCase | None = None) -> CavityResult:
         raise FeatureUnavailableError(
             "Steady Newton requires SciPy. Install the cavity-cfd package extra or choose pseudo-time."
         ) from error
+    if coarse_start is not None:
+        psi = _interpolate_streamfunction(coarse_start.streamfunction, case.nodes)
+        return _solve_grid(case, psi, sparse, linear)
     if case.reynolds > _CONTINUATION_START_REYNOLDS and case.max_steps >= 16:
         return _solve_with_reynolds_continuation(case, sparse, linear)
     if case.nodes > GRID_NODES[0] and case.max_steps >= 16:

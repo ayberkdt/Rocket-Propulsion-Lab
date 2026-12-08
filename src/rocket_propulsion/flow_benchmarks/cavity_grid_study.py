@@ -8,6 +8,8 @@ from typing import Literal
 
 import numpy as np
 
+from rocket_propulsion.core.errors import ConvergenceError
+
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
 from .cavity_pressure_reference import SpectralPressureComparison, compare_spectral_pressure
@@ -156,7 +158,14 @@ def cavity_grid_study(
             results.append(field)
             continue
         case = replace(field.case, nodes=nodes, tolerance=tolerance, max_steps=50)
-        results.append(solve_cavity_steady(case))
+        if not results:
+            results.append(solve_cavity_steady(case))
+            continue
+        try:
+            refined = solve_cavity_steady(case, coarse_start=results[-1])
+        except ConvergenceError:
+            refined = solve_cavity_steady(case)
+        results.append(refined)
 
     coarse, medium, fine = results
 

@@ -825,13 +825,12 @@ class SteadyCavityTests(unittest.TestCase):
                 grid_errors = study["ghia_centerline_errors"][component]
                 for metric in ("rms_error", "maximum_absolute_error"):
                     self.assertEqual(len(grid_errors[metric]), 3)
-                    self.assertEqual(
-                        grid_errors[metric][1:],
-                        (
-                            coarse["ghia_centerline_comparison"][component][metric],
-                            comparison[metric],
-                        ),
+                    self.assertAlmostEqual(
+                        grid_errors[metric][1],
+                        coarse["ghia_centerline_comparison"][component][metric],
+                        delta=1e-10,
                     )
+                    self.assertEqual(grid_errors[metric][2], comparison[metric])
                     self.assertGreater(grid_errors[metric][0], grid_errors[metric][1])
 
     def test_re1000_fine_grid_converges_and_matches_reference(self):
@@ -993,6 +992,9 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertGreater(fine_factorizations, 0)
         self.assertLess(fine_factorizations, fine_updates)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
+        self.assertNotIn("coarse_start", solve_level.call_args_list[0].kwargs)
+        start = solve_level.call_args_list[1].kwargs["coarse_start"]
+        self.assertEqual((start.case.nodes, start.case.reynolds), (65, 25))
         study = data["grid_study"]
         self.assertNotIn("ghia_centerline_errors", study)
         self.assertEqual(study["residual_tolerance"], 1e-7)
@@ -1332,6 +1334,31 @@ class SteadyCavityTests(unittest.TestCase):
                 with self.assertRaises(InputError) as raised:
                     dispatch_calculation(ROUTE, {"include_extrapolated_vts": True, **options})
                 self.assertEqual(raised.exception.field, "include_extrapolated_vts")
+
+    def test_grid_study_retries_independently_if_refinement_start_stalls(self):
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        selected = solve_cavity_steady(CavityCase(nodes=33, tolerance=1e-8, max_steps=50))
+
+        def solve(case, *, coarse_start=None):
+            if case.nodes == 65 and coarse_start is not None:
+                raise ConvergenceError("Test refinement start stalled.")
+            return solve_cavity_steady(case, coarse_start=coarse_start)
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+            side_effect=solve,
+        ) as solve_level:
+            study = cavity_grid_study(selected)
+        self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 65, 129])
+        self.assertIs(solve_level.call_args_list[0].kwargs["coarse_start"], selected)
+        self.assertNotIn("coarse_start", solve_level.call_args_list[1].kwargs)
+        self.assertEqual(solve_level.call_args_list[2].kwargs["coarse_start"].case.nodes, 65)
+        self.assertTrue(
+            all(level.vorticity_residual_inf <= study.residual_tolerance for level in study.levels)
+        )
 
     def test_jensen_grid_study_applies_the_selected_closure_at_every_level(self):
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady

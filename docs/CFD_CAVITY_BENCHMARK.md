@@ -282,6 +282,15 @@ are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
+Each level can initialize from the preceding converged streamfunction at the
+same Reynolds number and wall closure. The receiving grid applies its own wall
+conditions and must meet the study's residual tolerance. If that start does not
+converge, the level retries using the stand-alone initialization path.
+In a local Re 1000 Thom run on the 65/129/257 study, with the requested 257-node
+field already available, the sparse LU factorizations on the 129-node level
+fell from four to one. Its maximum horizontal velocity change relative to the
+stand-alone initialization was `1.74e-9` in lid-speed units.
+
 At Re 100, 400 and 1000, **Ghia centerline RMS errors** shows how the sampled
 velocity errors against the published reference change across the same three
 grids. The errors use each converged field already available to the study.
