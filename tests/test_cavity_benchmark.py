@@ -368,6 +368,30 @@ class CavityVerificationTests(unittest.TestCase):
             for coordinate, target in zip(corner, reference, strict=True):
                 self.assertAlmostEqual(coordinate, target)
 
+    def test_vortices_refine_a_quadratic_peak_and_keep_an_unresolved_fit_on_grid(self):
+        from dataclasses import replace
+
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_vortices import _locate_peak, cavity_vortices
+
+        coordinates = np.linspace(0, 1, self.coarse.case.nodes)
+        x, y = np.meshgrid(coordinates, coordinates)
+        dx, dy = x - 0.528, y - 0.576
+        field = -2.0 + 0.7 * dx**2 + 0.3 * dx * dy + 1.1 * dy**2
+        centers = cavity_vortices(replace(self.coarse, streamfunction=field))
+        primary = centers["primary"]
+        self.assertEqual(primary.location_method, "quadratic")
+        np.testing.assert_allclose(primary.position_over_side, (0.528, 0.576), atol=1e-14, rtol=0)
+        self.assertAlmostEqual(primary.streamfunction_over_side_lid_speed, -2.0, places=14)
+        self.assertIsNone(centers["lower_left"])
+        self.assertIsNone(centers["lower_right"])
+        self.assertIsNone(primary.comparison)
+
+        # The strict discrete peak remains usable when its local quadratic is a saddle.
+        patch = np.array([[0.9, 0.9, 0.0], [0.9, 1.0, 0.9], [0.0, 0.9, 0.9]])
+        self.assertEqual(_locate_peak(patch, 1, 1), ((0.5, 0.5), 1.0, "grid-node"))
+
     def test_discrete_poisson_wall_and_divergence_constraints(self):
         import numpy as np
 
@@ -796,6 +820,25 @@ class SteadyCavityTests(unittest.TestCase):
                 self.assertGreater(errors[0], errors[1])
                 self.assertGreater(errors[1], errors[2])
                 self.assertLess(errors[-1], limit)
+        self.assertEqual(set(result["vortices"]), {"primary", "lower_left", "lower_right"})
+        for name, table, position, streamfunction, limit in (
+            ("primary", 6, (0.5308, 0.5652), -0.1189366, 9e-4),
+            ("lower_left", 13, (0.0833, 0.0781), 0.0002334528, 1e-5),
+            ("lower_right", 12, (0.8640, 0.1118), 0.001729717, 2e-5),
+        ):
+            with self.subTest(vortex=name):
+                vortex = result["vortices"][name]
+                self.assertEqual(vortex["location_method"], "quadratic")
+                self.assertEqual(
+                    vortex["comparison"]["source_doi"], "10.1016/S0045-7930(98)00002-4"
+                )
+                self.assertEqual(vortex["comparison"]["source_table"], table)
+                self.assertEqual(vortex["comparison"]["position_over_side"], position)
+                self.assertEqual(
+                    vortex["comparison"]["streamfunction_over_side_lid_speed"], streamfunction
+                )
+                self.assertLess(vortex["comparison"]["position_error_over_side"], 5e-4)
+                self.assertLess(vortex["comparison"]["streamfunction_absolute_error"], limit)
 
     def test_reynolds_continuation_counts_against_the_iteration_budget(self):
         with self.assertRaises(ConvergenceError) as raised:

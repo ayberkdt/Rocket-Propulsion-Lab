@@ -92,6 +92,49 @@ function renderPressure(pressure) {
   document.getElementById("cavity-pressure-fit").textContent = pressure.gradient_fit_rms.toExponential(2);
 }
 
+function renderVortices(vortices, nodes) {
+  const labels = [
+    ["primary", "P", "Primary"],
+    ["lower_left", "L", "Lower left"],
+    ["lower_right", "R", "Lower right"],
+  ];
+  const hasReference = labels.some(([key]) => vortices[key]?.comparison);
+  const markers = [], rows = [], legend = [];
+  const pixelCenter = (coordinate) => 100 * ((nodes - 1) * coordinate + 0.5) / nodes;
+  for (const [key, symbol, label] of labels) {
+    const vortex = vortices[key];
+    const row = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = `${symbol} · ${label}`;
+    row.append(heading);
+    let position = "Unresolved";
+    if (vortex) {
+      const [x, y] = vortex.position_over_side;
+      const marker = document.createElement("span");
+      marker.className = "cavity-vortex-marker";
+      marker.textContent = symbol;
+      marker.style.left = `${pixelCenter(x)}%`;
+      marker.style.top = `${pixelCenter(1 - y)}%`;
+      markers.push(marker);
+      legend.push(`${symbol} ${label.toLowerCase()}`);
+      const method = vortex.location_method === "grid-node" ? " · grid node" : "";
+      position = `(${x.toFixed(4)}, ${y.toFixed(4)})${method}`;
+    }
+    const cells = [position, vortex?.streamfunction_over_side_lid_speed.toPrecision(4) ?? "—"];
+    if (hasReference) cells.push(vortex?.comparison?.position_error_over_side.toExponential(2) ?? "—");
+    for (const value of cells) row.insertCell().textContent = value;
+    rows.push(row);
+  }
+  document.getElementById("cavity-vortex-markers").replaceChildren(...markers);
+  document.getElementById("cavity-vortex-rows").replaceChildren(...rows);
+  document.getElementById("cavity-vortex-error-title").hidden = !hasReference;
+  document.getElementById("cavity-vortex-reference").hidden = !hasReference;
+  const legendNode = document.getElementById("cavity-vortex-legend");
+  legendNode.hidden = !legend.length;
+  legendNode.textContent = legend.join(" · ");
+}
+
 function gridSampleRow(name, samples) {
   const row = document.createElement("tr");
   const header = document.createElement("th");
@@ -166,6 +209,7 @@ function renderGridStudy(study) {
 function renderResult(data) {
   const { u, v } = data.velocity_over_lid_speed;
   drawField("cavity-field", u.length, (i, j) => Math.hypot(u[j][i], v[j][i]));
+  renderVortices(data.vortices ?? {}, u.length);
   renderPressure(data.pressure);
   const { side_m: side, rotation_deg: rotation } = data.outline_m;
   const wall = data.case.wall_closure === "jensen" ? "Jensen" : "Thom";

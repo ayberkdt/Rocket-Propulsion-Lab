@@ -87,6 +87,31 @@ the vertical centerline, the recovered pressure change in units of `ρU²` was
 `-0.028112` for Thom and `-0.028106` for Jensen against `-0.028255` from
 the spectral reference. [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=7)
 
+### Vortex centers
+
+The velocity map marks the primary vortex and the dominant lower-left and
+lower-right secondary vortices. The estimator selects strict interior
+streamfunction extrema against their eight neighboring nodes. It uses the
+deepest negative minimum for the primary vortex and the largest positive
+maximum in each of the two lower quadrants. A local quadratic fit refines
+the center within its 3 × 3 stencil when the fitted curvature is definite.
+The reported method gives the grid node when the fit cannot locate a
+stationary point within the stencil.
+
+At Re 1000, the API reports position and streamfunction errors against the
+`N = 160` spectral solution. The comparison reflects the published horizontal
+coordinates and reverses the streamfunction sign to match the right-moving lid.
+The table gives the largest position error across the three detected centers,
+divided by cavity side length. The solves used a residual limit of `1e-8`.
+[Botella and Peyret, Tables 6, 12 and 13](https://doi.org/10.1016/S0045-7930(98)00002-4)
+
+| Nodes per side | Thom | Jensen |
+|---:|---:|---:|
+| 33 | 0.064503 | 0.023187 |
+| 65 | 0.007678 | 0.006275 |
+| 129 | 0.001845 | 0.001580 |
+| 257 | 0.000477 | 0.000407 |
+
 ### Coarse-grid interpolation
 
 With a residual limit of `1e-8`, the table reports the median of three paired
@@ -450,6 +475,11 @@ Requests for 257 nodes require `method: "steady-newton"`.
 individual computed and reference samples for Re 100, 400 and 1000. It is null
 at other Reynolds numbers. `ghia_re100_comparison` retains the earlier
 summary of errors for Re 100.
+The `vortices` object contains `primary`, `lower_left` and `lower_right`.
+Each center reports its coordinates divided by side length, its streamfunction
+divided by side length times lid speed, and the method used to locate it.
+A center is null when its strict extremum is unresolved. At Re 1000,
+`comparison` includes the source DOI and table, reference values and errors.
 Supply one of `side_m`, an ASCII `step` string, or an ASCII `dxf` string.
 For a DXF without declared drawing units,
 also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The optional

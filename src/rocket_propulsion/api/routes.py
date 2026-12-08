@@ -3083,6 +3083,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
             ghia_centerline_comparison,
             ghia_re100_comparison,
         )
+        from rocket_propulsion.flow_benchmarks.cavity_vortices import cavity_vortices
     except ModuleNotFoundError as error:
         if error.name != "numpy":
             raise
@@ -3116,6 +3117,10 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "centerlines": result.centerlines(),
         "ghia_re100_comparison": ghia_re100_comparison(result),
         "ghia_centerline_comparison": ghia_centerline_comparison(result),
+        "vortices": {
+            name: asdict(center) if center is not None else None
+            for name, center in cavity_vortices(result).items()
+        },
         "dxf": cavity_dxf(outline),
     }
     if include_step:
@@ -3255,7 +3260,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.3",
+        version="1.4",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",

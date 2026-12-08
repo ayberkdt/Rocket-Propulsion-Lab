@@ -6,8 +6,8 @@
     <title>CFD cavity benchmark · Rocket Propulsion Lab</title>
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
-    <link rel="stylesheet" href="/cavity.css?v=4">
-    <script src="/cavity.js?v=15" defer></script>
+    <link rel="stylesheet" href="/cavity.css?v=5">
+    <script src="/cavity.js?v=16" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -91,14 +91,31 @@
         <section class="results-panel cavity-results" id="cavity-results" aria-labelledby="cavity-field-title" hidden>
           <h2 id="cavity-field-title">Velocity magnitude</h2>
           <figure class="cavity-field">
-            <canvas id="cavity-field" role="img" aria-label="Velocity magnitude in the square enclosure" aria-describedby="cavity-field-note"></canvas>
-            <figcaption id="cavity-field-note"></figcaption>
+            <div class="cavity-field-image">
+              <canvas id="cavity-field" role="img" aria-label="Velocity magnitude in the square enclosure" aria-describedby="cavity-field-note cavity-vortex-legend"></canvas>
+              <div id="cavity-vortex-markers" class="cavity-vortex-markers" aria-hidden="true"></div>
+            </div>
+            <figcaption>
+              <span id="cavity-field-note"></span>
+              <span id="cavity-vortex-legend" class="cavity-vortex-legend" hidden></span>
+            </figcaption>
           </figure>
           <dl class="cavity-metrics">
             <div><dt>Vorticity residual</dt><dd id="cavity-residual"></dd></div>
             <div><dt>Interior divergence</dt><dd id="cavity-divergence"></dd></div>
             <div><dt>Ghia centerline RMS error</dt><dd id="cavity-reference"></dd></div>
           </dl>
+          <details id="cavity-vortices">
+            <summary>Vortex centers</summary>
+            <div class="table-wrap">
+              <table class="comparison-table cavity-vortex-table">
+                <caption>Local cavity coordinates</caption>
+                <thead><tr><th scope="col">Vortex</th><th scope="col">(x / L, y / L)</th><th scope="col">ψ / (L U)</th><th scope="col" id="cavity-vortex-error-title" hidden>Position error / L</th></tr></thead>
+                <tbody id="cavity-vortex-rows"></tbody>
+              </table>
+            </div>
+            <p class="form-note" id="cavity-vortex-reference" hidden>Re 1000 reference from <a href="https://doi.org/10.1016/S0045-7930(98)00002-4">Botella and Peyret, Tables 6, 12 and 13</a>.</p>
+          </details>
           <div class="export-actions" role="group" aria-label="Current benchmark downloads">
             <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
             <button class="btn-secondary" type="button" data-export="step">CAD outline (STEP)</button>

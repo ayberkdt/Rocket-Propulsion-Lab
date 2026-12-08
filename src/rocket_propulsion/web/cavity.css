@@ -7,11 +7,29 @@
 .cavity-field { margin: 0; }
 .cavity-field canvas { display: block; width: min(100%, 300px); border: 1px solid var(--color-rule); }
 .cavity-field figcaption { margin-block-start: var(--space-2); color: var(--color-muted); }
+.cavity-field-image { position: relative; width: min(100%, 300px); }
+.cavity-vortex-markers { position: absolute; inset: 1px; pointer-events: none; }
+.cavity-vortex-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.cavity-vortex-legend:not([hidden]) { display: block; }
 .cavity-metrics { display: grid; margin: 0; gap: var(--space-2); }
 .cavity-metrics div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .cavity-metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
 .cavity-results summary { cursor: pointer; }
-#cavity-dxf-unit-control[hidden] { display: none; }
+:is(#cavity-dxf-unit-control, #cavity-dxf-layer-control)[hidden] { display: none; }
 .control-panel .cavity-option {
   display: flex;
   align-items: center;
@@ -26,7 +44,8 @@
 }
 :is(.cavity-grid-study, .cavity-pressure):not([hidden]) { display: grid; gap: var(--space-3); }
 :is(.cavity-grid-study, .cavity-pressure) h3, .cavity-grid-study p { margin: 0; }
-.cavity-grid-study caption { text-align: start; color: var(--color-muted); }
-.cavity-grid-study .comparison-table th, .cavity-grid-study .comparison-table td {
+:is(.cavity-grid-study, .cavity-vortex-table) caption { text-align: start; color: var(--color-muted); }
+.cavity-grid-study .comparison-table :is(th, td), .cavity-vortex-table :is(th, td) {
   padding-inline: var(--space-2);
 }
+.cavity-vortex-table :is(th, td) { text-align: start; }

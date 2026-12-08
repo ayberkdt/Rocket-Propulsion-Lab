@@ -512,12 +512,12 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await P.until("Boolean(document.querySelector('#cavity-message.success, #cavity-message.error'))");
     const stepImport = await evaluate(() => [
       document.getElementById("cavity-results").hidden,
-      document.getElementById("cavity-dxf-unit-control").hidden,
-      document.getElementById("cavity-dxf-layer-control").hidden,
+      getComputedStyle(document.getElementById("cavity-dxf-unit-control")).display,
+      getComputedStyle(document.getElementById("cavity-dxf-layer-control")).display,
       document.getElementById("cavity-message").textContent,
       document.getElementById("cavity-field-note").textContent,
     ]);
-    assert.deepEqual(stepImport.slice(1, 3), [true, true]);
+    assert.deepEqual(stepImport.slice(1, 3), ["none", "none"]);
     if (stepImport[0]) {
       assert.match(stepImport[3], /STEP import requires the cavity-cad package extra/);
     } else {
@@ -558,6 +558,26 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       pageWidth: document.documentElement.scrollWidth,
     }));
     assert.deepEqual(result, { width: 257, pressureWidth: 255, columns: ["65", "129", "257"], pressureSamples: 3, ghiaHidden: false, ghiaSummary: "u 0.0012 · v 0.0037", pageWidth: 390 });
+    const vortices = await evaluate(() => {
+      document.getElementById("cavity-vortices").open = true;
+      const nodes = [...document.querySelectorAll(".cavity-vortex-marker")];
+      const locations = nodes.map((node) => [parseFloat(node.style.left), parseFloat(node.style.top)]);
+      return {
+        markers: nodes.map((node) => node.textContent),
+        locations,
+        positions: [...document.querySelectorAll("#cavity-vortex-rows tr")].map((row) => row.cells[1].textContent),
+        errors: [...document.querySelectorAll("#cavity-vortex-rows tr")].map((row) => Number(row.cells[3].textContent)),
+        referenceHidden: document.getElementById("cavity-vortex-reference").hidden,
+        pageWidth: document.documentElement.scrollWidth,
+      };
+    });
+    assert.deepEqual(vortices.markers, ["P", "L", "R"]);
+    assert.deepEqual(vortices.positions, ["(0.5311, 0.5656)", "(0.0832, 0.0778)", "(0.8640, 0.1121)"]);
+    assert.ok(vortices.errors.every((value) => value > 0 && value < 0.0005));
+    assert.ok(vortices.locations[1][0] < vortices.locations[0][0] && vortices.locations[0][0] < vortices.locations[2][0]);
+    assert.ok(vortices.locations.slice(1).every(([, top]) => vortices.locations[0][1] < top));
+    assert.equal(vortices.referenceHidden, false);
+    assert.equal(vortices.pageWidth, 390);
   });
 
   await suite.test("mobile drawer works after scrolling and restores focus", async () => {
