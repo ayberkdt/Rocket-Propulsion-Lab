@@ -27,6 +27,19 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
             {"temperature_k": 300, "specific_entropy_j_kg_k": True},
             {"temperature_k": 300, "specific_volume_m3_kg": float("nan")},
             {"temperature_k": 300, "specific_entropy_j_kg_k": 4000, "specific_volume_m3_kg": 0.5},
+            {"specific_internal_energy_j_kg": 1.2e6},
+            {"specific_volume_m3_kg": 0.5},
+            {"specific_volume_m3_kg": 0.5, "specific_internal_energy_j_kg": True},
+            {
+                "specific_volume_m3_kg": 0.5,
+                "specific_internal_energy_j_kg": 1.2e6,
+                "vapor_mass_fraction": 0.35,
+            },
+            {
+                "pressure_pa": 101325,
+                "specific_volume_m3_kg": 0.5,
+                "specific_internal_energy_j_kg": 1.2e6,
+            },
         ):
             with self.subTest(fields=list(inputs)), self.assertRaises(InputError):
                 water_equilibrium(**inputs)
@@ -39,6 +52,14 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
         self.assertEqual(raised.exception.field, "specific_entropy_j_kg_k")
         with self.assertRaises(InputError) as raised:
             dispatch_calculation(PATH, {"pressure_pa": 101325, "specific_volume_m3_kg": True})
+        self.assertEqual(raised.exception.field, "specific_volume_m3_kg")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(
+                PATH, {"specific_volume_m3_kg": 0.5, "specific_internal_energy_j_kg": []}
+            )
+        self.assertEqual(raised.exception.field, "specific_internal_energy_j_kg")
+        with self.assertRaises(DomainError) as raised:
+            water_equilibrium(specific_volume_m3_kg=0, specific_internal_energy_j_kg=1.2e6)
         self.assertEqual(raised.exception.field, "specific_volume_m3_kg")
 
     def test_missing_optional_backend(self):
@@ -103,6 +124,73 @@ class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
         slope = (above.pressure_pa - below.pressure_pa) / 0.01
         delta_v = state.vapor.specific_volume_m3_kg - state.liquid.specific_volume_m3_kg
         self.assertRelative(slope, state.latent_heat_j_kg / (temperature * delta_v))
+
+    def test_volume_and_internal_energy_recover_iapws95_table_8_conditions(self):
+        quality = 0.37
+        pressure = 932203.564
+        volume = (1 - quality) / 890.341250 + quality / 4.81200360
+        enthalpy = (1 - quality) * 749161.585 + quality * 2774410.78
+        energy = enthalpy - pressure * volume
+        result = dispatch_calculation(
+            PATH, {"specific_volume_m3_kg": volume, "specific_internal_energy_j_kg": energy}
+        )
+        self.assertRelative(result["saturation"]["temperature_k"], 450.0)
+        self.assertRelative(result["saturation"]["pressure_pa"], pressure)
+        self.assertRelative(result["mixture"]["vapor_mass_fraction"], quality)
+        properties = result["mixture"]["properties"]
+        self.assertRelative(properties["specific_volume_m3_kg"], volume, 1e-12)
+        self.assertRelative(properties["specific_internal_energy_j_kg"], energy, 1e-12)
+
+    def test_volume_energy_flash_resolves_the_triple_and_near_critical_endpoints(self):
+        for temperature in (273.16, 277.13, 647.09599):
+            for quality in (0.0, 0.35, 1.0):
+                with self.subTest(temperature=temperature, quality=quality):
+                    original = water_equilibrium(
+                        temperature_k=temperature, vapor_mass_fraction=quality
+                    ).mixture.properties
+                    recovered = water_equilibrium(
+                        specific_volume_m3_kg=original.specific_volume_m3_kg,
+                        specific_internal_energy_j_kg=original.specific_internal_energy_j_kg,
+                    )
+                    self.assertAlmostEqual(
+                        recovered.saturation.temperature_k, temperature, places=8
+                    )
+                    self.assertAlmostEqual(
+                        recovered.mixture.vapor_mass_fraction, quality, delta=2e-7
+                    )
+                    actual = recovered.mixture.properties
+                    self.assertRelative(
+                        actual.specific_volume_m3_kg, original.specific_volume_m3_kg
+                    )
+                    self.assertAlmostEqual(
+                        actual.specific_internal_energy_j_kg,
+                        original.specific_internal_energy_j_kg,
+                        delta=2e-4,
+                    )
+
+    def test_internal_energy_alone_selects_mixture_at_known_saturation_pressure(self):
+        saturation = water_equilibrium(pressure_pa=101325).saturation
+        quality = 0.23
+        energy = (
+            (1 - quality) * saturation.liquid.specific_internal_energy_j_kg
+            + quality * saturation.vapor.specific_internal_energy_j_kg
+        )
+        result = water_equilibrium(pressure_pa=101325, specific_internal_energy_j_kg=energy)
+        self.assertAlmostEqual(result.mixture.vapor_mass_fraction, quality)
+        self.assertRelative(result.mixture.properties.specific_internal_energy_j_kg, energy, 1e-14)
+
+    def test_volume_energy_flash_rejects_single_phase_inputs(self):
+        from CoolProp import CoolProp
+
+        water = CoolProp.AbstractState("HEOS", "Water")
+        for temperature, pressure in ((280, 1e5), (400, 1e5), (700, 25e6)):
+            with self.subTest(temperature=temperature, pressure=pressure):
+                water.update(CoolProp.PT_INPUTS, pressure, temperature)
+                with self.assertRaises(DomainError):
+                    water_equilibrium(
+                        specific_volume_m3_kg=1 / water.rhomass(),
+                        specific_internal_energy_j_kg=water.umass(),
+                    )
 
     def test_mixture_balance_and_route(self):
         pressure = 101325.0

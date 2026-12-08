@@ -290,6 +290,23 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await set("water-equilibrium-mixture", "");
     await P.until(`${panel}.dataset.resultState === 'current' &&
       document.getElementById('water-equilibrium-mixture-results').hidden`, 15000);
+    await set("water-equilibrium-condition", "volume_energy");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.365079'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const fields = new FormData(document.getElementById("water-equilibrium-form"));
+      return [
+        [...fields],
+        document.getElementById("water-equilibrium-mixture").disabled,
+        document.querySelector('[data-key=mixture_internal_energy_j_kg]').textContent,
+        document.documentElement.scrollWidth,
+      ];
+    }), [[["specific_volume_m3_kg", "0.5"], ["specific_internal_energy_j_kg", "1200000"]], true, "1,200,000", 390]);
+
+    await set("water-equilibrium-condition", "pressure_pa");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&
+      document.getElementById('water-equilibrium-mixture-results').hidden`, 15000);
   });
 
   await suite.test("workspace pairs each saved result with the inputs used for that solve", async () => {

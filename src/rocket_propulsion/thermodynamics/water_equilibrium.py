@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from importlib import import_module
 from math import fsum, isclose, isfinite
+from types import ModuleType
 from typing import Any
 
 from rocket_propulsion.core.errors import (
@@ -13,6 +14,11 @@ from rocket_propulsion.core.errors import (
     FeatureUnavailableError,
     InputError,
 )
+from rocket_propulsion.core.numerics import bisect_monotonic
+
+_CRITICAL_TEMPERATURE_K = 647.096
+_CRITICAL_PRESSURE_PA = 22_064_000.0
+_UV_ENERGY_TOLERANCE_J_KG = 1e-6
 
 
 @dataclass(frozen=True)
@@ -81,9 +87,9 @@ def _saturated_phase(
     )
 
 
-def _saturation(temperature_k: float | None, pressure_pa: float | None) -> WaterSaturation:
+def _coolprop_backend() -> ModuleType:
     try:
-        coolprop = import_module("CoolProp.CoolProp")
+        return import_module("CoolProp.CoolProp")
     except ModuleNotFoundError as error:
         if error.name not in ("CoolProp", "CoolProp.CoolProp"):
             raise
@@ -91,11 +97,20 @@ def _saturation(temperature_k: float | None, pressure_pa: float | None) -> Water
             "Water equilibrium needs the water-equilibrium package extra (CoolProp)."
         ) from error
 
+
+def _saturation(
+    coolprop: ModuleType,
+    temperature_k: float | None,
+    pressure_pa: float | None,
+    *,
+    state: Any = None,
+) -> WaterSaturation:
     field = "temperature_k" if temperature_k is not None else "pressure_pa"
     try:
-        state = coolprop.AbstractState("HEOS", "Water")
+        if state is None:
+            state = coolprop.AbstractState("HEOS", "Water")
         if temperature_k is not None:
-            if not state.Ttriple() <= temperature_k < 647.096:
+            if not state.Ttriple() <= temperature_k < _CRITICAL_TEMPERATURE_K:
                 raise DomainError(
                     "Temperature must lie between the water triple and critical points.",
                     field=field,
@@ -104,7 +119,7 @@ def _saturation(temperature_k: float | None, pressure_pa: float | None) -> Water
             liquid_inputs, vapor_inputs = (0.0, temperature_k), (1.0, temperature_k)
         elif pressure_pa is not None:
             state.update(coolprop.QT_INPUTS, 0.0, state.Ttriple())
-            if not state.p() <= pressure_pa < 22_064_000.0:
+            if not state.p() <= pressure_pa < _CRITICAL_PRESSURE_PA:
                 raise DomainError(
                     "Pressure must lie between the water triple and critical points.",
                     field=field,
@@ -132,6 +147,7 @@ def _saturation(temperature_k: float | None, pressure_pa: float | None) -> Water
         or (pressure_pa is not None and not isclose(pressure, pressure_pa, rel_tol=1e-10))
         or vapor.specific_volume_m3_kg <= liquid.specific_volume_m3_kg
         or vapor.specific_entropy_j_kg_k <= liquid.specific_entropy_j_kg_k
+        or vapor.specific_internal_energy_j_kg <= liquid.specific_internal_energy_j_kg
         or latent <= 0.0
         or abs(gibbs_difference) > 5e-8 * max(1.0, abs(vapor.specific_enthalpy_j_kg))
     ):
@@ -184,6 +200,89 @@ def _quality_from_property(
     return (value - low) / (high - low)
 
 
+def _temperature_from_volume_energy(
+    coolprop: ModuleType, state: Any, density: float, energy: float
+) -> float:
+    def energy_at(temperature: float) -> float:
+        state.update(coolprop.DmassT_INPUTS, density, temperature)
+        return float(state.umass())
+
+    lower = float(state.Ttriple())
+    upper = _CRITICAL_TEMPERATURE_K
+    field = "specific_internal_energy_j_kg"
+    try:
+        low_energy = energy_at(lower)
+        high_energy = energy_at(upper)
+    except (ValueError, RuntimeError) as error:
+        raise ConvergenceError(
+            "IAPWS-95 could not bracket the given volume and internal energy.", field=field
+        ) from error
+    if not (isfinite(low_energy) and isfinite(high_energy) and low_energy < high_energy):
+        raise ConvergenceError("IAPWS-95 returned an invalid energy bracket.", field=field)
+    if low_energy - energy > _UV_ENERGY_TOLERANCE_J_KG or energy >= high_energy:
+        raise DomainError(
+            "The internal energy at this volume is outside the triple-to-critical temperature interval.",
+            field=field,
+        )
+    if isclose(low_energy, energy, abs_tol=_UV_ENERGY_TOLERANCE_J_KG, rel_tol=0.0):
+        return lower
+    try:
+        # Solve the energy residual to an absolute tolerance in J/kg.
+        return bisect_monotonic(
+            lambda temperature: energy_at(temperature) - energy,
+            0.0,
+            lower,
+            upper,
+            tolerance=_UV_ENERGY_TOLERANCE_J_KG,
+            max_iterations=64,
+        )
+    except (ValueError, RuntimeError) as error:
+        raise ConvergenceError(
+            "IAPWS-95 could not resolve the temperature at the given volume and internal energy.",
+            field=field,
+        ) from error
+
+
+def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium:
+    if volume <= 0.0 or not isfinite(1.0 / volume):
+        raise DomainError(
+            "Specific volume must give a positive finite water density.",
+            field="specific_volume_m3_kg",
+        )
+    coolprop = _coolprop_backend()
+    try:
+        state = coolprop.AbstractState("HEOS", "Water")
+    except (ValueError, RuntimeError) as error:
+        raise ConvergenceError("IAPWS-95 could not initialize the water state.") from error
+    temperature = _temperature_from_volume_energy(coolprop, state, 1.0 / volume, energy)
+    if temperature == _CRITICAL_TEMPERATURE_K:
+        raise ConvergenceError(
+            "The volume–energy state is too close to the critical point to resolve two phases.",
+            field="specific_internal_energy_j_kg",
+        )
+    saturation = _saturation(coolprop, temperature, None, state=state)
+    lower = saturation.liquid.specific_volume_m3_kg
+    upper = saturation.vapor.specific_volume_m3_kg
+    bounded_volume = min(max(volume, lower), upper)
+    if not isclose(volume, bounded_volume, rel_tol=1e-9):
+        raise DomainError(
+            "The specified volume and internal energy are outside liquid-vapor coexistence.",
+            field="specific_volume_m3_kg",
+        )
+    mixture = _mix(saturation, (bounded_volume - lower) / (upper - lower))
+    if not isclose(
+        mixture.properties.specific_internal_energy_j_kg,
+        energy,
+        rel_tol=2e-9,
+        abs_tol=_UV_ENERGY_TOLERANCE_J_KG,
+    ):
+        raise ConvergenceError(
+            "The recovered liquid-vapor mixture did not reproduce the specified internal energy.",
+            field="specific_internal_energy_j_kg",
+        )
+    return WaterEquilibrium(saturation, mixture)
+
+
 def water_equilibrium(
     *,
     temperature_k: float | None = None,
@@ -192,14 +291,31 @@ def water_equilibrium(
     specific_enthalpy_j_kg: float | None = None,
     specific_entropy_j_kg_k: float | None = None,
     specific_volume_m3_kg: float | None = None,
+    specific_internal_energy_j_kg: float | None = None,
 ) -> WaterEquilibrium:
     """Find saturated water endpoints and, optionally, a two-phase state.
 
-    Supply exactly one of temperature and pressure. A vapor mass fraction,
-    enthalpy, entropy or specific volume inside the saturation dome selects the mixture.
-    With no mixture input, return the two endpoints. All dimensional values are in SI.
+    Supply temperature or pressure with up to one mixture property, or specify
+    both specific volume and internal energy to recover the saturation conditions.
+    With only temperature or pressure, return the two endpoints. All values are in SI.
     """
-    if (temperature_k is None) == (pressure_pa is None):
+    if temperature_k is None and pressure_pa is None:
+        if (
+            specific_volume_m3_kg is None
+            or specific_internal_energy_j_kg is None
+            or any(
+                value is not None
+                for value in (vapor_mass_fraction, specific_enthalpy_j_kg, specific_entropy_j_kg_k)
+            )
+        ):
+            raise InputError(
+                "Supply temperature or pressure, or both specific volume and internal energy."
+            )
+        return _volume_energy_equilibrium(
+            _finite(specific_volume_m3_kg, "specific_volume_m3_kg"),
+            _finite(specific_internal_energy_j_kg, "specific_internal_energy_j_kg"),
+        )
+    if temperature_k is not None and pressure_pa is not None:
         raise InputError("Supply exactly one of temperature_k or pressure_pa.")
     if temperature_k is not None:
         temperature_k = _finite(temperature_k, "temperature_k")
@@ -210,11 +326,10 @@ def water_equilibrium(
         specific_enthalpy_j_kg,
         specific_entropy_j_kg_k,
         specific_volume_m3_kg,
+        specific_internal_energy_j_kg,
     )
     if sum(value is not None for value in mixture_inputs) > 1:
-        raise InputError(
-            "Supply at most one mixture input: vapor mass fraction, specific enthalpy, entropy or volume."
-        )
+        raise InputError("Supply at most one mixture property with temperature or pressure.")
     if vapor_mass_fraction is not None:
         vapor_mass_fraction = _finite(vapor_mass_fraction, "vapor_mass_fraction")
         if not 0.0 <= vapor_mass_fraction <= 1.0:
@@ -227,8 +342,12 @@ def water_equilibrium(
         specific_entropy_j_kg_k = _finite(specific_entropy_j_kg_k, "specific_entropy_j_kg_k")
     if specific_volume_m3_kg is not None:
         specific_volume_m3_kg = _finite(specific_volume_m3_kg, "specific_volume_m3_kg")
+    if specific_internal_energy_j_kg is not None:
+        specific_internal_energy_j_kg = _finite(
+            specific_internal_energy_j_kg, "specific_internal_energy_j_kg"
+        )
 
-    saturation = _saturation(temperature_k, pressure_pa)
+    saturation = _saturation(_coolprop_backend(), temperature_k, pressure_pa)
     if specific_enthalpy_j_kg is not None:
         vapor_mass_fraction = _quality_from_property(
             saturation,
@@ -252,6 +371,14 @@ def water_equilibrium(
             field="specific_volume_m3_kg",
             label="Specific volume",
             units="m3_kg",
+        )
+    elif specific_internal_energy_j_kg is not None:
+        vapor_mass_fraction = _quality_from_property(
+            saturation,
+            specific_internal_energy_j_kg,
+            field="specific_internal_energy_j_kg",
+            label="Specific internal energy",
+            units="j_kg",
         )
     mixture = _mix(saturation, vapor_mass_fraction) if vapor_mass_fraction is not None else None
     return WaterEquilibrium(saturation, mixture)

@@ -57,15 +57,18 @@
         liquid_density_kg_m3: saturation.liquid.density_kg_m3,
         liquid_volume_m3_kg: saturation.liquid.specific_volume_m3_kg,
         liquid_enthalpy_j_kg: saturation.liquid.specific_enthalpy_j_kg,
+        liquid_internal_energy_j_kg: saturation.liquid.specific_internal_energy_j_kg,
         liquid_entropy_j_kg_k: saturation.liquid.specific_entropy_j_kg_k,
         vapor_density_kg_m3: saturation.vapor.density_kg_m3,
         vapor_volume_m3_kg: saturation.vapor.specific_volume_m3_kg,
         vapor_enthalpy_j_kg: saturation.vapor.specific_enthalpy_j_kg,
+        vapor_internal_energy_j_kg: saturation.vapor.specific_internal_energy_j_kg,
         vapor_entropy_j_kg_k: saturation.vapor.specific_entropy_j_kg_k,
         mixture_vapor_mass_fraction: mixture?.vapor_mass_fraction,
         mixture_density_kg_m3: mixture?.properties.density_kg_m3,
         mixture_volume_m3_kg: mixture?.properties.specific_volume_m3_kg,
         mixture_enthalpy_j_kg: mixture?.properties.specific_enthalpy_j_kg,
+        mixture_internal_energy_j_kg: mixture?.properties.specific_internal_energy_j_kg,
         mixture_entropy_j_kg_k: mixture?.properties.specific_entropy_j_kg_k,
       });
       byId("water-equilibrium-mixture-results").hidden = !mixture;
@@ -172,21 +175,27 @@
 
   const waterForm = byId("water-equilibrium-form");
   if (waterForm) {
-    for (const [id, names] of [
-      ["water-equilibrium-condition", ["temperature_k", "pressure_pa"]],
-      ["water-equilibrium-mixture", ["vapor_mass_fraction", "specific_enthalpy_j_kg", "specific_entropy_j_kg_k", "specific_volume_m3_kg"]],
-    ]) {
-      const selector = byId(id);
-      const syncFields = () => {
-        for (const name of names) {
-          const field = waterForm.elements[name];
-          field.disabled = name !== selector.value;
-          field.closest("label").hidden = field.disabled;
-        }
-      };
-      selector.addEventListener("change", syncFields);
-      syncFields();
-    }
+    const condition = byId("water-equilibrium-condition");
+    const mixture = byId("water-equilibrium-mixture");
+    const fixedVolumeFields = ["specific_volume_m3_kg", "specific_internal_energy_j_kg"];
+    const waterFields = [
+      "temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg",
+      "specific_entropy_j_kg_k", ...fixedVolumeFields,
+    ];
+    const syncFields = () => {
+      const volumeEnergy = condition.value === "volume_energy";
+      const active = volumeEnergy ? fixedVolumeFields : [condition.value, mixture.value];
+      mixture.disabled = volumeEnergy;
+      mixture.closest("label").hidden = volumeEnergy;
+      for (const name of waterFields) {
+        const field = waterForm.elements[name];
+        field.disabled = !active.includes(name);
+        field.closest("label").hidden = field.disabled;
+      }
+    };
+    condition.addEventListener("change", syncFields);
+    mixture.addEventListener("change", syncFields);
+    syncFields();
   }
 
   for (const [formId, [endpoint, render]] of Object.entries(renderers)) {
