@@ -499,8 +499,11 @@ and JSON centerlines use local axes, and the VTK points and velocity vectors
 use drawing axes.
 
 - **DXF** exports the closed 2D outline in meters for a CAD application. [LWPOLYLINE reference](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)
-- **STEP** (`.step`) exports the same square in millimeters as a closed AP214
-  wire with four straight edges in the drawing's XY plane. [STEP wireframe schema](https://www.steptools.com/docs/stp_aim/html/t_edge_based_wireframe_shape_representation.html)
+- **CAD outline (STEP)** exports the same square in millimeters as a closed
+  AP214 wire with four straight edges in the drawing's XY plane. [STEP wireframe schema](https://www.steptools.com/docs/stp_aim/html/t_edge_based_wireframe_shape_representation.html)
+- **CAD surface (STEP)** exports one bounded planar AP214 face in the same
+  drawing coordinates and units. CAD software can use the face as the square
+  domain for surface meshing. [STEP surface representation](https://www.steptools.com/docs/stp_aim/html/t_manifold_surface_shape_representation.html)
 - **VTK ImageData** (`.vti`) exports coordinates in meters, normalized velocity,
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
   direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html) ·
@@ -548,6 +551,10 @@ All three returned the same 0.125 m square at a rotation of 36.87 degrees.
 Open CASCADE 7.9 read the exported STEP as one closed wire with four line
 edges. The translated 36.87-degree case retained its four XYZ corner
 coordinates and its 125 mm side length.
+The same reader recognized the surface export as one valid face with four
+straight edges for sides of 1 mm, 125 mm and 100 m. The measured face areas
+agreed with the squared side lengths within `1e-12` relative error. Reimported
+corner coordinates agreed within `1.5e-14 m` across these three cases.
 The importer also recovered the same four corners from Open CASCADE's own
 AP214 files in millimeters and meters and its AP242 file in inches.
 For a translated and rotated planar square face written as a STEP surface
@@ -596,8 +603,9 @@ also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The optional
 `dxf_layer` string selects one model-space layer of the supplied drawing. The response
 always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
-`include_step` for the STEP outline under `step`, `include_field` for normalized velocity
-arrays and `include_vti` for VTK text.
+`include_step` for the STEP outline under `step` and `include_step_face` for
+the planar STEP surface under `step_face`. Set `include_field` for normalized
+velocity arrays and `include_vti` for VTK text.
 With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
 VTK XML string. Set `include_vts` for the explicit-coordinate StructuredGrid
 string under `vts` and `compress_vts` for its zlib-compressed form. The flags

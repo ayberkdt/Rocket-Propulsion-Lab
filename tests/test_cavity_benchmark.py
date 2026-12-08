@@ -132,6 +132,45 @@ class CavityCadTests(unittest.TestCase):
                         self.assertAlmostEqual(value, original * scale)
 
     @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_surface_round_trip_is_one_valid_face_with_the_correct_area(self):
+        from OCP.BRepCheck import BRepCheck_Analyzer
+        from OCP.BRepGProp import BRepGProp
+        from OCP.GProp import GProp_GProps
+        from OCP.IFSelect import IFSelect_RetDone
+        from OCP.STEPControl import STEPControl_Reader
+        from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+        from OCP.TopExp import TopExp_Explorer
+
+        for expected in (
+            CavityOutline(side_m=0.001),
+            read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM)),
+            CavityOutline(-55, 420, 100, -45),
+        ):
+            with self.subTest(outline=expected):
+                source = cavity_step(expected, surface=True)
+                reader = STEPControl_Reader()
+                status = reader.ReadStream("surface.step", BytesIO(source.encode("ascii")))
+                self.assertEqual(status, IFSelect_RetDone)
+                self.assertEqual(reader.TransferRoots(), 1)
+                shape = reader.OneShape()
+                self.assertTrue(BRepCheck_Analyzer(shape).IsValid())
+                for kind, total in ((TopAbs_FACE, 1), (TopAbs_EDGE, 4)):
+                    explorer = TopExp_Explorer(shape, kind)
+                    for _ in range(total):
+                        self.assertTrue(explorer.More())
+                        explorer.Next()
+                    self.assertFalse(explorer.More())
+
+                properties = GProp_GProps()
+                BRepGProp.SurfaceProperties_s(shape, properties)
+                area_mm2 = (expected.side_m * 1000) ** 2
+                self.assertAlmostEqual(properties.Mass() / area_mm2, 1.0, delta=1e-12)
+                recovered = read_cavity_step(source)
+                for corner, target in zip(recovered.corners_m, expected.corners_m, strict=True):
+                    for actual, original in zip(corner, target, strict=True):
+                        self.assertAlmostEqual(actual, original, delta=1e-12)
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
     def test_step_rejects_invalid_or_non_square_geometry(self):
         source = cavity_step(CavityOutline(side_m=0.125))
         rectangle = re.sub(
@@ -792,6 +831,7 @@ class CavityVerificationTests(unittest.TestCase):
                 "dxf": _legacy_square_drawing(corners),
                 "dxf_units": "mm",
                 "include_step": True,
+                "include_step_face": True,
                 "include_field": True,
                 "include_vti": True,
                 "compress_vti": True,
@@ -806,6 +846,12 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertIn("EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION", step)
         step_points = re.findall(r"CARTESIAN_POINT\('',\(([^,]+),([^,]+),0\.\)\)", step)
         self.assertEqual({(float(x), float(y)) for x, y in step_points}, {*corners, (0, 0)})
+        surface = result["step_face"]
+        self.assertIn("MANIFOLD_SURFACE_SHAPE_REPRESENTATION", surface)
+        self.assertEqual(surface.count("=ADVANCED_FACE("), 1)
+        self.assertEqual(
+            re.findall(r"CARTESIAN_POINT\('',\(([^,]+),([^,]+),0\.\)\)", surface), step_points
+        )
         self.assertIn("ImageData", result["vti"])
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertNotIn("vts", result)
@@ -824,6 +870,7 @@ class CavityVerificationTests(unittest.TestCase):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("step", compact)
+        self.assertNotIn("step_face", compact)
         self.assertNotIn("vti", compact)
         self.assertNotIn("vts", compact)
         self.assertNotIn("grid_study", compact)

@@ -460,8 +460,8 @@ def cavity_dxf(outline: CavityOutline) -> str:
     return "".join(f"{code}\n{value}\n" for code, value in pairs)
 
 
-def cavity_step(outline: CavityOutline) -> str:
-    """Write a closed AP214 edge-based wireframe in drawing coordinates (millimeters)."""
+def cavity_step(outline: CavityOutline, *, surface: bool = False) -> str:
+    """Write an AP214 wireframe or planar face in drawing coordinates (millimeters)."""
     records: list[str] = []
 
     def record(entity: str) -> str:
@@ -482,13 +482,27 @@ def cavity_step(outline: CavityOutline) -> str:
         vector = record(f"VECTOR('',{direction},1.)")
         line = record(f"LINE('',{coordinates[start]},{vector})")
         edges.append(record(f"EDGE_CURVE('',{vertices[start]},{vertices[end]},{line},.T.)"))
-    connected_edges = record(f"CONNECTED_EDGE_SET('',({','.join(edges)}))")
-    wire = record(f"EDGE_BASED_WIREFRAME_MODEL('',({connected_edges}))")
-
     origin = record("CARTESIAN_POINT('',(0.,0.,0.))")
     z_axis = record("DIRECTION('',(0.,0.,1.))")
     x_axis = record("DIRECTION('',(1.,0.,0.))")
     placement = record(f"AXIS2_PLACEMENT_3D('',{origin},{z_axis},{x_axis})")
+
+    if surface:
+        oriented = [record(f"ORIENTED_EDGE('',*,*,{edge},.T.)") for edge in edges]
+        loop = record(f"EDGE_LOOP('',({','.join(oriented)}))")
+        boundary = record(f"FACE_OUTER_BOUND('',{loop},.T.)")
+        plane = record(f"PLANE('',{placement})")
+        face = record(f"ADVANCED_FACE('',({boundary}),{plane},.T.)")
+        shell = record(f"OPEN_SHELL('',({face}))")
+        model = record(f"SHELL_BASED_SURFACE_MODEL('',({shell}))")
+        representation_type = "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
+        label, filename = "surface", "square-cavity-surface.step"
+    else:
+        connected_edges = record(f"CONNECTED_EDGE_SET('',({','.join(edges)}))")
+        model = record(f"EDGE_BASED_WIREFRAME_MODEL('',({connected_edges}))")
+        representation_type = "EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION"
+        label, filename = "outline", "square-cavity.step"
+
     millimeter = record("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))")
     radian = record("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))")
     steradian = record("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())")
@@ -502,9 +516,7 @@ def cavity_step(outline: CavityOutline) -> str:
         f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({millimeter},{radian},{steradian})) "
         "REPRESENTATION_CONTEXT('',''))"
     )
-    representation = record(
-        f"EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION('',({placement},{wire}),{context})"
-    )
+    representation = record(f"{representation_type}('',({placement},{model}),{context})")
 
     application = record(
         "APPLICATION_CONTEXT('core data for automotive mechanical design processes')"
@@ -528,8 +540,8 @@ def cavity_step(outline: CavityOutline) -> str:
         (
             "ISO-10303-21;",
             "HEADER;",
-            "FILE_DESCRIPTION(('Square cavity outline'),'2;1');",
-            f"FILE_NAME('square-cavity.step','{timestamp}',(''),(''),'','Rocket Propulsion Lab','');",
+            f"FILE_DESCRIPTION(('Square cavity {label}'),'2;1');",
+            f"FILE_NAME('{filename}','{timestamp}',(''),(''),'','Rocket Propulsion Lab','');",
             "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));",
             "ENDSEC;",
             "DATA;",

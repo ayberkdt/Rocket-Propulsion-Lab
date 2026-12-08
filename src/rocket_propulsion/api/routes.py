@@ -3023,6 +3023,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "dxf_layer",
         "step",
         "include_step",
+        "include_step_face",
         "include_field",
         "include_vti",
         "compress_vti",
@@ -3075,6 +3076,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     else:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_step = _boolean(payload, "include_step", default=False)
+    include_step_face = _boolean(payload, "include_step_face", default=False)
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
     compress_vti = _boolean(payload, "compress_vti", default=False)
@@ -3139,6 +3141,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     }
     if include_step:
         data["step"] = cavity_step(outline)
+    if include_step_face:
+        data["step_face"] = cavity_step(outline, surface=True)
     if include_field:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
     pressure = None

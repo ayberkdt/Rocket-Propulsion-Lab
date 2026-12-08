@@ -296,6 +296,7 @@ form.addEventListener("submit", async (event) => {
       method,
       wall_closure: form.elements.wall_closure.value,
       include_step: true,
+      include_step_face: true,
       include_field: true,
       include_vtp: true,
       [`include_${fieldFormat}`]: true,
@@ -346,12 +347,14 @@ form.addEventListener("submit", async (event) => {
 const downloadTypes = new Map([
   ["dxf", "application/dxf"],
   ["step", "model/step"],
+  ["step_face", "model/step"],
   ["vti", "application/xml"],
   ["vtp", "application/xml"],
   ["vts", "application/xml"],
   ["extrapolated_vts", "application/xml"],
 ]);
 const downloadNames = {
+  step_face: "square-cavity-surface.step",
   vtp: "square-cavity-vortices.vtp",
   extrapolated_vts: "square-cavity-extrapolated-pressure.vts",
 };

@@ -400,7 +400,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
-    assert.deepEqual(solved.slice(2), [33, 4, 390]);
+    assert.deepEqual(solved.slice(2), [33, 5, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "400";
@@ -417,7 +417,9 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         HTMLAnchorElement.prototype.click = function () { filename = this.download; };
         document.querySelector(`#cavity-results [data-export="${extension}"]`).click();
         const contents = await blob.text();
-        if (extension === "step") return { filename, type: blob.type, contents };
+        if (extension === "step" || extension === "step_face") {
+          return { filename, type: blob.type, contents };
+        }
         const xml = new DOMParser().parseFromString(contents, "application/xml");
         if (extension === "vtp") {
           const numbers = (name) => xml.querySelector(`DataArray[Name="${name}"]`).textContent.trim().split(/\s+/).map(Number);
@@ -460,6 +462,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(step.type, "model/step");
     assert.match(step.contents, /^ISO-10303-21;\n/);
     assert.match(step.contents, /EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION/);
+    const stepFace = await inspectDownload("step_face");
+    assert.equal(stepFace.filename, "square-cavity-surface.step");
+    assert.equal(stepFace.type, "model/step");
+    assert.match(stepFace.contents, /MANIFOLD_SURFACE_SHAPE_REPRESENTATION/);
     assert.deepEqual(await inspectDownload("vti"), {
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
@@ -585,6 +591,16 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     } else {
       assert.match(stepImport[4], /0\.125000 m/);
       assert.match(stepImport[4], /36\.87°/);
+      await upload(stepFace.contents, "surface.step");
+      await P.until("Boolean(document.querySelector('#cavity-message.success, #cavity-message.error'))");
+      const faceImport = await evaluate(() => [
+        document.getElementById("cavity-results").hidden,
+        document.getElementById("cavity-message").textContent,
+        document.getElementById("cavity-field-note").textContent,
+      ]);
+      assert.equal(faceImport[0], false, faceImport[1]);
+      assert.match(faceImport[2], /0\.125000 m/);
+      assert.match(faceImport[2], /36\.87°/);
     }
   });
 
