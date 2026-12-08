@@ -3212,12 +3212,17 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
     )
 
 
+def _water_fluid_response(state: Any) -> dict[str, Any]:
+    from rocket_propulsion.thermodynamics.water_equilibrium import WaterSinglePhase
+
+    if isinstance(state, WaterSinglePhase):
+        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
+    return {**asdict(state), "single_phase": None}
+
+
 def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Recover the ordinary-water fluid state from fixed volume and internal energy."""
-    from rocket_propulsion.thermodynamics.water_equilibrium import (
-        WaterSinglePhase,
-        water_state_from_volume_energy,
-    )
+    from rocket_propulsion.thermodynamics.water_equilibrium import water_state_from_volume_energy
 
     unknown = sorted(payload.keys() - {"specific_volume_m3_kg", "specific_internal_energy_j_kg"})
     if unknown:
@@ -3226,15 +3231,32 @@ def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, An
         specific_volume_m3_kg=_number(payload, "specific_volume_m3_kg"),
         specific_internal_energy_j_kg=_number(payload, "specific_internal_energy_j_kg"),
     )
-    if isinstance(state, WaterSinglePhase):
-        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
-    return {**asdict(state), "single_phase": None}
+    return _water_fluid_response(state)
+
+
+def calculate_water_pressure_enthalpy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from pressure and enthalpy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        water_state_from_pressure_enthalpy,
+    )
+
+    unknown = sorted(payload.keys() - {"pressure_pa", "specific_enthalpy_j_kg"})
+    if unknown:
+        raise InputError(
+            f"Unsupported water pressure–enthalpy field: {unknown[0]}.", field=unknown[0]
+        )
+    state = water_state_from_pressure_enthalpy(
+        pressure_pa=_number(payload, "pressure_pa"),
+        specific_enthalpy_j_kg=_number(payload, "specific_enthalpy_j_kg"),
+    )
+    return _water_fluid_response(state)
 
 
 ROUTES = {
     "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
     "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
     "/api/v1/water-volume-energy": calculate_water_volume_energy_route,
+    "/api/v1/water-pressure-enthalpy": calculate_water_pressure_enthalpy_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3283,6 +3305,21 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-pressure-enthalpy": ModelMetadata(
+        model="IAPWS-95 ordinary-water pressure–enthalpy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed pressure and specific enthalpy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_enthalpy_j_kg": "J/kg"},
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
     "/api/v1/water-volume-energy": ModelMetadata(
         model="IAPWS-95 ordinary-water volume–energy state",
         version="1.0",

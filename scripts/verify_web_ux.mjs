@@ -321,6 +321,25 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       ];
     }), [true, true, true, true, false, false, "Pressure (Pa)", "Fluid properties", 390]);
 
+    await set("water-equilibrium-condition", "pressure_enthalpy");
+    const setEnthalpy = (enthalpy) => evaluate((enthalpy) => {
+      const field = document.getElementById("water-equilibrium-form").elements.specific_enthalpy_j_kg;
+      field.value = enthalpy;
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }, enthalpy);
+    await setEnthalpy("84010");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=water_phase]').textContent === 'Liquid' &&
+      ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const fields = new FormData(document.getElementById("water-equilibrium-form"));
+      return [[...fields], document.getElementById("water-equilibrium-mixture").disabled];
+    }), [[["pressure_pa", "101325"], ["specific_enthalpy_j_kg", "84010"]], true]);
+    await setEnthalpy("1500000");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.479041' &&
+      !document.getElementById('water-equilibrium-quality-row').hidden`, 15000);
+
     await set("water-equilibrium-condition", "pressure_pa");
     await P.until(`${panel}.dataset.resultState === 'current' &&
       ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&

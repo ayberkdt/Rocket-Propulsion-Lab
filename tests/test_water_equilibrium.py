@@ -11,9 +11,30 @@ from rocket_propulsion.thermodynamics.water_equilibrium import water_equilibrium
 
 PATH = "/api/v1/water-equilibrium"
 FLUID_PATH = "/api/v1/water-volume-energy"
+PH_PATH = "/api/v1/water-pressure-enthalpy"
 
 
 class WaterEquilibriumInputsTest(unittest.TestCase):
+    def test_pressure_enthalpy_state_validates_the_pair(self):
+        for payload, field in (
+            ({"pressure_pa": 1e5}, "specific_enthalpy_j_kg"),
+            ({"specific_enthalpy_j_kg": 1e6}, "pressure_pa"),
+            ({"pressure_pa": 1e5, "specific_enthalpy_j_kg": True}, "specific_enthalpy_j_kg"),
+            (
+                {"pressure_pa": 1e5, "specific_enthalpy_j_kg": 1e6, "temperature_k": 300},
+                "temperature_k",
+            ),
+        ):
+            with self.subTest(payload=payload), self.assertRaises(InputError) as raised:
+                dispatch_calculation(PH_PATH, payload)
+            self.assertEqual(raised.exception.field, field)
+        for pressure in (0, -10, 1e9 + 1):
+            with self.subTest(pressure=pressure), self.assertRaises(DomainError) as raised:
+                dispatch_calculation(
+                    PH_PATH, {"pressure_pa": pressure, "specific_enthalpy_j_kg": 1e6}
+                )
+            self.assertEqual(raised.exception.field, "pressure_pa")
+
     def test_volume_energy_state_route_requires_only_the_two_inputs(self):
         for payload, field in (
             ({"specific_volume_m3_kg": 0.5}, "specific_internal_energy_j_kg"),
@@ -100,6 +121,85 @@ class WaterEquilibriumInputsTest(unittest.TestCase):
 class WaterEquilibriumThermodynamicsTest(unittest.TestCase):
     def assertRelative(self, actual, expected, tolerance=3e-8):
         self.assertTrue(isclose(actual, expected, rel_tol=tolerance), (actual, expected))
+
+    def test_pressure_enthalpy_recovers_nist_liquid_and_steam(self):
+        # NISTIR 5078 Table 3, p = 0.10 MPa. The published enthalpy is rounded.
+        for phase, h, temperature, density in (
+            ("liquid", 84_010, 293.15, 998.21),
+            ("vapor", 2_875_500, 473.15, 0.46031),
+        ):
+            with self.subTest(phase=phase):
+                result = dispatch_calculation(
+                    PH_PATH, {"pressure_pa": 1e5, "specific_enthalpy_j_kg": h}
+                )
+                self.assertIsNone(result["mixture"])
+                self.assertIsNone(result["saturation"])
+                state = result["single_phase"]
+                self.assertEqual(state["phase"], phase)
+                self.assertAlmostEqual(state["temperature_k"], temperature, delta=0.026)
+                self.assertRelative(state["pressure_pa"], 1e5)
+                self.assertRelative(state["properties"]["density_kg_m3"], density, tolerance=6e-5)
+                self.assertRelative(state["properties"]["specific_enthalpy_j_kg"], h)
+
+    def test_pressure_enthalpy_resolves_the_saturation_endpoints(self):
+        for temperature in (273.16, 450.0, 647.09599):
+            sat = water_equilibrium(temperature_k=temperature).saturation
+            for quality in (0.0, 0.37, 1.0):
+                with self.subTest(temperature=temperature, quality=quality):
+                    h = sat.liquid.specific_enthalpy_j_kg + quality * sat.latent_heat_j_kg
+                    result = dispatch_calculation(
+                        PH_PATH, {"pressure_pa": sat.pressure_pa, "specific_enthalpy_j_kg": h}
+                    )
+                    self.assertIsNone(result["single_phase"])
+                    self.assertAlmostEqual(
+                        result["saturation"]["temperature_k"], temperature, delta=1e-7
+                    )
+                    self.assertAlmostEqual(
+                        result["mixture"]["vapor_mass_fraction"], quality, delta=5e-7
+                    )
+                    self.assertAlmostEqual(
+                        result["mixture"]["properties"]["specific_enthalpy_j_kg"],
+                        h,
+                        delta=max(1e-6, abs(h) * 2e-9),
+                    )
+
+    def test_pressure_enthalpy_refines_the_near_critical_flash_and_checks_limits(self):
+        from CoolProp import CoolProp
+
+        water = CoolProp.AbstractState("HEOS", "Water")
+        for pressure, temperature, phase in (
+            (22_064_000.0, 647.096, "critical"),
+            (22_063_990.0, 647.0961, "gas"),
+            (22_064_010.0, 647.0959, "liquid"),
+            (25e6, 700.0, "supercritical"),
+            (1e9, 1273.0, "supercritical"),
+        ):
+            with self.subTest(pressure=pressure, temperature=temperature):
+                if phase == "critical":
+                    water.update(CoolProp.DmassT_INPUTS, 322.0, temperature)
+                else:
+                    water.update(CoolProp.PT_INPUTS, pressure, temperature)
+                    if abs(temperature - 647.096) < 0.001:
+                        # Compute both targets from the same forward EOS state.
+                        water.update(CoolProp.DmassT_INPUTS, water.rhomass(), temperature)
+                        pressure = water.p()
+                h = water.hmass()
+                result = dispatch_calculation(
+                    PH_PATH, {"pressure_pa": pressure, "specific_enthalpy_j_kg": h}
+                )["single_phase"]
+                self.assertEqual(result["phase"], phase)
+                self.assertAlmostEqual(result["temperature_k"], temperature, delta=1e-7)
+                self.assertRelative(result["pressure_pa"], pressure)
+                self.assertRelative(result["properties"]["density_kg_m3"], water.rhomass())
+                self.assertRelative(
+                    result["properties"]["specific_enthalpy_j_kg"], h, tolerance=2e-9
+                )
+
+        water.update(CoolProp.PT_INPUTS, 1e5, 1274.0)
+        with self.assertRaisesRegex(DomainError, "fluid interval"):
+            dispatch_calculation(
+                PH_PATH, {"pressure_pa": 1e5, "specific_enthalpy_j_kg": water.hmass()}
+            )
 
     def test_volume_energy_state_recovers_iapws_table_7_fluid_properties(self):
         from CoolProp import CoolProp
