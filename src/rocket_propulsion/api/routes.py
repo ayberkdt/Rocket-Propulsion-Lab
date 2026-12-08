@@ -3028,6 +3028,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "compress_vti",
         "include_vts",
         "compress_vts",
+        "include_extrapolated_vts",
+        "compress_extrapolated_vts",
         "include_vtp",
         "include_pressure",
         "include_grid_study",
@@ -3046,6 +3048,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
         cavity_dxf,
+        cavity_extrapolated_pressure_vts,
         cavity_step,
         cavity_vti,
         cavity_vtp,
@@ -3080,6 +3083,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_vtp = _boolean(payload, "include_vtp", default=False)
     include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
+    include_extrapolated_vts = _boolean(payload, "include_extrapolated_vts", default=False)
+    compress_extrapolated_vts = _boolean(payload, "compress_extrapolated_vts", default=False)
+    if include_extrapolated_vts and not (include_pressure and include_grid_study):
+        raise InputError(
+            "Extrapolated VTS requires include_pressure and include_grid_study.",
+            field="include_extrapolated_vts",
+        )
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
         from rocket_propulsion.flow_benchmarks.cavity_reference import (
@@ -3154,13 +3164,18 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 
-        study = asdict(cavity_grid_study(result, pressure=pressure))
+        grid_study = cavity_grid_study(result, pressure=pressure)
+        study = asdict(grid_study)
         if pressure is None:
             del study["pressure_difference"]
             del study["pressure_extrapolation"]
         if study["ghia_centerline_errors"] is None:
             del study["ghia_centerline_errors"]
         data["grid_study"] = study
+        if include_extrapolated_vts:
+            data["extrapolated_vts"] = cavity_extrapolated_pressure_vts(
+                grid_study, outline, reynolds=case.reynolds, compressed=compress_extrapolated_vts
+            )
     return data
 
 
@@ -3314,7 +3329,7 @@ ROUTE_METADATA = {
     ),
     "/api/v1/verification/cavity": ModelMetadata(
         model="2D incompressible square lid-driven cavity",
-        version="1.7",
+        version="1.8",
         assumptions=(
             "closed square with a moving lid",
             "steady laminar Newtonian flow",

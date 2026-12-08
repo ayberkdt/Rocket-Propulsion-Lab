@@ -270,6 +270,7 @@ function renderResult(data) {
   fieldDownload.dataset.export = fieldFormat;
   fieldDownload.textContent = `Solved field (${fieldFormat.toUpperCase()})`;
   vortexDownload.disabled = !data.vtp || !Object.values(data.vortices ?? {}).some(Boolean);
+  document.getElementById("cavity-extrapolated-export").hidden = !data.extrapolated_vts;
   current = data;
   results.hidden = false;
 }
@@ -282,6 +283,7 @@ form.addEventListener("submit", async (event) => {
   submit.disabled = true;
   const method = form.elements.method.value;
   const includeGridStudy = form.elements.include_grid_study.checked;
+  const includePressure = form.elements.include_pressure.checked;
   const fieldFormat = form.elements.field_export.value;
   const solveMessage = method === "steady-newton"
     ? "Solving with steady Newton."
@@ -298,8 +300,10 @@ form.addEventListener("submit", async (event) => {
       include_vtp: true,
       [`include_${fieldFormat}`]: true,
       [`compress_${fieldFormat}`]: true,
-      include_pressure: form.elements.include_pressure.checked,
+      include_pressure: includePressure,
       include_grid_study: includeGridStudy,
+      include_extrapolated_vts: includePressure && includeGridStudy,
+      compress_extrapolated_vts: true,
     };
     if (includeGridStudy && request.nodes === 257) request.tolerance = 1e-7;
     const file = drawing.files[0];
@@ -345,7 +349,12 @@ const downloadTypes = new Map([
   ["vti", "application/xml"],
   ["vtp", "application/xml"],
   ["vts", "application/xml"],
+  ["extrapolated_vts", "application/xml"],
 ]);
+const downloadNames = {
+  vtp: "square-cavity-vortices.vtp",
+  extrapolated_vts: "square-cavity-extrapolated-pressure.vts",
+};
 
 results.addEventListener("click", (event) => {
   const format = event.target.closest("[data-export]")?.dataset.export;
@@ -353,7 +362,7 @@ results.addEventListener("click", (event) => {
   if (!type || !current?.[format]) return;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([current[format]], { type }));
-  link.download = format === "vtp" ? "square-cavity-vortices.vtp" : `square-cavity.${format}`;
+  link.download = downloadNames[format] ?? `square-cavity.${format}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 0);
 });

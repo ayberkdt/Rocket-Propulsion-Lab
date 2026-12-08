@@ -394,7 +394,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       document.getElementById("cavity-field").width,
       document.getElementById("cavity-field-note").textContent,
       document.querySelectorAll("#cavity-centerline tr").length,
-      document.querySelectorAll("#cavity-results [data-export]").length,
+      [...document.querySelectorAll("#cavity-results [data-export]")].filter(button => !button.closest("[hidden]")).length,
       document.documentElement.scrollWidth,
     ]);
     assert.equal(solved[0], 33);
@@ -428,6 +428,16 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
             local: numbers("local_position_over_side"),
             coordinates: xml.querySelector("Points DataArray").textContent.trim().split(/\s+/).map(Number),
             reynolds: numbers("reynolds")[0],
+          };
+        }
+        if (extension === "extrapolated_vts") {
+          return {
+            filename,
+            type: xml.documentElement.getAttribute("type"),
+            compressor: xml.documentElement.getAttribute("compressor"),
+            extent: xml.querySelector("StructuredGrid").getAttribute("WholeExtent"),
+            pressureEncoding: xml.querySelector("PointData DataArray").getAttribute("format"),
+            sourceNodes: ["medium", "fine"].map(level => Number(xml.querySelector(`FieldData DataArray[Name="source_${level}_nodes"]`).textContent)),
           };
         }
         return {
@@ -513,6 +523,13 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       filename: "square-cavity.vts", type: "StructuredGrid", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: "3", pressureMask: true, reynolds: 100, lidTuples: "2",
     });
+    assert.equal(await evaluate(() => getComputedStyle(document.getElementById("cavity-extrapolated-export")).display === "none"), false);
+    const requestsBeforeExport = (await paths()).length;
+    assert.deepEqual(await inspectDownload("extrapolated_vts"), {
+      filename: "square-cavity-extrapolated-pressure.vts", type: "StructuredGrid",
+      compressor: "vtkZLibDataCompressor", extent: "1 63 1 63 0 0", pressureEncoding: "binary", sourceNodes: [65, 129],
+    });
+    assert.equal((await paths()).length, requestsBeforeExport);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.include_grid_study.click();

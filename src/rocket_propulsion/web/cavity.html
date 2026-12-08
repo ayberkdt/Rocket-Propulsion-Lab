@@ -6,8 +6,8 @@
     <title>CFD cavity benchmark · Rocket Propulsion Lab</title>
     <link rel="stylesheet" href="/vendor/sunumatik/palette-library.css">
     <link rel="stylesheet" href="/styles.css?v=22">
-    <link rel="stylesheet" href="/cavity.css?v=7">
-    <script src="/cavity.js?v=19" defer></script>
+    <link rel="stylesheet" href="/cavity.css?v=8">
+    <script src="/cavity.js?v=20" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#cavity-main">Skip to main content</a>
@@ -130,6 +130,9 @@
                 <option value="extrapolated">Richardson extrapolation</option>
               </select>
             </label>
+            <div class="export-actions" id="cavity-extrapolated-export" hidden>
+              <button class="btn-secondary" type="button" data-export="extrapolated_vts">Extrapolated pressure (VTS)</button>
+            </div>
             <figure class="cavity-field">
               <canvas id="cavity-pressure-field" role="img" aria-label="Relative pressure at interior grid nodes" aria-describedby="cavity-pressure-note"></canvas>
               <figcaption id="cavity-pressure-note">Blue is below the interior mean and gold is above it. The map shows interior nodes with pressure scaled by ρU².</figcaption>

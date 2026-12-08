@@ -737,6 +737,7 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertIn("ImageData", result["vti"])
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertNotIn("vts", result)
+        self.assertNotIn("extrapolated_vts", result)
         self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
@@ -1254,6 +1255,8 @@ class SteadyCavityTests(unittest.TestCase):
         )
 
     def test_pressure_grid_study_reuses_pressure_from_the_matching_field(self):
+        import numpy as np
+
         from rocket_propulsion.flow_benchmarks.cavity_pressure import reconstruct_cavity_pressure
 
         with patch(
@@ -1269,6 +1272,8 @@ class SteadyCavityTests(unittest.TestCase):
                     "tolerance": 1e-8,
                     "include_pressure": True,
                     "include_grid_study": True,
+                    "include_extrapolated_vts": True,
+                    "dxf": _square_drawing(ROTATED_SQUARE_MM),
                 },
             )
         self.assertEqual(
@@ -1287,6 +1292,46 @@ class SteadyCavityTests(unittest.TestCase):
             self.assertAlmostEqual(actual, expected, places=7)
         self.assertEqual(estimate["trend"], "monotone")
         self.assertAlmostEqual(estimate["fine_grid_gci_percent"], 0.58231, places=4)
+
+        root = ElementTree.fromstring(data["extrapolated_vts"])
+        grid = root.find("StructuredGrid")
+        piece = grid.find("Piece")
+        self.assertEqual(grid.attrib["WholeExtent"], "1 63 1 63 0 0")
+        self.assertEqual(piece.attrib["Extent"], grid.attrib["WholeExtent"])
+        pressure_array = piece.find("PointData/DataArray")
+        self.assertEqual(pressure_array.attrib["Name"], piece.find("PointData").attrib["Scalars"])
+        self.assertEqual(len(piece.findall("PointData/DataArray")), 1)
+        self.assertEqual(pressure_array.attrib["format"], "ascii")
+        expected = data["grid_study"]["pressure_extrapolation"]["interior"]
+        np.testing.assert_array_equal(
+            np.fromstring(pressure_array.text, sep=" ").reshape(63, 63), expected
+        )
+        points = np.fromstring(piece.find("Points/DataArray").text, sep=" ").reshape(63, 63, 3)
+        for row, column in ((0, 0), (31, 31), (62, 62)):
+            x, y = (column + 1) / 64, (row + 1) / 64
+            np.testing.assert_allclose(
+                points[row, column], (1.25 + 0.1 * x - 0.075 * y, -0.75 + 0.075 * x + 0.1 * y, 0)
+            )
+        metadata = {array.attrib["Name"]: array for array in grid.find("FieldData")}
+        self.assertEqual(metadata["source_medium_nodes"].text, "65")
+        self.assertEqual(metadata["source_fine_nodes"].text, "129")
+        self.assertEqual(metadata["assumed_order"].text, "2")
+        self.assertEqual(
+            bytes(map(int, metadata["relative_pressure_reference"].text.split())),
+            b"cavity_center_zero\0",
+        )
+        for level, name in zip(data["grid_study"]["levels"][1:], ("medium", "fine"), strict=True):
+            self.assertEqual(
+                float(metadata[f"source_{name}_vorticity_residual_inf"].text),
+                level["vorticity_residual_inf"],
+            )
+
+    def test_extrapolated_vts_requires_pressure_and_refinement_options(self):
+        for options in ({}, {"include_pressure": True}, {"include_grid_study": True}):
+            with self.subTest(options=options):
+                with self.assertRaises(InputError) as raised:
+                    dispatch_calculation(ROUTE, {"include_extrapolated_vts": True, **options})
+                self.assertEqual(raised.exception.field, "include_extrapolated_vts")
 
     def test_jensen_grid_study_applies_the_selected_closure_at_every_level(self):
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady

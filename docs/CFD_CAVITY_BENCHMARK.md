@@ -242,6 +242,20 @@ fields already available for the study. The solved field download carries the
 requested grid's pressure referenced to its interior mean.
 [NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
 
+**Extrapolated pressure (VTS)** writes the shared interior grid in the CAD
+drawing's axes in meters. The active scalar is the estimated center-zero
+pressure in `ρU²` units. Its structured extent uses medium-grid indices
+`1` through `medium_nodes - 2` along both axes. Field metadata records the
+Reynolds number, wall closure, both source grid sizes and their vorticity
+residuals, assumed order, and pressure reference. The browser downloads
+the compressed dataset from the current result. [VTK StructuredGrid format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+
+VTK 9.5.2 read all 3,969 values from the 65/129 estimate for a translated
+and rotated square. The ASCII export from the DXF input and the compressed
+export from the equivalent STEP input aligned with their respective solved
+VTS grids. The files contained identical pressures and occupied 228,051 and
+72,309 bytes, respectively.
+
 At Re 1000 the 129/257 pair gave these centerline RMS errors in `ρU²` units.
 
 | Wall closure | Solved vertical | Extrapolated vertical | Solved horizontal | Extrapolated horizontal |
@@ -556,6 +570,10 @@ When both features are enabled, `grid_study.pressure_extrapolation` contains
 the source grid node counts, assumed order, center-zero reference, and an
 interior pressure array of size `(medium_nodes - 2) × (medium_nodes - 2)`.
 Its `spectral_comparison` is available at Re 1000.
+With both `include_pressure` and `include_grid_study`, set
+`include_extrapolated_vts` to return `extrapolated_vts`. Set
+`compress_extrapolated_vts` for inline zlib compression. The default export
+encoding is ASCII.
 The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall

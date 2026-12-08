@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
     from .cavity import CavityResult
+    from .cavity_grid_study import CavityGridStudy
     from .cavity_pressure import CavityPressure
     from .cavity_vortices import CavityVortex
 
@@ -578,6 +579,58 @@ def cavity_vts(
     )
 
 
+def cavity_extrapolated_pressure_vts(
+    study: CavityGridStudy, outline: CavityOutline, *, reynolds: float, compressed: bool = False
+) -> str:
+    """Write the center-zero Richardson pressure at common interior nodes in drawing axes."""
+    import numpy as np
+
+    estimate = study.pressure_extrapolation
+    if estimate is None:
+        raise InputError("An extrapolated VTS requires a pressure-enabled grid study.")
+    root = Element("VTKFile", type="StructuredGrid", version="0.1", byte_order="LittleEndian")
+    if compressed:
+        root.set("header_type", "UInt32")
+        root.set("compressor", "vtkZLibDataCompressor")
+    last = estimate.medium_nodes - 2
+    extent = f"1 {last} 1 {last} 0 0"
+    grid = SubElement(root, "StructuredGrid", WholeExtent=extent)
+    metadata = SubElement(grid, "FieldData")
+    medium, fine = study.levels[-2:]
+    _write_vtk_metadata(
+        metadata,
+        {
+            "coordinate_units": "m",
+            "solver_method": "steady-newton",
+            "wall_closure": study.wall_closure,
+            "pressure_recovery": "richardson_extrapolation",
+            "relative_pressure_reference": estimate.reference,
+        },
+        {
+            "reynolds": reynolds,
+            "side_m": outline.side_m,
+            "drawing_rotation_deg": outline.rotation_deg,
+            "source_medium_nodes": estimate.medium_nodes,
+            "source_fine_nodes": estimate.fine_nodes,
+            "assumed_order": estimate.assumed_order,
+            "source_medium_vorticity_residual_inf": medium.vorticity_residual_inf,
+            "source_fine_vorticity_residual_inf": fine.vorticity_residual_inf,
+        },
+        outline,
+        integer_scalars=("source_medium_nodes", "source_fine_nodes", "assumed_order"),
+    )
+    piece = SubElement(grid, "Piece", Extent=extent)
+    field_name = "extrapolated_relative_pressure_over_density_lid_speed_squared"
+    data = SubElement(piece, "PointData", Scalars=field_name)
+    _vtk_data_array(
+        data, np.asarray(estimate.interior, dtype="<f8"), name=field_name, compressed=compressed
+    )
+    step = outline.side_m / (estimate.medium_nodes - 1)
+    coordinate = np.arange(1, last + 1, dtype=np.float64) * step
+    _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
+    return tostring(root, encoding="unicode", xml_declaration=True)
+
+
 def cavity_vtp(
     result: CavityResult, outline: CavityOutline, vortices: dict[str, CavityVortex | None]
 ) -> str:
@@ -701,14 +754,31 @@ def _vtk_field_data(
         labels["relative_pressure_reference"] = "interior_mean_zero"
         scalars["pressure_gradient_fit_rms"] = pressure.gradient_fit_rms
 
+    _write_vtk_metadata(
+        metadata,
+        labels,
+        scalars,
+        outline,
+        integer_scalars=("nodes_per_side", "steps", "initialization_steps"),
+    )
+    return metadata
+
+
+def _write_vtk_metadata(
+    metadata: Element,
+    labels: dict[str, str],
+    scalars: dict[str, float],
+    outline: CavityOutline,
+    *,
+    integer_scalars: tuple[str, ...],
+) -> None:
     for name, label in labels.items():
         _vtk_string_array(metadata, name, [label])
     for name, value in scalars.items():
-        integer = name in ("nodes_per_side", "steps", "initialization_steps")
         array = SubElement(
             metadata,
             "DataArray",
-            type="Int32" if integer else "Float64",
+            type="Int32" if name in integer_scalars else "Float64",
             Name=name,
             NumberOfTuples="1",
             format="ascii",
@@ -726,7 +796,20 @@ def _vtk_field_data(
     lid.text = " ".join(
         format(value, ".17g") for x, y in outline.moving_lid_m for value in (x, y, 0)
     )
-    return metadata
+
+
+def _vtk_structured_points(
+    piece: Element, outline: CavityOutline, coordinate: NDArray[np.float64], *, compressed: bool
+) -> None:
+    import numpy as np
+
+    x, y = outline.grid_origin_m
+    cosine, sine = outline.direction_xy
+    local_x, local_y = coordinate[None, :], coordinate[:, None]
+    points = np.zeros((len(coordinate), len(coordinate), 3), dtype="<f8")
+    points[..., 0] = x + (cosine * local_x - sine * local_y)
+    points[..., 1] = y + (sine * local_x + cosine * local_y)
+    _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
 
 
 def _cavity_vtk(
@@ -786,10 +869,6 @@ def _cavity_vtk(
             data, field, name=name, vtk_type=vtk_type, components=components, compressed=compressed
         )
     if explicit_points:
-        coordinate = np.arange(n) * step
-        local_x, local_y = coordinate[None, :], coordinate[:, None]
-        points = np.zeros((n, n, 3), dtype="<f8")
-        points[..., 0] = x + (cosine * local_x - sine * local_y)
-        points[..., 1] = y + (sine * local_x + cosine * local_y)
-        _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
+        coordinate = np.arange(n, dtype=np.float64) * step
+        _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
     return tostring(root, encoding="unicode", xml_declaration=True)
