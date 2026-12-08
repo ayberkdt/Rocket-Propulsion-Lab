@@ -1,4 +1,4 @@
-"""Import one planar, four-edge square outline into the cavity benchmark."""
+"""Import one planar square wireframe or face into the cavity benchmark."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _XY_TOLERANCE_MM = 1e-8
 
 
 def read_cavity_step(text: str) -> CavityOutline:
-    """Read one square outline from an ASCII STEP file with declared units."""
+    """Read one square boundary from an ASCII STEP file with declared units."""
     if not isinstance(text, str) or not text.isascii() or len(text) > STEP_MAX_BYTES:
         raise InputError("STEP must be ASCII text no larger than 64 KiB.", field="step")
     source = text.strip()
@@ -22,13 +22,13 @@ def read_cavity_step(text: str) -> CavityOutline:
         raise InputError("Choose a complete ISO 10303-21 STEP file.", field="step")
 
     try:
-        from OCP.BRepAdaptor import BRepAdaptor_Curve
-        from OCP.GeomAbs import GeomAbs_Line
+        from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
+        from OCP.GeomAbs import GeomAbs_Line, GeomAbs_Plane
         from OCP.IFSelect import IFSelect_RetDone
         from OCP.STEPControl import STEPControl_Reader
         from OCP.StepData import StepData_UndefinedEntity
         from OCP.TColStd import TColStd_SequenceOfAsciiString
-        from OCP.TopAbs import TopAbs_COMPOUND, TopAbs_EDGE, TopAbs_WIRE
+        from OCP.TopAbs import TopAbs_COMPOUND, TopAbs_EDGE, TopAbs_FACE, TopAbs_SHELL, TopAbs_WIRE
         from OCP.TopoDS import TopoDS, TopoDS_Iterator
     except ImportError as error:
         raise FeatureUnavailableError(
@@ -60,7 +60,20 @@ def read_cavity_step(text: str) -> CavityOutline:
         ):
             raise InputError("The STEP outline could not be transferred.", field="step")
 
-        shapes = [reader.OneShape()]
+        outline = reader.OneShape()
+        surface = outline
+        # A STEP surface model can wrap one face in a shell or compound.
+        while surface.ShapeType() in (TopAbs_COMPOUND, TopAbs_SHELL) and surface.NbChildren() == 1:
+            surface = TopoDS_Iterator(surface).Value()
+        if surface.ShapeType() == TopAbs_FACE:
+            if BRepAdaptor_Surface(TopoDS.Face_s(surface)).GetType() != GeomAbs_Plane:
+                raise InputError("STEP square faces must be planar.", field="step")
+            boundary = TopoDS_Iterator(surface)
+            if surface.NbChildren() != 1 or boundary.Value().ShapeType() != TopAbs_WIRE:
+                raise InputError("A STEP square face must have one boundary wire.", field="step")
+            outline = boundary.Value()
+
+        shapes = [outline]
         while shapes:
             shape = shapes.pop()
             kind = shape.ShapeType()
@@ -72,7 +85,7 @@ def read_cavity_step(text: str) -> CavityOutline:
                 continue
             if kind != TopAbs_EDGE or len(segments) >= 4:
                 raise InputError(
-                    "STEP must contain one square outline of four wire edges.", field="step"
+                    "STEP must contain one square wireframe or planar square face.", field="step"
                 )
             curve = BRepAdaptor_Curve(TopoDS.Edge_s(shape))
             if curve.GetType() != GeomAbs_Line:

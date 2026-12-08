@@ -5,6 +5,7 @@ import json
 import re
 import unittest
 from base64 import b64decode
+from io import BytesIO
 from itertools import permutations, product
 from math import atan2, degrees
 from struct import unpack
@@ -62,6 +63,31 @@ def _legacy_square_drawing(vertices, units=None):
         + "".join(f"0\nVERTEX\n10\n{x}\n20\n{y}\n30\n0\n70\n0\n" for x, y in vertices)
         + "0\nSEQEND\n0\nENDSEC\n0\nEOF\n"
     )
+
+
+def _occt_boundary(vertices, *, z=0):
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon
+    from OCP.gp import gp_Pnt
+
+    polygon = BRepBuilderAPI_MakePolygon()
+    for x, y in vertices:
+        polygon.Add(gp_Pnt(x, y, z))
+    polygon.Close()
+    return polygon.Wire()
+
+
+def _occt_step_surface(shape):
+    from OCP.IFSelect import IFSelect_RetDone
+    from OCP.STEPControl import STEPControl_ShellBasedSurfaceModel, STEPControl_Writer
+
+    writer = STEPControl_Writer()
+    stream = BytesIO()
+    if (
+        writer.Transfer(shape, STEPControl_ShellBasedSurfaceModel) != IFSelect_RetDone
+        or writer.WriteStream(stream) != IFSelect_RetDone
+    ):
+        raise RuntimeError("Open CASCADE could not generate the STEP test surface.")
+    return stream.getvalue().decode("ascii")
 
 
 class CavityCadTests(unittest.TestCase):
@@ -130,6 +156,33 @@ class CavityCadTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaises(InputError) as raised:
                     read_cavity_step(text)
+                self.assertEqual(raised.exception.field, "step")
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_rejects_extra_boundaries_and_faces_and_elevated_geometry(self):
+        from OCP.BRep import BRep_Builder
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+        from OCP.TopoDS import TopoDS_Shell
+
+        square = [(0, 0), (125, 0), (125, 125), (0, 125)]
+        outer = _occt_boundary(square)
+        holed = BRepBuilderAPI_MakeFace(outer, True)
+        holed.Add(_occt_boundary([(25, 25), (25, 75), (75, 75), (75, 25)]))
+        elevated = BRepBuilderAPI_MakeFace(_occt_boundary(square, z=10), True).Face()
+        shell = TopoDS_Shell()
+        builder = BRep_Builder()
+        builder.MakeShell(shell)
+        builder.Add(shell, BRepBuilderAPI_MakeFace(outer, True).Face())
+        builder.Add(shell, elevated)
+        for name, shape in (
+            ("hole", holed.Face()),
+            ("elevated face", elevated),
+            ("two faces", shell),
+        ):
+            with self.subTest(geometry=name):
+                source = _occt_step_surface(shape)
+                with self.assertRaises(InputError) as raised:
+                    read_cavity_step(source)
                 self.assertEqual(raised.exception.field, "step")
 
     def test_explicit_layer_selects_one_model_space_outline(self):
@@ -352,10 +405,20 @@ class CavityVerificationTests(unittest.TestCase):
         cls.fine = solve_cavity(CavityCase(nodes=65))
 
     @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
-    def test_step_route_runs_the_cavity_and_can_export_the_imported_outline(self):
+    def test_step_face_route_exports_matching_cad_geometry_and_field_grid(self):
+        import numpy as np
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+
         expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        face = BRepBuilderAPI_MakeFace(_occt_boundary(ROTATED_SQUARE_MM), True).Face()
         result = dispatch_calculation(
-            ROUTE, {"nodes": 33, "step": cavity_step(expected), "include_step": True}
+            ROUTE,
+            {
+                "nodes": 33,
+                "step": _occt_step_surface(face),
+                "include_step": True,
+                "include_vts": True,
+            },
         )
         self.assertEqual(result["case"]["nodes"], 33)
         self.assertLessEqual(
@@ -364,9 +427,18 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertAlmostEqual(result["outline_m"]["side_m"], expected.side_m)
         self.assertAlmostEqual(result["outline_m"]["rotation_deg"], expected.rotation_deg)
         returned = read_cavity_step(result["step"])
-        for corner, reference in zip(returned.corners_m, expected.corners_m, strict=True):
-            for coordinate, target in zip(corner, reference, strict=True):
-                self.assertAlmostEqual(coordinate, target)
+        np.testing.assert_allclose(returned.corners_m, expected.corners_m, atol=1e-12, rtol=0)
+
+        grid = ElementTree.fromstring(result["vts"]).find("./StructuredGrid/Piece")
+        points = np.fromstring(grid.findtext("Points/DataArray"), sep=" ").reshape(33, 33, 3)
+        corners = points[[0, 0, -1, -1], [0, -1, -1, 0]]
+        np.testing.assert_allclose(corners[:, :2], expected.corners_m, atol=1e-12, rtol=0)
+        np.testing.assert_array_equal(corners[:, 2], 0)
+        data = grid.findtext("PointData/DataArray[@Name='velocity_over_lid_speed']")
+        velocity = np.fromstring(data, sep=" ").reshape(33, 33, 3)
+        np.testing.assert_allclose(
+            velocity[-1, 16], (*expected.direction_xy, 0), atol=1e-12, rtol=0
+        )
 
     def test_vortices_refine_a_quadratic_peak_and_keep_an_unresolved_fit_on_grid(self):
         from dataclasses import replace

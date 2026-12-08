@@ -462,11 +462,12 @@ To import STEP outlines, install the optional Open CASCADE reader.
 python -m pip install -e ".[cavity-cfd,cavity-cad]"
 ```
 
-The STEP importer reads one ASCII `.step` or `.stp` outline up to 64 KiB.
-Supply a declared length unit and four straight edges that join into one
-square in drawing XY. The edges can be a closed wire or four separate
-line edges. The importer applies the declared unit and reports the
-outline in meters. [Open CASCADE STEP reader](https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html)
+The STEP importer reads one ASCII `.step` or `.stp` model up to 64 KiB.
+Supply a declared length unit and one square in drawing XY. It can be a
+closed wire, four separate connected line edges, or a single planar face
+bounded by four straight edges and one wire. A shell containing that single
+face is also accepted. The importer applies the declared unit and reports
+the outline in meters. [Open CASCADE STEP reader](https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html)
 
 The importer accepts a closed LWPOLYLINE, a closed legacy 2D POLYLINE with
 four VERTEX records and a SEQEND record, or four connected LINE entities. All
@@ -549,6 +550,11 @@ edges. The translated 36.87-degree case retained its four XYZ corner
 coordinates and its 125 mm side length.
 The importer also recovered the same four corners from Open CASCADE's own
 AP214 files in millimeters and meters and its AP242 file in inches.
+For a translated and rotated planar square face written as a STEP surface
+model by Open CASCADE 7.9, the solver exported the outline and both compressed
+VTK grids. VTK 9.5.2 read 4,225 points from each grid. The maximum difference
+between VTI and VTS coordinates was approximately `2.22e-16 m`. The velocity arrays
+matched exactly.
 VTK 9.5.2 read all 1,089 points and velocity vectors of
 the translated, rotated 33-by-33 case in the expected drawing coordinates.
 

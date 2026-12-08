@@ -49,10 +49,10 @@
             <input name="side_m" type="number" min="0.001" max="100" step="any" value="1" required>
           </label>
           <label>
-            <span>Import a square CAD outline</span>
+            <span>Import square CAD geometry</span>
             <input name="drawing" type="file" accept=".dxf,.step,.stp" aria-describedby="cavity-drawing-note">
           </label>
-          <p class="form-note" id="cavity-drawing-note">Use a closed square outline in the XY plane. STEP uses the file's units and requires the cavity-cad extra.</p>
+          <p class="form-note" id="cavity-drawing-note">Use a square outline in the XY plane. STEP also accepts a single flat square face without holes. It uses the file's units and requires the cavity-cad extra.</p>
           <label id="cavity-dxf-unit-control" hidden>
             <span>DXF drawing units</span>
             <select name="dxf_units" disabled aria-describedby="cavity-dxf-unit-note">
