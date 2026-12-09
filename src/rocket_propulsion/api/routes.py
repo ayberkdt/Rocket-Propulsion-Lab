@@ -3031,6 +3031,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "compress_vts",
         "include_extrapolated_vts",
         "compress_extrapolated_vts",
+        "include_extrapolated_velocity_vts",
+        "compress_extrapolated_velocity_vts",
         "include_vtp",
         "include_boundary_vtp",
         "compress_boundary_vtp",
@@ -3053,6 +3055,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         cavity_boundary_vtp,
         cavity_dxf,
         cavity_extrapolated_pressure_vts,
+        cavity_extrapolated_velocity_vts,
         cavity_step,
         cavity_vti,
         cavity_vtp,
@@ -3092,10 +3095,21 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     include_extrapolated_vts = _boolean(payload, "include_extrapolated_vts", default=False)
     compress_extrapolated_vts = _boolean(payload, "compress_extrapolated_vts", default=False)
+    include_extrapolated_velocity = _boolean(
+        payload, "include_extrapolated_velocity_vts", default=False
+    )
+    compress_extrapolated_velocity = _boolean(
+        payload, "compress_extrapolated_velocity_vts", default=False
+    )
     if include_extrapolated_vts and not (include_pressure and include_grid_study):
         raise InputError(
             "Extrapolated VTS requires include_pressure and include_grid_study.",
             field="include_extrapolated_vts",
+        )
+    if include_extrapolated_velocity and not include_grid_study:
+        raise InputError(
+            "Extrapolated velocity VTS requires include_grid_study.",
+            field="include_extrapolated_velocity_vts",
         )
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
@@ -3188,6 +3202,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         if include_extrapolated_vts:
             data["extrapolated_vts"] = cavity_extrapolated_pressure_vts(
                 grid_study, outline, reynolds=case.reynolds, compressed=compress_extrapolated_vts
+            )
+        if include_extrapolated_velocity:
+            data["extrapolated_velocity_vts"] = cavity_extrapolated_velocity_vts(
+                grid_study,
+                outline,
+                reynolds=case.reynolds,
+                compressed=compress_extrapolated_velocity,
             )
     return data
 

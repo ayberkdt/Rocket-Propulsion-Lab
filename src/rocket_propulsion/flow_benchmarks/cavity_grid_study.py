@@ -13,7 +13,11 @@ from rocket_propulsion.core.errors import ConvergenceError
 from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
 from .cavity_pressure_reference import SpectralPressureComparison, compare_spectral_pressure
-from .cavity_reference import ghia_centerline_comparison
+from .cavity_reference import (
+    SpectralVelocityComparison,
+    compare_spectral_velocity,
+    ghia_centerline_comparison,
+)
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
@@ -75,6 +79,17 @@ class CavityPressureExtrapolation:
 
 
 @dataclass(frozen=True)
+class CavityVelocityExtrapolation:
+    medium_nodes: int
+    fine_nodes: int
+    assumed_order: int
+    u: list[list[float]]
+    v: list[list[float]]
+    interior_divergence_inf: float
+    spectral_comparison: SpectralVelocityComparison | None
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -87,6 +102,7 @@ class CavityGridStudy:
     ghia_centerline_errors: dict[str, CavityGridReferenceErrors] | None = None
     spectral_pressure_errors: dict[str, CavityGridPressureErrors] | None = None
     pressure_extrapolation: CavityPressureExtrapolation | None = None
+    velocity_extrapolation: CavityVelocityExtrapolation | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -139,6 +155,28 @@ def _richardson_pressure(medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
     estimate = shared_fine + (shared_fine - medium) / 3.0
     mid = estimate.shape[0] // 2
     return estimate - estimate[mid, mid]
+
+
+def _richardson_velocity(medium: CavityResult, fine: CavityResult) -> CavityVelocityExtrapolation:
+    fine_u, fine_v = fine.u[::2, ::2], fine.v[::2, ::2]
+    u = fine_u + (fine_u - medium.u) / 3.0
+    v = fine_v + (fine_v - medium.v) / 3.0
+    divergence = (
+        (medium.case.nodes - 1)
+        * 0.5
+        * (u[2:-2, 3:-1] - u[2:-2, 1:-3] + v[3:-1, 2:-2] - v[1:-3, 2:-2])
+    )
+    return CavityVelocityExtrapolation(
+        medium_nodes=medium.case.nodes,
+        fine_nodes=fine.case.nodes,
+        assumed_order=2,
+        u=u.tolist(),
+        v=v.tolist(),
+        interior_divergence_inf=float(np.max(np.abs(divergence))),
+        spectral_comparison=(
+            compare_spectral_velocity(u, v, fine_u, fine_v) if fine.case.reynolds == 1000 else None
+        ),
+    )
 
 
 def cavity_grid_study(
@@ -264,4 +302,5 @@ def cavity_grid_study(
         ghia_centerline_errors=ghia_errors,
         spectral_pressure_errors=spectral_pressure_errors,
         pressure_extrapolation=pressure_extrapolation,
+        velocity_extrapolation=_richardson_velocity(medium, fine),
     )

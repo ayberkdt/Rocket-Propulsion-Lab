@@ -711,6 +711,34 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.00003);
     assert.equal(map.pageWidth, 390);
     assert.equal((await paths()).length, requestsBeforeMapChange);
+    const velocity = await evaluate(async () => {
+      const panel = document.getElementById("cavity-velocity-estimate");
+      panel.open = true;
+      const savedCreate = URL.createObjectURL;
+      const savedClick = HTMLAnchorElement.prototype.click;
+      let blob, filename;
+      try {
+        URL.createObjectURL = (file) => { blob = file; return savedCreate.call(URL, file); };
+        HTMLAnchorElement.prototype.click = function () { filename = this.download; };
+        panel.querySelector("[data-export]").click();
+        const xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
+        return {
+          width: panel.querySelector("canvas").width,
+          errors: document.getElementById("cavity-velocity-estimate-errors").textContent,
+          filename,
+          extent: xml.querySelector("StructuredGrid").getAttribute("WholeExtent"),
+          vectors: xml.querySelector("PointData").getAttribute("Vectors"),
+        };
+      } finally {
+        URL.createObjectURL = savedCreate;
+        HTMLAnchorElement.prototype.click = savedClick;
+      }
+    });
+    assert.equal(velocity.width, 129);
+    assert.match(velocity.errors, /u \S+ → \S+ · v \S+ → \S+/);
+    assert.equal(velocity.filename, "square-cavity-extrapolated-velocity.vts");
+    assert.equal(velocity.extent, "0 128 0 128 0 0");
+    assert.equal(velocity.vectors, "extrapolated_velocity_over_lid_speed");
     const vortices = await evaluate(() => {
       document.getElementById("cavity-vortices").open = true;
       const nodes = [...document.querySelectorAll(".cavity-vortex-marker")];

@@ -1410,6 +1410,41 @@ class SteadyCavityTests(unittest.TestCase):
         extrapolated = _richardson_pressure(medium, fine)
         np.testing.assert_allclose(extrapolated, exact - exact[3, 3], rtol=0, atol=2e-15)
 
+    def test_richardson_velocity_cancels_quadratic_error_and_uses_exact_spectral_stations(self):
+        from dataclasses import replace
+
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _richardson_velocity
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        field = solve_cavity_steady(CavityCase(nodes=33))
+
+        def sampled(nodes):
+            axis = np.linspace(0, 1, nodes)
+            x, y = np.meshgrid(axis, axis)
+            h2 = (nodes - 1) ** -2
+            return replace(field, case=CavityCase(nodes=nodes, reynolds=1000), u=y + h2, v=x - h2)
+
+        estimate = _richardson_velocity(sampled(129), sampled(257))
+        exact = np.linspace(0, 1, 129)
+        np.testing.assert_array_equal(np.array(estimate.u)[:, 64], exact)
+        np.testing.assert_array_equal(np.array(estimate.v)[64, :], exact)
+        self.assertEqual(estimate.interior_divergence_inf, 0)
+        reports = estimate.spectral_comparison["centerlines"]
+        for name, table, first_position, first_reference in (
+            ("u_at_mid_x", 9, 7 / 128, -0.1812881),
+            ("v_at_mid_y", 10, 8 / 128, 0.2807056),
+        ):
+            report = reports[name]
+            self.assertEqual(report["source_table"], table)
+            profile = report["extrapolated"]["samples"]
+            self.assertEqual(len(profile), 15)
+            self.assertEqual(profile[0]["coordinate_over_side"], first_position)
+            self.assertEqual(profile[0]["reference_over_lid_speed"], first_reference)
+            self.assertEqual(profile[0]["computed_over_lid_speed"], first_position)
+
     def test_spectral_pressure_uses_local_coordinates_and_cancels_the_gauge(self):
         import numpy as np
 
@@ -1463,6 +1498,7 @@ class SteadyCavityTests(unittest.TestCase):
                     "include_pressure": True,
                     "include_grid_study": True,
                     "include_extrapolated_vts": True,
+                    "include_extrapolated_velocity_vts": True,
                     "dxf": _square_drawing(ROTATED_SQUARE_MM),
                 },
             )
@@ -1516,12 +1552,34 @@ class SteadyCavityTests(unittest.TestCase):
                 level["vorticity_residual_inf"],
             )
 
+        velocity_grid = ElementTree.fromstring(data["extrapolated_velocity_vts"]).find(
+            "StructuredGrid"
+        )
+        self.assertEqual(velocity_grid.attrib["WholeExtent"], "0 64 0 64 0 0")
+        velocity_points = velocity_grid.findtext("Piece/Points/DataArray")
+        np.testing.assert_array_equal(
+            np.fromstring(velocity_points, sep=" ").reshape(65, 65, 3)[1:-1, 1:-1], points
+        )
+        vector = velocity_grid.find("Piece/PointData/DataArray")
+        self.assertEqual(vector.attrib["Name"], "extrapolated_velocity_over_lid_speed")
+        estimated = data["grid_study"]["velocity_extrapolation"]
+        self.assertIsNone(estimated["spectral_comparison"])
+        u, v = np.asarray(estimated["u"]), np.asarray(estimated["v"])
+        components = np.fromstring(vector.text, sep=" ").reshape(65, 65, 3)
+        np.testing.assert_allclose(components[..., 0], 0.8 * u - 0.6 * v, atol=1e-15)
+        np.testing.assert_allclose(components[..., 1], 0.6 * u + 0.8 * v, atol=1e-15)
+        np.testing.assert_array_equal(components[..., 2], 0)
+        np.testing.assert_allclose(components[-1, 32], (0.8, 0.6, 0), atol=1e-15)
+
     def test_extrapolated_vts_requires_pressure_and_refinement_options(self):
         for options in ({}, {"include_pressure": True}, {"include_grid_study": True}):
             with self.subTest(options=options):
                 with self.assertRaises(InputError) as raised:
                     dispatch_calculation(ROUTE, {"include_extrapolated_vts": True, **options})
                 self.assertEqual(raised.exception.field, "include_extrapolated_vts")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(ROUTE, {"include_extrapolated_velocity_vts": True})
+        self.assertEqual(raised.exception.field, "include_extrapolated_velocity_vts")
 
     def test_grid_study_retries_independently_if_refinement_start_stalls(self):
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase

@@ -124,6 +124,20 @@
             <button class="btn-secondary" type="button" data-export="vtp" disabled>Vortex centers (VTP)</button>
             <button class="btn-secondary" type="button" data-export="boundary_vtp">Wall conditions (VTP)</button>
           </div>
+          <details id="cavity-velocity-estimate" hidden>
+            <summary>Extrapolated velocity</summary>
+            <figure class="cavity-field">
+              <canvas id="cavity-velocity-estimate-field" role="img" aria-label="Richardson estimate of velocity magnitude" aria-describedby="cavity-velocity-estimate-note"></canvas>
+              <figcaption id="cavity-velocity-estimate-note"></figcaption>
+            </figure>
+            <dl class="cavity-metrics">
+              <div><dt>Interior divergence of estimate</dt><dd id="cavity-velocity-estimate-divergence"></dd></div>
+              <div id="cavity-velocity-estimate-reference" hidden><dt>Spectral centerline RMS error</dt><dd id="cavity-velocity-estimate-errors"></dd></div>
+            </dl>
+            <div class="export-actions">
+              <button class="btn-secondary" type="button" data-export="extrapolated_velocity_vts">Extrapolated velocity (VTS)</button>
+            </div>
+          </details>
           <section id="cavity-pressure" class="cavity-pressure" aria-labelledby="cavity-pressure-title" hidden>
             <h3 id="cavity-pressure-title">Relative pressure</h3>
             <label class="cavity-pressure-view" hidden>Pressure map

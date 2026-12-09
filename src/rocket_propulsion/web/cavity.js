@@ -237,6 +237,28 @@ function renderGridStudy(study) {
     `Largest shared centerline changes from ${change.coarse_nodes} to ${change.fine_nodes} nodes · u ${change.u_at_mid_x_maximum_absolute_change.toPrecision(3)} · v ${change.v_at_mid_y_maximum_absolute_change.toPrecision(3)}.`;
 }
 
+function renderVelocityEstimate(data) {
+  const panel = document.getElementById("cavity-velocity-estimate");
+  const estimate = data.grid_study?.velocity_extrapolation;
+  panel.hidden = !estimate;
+  if (!estimate) return;
+  const { u, v, medium_nodes, fine_nodes } = estimate;
+  drawField("cavity-velocity-estimate-field", medium_nodes, (i, j) => Math.hypot(u[j][i], v[j][i]));
+  document.getElementById("cavity-velocity-estimate-note").textContent =
+    `Second-order Richardson estimate at shared nodes of the ${medium_nodes} and ${fine_nodes} grids. Speed is scaled by the lid speed.`;
+  document.getElementById("cavity-velocity-estimate-divergence").textContent =
+    estimate.interior_divergence_inf.toExponential(2);
+  const comparison = estimate.spectral_comparison;
+  document.getElementById("cavity-velocity-estimate-reference").hidden = !comparison;
+  if (comparison) {
+    const { u_at_mid_x, v_at_mid_y } = comparison.centerlines;
+    const errors = ({ fine, extrapolated }) => `${fine.rms_error.toPrecision(3)} → ${extrapolated.rms_error.toPrecision(3)}`;
+    document.getElementById("cavity-velocity-estimate-errors").textContent =
+      `u ${errors(u_at_mid_x)} · v ${errors(v_at_mid_y)}`;
+  }
+  panel.querySelector("[data-export]").hidden = !data.extrapolated_velocity_vts;
+}
+
 function renderResult(data) {
   const { u, v } = data.velocity_over_lid_speed;
   drawField("cavity-field", u.length, (i, j) => Math.hypot(u[j][i], v[j][i]));
@@ -266,6 +288,7 @@ function renderResult(data) {
   });
   document.getElementById("cavity-centerline").replaceChildren(...rows);
   renderGridStudy(data.grid_study);
+  renderVelocityEstimate(data);
   const fieldFormat = data.vts ? "vts" : "vti";
   fieldDownload.dataset.export = fieldFormat;
   fieldDownload.textContent = `Solved field (${fieldFormat.toUpperCase()})`;
@@ -307,6 +330,8 @@ form.addEventListener("submit", async (event) => {
       include_grid_study: includeGridStudy,
       include_extrapolated_vts: includePressure && includeGridStudy,
       compress_extrapolated_vts: true,
+      include_extrapolated_velocity_vts: includeGridStudy,
+      compress_extrapolated_velocity_vts: true,
     };
     if (includeGridStudy && request.nodes === 257) request.tolerance = 1e-7;
     const file = drawing.files[0];
@@ -355,12 +380,14 @@ const downloadTypes = new Map([
   ["boundary_vtp", "application/xml"],
   ["vts", "application/xml"],
   ["extrapolated_vts", "application/xml"],
+  ["extrapolated_velocity_vts", "application/xml"],
 ]);
 const downloadNames = {
   step_face: "square-cavity-surface.step",
   vtp: "square-cavity-vortices.vtp",
   boundary_vtp: "square-cavity-boundaries.vtp",
   extrapolated_vts: "square-cavity-extrapolated-pressure.vts",
+  extrapolated_velocity_vts: "square-cavity-extrapolated-velocity.vts",
 };
 
 results.addEventListener("click", (event) => {

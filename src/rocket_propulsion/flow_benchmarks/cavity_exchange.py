@@ -19,7 +19,11 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
     from .cavity import CavityResult
-    from .cavity_grid_study import CavityGridStudy
+    from .cavity_grid_study import (
+        CavityGridStudy,
+        CavityPressureExtrapolation,
+        CavityVelocityExtrapolation,
+    )
     from .cavity_pressure import CavityPressure
     from .cavity_vortices import CavityVortex
 
@@ -600,12 +604,72 @@ def cavity_extrapolated_pressure_vts(
     estimate = study.pressure_extrapolation
     if estimate is None:
         raise InputError("An extrapolated VTS requires a pressure-enabled grid study.")
+    last = estimate.medium_nodes - 2
+    root, piece = _extrapolated_vts_piece(
+        study,
+        estimate,
+        outline,
+        extent=f"1 {last} 1 {last} 0 0",
+        reynolds=reynolds,
+        labels={
+            "pressure_recovery": "richardson_extrapolation",
+            "relative_pressure_reference": estimate.reference,
+        },
+        compressed=compressed,
+    )
+    field_name = "extrapolated_relative_pressure_over_density_lid_speed_squared"
+    data = SubElement(piece, "PointData", Scalars=field_name)
+    _vtk_data_array(
+        data, np.asarray(estimate.interior, dtype="<f8"), name=field_name, compressed=compressed
+    )
+    step = outline.side_m / (estimate.medium_nodes - 1)
+    coordinate = np.arange(1, last + 1, dtype=np.float64) * step
+    _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
+    return tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def cavity_extrapolated_velocity_vts(
+    study: CavityGridStudy, outline: CavityOutline, *, reynolds: float, compressed: bool = False
+) -> str:
+    """Write the Richardson velocity estimate at shared nodes in drawing axes."""
+    import numpy as np
+
+    estimate = study.velocity_extrapolation
+    if estimate is None:
+        raise InputError("An extrapolated velocity VTS requires a grid study.")
+    last = estimate.medium_nodes - 1
+    root, piece = _extrapolated_vts_piece(
+        study,
+        estimate,
+        outline,
+        extent=f"0 {last} 0 {last} 0 0",
+        reynolds=reynolds,
+        labels={"velocity_recovery": "richardson_extrapolation"},
+        compressed=compressed,
+    )
+    field_name = "extrapolated_velocity_over_lid_speed"
+    data = SubElement(piece, "PointData", Vectors=field_name)
+    velocity = _vtk_velocity(outline, np.asarray(estimate.u), np.asarray(estimate.v))
+    _vtk_data_array(data, velocity, name=field_name, components=3, compressed=compressed)
+    coordinate = np.arange(last + 1, dtype=np.float64) * (outline.side_m / last)
+    _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
+    return tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def _extrapolated_vts_piece(
+    study: CavityGridStudy,
+    estimate: CavityPressureExtrapolation | CavityVelocityExtrapolation,
+    outline: CavityOutline,
+    *,
+    extent: str,
+    reynolds: float,
+    labels: dict[str, str],
+    compressed: bool,
+) -> tuple[Element, Element]:
     root = Element("VTKFile", type="StructuredGrid", version="0.1", byte_order="LittleEndian")
     if compressed:
         root.set("header_type", "UInt32")
         root.set("compressor", "vtkZLibDataCompressor")
-    last = estimate.medium_nodes - 2
-    extent = f"1 {last} 1 {last} 0 0"
     grid = SubElement(root, "StructuredGrid", WholeExtent=extent)
     metadata = SubElement(grid, "FieldData")
     medium, fine = study.levels[-2:]
@@ -615,8 +679,7 @@ def cavity_extrapolated_pressure_vts(
             "coordinate_units": "m",
             "solver_method": "steady-newton",
             "wall_closure": study.wall_closure,
-            "pressure_recovery": "richardson_extrapolation",
-            "relative_pressure_reference": estimate.reference,
+            **labels,
         },
         {
             "reynolds": reynolds,
@@ -631,16 +694,7 @@ def cavity_extrapolated_pressure_vts(
         outline,
         integer_scalars=("source_medium_nodes", "source_fine_nodes", "assumed_order"),
     )
-    piece = SubElement(grid, "Piece", Extent=extent)
-    field_name = "extrapolated_relative_pressure_over_density_lid_speed_squared"
-    data = SubElement(piece, "PointData", Scalars=field_name)
-    _vtk_data_array(
-        data, np.asarray(estimate.interior, dtype="<f8"), name=field_name, compressed=compressed
-    )
-    step = outline.side_m / (estimate.medium_nodes - 1)
-    coordinate = np.arange(1, last + 1, dtype=np.float64) * step
-    _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
-    return tostring(root, encoding="unicode", xml_declaration=True)
+    return root, SubElement(grid, "Piece", Extent=extent)
 
 
 def cavity_vtp(
@@ -894,6 +948,18 @@ def _vtk_structured_points(
     _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
 
 
+def _vtk_velocity(
+    outline: CavityOutline, u: NDArray[np.float64], v: NDArray[np.float64]
+) -> NDArray[np.float64]:
+    import numpy as np
+
+    cosine, sine = outline.direction_xy
+    velocity = np.zeros((*u.shape, 3), dtype="<f8")
+    velocity[..., 0] = cosine * u - sine * v
+    velocity[..., 1] = sine * u + cosine * v
+    return velocity
+
+
 def _cavity_vtk(
     result: CavityResult,
     outline: CavityOutline,
@@ -923,13 +989,10 @@ def _cavity_vtk(
     _vtk_field_data(grid, result, outline, pressure)
     piece = SubElement(grid, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
-    velocity = np.zeros((n * n, 3), dtype="<f8")
-    u, v = result.u.ravel(), result.v.ravel()
-    velocity[:, 0] = cosine * u - sine * v
-    velocity[:, 1] = sine * u + cosine * v
+    velocity = _vtk_velocity(outline, result.u, result.v)
     mask = np.ones((n, n), dtype=np.uint8)
     mask[np.ix_([0, n - 1], [0, n - 1])] = 0
-    fields = [
+    fields: list[tuple[str, NDArray[np.float64] | NDArray[np.uint8], str, int]] = [
         ("velocity_over_lid_speed", velocity, "Float64", 3),
         ("streamfunction_over_side_lid_speed", result.streamfunction, "Float64", 1),
         ("vorticity_times_side_over_lid_speed", result.vorticity, "Float64", 1),

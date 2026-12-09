@@ -232,6 +232,38 @@ The fine-grid study uses 15 samples on each centerline. RMS errors in units of
 
 The largest 257-node sample error across the two closures is `1.69e-3`.
 
+### Richardson velocity map
+
+With **Compare three grids** enabled, open **Extrapolated velocity** to view
+the estimate `f_fine + (f_fine − f_medium) / 3` for each velocity component at
+the nodes shared by those two grids. The denominator assumes second-order
+error and a grid-spacing ratio of two. The prescribed velocities on the
+four walls are included. The display reports the estimate's own centered
+interior divergence. The extrapolation is a post-processed estimate of
+velocity and can have nonzero discrete divergence on the medium grid.
+[NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
+
+At Re 1000, the program compares the estimate and the solved fine field at
+the same published interior stations that fall on the shared grid. It
+reflects the horizontal coordinate and reverses the horizontal velocity to
+match the benchmark's right-moving lid. On the 129/257 pair, all 15 stations
+on each centerline were available. The RMS errors are in lid-speed units.
+[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
+
+| Wall closure | Solved `u/U` | Extrapolated `u/U` | Solved `v/U` | Extrapolated `v/U` |
+|---|---:|---:|---:|---:|
+| Thom | 0.002966 | 0.000172 | 0.003340 | 0.000157 |
+| Jensen | 0.002494 | 0.000260 | 0.002791 | 0.000173 |
+
+**Extrapolated velocity (VTS)** writes these vectors in drawing axes at the
+explicit medium-grid points in meters. The export identifies both source
+grid sizes, their residuals and the assumed order. The browser downloads
+the result in losslessly compressed form.
+VTK 9.5.2 read all 16,641 points from the compressed 129/257 Thom estimate
+for a translated, rotated square. Its coordinates matched the shared
+solved VTS points exactly. The centered interior divergence infinity norm
+of the post-processed velocity was 3.12 for that case in `U/L` units.
+
 ### Richardson pressure map
 
 With pressure recovery and grid refinement enabled, the **Pressure map**
@@ -646,6 +678,11 @@ With both `include_pressure` and `include_grid_study`, set
 `include_extrapolated_vts` to return `extrapolated_vts`. Set
 `compress_extrapolated_vts` for inline zlib compression. The default export
 encoding is ASCII.
+With `include_grid_study`, `grid_study.velocity_extrapolation` contains the
+dimensionless `u` and `v` arrays on the shared grid, the interior divergence
+and the spectral comparison at Re 1000. Set `include_extrapolated_velocity_vts`
+to return `extrapolated_velocity_vts` and `compress_extrapolated_velocity_vts`
+for inline zlib compression.
 The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall
