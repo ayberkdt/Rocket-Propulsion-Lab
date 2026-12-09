@@ -520,6 +520,15 @@ use drawing axes.
   left, `3` lower right), local normalized position, signed streamfunction and
   whether a quadratic fit was used. At Re 1000 the file also carries the
   spectral source and normalized position error. [VTK PolyData format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#polydata)
+- **Wall conditions (VTP)** exports one line segment per boundary grid
+  interval. Use the cell array `boundary_id` to select the bottom (`1`),
+  right (`2`), moving lid (`3`) or left wall (`4`) in local cavity axes.
+  `wall_velocity_over_lid_speed` stores the prescribed wall velocity in
+  drawing axes on each segment. `field_point_id` maps each boundary point to
+  the corresponding zero-based point index in that result's VTI or VTS.
+  The four walls share the corner vertices, and the velocity belongs to
+  segments so adjacent walls can prescribe different velocities at a corner.
+  The dataset array `boundary_name_by_id` lists the four names in ID order.
 
 All three VTK formats store the solve context as dataset `FieldData`. This includes
 the Reynolds number, nodes per side, side length in meters, drawing rotation,
@@ -540,6 +549,10 @@ VTK version read three vertices at both Re 100 and 1000. Their coordinates
 agreed with the placement derived independently from each VTI and VTS field
 to within `3e-16 m`. The reader also recovered the vortex names and the
 Re 1000 reference tables and errors.
+VTK 9.5.2 also read the compressed wall exports for rotated 33- and 257-node
+cases. Their 128 and 1,024 boundary points matched the corresponding VTI
+and VTS coordinates exactly. The 257-node file occupied 18,715 bytes and
+preserved the four wall IDs and the moving-lid velocity vector.
 
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
@@ -612,6 +625,9 @@ string under `vts` and `compress_vts` for its zlib-compressed form. The flags
 may be used together. Set `include_vtp` for an ASCII PolyData string under
 `vtp` with the centers resolved for that result. The VTI and VTS formats
 default to ASCII.
+Set `include_boundary_vtp` for the wall-condition PolyData under `boundary_vtp`.
+Set `compress_boundary_vtp` for inline zlib compression. The workbench uses
+the compressed wall export.
 Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
 gradient fit RMS. At Re 1000, `pressure.spectral_comparison` includes the DOI,

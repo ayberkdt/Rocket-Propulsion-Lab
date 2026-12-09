@@ -419,7 +419,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
-    assert.deepEqual(solved.slice(2), [33, 5, 390]);
+    assert.deepEqual(solved.slice(2), [33, 6, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "400";
@@ -440,6 +440,15 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
           return { filename, type: blob.type, contents };
         }
         const xml = new DOMParser().parseFromString(contents, "application/xml");
+        if (extension === "boundary_vtp") {
+          return {
+            filename,
+            type: xml.documentElement.getAttribute("type"),
+            compressor: xml.documentElement.getAttribute("compressor"),
+            lines: Number(xml.querySelector("Piece").getAttribute("NumberOfLines")),
+            vectors: xml.querySelector("CellData").getAttribute("Vectors"),
+          };
+        }
         if (extension === "vtp") {
           const numbers = (name) => xml.querySelector(`DataArray[Name="${name}"]`).textContent.trim().split(/\s+/).map(Number);
           return {
@@ -488,6 +497,10 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.deepEqual(await inspectDownload("vti"), {
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
+    });
+    assert.deepEqual(await inspectDownload("boundary_vtp"), {
+      filename: "square-cavity-boundaries.vtp", type: "PolyData",
+      compressor: "vtkZLibDataCompressor", lines: 128, vectors: "wall_velocity_over_lid_speed",
     });
     const vortices = await inspectDownload("vtp");
     assert.equal(vortices.filename, "square-cavity-vortices.vtp");

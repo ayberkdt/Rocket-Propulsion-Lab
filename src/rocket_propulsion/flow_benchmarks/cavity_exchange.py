@@ -704,6 +704,70 @@ def cavity_vtp(
     return tostring(root, encoding="unicode", xml_declaration=True)
 
 
+def cavity_boundary_vtp(
+    result: CavityResult, outline: CavityOutline, *, compressed: bool = False
+) -> str:
+    """Write one line per boundary grid interval, with the prescribed wall velocity."""
+    import numpy as np
+
+    n = result.case.nodes
+    spans = n - 1
+    along = np.arange(spans, dtype=np.int32)
+    # Follow the perimeter counterclockwise and store each corner once.
+    field_ids = np.concatenate((along, along * n + spans, n * n - 1 - along, (spans - along) * n))
+    count = len(field_ids)
+    point_ids = np.arange(count, dtype=np.int32)
+    connectivity = np.column_stack((point_ids, np.roll(point_ids, -1)))
+    offsets = 2 * (point_ids + 1)
+    row, column = np.divmod(field_ids, n)
+    step = outline.side_m / spans
+    points = _vtk_drawing_points(outline, column * step, row * step)
+
+    names = ["bottom", "right", "moving_lid", "left"]
+    boundary_ids = np.repeat(np.arange(1, len(names) + 1, dtype=np.uint8), spans)
+    velocity = np.zeros((count, 3), dtype=np.float64)
+    velocity[boundary_ids == 3, :2] = outline.direction_xy
+
+    root = Element("VTKFile", type="PolyData", version="0.1", byte_order="LittleEndian")
+    if compressed:
+        root.set("header_type", "UInt32")
+        root.set("compressor", "vtkZLibDataCompressor")
+    grid = SubElement(root, "PolyData")
+    metadata = _vtk_field_data(grid, result, outline, pressure=None)
+    _vtk_string_array(metadata, "boundary_name_by_id", names)
+    piece = SubElement(
+        grid,
+        "Piece",
+        NumberOfPoints=str(count),
+        NumberOfVerts="0",
+        NumberOfLines=str(count),
+        NumberOfStrips="0",
+        NumberOfPolys="0",
+    )
+    point_data = SubElement(piece, "PointData")
+    _vtk_data_array(
+        point_data, field_ids, name="field_point_id", vtk_type="Int32", compressed=compressed
+    )
+    cell_data = SubElement(
+        piece, "CellData", Scalars="boundary_id", Vectors="wall_velocity_over_lid_speed"
+    )
+    _vtk_data_array(
+        cell_data, boundary_ids, name="boundary_id", vtk_type="UInt8", compressed=compressed
+    )
+    _vtk_data_array(
+        cell_data,
+        velocity,
+        name="wall_velocity_over_lid_speed",
+        components=3,
+        compressed=compressed,
+    )
+    _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
+    lines = SubElement(piece, "Lines")
+    for name, values in (("connectivity", connectivity), ("offsets", offsets)):
+        _vtk_data_array(lines, values, name=name, vtk_type="Int32", compressed=compressed)
+    return tostring(root, encoding="unicode", xml_declaration=True)
+
+
 def _vtk_string_array(parent: Element, name: str, labels: list[str]) -> None:
     array = SubElement(
         parent, "Array", type="String", Name=name, NumberOfTuples=str(len(labels)), format="ascii"
@@ -715,7 +779,7 @@ def _vtk_string_array(parent: Element, name: str, labels: list[str]) -> None:
 
 def _vtk_data_array(
     parent: Element,
-    field: NDArray[np.float64] | NDArray[np.uint8],
+    field: NDArray[np.float64] | NDArray[np.uint8] | NDArray[np.int32],
     *,
     name: str | None = None,
     vtk_type: str = "Float64",
@@ -729,7 +793,7 @@ def _vtk_data_array(
     if components > 1:
         element.set("NumberOfComponents", str(components))
     if compressed:
-        dtype = "u1" if vtk_type == "UInt8" else "<f8"
+        dtype = {"UInt8": "u1", "Int32": "<i4", "Float64": "<f8"}[vtk_type]
         element.text = _vtk_zlib(field.astype(dtype, copy=False).tobytes())
     else:
         element.text = " ".join(format(value, ".17g") for value in field.flat)
@@ -810,17 +874,23 @@ def _write_vtk_metadata(
     )
 
 
-def _vtk_structured_points(
-    piece: Element, outline: CavityOutline, coordinate: NDArray[np.float64], *, compressed: bool
-) -> None:
+def _vtk_drawing_points(
+    outline: CavityOutline, local_x: NDArray[np.float64], local_y: NDArray[np.float64]
+) -> NDArray[np.float64]:
     import numpy as np
 
     x, y = outline.grid_origin_m
     cosine, sine = outline.direction_xy
-    local_x, local_y = coordinate[None, :], coordinate[:, None]
-    points = np.zeros((len(coordinate), len(coordinate), 3), dtype="<f8")
+    points = np.zeros((*np.broadcast_shapes(local_x.shape, local_y.shape), 3), dtype="<f8")
     points[..., 0] = x + (cosine * local_x - sine * local_y)
     points[..., 1] = y + (sine * local_x + cosine * local_y)
+    return points
+
+
+def _vtk_structured_points(
+    piece: Element, outline: CavityOutline, coordinate: NDArray[np.float64], *, compressed: bool
+) -> None:
+    points = _vtk_drawing_points(outline, coordinate[None, :], coordinate[:, None])
     _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
 
 

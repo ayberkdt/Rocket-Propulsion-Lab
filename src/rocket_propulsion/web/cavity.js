@@ -299,6 +299,8 @@ form.addEventListener("submit", async (event) => {
       include_step_face: true,
       include_field: true,
       include_vtp: true,
+      include_boundary_vtp: true,
+      compress_boundary_vtp: true,
       [`include_${fieldFormat}`]: true,
       [`compress_${fieldFormat}`]: true,
       include_pressure: includePressure,
@@ -350,12 +352,14 @@ const downloadTypes = new Map([
   ["step_face", "model/step"],
   ["vti", "application/xml"],
   ["vtp", "application/xml"],
+  ["boundary_vtp", "application/xml"],
   ["vts", "application/xml"],
   ["extrapolated_vts", "application/xml"],
 ]);
 const downloadNames = {
   step_face: "square-cavity-surface.step",
   vtp: "square-cavity-vortices.vtp",
+  boundary_vtp: "square-cavity-boundaries.vtp",
   extrapolated_vts: "square-cavity-extrapolated-pressure.vts",
 };
 

@@ -3032,6 +3032,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "include_extrapolated_vts",
         "compress_extrapolated_vts",
         "include_vtp",
+        "include_boundary_vtp",
+        "compress_boundary_vtp",
         "include_pressure",
         "include_grid_study",
         "method",
@@ -3048,6 +3050,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         raise InputError("Wall closure must be thom or jensen.", field="wall_closure")
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
+        cavity_boundary_vtp,
         cavity_dxf,
         cavity_extrapolated_pressure_vts,
         cavity_step,
@@ -3083,6 +3086,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     include_vts = _boolean(payload, "include_vts", default=False)
     compress_vts = _boolean(payload, "compress_vts", default=False)
     include_vtp = _boolean(payload, "include_vtp", default=False)
+    include_boundary_vtp = _boolean(payload, "include_boundary_vtp", default=False)
+    compress_boundary_vtp = _boolean(payload, "compress_boundary_vtp", default=False)
     include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     include_extrapolated_vts = _boolean(payload, "include_extrapolated_vts", default=False)
@@ -3165,6 +3170,10 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
     if include_vtp:
         data["vtp"] = cavity_vtp(result, outline, vortices)
+    if include_boundary_vtp:
+        data["boundary_vtp"] = cavity_boundary_vtp(
+            result, outline, compressed=compress_boundary_vtp
+        )
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 

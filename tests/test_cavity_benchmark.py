@@ -776,6 +776,74 @@ class CavityVerificationTests(unittest.TestCase):
             self.assertEqual(list(map(int, array.text.split())), list(expected))
         self.assertNotIn("spectral_position_error_over_side", arrays)
 
+    def test_wall_boundary_vtp_aligns_all_four_walls_with_the_rotated_field(self):
+        import numpy as np
+
+        request = {
+            "nodes": 33,
+            "dxf": _square_drawing(ROTATED_SQUARE_MM),
+            "include_boundary_vtp": True,
+            "include_vts": True,
+        }
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity.solve_cavity", return_value=self.coarse
+        ):
+            data = dispatch_calculation(ROUTE, request)
+            compressed = dispatch_calculation(ROUTE, {**request, "compress_boundary_vtp": True})
+        n = data["case"]["nodes"]
+        count = 4 * (n - 1)
+        boundary = ElementTree.fromstring(data["boundary_vtp"])
+        grid = boundary.find("PolyData")
+        piece = grid.find("Piece")
+        self.assertEqual(piece.attrib["NumberOfPoints"], str(count))
+        self.assertEqual(piece.attrib["NumberOfLines"], str(count))
+
+        def array(path, dtype=float):
+            return np.fromstring(piece.findtext(path), sep=" ", dtype=dtype)
+
+        field_ids = array("PointData/DataArray[@Name='field_point_id']", np.int32)
+        field = ElementTree.fromstring(data["vts"]).findtext(
+            "StructuredGrid/Piece/Points/DataArray"
+        )
+        field_points = np.fromstring(field, sep=" ").reshape(-1, 3)
+        np.testing.assert_array_equal(
+            array("Points/DataArray").reshape(-1, 3), field_points[field_ids]
+        )
+        self.assertEqual(len(set(field_ids)), count)
+        line_ids = array("Lines/DataArray[@Name='connectivity']", int).reshape(-1, 2)
+        np.testing.assert_array_equal(line_ids[:, 0], line_ids[np.arange(count) - 1, 1])
+        np.testing.assert_array_equal(
+            array("Lines/DataArray[@Name='offsets']", int), 2 * np.arange(1, count + 1)
+        )
+        rows, columns = np.divmod(field_ids[line_ids], n)
+        np.testing.assert_array_equal(np.abs(np.diff(rows)) + np.abs(np.diff(columns)), 1)
+
+        ids = array("CellData/DataArray[@Name='boundary_id']", int)
+        for wall_id, index, edge_value in (
+            (1, rows, 0),
+            (2, columns, n - 1),
+            (3, rows, n - 1),
+            (4, columns, 0),
+        ):
+            self.assertEqual(np.count_nonzero(ids == wall_id), n - 1)
+            np.testing.assert_array_equal(index[ids == wall_id], edge_value)
+        velocity = array("CellData/DataArray[@Name='wall_velocity_over_lid_speed']").reshape(-1, 3)
+        np.testing.assert_array_equal(velocity[ids != 3], 0.0)
+        np.testing.assert_allclose(
+            velocity[ids == 3], np.tile((0.8, 0.6, 0), (n - 1, 1)), atol=1e-15
+        )
+        names = grid.findtext("FieldData/Array[@Name='boundary_name_by_id']")
+        self.assertEqual(bytes(map(int, names.split())), b"bottom\0right\0moving_lid\0left\0")
+
+        binary = ElementTree.fromstring(compressed["boundary_vtp"])
+        self.assertEqual(binary.attrib["compressor"], "vtkZLibDataCompressor")
+        payload = binary.find(".//PointData/DataArray[@Name='field_point_id']")
+        self.assertEqual(payload.attrib["type"], "Int32")
+        (blocks, _, raw_size, compressed_size) = unpack("<4I", b64decode(payload.text[:24]))
+        raw = b64decode(payload.text[24:])
+        self.assertEqual((blocks, raw_size, compressed_size), (1, field_ids.nbytes, len(raw)))
+        self.assertEqual(decompress(raw), field_ids.astype("<i4").tobytes())
+
     def test_compressed_vti_preserves_all_field_values_and_coordinates(self):
         import numpy as np
 
@@ -856,6 +924,7 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertNotIn("vts", result)
         self.assertNotIn("extrapolated_vts", result)
+        self.assertNotIn("boundary_vtp", result)
         self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
