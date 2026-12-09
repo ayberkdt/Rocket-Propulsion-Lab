@@ -1746,6 +1746,46 @@ class SteadyCavityTests(unittest.TestCase):
                 )
                 factorize.assert_called_once()
 
+    def test_krylov_trial_reuses_factor_or_refactorizes_the_current_jacobian(self):
+        import numpy as np
+        from scipy import sparse
+        from scipy.sparse import linalg
+
+        from rocket_propulsion.flow_benchmarks import cavity_steady
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+
+        case = CavityCase(nodes=129, tolerance=1e-5, max_steps=20)
+        psi = np.zeros((1, 1))
+        jacobian = sparse.eye(1, format="csc")
+        for accepted in (True, False):
+            with (
+                self.subTest(accepted=accepted),
+                patch.object(linalg, "splu") as factorize,
+                patch.object(linalg, "gmres", return_value=(np.array([0.4]), 1)) as gmres,
+                patch.object(cavity_steady, "_SteadyCavity") as build_system,
+            ):
+                system = build_system.return_value
+                system.jacobian.return_value = jacobian
+                values = (
+                    (4.0, 0.2, 0.15, 0.2, 1e-6)
+                    if accepted
+                    else (4.0, 0.2, 0.15, 0.2, 0.3, 0.2, 1e-6)
+                )
+                system.residual.side_effect = [
+                    (np.full_like(psi, value), psi, psi) for value in values
+                ]
+                factorize.return_value.solve.side_effect = np.copy
+
+                result = cavity_steady._solve_grid(case, psi, sparse, linalg)
+
+                self.assertIs(result, system.operator.result.return_value)
+                gmres.assert_called_once()
+                self.assertEqual(factorize.call_count, 1 if accepted else 2)
+                self.assertEqual(system.jacobian.call_count, 2)
+                system.operator.result.assert_called_once_with(
+                    case, 2, 0, None, 1e-6, method="steady-newton"
+                )
+
     def test_257_tight_tolerance_matches_residual_of_returned_fields(self):
         import numpy as np
 

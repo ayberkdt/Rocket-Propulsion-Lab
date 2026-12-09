@@ -24,6 +24,7 @@ from .cavity import (
 
 _CONTINUATION_START_REYNOLDS = 400.0
 _CONTINUATION_MAX_REYNOLDS_INCREMENT = 200.0
+_KRYLOV_MIN_REMAINING_UPDATES = 8
 
 
 class _SteadyCavity:
@@ -134,17 +135,15 @@ def _solve_grid(
             )
 
         merit = float(np.linalg.norm(residual))
-        check_corrected_residual = case.nodes == GRID_NODES[-1] and maximum <= 1e-7
+        check_corrected_residual = case.nodes == GRID_NODES[-1] and maximum <= 2e-7
+        jacobian = None
         # Reuse the factor if the step converges or gives a strong decrease.
         if factor is not None and steps + 1 < case.max_steps:
             correction = factor.solve(-residual.ravel()).reshape(psi.shape)
             candidate = psi + correction
             if np.isfinite(candidate).all():
                 candidate_residual, candidate_u, candidate_v = system.residual(candidate)
-                if (
-                    float(np.linalg.norm(candidate_residual)) <= 0.25 * merit
-                    or float(np.max(np.abs(candidate_residual))) <= case.tolerance
-                ):
+                if _accept_reused_step(candidate_residual, merit, case.tolerance):
                     psi = candidate
                     residual, u, v = candidate_residual, candidate_u, candidate_v
                     continue
@@ -165,12 +164,31 @@ def _solve_grid(
                 # Restore the current state before assembling its exact Jacobian.
                 residual, u, v = system.residual(psi)
 
-        factor = None
         try:
+            if (
+                factor is not None
+                and not check_corrected_residual
+                and case.max_steps - steps >= _KRYLOV_MIN_REMAINING_UPDATES
+            ):
+                jacobian = system.jacobian(u, v)
+                refined = _krylov_correction(linear, jacobian, -residual.ravel(), factor)
+                if refined is not None:
+                    candidate = psi + refined.reshape(psi.shape)
+                    if np.isfinite(candidate).all():
+                        candidate_residual, candidate_u, candidate_v = system.residual(candidate)
+                        if _accept_reused_step(candidate_residual, merit, case.tolerance):
+                            psi = candidate
+                            residual, u, v = candidate_residual, candidate_u, candidate_v
+                            continue
+                        residual, u, v = system.residual(psi)
+
+            factor = None
             # The centered stencil has a nearly symmetric sparsity pattern.
             # Ordering A.T + A reduces fill in the cavity's LU factors.
             if reuse_factorization:
-                factor = linear.splu(system.jacobian(u, v), permc_spec="MMD_AT_PLUS_A")
+                if jacobian is None:
+                    jacobian = system.jacobian(u, v)
+                factor = linear.splu(jacobian, permc_spec="MMD_AT_PLUS_A")
                 correction = factor.solve(-residual.ravel())
             else:
                 correction = linear.spsolve(
@@ -209,6 +227,29 @@ def _solve_grid(
         else:
             raise ConvergenceError("Steady cavity line search stalled.", details=details)
     raise AssertionError("Steady cavity iteration budget invariant was violated.")
+
+
+def _accept_reused_step(residual: FloatGrid, merit: float, tolerance: float) -> bool:
+    return (
+        float(np.linalg.norm(residual)) <= 0.25 * merit
+        or float(np.max(np.abs(residual))) <= tolerance
+    )
+
+
+def _krylov_correction(
+    linear: ModuleType, jacobian: Any, rhs: FloatGrid, factor: Any
+) -> FloatGrid | None:
+    # Solve (J P⁻¹)y = rhs, then recover the correction P⁻¹y. Right
+    # preconditioning lets GMRES minimize the current linear residual.
+    try:
+        preconditioned = linear.LinearOperator(
+            jacobian.shape, matvec=lambda vector: jacobian @ factor.solve(vector), dtype=np.float64
+        )
+        basis, _ = linear.gmres(preconditioned, rhs, rtol=0.05, restart=8, maxiter=1)
+        # A partial linear solve can still pass the nonlinear acceptance check.
+        return cast(FloatGrid, factor.solve(basis))
+    except (RuntimeError, ValueError):
+        return None
 
 
 def _interpolate_streamfunction(field: FloatGrid, nodes: int) -> FloatGrid:

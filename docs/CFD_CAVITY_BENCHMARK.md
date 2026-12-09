@@ -405,6 +405,24 @@ was below `7e-13`. The change in the sampled normalized pressure difference
 was below `1e-15`. A separate 257-node Re 100 Thom solve requested `1e-8`
 and stalled near `1.5e-8` before the refinement below.
 
+### GMRES with a reused factorization
+
+If a direct reused correction fails the acceptance check, the solver can
+apply one cycle of at most eight GMRES iterations to the current analytic
+Jacobian. The existing LU factors form the right preconditioner. GMRES
+targets a relative linear residual of `0.05`. The same nonlinear residual
+check decides whether to accept the trial, including when GMRES reaches its
+iteration limit. A rejected trial uses a fresh LU factorization of the
+already assembled Jacobian. The solver keeps the direct path for the
+fine-grid roundoff check and when fewer than eight updates remain.
+[SciPy GMRES documentation](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.gmres.html)
+
+At Re 1000 with 257 nodes per side, both wall closures used one fine-grid
+factorization instead of two at a residual limit of `1e-8` and a budget of
+50 updates. The maximum difference in an output velocity component was
+`1.99e-13` in lid-speed units. The 28-update Thom and 27-update Jensen
+budgets also reached the requested tolerance.
+
 ### Fine-grid residual refinement
 
 On the 257-node grid, rounding a small Newton increment when it is added to
@@ -414,6 +432,13 @@ applies the linear vorticity stencil separately to the current streamfunction
 and the Newton increment. The increment uses homogeneous wall forcing. This
 preserves the small vorticity update through the first Laplacian.
 [Finite-difference roundoff](https://fncbook.github.io/v1.0/localapprox/fd-converge.html#roundoff-error)
+
+On the finest grid this check is available when the current maximum residual
+is at most `2e-7`. At Re 100 with Thom and a `1e-8` tolerance, using it at
+that threshold saved one of two fine-grid LU factorizations. Across three
+interleaved runs, the median full solve time was `2.27 s` versus `4.57 s`
+at `0a9dd8d`. The maximum velocity difference was `4.56e-15` in lid-speed
+units.
 
 The solver recomputes the transport residual from the updated vorticity and
 velocity derived from the rounded streamfunction. It accepts this refinement
