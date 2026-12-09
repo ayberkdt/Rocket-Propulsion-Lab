@@ -21,6 +21,10 @@
       endpoint: "/api/v1/water-pressure-enthalpy",
       fields: ["pressure_pa", "specific_enthalpy_j_kg"],
     },
+    pressure_entropy: {
+      endpoint: "/api/v1/water-pressure-entropy",
+      fields: ["pressure_pa", "specific_entropy_j_kg_k"],
+    },
   };
 
   function scoped(moduleName, values) {

@@ -22,6 +22,7 @@ NUMBER_FIELDS = MappingProxyType(
             {"specific_volume_m3_kg", "specific_internal_energy_j_kg"}
         ),
         "/api/v1/water-pressure-enthalpy": frozenset({"pressure_pa", "specific_enthalpy_j_kg"}),
+        "/api/v1/water-pressure-entropy": frozenset({"pressure_pa", "specific_entropy_j_kg_k"}),
         "/api/v1/airfoil": frozenset({"angle_of_attack_deg", "panels_per_surface"}),
         "/api/v1/burn/export/sidera": frozenset({"t_start_s"}),
         "/api/v1/burn/report": frozenset(),
@@ -648,6 +649,7 @@ EXACT_INTEGER_FIELDS = MappingProxyType(
         "/api/v1/water-equilibrium": frozenset(),
         "/api/v1/water-volume-energy": frozenset(),
         "/api/v1/water-pressure-enthalpy": frozenset(),
+        "/api/v1/water-pressure-entropy": frozenset(),
         "/api/v1/airfoil": frozenset(),
         "/api/v1/burn/export/sidera": frozenset(),
         "/api/v1/burn/report": frozenset(),

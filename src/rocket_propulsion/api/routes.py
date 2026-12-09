@@ -3282,11 +3282,30 @@ def calculate_water_pressure_enthalpy_route(payload: dict[str, Any]) -> dict[str
     return _water_fluid_response(state)
 
 
+def calculate_water_pressure_entropy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from pressure and entropy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        water_state_from_pressure_entropy,
+    )
+
+    unknown = sorted(payload.keys() - {"pressure_pa", "specific_entropy_j_kg_k"})
+    if unknown:
+        raise InputError(
+            f"Unsupported water pressure–entropy field: {unknown[0]}.", field=unknown[0]
+        )
+    state = water_state_from_pressure_entropy(
+        pressure_pa=_number(payload, "pressure_pa"),
+        specific_entropy_j_kg_k=_number(payload, "specific_entropy_j_kg_k"),
+    )
+    return _water_fluid_response(state)
+
+
 ROUTES = {
     "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
     "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
     "/api/v1/water-volume-energy": calculate_water_volume_energy_route,
     "/api/v1/water-pressure-enthalpy": calculate_water_pressure_enthalpy_route,
+    "/api/v1/water-pressure-entropy": calculate_water_pressure_entropy_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3335,6 +3354,21 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-pressure-entropy": ModelMetadata(
+        model="IAPWS-95 ordinary-water pressure–entropy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed pressure and specific entropy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_entropy_j_kg_k": "J/(kg·K)"},
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
     "/api/v1/water-pressure-enthalpy": ModelMetadata(
         model="IAPWS-95 ordinary-water pressure–enthalpy state",
         version="1.0",
