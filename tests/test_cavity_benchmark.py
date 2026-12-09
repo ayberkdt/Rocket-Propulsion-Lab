@@ -1693,6 +1693,34 @@ class SteadyCavityTests(unittest.TestCase):
                     product, ((plus - minus) / 2).ravel(), rtol=2e-11, atol=1e-8
                 )
 
+    def test_matrix_free_linearization_matches_sparse_product_without_mutating_state(self):
+        import numpy as np
+        from scipy import sparse
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_steady import _SteadyCavity
+
+        rng = np.random.default_rng(84)
+        for nodes in (129, 257):
+            for closure in ("thom", "jensen"):
+                with self.subTest(nodes=nodes, closure=closure):
+                    case = CavityCase(nodes=nodes, reynolds=1000, wall_closure=closure)
+                    system = _SteadyCavity(case, sparse)
+                    psi = rng.normal(scale=0.02, size=(nodes - 2, nodes - 2))
+                    _, u, v = system.residual(psi)
+                    omega = system.operator.omega.copy()
+                    jacobian = system.jacobian(u, v)
+                    matvec = system.jacobian_matvec(u, v)
+                    for _ in range(2):
+                        vector = rng.normal(size=psi.size)
+                        expected = jacobian @ vector
+                        actual = matvec(vector)
+                        self.assertLessEqual(
+                            np.max(np.abs(actual - expected)), 2e-15 * np.max(np.abs(expected))
+                        )
+                    np.testing.assert_array_equal(system.operator.omega, omega)
+                    np.testing.assert_array_equal(system.operator.psi[1:-1, 1:-1], psi)
+
     def test_fine_grid_converges_at_both_reynolds_limits(self):
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
@@ -1746,7 +1774,7 @@ class SteadyCavityTests(unittest.TestCase):
                 )
                 factorize.assert_called_once()
 
-    def test_krylov_trial_reuses_factor_or_refactorizes_the_current_jacobian(self):
+    def test_krylov_trial_assembles_a_jacobian_only_when_a_fresh_factor_is_needed(self):
         import numpy as np
         from scipy import sparse
         from scipy.sparse import linalg
@@ -1781,7 +1809,8 @@ class SteadyCavityTests(unittest.TestCase):
                 self.assertIs(result, system.operator.result.return_value)
                 gmres.assert_called_once()
                 self.assertEqual(factorize.call_count, 1 if accepted else 2)
-                self.assertEqual(system.jacobian.call_count, 2)
+                system.jacobian_matvec.assert_called_once()
+                self.assertEqual(system.jacobian.call_count, 1 if accepted else 2)
                 system.operator.result.assert_called_once_with(
                     case, 2, 0, None, 1e-6, method="steady-newton"
                 )

@@ -409,13 +409,29 @@ and stalled near `1.5e-8` before the refinement below.
 
 If a direct reused correction fails the acceptance check, the solver can
 apply one cycle of at most eight GMRES iterations to the current analytic
-Jacobian. The existing LU factors form the right preconditioner. GMRES
+Jacobian. It applies the Jacobian to each vector by differentiating the local
+vorticity transport stencil, including the selected wall closure. The prescribed
+lid speed is constant, so the perturbation uses zero lid forcing. The existing
+LU factors form the right preconditioner. GMRES
 targets a relative linear residual of `0.05`. The same nonlinear residual
 check decides whether to accept the trial, including when GMRES reaches its
-iteration limit. A rejected trial uses a fresh LU factorization of the
-already assembled Jacobian. The solver keeps the direct path for the
+iteration limit. It only assembles the sparse Jacobian when it needs a fresh
+LU factorization. The solver keeps the direct path for the
 fine-grid roundoff check and when fewer than eight updates remain.
 [SciPy GMRES documentation](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.gmres.html)
+· [SciPy matrix-free linear operator](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.LinearOperator.html)
+
+With a residual limit of `1e-8` and 50 updates, the matrix-free GMRES
+path assembled fewer Jacobians on the requested grid at Re 1000. Against
+`76aa24a`, both solvers converged in the same number of updates for each
+case. The maximum difference was `8.0e-15` for either velocity component
+and `8.7e-16` for relative pressure in benchmark units.
+
+| Nodes per side | Wall vorticity | Previous assemblies | Assemblies with matrix-free GMRES |
+|---:|:---|---:|---:|
+| 129 | Jensen | 11 | 1 |
+| 257 | Thom | 6 | 1 |
+| 257 | Jensen | 6 | 1 |
 
 At Re 1000 with 257 nodes per side, both wall closures used one fine-grid
 factorization instead of two at a residual limit of `1e-8` and a budget of

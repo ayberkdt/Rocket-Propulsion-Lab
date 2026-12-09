@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 from importlib import import_module
 from math import ceil, isfinite
@@ -29,6 +30,7 @@ _KRYLOV_MIN_REMAINING_UPDATES = 8
 
 class _SteadyCavity:
     def __init__(self, case: CavityCase, sparse: ModuleType) -> None:
+        self.case = case
         self.operator = _CavityOperator(case)
         self._sparse = sparse
         n = case.nodes - 2
@@ -102,6 +104,24 @@ class _SteadyCavity:
         )
         return (self.diffusion - dy + dx - omega_dx - omega_dy).tocsc()
 
+    def jacobian_matvec(self, u: FloatGrid, v: FloatGrid) -> Callable[[FloatGrid], FloatGrid]:
+        state = self.operator
+        omega_x, omega_y = state.differences(state.omega)
+        # A separate stencil workspace lets Krylov trials leave the current state intact.
+        increment = _CavityOperator(self.case)
+
+        def matvec(vector: FloatGrid) -> FloatGrid:
+            increment.psi[1:-1, 1:-1] = vector.reshape(u.shape)
+            increment.update_vorticity(-increment.laplacian(increment.psi), 0.0)
+            du, dv = increment.velocity()
+            domega_x, domega_y = increment.differences(increment.omega)
+            # Differentiate both factors of each velocity–vorticity product.
+            result = increment.laplacian(increment.omega) / increment.reynolds
+            result -= du * omega_x + dv * omega_y + u * domega_x + v * domega_y
+            return result.ravel()
+
+        return matvec
+
 
 def _solve_grid(
     case: CavityCase,
@@ -136,7 +156,6 @@ def _solve_grid(
 
         merit = float(np.linalg.norm(residual))
         check_corrected_residual = case.nodes == GRID_NODES[-1] and maximum <= 2e-7
-        jacobian = None
         # Reuse the factor if the step converges or gives a strong decrease.
         if factor is not None and steps + 1 < case.max_steps:
             correction = factor.solve(-residual.ravel()).reshape(psi.shape)
@@ -170,8 +189,9 @@ def _solve_grid(
                 and not check_corrected_residual
                 and case.max_steps - steps >= _KRYLOV_MIN_REMAINING_UPDATES
             ):
-                jacobian = system.jacobian(u, v)
-                refined = _krylov_correction(linear, jacobian, -residual.ravel(), factor)
+                refined = _krylov_correction(
+                    linear, system.jacobian_matvec(u, v), -residual.ravel(), factor
+                )
                 if refined is not None:
                     candidate = psi + refined.reshape(psi.shape)
                     if np.isfinite(candidate).all():
@@ -186,9 +206,7 @@ def _solve_grid(
             # The centered stencil has a nearly symmetric sparsity pattern.
             # Ordering A.T + A reduces fill in the cavity's LU factors.
             if reuse_factorization:
-                if jacobian is None:
-                    jacobian = system.jacobian(u, v)
-                factor = linear.splu(jacobian, permc_spec="MMD_AT_PLUS_A")
+                factor = linear.splu(system.jacobian(u, v), permc_spec="MMD_AT_PLUS_A")
                 correction = factor.solve(-residual.ravel())
             else:
                 correction = linear.spsolve(
@@ -237,13 +255,15 @@ def _accept_reused_step(residual: FloatGrid, merit: float, tolerance: float) -> 
 
 
 def _krylov_correction(
-    linear: ModuleType, jacobian: Any, rhs: FloatGrid, factor: Any
+    linear: ModuleType, matvec: Callable[[FloatGrid], FloatGrid], rhs: FloatGrid, factor: Any
 ) -> FloatGrid | None:
     # Solve (J P⁻¹)y = rhs, then recover the correction P⁻¹y. Right
     # preconditioning lets GMRES minimize the current linear residual.
     try:
         preconditioned = linear.LinearOperator(
-            jacobian.shape, matvec=lambda vector: jacobian @ factor.solve(vector), dtype=np.float64
+            (rhs.size, rhs.size),
+            matvec=lambda vector: matvec(factor.solve(vector)),
+            dtype=np.float64,
         )
         basis, _ = linear.gmres(preconditioned, rhs, rtol=0.05, restart=8, maxiter=1)
         # A partial linear solve can still pass the nonlinear acceptance check.
