@@ -729,6 +729,90 @@ class CavityVerificationTests(unittest.TestCase):
         for actual, expected in zip(velocity[middle_of_lid : middle_of_lid + 3], (0.8, 0.6, 0)):
             self.assertAlmostEqual(actual, expected)
 
+    @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
+    def test_gmsh_export_matches_the_rotated_field_and_names_each_boundary(self):
+        import numpy as np
+
+        data = dispatch_calculation(
+            ROUTE,
+            {
+                "nodes": 33,
+                "dxf": _square_drawing(ROTATED_SQUARE_MM),
+                "include_msh": True,
+                "include_vts": True,
+                "include_pressure": True,
+            },
+        )
+        msh = data["msh"]
+        self.assertTrue(msh.startswith("$MeshFormat\n4.1 0 8\n$EndMeshFormat\n"))
+
+        def sections(name):
+            return re.findall(
+                rf"^\${name}\n(.*?)^\$End{name}\n", msh, flags=re.MULTILINE | re.DOTALL
+            )
+
+        self.assertEqual(sections("Comments"), ["coordinate_unit m\n"])
+        self.assertEqual(
+            sections("PhysicalNames")[0].splitlines(),
+            ["5", '1 1 "bottom"', '1 2 "right"', '1 3 "moving_lid"', '1 4 "left"', '2 5 "cavity"'],
+        )
+        node_lines = iter(sections("Nodes")[0].splitlines())
+        self.assertEqual(next(node_lines), "9 1089 1 1089")
+        nodes = {}
+        entities = []
+        for _ in range(9):
+            dimension, entity, parametric, count = map(int, next(node_lines).split())
+            self.assertEqual(parametric, 0)
+            entities.append((dimension, entity, count))
+            tags = [int(next(node_lines)) for _ in range(count)]
+            for tag in tags:
+                nodes[tag] = tuple(map(float, next(node_lines).split()))
+        self.assertEqual(
+            entities,
+            [(0, tag, 1) for tag in range(1, 5)]
+            + [(1, tag, 31) for tag in range(1, 5)]
+            + [(2, 1, 961)],
+        )
+        self.assertEqual(sorted(nodes), list(range(1, 1090)))
+        vts = ElementTree.fromstring(data["vts"])
+        expected_points = np.fromstring(vts.findtext(".//Points/DataArray"), sep=" ").reshape(-1, 3)
+        np.testing.assert_array_equal([nodes[tag] for tag in sorted(nodes)], expected_points)
+
+        element_lines = iter(sections("Elements")[0].splitlines())
+        self.assertEqual(next(element_lines), "5 1152 1 1152")
+        for tag, (start, end, stride) in enumerate(
+            ((1, 33, 1), (33, 1089, 33), (1089, 1057, -1), (1057, 1, -33)), start=1
+        ):
+            self.assertEqual(next(element_lines), f"1 {tag} 1 32")
+            segments = [tuple(map(int, next(element_lines).split()))[1:] for _ in range(32)]
+            self.assertEqual(
+                segments, [(first, first + stride) for first in range(start, end, stride)]
+            )
+        self.assertEqual(next(element_lines), "2 1 3 1024")
+        quads = [tuple(map(int, line.split()))[1:] for line in element_lines]
+        self.assertEqual(len(quads), 1024)
+        self.assertEqual(quads[0], (1, 2, 35, 34))
+        self.assertEqual(quads[-1], (1055, 1056, 1089, 1088))
+
+        names = set()
+        for section in sections("NodeData"):
+            header, *samples = section.splitlines()
+            self.assertEqual(header, "1")
+            name = samples[0].strip('"')
+            names.add(name)
+            self.assertEqual(samples[1:5], ["1", "0", "3", "0"])
+            components = int(samples[5])
+            self.assertEqual(samples[6], "1089")
+            rows = np.loadtxt(samples[7:])
+            np.testing.assert_array_equal(np.sort(rows[:, 0]), np.arange(1, 1090))
+            expected = np.fromstring(
+                vts.findtext(f".//PointData/DataArray[@Name='{name}']"), sep=" "
+            ).reshape(-1, components)
+            np.testing.assert_array_equal(rows[np.argsort(rows[:, 0]), 1:], expected)
+        self.assertEqual(
+            names, {field.get("Name") for field in vts.findall(".//PointData/DataArray")}
+        )
+
     def test_vortex_vtp_places_centers_on_the_rotated_vts_grid(self):
         import numpy as np
 
@@ -942,6 +1026,7 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertNotIn("step_face", compact)
         self.assertNotIn("vti", compact)
         self.assertNotIn("vts", compact)
+        self.assertNotIn("msh", compact)
         self.assertNotIn("grid_study", compact)
         self.assertNotIn("pressure", compact)
         self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")

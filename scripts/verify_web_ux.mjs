@@ -456,7 +456,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         HTMLAnchorElement.prototype.click = function () { filename = this.download; };
         document.querySelector(`#cavity-results [data-export="${extension}"]`).click();
         const contents = await blob.text();
-        if (extension === "step" || extension === "step_face") {
+        if (["step", "step_face", "msh"].includes(extension)) {
           return { filename, type: blob.type, contents };
         }
         const xml = new DOMParser().parseFromString(contents, "application/xml");
@@ -536,6 +536,23 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       assert.equal(drawingZ, 0);
     }
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.field_export.value = "msh";
+      form.elements.field_export.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+    await evaluate(() => document.getElementById("cavity-form").requestSubmit());
+    await P.until(`!document.getElementById('cavity-results').hidden &&
+      document.getElementById('cavity-field-download').textContent === 'Solved field (MSH)'`);
+    const msh = await inspectDownload("msh");
+    assert.equal(msh.filename, "square-cavity.msh");
+    assert.equal(msh.type, "application/octet-stream");
+    assert.match(msh.contents, /^\$MeshFormat\n4\.1 0 8\n/);
+    assert.match(msh.contents, /^1 3 "moving_lid"$/m);
+    assert.match(msh.contents, /^2 1 3 1024$/m);
+    assert.match(msh.contents, /^"velocity_over_lid_speed"$/m);
+    assert.doesNotMatch(msh.contents, /^"pressure_defined"$/m);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "100";

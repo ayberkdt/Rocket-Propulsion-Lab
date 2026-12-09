@@ -3029,6 +3029,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "compress_vti",
         "include_vts",
         "compress_vts",
+        "include_msh",
         "include_extrapolated_vts",
         "compress_extrapolated_vts",
         "include_extrapolated_velocity_vts",
@@ -3056,6 +3057,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         cavity_dxf,
         cavity_extrapolated_pressure_vts,
         cavity_extrapolated_velocity_vts,
+        cavity_msh,
         cavity_step,
         cavity_vti,
         cavity_vtp,
@@ -3088,6 +3090,7 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     compress_vti = _boolean(payload, "compress_vti", default=False)
     include_vts = _boolean(payload, "include_vts", default=False)
     compress_vts = _boolean(payload, "compress_vts", default=False)
+    include_msh = _boolean(payload, "include_msh", default=False)
     include_vtp = _boolean(payload, "include_vtp", default=False)
     include_boundary_vtp = _boolean(payload, "include_boundary_vtp", default=False)
     compress_boundary_vtp = _boolean(payload, "compress_boundary_vtp", default=False)
@@ -3182,6 +3185,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
     if include_vts:
         data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
+    if include_msh:
+        data["msh"] = cavity_msh(result, outline, pressure=pressure)
     if include_vtp:
         data["vtp"] = cavity_vtp(result, outline, vortices)
     if include_boundary_vtp:

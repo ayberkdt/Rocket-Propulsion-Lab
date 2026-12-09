@@ -596,9 +596,16 @@ use drawing axes.
   [VTK binary XML writer](https://vtk.org/doc/nightly/release/9.5/html/classvtkXMLWriterBase.html)
 - **VTK StructuredGrid** (`.vts`) writes the same point data with explicit
   XYZ coordinates in meters. This carries the drawing rotation directly in
-  the points for readers that use explicit geometry. Pick a **Field download
-  format** before solving. The workbench downloads the selected format with
-  lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+  the points for readers that use explicit geometry. The workbench downloads
+  VTI and VTS with lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+- **Gmsh mesh and fields** (`.msh`) exports the solved grid as MSH 4.1 ASCII.
+  Coordinates are in meters in drawing XY. The file records `coordinate_unit m`
+  in its comments. The `cavity` physical surface has
+  one counterclockwise four-node quadrilateral per grid cell. Physical curves
+  `bottom`, `right`, `moving_lid` and `left` label the corresponding edges.
+  Node tags equal the corresponding VTK point index plus one. The file carries
+  the same normalized nodal fields and masks as VTS, including pressure when
+  selected. [Gmsh MSH 4.1 file format](https://www.gmsh.info/doc/texinfo/gmsh.pdf#page=365)
 - **VTK PolyData** (`.vtp`) exports the **Vortex centers** as vertices in the
   same drawing coordinates in meters. Open it alongside the VTI or VTS field
   from the same run to overlay the resolved centers without a coordinate
@@ -677,6 +684,13 @@ compressed case. In the last case, the VTS stored 66,049 explicit points
 with a `−36.87°` drawing rotation and used 3,805,526 bytes. Its VTI used
 3,290,605 bytes.
 
+For a translated 0.125 m square rotated by −36.87°, Gmsh 4.15.2 read the 33-
+and 257-node MSH files and recovered all four named boundary curves. Every
+point coordinate and all six nodal fields matched the compressed VTS from
+the same solve. The mesh corners matched the STEP face read by Open CASCADE
+7.9 to within `1e-14 m`. The larger MSH file contained 66,049 nodes, 65,536 quads and
+1,024 line elements and was about 14.7 MB with pressure.
+
 ## HTTP API
 
 Send a JSON object to `POST /api/v1/verification/cavity`. Optional controls
@@ -711,6 +725,8 @@ string under `vts` and `compress_vts` for its zlib-compressed form. The flags
 may be used together. Set `include_vtp` for an ASCII PolyData string under
 `vtp` with the centers resolved for that result. The VTI and VTS formats
 default to ASCII.
+Set `include_msh` for the MSH 4.1 ASCII string under `msh`. This uses the
+same pressure option as the VTK fields.
 Set `include_boundary_vtp` for the wall-condition PolyData under `boundary_vtp`.
 Set `compress_boundary_vtp` for inline zlib compression. The workbench uses
 the compressed wall export.

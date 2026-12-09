@@ -1,10 +1,11 @@
-"""CAD outline exchange and VTK field export for the square cavity benchmark."""
+"""CAD outline, mesh and field exchange for the square cavity benchmark."""
 
 from __future__ import annotations
 
 from base64 import b64encode
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from io import StringIO
 from itertools import pairwise
 from math import atan2, cos, degrees, dist, fsum, hypot, isclose, isfinite, radians, sin, ulp
 from struct import pack
@@ -39,6 +40,7 @@ _UNIT_TO_M = dict(_DXF_UNITS.values())
 _SIDE_RANGE_M = (0.001, 100.0)
 _SQUARE_RELATIVE_TOLERANCE = 1e-8
 _ANGLE_TOLERANCE_DEG = degrees(_SQUARE_RELATIVE_TOLERANCE)
+_BOUNDARY_NAMES = ("bottom", "right", "moving_lid", "left")
 _Point = tuple[float, float]
 _OutlineFormat = Literal["dxf", "step"]
 
@@ -656,7 +658,7 @@ def cavity_extrapolated_velocity_vts(
     )
     field_name = "extrapolated_velocity_over_lid_speed"
     data = SubElement(piece, "PointData", Vectors=field_name)
-    velocity = _vtk_velocity(outline, np.asarray(estimate.u), np.asarray(estimate.v))
+    velocity = _drawing_velocity(outline, np.asarray(estimate.u), np.asarray(estimate.v))
     _vtk_data_array(data, velocity, name=field_name, components=3, compressed=compressed)
     coordinate = np.arange(last + 1, dtype=np.float64) * (outline.side_m / last)
     _vtk_structured_points(piece, outline, coordinate, compressed=compressed)
@@ -767,6 +769,17 @@ def cavity_vtp(
     return tostring(root, encoding="unicode", xml_declaration=True)
 
 
+def _boundary_field_ids(nodes: int) -> NDArray[np.int32]:
+    import numpy as np
+
+    spans = nodes - 1
+    along = np.arange(spans, dtype=np.int32)
+    # Counterclockwise, with each wall owning its starting corner.
+    return np.stack(
+        (along, along * nodes + spans, nodes * nodes - 1 - along, (spans - along) * nodes)
+    )
+
+
 def cavity_boundary_vtp(
     result: CavityResult, outline: CavityOutline, *, compressed: bool = False
 ) -> str:
@@ -775,18 +788,16 @@ def cavity_boundary_vtp(
 
     n = result.case.nodes
     spans = n - 1
-    along = np.arange(spans, dtype=np.int32)
-    # Follow the perimeter counterclockwise and store each corner once.
-    field_ids = np.concatenate((along, along * n + spans, n * n - 1 - along, (spans - along) * n))
+    field_ids = _boundary_field_ids(n).ravel()
     count = len(field_ids)
     point_ids = np.arange(count, dtype=np.int32)
     connectivity = np.column_stack((point_ids, np.roll(point_ids, -1)))
     offsets = 2 * (point_ids + 1)
     row, column = np.divmod(field_ids, n)
     step = outline.side_m / spans
-    points = _vtk_drawing_points(outline, column * step, row * step)
+    points = _drawing_points(outline, column * step, row * step)
 
-    names = ["bottom", "right", "moving_lid", "left"]
+    names = list(_BOUNDARY_NAMES)
     boundary_ids = np.repeat(np.arange(1, len(names) + 1, dtype=np.uint8), spans)
     velocity = np.zeros((count, 3), dtype=np.float64)
     velocity[boundary_ids == 3, :2] = outline.direction_xy
@@ -829,6 +840,88 @@ def cavity_boundary_vtp(
     for name, values in (("connectivity", connectivity), ("offsets", offsets)):
         _vtk_data_array(lines, values, name=name, vtk_type="Int32", compressed=compressed)
     return tostring(root, encoding="unicode", xml_declaration=True)
+
+
+def _write_msh_entities(stream: StringIO, corner_points: NDArray[np.float64]) -> None:
+    import numpy as np
+
+    stream.write("$PhysicalNames\n5\n")
+    stream.writelines(f'1 {tag} "{name}"\n' for tag, name in enumerate(_BOUNDARY_NAMES, start=1))
+    stream.write('2 5 "cavity"\n$EndPhysicalNames\n')
+    stream.write("$Entities\n4 4 1 0\n")
+    stream.writelines(
+        f"{tag} {x:.17g} {y:.17g} {z:.17g} 0\n"
+        for tag, (x, y, z) in enumerate(corner_points, start=1)
+    )
+    for tag, point in enumerate(corner_points, start=1):
+        end_tag = tag % 4 + 1
+        end = corner_points[end_tag - 1]
+        bounds = (*np.minimum(point, end), *np.maximum(point, end))
+        box = " ".join(f"{value:.17g}" for value in bounds)
+        stream.write(f"{tag} {box} 1 {tag} 2 {-tag} {end_tag}\n")
+    bounds = (*corner_points.min(axis=0), *corner_points.max(axis=0))
+    box = " ".join(f"{value:.17g}" for value in bounds)
+    stream.write(f"1 {box} 1 5 4 1 2 3 4\n$EndEntities\n")
+
+
+def cavity_msh(
+    result: CavityResult, outline: CavityOutline, *, pressure: CavityPressure | None = None
+) -> str:
+    """Write the square's quadrilateral grid and nodal fields as Gmsh 4.1 ASCII."""
+    import numpy as np
+
+    nodes = result.case.nodes
+    node_count = nodes * nodes
+    coordinate = np.arange(nodes, dtype=np.float64) * (outline.side_m / (nodes - 1))
+    points = _drawing_points(outline, coordinate[None, :], coordinate[:, None]).reshape(-1, 3)
+    walls = _boundary_field_ids(nodes)
+    corners = walls[:, 0]
+    grid = np.arange(node_count, dtype=np.int32).reshape(nodes, nodes)
+    interior = grid[1:-1, 1:-1].ravel()
+
+    stream = StringIO()
+    stream.write("$MeshFormat\n4.1 0 8\n$EndMeshFormat\n")
+    stream.write("$Comments\ncoordinate_unit m\n$EndComments\n")
+    _write_msh_entities(stream, points[corners])
+    stream.write(f"$Nodes\n9 {node_count} 1 {node_count}\n")
+    # Corner, curve and surface nodes belong to their lowest-dimensional entity.
+    blocks = [(0, tag, ids) for tag, ids in enumerate(corners[:, None], start=1)]
+    blocks.extend((1, tag, ids) for tag, ids in enumerate(walls[:, 1:], start=1))
+    blocks.append((2, 1, interior))
+    for dimension, tag, ids in blocks:
+        stream.write(f"{dimension} {tag} 0 {ids.size}\n")
+        np.savetxt(stream, ids + 1, fmt="%d")
+        np.savetxt(stream, points[ids], fmt="%.17g")
+    stream.write("$EndNodes\n")
+
+    lower_left = grid[:-1, :-1].ravel()
+    quads = np.column_stack(
+        (lower_left, lower_left + 1, lower_left + nodes + 1, lower_left + nodes)
+    )
+    perimeter = walls.ravel()
+    segments = np.column_stack((perimeter, np.roll(perimeter, -1)))
+    element_count = len(segments) + len(quads)
+    stream.write(f"$Elements\n5 {element_count} 1 {element_count}\n")
+    first_tag = 1
+    element_blocks = [(1, tag, 1, ids) for tag, ids in enumerate(np.split(segments, 4), start=1)]
+    element_blocks.append((2, 1, 3, quads))
+    for dimension, tag, element_type, ids in element_blocks:
+        end_tag = first_tag + len(ids)
+        stream.write(f"{dimension} {tag} {element_type} {len(ids)}\n")
+        elements = np.column_stack((np.arange(first_tag, end_tag), ids + 1))
+        np.savetxt(stream, elements, fmt="%d")
+        first_tag = end_tag
+    stream.write("$EndElements\n")
+
+    # Use the same order as the node blocks for sequential readers. Tags still
+    # correspond to the original row-major grid index plus one.
+    point_order = np.concatenate([ids for _, _, ids in blocks])
+    for name, values, _, components in _cavity_point_fields(result, outline, pressure):
+        stream.write(f'$NodeData\n1\n"{name}"\n1\n0\n3\n0\n{components}\n{node_count}\n')
+        rows = np.column_stack((point_order + 1, values.reshape(-1, components)[point_order]))
+        np.savetxt(stream, rows, fmt=("%d", *("%.17g",) * components))
+        stream.write("$EndNodeData\n")
+    return stream.getvalue()
 
 
 def _vtk_string_array(parent: Element, name: str, labels: list[str]) -> None:
@@ -937,7 +1030,7 @@ def _write_vtk_metadata(
     )
 
 
-def _vtk_drawing_points(
+def _drawing_points(
     outline: CavityOutline, local_x: NDArray[np.float64], local_y: NDArray[np.float64]
 ) -> NDArray[np.float64]:
     import numpy as np
@@ -953,11 +1046,11 @@ def _vtk_drawing_points(
 def _vtk_structured_points(
     piece: Element, outline: CavityOutline, coordinate: NDArray[np.float64], *, compressed: bool
 ) -> None:
-    points = _vtk_drawing_points(outline, coordinate[None, :], coordinate[:, None])
+    points = _drawing_points(outline, coordinate[None, :], coordinate[:, None])
     _vtk_data_array(SubElement(piece, "Points"), points, components=3, compressed=compressed)
 
 
-def _vtk_velocity(
+def _drawing_velocity(
     outline: CavityOutline, u: NDArray[np.float64], v: NDArray[np.float64]
 ) -> NDArray[np.float64]:
     import numpy as np
@@ -967,6 +1060,34 @@ def _vtk_velocity(
     velocity[..., 0] = cosine * u - sine * v
     velocity[..., 1] = sine * u + cosine * v
     return velocity
+
+
+def _cavity_point_fields(
+    result: CavityResult, outline: CavityOutline, pressure: CavityPressure | None
+) -> list[tuple[str, NDArray[np.float64] | NDArray[np.uint8], str, int]]:
+    import numpy as np
+
+    nodes = result.case.nodes
+    mask = np.ones((nodes, nodes), dtype=np.uint8)
+    mask[np.ix_([0, nodes - 1], [0, nodes - 1])] = 0
+    fields: list[tuple[str, NDArray[np.float64] | NDArray[np.uint8], str, int]] = [
+        ("velocity_over_lid_speed", _drawing_velocity(outline, result.u, result.v), "Float64", 3),
+        ("streamfunction_over_side_lid_speed", result.streamfunction, "Float64", 1),
+        ("vorticity_times_side_over_lid_speed", result.vorticity, "Float64", 1),
+        ("vorticity_defined", mask, "UInt8", 1),
+    ]
+    if pressure is not None:
+        values = np.zeros((nodes, nodes), dtype="<f8")
+        values[1:-1, 1:-1] = pressure.interior
+        defined = np.zeros((nodes, nodes), dtype=np.uint8)
+        defined[1:-1, 1:-1] = 1
+        fields.extend(
+            (
+                ("relative_pressure_over_density_lid_speed_squared", values, "Float64", 1),
+                ("pressure_defined", defined, "UInt8", 1),
+            )
+        )
+    return fields
 
 
 def _cavity_vtk(
@@ -998,27 +1119,7 @@ def _cavity_vtk(
     _vtk_field_data(grid, result, outline, pressure)
     piece = SubElement(grid, "Piece", Extent=extent)
     data = SubElement(piece, "PointData", Vectors="velocity_over_lid_speed")
-    velocity = _vtk_velocity(outline, result.u, result.v)
-    mask = np.ones((n, n), dtype=np.uint8)
-    mask[np.ix_([0, n - 1], [0, n - 1])] = 0
-    fields: list[tuple[str, NDArray[np.float64] | NDArray[np.uint8], str, int]] = [
-        ("velocity_over_lid_speed", velocity, "Float64", 3),
-        ("streamfunction_over_side_lid_speed", result.streamfunction, "Float64", 1),
-        ("vorticity_times_side_over_lid_speed", result.vorticity, "Float64", 1),
-        ("vorticity_defined", mask, "UInt8", 1),
-    ]
-    if pressure is not None:
-        values = np.zeros((n, n), dtype="<f8")
-        values[1:-1, 1:-1] = pressure.interior
-        defined = np.zeros((n, n), dtype=np.uint8)
-        defined[1:-1, 1:-1] = 1
-        fields.extend(
-            (
-                ("relative_pressure_over_density_lid_speed_squared", values, "Float64", 1),
-                ("pressure_defined", defined, "UInt8", 1),
-            )
-        )
-    for name, field, vtk_type, components in fields:
+    for name, field, vtk_type, components in _cavity_point_fields(result, outline, pressure):
         _vtk_data_array(
             data, field, name=name, vtk_type=vtk_type, components=components, compressed=compressed
         )
