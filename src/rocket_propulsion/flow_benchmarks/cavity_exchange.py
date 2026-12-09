@@ -631,7 +631,7 @@ def cavity_extrapolated_pressure_vts(
 def cavity_extrapolated_velocity_vts(
     study: CavityGridStudy, outline: CavityOutline, *, reynolds: float, compressed: bool = False
 ) -> str:
-    """Write the Richardson velocity estimate at shared nodes in drawing axes."""
+    """Write the projected Richardson velocity at shared nodes in drawing axes."""
     import numpy as np
 
     estimate = study.velocity_extrapolation
@@ -644,7 +644,14 @@ def cavity_extrapolated_velocity_vts(
         outline,
         extent=f"0 {last} 0 {last} 0 0",
         reynolds=reynolds,
-        labels={"velocity_recovery": "richardson_extrapolation"},
+        labels={
+            "velocity_recovery": "richardson_extrapolation",
+            "velocity_projection": "centered_divergence",
+        },
+        scalar_diagnostics={
+            "interior_divergence_inf": estimate.interior_divergence_inf,
+            "unprojected_interior_divergence_inf": estimate.unprojected_interior_divergence_inf,
+        },
         compressed=compressed,
     )
     field_name = "extrapolated_velocity_over_lid_speed"
@@ -665,6 +672,7 @@ def _extrapolated_vts_piece(
     reynolds: float,
     labels: dict[str, str],
     compressed: bool,
+    scalar_diagnostics: dict[str, float] | None = None,
 ) -> tuple[Element, Element]:
     root = Element("VTKFile", type="StructuredGrid", version="0.1", byte_order="LittleEndian")
     if compressed:
@@ -690,6 +698,7 @@ def _extrapolated_vts_piece(
             "assumed_order": estimate.assumed_order,
             "source_medium_vorticity_residual_inf": medium.vorticity_residual_inf,
             "source_fine_vorticity_residual_inf": fine.vorticity_residual_inf,
+            **(scalar_diagnostics or {}),
         },
         outline,
         integer_scalars=("source_medium_nodes", "source_fine_nodes", "assumed_order"),

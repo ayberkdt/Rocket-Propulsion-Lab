@@ -725,6 +725,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         return {
           width: panel.querySelector("canvas").width,
           errors: document.getElementById("cavity-velocity-estimate-errors").textContent,
+          divergence: document.getElementById("cavity-velocity-estimate-divergence").textContent.split(" → ").map(Number),
           filename,
           extent: xml.querySelector("StructuredGrid").getAttribute("WholeExtent"),
           vectors: xml.querySelector("PointData").getAttribute("Vectors"),
@@ -736,6 +737,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     });
     assert.equal(velocity.width, 129);
     assert.match(velocity.errors, /u \S+ → \S+ · v \S+ → \S+/);
+    assert.ok(velocity.divergence[0] > 1 && velocity.divergence[1] < 1e-12);
     assert.equal(velocity.filename, "square-cavity-extrapolated-velocity.vts");
     assert.equal(velocity.extent, "0 128 0 128 0 0");
     assert.equal(velocity.vectors, "extrapolated_velocity_over_lid_speed");

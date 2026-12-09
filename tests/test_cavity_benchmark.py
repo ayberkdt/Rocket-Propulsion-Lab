@@ -1410,6 +1410,34 @@ class SteadyCavityTests(unittest.TestCase):
         extrapolated = _richardson_pressure(medium, fine)
         np.testing.assert_allclose(extrapolated, exact - exact[3, 3], rtol=0, atol=2e-15)
 
+    def test_velocity_projection_matches_dense_minimum_norm_and_preserves_walls(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import _interior_divergence_numerator
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _project_interior_velocity
+
+        n = 9
+        u, v = np.random.default_rng(42).normal(size=(2, n, n))
+        original = np.concatenate((u.ravel(), v.ravel()))
+        operator = np.zeros(((n - 4) ** 2, 2 * n * n))
+        for row in range(2, n - 2):
+            for column in range(2, n - 2):
+                center = row * n + column
+                equation = operator[(row - 2) * (n - 4) + column - 2]
+                equation[[center + 1, n * n + center + n]] = 1
+                equation[[center - 1, n * n + center - n]] = -1
+        correction, *_ = np.linalg.lstsq(operator, operator @ original, rcond=None)
+        expected = (original - correction).reshape(2, n, n)
+
+        _project_interior_velocity(u, v, _interior_divergence_numerator(u, v))
+
+        actual = np.asarray((u, v))
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-14)
+        np.testing.assert_allclose(_interior_divergence_numerator(u, v), 0, rtol=0, atol=3e-15)
+        boundary = np.ones((n, n), dtype=bool)
+        boundary[1:-1, 1:-1] = False
+        np.testing.assert_array_equal(actual[:, boundary], original.reshape(2, n, n)[:, boundary])
+
     def test_richardson_velocity_cancels_quadratic_error_and_uses_exact_spectral_stations(self):
         from dataclasses import replace
 
@@ -1432,6 +1460,7 @@ class SteadyCavityTests(unittest.TestCase):
         np.testing.assert_array_equal(np.array(estimate.u)[:, 64], exact)
         np.testing.assert_array_equal(np.array(estimate.v)[64, :], exact)
         self.assertEqual(estimate.interior_divergence_inf, 0)
+        self.assertEqual(estimate.unprojected_interior_divergence_inf, 0)
         reports = estimate.spectral_comparison["centerlines"]
         for name, table, first_position, first_reference in (
             ("u_at_mid_x", 9, 7 / 128, -0.1812881),
@@ -1564,6 +1593,11 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(vector.attrib["Name"], "extrapolated_velocity_over_lid_speed")
         estimated = data["grid_study"]["velocity_extrapolation"]
         self.assertIsNone(estimated["spectral_comparison"])
+        self.assertGreater(estimated["unprojected_interior_divergence_inf"], 0.1)
+        self.assertLess(estimated["interior_divergence_inf"], 1e-12)
+        for name in ("interior_divergence_inf", "unprojected_interior_divergence_inf"):
+            value = float(velocity_grid.findtext(f"FieldData/DataArray[@Name='{name}']"))
+            self.assertEqual(value, estimated[name])
         u, v = np.asarray(estimated["u"]), np.asarray(estimated["v"])
         components = np.fromstring(vector.text, sep=" ").reshape(65, 65, 3)
         np.testing.assert_allclose(components[..., 0], 0.8 * u - 0.6 * v, atol=1e-15)

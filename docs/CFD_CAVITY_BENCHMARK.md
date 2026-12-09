@@ -238,9 +238,15 @@ With **Compare three grids** enabled, open **Extrapolated velocity** to view
 the estimate `f_fine + (f_fine − f_medium) / 3` for each velocity component at
 the nodes shared by those two grids. The denominator assumes second-order
 error and a grid-spacing ratio of two. The prescribed velocities on the
-four walls are included. The display reports the estimate's own centered
-interior divergence. The extrapolation is a post-processed estimate of
-velocity and can have nonzero discrete divergence on the medium grid.
+four walls are retained. The estimate is then projected onto the kernel of
+the same centered interior divergence used for the solved fields. For the
+unscaled divergence operator `D` and velocity field `w = (u, v)`, the
+least-squares correction subtracts `Dᵀq` with `D Dᵀq = D w`. The stencil
+splits into four interleaved Dirichlet Poisson problems, solved by the
+existing discrete sine transform.
+The correction acts on interior velocities, preserving every wall value.
+The display reports the maximum absolute interior divergence before and
+after the projection.
 [NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
 
 At Re 1000, the program compares the estimate and the solved fine field at
@@ -252,17 +258,24 @@ on each centerline were available. The RMS errors are in lid-speed units.
 
 | Wall closure | Solved `u/U` | Extrapolated `u/U` | Solved `v/U` | Extrapolated `v/U` |
 |---|---:|---:|---:|---:|
-| Thom | 0.002966 | 0.000172 | 0.003340 | 0.000157 |
-| Jensen | 0.002494 | 0.000260 | 0.002791 | 0.000173 |
+| Thom | 0.002966 | 0.000182 | 0.003340 | 0.000169 |
+| Jensen | 0.002494 | 0.000276 | 0.002791 | 0.000198 |
+
+On this pair the projection reduced the maximum centered interior divergence
+from 3.12 to `1.42e-14 U/L` with Thom and from 3.42 to `1.42e-14 U/L` with
+Jensen. Projected centerline RMS errors were about 9–20 times lower than the
+fine solution. Projection increased them by about 6–15% relative to the raw
+Richardson estimate and took about 4–5 ms in the local comparison.
 
 **Extrapolated velocity (VTS)** writes these vectors in drawing axes at the
 explicit medium-grid points in meters. The export identifies both source
-grid sizes, their residuals and the assumed order. The browser downloads
+grid sizes, their residuals, the assumed order and the two divergence values.
+The browser downloads
 the result in losslessly compressed form.
 VTK 9.5.2 read all 16,641 points from the compressed 129/257 Thom estimate
 for a translated, rotated square. Its coordinates matched the shared
-solved VTS points exactly. The centered interior divergence infinity norm
-of the post-processed velocity was 3.12 for that case in `U/L` units.
+solved VTS points exactly. After rotating the exported vectors back to local
+axes, the recomputed maximum interior divergence was `2.84e-14 U/L`.
 
 ### Richardson pressure map
 
@@ -679,8 +692,9 @@ With both `include_pressure` and `include_grid_study`, set
 `compress_extrapolated_vts` for inline zlib compression. The default export
 encoding is ASCII.
 With `include_grid_study`, `grid_study.velocity_extrapolation` contains the
-dimensionless `u` and `v` arrays on the shared grid, the interior divergence
-and the spectral comparison at Re 1000. Set `include_extrapolated_velocity_vts`
+projected dimensionless `u` and `v` arrays on the shared grid, the interior
+divergence before and after projection, and the spectral comparison at Re 1000.
+Set `include_extrapolated_velocity_vts`
 to return `extrapolated_velocity_vts` and `compress_extrapolated_velocity_vts`
 for inline zlib compression.
 The requested VTK formats contain

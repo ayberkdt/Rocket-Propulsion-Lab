@@ -245,9 +245,9 @@ function renderVelocityEstimate(data) {
   const { u, v, medium_nodes, fine_nodes } = estimate;
   drawField("cavity-velocity-estimate-field", medium_nodes, (i, j) => Math.hypot(u[j][i], v[j][i]));
   document.getElementById("cavity-velocity-estimate-note").textContent =
-    `Second-order Richardson estimate at shared nodes of the ${medium_nodes} and ${fine_nodes} grids. Speed is scaled by the lid speed.`;
+    `Projected second-order Richardson estimate at shared nodes of the ${medium_nodes} and ${fine_nodes} grids. Speed is scaled by the lid speed.`;
   document.getElementById("cavity-velocity-estimate-divergence").textContent =
-    estimate.interior_divergence_inf.toExponential(2);
+    `${estimate.unprojected_interior_divergence_inf.toExponential(2)} → ${estimate.interior_divergence_inf.toExponential(2)}`;
   const comparison = estimate.spectral_comparison;
   document.getElementById("cavity-velocity-estimate-reference").hidden = !comparison;
   if (comparison) {
