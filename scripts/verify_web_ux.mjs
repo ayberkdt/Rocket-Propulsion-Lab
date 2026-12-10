@@ -713,6 +713,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       return {
         hidden: panel.hidden || getComputedStyle(study).display === "none",
         comparison: [...document.querySelectorAll("#cavity-pressure-reference-rows tr")].map(cells),
+        nearLidLabel: document.querySelector("#cavity-pressure-reference-rows tr:last-child th").textContent,
         levels: [...study.rows].slice(1).map(cells),
         counts: [...study.rows].slice(1).map((row) => row.cells[0].textContent),
         pageWidth: document.documentElement.scrollWidth,
@@ -720,15 +721,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     });
     assert.equal(pressure.hidden, false);
     assert.equal(pressure.pageWidth, 390);
-    assert.equal(pressure.comparison.length, 2);
+    assert.equal(pressure.comparison.length, 3);
+    assert.equal(pressure.nearLidLabel, "Near lid (4)");
     assert.equal(pressure.levels.length, 2);
     assert.deepEqual(pressure.counts, ["Vertical (15)", "Horizontal (15)"]);
-    for (const [index, [rms, maximum]] of pressure.comparison.entries()) {
+    for (const [index, [rms, maximum]] of pressure.comparison.slice(0, 2).entries()) {
       const [coarse, medium, fine] = pressure.levels[index];
       assert.ok(coarse > medium && medium > fine && fine > 0);
       assert.equal(fine, rms);
       assert.ok(rms < maximum && maximum < 0.0018);
     }
+    assert.ok(pressure.comparison[2][0] < 0.00046 && pressure.comparison[2][1] < 0.00055);
     const requestsBeforeMapChange = (await paths()).length;
     const map = await evaluate(() => {
       const select = document.getElementById("cavity-pressure-view");
@@ -746,6 +749,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(map.fitHidden, true);
     assert.match(map.note, /129 and 257 grids/);
     assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.00003);
+    assert.ok(map.rms[2] < 0.000012);
     assert.equal(map.pageWidth, 390);
     assert.equal((await paths()).length, requestsBeforeMapChange);
     const velocity = await evaluate(async () => {

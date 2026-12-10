@@ -109,6 +109,7 @@ function renderPressure(data) {
   document.getElementById("cavity-pressure-reference-rows").replaceChildren(...(profiles ? [
     pressureErrors("Vertical", profiles.p_at_mid_x),
     pressureErrors("Horizontal", profiles.p_at_mid_y),
+    pressureErrors(`Near lid (${comparison.near_lid.sample_count})`, comparison.near_lid),
   ] : []));
 }
 

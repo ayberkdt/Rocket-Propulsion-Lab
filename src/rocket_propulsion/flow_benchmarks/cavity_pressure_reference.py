@@ -60,10 +60,17 @@ class PressureCenterline(TypedDict):
     samples: list[PressureSample]
 
 
+class NearLidPressureErrors(TypedDict):
+    sample_count: int
+    rms_error: float
+    maximum_absolute_error: float
+
+
 class SpectralPressureComparison(TypedDict):
     source_doi: str
     reference: Literal["cavity_center_zero"]
     centerlines: dict[str, PressureCenterline]
+    near_lid: NearLidPressureErrors
 
 
 def compare_spectral_pressure(
@@ -103,8 +110,21 @@ def compare_spectral_pressure(
                 for position, value, target in zip(positions, values, reference, strict=True)
             ],
         }
+    near_lid = np.asarray(
+        [
+            sample["computed_over_density_lid_speed_squared"]
+            - sample["reference_over_density_lid_speed_squared"]
+            for sample in centerlines["p_at_mid_x"]["samples"]
+            if sample["coordinate_over_side"] >= 0.95
+        ]
+    )
     return {
         "source_doi": "10.1016/S0045-7930(98)00002-4",
         "reference": "cavity_center_zero",
         "centerlines": centerlines,
+        "near_lid": {
+            "sample_count": int(near_lid.size),
+            "rms_error": float(np.sqrt(np.mean(near_lid**2))),
+            "maximum_absolute_error": float(np.max(np.abs(near_lid))),
+        },
     }
