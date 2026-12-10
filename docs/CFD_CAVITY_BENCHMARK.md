@@ -226,15 +226,21 @@ reports the sample count, RMS and maximum error.
 The map and field export use the existing interior-mean pressure reference.
 [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
+Table 9 gives pressure `−0.000827` at the printed position `y/L = 0.6172`
+(`79/128` on the sampling grid). An earlier positive transcription inflated
+the reported full vertical RMS. The comparisons below use the signed
+reference for every map. [Signed Table 9](https://www.ljll.fr/~frey/papers/Navier-Stokes/Lid%20driven%20cavity/Botella%20O.%2C%20Benchmark%20spectral%20results%20on%20the%20lid-driven%20cavity%20flow.pdf#page=6) ·
+[Independent reproduction, Table 5.4](https://pure.manchester.ac.uk/ws/portalfiles/portal/188966073/FULL_TEXT.PDF#page=161)
+
 The fine-grid study uses 15 samples on each centerline. RMS errors in units of
 `ρU²` are shown below for the steady Newton fine-grid study driven by a
 257-node solve at residual tolerance `1e-8`.
 
 | Nodes per side | Thom vertical | Thom horizontal | Jensen vertical | Jensen horizontal |
 |---:|---:|---:|---:|---:|
-| 65 | 0.01263 | 0.01323 | 0.01048 | 0.01110 |
-| 129 | 0.003301 | 0.003456 | 0.002872 | 0.003010 |
-| 257 | 0.0009258 | 0.0008703 | 0.0008493 | 0.0007797 |
+| 65 | 0.01262 | 0.01323 | 0.01047 | 0.01110 |
+| 129 | 0.003269 | 0.003456 | 0.002837 | 0.003010 |
+| 257 | 0.0008176 | 0.0008703 | 0.0007314 | 0.0007797 |
 
 The following 257-node comparison uses the same converged velocities and
 vorticity for each method. The previous result uses `ef3332d`. The four
@@ -246,8 +252,8 @@ closest point is `0.052009` in Table 9.
 | Thom | 6.959e-4 | 4.472e-4 | 7.017e-4 | 3.078e-4 |
 | Jensen | 5.837e-4 | 3.722e-4 | 5.838e-4 | 2.344e-4 |
 
-The largest 257-node sample error is `1.68e-3` at `y/L = 79/128` on the
-vertical centerline. The 257-node Jensen horizontal RMS increased from
+The largest 257-node sample error across both closures is `1.48e-3`.
+The 257-node Jensen horizontal RMS increased from
 `7.753e-4` to `7.797e-4`. [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
 ### Richardson velocity map
@@ -310,10 +316,15 @@ The 257-node pressure study also solves the 33-node grid and uses it to
 initialize the 65-node level. For this map only, the pressure recovery
 builds two estimates from the same velocity and vorticity fields. The
 compact estimate integrates parallel to the lid with a four-point cubic
-rule and normal to it with the trapezoid rule. The other estimate integrates
-the six-point interpolating polynomial along both axes, with one-sided
-stencils on the first and last two edges of each row or column.
-Three nested first-pass estimates eliminate the modeled `h²` error. Two second-pass estimates
+rule and normal to it with the trapezoid rule. The refined estimate uses a
+six-point rule parallel to the lid for both closures, with one-sided
+stencils on the first and last two edges. It retains trapezoidal integration
+normal to the lid for Thom's first-order wall vorticity. With Jensen's
+second-order wall closure it uses the six-point rule in both directions
+and a five-point centered horizontal derivative of vorticity for wall-normal
+momentum. The first and last interior columns retain the three-point
+derivative. Three nested first-pass estimates eliminate the modeled `h²` error.
+Two second-pass estimates
 eliminate the modeled `h⁴` remainder, and their difference supplies a final
 `h⁵` correction on the 33-node grid. Both corrections use bicubic
 interpolation back to the output grid, with coordinates clamped to their
@@ -336,7 +347,8 @@ pressure in `ρU²` units. Its structured extent uses medium-grid indices
 `1` through `medium_nodes - 2` along both axes. Field metadata records the
 Reynolds number, wall closure, each source grid size and vorticity residual,
 the extrapolation orders and the pressure reference. Four-grid exports also
-record `pressure_interior_quadrature` as `quintic`. The browser downloads
+record `pressure_interior_quadrature` as `quintic` and identify the wall-normal
+rule in `pressure_normal_quadrature`. The browser downloads
 the compressed dataset from the current result. [VTK StructuredGrid format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
 VTK 9.5.2 read all 3,969 values from the 33/65/129 study and all 16,129
@@ -346,33 +358,27 @@ source grid sizes, correction orders and the interior quadrature. The
 outer eight rows and columns of the fine study matched the compact map
 exactly.
 
-At Re 1000, the RMS errors below use Botella and Peyret's 15 horizontal
-stations and four near-lid vertical stations. The baseline before rotational
-pressure recovery uses the 129/257 map from `ef3332d`. The compact
-four-grid map is from `6c9f9be`. The paired comparison used the same solved
-velocity and vorticity fields for each grid and wall closure.
+At Re 1000, each full centerline has 15 stations. Errors below are in
+`10⁻⁶ ρU²`. The compact four-grid map is from `6c9f9be` and the previous
+blended map is from `2b5cc8d`. Each comparison uses the same solved
+velocity and vorticity fields and the corrected reference sign.
 
-| Wall closure | Pre-rotational horizontal RMS | Compact horizontal RMS | Blended horizontal RMS | Compact horizontal max | Blended horizontal max |
+| Wall closure | Compact vertical RMS | Previous vertical RMS | New vertical RMS | Previous → new horizontal RMS | Previous → new horizontal maximum |
 |---|---:|---:|---:|---:|---:|
-| Thom | 1.057e-5 | 1.001e-5 | 9.984e-6 | 1.588e-5 | 1.588e-5 |
-| Jensen | 1.861e-5 | 1.698e-5 | 1.563e-5 | 3.467e-5 | 3.102e-5 |
+| Thom | 10.1186 | 11.3037 | 10.1067 | 9.9838 → 9.9578 | 15.8797 → 15.8797 |
+| Jensen | 12.1550 | 12.0656 | 11.9728 | 15.6300 → 15.3954 | 31.0239 → 28.9238 |
 
-Errors are normalized by `ρU²`. The four near-lid pressures are unchanged,
-with RMS `4.320e-6` for Thom and `1.036e-5` for Jensen. Jensen's new
-horizontal maximum absolute error at `x/L = 116/128` is below the three-grid
-value of `3.189e-5` from `1a0183e`. The full vertical RMS changed from
-`4.271e-4` to `4.277e-4` for Thom and from `4.266e-4` to `4.271e-4`
-for Jensen. On 33/65/129, the horizontal
+The four near-lid pressures are unchanged, with RMS `4.320e-6` for Thom and
+`1.036e-5` for Jensen. On 33/65/129, the horizontal
 RMS decreased from `2.642e-4` to `1.889e-4` for Thom and from `3.692e-4`
 to `2.759e-4` for Jensen. The three near-lid samples shared by those grids
 were outside the support of the correction and retained their two-grid values.
 [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
 At the two Table 16 interior points used for verification, `(0.9, 0.1)`
-and `(0.2, 0.5)` after reflecting x, blended four-grid absolute errors span
-`6.52e-6` to `1.40e-5`. At the first point the Thom error increased from
-`1.17e-5` to `1.40e-5`. At the other three closure and point pairs the
-error decreased.
+and `(0.2, 0.5)` after reflecting x, the new four-grid absolute errors span
+`1.04e-5` to `1.16e-5`. Both closures improve at the first point and have
+slightly higher error at the second point, compared with the previous map.
 [Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
 
 ### Three-grid refinement study

@@ -1176,6 +1176,9 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(near_lid["sample_count"], 4)
         self.assertLess(near_lid["rms_error"], 4.6e-4)
         self.assertLess(near_lid["maximum_absolute_error"], 5.5e-4)
+        signed_sample = spectral["centerlines"]["p_at_mid_x"]["samples"][8]
+        self.assertEqual(signed_sample["coordinate_over_side"], 79 / 128)
+        self.assertEqual(signed_sample["reference_over_density_lid_speed_squared"], -0.000827)
         closest = spectral["centerlines"]["p_at_mid_x"]["samples"][-1]
         self.assertEqual(closest["coordinate_over_side"], 125 / 128)
         self.assertAlmostEqual(
@@ -1200,9 +1203,8 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(extrapolated.shape, (127, 127))
         self.assertEqual(extrapolated[63, 63], 0.0)
         profiles = extrapolation["spectral_comparison"]["centerlines"]
-        self.assertLess(profiles["p_at_mid_x"]["rms_error"], 4.5e-4)
-        # Both limits are below the respective baselines in the benchmark.
-        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 1e-5)
+        self.assertLess(profiles["p_at_mid_x"]["rms_error"], 1.0118e-5)
+        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 9.98e-6)
         self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 4.33e-6)
         # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
         axis = np.arange(1, 128) / 128
@@ -1263,8 +1265,9 @@ class SteadyCavityTests(unittest.TestCase):
         comparison = estimate["spectral_comparison"]
         horizontal = comparison["centerlines"]["p_at_mid_y"]
         self.assertEqual(len(horizontal["samples"]), 15)
-        self.assertLess(horizontal["rms_error"], 1.65e-5)
-        self.assertLess(horizontal["maximum_absolute_error"], 3.15e-5)
+        self.assertLess(comparison["centerlines"]["p_at_mid_x"]["rms_error"], 1.20e-5)
+        self.assertLess(horizontal["rms_error"], 1.56e-5)
+        self.assertLess(horizontal["maximum_absolute_error"], 3.0e-5)
         self.assertEqual(comparison["near_lid"]["sample_count"], 4)
         self.assertLess(comparison["near_lid"]["rms_error"], 1.04e-5)
         metadata = ElementTree.fromstring(result["extrapolated_vts"]).find(
@@ -1274,6 +1277,8 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(metadata.findtext("DataArray[@Name='higher_correction_order']"), "5")
         quadrature = metadata.findtext("Array[@Name='pressure_interior_quadrature']")
         self.assertEqual(bytes(map(int, quadrature.split())), b"quintic\0")
+        normal = metadata.findtext("Array[@Name='pressure_normal_quadrature']")
+        self.assertEqual(bytes(map(int, normal.split())), b"quintic\0")
         residual = float(
             metadata.findtext("DataArray[@Name='source_coarsest_vorticity_residual_inf']")
         )
@@ -1378,6 +1383,27 @@ class SteadyCavityTests(unittest.TestCase):
         result = _quintic_edge_integrals(np.stack((gradient, -gradient)), h)
         expected = np.diff(primitive)
         np.testing.assert_allclose(result, np.stack((expected, -expected)), rtol=0, atol=3e-15)
+
+    def test_jensen_refines_tangential_vorticity_derivative_only_on_supported_columns(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import _pressure_edge_increments
+
+        nodes = 33
+        axis = np.linspace(0, 1, nodes)
+        x, y = np.meshgrid(axis, axis)
+        u, v = np.zeros_like(x), np.zeros_like(y)
+        omega = x**4
+        case = CavityCase(nodes=nodes, wall_closure="jensen")
+        dx, dy = _pressure_edge_increments(case, u, v, omega, quadrature="quintic")
+        _, compact_dy = _pressure_edge_increments(case, u, v, omega)
+        exact = 4 * axis[2:-2] ** 3 / ((nodes - 1) * case.reynolds)
+        np.testing.assert_array_equal(dx, 0)
+        np.testing.assert_allclose(
+            dy[:, 1:-1], np.broadcast_to(exact, dy[:, 1:-1].shape), rtol=0, atol=1e-16
+        )
+        np.testing.assert_allclose(dy[:, [0, -1]], compact_dy[:, [0, -1]], rtol=1e-14)
 
     def test_rotational_pressure_refines_on_parabolic_shear(self):
         import numpy as np

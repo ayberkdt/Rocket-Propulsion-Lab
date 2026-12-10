@@ -63,6 +63,13 @@ def _pressure_edge_increments(
 ) -> tuple[FloatGrid, FloatGrid]:
     operator = _CavityOperator(case)
     omega_x, omega_y = operator.differences(vorticity)
+    h = operator.h
+    refined_normal = quadrature == "quintic" and case.wall_closure == "jensen"
+    if refined_normal:
+        # Use the five-point derivative where it fits, and retain the
+        # centered three-point derivative on the wall-adjacent columns.
+        farther_difference = vorticity[1:-1, 4:] - vorticity[1:-1, :-4]
+        omega_x[:, 1:-1] = (4 / 3) * omega_x[:, 1:-1] - farther_difference / (12 * h)
     ui, vi = u[1:-1, 1:-1], v[1:-1, 1:-1]
     omega = vorticity[1:-1, 1:-1]
     # In rotational form, grad(p + K) = (v*omega, -u*omega)
@@ -70,17 +77,20 @@ def _pressure_edge_increments(
     head_x = vi * omega - omega_y / case.reynolds
     head_y = -ui * omega + omega_x / case.reynolds
     energy = 0.5 * (ui * ui + vi * vi)
-    h = operator.h
     if quadrature == "quintic":
         tangent = _quintic_edge_integrals(head_x, h)
-        normal = _quintic_edge_integrals(head_y.T, h).T
     else:
         tangent = (
             _cubic_edge_integrals(head_x, h)
             if quadrature == "cubic_tangential"
             else (h / 2) * (head_x[:, :-1] + head_x[:, 1:])
         )
-        normal = (h / 2) * (head_y[:-1, :] + head_y[1:, :])
+    # Retain compact normal quadrature with Thom's first-order wall closure.
+    normal = (
+        _quintic_edge_integrals(head_y.T, h).T
+        if refined_normal
+        else (h / 2) * (head_y[:-1, :] + head_y[1:, :])
+    )
     return tangent - np.diff(energy, axis=1), normal - np.diff(energy, axis=0)
 
 

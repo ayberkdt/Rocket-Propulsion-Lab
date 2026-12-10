@@ -618,6 +618,9 @@ def cavity_extrapolated_pressure_vts(
     additional = estimate.additional_level
     if additional is not None and estimate.higher_correction_order is not None:
         labels["pressure_interior_quadrature"] = "quintic"
+        labels["pressure_normal_quadrature"] = (
+            "quintic" if study.wall_closure == "jensen" else "trapezoid"
+        )
         diagnostics.update(
             source_coarsest_nodes=additional.nodes,
             source_coarsest_vorticity_residual_inf=additional.vorticity_residual_inf,

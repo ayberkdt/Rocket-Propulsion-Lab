@@ -749,7 +749,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(map.width, 127);
     assert.equal(map.fitHidden, true);
     assert.match(map.note, /33, 65, 129, and 257 grids/);
-    assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.000010);
+    assert.ok(map.rms[0] < 0.000010118 && map.rms[1] < 0.00000998);
     assert.ok(map.rms[2] < 0.00000433);
     assert.equal(map.pageWidth, 390);
     assert.equal((await paths()).length, requestsBeforeMapChange);
