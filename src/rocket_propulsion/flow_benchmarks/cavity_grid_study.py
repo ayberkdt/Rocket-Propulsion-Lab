@@ -264,23 +264,49 @@ def _refine_pressure_interior(
     return compact + weight[:, None] * weight[None, :] * (quintic - compact)
 
 
+def _solve_zero_boundary_laplacian(rhs: FloatGrid) -> FloatGrid:
+    """Invert the positive five-point Laplacian with zero Dirichlet values."""
+
+    def eigenvalues(count: int) -> FloatGrid:
+        return 4.0 * np.sin(np.pi * np.arange(1, count + 1) / (2 * (count + 1))) ** 2
+
+    rows, columns = rhs.shape
+    spectrum = eigenvalues(rows)[:, None] + eigenvalues(columns)[None, :]
+    multiplier = 1.0 / (4 * (rows + 1) * (columns + 1) * spectrum)
+    return _numpy_poisson(rhs, multiplier)
+
+
+def _reconcile_pressure_interior(
+    base: FloatGrid, candidate: FloatGrid, *, coarsest_nodes: int
+) -> FloatGrid:
+    """Fit the revised edge differences with the centerlines and wall band fixed."""
+    size = base.shape[0]
+    mid = size // 2
+    # The two coarsest-grid intervals used for the wall band end at this index.
+    rim = 2 * ((size + 1) // (coarsest_nodes - 1)) - 1
+    halves = (slice(rim, mid + 1), slice(mid, size - rim))
+    difference = _refine_pressure_interior(base, candidate, coarsest_nodes=coarsest_nodes) - base
+    pressure = base.copy()
+    for rows in halves:
+        for columns in halves:
+            p = difference[rows, columns]
+            # Normal equation for the least-squares edge fit in one quadrant.
+            rhs = 4 * p[1:-1, 1:-1] - p[:-2, 1:-1] - p[2:, 1:-1] - p[1:-1, :-2] - p[1:-1, 2:]
+            quadrant = pressure[rows, columns]
+            quadrant[1:-1, 1:-1] += _solve_zero_boundary_laplacian(rhs)
+    return pressure
+
+
 def _project_interior_velocity(u: FloatGrid, v: FloatGrid, divergence: FloatGrid) -> None:
     """Apply the minimum-norm correction for the centered interior divergence."""
     # The unscaled divergence D couples velocity nodes one step away.
     # D Dᵀ has diagonal 4 and neighbors at offsets of two. Each parity
     # therefore solves a separate Dirichlet problem with the existing DST-I.
     potential = np.empty_like(divergence)
-
-    def eigenvalues(count: int) -> FloatGrid:
-        return 4.0 * np.sin(np.pi * np.arange(1, count + 1) / (2 * (count + 1))) ** 2
-
     for row_parity in (0, 1):
         for column_parity in (0, 1):
             rhs = divergence[row_parity::2, column_parity::2]
-            rows, columns = rhs.shape
-            spectrum = eigenvalues(rows)[:, None] + eigenvalues(columns)[None, :]
-            multiplier = 1.0 / (4 * (rows + 1) * (columns + 1) * spectrum)
-            potential[row_parity::2, column_parity::2] = _numpy_poisson(rhs, multiplier)
+            potential[row_parity::2, column_parity::2] = _solve_zero_boundary_laplacian(rhs)
 
     # Subtract Dᵀ times the potential. None of these updates touches a wall.
     u[2:-2, 3:-1] -= potential
@@ -404,6 +430,16 @@ def cavity_grid_study(
             interior = _transfer_tangential_pressure(quintic, tangential)
             extrapolated = _refine_pressure_interior(
                 compact, interior, coarsest_nodes=additional.case.nodes
+            )
+            smallest, low, middle, high = (
+                _recover_pressure(result, "septic_tangential").interior for result in levels
+            )
+            # Include a cubic remainder for the compact wall-normal recovery.
+            candidate = _four_grid_pressure(
+                smallest, low, middle, high, compact, correction_orders=(3, 4)
+            )
+            extrapolated = _reconcile_pressure_interior(
+                extrapolated, candidate, coarsest_nodes=additional.case.nodes
             )
             additional_level = CavityGridLevel(
                 additional.case.nodes,

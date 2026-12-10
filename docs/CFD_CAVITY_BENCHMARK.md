@@ -345,6 +345,14 @@ existing center-column pressure as the integration datum. The same wall
 taper applies to this correction. The vertical centerline and wall-band
 values are preserved.
 
+The off-axis pressure also uses a recovery with eight-point horizontal and
+trapezoidal vertical quadrature. Its nested correction models the `h³` and
+`h⁴` terms after the first Richardson pass. In each of the four interior
+quadrants, a Dirichlet least-squares solve fits the resulting edge
+differences with the two centerlines and the wall band held at their
+previous values. The fit uses the same rule for Thom and Jensen and
+derives its edge differences from momentum on the solved grids.
+
 The output uses a center-zero pressure reference. The solved field
 download carries the requested grid's interior-mean pressure reference.
 [NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html) ·
@@ -358,7 +366,8 @@ Reynolds number, wall closure, each source grid size and vorticity residual,
 the extrapolation orders and the pressure reference. Four-grid exports also
 record `pressure_interior_quadrature` as `quintic` and identify the wall-normal
 rule in `pressure_normal_quadrature`. They also record the tangential
-quadrature and its two correction orders. The browser downloads
+quadrature and its two correction orders, and identify the constrained
+edge fit in `pressure_interior_reconciliation`. The browser downloads
 the compressed dataset from the current result. [VTK StructuredGrid format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
 VTK 9.5.2 read all 3,969 values from the 33/65/129 study and all 16,129
@@ -385,16 +394,16 @@ were outside the support of the correction and retained their two-grid values.
 [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
 The two interior Table 16 points use reflected horizontal coordinates for
-the right-moving lid. All versions were sampled with the same bilinear
-interpolation. The new absolute error at `(0.2, 0.5)` is also below the
-`2b5cc8d` values of `6.519e-6` for Thom and `9.688e-6` for Jensen.
-Independent bicubic sampling also shows a decrease in both errors at both
-points. The table reports bilinear absolute errors in `10⁻⁶ ρU²`.
+the right-moving lid. The baseline from `d61b191` and the revised map use
+the same bilinear interpolation. The reference pressures at `(0.9, 0.1)`
+and `(0.2, 0.5)` are `0.1067353` and `0.055743` in `ρU²`. Independent
+bicubic sampling also shows a decrease at `(0.9, 0.1)` for both closures.
+The table reports bilinear absolute errors in `10⁻⁶ ρU²`.
 
 | Wall closure | `(0.9, 0.1)` previous → new | `(0.2, 0.5)` previous → new |
 |---|---:|---:|
-| Thom | 11.6132 → 11.0939 | 10.4366 → 6.1038 |
-| Jensen | 10.4143 → 6.4103 | 10.3771 → 0.5992 |
+| Thom | 11.0939 → 9.6268 | 6.1038 → 6.1038 |
+| Jensen | 6.4103 → 4.1879 | 0.5992 → 0.5992 |
 
 [Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
 

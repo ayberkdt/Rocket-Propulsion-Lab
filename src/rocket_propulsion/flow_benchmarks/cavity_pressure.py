@@ -13,7 +13,9 @@ from rocket_propulsion.core.errors import FeatureUnavailableError
 
 from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid, _CavityOperator
 
-_PressureQuadrature = Literal["trapezoid", "cubic_tangential", "quintic", "septic"]
+_PressureQuadrature = Literal[
+    "trapezoid", "cubic_tangential", "quintic", "septic", "septic_tangential"
+]
 
 
 @dataclass(frozen=True)
@@ -101,12 +103,9 @@ def _pressure_edge_increments(
     head_x = vi * omega - omega_y / case.reynolds
     head_y = -ui * omega + omega_x / case.reynolds
     energy = 0.5 * (ui * ui + vi * vi)
-    if quadrature == "septic":
-        return (
-            _septic_edge_integrals(head_x, h) - np.diff(energy, axis=1),
-            _septic_edge_integrals(head_y.T, h).T - np.diff(energy, axis=0),
-        )
-    if quadrature == "quintic":
+    if quadrature in ("septic", "septic_tangential"):
+        tangent = _septic_edge_integrals(head_x, h)
+    elif quadrature == "quintic":
         tangent = _quintic_edge_integrals(head_x, h)
     else:
         tangent = (
@@ -114,12 +113,12 @@ def _pressure_edge_increments(
             if quadrature == "cubic_tangential"
             else (h / 2) * (head_x[:, :-1] + head_x[:, 1:])
         )
-    # Retain compact normal quadrature with Thom's first-order wall closure.
-    normal = (
-        _quintic_edge_integrals(head_y.T, h).T
-        if refined_normal
-        else (h / 2) * (head_y[:-1, :] + head_y[1:, :])
-    )
+    if quadrature == "septic":
+        normal = _septic_edge_integrals(head_y.T, h).T
+    elif refined_normal:
+        normal = _quintic_edge_integrals(head_y.T, h).T
+    else:
+        normal = (h / 2) * (head_y[:-1, :] + head_y[1:, :])
     return tangent - np.diff(energy, axis=1), normal - np.diff(energy, axis=0)
 
 

@@ -1207,7 +1207,7 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertLess(profiles["p_at_mid_x"]["rms_error"], 1.0118e-5)
         self.assertLess(profiles["p_at_mid_y"]["rms_error"], 9.94e-6)
         self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 4.33e-6)
-        self.assert_table_16_pressures(extrapolated, lower_limit=1.2e-5, middle_limit=6.4e-6)
+        self.assert_table_16_pressures(extrapolated, lower_limit=9.8e-6, middle_limit=6.4e-6)
         self.assertEqual(set(result["vortices"]), {"primary", "lower_left", "lower_right"})
         for name, table, position, streamfunction, limit in (
             ("primary", 6, (0.5308, 0.5652), -0.1189366, 9e-4),
@@ -1273,7 +1273,7 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(study["wall_closure"], "jensen")
         estimate = study["pressure_extrapolation"]
         self.assertEqual(estimate["tangential_correction_orders"], (3, 4))
-        self.assert_table_16_pressures(estimate["interior"], lower_limit=7.5e-6, middle_limit=1e-6)
+        self.assert_table_16_pressures(estimate["interior"], lower_limit=4.4e-6, middle_limit=1e-6)
         comparison = estimate["spectral_comparison"]
         horizontal = comparison["centerlines"]["p_at_mid_y"]
         self.assertEqual(len(horizontal["samples"]), 15)
@@ -1293,6 +1293,10 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(bytes(map(int, normal.split())), b"quintic\0")
         tangential = metadata.findtext("Array[@Name='pressure_tangential_quadrature']")
         self.assertEqual(bytes(map(int, tangential.split())), b"septic\0")
+        reconciliation = metadata.findtext("Array[@Name='pressure_interior_reconciliation']")
+        self.assertEqual(
+            bytes(map(int, reconciliation.split())), b"constrained_edge_least_squares\0"
+        )
         self.assertEqual(metadata.findtext("DataArray[@Name='tangential_correction_order']"), "3")
         self.assertEqual(
             metadata.findtext("DataArray[@Name='tangential_higher_correction_order']"), "4"
@@ -1687,6 +1691,28 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertAlmostEqual(
             correction[3, 5] - correction[0, 0], 0.5 * (expected[3, 5] - first[3, 5]), places=14
         )
+
+    def test_reconciled_pressure_keeps_centerlines_and_wall_band_fixed(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _reconcile_pressure_interior
+
+        axis = np.arange(1, 128) / 128
+        base = axis[:, None] - axis[None, :]
+        correction = np.zeros_like(base)
+        correction[12:60, 12:60] = 1e-3
+        candidate = base + correction
+        recovered = _reconcile_pressure_interior(base, candidate, coarsest_nodes=33)
+        np.testing.assert_allclose(recovered, candidate, rtol=0, atol=2e-16)
+        # These traces must stay at the base values even when the candidate differs.
+        candidate[63, :] += 0.01
+        candidate[:, :8] -= 0.02
+        reconciled = _reconcile_pressure_interior(base, candidate, coarsest_nodes=33)
+        np.testing.assert_array_equal(reconciled[63, :], base[63, :])
+        np.testing.assert_array_equal(reconciled[:, 63], base[:, 63])
+        for fixed in (slice(8), slice(-8, None)):
+            np.testing.assert_array_equal(reconciled[fixed, :], base[fixed, :])
+            np.testing.assert_array_equal(reconciled[:, fixed], base[:, fixed])
 
     def test_four_grid_pressure_cancels_fifth_order_error_away_from_lid_corners(self):
         import numpy as np

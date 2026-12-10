@@ -628,6 +628,7 @@ def cavity_extrapolated_pressure_vts(
         )
     if estimate.tangential_correction_orders is not None:
         labels["pressure_tangential_quadrature"] = "septic"
+        labels["pressure_interior_reconciliation"] = "constrained_edge_least_squares"
         first_order, second_order = estimate.tangential_correction_orders
         diagnostics.update(
             tangential_correction_order=first_order,
