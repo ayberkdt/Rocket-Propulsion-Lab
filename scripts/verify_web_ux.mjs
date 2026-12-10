@@ -487,7 +487,8 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
             compressor: xml.documentElement.getAttribute("compressor"),
             extent: xml.querySelector("StructuredGrid").getAttribute("WholeExtent"),
             pressureEncoding: xml.querySelector("PointData DataArray").getAttribute("format"),
-            sourceNodes: ["medium", "fine"].map(level => Number(xml.querySelector(`FieldData DataArray[Name="source_${level}_nodes"]`).textContent)),
+            sourceNodes: ["coarse", "medium", "fine"].map(level => Number(xml.querySelector(`FieldData DataArray[Name="source_${level}_nodes"]`).textContent)),
+            correctionOrder: Number(xml.querySelector('FieldData DataArray[Name="correction_order"]').textContent),
           };
         }
         return {
@@ -583,7 +584,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     }));
     assert.match(study.estimates, /0\.276%/);
     assert.match(study.estimates, /0\.314%/);
-    assert.match(study.estimates, /0\.582%/);
+    assert.match(study.estimates, /0\.714%/);
     assert.deepEqual([study.rows, study.fieldWidth, study.pageWidth], [4, 33, 390]);
     assert.equal(study.ghiaVisible, true);
     assert.equal(study.ghiaErrors.length, 6);
@@ -602,7 +603,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     const requestsBeforeExport = (await paths()).length;
     assert.deepEqual(await inspectDownload("extrapolated_vts"), {
       filename: "square-cavity-extrapolated-pressure.vts", type: "StructuredGrid",
-      compressor: "vtkZLibDataCompressor", extent: "1 63 1 63 0 0", pressureEncoding: "binary", sourceNodes: [65, 129],
+      compressor: "vtkZLibDataCompressor", extent: "1 63 1 63 0 0", pressureEncoding: "binary", sourceNodes: [33, 65, 129], correctionOrder: 4,
     });
     assert.equal((await paths()).length, requestsBeforeExport);
     await evaluate(() => {
@@ -747,9 +748,9 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     });
     assert.equal(map.width, 127);
     assert.equal(map.fitHidden, true);
-    assert.match(map.note, /129 and 257 grids/);
-    assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.00003);
-    assert.ok(map.rms[2] < 0.000012);
+    assert.match(map.note, /65, 129, and 257 grids/);
+    assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.0000135);
+    assert.ok(map.rms[2] < 0.000006);
     assert.equal(map.pageWidth, 390);
     assert.equal((await paths()).length, requestsBeforeMapChange);
     const velocity = await evaluate(async () => {

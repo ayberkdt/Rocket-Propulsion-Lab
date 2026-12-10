@@ -1184,11 +1184,13 @@ class SteadyCavityTests(unittest.TestCase):
         extrapolation = study["pressure_extrapolation"]
         self.assertEqual(
             (
+                extrapolation["coarse_nodes"],
                 extrapolation["medium_nodes"],
                 extrapolation["fine_nodes"],
                 extrapolation["assumed_order"],
+                extrapolation["correction_order"],
             ),
-            (129, 257, 2),
+            (65, 129, 257, 2, 4),
         )
         self.assertEqual(extrapolation["reference"], "cavity_center_zero")
         extrapolated = np.asarray(extrapolation["interior"])
@@ -1196,8 +1198,8 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(extrapolated[63, 63], 0.0)
         profiles = extrapolation["spectral_comparison"]["centerlines"]
         self.assertLess(profiles["p_at_mid_x"]["rms_error"], 4.5e-4)
-        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 3e-5)
-        self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 1.2e-5)
+        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 1.35e-5)
+        self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 6e-6)
         # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
         axis = np.arange(1, 128) / 128
         for x, y, target in ((0.9, 0.1, 0.1067353), (0.2, 0.5, 0.055743)):
@@ -1236,6 +1238,29 @@ class SteadyCavityTests(unittest.TestCase):
                 for vortex in result["vortices"].values()
             ],
         )
+
+    def test_jensen_three_grid_pressure_improves_horizontal_and_near_lid_reference(self):
+        result = dispatch_calculation(
+            ROUTE,
+            {
+                "reynolds": 1000,
+                "nodes": 257,
+                "method": "steady-newton",
+                "wall_closure": "jensen",
+                "tolerance": 1e-8,
+                "include_pressure": True,
+                "include_grid_study": True,
+            },
+        )
+        study = result["grid_study"]
+        self.assertEqual(study["wall_closure"], "jensen")
+        comparison = study["pressure_extrapolation"]["spectral_comparison"]
+        horizontal = comparison["centerlines"]["p_at_mid_y"]
+        self.assertEqual(len(horizontal["samples"]), 15)
+        self.assertLess(horizontal["rms_error"], 2e-5)
+        self.assertLess(horizontal["maximum_absolute_error"], 3.3e-5)
+        self.assertEqual(comparison["near_lid"]["sample_count"], 4)
+        self.assertLess(comparison["near_lid"]["rms_error"], 1.22e-5)
 
     def test_reynolds_continuation_counts_against_the_iteration_budget(self):
         with self.assertRaises(ConvergenceError) as raised:
@@ -1531,6 +1556,38 @@ class SteadyCavityTests(unittest.TestCase):
         extrapolated = _richardson_pressure(medium, fine)
         np.testing.assert_allclose(extrapolated, exact - exact[3, 3], rtol=0, atol=2e-15)
 
+    def test_three_grid_pressure_cancels_quartic_error_and_tapers_at_walls(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import (
+            _richardson_pressure,
+            _three_grid_pressure,
+        )
+
+        def pressure(nodes, gauge):
+            h = 1 / (nodes - 1)
+            axis = np.arange(1, nodes - 1) * h
+            x, y = np.meshgrid(axis, axis)
+            exact = 2 * x * y - 3 * y
+            return exact, exact + h**2 * (3 * x + y**2) + h**4 * (x**3 - 2 * y**3) + gauge
+
+        _, coarse = pressure(9, 3.0)
+        exact, medium = pressure(17, -5.0)
+        _, fine = pressure(33, 11.0)
+        center = (7, 7)
+        expected = exact - exact[center]
+        first = _richardson_pressure(medium, fine)
+        second = _three_grid_pressure(coarse, medium, fine)
+        self.assertEqual(second[center], 0.0)
+        np.testing.assert_allclose(second[4:-4, 4:-4], expected[4:-4, 4:-4], rtol=0, atol=8e-15)
+        # After undoing the center gauge shift, the two-grid map remains at the walls.
+        correction = second - first
+        np.testing.assert_allclose(correction[0, :], correction[0, 0], rtol=0, atol=2e-15)
+        np.testing.assert_allclose(correction[:, -1], correction[0, 0], rtol=0, atol=2e-15)
+        self.assertAlmostEqual(
+            correction[3, 5] - correction[0, 0], 0.5 * (expected[3, 5] - first[3, 5]), places=14
+        )
+
     def test_velocity_projection_matches_dense_minimum_norm_and_preserves_walls(self):
         import numpy as np
 
@@ -1691,14 +1748,18 @@ class SteadyCavityTests(unittest.TestCase):
                 points[row, column], (1.25 + 0.1 * x - 0.075 * y, -0.75 + 0.075 * x + 0.1 * y, 0)
             )
         metadata = {array.attrib["Name"]: array for array in grid.find("FieldData")}
+        self.assertEqual(metadata["source_coarse_nodes"].text, "33")
         self.assertEqual(metadata["source_medium_nodes"].text, "65")
         self.assertEqual(metadata["source_fine_nodes"].text, "129")
         self.assertEqual(metadata["assumed_order"].text, "2")
+        self.assertEqual(metadata["correction_order"].text, "4")
         self.assertEqual(
             bytes(map(int, metadata["relative_pressure_reference"].text.split())),
             b"cavity_center_zero\0",
         )
-        for level, name in zip(data["grid_study"]["levels"][1:], ("medium", "fine"), strict=True):
+        for level, name in zip(
+            data["grid_study"]["levels"], ("coarse", "medium", "fine"), strict=True
+        ):
             self.assertEqual(
                 float(metadata[f"source_{name}_vorticity_residual_inf"].text),
                 level["vorticity_residual_inf"],

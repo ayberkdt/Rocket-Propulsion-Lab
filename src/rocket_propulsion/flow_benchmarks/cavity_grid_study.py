@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from importlib import import_module
 from math import log2, ulp
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 
@@ -30,6 +31,7 @@ from .cavity_steady import solve_cavity_steady
 _RESIDUAL_TOLERANCE = 1e-8
 _FINE_RESIDUAL_TOLERANCE = 1e-7
 _SAFETY_FACTOR = 1.25
+_PRESSURE_CORRECTION_ORDER = 4
 
 
 @dataclass(frozen=True)
@@ -77,9 +79,11 @@ class CavityGridPressureErrors(CavityGridReferenceErrors):
 
 @dataclass(frozen=True)
 class CavityPressureExtrapolation:
+    coarse_nodes: int
     medium_nodes: int
     fine_nodes: int
     assumed_order: int
+    correction_order: int
     reference: Literal["cavity_center_zero"]
     interior: list[list[float]]
     spectral_comparison: SpectralPressureComparison | None
@@ -161,6 +165,30 @@ def _richardson_pressure(medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
     # Fine interior index 1 is the first shared node. Both levels use the same cavity axes.
     shared_fine = fine[1::2, 1::2]
     estimate = shared_fine + (shared_fine - medium) / 3.0
+    mid = estimate.shape[0] // 2
+    return estimate - estimate[mid, mid]
+
+
+def _three_grid_pressure(coarse: FloatGrid, medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
+    estimate = _richardson_pressure(medium, fine)
+    coarser_estimate = _richardson_pressure(coarse, medium)
+    remainder = estimate[1::2, 1::2] - coarser_estimate
+    # Remove the modeled fourth-order remainder on the shared coarse nodes.
+    remainder /= 2**_PRESSURE_CORRECTION_ORDER - 1
+
+    source = np.arange(1, coarse.shape[0] + 1, dtype=np.float64)
+    target = np.arange(1, medium.shape[0] + 1, dtype=np.float64) / 2
+    interior = np.clip(target, source[0], source[-1])
+    interpolate = import_module("scipy.interpolate")
+    spline = interpolate.RectBivariateSpline(source, source, remainder)
+    correction = cast(FloatGrid, spline(interior, interior))
+
+    # Apply the correction only where the coarse grid supports it. Taper
+    # across one coarse cell to avoid a discontinuity at the edge of that region.
+    wall_distance = np.minimum(target, source.size + 1 - target)
+    transition = np.clip(wall_distance - 1.5, 0, 1)
+    weight = transition**2 * (3 - 2 * transition)
+    estimate += weight[:, None] * weight[None, :] * correction
     mid = estimate.shape[0] // 2
     return estimate - estimate[mid, mid]
 
@@ -271,13 +299,15 @@ def cavity_grid_study(
         pressure_difference = CavityPressureDifference(
             (0.5, 0.25), (0.5, 0.75), _estimate((samples[0], samples[1], samples[2]))
         )
-        extrapolated = _richardson_pressure(
-            pressure_fields[1].interior, pressure_fields[2].interior
+        extrapolated = _three_grid_pressure(
+            pressure_fields[0].interior, pressure_fields[1].interior, pressure_fields[2].interior
         )
         pressure_extrapolation = CavityPressureExtrapolation(
+            coarse_nodes=grids[0],
             medium_nodes=grids[1],
             fine_nodes=grids[2],
             assumed_order=2,
+            correction_order=_PRESSURE_CORRECTION_ORDER,
             reference="cavity_center_zero",
             interior=extrapolated.tolist(),
             spectral_comparison=compare_spectral_pressure(
