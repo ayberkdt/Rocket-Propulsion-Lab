@@ -90,6 +90,7 @@ class CavityPressureExtrapolation:
     spectral_comparison: SpectralPressureComparison | None
     additional_level: CavityGridLevel | None = None
     higher_correction_order: int | None = None
+    tangential_correction_orders: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -205,22 +206,32 @@ def _three_grid_pressure(coarse: FloatGrid, medium: FloatGrid, fine: FloatGrid) 
 
 
 def _four_grid_pressure(
-    smallest: FloatGrid, coarse: FloatGrid, medium: FloatGrid, fine: FloatGrid, base: FloatGrid
+    smallest: FloatGrid,
+    coarse: FloatGrid,
+    medium: FloatGrid,
+    fine: FloatGrid,
+    base: FloatGrid,
+    *,
+    correction_orders: tuple[int, int] = (
+        _PRESSURE_CORRECTION_ORDER,
+        _PRESSURE_HIGHER_CORRECTION_ORDER,
+    ),
 ) -> FloatGrid:
     """Cancel successive modeled pressure errors on nested square grids."""
     low = _richardson_pressure(smallest, coarse)
     middle = _richardson_pressure(coarse, medium)
     high = _richardson_pressure(medium, fine)
 
-    fourth_factor = 2**_PRESSURE_CORRECTION_ORDER - 1
-    low_correction = (middle[1::2, 1::2] - low) / fourth_factor
-    high_correction = (high[1::2, 1::2] - middle) / fourth_factor
+    first_order, second_order = correction_orders
+    first_factor = 2**first_order - 1
+    low_correction = (middle[1::2, 1::2] - low) / first_factor
+    high_correction = (high[1::2, 1::2] - middle) / first_factor
     low_corrected = middle[1::2, 1::2] + low_correction
     high_corrected = high[3::4, 3::4] + high_correction[1::2, 1::2]
-    fifth_correction = (high_corrected - low_corrected) / (2**_PRESSURE_HIGHER_CORRECTION_ORDER - 1)
+    higher_correction = (high_corrected - low_corrected) / (2**second_order - 1)
     size = high.shape[0]
     high += _prolong_pressure_correction(high_correction, size)
-    high += _prolong_pressure_correction(fifth_correction, size)
+    high += _prolong_pressure_correction(higher_correction, size)
 
     # The moving lid is discontinuous at its two corners. Use the compact
     # map there, tapering in units of the smallest grid's spacing.
@@ -231,6 +242,14 @@ def _four_grid_pressure(
     estimate = base + _correction_weight(corner_distance) * (high - base)
     mid = size // 2
     return estimate - estimate[mid, mid]
+
+
+def _transfer_tangential_pressure(normal: FloatGrid, tangential: FloatGrid) -> FloatGrid:
+    # Use the revised horizontal pressure differences on each row with the
+    # existing pressure on the central vertical line as the integration datum.
+    center = normal.shape[1] // 2
+    correction = tangential - normal
+    return normal + (correction - correction[:, center : center + 1])
 
 
 def _refine_pressure_interior(
@@ -363,6 +382,7 @@ def cavity_grid_study(
             pressure_fields[0].interior, pressure_fields[1].interior, pressure_fields[2].interior
         )
         additional_level = None
+        tangential_orders = None
         if additional is not None:
             levels = (additional, coarse, medium, fine)
             smallest, low, middle, high = (
@@ -374,8 +394,16 @@ def cavity_grid_study(
                 _recover_pressure(result, "quintic").interior for result in levels
             )
             quintic = _four_grid_pressure(smallest, low, middle, high, compact)
+            tangential_orders = (4, 5) if field.case.wall_closure == "thom" else (3, 4)
+            smallest, low, middle, high = (
+                _recover_pressure(result, "septic").interior for result in levels
+            )
+            tangential = _four_grid_pressure(
+                smallest, low, middle, high, compact, correction_orders=tangential_orders
+            )
+            interior = _transfer_tangential_pressure(quintic, tangential)
             extrapolated = _refine_pressure_interior(
-                compact, quintic, coarsest_nodes=additional.case.nodes
+                compact, interior, coarsest_nodes=additional.case.nodes
             )
             additional_level = CavityGridLevel(
                 additional.case.nodes,
@@ -395,6 +423,7 @@ def cavity_grid_study(
             ),
             additional_level=additional_level,
             higher_correction_order=_PRESSURE_HIGHER_CORRECTION_ORDER if additional_level else None,
+            tangential_correction_orders=tangential_orders,
         )
         pressure_comparisons = [
             spectral["centerlines"]

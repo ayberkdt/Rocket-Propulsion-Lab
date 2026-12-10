@@ -13,7 +13,7 @@ from rocket_propulsion.core.errors import FeatureUnavailableError
 
 from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid, _CavityOperator
 
-_PressureQuadrature = Literal["trapezoid", "cubic_tangential", "quintic"]
+_PressureQuadrature = Literal["trapezoid", "cubic_tangential", "quintic", "septic"]
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,30 @@ def _quintic_edge_integrals(field: FloatGrid, h: float) -> FloatGrid:
     return edges
 
 
+def _septic_edge_integrals(field: FloatGrid, h: float) -> FloatGrid:
+    """Integrate the eight-point interpolating polynomial on each edge of a row."""
+    edges = np.empty_like(field[:, :-1])
+    edges[:, 3:-3] = (
+        -191 * (field[:, :-7] + field[:, 7:])
+        + 1879 * (field[:, 1:-6] + field[:, 6:-1])
+        - 9531 * (field[:, 2:-5] + field[:, 5:-2])
+        + 68323 * (field[:, 3:-4] + field[:, 4:-3])
+    )
+    # Integrals over the first three edges of eight equally spaced nodes.
+    end_weights = np.array(
+        [
+            [36799, 139849, -121797, 123133, -88547, 41499, -11351, 1375],
+            [-1375, 47799, 101349, -44797, 26883, -11547, 2999, -351],
+            [351, -4183, 57627, 81693, -20227, 7227, -1719, 191],
+        ],
+        dtype=np.float64,
+    )
+    edges[:, :3] = field[:, :8] @ end_weights.T
+    edges[:, -3:] = (field[:, -1:-9:-1] @ end_weights.T)[:, ::-1]
+    edges *= h / 120960
+    return edges
+
+
 def _pressure_edge_increments(
     case: CavityCase,
     u: FloatGrid,
@@ -77,6 +101,11 @@ def _pressure_edge_increments(
     head_x = vi * omega - omega_y / case.reynolds
     head_y = -ui * omega + omega_x / case.reynolds
     energy = 0.5 * (ui * ui + vi * vi)
+    if quadrature == "septic":
+        return (
+            _septic_edge_integrals(head_x, h) - np.diff(energy, axis=1),
+            _septic_edge_integrals(head_y.T, h).T - np.diff(energy, axis=0),
+        )
     if quadrature == "quintic":
         tangent = _quintic_edge_integrals(head_x, h)
     else:

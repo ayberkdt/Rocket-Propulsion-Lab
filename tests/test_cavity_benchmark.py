@@ -1199,18 +1199,15 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(extrapolation["additional_level"]["nodes"], 33)
         self.assertLessEqual(extrapolation["additional_level"]["vorticity_residual_inf"], 1e-7)
         self.assertEqual(extrapolation["higher_correction_order"], 5)
+        self.assertEqual(extrapolation["tangential_correction_orders"], (4, 5))
         extrapolated = np.asarray(extrapolation["interior"])
         self.assertEqual(extrapolated.shape, (127, 127))
         self.assertEqual(extrapolated[63, 63], 0.0)
         profiles = extrapolation["spectral_comparison"]["centerlines"]
         self.assertLess(profiles["p_at_mid_x"]["rms_error"], 1.0118e-5)
-        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 9.98e-6)
+        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 9.94e-6)
         self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 4.33e-6)
-        # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
-        axis = np.arange(1, 128) / 128
-        for x, y, target in ((0.9, 0.1, 0.1067353), (0.2, 0.5, 0.055743)):
-            along_x = [np.interp(x, axis, row) for row in extrapolated]
-            self.assertAlmostEqual(np.interp(y, axis, along_x), target, delta=3e-5)
+        self.assert_table_16_pressures(extrapolated, lower_limit=1.2e-5, middle_limit=6.4e-6)
         self.assertEqual(set(result["vortices"]), {"primary", "lower_left", "lower_right"})
         for name, table, position, streamfunction, limit in (
             ("primary", 6, (0.5308, 0.5652), -0.1189366, 9e-4),
@@ -1245,6 +1242,19 @@ class SteadyCavityTests(unittest.TestCase):
             ],
         )
 
+    def assert_table_16_pressures(self, pressure, *, lower_limit, middle_limit):
+        import numpy as np
+
+        # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
+        axis = np.arange(1, len(pressure) + 1) / (len(pressure) + 1)
+        for x, y, target, limit in (
+            (0.9, 0.1, 0.1067353, lower_limit),
+            (0.2, 0.5, 0.055743, middle_limit),
+        ):
+            with self.subTest(x=x, y=y):
+                along_x = [np.interp(x, axis, row) for row in pressure]
+                self.assertAlmostEqual(np.interp(y, axis, along_x), target, delta=limit)
+
     def test_jensen_four_grid_pressure_beats_the_horizontal_and_near_lid_baselines(self):
         result = dispatch_calculation(
             ROUTE,
@@ -1262,12 +1272,14 @@ class SteadyCavityTests(unittest.TestCase):
         study = result["grid_study"]
         self.assertEqual(study["wall_closure"], "jensen")
         estimate = study["pressure_extrapolation"]
+        self.assertEqual(estimate["tangential_correction_orders"], (3, 4))
+        self.assert_table_16_pressures(estimate["interior"], lower_limit=7.5e-6, middle_limit=1e-6)
         comparison = estimate["spectral_comparison"]
         horizontal = comparison["centerlines"]["p_at_mid_y"]
         self.assertEqual(len(horizontal["samples"]), 15)
         self.assertLess(comparison["centerlines"]["p_at_mid_x"]["rms_error"], 1.20e-5)
-        self.assertLess(horizontal["rms_error"], 1.56e-5)
-        self.assertLess(horizontal["maximum_absolute_error"], 3.0e-5)
+        self.assertLess(horizontal["rms_error"], 1.52e-5)
+        self.assertLess(horizontal["maximum_absolute_error"], 2.86e-5)
         self.assertEqual(comparison["near_lid"]["sample_count"], 4)
         self.assertLess(comparison["near_lid"]["rms_error"], 1.04e-5)
         metadata = ElementTree.fromstring(result["extrapolated_vts"]).find(
@@ -1279,6 +1291,12 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(bytes(map(int, quadrature.split())), b"quintic\0")
         normal = metadata.findtext("Array[@Name='pressure_normal_quadrature']")
         self.assertEqual(bytes(map(int, normal.split())), b"quintic\0")
+        tangential = metadata.findtext("Array[@Name='pressure_tangential_quadrature']")
+        self.assertEqual(bytes(map(int, tangential.split())), b"septic\0")
+        self.assertEqual(metadata.findtext("DataArray[@Name='tangential_correction_order']"), "3")
+        self.assertEqual(
+            metadata.findtext("DataArray[@Name='tangential_higher_correction_order']"), "4"
+        )
         residual = float(
             metadata.findtext("DataArray[@Name='source_coarsest_vorticity_residual_inf']")
         )
@@ -1383,6 +1401,19 @@ class SteadyCavityTests(unittest.TestCase):
         result = _quintic_edge_integrals(np.stack((gradient, -gradient)), h)
         expected = np.diff(primitive)
         np.testing.assert_allclose(result, np.stack((expected, -expected)), rtol=0, atol=3e-15)
+
+    def test_eight_point_quadrature_integrates_seventh_degree_on_every_edge(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import _septic_edge_integrals
+
+        h = 1 / 32
+        x = np.arange(1, 32) * h
+        gradient = 8 * x**7 - 7 * x**6 + 6 * x**5 - 5 * x**4 + 2 * x + 7
+        primitive = x**8 - x**7 + x**6 - x**5 + x**2 + 7 * x
+        result = _septic_edge_integrals(np.stack((gradient, -gradient)), h)
+        expected = np.diff(primitive)
+        np.testing.assert_allclose(result, np.stack((expected, -expected)), rtol=0, atol=4e-15)
 
     def test_jensen_refines_tangential_vorticity_derivative_only_on_supported_columns(self):
         import numpy as np
@@ -1698,6 +1729,20 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(refined[9, 14], 0.5)
         self.assertEqual(refined[9, 9], 0.25)
         self.assertEqual(refined[11, 15], 1.0)
+
+    def test_tangential_pressure_transfers_row_differences_with_existing_vertical_datum(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import (
+            _transfer_tangential_pressure,
+        )
+
+        row, col = np.mgrid[-3:4, -3:4]
+        normal = row**2 + col
+        tangential = 3 * row + col**3 + row * col**2
+        mapped = _transfer_tangential_pressure(normal, tangential)
+        np.testing.assert_array_equal(mapped[:, 3], normal[:, 3])
+        np.testing.assert_array_equal(np.diff(mapped, axis=1), np.diff(tangential, axis=1))
 
     def test_velocity_projection_matches_dense_minimum_norm_and_preserves_walls(self):
         import numpy as np

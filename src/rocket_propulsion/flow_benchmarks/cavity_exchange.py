@@ -626,6 +626,13 @@ def cavity_extrapolated_pressure_vts(
             source_coarsest_vorticity_residual_inf=additional.vorticity_residual_inf,
             higher_correction_order=estimate.higher_correction_order,
         )
+    if estimate.tangential_correction_orders is not None:
+        labels["pressure_tangential_quadrature"] = "septic"
+        first_order, second_order = estimate.tangential_correction_orders
+        diagnostics.update(
+            tangential_correction_order=first_order,
+            tangential_higher_correction_order=second_order,
+        )
     last = estimate.medium_nodes - 2
     root, piece = _extrapolated_vts_piece(
         study,
@@ -729,6 +736,8 @@ def _extrapolated_vts_piece(
             "assumed_order",
             "correction_order",
             "higher_correction_order",
+            "tangential_correction_order",
+            "tangential_higher_correction_order",
         ),
     )
     return root, SubElement(grid, "Piece", Extent=extent)
