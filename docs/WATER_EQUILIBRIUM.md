@@ -4,9 +4,10 @@ Open **Real fluids → Water phase equilibrium** to find the two saturation
 endpoints of ordinary water from temperature or pressure. You can also specify
 a vapor mass fraction, specific enthalpy, entropy, volume or internal energy.
 Choose **Specific volume and internal energy** to solve for both temperature
-and pressure. Install the optional
+and pressure. **Pressure and specific enthalpy** and **Pressure and specific
+entropy** recover the temperature and phase at a known pressure. Install the optional
 EOS backend from the checkout with `python -m pip install -e ".[water-equilibrium]"`.
-The volume–energy form also reports stable single-phase fluid states.
+All three input pairs cover stable single-phase fluid states and liquid–vapor mixtures.
 
 The CoolProp HEOS backend uses the IAPWS-95 Helmholtz-energy formulation. The
 model checks that the two returned phases share temperature, pressure and
@@ -68,6 +69,37 @@ carry the saturation and mixture result and `single_phase` is null.
 [IAPWS-95 validity](https://iapws.org/technical-guidance/release/IAPWS-95) ·
 [IAPWS melting curves](https://iapws.org/technical-guidance/release/MeltSub)
 
+### Pressure and specific enthalpy
+
+Send `POST /api/v1/water-pressure-enthalpy` with `pressure_pa` and
+`specific_enthalpy_j_kg`. At subcritical pressure, the solver checks the
+specified enthalpy against the saturated liquid and vapor endpoints and uses
+the mass-weighted lever rule in the coexistence interval. For example, at
+`100000 Pa`, `84010 J/kg` gives liquid at about `293.151 K`, and `2875500 J/kg`
+gives vapor at about `473.175 K`.
+
+For single-phase water, CoolProp first solves the pressure–enthalpy pair.
+The module checks both inputs against the recovered state. When the native
+solve misses those targets near the critical point, it refines temperature and
+density together using the IAPWS-95 pressure and enthalpy derivatives. This
+endpoint shares the volume–energy endpoint's stable fluid range and result
+format.
+[CoolProp input pairs](https://coolprop.org/_static/doxygen/html/namespace_cool_prop.html) ·
+[NISTIR 5078 Table 3](https://www.nist.gov/system/files/documents/srd/NISTIR5078-Tab3.pdf#page=7)
+
+### Pressure and specific entropy
+
+Send `POST /api/v1/water-pressure-entropy` with `pressure_pa` and
+`specific_entropy_j_kg_k`. At coexistence the solver finds vapor mass fraction
+from the saturated entropy endpoints. For single-phase water, it checks the
+recovered pressure and entropy and refines both together when needed using
+IAPWS-95 derivatives. It shares the stable fluid range and response format of
+the pressure–enthalpy endpoint.
+
+At `100000 Pa`, `296.46 J/(kg·K)` gives liquid at about `293.150 K` and
+`7835.6 J/(kg·K)` gives vapor at about `473.159 K`.
+[NISTIR 5078 Table 3](https://www.nist.gov/system/files/documents/srd/NISTIR5078-Tab3.pdf#page=7)
+
 ## Verification
 
 Tests compare saturation pressure and the density, enthalpy and entropy of
@@ -99,6 +131,11 @@ An additional 55-case round trip on each of CoolProp 8.0.0 and 8.1.0
 covered 273.16 through 647.09599 K and both saturated endpoints. The largest
 temperature discrepancy was `2.7e-10 K` and the largest vapor mass fraction
 discrepancy was `9.8e-8` near the critical point.
+
+Pressure–enthalpy and pressure–entropy tests recover the 0.10 MPa compressed
+liquid and superheated vapor rows of NISTIR 5078 Table 3. They also cover saturated
+endpoints through 647.09599 K, the critical point, nearby single-phase states,
+vapor below the triple-point pressure, and the upper temperature and pressure limits.
 
 - [IAPWS-95 release, R6-95(2018)](https://iapws.org/technical-guidance/release/IAPWS-95)
 - [CoolProp documentation for the water backends](https://coolprop.org/fluid_properties/IF97.html)

@@ -1872,6 +1872,8 @@
                   <option value="temperature_k">Temperature</option>
                   <option value="pressure_pa">Pressure</option>
                   <option value="volume_energy">Specific volume and internal energy</option>
+                  <option value="pressure_enthalpy">Pressure and specific enthalpy</option>
+                  <option value="pressure_entropy">Pressure and specific entropy</option>
                 </select></label>
                 <label><span>Temperature (K)</span><input name="temperature_k" type="number" value="373.15" min="273.16" max="647.096" step="any" required /></label>
                 <label hidden><span>Pressure (Pa)</span><input name="pressure_pa" type="number" value="101325" min="0" step="any" required disabled /></label>
@@ -1889,7 +1891,7 @@
                 <label hidden><span>Specific volume (m³/kg)</span><input name="specific_volume_m3_kg" type="number" value="0.5" min="0" step="any" required disabled /></label>
                 <label hidden><span>Specific internal energy (J/kg)</span><input name="specific_internal_energy_j_kg" type="number" value="1200000" step="any" required disabled /></label>
                 <button class="btn-primary" type="submit">Solve water equilibrium</button>
-                <p class="form-note">The IAPWS-95 volume–energy solve returns the phase, temperature and pressure of stable pure water. Temperature or pressure alone locates the saturation endpoints.</p>
+                <p class="form-note">The IAPWS-95 state pairs return stable pure-water properties. Temperature or pressure alone locates the saturation endpoints.</p>
                 <p class="form-message" role="status" aria-live="polite"></p>
               </form>
               <div class="results-panel">

@@ -12,6 +12,20 @@
   const degrees = (radians) => (radians * 180) / Math.PI;
   const percent = (value) => (value === null || value === undefined
     ? "unsolved" : `${(value * 100).toFixed(2)} %`);
+  const waterStatePairs = {
+    volume_energy: {
+      endpoint: "/api/v1/water-volume-energy",
+      fields: ["specific_volume_m3_kg", "specific_internal_energy_j_kg"],
+    },
+    pressure_enthalpy: {
+      endpoint: "/api/v1/water-pressure-enthalpy",
+      fields: ["pressure_pa", "specific_enthalpy_j_kg"],
+    },
+    pressure_entropy: {
+      endpoint: "/api/v1/water-pressure-entropy",
+      fields: ["pressure_pa", "specific_entropy_j_kg_k"],
+    },
+  };
 
   function scoped(moduleName, values) {
     renderResults(document.querySelector(`[data-module="${moduleName}"]`), values);
@@ -48,8 +62,8 @@
       warn("real-fluid-warning", data.warnings || []);
     }],
 
-    "water-equilibrium-form": [(form) => form.elements.temperature_k.disabled && form.elements.pressure_pa.disabled
-      ? "/api/v1/water-volume-energy" : "/api/v1/water-equilibrium", (data) => {
+    "water-equilibrium-form": [() => waterStatePairs[byId("water-equilibrium-condition").value]?.endpoint
+      ?? "/api/v1/water-equilibrium", (data) => {
       const { saturation, mixture, single_phase: single } = data;
       const properties = single?.properties ?? mixture?.properties;
       const phases = { liquid: "Liquid", vapor: "Vapor", gas: "Gas", supercritical: "Supercritical fluid", critical: "Critical point" };
@@ -189,16 +203,15 @@
   if (waterForm) {
     const condition = byId("water-equilibrium-condition");
     const mixture = byId("water-equilibrium-mixture");
-    const fixedVolumeFields = ["specific_volume_m3_kg", "specific_internal_energy_j_kg"];
     const waterFields = [
       "temperature_k", "pressure_pa", "vapor_mass_fraction", "specific_enthalpy_j_kg",
-      "specific_entropy_j_kg_k", ...fixedVolumeFields,
+      "specific_entropy_j_kg_k", "specific_volume_m3_kg", "specific_internal_energy_j_kg",
     ];
     const syncFields = () => {
-      const volumeEnergy = condition.value === "volume_energy";
-      const active = volumeEnergy ? fixedVolumeFields : [condition.value, mixture.value];
-      mixture.disabled = volumeEnergy;
-      mixture.closest("label").hidden = volumeEnergy;
+      const pair = waterStatePairs[condition.value];
+      const active = pair?.fields ?? [condition.value, mixture.value];
+      mixture.disabled = Boolean(pair);
+      mixture.closest("label").hidden = mixture.disabled;
       for (const name of waterFields) {
         const field = waterForm.elements[name];
         field.disabled = !active.includes(name);

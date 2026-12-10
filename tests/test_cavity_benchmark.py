@@ -5,6 +5,7 @@ import json
 import re
 import unittest
 from base64 import b64decode
+from io import BytesIO
 from itertools import permutations, product
 from math import atan2, degrees
 from struct import unpack
@@ -64,6 +65,31 @@ def _legacy_square_drawing(vertices, units=None):
     )
 
 
+def _occt_boundary(vertices, *, z=0):
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon
+    from OCP.gp import gp_Pnt
+
+    polygon = BRepBuilderAPI_MakePolygon()
+    for x, y in vertices:
+        polygon.Add(gp_Pnt(x, y, z))
+    polygon.Close()
+    return polygon.Wire()
+
+
+def _occt_step_surface(shape):
+    from OCP.IFSelect import IFSelect_RetDone
+    from OCP.STEPControl import STEPControl_ShellBasedSurfaceModel, STEPControl_Writer
+
+    writer = STEPControl_Writer()
+    stream = BytesIO()
+    if (
+        writer.Transfer(shape, STEPControl_ShellBasedSurfaceModel) != IFSelect_RetDone
+        or writer.WriteStream(stream) != IFSelect_RetDone
+    ):
+        raise RuntimeError("Open CASCADE could not generate the STEP test surface.")
+    return stream.getvalue().decode("ascii")
+
+
 class CavityCadTests(unittest.TestCase):
     def test_step_import_requires_one_source_and_optional_reader(self):
         source = cavity_step(CavityOutline())
@@ -106,6 +132,45 @@ class CavityCadTests(unittest.TestCase):
                         self.assertAlmostEqual(value, original * scale)
 
     @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_surface_round_trip_is_one_valid_face_with_the_correct_area(self):
+        from OCP.BRepCheck import BRepCheck_Analyzer
+        from OCP.BRepGProp import BRepGProp
+        from OCP.GProp import GProp_GProps
+        from OCP.IFSelect import IFSelect_RetDone
+        from OCP.STEPControl import STEPControl_Reader
+        from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+        from OCP.TopExp import TopExp_Explorer
+
+        for expected in (
+            CavityOutline(side_m=0.001),
+            read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM)),
+            CavityOutline(-55, 420, 100, -45),
+        ):
+            with self.subTest(outline=expected):
+                source = cavity_step(expected, surface=True)
+                reader = STEPControl_Reader()
+                status = reader.ReadStream("surface.step", BytesIO(source.encode("ascii")))
+                self.assertEqual(status, IFSelect_RetDone)
+                self.assertEqual(reader.TransferRoots(), 1)
+                shape = reader.OneShape()
+                self.assertTrue(BRepCheck_Analyzer(shape).IsValid())
+                for kind, total in ((TopAbs_FACE, 1), (TopAbs_EDGE, 4)):
+                    explorer = TopExp_Explorer(shape, kind)
+                    for _ in range(total):
+                        self.assertTrue(explorer.More())
+                        explorer.Next()
+                    self.assertFalse(explorer.More())
+
+                properties = GProp_GProps()
+                BRepGProp.SurfaceProperties_s(shape, properties)
+                area_mm2 = (expected.side_m * 1000) ** 2
+                self.assertAlmostEqual(properties.Mass() / area_mm2, 1.0, delta=1e-12)
+                recovered = read_cavity_step(source)
+                for corner, target in zip(recovered.corners_m, expected.corners_m, strict=True):
+                    for actual, original in zip(corner, target, strict=True):
+                        self.assertAlmostEqual(actual, original, delta=1e-12)
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
     def test_step_rejects_invalid_or_non_square_geometry(self):
         source = cavity_step(CavityOutline(side_m=0.125))
         rectangle = re.sub(
@@ -130,6 +195,33 @@ class CavityCadTests(unittest.TestCase):
             with self.subTest(name=name):
                 with self.assertRaises(InputError) as raised:
                     read_cavity_step(text)
+                self.assertEqual(raised.exception.field, "step")
+
+    @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
+    def test_step_rejects_extra_boundaries_and_faces_and_elevated_geometry(self):
+        from OCP.BRep import BRep_Builder
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+        from OCP.TopoDS import TopoDS_Shell
+
+        square = [(0, 0), (125, 0), (125, 125), (0, 125)]
+        outer = _occt_boundary(square)
+        holed = BRepBuilderAPI_MakeFace(outer, True)
+        holed.Add(_occt_boundary([(25, 25), (25, 75), (75, 75), (75, 25)]))
+        elevated = BRepBuilderAPI_MakeFace(_occt_boundary(square, z=10), True).Face()
+        shell = TopoDS_Shell()
+        builder = BRep_Builder()
+        builder.MakeShell(shell)
+        builder.Add(shell, BRepBuilderAPI_MakeFace(outer, True).Face())
+        builder.Add(shell, elevated)
+        for name, shape in (
+            ("hole", holed.Face()),
+            ("elevated face", elevated),
+            ("two faces", shell),
+        ):
+            with self.subTest(geometry=name):
+                source = _occt_step_surface(shape)
+                with self.assertRaises(InputError) as raised:
+                    read_cavity_step(source)
                 self.assertEqual(raised.exception.field, "step")
 
     def test_explicit_layer_selects_one_model_space_outline(self):
@@ -352,10 +444,20 @@ class CavityVerificationTests(unittest.TestCase):
         cls.fine = solve_cavity(CavityCase(nodes=65))
 
     @unittest.skipUnless(HAS_OCP, "optional cavity-cad extra is not installed")
-    def test_step_route_runs_the_cavity_and_can_export_the_imported_outline(self):
+    def test_step_face_route_exports_matching_cad_geometry_and_field_grid(self):
+        import numpy as np
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+
         expected = read_cavity_dxf(_square_drawing(ROTATED_SQUARE_MM))
+        face = BRepBuilderAPI_MakeFace(_occt_boundary(ROTATED_SQUARE_MM), True).Face()
         result = dispatch_calculation(
-            ROUTE, {"nodes": 33, "step": cavity_step(expected), "include_step": True}
+            ROUTE,
+            {
+                "nodes": 33,
+                "step": _occt_step_surface(face),
+                "include_step": True,
+                "include_vts": True,
+            },
         )
         self.assertEqual(result["case"]["nodes"], 33)
         self.assertLessEqual(
@@ -364,9 +466,18 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertAlmostEqual(result["outline_m"]["side_m"], expected.side_m)
         self.assertAlmostEqual(result["outline_m"]["rotation_deg"], expected.rotation_deg)
         returned = read_cavity_step(result["step"])
-        for corner, reference in zip(returned.corners_m, expected.corners_m, strict=True):
-            for coordinate, target in zip(corner, reference, strict=True):
-                self.assertAlmostEqual(coordinate, target)
+        np.testing.assert_allclose(returned.corners_m, expected.corners_m, atol=1e-12, rtol=0)
+
+        grid = ElementTree.fromstring(result["vts"]).find("./StructuredGrid/Piece")
+        points = np.fromstring(grid.findtext("Points/DataArray"), sep=" ").reshape(33, 33, 3)
+        corners = points[[0, 0, -1, -1], [0, -1, -1, 0]]
+        np.testing.assert_allclose(corners[:, :2], expected.corners_m, atol=1e-12, rtol=0)
+        np.testing.assert_array_equal(corners[:, 2], 0)
+        data = grid.findtext("PointData/DataArray[@Name='velocity_over_lid_speed']")
+        velocity = np.fromstring(data, sep=" ").reshape(33, 33, 3)
+        np.testing.assert_allclose(
+            velocity[-1, 16], (*expected.direction_xy, 0), atol=1e-12, rtol=0
+        )
 
     def test_vortices_refine_a_quadratic_peak_and_keep_an_unresolved_fit_on_grid(self):
         from dataclasses import replace
@@ -618,6 +729,90 @@ class CavityVerificationTests(unittest.TestCase):
         for actual, expected in zip(velocity[middle_of_lid : middle_of_lid + 3], (0.8, 0.6, 0)):
             self.assertAlmostEqual(actual, expected)
 
+    @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
+    def test_gmsh_export_matches_the_rotated_field_and_names_each_boundary(self):
+        import numpy as np
+
+        data = dispatch_calculation(
+            ROUTE,
+            {
+                "nodes": 33,
+                "dxf": _square_drawing(ROTATED_SQUARE_MM),
+                "include_msh": True,
+                "include_vts": True,
+                "include_pressure": True,
+            },
+        )
+        msh = data["msh"]
+        self.assertTrue(msh.startswith("$MeshFormat\n4.1 0 8\n$EndMeshFormat\n"))
+
+        def sections(name):
+            return re.findall(
+                rf"^\${name}\n(.*?)^\$End{name}\n", msh, flags=re.MULTILINE | re.DOTALL
+            )
+
+        self.assertEqual(sections("Comments"), ["coordinate_unit m\n"])
+        self.assertEqual(
+            sections("PhysicalNames")[0].splitlines(),
+            ["5", '1 1 "bottom"', '1 2 "right"', '1 3 "moving_lid"', '1 4 "left"', '2 5 "cavity"'],
+        )
+        node_lines = iter(sections("Nodes")[0].splitlines())
+        self.assertEqual(next(node_lines), "9 1089 1 1089")
+        nodes = {}
+        entities = []
+        for _ in range(9):
+            dimension, entity, parametric, count = map(int, next(node_lines).split())
+            self.assertEqual(parametric, 0)
+            entities.append((dimension, entity, count))
+            tags = [int(next(node_lines)) for _ in range(count)]
+            for tag in tags:
+                nodes[tag] = tuple(map(float, next(node_lines).split()))
+        self.assertEqual(
+            entities,
+            [(0, tag, 1) for tag in range(1, 5)]
+            + [(1, tag, 31) for tag in range(1, 5)]
+            + [(2, 1, 961)],
+        )
+        self.assertEqual(sorted(nodes), list(range(1, 1090)))
+        vts = ElementTree.fromstring(data["vts"])
+        expected_points = np.fromstring(vts.findtext(".//Points/DataArray"), sep=" ").reshape(-1, 3)
+        np.testing.assert_array_equal([nodes[tag] for tag in sorted(nodes)], expected_points)
+
+        element_lines = iter(sections("Elements")[0].splitlines())
+        self.assertEqual(next(element_lines), "5 1152 1 1152")
+        for tag, (start, end, stride) in enumerate(
+            ((1, 33, 1), (33, 1089, 33), (1089, 1057, -1), (1057, 1, -33)), start=1
+        ):
+            self.assertEqual(next(element_lines), f"1 {tag} 1 32")
+            segments = [tuple(map(int, next(element_lines).split()))[1:] for _ in range(32)]
+            self.assertEqual(
+                segments, [(first, first + stride) for first in range(start, end, stride)]
+            )
+        self.assertEqual(next(element_lines), "2 1 3 1024")
+        quads = [tuple(map(int, line.split()))[1:] for line in element_lines]
+        self.assertEqual(len(quads), 1024)
+        self.assertEqual(quads[0], (1, 2, 35, 34))
+        self.assertEqual(quads[-1], (1055, 1056, 1089, 1088))
+
+        names = set()
+        for section in sections("NodeData"):
+            header, *samples = section.splitlines()
+            self.assertEqual(header, "1")
+            name = samples[0].strip('"')
+            names.add(name)
+            self.assertEqual(samples[1:5], ["1", "0", "3", "0"])
+            components = int(samples[5])
+            self.assertEqual(samples[6], "1089")
+            rows = np.loadtxt(samples[7:])
+            np.testing.assert_array_equal(np.sort(rows[:, 0]), np.arange(1, 1090))
+            expected = np.fromstring(
+                vts.findtext(f".//PointData/DataArray[@Name='{name}']"), sep=" "
+            ).reshape(-1, components)
+            np.testing.assert_array_equal(rows[np.argsort(rows[:, 0]), 1:], expected)
+        self.assertEqual(
+            names, {field.get("Name") for field in vts.findall(".//PointData/DataArray")}
+        )
+
     def test_vortex_vtp_places_centers_on_the_rotated_vts_grid(self):
         import numpy as np
 
@@ -664,6 +859,74 @@ class CavityVerificationTests(unittest.TestCase):
             array = piece.find(f"Verts/DataArray[@Name='{name}']")
             self.assertEqual(list(map(int, array.text.split())), list(expected))
         self.assertNotIn("spectral_position_error_over_side", arrays)
+
+    def test_wall_boundary_vtp_aligns_all_four_walls_with_the_rotated_field(self):
+        import numpy as np
+
+        request = {
+            "nodes": 33,
+            "dxf": _square_drawing(ROTATED_SQUARE_MM),
+            "include_boundary_vtp": True,
+            "include_vts": True,
+        }
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity.solve_cavity", return_value=self.coarse
+        ):
+            data = dispatch_calculation(ROUTE, request)
+            compressed = dispatch_calculation(ROUTE, {**request, "compress_boundary_vtp": True})
+        n = data["case"]["nodes"]
+        count = 4 * (n - 1)
+        boundary = ElementTree.fromstring(data["boundary_vtp"])
+        grid = boundary.find("PolyData")
+        piece = grid.find("Piece")
+        self.assertEqual(piece.attrib["NumberOfPoints"], str(count))
+        self.assertEqual(piece.attrib["NumberOfLines"], str(count))
+
+        def array(path, dtype=float):
+            return np.fromstring(piece.findtext(path), sep=" ", dtype=dtype)
+
+        field_ids = array("PointData/DataArray[@Name='field_point_id']", np.int32)
+        field = ElementTree.fromstring(data["vts"]).findtext(
+            "StructuredGrid/Piece/Points/DataArray"
+        )
+        field_points = np.fromstring(field, sep=" ").reshape(-1, 3)
+        np.testing.assert_array_equal(
+            array("Points/DataArray").reshape(-1, 3), field_points[field_ids]
+        )
+        self.assertEqual(len(set(field_ids)), count)
+        line_ids = array("Lines/DataArray[@Name='connectivity']", int).reshape(-1, 2)
+        np.testing.assert_array_equal(line_ids[:, 0], line_ids[np.arange(count) - 1, 1])
+        np.testing.assert_array_equal(
+            array("Lines/DataArray[@Name='offsets']", int), 2 * np.arange(1, count + 1)
+        )
+        rows, columns = np.divmod(field_ids[line_ids], n)
+        np.testing.assert_array_equal(np.abs(np.diff(rows)) + np.abs(np.diff(columns)), 1)
+
+        ids = array("CellData/DataArray[@Name='boundary_id']", int)
+        for wall_id, index, edge_value in (
+            (1, rows, 0),
+            (2, columns, n - 1),
+            (3, rows, n - 1),
+            (4, columns, 0),
+        ):
+            self.assertEqual(np.count_nonzero(ids == wall_id), n - 1)
+            np.testing.assert_array_equal(index[ids == wall_id], edge_value)
+        velocity = array("CellData/DataArray[@Name='wall_velocity_over_lid_speed']").reshape(-1, 3)
+        np.testing.assert_array_equal(velocity[ids != 3], 0.0)
+        np.testing.assert_allclose(
+            velocity[ids == 3], np.tile((0.8, 0.6, 0), (n - 1, 1)), atol=1e-15
+        )
+        names = grid.findtext("FieldData/Array[@Name='boundary_name_by_id']")
+        self.assertEqual(bytes(map(int, names.split())), b"bottom\0right\0moving_lid\0left\0")
+
+        binary = ElementTree.fromstring(compressed["boundary_vtp"])
+        self.assertEqual(binary.attrib["compressor"], "vtkZLibDataCompressor")
+        payload = binary.find(".//PointData/DataArray[@Name='field_point_id']")
+        self.assertEqual(payload.attrib["type"], "Int32")
+        (blocks, _, raw_size, compressed_size) = unpack("<4I", b64decode(payload.text[:24]))
+        raw = b64decode(payload.text[24:])
+        self.assertEqual((blocks, raw_size, compressed_size), (1, field_ids.nbytes, len(raw)))
+        self.assertEqual(decompress(raw), field_ids.astype("<i4").tobytes())
 
     def test_compressed_vti_preserves_all_field_values_and_coordinates(self):
         import numpy as np
@@ -720,6 +983,7 @@ class CavityVerificationTests(unittest.TestCase):
                 "dxf": _legacy_square_drawing(corners),
                 "dxf_units": "mm",
                 "include_step": True,
+                "include_step_face": True,
                 "include_field": True,
                 "include_vti": True,
                 "compress_vti": True,
@@ -734,10 +998,17 @@ class CavityVerificationTests(unittest.TestCase):
         self.assertIn("EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION", step)
         step_points = re.findall(r"CARTESIAN_POINT\('',\(([^,]+),([^,]+),0\.\)\)", step)
         self.assertEqual({(float(x), float(y)) for x, y in step_points}, {*corners, (0, 0)})
+        surface = result["step_face"]
+        self.assertIn("MANIFOLD_SURFACE_SHAPE_REPRESENTATION", surface)
+        self.assertEqual(surface.count("=ADVANCED_FACE("), 1)
+        self.assertEqual(
+            re.findall(r"CARTESIAN_POINT\('',\(([^,]+),([^,]+),0\.\)\)", surface), step_points
+        )
         self.assertIn("ImageData", result["vti"])
         self.assertIn('compressor="vtkZLibDataCompressor"', result["vti"])
         self.assertNotIn("vts", result)
         self.assertNotIn("extrapolated_vts", result)
+        self.assertNotIn("boundary_vtp", result)
         self.assertEqual(result["outline_m"]["grid_origin_m"], (1.25, -0.5))
         self.assertEqual(result["outline_m"]["moving_lid_m"], ((1.25, -0.375), (1.375, -0.375)))
         json.dumps(result, allow_nan=False)
@@ -752,8 +1023,10 @@ class CavityVerificationTests(unittest.TestCase):
             compact = dispatch_calculation(ROUTE, {"nodes": 33})
         self.assertNotIn("velocity_over_lid_speed", compact)
         self.assertNotIn("step", compact)
+        self.assertNotIn("step_face", compact)
         self.assertNotIn("vti", compact)
         self.assertNotIn("vts", compact)
+        self.assertNotIn("msh", compact)
         self.assertNotIn("grid_study", compact)
         self.assertNotIn("pressure", compact)
         self.assertEqual(compact["diagnostics"]["method"], "pseudo-time")
@@ -825,13 +1098,12 @@ class SteadyCavityTests(unittest.TestCase):
                 grid_errors = study["ghia_centerline_errors"][component]
                 for metric in ("rms_error", "maximum_absolute_error"):
                     self.assertEqual(len(grid_errors[metric]), 3)
-                    self.assertEqual(
-                        grid_errors[metric][1:],
-                        (
-                            coarse["ghia_centerline_comparison"][component][metric],
-                            comparison[metric],
-                        ),
+                    self.assertAlmostEqual(
+                        grid_errors[metric][1],
+                        coarse["ghia_centerline_comparison"][component][metric],
+                        delta=1e-10,
                     )
+                    self.assertEqual(grid_errors[metric][2], comparison[metric])
                     self.assertGreater(grid_errors[metric][0], grid_errors[metric][1])
 
     def test_re1000_fine_grid_converges_and_matches_reference(self):
@@ -993,6 +1265,9 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertGreater(fine_factorizations, 0)
         self.assertLess(fine_factorizations, fine_updates)
         self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 129])
+        self.assertNotIn("coarse_start", solve_level.call_args_list[0].kwargs)
+        start = solve_level.call_args_list[1].kwargs["coarse_start"]
+        self.assertEqual((start.case.nodes, start.case.reynolds), (65, 25))
         study = data["grid_study"]
         self.assertNotIn("ghia_centerline_errors", study)
         self.assertEqual(study["residual_tolerance"], 1e-7)
@@ -1220,6 +1495,70 @@ class SteadyCavityTests(unittest.TestCase):
         extrapolated = _richardson_pressure(medium, fine)
         np.testing.assert_allclose(extrapolated, exact - exact[3, 3], rtol=0, atol=2e-15)
 
+    def test_velocity_projection_matches_dense_minimum_norm_and_preserves_walls(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import _interior_divergence_numerator
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _project_interior_velocity
+
+        n = 9
+        u, v = np.random.default_rng(42).normal(size=(2, n, n))
+        original = np.concatenate((u.ravel(), v.ravel()))
+        operator = np.zeros(((n - 4) ** 2, 2 * n * n))
+        for row in range(2, n - 2):
+            for column in range(2, n - 2):
+                center = row * n + column
+                equation = operator[(row - 2) * (n - 4) + column - 2]
+                equation[[center + 1, n * n + center + n]] = 1
+                equation[[center - 1, n * n + center - n]] = -1
+        correction, *_ = np.linalg.lstsq(operator, operator @ original, rcond=None)
+        expected = (original - correction).reshape(2, n, n)
+
+        _project_interior_velocity(u, v, _interior_divergence_numerator(u, v))
+
+        actual = np.asarray((u, v))
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-14)
+        np.testing.assert_allclose(_interior_divergence_numerator(u, v), 0, rtol=0, atol=3e-15)
+        boundary = np.ones((n, n), dtype=bool)
+        boundary[1:-1, 1:-1] = False
+        np.testing.assert_array_equal(actual[:, boundary], original.reshape(2, n, n)[:, boundary])
+
+    def test_richardson_velocity_cancels_quadratic_error_and_uses_exact_spectral_stations(self):
+        from dataclasses import replace
+
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _richardson_velocity
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        field = solve_cavity_steady(CavityCase(nodes=33))
+
+        def sampled(nodes):
+            axis = np.linspace(0, 1, nodes)
+            x, y = np.meshgrid(axis, axis)
+            h2 = (nodes - 1) ** -2
+            return replace(field, case=CavityCase(nodes=nodes, reynolds=1000), u=y + h2, v=x - h2)
+
+        estimate = _richardson_velocity(sampled(129), sampled(257))
+        exact = np.linspace(0, 1, 129)
+        np.testing.assert_array_equal(np.array(estimate.u)[:, 64], exact)
+        np.testing.assert_array_equal(np.array(estimate.v)[64, :], exact)
+        self.assertEqual(estimate.interior_divergence_inf, 0)
+        self.assertEqual(estimate.unprojected_interior_divergence_inf, 0)
+        reports = estimate.spectral_comparison["centerlines"]
+        for name, table, first_position, first_reference in (
+            ("u_at_mid_x", 9, 7 / 128, -0.1812881),
+            ("v_at_mid_y", 10, 8 / 128, 0.2807056),
+        ):
+            report = reports[name]
+            self.assertEqual(report["source_table"], table)
+            profile = report["extrapolated"]["samples"]
+            self.assertEqual(len(profile), 15)
+            self.assertEqual(profile[0]["coordinate_over_side"], first_position)
+            self.assertEqual(profile[0]["reference_over_lid_speed"], first_reference)
+            self.assertEqual(profile[0]["computed_over_lid_speed"], first_position)
+
     def test_spectral_pressure_uses_local_coordinates_and_cancels_the_gauge(self):
         import numpy as np
 
@@ -1273,6 +1612,7 @@ class SteadyCavityTests(unittest.TestCase):
                     "include_pressure": True,
                     "include_grid_study": True,
                     "include_extrapolated_vts": True,
+                    "include_extrapolated_velocity_vts": True,
                     "dxf": _square_drawing(ROTATED_SQUARE_MM),
                 },
             )
@@ -1326,12 +1666,64 @@ class SteadyCavityTests(unittest.TestCase):
                 level["vorticity_residual_inf"],
             )
 
+        velocity_grid = ElementTree.fromstring(data["extrapolated_velocity_vts"]).find(
+            "StructuredGrid"
+        )
+        self.assertEqual(velocity_grid.attrib["WholeExtent"], "0 64 0 64 0 0")
+        velocity_points = velocity_grid.findtext("Piece/Points/DataArray")
+        np.testing.assert_array_equal(
+            np.fromstring(velocity_points, sep=" ").reshape(65, 65, 3)[1:-1, 1:-1], points
+        )
+        vector = velocity_grid.find("Piece/PointData/DataArray")
+        self.assertEqual(vector.attrib["Name"], "extrapolated_velocity_over_lid_speed")
+        estimated = data["grid_study"]["velocity_extrapolation"]
+        self.assertIsNone(estimated["spectral_comparison"])
+        self.assertGreater(estimated["unprojected_interior_divergence_inf"], 0.1)
+        self.assertLess(estimated["interior_divergence_inf"], 1e-12)
+        for name in ("interior_divergence_inf", "unprojected_interior_divergence_inf"):
+            value = float(velocity_grid.findtext(f"FieldData/DataArray[@Name='{name}']"))
+            self.assertEqual(value, estimated[name])
+        u, v = np.asarray(estimated["u"]), np.asarray(estimated["v"])
+        components = np.fromstring(vector.text, sep=" ").reshape(65, 65, 3)
+        np.testing.assert_allclose(components[..., 0], 0.8 * u - 0.6 * v, atol=1e-15)
+        np.testing.assert_allclose(components[..., 1], 0.6 * u + 0.8 * v, atol=1e-15)
+        np.testing.assert_array_equal(components[..., 2], 0)
+        np.testing.assert_allclose(components[-1, 32], (0.8, 0.6, 0), atol=1e-15)
+
     def test_extrapolated_vts_requires_pressure_and_refinement_options(self):
         for options in ({}, {"include_pressure": True}, {"include_grid_study": True}):
             with self.subTest(options=options):
                 with self.assertRaises(InputError) as raised:
                     dispatch_calculation(ROUTE, {"include_extrapolated_vts": True, **options})
                 self.assertEqual(raised.exception.field, "include_extrapolated_vts")
+        with self.assertRaises(InputError) as raised:
+            dispatch_calculation(ROUTE, {"include_extrapolated_velocity_vts": True})
+        self.assertEqual(raised.exception.field, "include_extrapolated_velocity_vts")
+
+    def test_grid_study_retries_independently_if_refinement_start_stalls(self):
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
+        from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
+
+        selected = solve_cavity_steady(CavityCase(nodes=33, tolerance=1e-8, max_steps=50))
+
+        def solve(case, *, coarse_start=None):
+            if case.nodes == 65 and coarse_start is not None:
+                raise ConvergenceError("Test refinement start stalled.")
+            return solve_cavity_steady(case, coarse_start=coarse_start)
+
+        with patch(
+            "rocket_propulsion.flow_benchmarks.cavity_grid_study.solve_cavity_steady",
+            side_effect=solve,
+        ) as solve_level:
+            study = cavity_grid_study(selected)
+        self.assertEqual([call.args[0].nodes for call in solve_level.call_args_list], [65, 65, 129])
+        self.assertIs(solve_level.call_args_list[0].kwargs["coarse_start"], selected)
+        self.assertNotIn("coarse_start", solve_level.call_args_list[1].kwargs)
+        self.assertEqual(solve_level.call_args_list[2].kwargs["coarse_start"].case.nodes, 65)
+        self.assertTrue(
+            all(level.vorticity_residual_inf <= study.residual_tolerance for level in study.levels)
+        )
 
     def test_jensen_grid_study_applies_the_selected_closure_at_every_level(self):
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
@@ -1386,6 +1778,34 @@ class SteadyCavityTests(unittest.TestCase):
                     product, ((plus - minus) / 2).ravel(), rtol=2e-11, atol=1e-8
                 )
 
+    def test_matrix_free_linearization_matches_sparse_product_without_mutating_state(self):
+        import numpy as np
+        from scipy import sparse
+
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+        from rocket_propulsion.flow_benchmarks.cavity_steady import _SteadyCavity
+
+        rng = np.random.default_rng(84)
+        for nodes in (129, 257):
+            for closure in ("thom", "jensen"):
+                with self.subTest(nodes=nodes, closure=closure):
+                    case = CavityCase(nodes=nodes, reynolds=1000, wall_closure=closure)
+                    system = _SteadyCavity(case, sparse)
+                    psi = rng.normal(scale=0.02, size=(nodes - 2, nodes - 2))
+                    _, u, v = system.residual(psi)
+                    omega = system.operator.omega.copy()
+                    jacobian = system.jacobian(u, v)
+                    matvec = system.jacobian_matvec(u, v)
+                    for _ in range(2):
+                        vector = rng.normal(size=psi.size)
+                        expected = jacobian @ vector
+                        actual = matvec(vector)
+                        self.assertLessEqual(
+                            np.max(np.abs(actual - expected)), 2e-15 * np.max(np.abs(expected))
+                        )
+                    np.testing.assert_array_equal(system.operator.omega, omega)
+                    np.testing.assert_array_equal(system.operator.psi[1:-1, 1:-1], psi)
+
     def test_fine_grid_converges_at_both_reynolds_limits(self):
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase
         from rocket_propulsion.flow_benchmarks.cavity_steady import solve_cavity_steady
@@ -1407,6 +1827,78 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertGreater(
             raised.exception.details["residual"], raised.exception.details["tolerance"]
         )
+
+    def test_converged_reused_correction_needs_no_fresh_factorization(self):
+        import numpy as np
+        from scipy import sparse
+        from scipy.sparse import linalg
+
+        from rocket_propulsion.flow_benchmarks import cavity_steady
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+
+        case = CavityCase(nodes=257, tolerance=1e-8)
+        psi = np.zeros((1, 1))
+        for candidate, expected in ((9e-9, 9e-9), (1.5e-8, 5e-9)):
+            with (
+                self.subTest(candidate=candidate),
+                patch.object(linalg, "splu") as factorize,
+                patch.object(cavity_steady, "_SteadyCavity") as build_system,
+            ):
+                system = build_system.return_value
+                system.residual.side_effect = [
+                    (np.full_like(psi, value), psi, psi) for value in (1e-4, 2e-8, candidate)
+                ]
+                system.corrected_residual.return_value = np.full_like(psi, 5e-9)
+                factorize.return_value.solve.return_value = psi.ravel()
+
+                result = cavity_steady._solve_grid(case, psi, sparse, linalg)
+
+                self.assertIs(result, system.operator.result.return_value)
+                system.operator.result.assert_called_once_with(
+                    case, 2, 0, None, expected, method="steady-newton"
+                )
+                factorize.assert_called_once()
+
+    def test_krylov_trial_assembles_a_jacobian_only_when_a_fresh_factor_is_needed(self):
+        import numpy as np
+        from scipy import sparse
+        from scipy.sparse import linalg
+
+        from rocket_propulsion.flow_benchmarks import cavity_steady
+        from rocket_propulsion.flow_benchmarks.cavity import CavityCase
+
+        case = CavityCase(nodes=129, tolerance=1e-5, max_steps=20)
+        psi = np.zeros((1, 1))
+        jacobian = sparse.eye(1, format="csc")
+        for accepted in (True, False):
+            with (
+                self.subTest(accepted=accepted),
+                patch.object(linalg, "splu") as factorize,
+                patch.object(linalg, "gmres", return_value=(np.array([0.4]), 1)) as gmres,
+                patch.object(cavity_steady, "_SteadyCavity") as build_system,
+            ):
+                system = build_system.return_value
+                system.jacobian.return_value = jacobian
+                values = (
+                    (4.0, 0.2, 0.15, 0.2, 1e-6)
+                    if accepted
+                    else (4.0, 0.2, 0.15, 0.2, 0.3, 0.2, 1e-6)
+                )
+                system.residual.side_effect = [
+                    (np.full_like(psi, value), psi, psi) for value in values
+                ]
+                factorize.return_value.solve.side_effect = np.copy
+
+                result = cavity_steady._solve_grid(case, psi, sparse, linalg)
+
+                self.assertIs(result, system.operator.result.return_value)
+                gmres.assert_called_once()
+                self.assertEqual(factorize.call_count, 1 if accepted else 2)
+                system.jacobian_matvec.assert_called_once()
+                self.assertEqual(system.jacobian.call_count, 1 if accepted else 2)
+                system.operator.result.assert_called_once_with(
+                    case, 2, 0, None, 1e-6, method="steady-newton"
+                )
 
     def test_257_tight_tolerance_matches_residual_of_returned_fields(self):
         import numpy as np

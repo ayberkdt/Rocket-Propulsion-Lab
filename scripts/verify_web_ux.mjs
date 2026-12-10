@@ -321,6 +321,45 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       ];
     }), [true, true, true, true, false, false, "Pressure (Pa)", "Fluid properties", 390]);
 
+    await set("water-equilibrium-condition", "pressure_enthalpy");
+    const setEnthalpy = (enthalpy) => evaluate((enthalpy) => {
+      const field = document.getElementById("water-equilibrium-form").elements.specific_enthalpy_j_kg;
+      field.value = enthalpy;
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }, enthalpy);
+    await setEnthalpy("84010");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=water_phase]').textContent === 'Liquid' &&
+      ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const fields = new FormData(document.getElementById("water-equilibrium-form"));
+      return [[...fields], document.getElementById("water-equilibrium-mixture").disabled];
+    }), [[["pressure_pa", "101325"], ["specific_enthalpy_j_kg", "84010"]], true]);
+    await setEnthalpy("1500000");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.479041' &&
+      !document.getElementById('water-equilibrium-quality-row').hidden`, 15000);
+
+    await set("water-equilibrium-condition", "pressure_entropy");
+    const setEntropy = (entropy) => evaluate((entropy) => {
+      const field = document.getElementById("water-equilibrium-form").elements.specific_entropy_j_kg_k;
+      field.value = entropy;
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }, entropy);
+    await setEntropy("296.46");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=water_phase]').textContent === 'Liquid' &&
+      ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&
+      ${panel}.querySelector('[data-key=mixture_entropy_j_kg_k]').textContent === '296.46'`, 15000);
+    assert.deepEqual(await evaluate(() => {
+      const fields = new FormData(document.getElementById("water-equilibrium-form"));
+      return [[...fields], document.getElementById("water-equilibrium-mixture").disabled];
+    }), [[["pressure_pa", "101325"], ["specific_entropy_j_kg_k", "296.46"]], true]);
+    await setEntropy("4000");
+    await P.until(`${panel}.dataset.resultState === 'current' &&
+      ${panel}.querySelector('[data-key=mixture_vapor_mass_fraction]').textContent === '0.445321' &&
+      !document.getElementById('water-equilibrium-quality-row').hidden`, 15000);
+
     await set("water-equilibrium-condition", "pressure_pa");
     await P.until(`${panel}.dataset.resultState === 'current' &&
       ${panel}.querySelector('[data-key=pressure_pa]').textContent === '101,325' &&
@@ -400,7 +439,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(solved[0], 33);
     assert.match(solved[1], /0\.125000 m/);
     assert.match(solved[1], /36\.87°/);
-    assert.deepEqual(solved.slice(2), [33, 4, 390]);
+    assert.deepEqual(solved.slice(2), [33, 6, 390]);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "400";
@@ -417,8 +456,19 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
         HTMLAnchorElement.prototype.click = function () { filename = this.download; };
         document.querySelector(`#cavity-results [data-export="${extension}"]`).click();
         const contents = await blob.text();
-        if (extension === "step") return { filename, type: blob.type, contents };
+        if (["step", "step_face", "msh"].includes(extension)) {
+          return { filename, type: blob.type, contents };
+        }
         const xml = new DOMParser().parseFromString(contents, "application/xml");
+        if (extension === "boundary_vtp") {
+          return {
+            filename,
+            type: xml.documentElement.getAttribute("type"),
+            compressor: xml.documentElement.getAttribute("compressor"),
+            lines: Number(xml.querySelector("Piece").getAttribute("NumberOfLines")),
+            vectors: xml.querySelector("CellData").getAttribute("Vectors"),
+          };
+        }
         if (extension === "vtp") {
           const numbers = (name) => xml.querySelector(`DataArray[Name="${name}"]`).textContent.trim().split(/\s+/).map(Number);
           return {
@@ -460,9 +510,17 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.equal(step.type, "model/step");
     assert.match(step.contents, /^ISO-10303-21;\n/);
     assert.match(step.contents, /EDGE_BASED_WIREFRAME_SHAPE_REPRESENTATION/);
+    const stepFace = await inspectDownload("step_face");
+    assert.equal(stepFace.filename, "square-cavity-surface.step");
+    assert.equal(stepFace.type, "model/step");
+    assert.match(stepFace.contents, /MANIFOLD_SURFACE_SHAPE_REPRESENTATION/);
     assert.deepEqual(await inspectDownload("vti"), {
       filename: "square-cavity.vti", type: "ImageData", compressor: "vtkZLibDataCompressor",
       encoding: "binary", components: null, pressureMask: false, reynolds: 400, lidTuples: "2",
+    });
+    assert.deepEqual(await inspectDownload("boundary_vtp"), {
+      filename: "square-cavity-boundaries.vtp", type: "PolyData",
+      compressor: "vtkZLibDataCompressor", lines: 128, vectors: "wall_velocity_over_lid_speed",
     });
     const vortices = await inspectDownload("vtp");
     assert.equal(vortices.filename, "square-cavity-vortices.vtp");
@@ -478,6 +536,23 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       assert.equal(drawingZ, 0);
     }
     assert.equal(await evaluate(() => document.getElementById("cavity-grid-study").hidden), true);
+    await evaluate(() => {
+      const form = document.getElementById("cavity-form");
+      form.elements.field_export.value = "msh";
+      form.elements.field_export.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(await evaluate(() => document.getElementById("cavity-results").hidden), true);
+    await evaluate(() => document.getElementById("cavity-form").requestSubmit());
+    await P.until(`!document.getElementById('cavity-results').hidden &&
+      document.getElementById('cavity-field-download').textContent === 'Solved field (MSH)'`);
+    const msh = await inspectDownload("msh");
+    assert.equal(msh.filename, "square-cavity.msh");
+    assert.equal(msh.type, "application/octet-stream");
+    assert.match(msh.contents, /^\$MeshFormat\n4\.1 0 8\n/);
+    assert.match(msh.contents, /^1 3 "moving_lid"$/m);
+    assert.match(msh.contents, /^2 1 3 1024$/m);
+    assert.match(msh.contents, /^"velocity_over_lid_speed"$/m);
+    assert.doesNotMatch(msh.contents, /^"pressure_defined"$/m);
     await evaluate(() => {
       const form = document.getElementById("cavity-form");
       form.elements.reynolds.value = "100";
@@ -585,6 +660,16 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     } else {
       assert.match(stepImport[4], /0\.125000 m/);
       assert.match(stepImport[4], /36\.87°/);
+      await upload(stepFace.contents, "surface.step");
+      await P.until("Boolean(document.querySelector('#cavity-message.success, #cavity-message.error'))");
+      const faceImport = await evaluate(() => [
+        document.getElementById("cavity-results").hidden,
+        document.getElementById("cavity-message").textContent,
+        document.getElementById("cavity-field-note").textContent,
+      ]);
+      assert.equal(faceImport[0], false, faceImport[1]);
+      assert.match(faceImport[2], /0\.125000 m/);
+      assert.match(faceImport[2], /36\.87°/);
     }
   });
 
@@ -663,6 +748,36 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.ok(map.rms[0] < 0.00045 && map.rms[1] < 0.00003);
     assert.equal(map.pageWidth, 390);
     assert.equal((await paths()).length, requestsBeforeMapChange);
+    const velocity = await evaluate(async () => {
+      const panel = document.getElementById("cavity-velocity-estimate");
+      panel.open = true;
+      const savedCreate = URL.createObjectURL;
+      const savedClick = HTMLAnchorElement.prototype.click;
+      let blob, filename;
+      try {
+        URL.createObjectURL = (file) => { blob = file; return savedCreate.call(URL, file); };
+        HTMLAnchorElement.prototype.click = function () { filename = this.download; };
+        panel.querySelector("[data-export]").click();
+        const xml = new DOMParser().parseFromString(await blob.text(), "application/xml");
+        return {
+          width: panel.querySelector("canvas").width,
+          errors: document.getElementById("cavity-velocity-estimate-errors").textContent,
+          divergence: document.getElementById("cavity-velocity-estimate-divergence").textContent.split(" → ").map(Number),
+          filename,
+          extent: xml.querySelector("StructuredGrid").getAttribute("WholeExtent"),
+          vectors: xml.querySelector("PointData").getAttribute("Vectors"),
+        };
+      } finally {
+        URL.createObjectURL = savedCreate;
+        HTMLAnchorElement.prototype.click = savedClick;
+      }
+    });
+    assert.equal(velocity.width, 129);
+    assert.match(velocity.errors, /u \S+ → \S+ · v \S+ → \S+/);
+    assert.ok(velocity.divergence[0] > 1 && velocity.divergence[1] < 1e-12);
+    assert.equal(velocity.filename, "square-cavity-extrapolated-velocity.vts");
+    assert.equal(velocity.extent, "0 128 0 128 0 0");
+    assert.equal(velocity.vectors, "extrapolated_velocity_over_lid_speed");
     const vortices = await evaluate(() => {
       document.getElementById("cavity-vortices").open = true;
       const nodes = [...document.querySelectorAll(".cavity-vortex-marker")];

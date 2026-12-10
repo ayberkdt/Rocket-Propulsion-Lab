@@ -22,7 +22,10 @@ _CRITICAL_DENSITY_KG_M3 = 322.0
 _FLUID_MAXIMUM_TEMPERATURE_K = 1273.0
 _FLUID_MAXIMUM_PRESSURE_PA = 1e9
 _UV_ENERGY_TOLERANCE_J_KG = 1e-6
+_PH_ENTHALPY_TOLERANCE_J_KG = 1e-6
+_PS_ENTROPY_TOLERANCE_J_KG_K = 1e-8
 _WaterPhase = Literal["liquid", "vapor", "gas", "supercritical", "critical"]
+_PressureProperty = Literal["specific_enthalpy_j_kg", "specific_entropy_j_kg_k"]
 
 
 @dataclass(frozen=True)
@@ -327,6 +330,170 @@ def _volume_energy_equilibrium(volume: float, energy: float) -> WaterEquilibrium
     return mixture
 
 
+def _single_phase_fluid(
+    coolprop: ModuleType, state: Any, *, field: str, critical: bool = False
+) -> WaterSinglePhase:
+    temperature, pressure, properties = _state_properties(state)
+    if pressure <= 0.0 or (
+        pressure > _FLUID_MAXIMUM_PRESSURE_PA
+        and not isclose(pressure, _FLUID_MAXIMUM_PRESSURE_PA, rel_tol=2e-12)
+    ):
+        raise DomainError(
+            "The recovered pressure is outside the IAPWS-95 fluid range.", field=field
+        )
+    # At and above 355 K all supported pressures are above the melting temperature.
+    if temperature < 355.0 and pressure >= 611.657:
+        melting_temperature = state.melting_line(coolprop.iT, coolprop.iP, pressure)
+        if temperature < melting_temperature - 1e-8:
+            raise DomainError(
+                "The specified state is below the stable water melting boundary.", field=field
+            )
+    if critical:
+        return WaterSinglePhase("critical", temperature, pressure, properties)
+    phases: dict[Any, _WaterPhase] = {
+        coolprop.iphase_liquid: "liquid",
+        coolprop.iphase_supercritical_liquid: "liquid",
+        coolprop.iphase_gas: "vapor",
+        coolprop.iphase_supercritical_gas: "gas",
+        coolprop.iphase_supercritical: "supercritical",
+    }
+    phase = phases.get(state.phase())
+    if phase is None:
+        raise ConvergenceError("IAPWS-95 did not resolve a stable fluid phase.", field=field)
+    heat_capacity = state.cvmass()
+    pressure_slope = state.first_partial_deriv(coolprop.iP, coolprop.iDmass, coolprop.iT)
+    if not all(isfinite(value) and value > 0 for value in (heat_capacity, pressure_slope)):
+        raise ConvergenceError(
+            "The recovered single-phase state did not pass stability checks.", field=field
+        )
+    return WaterSinglePhase(phase, temperature, pressure, properties)
+
+
+def _refine_pressure_state(
+    coolprop: ModuleType,
+    state: Any,
+    pressure: float,
+    target: float,
+    *,
+    property_key: Any,
+    absolute_tolerance: float,
+) -> bool:
+    # Near the critical point an isobaric flash can miss its input property.
+    # Re-evaluate and correct both EOS coordinates together.
+    density_key, temperature_key = coolprop.iDmass, coolprop.iT
+    state.update(coolprop.DmassT_INPUTS, state.rhomass(), state.T())
+    for iteration in range(9):
+        density = state.rhomass()
+        recovered_pressure, recovered_property = state.p(), state.keyed_output(property_key)
+        # Dense states at low pressure lose digits when the EOS terms cancel.
+        pressure_tolerance = 2e-4 if density > _CRITICAL_DENSITY_KG_M3 else 1e-7
+        if isclose(
+            pressure, recovered_pressure, rel_tol=2e-12, abs_tol=pressure_tolerance
+        ) and isclose(target, recovered_property, rel_tol=2e-9, abs_tol=absolute_tolerance):
+            return True
+        if iteration == 8 or state.phase() == coolprop.iphase_twophase:
+            break
+        p_density = state.first_partial_deriv(coolprop.iP, density_key, temperature_key)
+        p_temperature = state.first_partial_deriv(coolprop.iP, temperature_key, density_key)
+        property_density = state.first_partial_deriv(property_key, density_key, temperature_key)
+        property_temperature = state.first_partial_deriv(property_key, temperature_key, density_key)
+        determinant = p_density * property_temperature - p_temperature * property_density
+        if not isfinite(determinant) or determinant == 0:
+            break
+        dp, delta = pressure - recovered_pressure, target - recovered_property
+        density += (dp * property_temperature - delta * p_temperature) / determinant
+        temperature = state.T() + (delta * p_density - dp * property_density) / determinant
+        if not (isfinite(density) and isfinite(temperature) and density > 0 and temperature > 0):
+            break
+        state.update(coolprop.DmassT_INPUTS, density, temperature)
+    return False
+
+
+def _water_state_from_pressure_property(
+    pressure_pa: float, value: float, *, field: _PressureProperty
+) -> WaterEquilibrium | WaterSinglePhase:
+    pressure = _finite(pressure_pa, "pressure_pa")
+    target = _finite(value, field)
+    if not 0 < pressure <= _FLUID_MAXIMUM_PRESSURE_PA:
+        raise DomainError(
+            "Water pressure must be positive and at most 1000 MPa.", field="pressure_pa"
+        )
+
+    coolprop = _coolprop_backend()
+    if field == "specific_enthalpy_j_kg":
+        label, property_key = "enthalpy", coolprop.iHmass
+        pair, inputs = coolprop.HmassP_INPUTS, (target, pressure)
+        tolerance = _PH_ENTHALPY_TOLERANCE_J_KG
+    else:
+        label, property_key = "entropy", coolprop.iSmass
+        pair, inputs = coolprop.PSmass_INPUTS, (pressure, target)
+        tolerance = _PS_ENTROPY_TOLERANCE_J_KG_K
+    try:
+        state = coolprop.AbstractState("HEOS", "Water")
+        if isclose(pressure, _CRITICAL_PRESSURE_PA, rel_tol=2e-12):
+            state.update(coolprop.DmassT_INPUTS, _CRITICAL_DENSITY_KG_M3, _CRITICAL_TEMPERATURE_K)
+            if isclose(state.keyed_output(property_key), target, rel_tol=0, abs_tol=tolerance):
+                return _single_phase_fluid(coolprop, state, field=field, critical=True)
+        if pressure < _CRITICAL_PRESSURE_PA:
+            state.update(coolprop.QT_INPUTS, 0.0, state.Ttriple())
+            if state.p() <= pressure:
+                try:
+                    saturation = _saturation(coolprop, None, pressure, state=state)
+                except ConvergenceError:
+                    # The single-phase flash can still succeed near the critical boundary.
+                    pass
+                else:
+                    low: float = getattr(saturation.liquid, field)
+                    high: float = getattr(saturation.vapor, field)
+                    bounded = min(max(target, low), high)
+                    if isclose(bounded, target, rel_tol=2e-9, abs_tol=tolerance):
+                        quality = (bounded - low) / (high - low)
+                        return WaterEquilibrium(saturation, _mix(saturation, quality))
+
+        state.update(pair, *inputs)
+        if not _refine_pressure_state(
+            coolprop,
+            state,
+            pressure,
+            target,
+            property_key=property_key,
+            absolute_tolerance=tolerance,
+        ):
+            raise ConvergenceError(
+                f"The recovered water state did not reproduce pressure and {label}.", field=field
+            )
+        if not state.Ttriple() - 1e-8 <= state.T() <= _FLUID_MAXIMUM_TEMPERATURE_K + 1e-8:
+            raise DomainError(
+                "The recovered temperature is outside the 273.16–1273 K fluid interval.",
+                field=field,
+            )
+        return _single_phase_fluid(coolprop, state, field=field)
+    except DomainError:
+        raise
+    except (ValueError, RuntimeError) as error:
+        raise ConvergenceError(
+            f"IAPWS-95 could not resolve the specified pressure and {label}.", field=field
+        ) from error
+
+
+def water_state_from_pressure_enthalpy(
+    *, pressure_pa: float, specific_enthalpy_j_kg: float
+) -> WaterEquilibrium | WaterSinglePhase:
+    """Recover stable ordinary water from pressure and specific enthalpy in SI units."""
+    return _water_state_from_pressure_property(
+        pressure_pa, specific_enthalpy_j_kg, field="specific_enthalpy_j_kg"
+    )
+
+
+def water_state_from_pressure_entropy(
+    *, pressure_pa: float, specific_entropy_j_kg_k: float
+) -> WaterEquilibrium | WaterSinglePhase:
+    """Recover stable ordinary water from pressure and specific entropy in SI units."""
+    return _water_state_from_pressure_property(
+        pressure_pa, specific_entropy_j_kg_k, field="specific_entropy_j_kg_k"
+    )
+
+
 def water_state_from_volume_energy(
     *, specific_volume_m3_kg: float, specific_internal_energy_j_kg: float
 ) -> WaterEquilibrium | WaterSinglePhase:
@@ -356,45 +523,7 @@ def water_state_from_volume_energy(
                 mixture = _volume_energy_mixture(saturation, volume, energy)
                 if mixture is not None:
                     return mixture
-        temperature, pressure, properties = _state_properties(state)
-        if pressure <= 0.0 or (
-            pressure > _FLUID_MAXIMUM_PRESSURE_PA
-            and not isclose(pressure, _FLUID_MAXIMUM_PRESSURE_PA, rel_tol=2e-12)
-        ):
-            raise DomainError(
-                "The recovered pressure is outside the IAPWS-95 fluid range.", field=energy_field
-            )
-        # At and above 355 K all pressures in the supported range are above the melting temperature.
-        if temperature < 355.0 and pressure >= 611.657:
-            melting_temperature = state.melting_line(coolprop.iT, coolprop.iP, pressure)
-            if temperature < melting_temperature - 1e-8:
-                raise DomainError(
-                    "The specified state is below the stable water melting boundary.",
-                    field=energy_field,
-                )
-        phase: _WaterPhase | None
-        if critical:
-            phase = "critical"
-        else:
-            phases: dict[Any, _WaterPhase] = {
-                coolprop.iphase_liquid: "liquid",
-                coolprop.iphase_supercritical_liquid: "liquid",
-                coolprop.iphase_gas: "vapor",
-                coolprop.iphase_supercritical_gas: "gas",
-                coolprop.iphase_supercritical: "supercritical",
-            }
-            phase = phases.get(backend_phase)
-            if phase is None:
-                raise ConvergenceError(
-                    "IAPWS-95 did not resolve a stable fluid phase.", field=energy_field
-                )
-            heat_capacity = state.cvmass()
-            pressure_slope = state.first_partial_deriv(coolprop.iP, coolprop.iDmass, coolprop.iT)
-            if not all(isfinite(value) and value > 0 for value in (heat_capacity, pressure_slope)):
-                raise ConvergenceError(
-                    "The recovered single-phase state did not pass stability checks.",
-                    field=energy_field,
-                )
+        result = _single_phase_fluid(coolprop, state, field=energy_field, critical=critical)
     except DomainError:
         raise
     except (ValueError, RuntimeError) as error:
@@ -402,7 +531,7 @@ def water_state_from_volume_energy(
             "IAPWS-95 could not evaluate the recovered fluid state.", field=energy_field
         ) from error
     if not isclose(
-        properties.specific_internal_energy_j_kg,
+        result.properties.specific_internal_energy_j_kg,
         energy,
         rel_tol=2e-9,
         abs_tol=_UV_ENERGY_TOLERANCE_J_KG,
@@ -410,7 +539,7 @@ def water_state_from_volume_energy(
         raise ConvergenceError(
             "The recovered fluid state did not reproduce internal energy.", field=energy_field
         )
-    return WaterSinglePhase(phase, temperature, pressure, properties)
+    return result
 
 
 def water_equilibrium(

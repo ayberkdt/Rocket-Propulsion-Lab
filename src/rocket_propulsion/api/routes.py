@@ -3023,14 +3023,20 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         "dxf_layer",
         "step",
         "include_step",
+        "include_step_face",
         "include_field",
         "include_vti",
         "compress_vti",
         "include_vts",
         "compress_vts",
+        "include_msh",
         "include_extrapolated_vts",
         "compress_extrapolated_vts",
+        "include_extrapolated_velocity_vts",
+        "compress_extrapolated_velocity_vts",
         "include_vtp",
+        "include_boundary_vtp",
+        "compress_boundary_vtp",
         "include_pressure",
         "include_grid_study",
         "method",
@@ -3047,8 +3053,11 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         raise InputError("Wall closure must be thom or jensen.", field="wall_closure")
     from rocket_propulsion.flow_benchmarks.cavity_exchange import (
         CavityOutline,
+        cavity_boundary_vtp,
         cavity_dxf,
         cavity_extrapolated_pressure_vts,
+        cavity_extrapolated_velocity_vts,
+        cavity_msh,
         cavity_step,
         cavity_vti,
         cavity_vtp,
@@ -3075,20 +3084,35 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     else:
         outline = CavityOutline(side_m=_number(payload, "side_m", default=1.0))
     include_step = _boolean(payload, "include_step", default=False)
+    include_step_face = _boolean(payload, "include_step_face", default=False)
     include_field = _boolean(payload, "include_field", default=False)
     include_vti = _boolean(payload, "include_vti", default=False)
     compress_vti = _boolean(payload, "compress_vti", default=False)
     include_vts = _boolean(payload, "include_vts", default=False)
     compress_vts = _boolean(payload, "compress_vts", default=False)
+    include_msh = _boolean(payload, "include_msh", default=False)
     include_vtp = _boolean(payload, "include_vtp", default=False)
+    include_boundary_vtp = _boolean(payload, "include_boundary_vtp", default=False)
+    compress_boundary_vtp = _boolean(payload, "compress_boundary_vtp", default=False)
     include_pressure = _boolean(payload, "include_pressure", default=False)
     include_grid_study = _boolean(payload, "include_grid_study", default=False)
     include_extrapolated_vts = _boolean(payload, "include_extrapolated_vts", default=False)
     compress_extrapolated_vts = _boolean(payload, "compress_extrapolated_vts", default=False)
+    include_extrapolated_velocity = _boolean(
+        payload, "include_extrapolated_velocity_vts", default=False
+    )
+    compress_extrapolated_velocity = _boolean(
+        payload, "compress_extrapolated_velocity_vts", default=False
+    )
     if include_extrapolated_vts and not (include_pressure and include_grid_study):
         raise InputError(
             "Extrapolated VTS requires include_pressure and include_grid_study.",
             field="include_extrapolated_vts",
+        )
+    if include_extrapolated_velocity and not include_grid_study:
+        raise InputError(
+            "Extrapolated velocity VTS requires include_grid_study.",
+            field="include_extrapolated_velocity_vts",
         )
     try:
         from rocket_propulsion.flow_benchmarks.cavity import CavityCase, WallClosure, solve_cavity
@@ -3139,6 +3163,8 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
     }
     if include_step:
         data["step"] = cavity_step(outline)
+    if include_step_face:
+        data["step_face"] = cavity_step(outline, surface=True)
     if include_field:
         data["velocity_over_lid_speed"] = {"u": result.u.tolist(), "v": result.v.tolist()}
     pressure = None
@@ -3159,8 +3185,14 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         data["vti"] = cavity_vti(result, outline, compressed=compress_vti, pressure=pressure)
     if include_vts:
         data["vts"] = cavity_vts(result, outline, compressed=compress_vts, pressure=pressure)
+    if include_msh:
+        data["msh"] = cavity_msh(result, outline, pressure=pressure)
     if include_vtp:
         data["vtp"] = cavity_vtp(result, outline, vortices)
+    if include_boundary_vtp:
+        data["boundary_vtp"] = cavity_boundary_vtp(
+            result, outline, compressed=compress_boundary_vtp
+        )
     if include_grid_study:
         from rocket_propulsion.flow_benchmarks.cavity_grid_study import cavity_grid_study
 
@@ -3175,6 +3207,13 @@ def calculate_cavity_benchmark_route(payload: dict[str, Any]) -> dict[str, Any]:
         if include_extrapolated_vts:
             data["extrapolated_vts"] = cavity_extrapolated_pressure_vts(
                 grid_study, outline, reynolds=case.reynolds, compressed=compress_extrapolated_vts
+            )
+        if include_extrapolated_velocity:
+            data["extrapolated_velocity_vts"] = cavity_extrapolated_velocity_vts(
+                grid_study,
+                outline,
+                reynolds=case.reynolds,
+                compressed=compress_extrapolated_velocity,
             )
     return data
 
@@ -3208,12 +3247,17 @@ def calculate_water_equilibrium_route(payload: dict[str, Any]) -> dict[str, Any]
     )
 
 
+def _water_fluid_response(state: Any) -> dict[str, Any]:
+    from rocket_propulsion.thermodynamics.water_equilibrium import WaterSinglePhase
+
+    if isinstance(state, WaterSinglePhase):
+        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
+    return {**asdict(state), "single_phase": None}
+
+
 def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Recover the ordinary-water fluid state from fixed volume and internal energy."""
-    from rocket_propulsion.thermodynamics.water_equilibrium import (
-        WaterSinglePhase,
-        water_state_from_volume_energy,
-    )
+    from rocket_propulsion.thermodynamics.water_equilibrium import water_state_from_volume_energy
 
     unknown = sorted(payload.keys() - {"specific_volume_m3_kg", "specific_internal_energy_j_kg"})
     if unknown:
@@ -3222,15 +3266,51 @@ def calculate_water_volume_energy_route(payload: dict[str, Any]) -> dict[str, An
         specific_volume_m3_kg=_number(payload, "specific_volume_m3_kg"),
         specific_internal_energy_j_kg=_number(payload, "specific_internal_energy_j_kg"),
     )
-    if isinstance(state, WaterSinglePhase):
-        return {"saturation": None, "mixture": None, "single_phase": asdict(state)}
-    return {**asdict(state), "single_phase": None}
+    return _water_fluid_response(state)
+
+
+def calculate_water_pressure_enthalpy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from pressure and enthalpy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        water_state_from_pressure_enthalpy,
+    )
+
+    unknown = sorted(payload.keys() - {"pressure_pa", "specific_enthalpy_j_kg"})
+    if unknown:
+        raise InputError(
+            f"Unsupported water pressure–enthalpy field: {unknown[0]}.", field=unknown[0]
+        )
+    state = water_state_from_pressure_enthalpy(
+        pressure_pa=_number(payload, "pressure_pa"),
+        specific_enthalpy_j_kg=_number(payload, "specific_enthalpy_j_kg"),
+    )
+    return _water_fluid_response(state)
+
+
+def calculate_water_pressure_entropy_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recover the ordinary-water fluid state from pressure and entropy."""
+    from rocket_propulsion.thermodynamics.water_equilibrium import (
+        water_state_from_pressure_entropy,
+    )
+
+    unknown = sorted(payload.keys() - {"pressure_pa", "specific_entropy_j_kg_k"})
+    if unknown:
+        raise InputError(
+            f"Unsupported water pressure–entropy field: {unknown[0]}.", field=unknown[0]
+        )
+    state = water_state_from_pressure_entropy(
+        pressure_pa=_number(payload, "pressure_pa"),
+        specific_entropy_j_kg_k=_number(payload, "specific_entropy_j_kg_k"),
+    )
+    return _water_fluid_response(state)
 
 
 ROUTES = {
     "/api/v1/verification/cavity": calculate_cavity_benchmark_route,
     "/api/v1/water-equilibrium": calculate_water_equilibrium_route,
     "/api/v1/water-volume-energy": calculate_water_volume_energy_route,
+    "/api/v1/water-pressure-enthalpy": calculate_water_pressure_enthalpy_route,
+    "/api/v1/water-pressure-entropy": calculate_water_pressure_entropy_route,
     "/api/v1/isentropic": calculate_isentropic_route,
     "/api/v1/normal-shock": calculate_normal_shock_route,
     "/api/v1/oblique-shock": calculate_oblique_shock_route,
@@ -3279,6 +3359,36 @@ _PERFECT_GAS = (
 )
 
 ROUTE_METADATA = {
+    "/api/v1/water-pressure-entropy": ModelMetadata(
+        model="IAPWS-95 ordinary-water pressure–entropy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed pressure and specific entropy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_entropy_j_kg_k": "J/(kg·K)"},
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
+    "/api/v1/water-pressure-enthalpy": ModelMetadata(
+        model="IAPWS-95 ordinary-water pressure–enthalpy state",
+        version="1.0",
+        assumptions=(
+            "ordinary pure water at a fixed pressure and specific enthalpy",
+            "stable fluid states above the melting boundary",
+            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
+        ),
+        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_enthalpy_j_kg": "J/kg"},
+        validity=(
+            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
+            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
+        ),
+        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
+    ),
     "/api/v1/water-volume-energy": ModelMetadata(
         model="IAPWS-95 ordinary-water volume–energy state",
         version="1.0",

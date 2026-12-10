@@ -8,10 +8,23 @@ from typing import Literal
 
 import numpy as np
 
-from .cavity import GRID_NODES, CavityResult, FloatGrid, WallClosure
+from rocket_propulsion.core.errors import ConvergenceError
+
+from .cavity import (
+    GRID_NODES,
+    CavityResult,
+    FloatGrid,
+    WallClosure,
+    _interior_divergence_numerator,
+    _numpy_poisson,
+)
 from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
 from .cavity_pressure_reference import SpectralPressureComparison, compare_spectral_pressure
-from .cavity_reference import ghia_centerline_comparison
+from .cavity_reference import (
+    SpectralVelocityComparison,
+    compare_spectral_velocity,
+    ghia_centerline_comparison,
+)
 from .cavity_steady import solve_cavity_steady
 
 _RESIDUAL_TOLERANCE = 1e-8
@@ -73,6 +86,18 @@ class CavityPressureExtrapolation:
 
 
 @dataclass(frozen=True)
+class CavityVelocityExtrapolation:
+    medium_nodes: int
+    fine_nodes: int
+    assumed_order: int
+    u: list[list[float]]
+    v: list[list[float]]
+    interior_divergence_inf: float
+    unprojected_interior_divergence_inf: float
+    spectral_comparison: SpectralVelocityComparison | None
+
+
+@dataclass(frozen=True)
 class CavityGridStudy:
     wall_closure: WallClosure
     refinement_ratio: int
@@ -85,6 +110,7 @@ class CavityGridStudy:
     ghia_centerline_errors: dict[str, CavityGridReferenceErrors] | None = None
     spectral_pressure_errors: dict[str, CavityGridPressureErrors] | None = None
     pressure_extrapolation: CavityPressureExtrapolation | None = None
+    velocity_extrapolation: CavityVelocityExtrapolation | None = None
 
 
 def _estimate(samples: tuple[float, float, float]) -> CavityGridEstimate:
@@ -139,6 +165,53 @@ def _richardson_pressure(medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
     return estimate - estimate[mid, mid]
 
 
+def _project_interior_velocity(u: FloatGrid, v: FloatGrid, divergence: FloatGrid) -> None:
+    """Apply the minimum-norm correction for the centered interior divergence."""
+    # The unscaled divergence D couples velocity nodes one step away.
+    # D Dᵀ has diagonal 4 and neighbors at offsets of two. Each parity
+    # therefore solves a separate Dirichlet problem with the existing DST-I.
+    potential = np.empty_like(divergence)
+
+    def eigenvalues(count: int) -> FloatGrid:
+        return 4.0 * np.sin(np.pi * np.arange(1, count + 1) / (2 * (count + 1))) ** 2
+
+    for row_parity in (0, 1):
+        for column_parity in (0, 1):
+            rhs = divergence[row_parity::2, column_parity::2]
+            rows, columns = rhs.shape
+            spectrum = eigenvalues(rows)[:, None] + eigenvalues(columns)[None, :]
+            multiplier = 1.0 / (4 * (rows + 1) * (columns + 1) * spectrum)
+            potential[row_parity::2, column_parity::2] = _numpy_poisson(rhs, multiplier)
+
+    # Subtract Dᵀ times the potential. None of these updates touches a wall.
+    u[2:-2, 3:-1] -= potential
+    u[2:-2, 1:-3] += potential
+    v[3:-1, 2:-2] -= potential
+    v[1:-3, 2:-2] += potential
+
+
+def _richardson_velocity(medium: CavityResult, fine: CavityResult) -> CavityVelocityExtrapolation:
+    fine_u, fine_v = fine.u[::2, ::2], fine.v[::2, ::2]
+    u = fine_u + (fine_u - medium.u) / 3.0
+    v = fine_v + (fine_v - medium.v) / 3.0
+    raw_divergence = _interior_divergence_numerator(u, v)
+    _project_interior_velocity(u, v, raw_divergence)
+    divergence = _interior_divergence_numerator(u, v)
+    inverse_two_h = 0.5 * (medium.case.nodes - 1)
+    return CavityVelocityExtrapolation(
+        medium_nodes=medium.case.nodes,
+        fine_nodes=fine.case.nodes,
+        assumed_order=2,
+        u=u.tolist(),
+        v=v.tolist(),
+        interior_divergence_inf=inverse_two_h * float(np.max(np.abs(divergence))),
+        unprojected_interior_divergence_inf=inverse_two_h * float(np.max(np.abs(raw_divergence))),
+        spectral_comparison=(
+            compare_spectral_velocity(u, v, fine_u, fine_v) if fine.case.reynolds == 1000 else None
+        ),
+    )
+
+
 def cavity_grid_study(
     field: CavityResult, *, pressure: CavityPressure | None = None
 ) -> CavityGridStudy:
@@ -156,7 +229,14 @@ def cavity_grid_study(
             results.append(field)
             continue
         case = replace(field.case, nodes=nodes, tolerance=tolerance, max_steps=50)
-        results.append(solve_cavity_steady(case))
+        if not results:
+            results.append(solve_cavity_steady(case))
+            continue
+        try:
+            refined = solve_cavity_steady(case, coarse_start=results[-1])
+        except ConvergenceError:
+            refined = solve_cavity_steady(case)
+        results.append(refined)
 
     coarse, medium, fine = results
 
@@ -255,4 +335,5 @@ def cavity_grid_study(
         ghia_centerline_errors=ghia_errors,
         spectral_pressure_errors=spectral_pressure_errors,
         pressure_extrapolation=pressure_extrapolation,
+        velocity_extrapolation=_richardson_velocity(medium, fine),
     )

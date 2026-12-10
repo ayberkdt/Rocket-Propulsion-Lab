@@ -49,10 +49,10 @@
             <input name="side_m" type="number" min="0.001" max="100" step="any" value="1" required>
           </label>
           <label>
-            <span>Import a square CAD outline</span>
+            <span>Import square CAD geometry</span>
             <input name="drawing" type="file" accept=".dxf,.step,.stp" aria-describedby="cavity-drawing-note">
           </label>
-          <p class="form-note" id="cavity-drawing-note">Use a closed square outline in the XY plane. STEP uses the file's units and requires the cavity-cad extra.</p>
+          <p class="form-note" id="cavity-drawing-note">Use a square outline in the XY plane. STEP also accepts a single flat square face without holes. It uses the file's units and requires the cavity-cad extra.</p>
           <label id="cavity-dxf-unit-control" hidden>
             <span>DXF drawing units</span>
             <select name="dxf_units" disabled aria-describedby="cavity-dxf-unit-note">
@@ -83,6 +83,7 @@
             <select name="field_export">
               <option value="vti">Image data (VTI)</option>
               <option value="vts">Structured grid (VTS, explicit coordinates)</option>
+              <option value="msh">Gmsh mesh and fields (MSH)</option>
             </select>
           </label>
           <button class="btn-primary" type="submit">Solve benchmark</button>
@@ -119,9 +120,25 @@
           <div class="export-actions" role="group" aria-label="Current benchmark downloads">
             <button class="btn-secondary" type="button" data-export="dxf">CAD outline (DXF)</button>
             <button class="btn-secondary" type="button" data-export="step">CAD outline (STEP)</button>
+            <button class="btn-secondary" type="button" data-export="step_face">CAD surface (STEP)</button>
             <button class="btn-secondary" type="button" id="cavity-field-download" data-export="vti">Solved field (VTI)</button>
             <button class="btn-secondary" type="button" data-export="vtp" disabled>Vortex centers (VTP)</button>
+            <button class="btn-secondary" type="button" data-export="boundary_vtp">Wall conditions (VTP)</button>
           </div>
+          <details id="cavity-velocity-estimate" hidden>
+            <summary>Extrapolated velocity</summary>
+            <figure class="cavity-field">
+              <canvas id="cavity-velocity-estimate-field" role="img" aria-label="Richardson estimate of velocity magnitude" aria-describedby="cavity-velocity-estimate-note"></canvas>
+              <figcaption id="cavity-velocity-estimate-note"></figcaption>
+            </figure>
+            <dl class="cavity-metrics">
+              <div><dt>Interior divergence before and after projection</dt><dd id="cavity-velocity-estimate-divergence"></dd></div>
+              <div id="cavity-velocity-estimate-reference" hidden><dt>Spectral centerline RMS error</dt><dd id="cavity-velocity-estimate-errors"></dd></div>
+            </dl>
+            <div class="export-actions">
+              <button class="btn-secondary" type="button" data-export="extrapolated_velocity_vts">Extrapolated velocity (VTS)</button>
+            </div>
+          </details>
           <section id="cavity-pressure" class="cavity-pressure" aria-labelledby="cavity-pressure-title" hidden>
             <h3 id="cavity-pressure-title">Relative pressure</h3>
             <label class="cavity-pressure-view" hidden>Pressure map

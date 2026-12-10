@@ -232,6 +232,51 @@ The fine-grid study uses 15 samples on each centerline. RMS errors in units of
 
 The largest 257-node sample error across the two closures is `1.69e-3`.
 
+### Richardson velocity map
+
+With **Compare three grids** enabled, open **Extrapolated velocity** to view
+the estimate `f_fine + (f_fine − f_medium) / 3` for each velocity component at
+the nodes shared by those two grids. The denominator assumes second-order
+error and a grid-spacing ratio of two. The prescribed velocities on the
+four walls are retained. The estimate is then projected onto the kernel of
+the same centered interior divergence used for the solved fields. For the
+unscaled divergence operator `D` and velocity field `w = (u, v)`, the
+least-squares correction subtracts `Dᵀq` with `D Dᵀq = D w`. The stencil
+splits into four interleaved Dirichlet Poisson problems, solved by the
+existing discrete sine transform.
+The correction acts on interior velocities, preserving every wall value.
+The display reports the maximum absolute interior divergence before and
+after the projection.
+[NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
+
+At Re 1000, the program compares the estimate and the solved fine field at
+the same published interior stations that fall on the shared grid. It
+reflects the horizontal coordinate and reverses the horizontal velocity to
+match the benchmark's right-moving lid. On the 129/257 pair, all 15 stations
+on each centerline were available. The RMS errors are in lid-speed units.
+[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
+
+| Wall closure | Solved `u/U` | Extrapolated `u/U` | Solved `v/U` | Extrapolated `v/U` |
+|---|---:|---:|---:|---:|
+| Thom | 0.002966 | 0.000182 | 0.003340 | 0.000169 |
+| Jensen | 0.002494 | 0.000276 | 0.002791 | 0.000198 |
+
+On this pair the projection reduced the maximum centered interior divergence
+from 3.12 to `1.42e-14 U/L` with Thom and from 3.42 to `1.42e-14 U/L` with
+Jensen. Projected centerline RMS errors were about 9–20 times lower than the
+fine solution. Projection increased them by about 6–15% relative to the raw
+Richardson estimate and took about 4–5 ms in the local comparison.
+
+**Extrapolated velocity (VTS)** writes these vectors in drawing axes at the
+explicit medium-grid points in meters. The export identifies both source
+grid sizes, their residuals, the assumed order and the two divergence values.
+The browser downloads
+the result in losslessly compressed form.
+VTK 9.5.2 read all 16,641 points from the compressed 129/257 Thom estimate
+for a translated, rotated square. Its coordinates matched the shared
+solved VTS points exactly. After rotating the exported vectors back to local
+axes, the recomputed maximum interior divergence was `2.84e-14 U/L`.
+
 ### Richardson pressure map
 
 With pressure recovery and grid refinement enabled, the **Pressure map**
@@ -282,6 +327,15 @@ are halved. The study reports each grid's spacing and
 residual, the two center velocity components and center streamfunction, and
 the largest changes on the shared interior nodes of each centerline.
 
+Each level can initialize from the preceding converged streamfunction at the
+same Reynolds number and wall closure. The receiving grid applies its own wall
+conditions and must meet the study's residual tolerance. If that start does not
+converge, the level retries using the stand-alone initialization path.
+In a local Re 1000 Thom run on the 65/129/257 study, with the requested 257-node
+field already available, the sparse LU factorizations on the 129-node level
+fell from four to one. Its maximum horizontal velocity change relative to the
+stand-alone initialization was `1.74e-9` in lid-speed units.
+
 At Re 100, 400 and 1000, **Ghia centerline RMS errors** shows how the sampled
 velocity errors against the published reference change across the same three
 grids. The errors use each converged field already available to the study.
@@ -327,12 +381,12 @@ working memory.
 
 On the 129- and 257-node grids, Steady Newton can retain the most recent
 SuperLU factors after an undamped update. A step using those factors is
-accepted only if it reduces the discrete residual's Euclidean norm by at
-least a factor of four. If it fails that check, the solver assembles the
-current Jacobian and runs the damped Newton update. Each accepted update
-counts against the iteration budget. Convergence requires the requested
-infinity-norm residual tolerance. Budgets below 16 updates and the last
-available update use a fresh factorization.
+accepted if it meets the requested infinity-norm residual tolerance or
+reduces the discrete residual's Euclidean norm by at least a factor of four.
+Near the 257-node roundoff limit, a rejected reused update also gets the
+residual refinement check below before the solver assembles the current
+Jacobian. Each accepted update counts against the iteration budget. Budgets
+below 16 updates and the last available update use a fresh factorization.
 [SciPy sparse LU documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.splu.html)
 
 At Re 100 with Thom wall vorticity, local Python 3.12 timings with NumPy
@@ -351,6 +405,40 @@ was below `7e-13`. The change in the sampled normalized pressure difference
 was below `1e-15`. A separate 257-node Re 100 Thom solve requested `1e-8`
 and stalled near `1.5e-8` before the refinement below.
 
+### GMRES with a reused factorization
+
+If a direct reused correction fails the acceptance check, the solver can
+apply one cycle of at most eight GMRES iterations to the current analytic
+Jacobian. It applies the Jacobian to each vector by differentiating the local
+vorticity transport stencil, including the selected wall closure. The prescribed
+lid speed is constant, so the perturbation uses zero lid forcing. The existing
+LU factors form the right preconditioner. GMRES
+targets a relative linear residual of `0.05`. The same nonlinear residual
+check decides whether to accept the trial, including when GMRES reaches its
+iteration limit. It only assembles the sparse Jacobian when it needs a fresh
+LU factorization. The solver keeps the direct path for the
+fine-grid roundoff check and when fewer than eight updates remain.
+[SciPy GMRES documentation](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.gmres.html)
+· [SciPy matrix-free linear operator](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.LinearOperator.html)
+
+With a residual limit of `1e-8` and 50 updates, the matrix-free GMRES
+path assembled fewer Jacobians on the requested grid at Re 1000. Against
+`76aa24a`, both solvers converged in the same number of updates for each
+case. The maximum difference was `8.0e-15` for either velocity component
+and `8.7e-16` for relative pressure in benchmark units.
+
+| Nodes per side | Wall vorticity | Previous assemblies | Assemblies with matrix-free GMRES |
+|---:|:---|---:|---:|
+| 129 | Jensen | 11 | 1 |
+| 257 | Thom | 6 | 1 |
+| 257 | Jensen | 6 | 1 |
+
+At Re 1000 with 257 nodes per side, both wall closures used one fine-grid
+factorization instead of two at a residual limit of `1e-8` and a budget of
+50 updates. The maximum difference in an output velocity component was
+`1.99e-13` in lid-speed units. The 28-update Thom and 27-update Jensen
+budgets also reached the requested tolerance.
+
 ### Fine-grid residual refinement
 
 On the 257-node grid, rounding a small Newton increment when it is added to
@@ -361,11 +449,25 @@ and the Newton increment. The increment uses homogeneous wall forcing. This
 preserves the small vorticity update through the first Laplacian.
 [Finite-difference roundoff](https://fncbook.github.io/v1.0/localapprox/fd-converge.html#roundoff-error)
 
+On the finest grid this check is available when the current maximum residual
+is at most `2e-7`. At Re 100 with Thom and a `1e-8` tolerance, using it at
+that threshold saved one of two fine-grid LU factorizations. Across three
+interleaved runs, the median full solve time was `2.27 s` versus `4.57 s`
+at `0a9dd8d`. The maximum velocity difference was `4.56e-15` in lid-speed
+units.
+
 The solver recomputes the transport residual from the updated vorticity and
 velocity derived from the rounded streamfunction. It accepts this refinement
 only if the recomputed infinity norm satisfies the requested tolerance. The
 update counts against the same Newton iteration budget. The Poisson residual
 measures the consistency of the rounded streamfunction and updated vorticity.
+
+In a paired local comparison against `4b8a638` at a `1e-8` tolerance, applying
+this check to reused corrections reduced 257-node LU factorizations from
+three to two at Re 100 and 1,000 with Thom. At Re 1,000 with Jensen, both runs
+used two factorizations. All three pairs took the same number of updates and
+met the tolerance. The largest velocity change was `1.78e-15` in lid-speed
+units.
 
 At `1e-8`, all ten 257-node solves at Re 25, 100, 200, 300 and 400 with Thom
 and Jensen met the requested tolerance. Recomputing the transport residual
@@ -398,6 +500,32 @@ was below `1e-14` in lid-speed units. On the 129-node Re 100 Jacobian evaluated
 at zero interior streamfunction, the combined nonzero count in the L and U
 factors fell from 3,670,398 to 2,203,668.
 
+### Jacobian assembly
+
+The steady solver scales the transport derivatives within compressed sparse row
+(CSR) storage and converts the assembled Jacobian to compressed sparse column
+(CSC) storage for SuperLU. This avoids the intermediate coordinate-format
+matrices produced by sparse column broadcasting.
+
+At Re 1,000, seven interleaved assemblies per case used smooth interior
+streamfunctions with amplitudes from `0` through `0.48` multiplying
+`x(1-x)y(1-y)`. In a local Python 3.12 run with NumPy 2.2.6, SciPy 1.14.1
+and one OpenBLAS thread, the assembled coefficients and CSC indices matched
+exactly in every comparison. These are median Jacobian assembly times and
+exclude factorization.
+
+| Nodes per side | Wall closure | Sparse broadcasting | CSR row scaling |
+|---:|---|---:|---:|
+| 129 | Thom | 62.3 ms | 42.8 ms |
+| 129 | Jensen | 42.5 ms | 31.7 ms |
+| 257 | Thom | 167.4 ms | 102.5 ms |
+| 257 | Jensen | 182.0 ms | 124.3 ms |
+
+Three interleaved full solves per case returned identical streamfunctions
+and diagnostics. The median at Re 1,000 went from `4.48 s` to `3.50 s` for
+129 nodes with Jensen, and from `12.14 s` to `12.98 s` for 257 nodes with
+Thom. Full-solve timings varied across cases.
+
 ### Matched 129-node run before the ordering change
 
 At Re 100 and a residual tolerance of `1e-5`, the same local Python 3.12
@@ -420,11 +548,12 @@ To import STEP outlines, install the optional Open CASCADE reader.
 python -m pip install -e ".[cavity-cfd,cavity-cad]"
 ```
 
-The STEP importer reads one ASCII `.step` or `.stp` outline up to 64 KiB.
-Supply a declared length unit and four straight edges that join into one
-square in drawing XY. The edges can be a closed wire or four separate
-line edges. The importer applies the declared unit and reports the
-outline in meters. [Open CASCADE STEP reader](https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html)
+The STEP importer reads one ASCII `.step` or `.stp` model up to 64 KiB.
+Supply a declared length unit and one square in drawing XY. It can be a
+closed wire, four separate connected line edges, or a single planar face
+bounded by four straight edges and one wire. A shell containing that single
+face is also accepted. The importer applies the declared unit and reports
+the outline in meters. [Open CASCADE STEP reader](https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html)
 
 The importer accepts a closed LWPOLYLINE, a closed legacy 2D POLYLINE with
 four VERTEX records and a SEQEND record, or four connected LINE entities. All
@@ -456,17 +585,27 @@ and JSON centerlines use local axes, and the VTK points and velocity vectors
 use drawing axes.
 
 - **DXF** exports the closed 2D outline in meters for a CAD application. [LWPOLYLINE reference](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)
-- **STEP** (`.step`) exports the same square in millimeters as a closed AP214
-  wire with four straight edges in the drawing's XY plane. [STEP wireframe schema](https://www.steptools.com/docs/stp_aim/html/t_edge_based_wireframe_shape_representation.html)
+- **CAD outline (STEP)** exports the same square in millimeters as a closed
+  AP214 wire with four straight edges in the drawing's XY plane. [STEP wireframe schema](https://www.steptools.com/docs/stp_aim/html/t_edge_based_wireframe_shape_representation.html)
+- **CAD surface (STEP)** exports one bounded planar AP214 face in the same
+  drawing coordinates and units. CAD software can use the face as the square
+  domain for surface meshing. [STEP surface representation](https://www.steptools.com/docs/stp_aim/html/t_manifold_surface_shape_representation.html)
 - **VTK ImageData** (`.vti`) exports coordinates in meters, normalized velocity,
   streamfunction, vorticity and a corner mask. Rotated grids use the ImageData
   direction matrix supported by VTK 9 and later. [VTK ImageData direction matrix](https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html) ·
   [VTK binary XML writer](https://vtk.org/doc/nightly/release/9.5/html/classvtkXMLWriterBase.html)
 - **VTK StructuredGrid** (`.vts`) writes the same point data with explicit
   XYZ coordinates in meters. This carries the drawing rotation directly in
-  the points for readers that use explicit geometry. Pick a **Field download
-  format** before solving. The workbench downloads the selected format with
-  lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+  the points for readers that use explicit geometry. The workbench downloads
+  VTI and VTS with lossless zlib compression. [VTK XML formats](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
+- **Gmsh mesh and fields** (`.msh`) exports the solved grid as MSH 4.1 ASCII.
+  Coordinates are in meters in drawing XY. The file records `coordinate_unit m`
+  in its comments. The `cavity` physical surface has
+  one counterclockwise four-node quadrilateral per grid cell. Physical curves
+  `bottom`, `right`, `moving_lid` and `left` label the corresponding edges.
+  Node tags equal the corresponding VTK point index plus one. The file carries
+  the same normalized nodal fields and masks as VTS, including pressure when
+  selected. [Gmsh MSH 4.1 file format](https://www.gmsh.info/doc/texinfo/gmsh.pdf#page=365)
 - **VTK PolyData** (`.vtp`) exports the **Vortex centers** as vertices in the
   same drawing coordinates in meters. Open it alongside the VTI or VTS field
   from the same run to overlay the resolved centers without a coordinate
@@ -474,6 +613,15 @@ use drawing axes.
   left, `3` lower right), local normalized position, signed streamfunction and
   whether a quadratic fit was used. At Re 1000 the file also carries the
   spectral source and normalized position error. [VTK PolyData format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#polydata)
+- **Wall conditions (VTP)** exports one line segment per boundary grid
+  interval. Use the cell array `boundary_id` to select the bottom (`1`),
+  right (`2`), moving lid (`3`) or left wall (`4`) in local cavity axes.
+  `wall_velocity_over_lid_speed` stores the prescribed wall velocity in
+  drawing axes on each segment. `field_point_id` maps each boundary point to
+  the corresponding zero-based point index in that result's VTI or VTS.
+  The four walls share the corner vertices, and the velocity belongs to
+  segments so adjacent walls can prescribe different velocities at a corner.
+  The dataset array `boundary_name_by_id` lists the four names in ID order.
 
 All three VTK formats store the solve context as dataset `FieldData`. This includes
 the Reynolds number, nodes per side, side length in meters, drawing rotation,
@@ -494,6 +642,10 @@ VTK version read three vertices at both Re 100 and 1000. Their coordinates
 agreed with the placement derived independently from each VTI and VTS field
 to within `3e-16 m`. The reader also recovered the vortex names and the
 Re 1000 reference tables and errors.
+VTK 9.5.2 also read the compressed wall exports for rotated 33- and 257-node
+cases. Their 128 and 1,024 boundary points matched the corresponding VTI
+and VTS coordinates exactly. The 257-node file occupied 18,715 bytes and
+preserved the four wall IDs and the moving-lid velocity vector.
 
 The exchange was checked with ezdxf 1.4.5 using R12 LINE and POLYLINE files,
 an R2000 POLYLINE and an R2018 file containing four shuffled LINE entities.
@@ -505,8 +657,17 @@ All three returned the same 0.125 m square at a rotation of 36.87 degrees.
 Open CASCADE 7.9 read the exported STEP as one closed wire with four line
 edges. The translated 36.87-degree case retained its four XYZ corner
 coordinates and its 125 mm side length.
+The same reader recognized the surface export as one valid face with four
+straight edges for sides of 1 mm, 125 mm and 100 m. The measured face areas
+agreed with the squared side lengths within `1e-12` relative error. Reimported
+corner coordinates agreed within `1.5e-14 m` across these three cases.
 The importer also recovered the same four corners from Open CASCADE's own
 AP214 files in millimeters and meters and its AP242 file in inches.
+For a translated and rotated planar square face written as a STEP surface
+model by Open CASCADE 7.9, the solver exported the outline and both compressed
+VTK grids. VTK 9.5.2 read 4,225 points from each grid. The maximum difference
+between VTI and VTS coordinates was approximately `2.22e-16 m`. The velocity arrays
+matched exactly.
 VTK 9.5.2 read all 1,089 points and velocity vectors of
 the translated, rotated 33-by-33 case in the expected drawing coordinates.
 
@@ -522,6 +683,13 @@ ASCII case, an aligned 65-node compressed case and a rotated 257-node
 compressed case. In the last case, the VTS stored 66,049 explicit points
 with a `−36.87°` drawing rotation and used 3,805,526 bytes. Its VTI used
 3,290,605 bytes.
+
+For a translated 0.125 m square rotated by −36.87°, Gmsh 4.15.2 read the 33-
+and 257-node MSH files and recovered all four named boundary curves. Every
+point coordinate and all six nodal fields matched the compressed VTS from
+the same solve. The mesh corners matched the STEP face read by Open CASCADE
+7.9 to within `1e-14 m`. The larger MSH file contained 66,049 nodes, 65,536 quads and
+1,024 line elements and was about 14.7 MB with pressure.
 
 ## HTTP API
 
@@ -548,14 +716,20 @@ also supply `dxf_units` as `in`, `ft`, `mm`, `cm` or `m`. The optional
 `dxf_layer` string selects one model-space layer of the supplied drawing. The response
 always includes centerlines,
 diagnostics, the recognized outline and an exported DXF string. Set
-`include_step` for the STEP outline under `step`, `include_field` for normalized velocity
-arrays and `include_vti` for VTK text.
+`include_step` for the STEP outline under `step` and `include_step_face` for
+the planar STEP surface under `step_face`. Set `include_field` for normalized
+velocity arrays and `include_vti` for VTK text.
 With `include_vti`, set `compress_vti` to `true` for a zlib-compressed
 VTK XML string. Set `include_vts` for the explicit-coordinate StructuredGrid
 string under `vts` and `compress_vts` for its zlib-compressed form. The flags
 may be used together. Set `include_vtp` for an ASCII PolyData string under
 `vtp` with the centers resolved for that result. The VTI and VTS formats
 default to ASCII.
+Set `include_msh` for the MSH 4.1 ASCII string under `msh`. This uses the
+same pressure option as the VTK fields.
+Set `include_boundary_vtp` for the wall-condition PolyData under `boundary_vtp`.
+Set `compress_boundary_vtp` for inline zlib compression. The workbench uses
+the compressed wall export.
 Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
 gradient fit RMS. At Re 1000, `pressure.spectral_comparison` includes the DOI,
@@ -574,6 +748,12 @@ With both `include_pressure` and `include_grid_study`, set
 `include_extrapolated_vts` to return `extrapolated_vts`. Set
 `compress_extrapolated_vts` for inline zlib compression. The default export
 encoding is ASCII.
+With `include_grid_study`, `grid_study.velocity_extrapolation` contains the
+projected dimensionless `u` and `v` arrays on the shared grid, the interior
+divergence before and after projection, and the spectral comparison at Re 1000.
+Set `include_extrapolated_velocity_vts`
+to return `extrapolated_velocity_vts` and `compress_extrapolated_velocity_vts`
+for inline zlib compression.
 The requested VTK formats contain
 `relative_pressure_over_density_lid_speed_squared` and `pressure_defined`.
 The mask identifies the interior nodes and marks zero-filled wall

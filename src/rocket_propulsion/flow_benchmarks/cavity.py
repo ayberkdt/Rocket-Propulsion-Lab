@@ -108,6 +108,11 @@ def _numpy_poisson(interior: FloatGrid, multiplier: FloatGrid) -> FloatGrid:
     return _dst_axis(_dst_axis(coefficients * multiplier, -1), 0)
 
 
+def _interior_divergence_numerator(u: FloatGrid, v: FloatGrid) -> FloatGrid:
+    """Centered divergence before division by 2h, using derived velocities only."""
+    return u[2:-2, 3:-1] - u[2:-2, 1:-3] + v[3:-1, 2:-2] - v[1:-3, 2:-2]
+
+
 def _poisson_solver() -> _PoissonSolver:
     try:
         dstn = import_module("scipy.fft").dstn
@@ -222,10 +227,7 @@ class _CavityOperator:
         u[_INTERIOR], v[_INTERIOR] = self.velocity()
         u[-1, 1:-1] = 1.0
         poisson_residual = self.laplacian(self.psi) + self.omega[_INTERIOR]
-        # Use the region where both differences act on derived interior velocities.
-        divergence = self.inverse_two_h * (
-            u[2:-2, 3:-1] - u[2:-2, 1:-3] + v[3:-1, 2:-2] - v[1:-3, 2:-2]
-        )
+        divergence = self.inverse_two_h * _interior_divergence_numerator(u, v)
         diagnostics = CavityDiagnostics(
             steps,
             initialization_steps,
