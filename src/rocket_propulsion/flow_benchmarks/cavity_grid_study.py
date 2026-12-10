@@ -32,6 +32,7 @@ _RESIDUAL_TOLERANCE = 1e-8
 _FINE_RESIDUAL_TOLERANCE = 1e-7
 _SAFETY_FACTOR = 1.25
 _PRESSURE_CORRECTION_ORDER = 4
+_PRESSURE_HIGHER_CORRECTION_ORDER = 5
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,8 @@ class CavityPressureExtrapolation:
     reference: Literal["cavity_center_zero"]
     interior: list[list[float]]
     spectral_comparison: SpectralPressureComparison | None
+    additional_level: CavityGridLevel | None = None
+    higher_correction_order: int | None = None
 
 
 @dataclass(frozen=True)
@@ -169,27 +172,64 @@ def _richardson_pressure(medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
     return estimate - estimate[mid, mid]
 
 
+def _prolong_pressure_correction(remainder: FloatGrid, size: int) -> FloatGrid:
+    source = np.arange(1, remainder.shape[0] + 1, dtype=np.float64)
+    ratio = (size + 1) // (source.size + 1)
+    target = np.arange(1, size + 1, dtype=np.float64) / ratio
+    interior = np.clip(target, source[0], source[-1])
+    interpolate = import_module("scipy.interpolate")
+    spline = interpolate.RectBivariateSpline(source, source, remainder)
+    return cast(FloatGrid, spline(interior, interior))
+
+
+def _correction_weight(distance: FloatGrid) -> FloatGrid:
+    transition = np.clip(distance - 1.5, 0, 1)
+    return transition**2 * (3 - 2 * transition)
+
+
 def _three_grid_pressure(coarse: FloatGrid, medium: FloatGrid, fine: FloatGrid) -> FloatGrid:
     estimate = _richardson_pressure(medium, fine)
     coarser_estimate = _richardson_pressure(coarse, medium)
     remainder = estimate[1::2, 1::2] - coarser_estimate
-    # Remove the modeled fourth-order remainder on the shared coarse nodes.
     remainder /= 2**_PRESSURE_CORRECTION_ORDER - 1
+    correction = _prolong_pressure_correction(remainder, estimate.shape[0])
 
-    source = np.arange(1, coarse.shape[0] + 1, dtype=np.float64)
     target = np.arange(1, medium.shape[0] + 1, dtype=np.float64) / 2
-    interior = np.clip(target, source[0], source[-1])
-    interpolate = import_module("scipy.interpolate")
-    spline = interpolate.RectBivariateSpline(source, source, remainder)
-    correction = cast(FloatGrid, spline(interior, interior))
-
     # Apply the correction only where the coarse grid supports it. Taper
     # across one coarse cell to avoid a discontinuity at the edge of that region.
-    wall_distance = np.minimum(target, source.size + 1 - target)
-    transition = np.clip(wall_distance - 1.5, 0, 1)
-    weight = transition**2 * (3 - 2 * transition)
+    wall_distance = np.minimum(target, coarse.shape[0] + 1 - target)
+    weight = _correction_weight(wall_distance)
     estimate += weight[:, None] * weight[None, :] * correction
     mid = estimate.shape[0] // 2
+    return estimate - estimate[mid, mid]
+
+
+def _four_grid_pressure(
+    smallest: FloatGrid, coarse: FloatGrid, medium: FloatGrid, fine: FloatGrid, base: FloatGrid
+) -> FloatGrid:
+    """Cancel successive modeled pressure errors on nested square grids."""
+    low = _richardson_pressure(smallest, coarse)
+    middle = _richardson_pressure(coarse, medium)
+    high = _richardson_pressure(medium, fine)
+
+    fourth_factor = 2**_PRESSURE_CORRECTION_ORDER - 1
+    low_correction = (middle[1::2, 1::2] - low) / fourth_factor
+    high_correction = (high[1::2, 1::2] - middle) / fourth_factor
+    low_corrected = middle[1::2, 1::2] + low_correction
+    high_corrected = high[3::4, 3::4] + high_correction[1::2, 1::2]
+    fifth_correction = (high_corrected - low_corrected) / (2**_PRESSURE_HIGHER_CORRECTION_ORDER - 1)
+    size = high.shape[0]
+    high += _prolong_pressure_correction(high_correction, size)
+    high += _prolong_pressure_correction(fifth_correction, size)
+
+    # The moving lid is discontinuous at its two corners. Use the compact
+    # map there, tapering in units of the smallest grid's spacing.
+    axis = np.arange(1, size + 1, dtype=np.float64) / 4
+    lid_distance = smallest.shape[0] + 1 - axis
+    side_distance = np.minimum(axis, lid_distance)
+    corner_distance = np.hypot(lid_distance[:, None], side_distance[None, :])
+    estimate = base + _correction_weight(corner_distance) * (high - base)
+    mid = size // 2
     return estimate - estimate[mid, mid]
 
 
@@ -247,6 +287,13 @@ def cavity_grid_study(
     fine_study = field.case.nodes == GRID_NODES[-1]
     grids = GRID_NODES[-3:] if fine_study else GRID_NODES[:3]
     tolerance = _FINE_RESIDUAL_TOLERANCE if fine_study else _RESIDUAL_TOLERANCE
+    additional = None
+    if fine_study and pressure is not None:
+        initial = replace(field.case, nodes=GRID_NODES[0], tolerance=tolerance, max_steps=50)
+        try:
+            additional = solve_cavity_steady(initial)
+        except ConvergenceError:
+            pass  # The original three-grid study can still use its own initialization.
     results = []
     for nodes in grids:
         if (
@@ -257,11 +304,12 @@ def cavity_grid_study(
             results.append(field)
             continue
         case = replace(field.case, nodes=nodes, tolerance=tolerance, max_steps=50)
-        if not results:
+        start = results[-1] if results else additional
+        if start is None:
             results.append(solve_cavity_steady(case))
             continue
         try:
-            refined = solve_cavity_steady(case, coarse_start=results[-1])
+            refined = solve_cavity_steady(case, coarse_start=start)
         except ConvergenceError:
             refined = solve_cavity_steady(case)
         results.append(refined)
@@ -302,6 +350,18 @@ def cavity_grid_study(
         extrapolated = _three_grid_pressure(
             pressure_fields[0].interior, pressure_fields[1].interior, pressure_fields[2].interior
         )
+        additional_level = None
+        if additional is not None:
+            smallest, low, middle, high = (
+                reconstruct_cavity_pressure(result, cubic_tangential=True).interior
+                for result in (additional, coarse, medium, fine)
+            )
+            extrapolated = _four_grid_pressure(smallest, low, middle, high, extrapolated)
+            additional_level = CavityGridLevel(
+                additional.case.nodes,
+                1 / (additional.case.nodes - 1),
+                additional.diagnostics.vorticity_residual_inf,
+            )
         pressure_extrapolation = CavityPressureExtrapolation(
             coarse_nodes=grids[0],
             medium_nodes=grids[1],
@@ -313,6 +373,8 @@ def cavity_grid_study(
             spectral_comparison=compare_spectral_pressure(
                 extrapolated, reynolds=field.case.reynolds, coarsest_nodes=grids[0]
             ),
+            additional_level=additional_level,
+            higher_correction_order=_PRESSURE_HIGHER_CORRECTION_ORDER if additional_level else None,
         )
         pressure_comparisons = [
             spectral["centerlines"]

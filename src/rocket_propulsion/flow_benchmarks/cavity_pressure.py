@@ -22,8 +22,23 @@ class CavityPressure:
     gradient_fit_rms: float
 
 
+def _cubic_edge_integrals(field: FloatGrid, h: float) -> FloatGrid:
+    """Integrate the four-point interpolating polynomial on each horizontal edge."""
+    edges = np.empty_like(field[:, :-1])
+    edges[:, 1:-1] = 13 * (field[:, 1:-2] + field[:, 2:-1]) - field[:, :-3] - field[:, 3:]
+    for side, values in ((0, field), (-1, field[:, ::-1])):
+        edges[:, side] = 9 * values[:, 0] + 19 * values[:, 1] - 5 * values[:, 2] + values[:, 3]
+    edges *= h / 24
+    return edges
+
+
 def _pressure_edge_increments(
-    case: CavityCase, u: FloatGrid, v: FloatGrid, vorticity: FloatGrid
+    case: CavityCase,
+    u: FloatGrid,
+    v: FloatGrid,
+    vorticity: FloatGrid,
+    *,
+    cubic_tangential: bool = False,
 ) -> tuple[FloatGrid, FloatGrid]:
     operator = _CavityOperator(case)
     omega_x, omega_y = operator.differences(vorticity)
@@ -35,10 +50,15 @@ def _pressure_edge_increments(
     head_y = -ui * omega + omega_x / case.reynolds
     energy = 0.5 * (ui * ui + vi * vi)
     half_h = operator.h / 2
-    # Integrate head gradients by the trapezoid rule and take the exact
-    # difference of the nodal kinetic energy on each edge.
+    # The fine-grid map uses cubic quadrature parallel to the moving lid and
+    # retains the compact trapezoid across the wall-normal shear layer.
+    tangent = (
+        _cubic_edge_integrals(head_x, operator.h)
+        if cubic_tangential
+        else half_h * (head_x[:, :-1] + head_x[:, 1:])
+    )
     return (
-        half_h * (head_x[:, :-1] + head_x[:, 1:]) - np.diff(energy, axis=1),
+        tangent - np.diff(energy, axis=1),
         half_h * (head_y[:-1, :] + head_y[1:, :]) - np.diff(energy, axis=0),
     )
 
@@ -81,7 +101,11 @@ def _fit_pressure(delta_x: FloatGrid, delta_y: FloatGrid, h: float) -> CavityPre
     return CavityPressure(pressure, gradient_fit_rms)
 
 
-def reconstruct_cavity_pressure(result: CavityResult) -> CavityPressure:
+def reconstruct_cavity_pressure(
+    result: CavityResult, *, cubic_tangential: bool = False
+) -> CavityPressure:
     """Fit a mean-zero static pressure to rotational momentum increments."""
-    delta_x, delta_y = _pressure_edge_increments(result.case, result.u, result.v, result.vorticity)
+    delta_x, delta_y = _pressure_edge_increments(
+        result.case, result.u, result.v, result.vorticity, cubic_tangential=cubic_tangential
+    )
     return _fit_pressure(delta_x, delta_y, 1 / (result.case.nodes - 1))

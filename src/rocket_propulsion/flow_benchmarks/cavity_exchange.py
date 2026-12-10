@@ -606,6 +606,18 @@ def cavity_extrapolated_pressure_vts(
     estimate = study.pressure_extrapolation
     if estimate is None:
         raise InputError("An extrapolated VTS requires a pressure-enabled grid study.")
+    diagnostics = {
+        "source_coarse_nodes": estimate.coarse_nodes,
+        "source_coarse_vorticity_residual_inf": study.levels[0].vorticity_residual_inf,
+        "correction_order": estimate.correction_order,
+    }
+    additional = estimate.additional_level
+    if additional is not None and estimate.higher_correction_order is not None:
+        diagnostics.update(
+            source_coarsest_nodes=additional.nodes,
+            source_coarsest_vorticity_residual_inf=additional.vorticity_residual_inf,
+            higher_correction_order=estimate.higher_correction_order,
+        )
     last = estimate.medium_nodes - 2
     root, piece = _extrapolated_vts_piece(
         study,
@@ -617,11 +629,7 @@ def cavity_extrapolated_pressure_vts(
             "pressure_recovery": "richardson_extrapolation",
             "relative_pressure_reference": estimate.reference,
         },
-        scalar_diagnostics={
-            "source_coarse_nodes": estimate.coarse_nodes,
-            "source_coarse_vorticity_residual_inf": study.levels[0].vorticity_residual_inf,
-            "correction_order": estimate.correction_order,
-        },
+        scalar_diagnostics=diagnostics,
         compressed=compressed,
     )
     field_name = "extrapolated_relative_pressure_over_density_lid_speed_squared"
@@ -709,11 +717,13 @@ def _extrapolated_vts_piece(
         },
         outline,
         integer_scalars=(
+            "source_coarsest_nodes",
             "source_coarse_nodes",
             "source_medium_nodes",
             "source_fine_nodes",
             "assumed_order",
             "correction_order",
+            "higher_correction_order",
         ),
     )
     return root, SubElement(grid, "Piece", Extent=extent)
