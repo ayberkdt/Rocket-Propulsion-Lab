@@ -22,14 +22,24 @@ class CavityPressure:
     gradient_fit_rms: float
 
 
-def _momentum_gradient(case: CavityCase, u: FloatGrid, v: FloatGrid) -> tuple[FloatGrid, FloatGrid]:
+def _pressure_edge_increments(
+    case: CavityCase, u: FloatGrid, v: FloatGrid, vorticity: FloatGrid
+) -> tuple[FloatGrid, FloatGrid]:
     operator = _CavityOperator(case)
-    du_dx, du_dy = operator.differences(u)
-    dv_dx, dv_dy = operator.differences(v)
+    omega_x, omega_y = operator.differences(vorticity)
     ui, vi = u[1:-1, 1:-1], v[1:-1, 1:-1]
+    omega = vorticity[1:-1, 1:-1]
+    # In rotational form, grad(p + K) = (v*omega, -u*omega)
+    # + (-omega_y, omega_x)/Re, with K the kinetic energy per unit mass.
+    head_x = vi * omega - omega_y / case.reynolds
+    head_y = -ui * omega + omega_x / case.reynolds
+    energy = 0.5 * (ui * ui + vi * vi)
+    half_h = operator.h / 2
+    # Integrate head gradients by the trapezoid rule and take the exact
+    # difference of the nodal kinetic energy on each edge.
     return (
-        operator.laplacian(u) / case.reynolds - ui * du_dx - vi * du_dy,
-        operator.laplacian(v) / case.reynolds - ui * dv_dx - vi * dv_dy,
+        half_h * (head_x[:, :-1] + head_x[:, 1:]) - np.diff(energy, axis=1),
+        half_h * (head_y[:-1, :] + head_y[1:, :]) - np.diff(energy, axis=0),
     )
 
 
@@ -42,7 +52,7 @@ def _graph_laplacian_spectrum(nodes: int) -> FloatGrid:
     return spectrum
 
 
-def _fit_pressure(gx: FloatGrid, gy: FloatGrid, h: float) -> CavityPressure:
+def _fit_pressure(delta_x: FloatGrid, delta_y: FloatGrid, h: float) -> CavityPressure:
     try:
         fft = import_module("scipy.fft")
     except ModuleNotFoundError as error:
@@ -50,10 +60,7 @@ def _fit_pressure(gx: FloatGrid, gy: FloatGrid, h: float) -> CavityPressure:
             raise
         raise FeatureUnavailableError("Cavity pressure recovery requires SciPy.") from error
 
-    # Fit pressure differences to the trapezoidal integral on each interior edge.
-    delta_x = (h / 2) * (gx[:, :-1] + gx[:, 1:])
-    delta_y = (h / 2) * (gy[:-1, :] + gy[1:, :])
-    rhs = np.zeros_like(gx)
+    rhs = np.zeros((delta_x.shape[0], delta_y.shape[1]), dtype=np.float64)
     rhs[:, :-1] -= delta_x
     rhs[:, 1:] += delta_x
     rhs[:-1, :] -= delta_y
@@ -75,6 +82,6 @@ def _fit_pressure(gx: FloatGrid, gy: FloatGrid, h: float) -> CavityPressure:
 
 
 def reconstruct_cavity_pressure(result: CavityResult) -> CavityPressure:
-    """Fit a mean-zero pressure to the solved cavity's steady momentum gradient."""
-    gx, gy = _momentum_gradient(result.case, result.u, result.v)
-    return _fit_pressure(gx, gy, 1 / (result.case.nodes - 1))
+    """Fit a mean-zero static pressure to rotational momentum increments."""
+    delta_x, delta_y = _pressure_edge_increments(result.case, result.u, result.v, result.vorticity)
+    return _fit_pressure(delta_x, delta_y, 1 / (result.case.nodes - 1))

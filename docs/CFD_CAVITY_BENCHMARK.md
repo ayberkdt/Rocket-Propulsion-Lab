@@ -195,20 +195,24 @@ nodes of the solved square. The reference is the mean over those nodes. Values
 are scaled by density times lid speed squared, `ρ U²`. The map uses a
 symmetric color scale about zero.
 
-The recovery computes the two steady momentum gradients with the same
-centered velocity differences used for the cavity. It then fits pressure
-differences to trapezoidal integrals along the interior grid edges. The
-normal matrix is the grid graph Laplacian. A discrete cosine transform solves
-it with the constant mode set to zero. Its read-only spectrum is reused
-between pressure recoveries at the same grid size. On an existing 257-node
-field, the median for 180 paired recoveries went from 18.63 ms to 18.11 ms.
-Pressure and the gradient fit RMS were identical on all four grid sizes.
-The gradient fit RMS measures how closely the recovered differences match
-the discrete momentum gradients.
+The recovery uses steady momentum in rotational form. With `K = (u²+v²)/2`
+and `ω = ∂v/∂x − ∂u/∂y`, the gradients of `p + K` are
+`vω − (∂ω/∂y)/Re` and `−uω + (∂ω/∂x)/Re`. The vorticity derivatives use
+centered differences of the solved vorticity, including the selected wall
+closure on the first interior row. Each pressure increment is the
+trapezoidal integral of the corresponding `p + K` gradient minus the nodal
+kinetic energy difference. Fitting those increments gives the grid graph
+Laplacian. A discrete cosine transform solves it with the constant mode
+set to zero. Its read-only spectrum is reused on the same grid size.
+The gradient fit RMS measures agreement with the discrete edge increments.
+A different momentum discretization can change it independently of the
+error against the spectral reference.
 [Least-squares pressure reconstruction](https://meetings-archive.aps.org/dfd/2016/g31/3/)
 
 The analytical solid-body rotation test recovers its known quadratic
-pressure field to roundoff. The reconstruction covers interior nodes.
+pressure field to roundoff. The parabolic shear test recovers the axial
+pressure gradient to roundoff and shows second-order convergence of the
+full pressure field. The reconstruction covers interior nodes.
 The cavity's discontinuous lid corners affect nearby pressure values.
 
 At Re 1000 the pressure panel compares the vertical and horizontal centerlines
@@ -217,6 +221,8 @@ the cavity center and mirrors the horizontal reference positions to match the
 right-moving lid. It uses the 129-grid positions underlying the published
 rounded coordinates, linearly interpolating pressure between interior nodes.
 The wall values and any sample outside the interior pressure grid are excluded.
+The near-lid row uses the vertical-centerline subset at `y/L ≥ 0.95` and
+reports the sample count, RMS and maximum error.
 The map and field export use the existing interior-mean pressure reference.
 [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
@@ -226,11 +232,23 @@ The fine-grid study uses 15 samples on each centerline. RMS errors in units of
 
 | Nodes per side | Thom vertical | Thom horizontal | Jensen vertical | Jensen horizontal |
 |---:|---:|---:|---:|---:|
-| 65 | 0.01346 | 0.01374 | 0.01145 | 0.01135 |
-| 129 | 0.003524 | 0.003604 | 0.003113 | 0.003051 |
-| 257 | 0.0009791 | 0.0009062 | 0.0008964 | 0.0007753 |
+| 65 | 0.01263 | 0.01323 | 0.01048 | 0.01110 |
+| 129 | 0.003301 | 0.003456 | 0.002872 | 0.003010 |
+| 257 | 0.0009258 | 0.0008703 | 0.0008493 | 0.0007797 |
 
-The largest 257-node sample error across the two closures is `1.69e-3`.
+The following 257-node comparison uses the same converged velocities and
+vorticity for each method. The previous result uses `ef3332d`. The four
+near-lid samples are at `y/L = 122/128` through `125/128`. Pressure at the
+closest point is `0.052009` in Table 9.
+
+| Wall closure | Previous near-lid RMS | Rotational near-lid RMS | Previous error at closest point | Rotational error at closest point |
+|---|---:|---:|---:|---:|
+| Thom | 6.959e-4 | 4.472e-4 | 7.017e-4 | 3.078e-4 |
+| Jensen | 5.837e-4 | 3.722e-4 | 5.838e-4 | 2.344e-4 |
+
+The largest 257-node sample error is `1.68e-3` at `y/L = 79/128` on the
+vertical centerline. The 257-node Jensen horizontal RMS increased from
+`7.753e-4` to `7.797e-4`. [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
 ### Richardson velocity map
 
@@ -280,40 +298,53 @@ axes, the recomputed maximum interior divergence was `2.84e-14 U/L`.
 ### Richardson pressure map
 
 With pressure recovery and grid refinement enabled, the **Pressure map**
-selector includes a second-order Richardson estimate. At nodes shared by
-the medium and fine grids it computes `p_fine + (p_fine − p_medium) / 3`
-and subtracts the value at the cavity center. The estimate uses the pressure
-fields already available for the study. The solved field download carries the
-requested grid's pressure referenced to its interior mean.
-[NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html)
+selector uses all three pressure fields from the study. It first computes
+two second-order Richardson estimates, `R_cm` from the coarse and medium
+grids and `R_mf` from the medium and fine grids. At common coarse nodes
+it estimates the correction as `(R_mf − R_cm) / 15`, assuming the remaining
+smooth interior error scales as the fourth power of the grid spacing.
+It transfers that correction to the medium grid with a bicubic spline.
+The correction tapers smoothly between 1.5 and 2.5 coarse grid intervals
+from each wall to limit the effect of under-resolved wall gradients.
+The final map uses a center-zero pressure reference. The solved field
+download carries the requested grid's interior-mean pressure reference.
+[NASA grid convergence guidance](https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html) ·
+[Bicubic interpolation](https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.interpolate.RectBivariateSpline.html)
 
 **Extrapolated pressure (VTS)** writes the shared interior grid in the CAD
 drawing's axes in meters. The active scalar is the estimated center-zero
 pressure in `ρU²` units. Its structured extent uses medium-grid indices
 `1` through `medium_nodes - 2` along both axes. Field metadata records the
-Reynolds number, wall closure, both source grid sizes and their vorticity
-residuals, assumed order, and pressure reference. The browser downloads
+Reynolds number, wall closure, all three source grid sizes and their
+vorticity residuals, both extrapolation orders, and pressure reference. The browser downloads
 the compressed dataset from the current result. [VTK StructuredGrid format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
-VTK 9.5.2 read all 3,969 values from the 65/129 estimate for a translated
-and rotated square. The ASCII export from the DXF input and the compressed
-export from the equivalent STEP input aligned with their respective solved
-VTS grids. The files contained identical pressures and occupied 228,051 and
-72,309 bytes, respectively.
+VTK 9.5.2 read all 3,969 values from the 33/65/129 study and all 16,129
+values from the 65/129/257 study of a translated, rotated square. For both
+wall closures, the compressed VTS matched the API values and recorded the
+correction order and three source grid sizes.
 
-At Re 1000 the 129/257 pair gave these centerline RMS errors in `ρU²` units.
+At Re 1000 the following RMS errors are in `ρU²` units. The two-grid
+baseline is the 129/257 Richardson map at `4691539`. Each comparison used
+identical converged pressure fields.
 
-| Wall closure | Solved vertical | Extrapolated vertical | Solved horizontal | Extrapolated horizontal |
+| Wall closure | Two-grid horizontal | Three-grid horizontal | Two-grid near lid | Three-grid near lid |
 |---|---:|---:|---:|---:|
-| Thom | 0.0009791 | 0.0004281 | 0.0009062 | 0.00001057 |
-| Jensen | 0.0008964 | 0.0004285 | 0.0007753 | 0.00001861 |
+| Thom | 1.417e-5 | 1.279e-5 | 1.050e-5 | 5.730e-6 |
+| Jensen | 3.729e-5 | 1.929e-5 | 1.287e-5 | 1.189e-5 |
 
-The largest extrapolated vertical sample error was `1.66e-3` near the lid.
-At two additional interior points from Table 16, the absolute errors with
-extrapolation were between `1.95e-6` and `6.76e-5`, using bilinear interpolation
-on the shared 129-node grid and reflecting the published horizontal positions.
-The corresponding fine-grid samples on those same nodes gave errors between
-`4.67e-4` and `1.58e-3`. [Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
+The horizontal RMS values before rotational pressure recovery were
+`1.057e-5` for Thom and `1.861e-5` for Jensen. The three-grid vertical RMS
+is `4.276e-4` and `4.268e-4`, respectively. On 33/65/129, the horizontal
+RMS decreased from `2.642e-4` to `1.889e-4` for Thom and from `3.692e-4`
+to `2.759e-4` for Jensen. The three near-lid samples shared by those grids
+were outside the support of the correction and retained their two-grid values.
+[Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
+
+At the two Table 16 interior points used for verification, `(0.9, 0.1)`
+and `(0.2, 0.5)` after reflecting x, the 65/129/257 pressure errors
+decreased for both wall closures and span `8.34e-6` to `1.79e-5`.
+[Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
 
 ### Three-grid refinement study
 
@@ -367,11 +398,11 @@ resolved refinement trend continues. At Re 100 with Thom, the observed fine-grid
 is about 0.276% for the horizontal center velocity and 0.314% for the vertical
 center velocity. The centerline changes provide a separate check away from
 the center. For the pressure difference in the same Re 100 case, the
-fine-grid GCI is about 0.582% on the 33/65/129 set and 0.145% on 65/129/257.
+fine-grid GCI is about 0.714% on the 33/65/129 set and 0.192% on 65/129/257.
 
 At Re 400 with Thom, the vertical center velocity's fine-grid GCI was
 1.77% on the 33/65/129 set and 0.314% on 65/129/257. For the sampled pressure
-difference, it was 1.134% and 0.270% on the same sets. Before factor reuse, a
+difference, it was 1.237% and 0.307% on the same sets. Before factor reuse, a
 local Python 3.12 run using NumPy 2.2.6 and SciPy 1.14.1 solved the 257-node
 grid at Re 25, 100 and 400 for both wall closures below the `1e-7` limit. The six wall
 times were about 5–9 seconds and the process peaked at about 278 MB of
@@ -734,14 +765,17 @@ Set `include_pressure` to `true` for the SciPy pressure reconstruction.
 The response includes the `pressure.interior` grid, the reference and the
 gradient fit RMS. At Re 1000, `pressure.spectral_comparison` includes the DOI,
 the comparison's center-zero reference, table numbers, sample positions and
-values, and RMS and maximum absolute errors. It is null at other Reynolds
+values, and RMS and maximum absolute errors. Its `near_lid` object gives the
+same errors and a sample count for the vertical-centerline subset at
+`y/L ≥ 0.95`. It is null at other Reynolds
 numbers. With `include_grid_study`, `grid_study.spectral_pressure_errors`
 also gives the per-level errors and sample count for each centerline at Re 1000.
 The study
 uses one set of points across all levels, so the 33/65/129 study omits the
 lid-nearest vertical point and compares 14 vertical and 15 horizontal samples.
 When both features are enabled, `grid_study.pressure_extrapolation` contains
-the source grid node counts, assumed order, center-zero reference, and an
+the three source grid node counts, assumed order, correction order,
+center-zero reference, and an
 interior pressure array of size `(medium_nodes - 2) × (medium_nodes - 2)`.
 Its `spectral_comparison` is available at Re 1000.
 With both `include_pressure` and `include_grid_study`, set
