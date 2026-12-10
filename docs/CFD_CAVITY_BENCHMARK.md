@@ -308,18 +308,22 @@ The correction tapers smoothly between 1.5 and 2.5 coarse grid intervals
 from each wall to limit the effect of under-resolved wall gradients.
 The 257-node pressure study also solves the 33-node grid and uses it to
 initialize the 65-node level. For this map only, the pressure recovery
-integrates the rotational momentum term parallel to the lid with a cubic
-four-point rule. It uses centered cubic interpolation on the interior
-edges and one-sided cubic interpolation on the two outermost edges. The
-normal direction retains trapezoidal integration. Three nested first-pass
-estimates eliminate the modeled `h²` error. Two second-pass estimates
+builds two estimates from the same velocity and vorticity fields. The
+compact estimate integrates parallel to the lid with a four-point cubic
+rule and normal to it with the trapezoid rule. The other estimate integrates
+the six-point interpolating polynomial along both axes, with one-sided
+stencils on the first and last two edges of each row or column.
+Three nested first-pass estimates eliminate the modeled `h²` error. Two second-pass estimates
 eliminate the modeled `h⁴` remainder, and their difference supplies a final
 `h⁵` correction on the 33-node grid. Both corrections use bicubic
 interpolation back to the output grid, with coordinates clamped to their
-interior support. Near either moving-lid corner, the map blends back to
-the three-grid result over one 33-node grid interval starting at a distance
-of 1.5 intervals from the corner. If the extra grid fails to converge, the
-pressure map uses the three converged levels.
+interior support. Near either moving-lid corner, the compact estimate
+blends back to the three-grid result over one 33-node grid interval
+starting at a distance of 1.5 intervals from the corner. The final four-grid
+map retains the compact pressure within two 33-node intervals of any
+wall, then tapers to the six-point pressure over one additional interval.
+If the extra grid fails to converge, the pressure map uses the three
+converged levels.
 
 The output uses a center-zero pressure reference. The solved field
 download carries the requested grid's interior-mean pressure reference.
@@ -331,36 +335,44 @@ drawing's axes in meters. The active scalar is the estimated center-zero
 pressure in `ρU²` units. Its structured extent uses medium-grid indices
 `1` through `medium_nodes - 2` along both axes. Field metadata records the
 Reynolds number, wall closure, each source grid size and vorticity residual,
-the extrapolation orders and the pressure reference. The browser downloads
+the extrapolation orders and the pressure reference. Four-grid exports also
+record `pressure_interior_quadrature` as `quintic`. The browser downloads
 the compressed dataset from the current result. [VTK StructuredGrid format](https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid)
 
 VTK 9.5.2 read all 3,969 values from the 33/65/129 study and all 16,129
 values from the 33/65/129/257 study of a translated, rotated square. For both
 wall closures, the compressed VTS matched the API values and recorded all
-source grid sizes and correction orders.
+source grid sizes, correction orders and the interior quadrature. The
+outer eight rows and columns of the fine study matched the compact map
+exactly.
 
 At Re 1000, the RMS errors below use Botella and Peyret's 15 horizontal
 stations and four near-lid vertical stations. The baseline before rotational
-pressure recovery uses the 129/257 map from `ef3332d`. The three-grid
-baseline is from `1a0183e`. All methods used the same solved velocity and
-vorticity fields for the corresponding grid and wall closure.
+pressure recovery uses the 129/257 map from `ef3332d`. The compact
+four-grid map is from `6c9f9be`. The paired comparison used the same solved
+velocity and vorticity fields for each grid and wall closure.
 
-| Wall closure | Pre-rotational horizontal | Three-grid horizontal | Four-grid horizontal | Three-grid near lid | Four-grid near lid |
+| Wall closure | Pre-rotational horizontal RMS | Compact horizontal RMS | Blended horizontal RMS | Compact horizontal max | Blended horizontal max |
 |---|---:|---:|---:|---:|---:|
-| Thom | 1.057e-5 | 1.279e-5 | 1.001e-5 | 5.730e-6 | 4.320e-6 |
-| Jensen | 1.861e-5 | 1.929e-5 | 1.698e-5 | 1.189e-5 | 1.036e-5 |
+| Thom | 1.057e-5 | 1.001e-5 | 9.984e-6 | 1.588e-5 | 1.588e-5 |
+| Jensen | 1.861e-5 | 1.698e-5 | 1.563e-5 | 3.467e-5 | 3.102e-5 |
 
-Errors are normalized by `ρU²`. Jensen's horizontal maximum absolute
-error increased from `3.189e-5` to `3.467e-5`. On 33/65/129, the horizontal
+Errors are normalized by `ρU²`. The four near-lid pressures are unchanged,
+with RMS `4.320e-6` for Thom and `1.036e-5` for Jensen. Jensen's new
+horizontal maximum absolute error at `x/L = 116/128` is below the three-grid
+value of `3.189e-5` from `1a0183e`. The full vertical RMS changed from
+`4.271e-4` to `4.277e-4` for Thom and from `4.266e-4` to `4.271e-4`
+for Jensen. On 33/65/129, the horizontal
 RMS decreased from `2.642e-4` to `1.889e-4` for Thom and from `3.692e-4`
 to `2.759e-4` for Jensen. The three near-lid samples shared by those grids
 were outside the support of the correction and retained their two-grid values.
 [Botella and Peyret, Tables 9 and 10](https://cats2d.com/documentation/botellapeyret98.pdf#page=6)
 
 At the two Table 16 interior points used for verification, `(0.9, 0.1)`
-and `(0.2, 0.5)` after reflecting x, four-grid absolute errors span
-`1.05e-5` to `1.37e-5`. At the latter point the Thom error increased from
-`8.34e-6` to `1.05e-5`.
+and `(0.2, 0.5)` after reflecting x, blended four-grid absolute errors span
+`6.52e-6` to `1.40e-5`. At the first point the Thom error increased from
+`1.17e-5` to `1.40e-5`. At the other three closure and point pairs the
+error decreased.
 [Botella and Peyret, Table 16](https://cats2d.com/documentation/botellapeyret98.pdf#page=10)
 
 ### Three-grid refinement study

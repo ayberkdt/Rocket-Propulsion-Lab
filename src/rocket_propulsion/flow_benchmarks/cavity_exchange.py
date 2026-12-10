@@ -606,6 +606,10 @@ def cavity_extrapolated_pressure_vts(
     estimate = study.pressure_extrapolation
     if estimate is None:
         raise InputError("An extrapolated VTS requires a pressure-enabled grid study.")
+    labels = {
+        "pressure_recovery": "richardson_extrapolation",
+        "relative_pressure_reference": estimate.reference,
+    }
     diagnostics = {
         "source_coarse_nodes": estimate.coarse_nodes,
         "source_coarse_vorticity_residual_inf": study.levels[0].vorticity_residual_inf,
@@ -613,6 +617,7 @@ def cavity_extrapolated_pressure_vts(
     }
     additional = estimate.additional_level
     if additional is not None and estimate.higher_correction_order is not None:
+        labels["pressure_interior_quadrature"] = "quintic"
         diagnostics.update(
             source_coarsest_nodes=additional.nodes,
             source_coarsest_vorticity_residual_inf=additional.vorticity_residual_inf,
@@ -625,10 +630,7 @@ def cavity_extrapolated_pressure_vts(
         outline,
         extent=f"1 {last} 1 {last} 0 0",
         reynolds=reynolds,
-        labels={
-            "pressure_recovery": "richardson_extrapolation",
-            "relative_pressure_reference": estimate.reference,
-        },
+        labels=labels,
         scalar_diagnostics=diagnostics,
         compressed=compressed,
     )

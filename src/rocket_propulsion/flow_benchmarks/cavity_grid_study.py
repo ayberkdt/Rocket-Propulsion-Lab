@@ -19,7 +19,7 @@ from .cavity import (
     _interior_divergence_numerator,
     _numpy_poisson,
 )
-from .cavity_pressure import CavityPressure, reconstruct_cavity_pressure
+from .cavity_pressure import CavityPressure, _recover_pressure, reconstruct_cavity_pressure
 from .cavity_pressure_reference import SpectralPressureComparison, compare_spectral_pressure
 from .cavity_reference import (
     SpectralVelocityComparison,
@@ -182,8 +182,8 @@ def _prolong_pressure_correction(remainder: FloatGrid, size: int) -> FloatGrid:
     return cast(FloatGrid, spline(interior, interior))
 
 
-def _correction_weight(distance: FloatGrid) -> FloatGrid:
-    transition = np.clip(distance - 1.5, 0, 1)
+def _correction_weight(distance: FloatGrid, *, start: float = 1.5) -> FloatGrid:
+    transition = np.clip(distance - start, 0, 1)
     return transition**2 * (3 - 2 * transition)
 
 
@@ -231,6 +231,18 @@ def _four_grid_pressure(
     estimate = base + _correction_weight(corner_distance) * (high - base)
     mid = size // 2
     return estimate - estimate[mid, mid]
+
+
+def _refine_pressure_interior(
+    compact: FloatGrid, quintic: FloatGrid, *, coarsest_nodes: int
+) -> FloatGrid:
+    # The six-point stencil extends up to three coarse spacings from an edge.
+    # Retain the compact result in the wall layer and taper over one interval.
+    intervals = coarsest_nodes - 1
+    axis = np.arange(1, compact.shape[0] + 1) * (intervals / (compact.shape[0] + 1))
+    distance = np.minimum(axis, intervals - axis)
+    weight = _correction_weight(distance, start=2.0)
+    return compact + weight[:, None] * weight[None, :] * (quintic - compact)
 
 
 def _project_interior_velocity(u: FloatGrid, v: FloatGrid, divergence: FloatGrid) -> None:
@@ -352,11 +364,19 @@ def cavity_grid_study(
         )
         additional_level = None
         if additional is not None:
+            levels = (additional, coarse, medium, fine)
             smallest, low, middle, high = (
                 reconstruct_cavity_pressure(result, cubic_tangential=True).interior
-                for result in (additional, coarse, medium, fine)
+                for result in levels
             )
-            extrapolated = _four_grid_pressure(smallest, low, middle, high, extrapolated)
+            compact = _four_grid_pressure(smallest, low, middle, high, extrapolated)
+            smallest, low, middle, high = (
+                _recover_pressure(result, "quintic").interior for result in levels
+            )
+            quintic = _four_grid_pressure(smallest, low, middle, high, compact)
+            extrapolated = _refine_pressure_interior(
+                compact, quintic, coarsest_nodes=additional.case.nodes
+            )
             additional_level = CavityGridLevel(
                 additional.case.nodes,
                 1 / (additional.case.nodes - 1),

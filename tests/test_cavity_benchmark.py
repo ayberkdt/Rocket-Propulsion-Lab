@@ -1202,8 +1202,8 @@ class SteadyCavityTests(unittest.TestCase):
         profiles = extrapolation["spectral_comparison"]["centerlines"]
         self.assertLess(profiles["p_at_mid_x"]["rms_error"], 4.5e-4)
         # Both limits are below the respective baselines in the benchmark.
-        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 1.05e-5)
-        self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 5e-6)
+        self.assertLess(profiles["p_at_mid_y"]["rms_error"], 1e-5)
+        self.assertLess(extrapolation["spectral_comparison"]["near_lid"]["rms_error"], 4.33e-6)
         # Botella & Peyret, Table 16, N = 160. Reflect x for the right-moving lid.
         axis = np.arange(1, 128) / 128
         for x, y, target in ((0.9, 0.1, 0.1067353), (0.2, 0.5, 0.055743)):
@@ -1263,14 +1263,17 @@ class SteadyCavityTests(unittest.TestCase):
         comparison = estimate["spectral_comparison"]
         horizontal = comparison["centerlines"]["p_at_mid_y"]
         self.assertEqual(len(horizontal["samples"]), 15)
-        self.assertLess(horizontal["rms_error"], 1.8e-5)
+        self.assertLess(horizontal["rms_error"], 1.65e-5)
+        self.assertLess(horizontal["maximum_absolute_error"], 3.15e-5)
         self.assertEqual(comparison["near_lid"]["sample_count"], 4)
-        self.assertLess(comparison["near_lid"]["rms_error"], 1.1e-5)
+        self.assertLess(comparison["near_lid"]["rms_error"], 1.04e-5)
         metadata = ElementTree.fromstring(result["extrapolated_vts"]).find(
             "StructuredGrid/FieldData"
         )
         self.assertEqual(metadata.findtext("DataArray[@Name='source_coarsest_nodes']"), "33")
         self.assertEqual(metadata.findtext("DataArray[@Name='higher_correction_order']"), "5")
+        quadrature = metadata.findtext("Array[@Name='pressure_interior_quadrature']")
+        self.assertEqual(bytes(map(int, quadrature.split())), b"quintic\0")
         residual = float(
             metadata.findtext("DataArray[@Name='source_coarsest_vorticity_residual_inf']")
         )
@@ -1360,6 +1363,19 @@ class SteadyCavityTests(unittest.TestCase):
         gradient = 5 * x**3 - 3 * x**2 + 2 * x + 7
         primitive = 1.25 * x**4 - x**3 + x**2 + 7 * x
         result = _cubic_edge_integrals(np.stack((gradient, -gradient)), h)
+        expected = np.diff(primitive)
+        np.testing.assert_allclose(result, np.stack((expected, -expected)), rtol=0, atol=3e-15)
+
+    def test_quintic_quadrature_integrates_polynomial_on_every_edge(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_pressure import _quintic_edge_integrals
+
+        h = 1 / 32
+        x = np.arange(1, 32) * h
+        gradient = 6 * x**5 - 5 * x**4 + 4 * x**3 - 3 * x**2 + 2 * x + 7
+        primitive = x**6 - x**5 + x**4 - x**3 + x**2 + 7 * x
+        result = _quintic_edge_integrals(np.stack((gradient, -gradient)), h)
         expected = np.diff(primitive)
         np.testing.assert_allclose(result, np.stack((expected, -expected)), rtol=0, atol=3e-15)
 
@@ -1638,6 +1654,24 @@ class SteadyCavityTests(unittest.TestCase):
         self.assertEqual(refined[15, 15], 0.0)
         self.assertAlmostEqual(refined[-1, 0], 0.0, places=14)
         self.assertAlmostEqual(refined[-1, -1], 0.0, places=14)
+
+    def test_quintic_pressure_blends_only_beyond_two_coarse_cells(self):
+        import numpy as np
+
+        from rocket_propulsion.flow_benchmarks.cavity_grid_study import _refine_pressure_interior
+
+        compact = np.zeros((31, 31))
+        quintic = np.ones_like(compact)
+        quintic[15, 15] = 0
+        refined = _refine_pressure_interior(compact, quintic, coarsest_nodes=9)
+        self.assertEqual(refined[15, 15], 0)
+        np.testing.assert_array_equal(refined[:8], 0)
+        np.testing.assert_array_equal(refined[-8:], 0)
+        np.testing.assert_array_equal(refined[:, :8], 0)
+        np.testing.assert_array_equal(refined[:, -8:], 0)
+        self.assertEqual(refined[9, 14], 0.5)
+        self.assertEqual(refined[9, 9], 0.25)
+        self.assertEqual(refined[11, 15], 1.0)
 
     def test_velocity_projection_matches_dense_minimum_norm_and_preserves_walls(self):
         import numpy as np

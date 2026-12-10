@@ -5,13 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import import_module
-from typing import cast
+from typing import Literal, cast
 
 import numpy as np
 
 from rocket_propulsion.core.errors import FeatureUnavailableError
 
 from .cavity import GRID_NODES, CavityCase, CavityResult, FloatGrid, _CavityOperator
+
+_PressureQuadrature = Literal["trapezoid", "cubic_tangential", "quintic"]
 
 
 @dataclass(frozen=True)
@@ -32,13 +34,32 @@ def _cubic_edge_integrals(field: FloatGrid, h: float) -> FloatGrid:
     return edges
 
 
+def _quintic_edge_integrals(field: FloatGrid, h: float) -> FloatGrid:
+    """Integrate the six-point interpolating polynomial on each edge of a row."""
+    edges = np.empty_like(field[:, :-1])
+    edges[:, 2:-2] = (
+        11 * (field[:, :-5] + field[:, 5:])
+        - 93 * (field[:, 1:-4] + field[:, 4:-1])
+        + 802 * (field[:, 2:-3] + field[:, 3:-2])
+    )
+    # Integrals over [0, 1] and [1, 2] on the first six equally spaced nodes.
+    end_weights = np.array(
+        [[475, 1427, -798, 482, -173, 27], [-27, 637, 1022, -258, 77, -11]],
+        dtype=np.float64,
+    )
+    edges[:, :2] = field[:, :6] @ end_weights.T
+    edges[:, -2:] = (field[:, -1:-7:-1] @ end_weights.T)[:, ::-1]
+    edges *= h / 1440
+    return edges
+
+
 def _pressure_edge_increments(
     case: CavityCase,
     u: FloatGrid,
     v: FloatGrid,
     vorticity: FloatGrid,
     *,
-    cubic_tangential: bool = False,
+    quadrature: _PressureQuadrature = "trapezoid",
 ) -> tuple[FloatGrid, FloatGrid]:
     operator = _CavityOperator(case)
     omega_x, omega_y = operator.differences(vorticity)
@@ -49,18 +70,18 @@ def _pressure_edge_increments(
     head_x = vi * omega - omega_y / case.reynolds
     head_y = -ui * omega + omega_x / case.reynolds
     energy = 0.5 * (ui * ui + vi * vi)
-    half_h = operator.h / 2
-    # The fine-grid map uses cubic quadrature parallel to the moving lid and
-    # retains the compact trapezoid across the wall-normal shear layer.
-    tangent = (
-        _cubic_edge_integrals(head_x, operator.h)
-        if cubic_tangential
-        else half_h * (head_x[:, :-1] + head_x[:, 1:])
-    )
-    return (
-        tangent - np.diff(energy, axis=1),
-        half_h * (head_y[:-1, :] + head_y[1:, :]) - np.diff(energy, axis=0),
-    )
+    h = operator.h
+    if quadrature == "quintic":
+        tangent = _quintic_edge_integrals(head_x, h)
+        normal = _quintic_edge_integrals(head_y.T, h).T
+    else:
+        tangent = (
+            _cubic_edge_integrals(head_x, h)
+            if quadrature == "cubic_tangential"
+            else (h / 2) * (head_x[:, :-1] + head_x[:, 1:])
+        )
+        normal = (h / 2) * (head_y[:-1, :] + head_y[1:, :])
+    return tangent - np.diff(energy, axis=1), normal - np.diff(energy, axis=0)
 
 
 @lru_cache(maxsize=len(GRID_NODES))
@@ -101,11 +122,15 @@ def _fit_pressure(delta_x: FloatGrid, delta_y: FloatGrid, h: float) -> CavityPre
     return CavityPressure(pressure, gradient_fit_rms)
 
 
+def _recover_pressure(result: CavityResult, quadrature: _PressureQuadrature) -> CavityPressure:
+    delta_x, delta_y = _pressure_edge_increments(
+        result.case, result.u, result.v, result.vorticity, quadrature=quadrature
+    )
+    return _fit_pressure(delta_x, delta_y, 1 / (result.case.nodes - 1))
+
+
 def reconstruct_cavity_pressure(
     result: CavityResult, *, cubic_tangential: bool = False
 ) -> CavityPressure:
     """Fit a mean-zero static pressure to rotational momentum increments."""
-    delta_x, delta_y = _pressure_edge_increments(
-        result.case, result.u, result.v, result.vorticity, cubic_tangential=cubic_tangential
-    )
-    return _fit_pressure(delta_x, delta_y, 1 / (result.case.nodes - 1))
+    return _recover_pressure(result, "cubic_tangential" if cubic_tangential else "trapezoid")
