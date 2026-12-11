@@ -98,8 +98,10 @@ function renderPressure(data) {
     `${low.toPrecision(4)} to ${high.toPrecision(4)}`;
   document.getElementById("cavity-pressure-fit-row").hidden = Boolean(extrapolation);
   document.getElementById("cavity-pressure-fit").textContent = solved.gradient_fit_rms.toExponential(2);
+  const additionalNodes = extrapolation?.additional_level
+    ? `${extrapolation.additional_level.nodes}, ` : "";
   document.getElementById("cavity-pressure-note").textContent = extrapolation
-    ? `Richardson estimate from the ${extrapolation.coarse_nodes}, ${extrapolation.medium_nodes}, and ${extrapolation.fine_nodes} grids, shown on the ${extrapolation.medium_nodes}-node grid. Pressure is zero at the cavity center and scaled by ρU².`
+    ? `Richardson estimate from the ${additionalNodes}${extrapolation.coarse_nodes}, ${extrapolation.medium_nodes}, and ${extrapolation.fine_nodes} grids, shown on the ${extrapolation.medium_nodes}-node grid. Pressure is zero at the cavity center and scaled by ρU².`
     : "Blue is below the interior mean and gold is above it. The map shows interior nodes with pressure scaled by ρU².";
   const comparison = pressure.spectral_comparison;
   document.getElementById("cavity-pressure-reference").hidden = !comparison;
