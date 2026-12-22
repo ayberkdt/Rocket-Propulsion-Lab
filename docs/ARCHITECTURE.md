@@ -7,7 +7,7 @@ Browser UI -> JSON API -> domain packages -> core utilities
 
 domain packages = compressible / thermochemistry / thermodynamics / geometry /
                   propulsion / studies / design / heat_transfer / aerodynamics /
-                  integrations
+                  injection / acoustics / integrations
 ```
 
 The domain packages never import the API or web layers. `tests/test_architecture.py`
