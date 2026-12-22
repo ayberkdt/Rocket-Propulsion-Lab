@@ -1,0 +1,43 @@
+{
+  "_about": "Published values used to test the acoustics and injection packages. Only values read in the cited open copies on 2026-12-22 are listed.",
+  "oschwald_2008_absorber": {
+    "source": "M. Oschwald, Z. Farago, G. Searby, F. Cheuret, Resonance Frequencies and Damping of a Combustor Acoustically Coupled to an Absorber, J. Propulsion and Power 24(3), 2008, doi:10.2514/1.32313",
+    "url": "https://core.ac.uk/download/11136316.pdf",
+    "chamber_radius_m": 0.1,
+    "chamber_length_m": 0.04,
+    "absorber_diameter_m": 0.0124,
+    "medium": "air at ambient conditions",
+    "tuned_length_over_radius_1T": 0.8532,
+    "tuned_length_over_radius_2T": 0.51,
+    "tuned_length_note": "Both lengths equal a quarter wave of the mode, pi/(2 s_nu,eta): the authors' tuning condition, not a measured optimum.",
+    "modes_near_1T_at_length_over_radius_0_85": 3
+  },
+  "bkd_2021": {
+    "source": "W. Armbruster, J. S. Hardi, M. Oschwald, Experimental Investigation of Injection-Coupled High-Frequency Combustion Instabilities, in: Future Space-Transport-System Components under High Thermal and Mechanical Loads, Springer, 2021, doi:10.1007/978-3-030-53847-7_16",
+    "url": "https://core.ac.uk/download/355872142.pdf",
+    "chamber_diameter_m": 0.08,
+    "lox_post_length_m": 0.068,
+    "lox_post_diameter_m": 0.0036,
+    "chamber_pressure_pa": 7760000.0,
+    "mixture_ratio": 5.3,
+    "oxygen_temperature_k": 115.0,
+    "measured_post_1L_hz": 5000.0,
+    "measured_post_2L_hz": 10200.0,
+    "measured_chamber_1T_hz": 10400.0,
+    "locators": "geometry p. 253; Table 1, p. 254; frequencies p. 257"
+  },
+  "nitrous_oxide_2021": {
+    "source": "Study of nitrous oxide flow through single injectors of a hybrid rocket, Aerospace 8(11), 317, 2021",
+    "url": "https://www.mdpi.com/2226-4310/8/11/317",
+    "orifice_diameter_m": 0.0015,
+    "orifice_length_m": 0.004,
+    "upstream_pressure_pa": 4500000.0,
+    "upstream_state": "saturated liquid, about 45 bar",
+    "critical_mass_flow_kg_s": 0.0454,
+    "critical_mass_flow_uncertainty_kg_s": 0.005,
+    "critical_pressure_drop_pa": 1700000.0,
+    "critical_pressure_drop_uncertainty_pa": 90000.0,
+    "water_discharge_coefficient": 0.9,
+    "authors_error_of_homogeneous_equilibrium_model": 0.125
+  }
+}
