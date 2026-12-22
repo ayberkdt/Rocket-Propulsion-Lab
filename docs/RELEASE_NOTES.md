@@ -1,5 +1,28 @@
 # Release notes
 
+Two packages are new. `rocket_propulsion.injection` describes injector elements:
+attached, cavitating and flipped orifices, liquids that boil in the hole, swirl
+injectors with their dynamic response, impinging jets, sprays and the acoustics of
+the passages behind the injector face. `rocket_propulsion.acoustics` computes the
+growth rates of the chamber modes with the nozzle admittance, the mean flow,
+combustion spread over the chamber, a sensitive time lag or injection coupling, and
+Helmholtz or quarter-wave absorbers. The modes are counted before they are located,
+and an energy budget says where each growth rate comes from. Nine HTTP routes, the
+views **Injector elements** and **Chamber acoustics**, and
+`examples/injector_to_stability.py` use them. See
+[INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md) and
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md) for the derivations, the comparisons
+with published measurements and the limits.
+
+`transverse_eigenvalue` returned false, much smaller values for azimuthal orders of
+ten and above, for example 0.175 instead of 11.77 for order 10. Below the first
+root `J_nu'` of a high order is smaller than its rounding error, and the changes of
+sign were taken for roots. The scan now starts at `nu`, below which there is no root.
+Lower orders are unchanged.
+
+The type check runs again with the `cea` package installed; its stub file has a
+syntax that mypy rejects and is now skipped.
+
 The area-inverse first stage uses a cached 256-point logarithm table with a
 short series and reuses one full evaluation for nearby boundary points. Results
 are unchanged bit for bit; an area inverse drops from about 530 us to 160 us
