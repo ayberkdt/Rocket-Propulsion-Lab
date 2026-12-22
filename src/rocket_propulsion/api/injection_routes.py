@@ -1,0 +1,335 @@
+"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement and passages.
+
+Handlers translate JSON to the calls of :mod:`rocket_propulsion.injection`; the
+physics, its checks and its sources are documented there and in
+``docs/INJECTOR_ELEMENTS.md``. Responses are strict JSON.
+
+References
+----------
+.. [1] FLUENT-PLAIN-ORIFICE. ANSYS Fluent theory guide, "The Plain-Orifice
+       Atomizer Model",
+       https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_th/flu_th_atomizer_plain_orifice.html
+.. [2] AEROSPACE-2021-N2O. Aerospace 8(11), 317, 2021,
+       https://www.mdpi.com/2226-4310/8/11/317
+"""
+
+from __future__ import annotations
+
+import cmath
+from math import degrees, pi
+from typing import Any
+
+from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
+from rocket_propulsion.core.errors import InputError, RocketPropulsionError
+from rocket_propulsion.core.metadata import ModelMetadata
+from rocket_propulsion.core.validation import numeric_range_guard
+from rocket_propulsion.injection import (
+    element_dynamics,
+    flashing,
+    impinging,
+    nitrous_oxide,
+    orifice_regimes,
+    spray,
+    swirl,
+)
+from rocket_propulsion.thermodynamics.real_fluids import REFERENCE_FLUID_KEYS, reference_fluid
+
+
+@numeric_range_guard("upstream_pressure_pa")
+def plain_orifice_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Regime, flow and jet of a plain orifice, and its flow over the chamber pressure [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        diameter_m, length_m, inlet_radius_m : float, default 0.001, 0.005, 0
+        density_kg_m3, viscosity_pa_s, vapor_pressure_pa : float, default 998, 1e-3, 2340 (water)
+        upstream_pressure_pa, chamber_pressure_pa : float, default 6e5, 1e5
+
+    Returns
+    -------
+    dict
+        ``flow`` and ``curve``: the hole at the same supply pressure over
+        chamber pressures from the vapor pressure to 98 % of the supply.
+
+    References
+    ----------
+    .. [1] FLUENT-PLAIN-ORIFICE. ANSYS Fluent theory guide,
+           https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/flu_th/flu_th_atomizer_plain_orifice.html
+    """
+    hole = orifice_regimes.PlainOrifice(
+        _positive(payload, "diameter_m", 1.0e-3), _positive(payload, "length_m", 5.0e-3),
+        _number(payload, "inlet_radius_m", 0.0))
+    liquid = orifice_regimes.OrificeLiquid(
+        _positive(payload, "density_kg_m3", 998.0), _positive(payload, "viscosity_pa_s", 1.0e-3),
+        _number(payload, "vapor_pressure_pa", 2340.0))
+    supply = _positive(payload, "upstream_pressure_pa", 6.0e5)
+    flow = orifice_regimes.plain_orifice_flow(
+        hole, liquid, upstream_pressure_pa=supply, chamber_pressure_pa=_number(payload, "chamber_pressure_pa", 1.0e5))
+    curve = []
+    for pressure in _linspace(liquid.vapor_pressure_pa, 0.98 * supply, 121):
+        point = orifice_regimes.plain_orifice_flow(hole, liquid, upstream_pressure_pa=supply,
+                                                   chamber_pressure_pa=pressure)
+        curve.append({"chamber_pressure_pa": pressure, "mass_flow_kg_s": point.mass_flow_kg_s,
+                      "discharge_coefficient": point.discharge_coefficient, "regime": point.regime})
+    return _clean({"flow": flow, "contraction_coefficient": hole.contraction_coefficient, "curve": curve,
+                   "warnings": list(flow.warnings)})
+
+
+@numeric_range_guard("upstream_pressure_pa")
+def flashing_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Flow of a liquid that boils in the orifice, from three models [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        fluid : str, default "nitrous_oxide"
+            ``nitrous_oxide`` or a reference fluid of ``/api/v1/real-fluid``.
+        upstream_pressure_pa, chamber_pressure_pa : float, default 4.5e6, 2.0e6
+        upstream_temperature_k : float, optional
+            Subcooled liquid; left out for the saturated liquid.
+        hole_diameter_m : float, default 0.0015
+        hole_count : int, default 1
+        discharge_coefficient : float, default 0.9
+
+    Returns
+    -------
+    dict
+        Inlet state, critical point, ``flow`` and the curve of flow over the
+        chamber pressure.
+
+    References
+    ----------
+    .. [1] AEROSPACE-2021-N2O. Aerospace 8(11), 317, 2021,
+           https://www.mdpi.com/2226-4310/8/11/317
+    """
+    name = _text(payload, "fluid", "nitrous_oxide")
+    if name != "nitrous_oxide" and name not in REFERENCE_FLUID_KEYS:
+        raise InputError("Unknown fluid.", field="fluid", details={"supported": ["nitrous_oxide", *REFERENCE_FLUID_KEYS]})
+    fluid = nitrous_oxide.nitrous_oxide() if name == "nitrous_oxide" else reference_fluid(name)
+    temperature = _number(payload, "upstream_temperature_k", 0.0)
+    chamber = _positive(payload, "chamber_pressure_pa", 2.0e6)
+    diameter = _positive(payload, "hole_diameter_m", 1.5e-3)
+    count = _integer(payload, "hole_count", 1, 1, 100000)
+    injector = flashing.FlashingInjector(
+        fluid, upstream_pressure_pa=_positive(payload, "upstream_pressure_pa", 4.5e6),
+        upstream_temperature_k=None if temperature == 0.0 else temperature, area_m2=count * 0.25 * pi * diameter ** 2,
+        discharge_coefficient=_number(payload, "discharge_coefficient", 0.9))
+    flow = injector.flow(chamber)
+    scale = injector.discharge_coefficient * injector.area_m2
+    curve = injector.curve(minimum_pressure_pa=min(chamber, 0.3 * injector.vapor_pressure_pa), points=24)
+    return _clean({
+        "inlet": {"temperature_k": injector.temperature_k, "density_kg_m3": injector.density_kg_m3,
+                  "vapor_pressure_pa": injector.vapor_pressure_pa},
+        "critical": injector.critical, "critical_flow_kg_s": scale * injector.critical.mass_flux_kg_m2_s,
+        "critical_pressure_drop_pa": injector.upstream_pressure_pa - injector.critical.pressure_pa,
+        "flow": flow,
+        "curve": [{"pressure_drop_pa": injector.upstream_pressure_pa - point.chamber_pressure_pa,
+                   "incompressible_flow_kg_s": scale * point.incompressible_flux_kg_m2_s,
+                   "equilibrium_flow_kg_s": scale * point.equilibrium_flux_kg_m2_s,
+                   "nonequilibrium_flow_kg_s": scale * point.nonequilibrium_flux_kg_m2_s} for point in curve],
+        "warnings": list(flow.warnings)})
+
+
+@numeric_range_guard("mass_flow_kg_s")
+def swirl_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Size a pressure-swirl injector and return its flow and dynamic response [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        mass_flow_kg_s, pressure_drop_pa : float, default 0.1, 1e6
+        density_kg_m3, viscosity_pa_s : float, default 1100, 1.5e-4 (liquid oxygen)
+        spray_half_angle_deg : float, default 40
+        inlet_count : int, default 4
+        inlet_arm_ratio, inlet_loss_coefficient : float, default 2, 0.6
+        inlet_length_ratio, chamber_length_ratio, nozzle_length_ratio : float, default 2, 1, 0.5
+        transit_spread : float, default 0.1
+            Relative spread of the swirl-wave transit time; an assumption, 0 is
+            the ideal uniform film.
+        maximum_frequency_hz : float, default 5000
+
+    Returns
+    -------
+    dict
+        ``injector``, ``flow`` and ``response``: magnitude and phase of the
+        relative flow over the relative pressure-drop oscillation.
+
+    References
+    ----------
+    .. [1] SWIRL-THESIS-CORE-304993753. Sects. 2.3-2.4,
+           https://core.ac.uk/download/304993753.pdf
+    """
+    density = _positive(payload, "density_kg_m3", 1100.0)
+    loss = _number(payload, "inlet_loss_coefficient", 0.6)
+    injector, flow = swirl.design_swirl_injector(
+        mass_flow_kg_s=_positive(payload, "mass_flow_kg_s", 0.1),
+        pressure_drop_pa=_positive(payload, "pressure_drop_pa", 1.0e6), density_kg_m3=density,
+        viscosity_pa_s=_number(payload, "viscosity_pa_s", 1.5e-4),
+        spray_half_angle_deg=_number(payload, "spray_half_angle_deg", 40.0),
+        inlet_count=_integer(payload, "inlet_count", 4, 1, 64), inlet_arm_ratio=_number(payload, "inlet_arm_ratio", 2.0),
+        inlet_loss_coefficient=loss, inlet_length_ratio=_number(payload, "inlet_length_ratio", 2.0),
+        chamber_length_ratio=_number(payload, "chamber_length_ratio", 1.0),
+        nozzle_length_ratio=_number(payload, "nozzle_length_ratio", 0.5))
+    spread = _number(payload, "transit_spread", 0.1)
+    response = []
+    for frequency in _linspace(0.0, _positive(payload, "maximum_frequency_hz", 5000.0), 401):
+        value = swirl.swirl_injector_response(injector, flow, 2j * pi * frequency, density_kg_m3=density,
+                                              inlet_loss_coefficient=loss, transit_spread=spread).response
+        response.append({"frequency_hz": frequency, "magnitude": abs(value), "phase_deg": degrees(cmath.phase(value))})
+    return _clean({"injector": injector, "geometric_constant": injector.geometric_constant,
+                   "chamber_radius_m": injector.chamber_radius_m, "flow": flow, "response": response,
+                   "warnings": list(flow.warnings)})
+
+
+@numeric_range_guard("jet_velocity_m_s")
+def impinging_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Sheet, breakup and drop size of a like doublet and the balance of an unlike one [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        jet_diameter_m, jet_velocity_m_s, half_angle_deg : float, default 0.001, 20, 30
+        liquid_density_kg_m3, liquid_viscosity_pa_s, surface_tension_n_m : float, default 998, 1e-3, 0.0728
+        gas_density_kg_m3 : float, default 2
+        spray_deviation : float, default 1.6
+            Geometric standard deviation of the drop volume distribution whose
+            mass median is the predicted drop size.
+        second_jet_mass_flow_kg_s, second_jet_density_kg_m3, second_jet_diameter_m, second_jet_angle_deg : float
+            Other jet of an unlike doublet, default 0.006 kg/s, 800, 0.0009, 30.
+
+    Returns
+    -------
+    dict
+        ``sheet``, the ideal sheet outline (thickness over azimuth at the
+        breakup radius), the drop-size distribution and ``unlike``.
+
+    References
+    ----------
+    .. [1] RYAN-1995. J. Propulsion and Power 11(1), 135-145, 1995 (abstract
+           read).
+    """
+    diameter = _positive(payload, "jet_diameter_m", 1.0e-3)
+    velocity = _positive(payload, "jet_velocity_m_s", 20.0)
+    angle = _positive(payload, "half_angle_deg", 30.0)
+    density = _positive(payload, "liquid_density_kg_m3", 998.0)
+    sheet = impinging.like_doublet(
+        jet_diameter_m=diameter, jet_velocity_m_s=velocity, half_angle_deg=angle, liquid_density_kg_m3=density,
+        liquid_viscosity_pa_s=_positive(payload, "liquid_viscosity_pa_s", 1.0e-3),
+        surface_tension_n_m=_positive(payload, "surface_tension_n_m", 0.0728),
+        gas_density_kg_m3=_positive(payload, "gas_density_kg_m3", 2.0))
+    outline = [{"azimuth_deg": azimuth, "thickness_m": impinging.sheet_thickness(
+        jet_diameter_m=diameter, half_angle_deg=angle, radius_m=sheet.breakup_length_m, azimuth_deg=azimuth)}
+        for azimuth in _linspace(-180.0, 180.0, 121)]
+    drops = spray.LogNormalSpray(sheet.drop_diameter_m, _number(payload, "spray_deviation", 1.6))
+    distribution = [{"diameter_m": drops.diameter_at(fraction), "volume_fraction": fraction}
+                    for fraction in _linspace(0.005, 0.995, 100)]
+    second = impinging.Jet(
+        _positive(payload, "second_jet_mass_flow_kg_s", 0.006), _positive(payload, "second_jet_density_kg_m3", 800.0),
+        _positive(payload, "second_jet_diameter_m", 0.9e-3), _number(payload, "second_jet_angle_deg", 30.0))
+    first_flow = density * velocity * 0.25 * pi * diameter ** 2
+    unlike = None if angle >= 90.0 else impinging.unlike_doublet(
+        impinging.Jet(first_flow, density, diameter, angle), second)
+    return _clean({"sheet": sheet, "outline": outline, "sauter_mean_diameter_m": drops.mean_diameter(3.0, 2.0),
+                   "distribution": distribution, "unlike": unlike, "warnings": list(sheet.warnings)})
+
+
+@numeric_range_guard("passage_length_m")
+def passage_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Resonances and injection admittance of injector passages [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        fluid : str, default "stated"
+            ``stated`` uses the two values below; a reference fluid or
+            ``nitrous_oxide`` takes them from its equation of state.
+        fluid_temperature_k : float, default 115
+        density_kg_m3, sound_speed_m_s : float, default 1100, 850
+        element_count : int, default 42
+        passage_length_m, passage_diameter_m, end_correction_m : float, default 0.068, 0.0036, 0
+        mass_flow_kg_s, total_mass_flow_kg_s : float, default 5.6, 6.7
+        chamber_pressure_pa, inlet_pressure_drop_pa, exit_pressure_drop_pa : float, default 7e6, 1e6, 0
+        maximum_frequency_hz : float, default 2.6 times the half-wave frequency
+
+    Returns
+    -------
+    dict
+        Fluid, velocity, impedance ratio, matched drop, ``modes`` and the
+        curve of ``|G|`` and its phase, with that of a matched inlet.
+
+    References
+    ----------
+    .. [1] NASA-SP-194-1972. NASA SP-194, 1972, Sect. 5.4.1,
+           https://ntrs.nasa.gov/citations/19720026079
+    """
+    pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
+    drop = _number(payload, "inlet_pressure_drop_pa", 1.0e6)
+    density = _positive(payload, "density_kg_m3", 1100.0)
+    speed = _positive(payload, "sound_speed_m_s", 850.0)
+    temperature = _positive(payload, "fluid_temperature_k", 115.0)
+    name = _text(payload, "fluid", "stated")
+    if name != "stated":
+        if name != "nitrous_oxide" and name not in REFERENCE_FLUID_KEYS:
+            raise InputError("Unknown fluid.", field="fluid",
+                             details={"supported": ["stated", "nitrous_oxide", *REFERENCE_FLUID_KEYS]})
+        fluid = nitrous_oxide.nitrous_oxide() if name == "nitrous_oxide" else reference_fluid(name)
+        state = fluid.state_tp(temperature, pressure)
+        density, speed = state.density_kg_m3, state.speed_of_sound_m_s
+    total = _positive(payload, "total_mass_flow_kg_s", 6.7)
+    flow = _positive(payload, "mass_flow_kg_s", 5.6)
+    if flow > total:
+        raise InputError("mass_flow_kg_s cannot exceed total_mass_flow_kg_s.", field="mass_flow_kg_s")
+
+    def build(inlet_drop: float) -> element_dynamics.InjectorPassage:
+        return element_dynamics.InjectorPassage(
+            count=_integer(payload, "element_count", 42, 1, 100000),
+            length_m=_positive(payload, "passage_length_m", 0.068),
+            area_m2=0.25 * pi * _positive(payload, "passage_diameter_m", 0.0036) ** 2,
+            end_correction_m=_number(payload, "end_correction_m", 0.0), density_kg_m3=density, sound_speed_m_s=speed,
+            mass_flow_kg_s=flow, inlet_pressure_drop_pa=inlet_drop,
+            exit_pressure_drop_pa=_number(payload, "exit_pressure_drop_pa", 0.0))
+
+    passage = build(drop)
+    matched = build(element_dynamics.matched_pressure_drop(passage))
+    half_wave = 0.5 / passage.transit_time_s
+    top = _positive(payload, "maximum_frequency_hz", 2.6 * half_wave)
+    if top > 100.0 * half_wave:
+        raise InputError("maximum_frequency_hz is too high for this passage.", field="maximum_frequency_hz")
+    curve = []
+    for frequency in _linspace(0.002 * top, top, 400):
+        values = []
+        for item in (passage, matched):
+            try:
+                values.append(item.admittance(2j * pi * frequency, total_mass_flow_kg_s=total,
+                                              chamber_pressure_pa=pressure))
+            except RocketPropulsionError as error:
+                if error.code != "resonance":
+                    raise
+                values.append(complex("inf"))
+        curve.append({"frequency_hz": frequency, "magnitude": abs(values[0]), "phase_deg": degrees(
+            cmath.phase(values[0])), "matched_magnitude": abs(values[1])})
+    modes: list[element_dynamics.PassageMode] = []
+    if abs(passage.inlet_impedance_ratio - 1.0) > 1e-6:
+        modes = list(element_dynamics.passage_modes(passage, 4))
+    return _clean({
+        "fluid": {"density_kg_m3": density, "sound_speed_m_s": speed}, "velocity_m_s": passage.velocity_m_s,
+        "inlet_impedance_ratio": passage.inlet_impedance_ratio,
+        "matched_pressure_drop_pa": matched.inlet_pressure_drop_pa, "modes": modes, "curve": curve})
+
+
+INJECTION_ROUTES = {
+    "/api/v1/injection/flashing": flashing_route,
+    "/api/v1/injection/impinging": impinging_route,
+    "/api/v1/injection/passage": passage_route,
+    "/api/v1/injection/plain-orifice": plain_orifice_route,
+    "/api/v1/injection/swirl": swirl_route,
+}
+
+INJECTION_ROUTE_METADATA: dict[str, ModelMetadata] = {
+    "/api/v1/injection/flashing": flashing.FLASHING_METADATA,
+    "/api/v1/injection/impinging": impinging.IMPINGING_METADATA,
+    "/api/v1/injection/passage": element_dynamics.ELEMENT_DYNAMICS_METADATA,
+    "/api/v1/injection/plain-orifice": orifice_regimes.PLAIN_ORIFICE_METADATA,
+    "/api/v1/injection/swirl": swirl.SWIRL_METADATA,
+}
