@@ -1777,6 +1777,7 @@ def solve_kit_water_transient(
                 if assembly.insulation is None:
                     _, _, skin = assembly.exterior.evaluate_cells(np, heater_temperatures[-1].ravel())
                 else:
+                    assert insulation_temperatures is not None
                     _, _, skin = assembly.insulation.exterior.evaluate_cells(np, insulation_temperatures[-1])
                 surface_temperatures = skin.reshape(heater_cell_count, 6)
                 for probe in temperature_probes.values():
@@ -1857,6 +1858,7 @@ def solve_kit_water_transient(
                     exterior_air = external.boundary.fluid_temperature_k
                     exterior_radiant = external.boundary.radiating_temperature_k
                     if assembly.insulation is not None:
+                        assert insulation_temperatures is not None
                         inward = assembly.insulation.links[0] * (source_temperatures.ravel() - insulation_temperatures[0])
                         heat_into_insulation = tuple(tuple(row) for row in inward.reshape(heater_cell_count, 6).tolist())
                         insulation_layers = tuple(
@@ -1866,6 +1868,7 @@ def solve_kit_water_transient(
                         stored_insulation = float(assembly.insulation.capacities @ np.sum(
                             insulation_temperatures - initial_insulation, axis=1,
                         ))
+                    assert surface_temperatures is not None
                     loss = external.heat_loss_at_surface(np, surface_temperatures)
                     exterior_film = tuple(external.film_coefficients(np, surface_temperatures).tolist())
                     exterior_loss = tuple(tuple(row) for row in loss.reshape(heater_cell_count, 6).tolist())

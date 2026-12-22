@@ -5,13 +5,15 @@ closed-form relations of NASA SP-194, *Liquid Propellant Rocket Combustion
 Instability* (Harrje and Reardon, eds., 1972): chamber acoustic modes,
 time-lag stability limits, and the sizing and measurement of damping. Every
 equation was read from the scanned report; page numbers are in the
-docstrings.
+docstrings. Growth rates with nozzle, mean flow, distributed combustion and
+absorbers are computed by `rocket_propulsion.acoustics`; see
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md).
 
-Tests: `tests/test_combustion_instability.py` (17 tests, reference values in
+Tests: `tests/test_combustion_instability.py` (18 tests, reference values in
 `tests/reference_data/combustion_instability.json`) and
 `tests/test_feed_coupled_instability.py` (11 tests). HTTP route:
-`POST /api/v1/combustion-stability`; workbench: **Yanma → Ürünler ve verim →
-Kararlılık**.
+`POST /api/v1/combustion-stability`; workbench: **Combustion → Products and
+efficiency → Stability**.
 
 ## Public API
 
@@ -120,10 +122,11 @@ chugs.*
   manifolds, orifice inertance and tanks, but not pumps, branch lines or
   lines with area change, and assumes the feed adds no right-half-plane
   poles.
-- `G_R` for the high-frequency neutral curve must be supplied; computing it
-  needs the axial velocity and droplet profiles and the nozzle admittance.
-- No baffles, liners in the chamber eigenvalue, annular chambers or
-  triggered (nonlinear) instability.
+- `G_R` for the high-frequency neutral curve must be supplied here;
+  `acoustics.chamber_modes.neutral_curve` computes the curve from the chamber,
+  its nozzle and the place where the propellant burns.
+- No baffles, annular chambers or triggered (nonlinear) instability. Absorbers
+  in the chamber eigenvalue are in `acoustics.chamber_modes`.
 
 ## References
 

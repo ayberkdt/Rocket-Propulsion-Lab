@@ -1,5 +1,10 @@
 # Documentation
 
+- [Acoustic stability of the chamber](ACOUSTIC_STABILITY.md): modes with nozzle admittance, distributed
+  combustion, injection coupling and absorbers, their energy budgets, neutral curves and limit cycles.
+- [Injector elements](INJECTOR_ELEMENTS.md): orifice regimes, flashing flow, swirl and impinging elements,
+  sprays and the acoustics of injector passages.
+
 - [KIT heated-water rig](KIT_WATER_RIG.md) covers the drawn geometry, conjugate wall conduction,
   sensor readings and the 185-run experimental comparison.
 - [KIT telemetry replay](KIT_WATER_REPLAY.md) defines input files and channel-by-channel error reporting.

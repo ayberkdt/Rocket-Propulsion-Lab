@@ -220,6 +220,40 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.deepEqual(result, ["current", true, false]);
   });
 
+  await suite.test("injector and acoustics modules show the fields of the chosen options and solve", async () => {
+    await open("injectors");
+    await P.until("document.querySelector('#plain-orifice-form .form-message').textContent.startsWith('Solved')");
+    assert.deepEqual(await paths(), ["/api/v1/injection/plain-orifice"]);
+    assert.equal(await evaluate(() => document.querySelector("#injectors [data-key=regime]").textContent), "flipped");
+    await open("acoustics");
+    await P.until("document.querySelector('#chamber-modes-form .form-message').textContent.startsWith('Solved')");
+    await P.until("document.getElementById('chamber-neutral-chart').childElementCount > 0");
+    assert.deepEqual(await paths(), ["/api/v1/acoustics/chamber-modes", "/api/v1/acoustics/neutral-curve"]);
+    const fields = () => evaluate(() => Object.fromEntries(["absorber_count", "absorber_orifice_length_m", "interaction_index"]
+      .map((name) => {
+        const field = document.getElementById("chamber-modes-form").elements.namedItem(name);
+        return [name, !field.disabled && field.offsetParent !== null];
+      })));
+    assert.deepEqual(await fields(), { absorber_count: false, absorber_orifice_length_m: false, interaction_index: false });
+    await evaluate(() => {
+      const form = document.getElementById("chamber-modes-form");
+      form.elements.namedItem("absorber_type").value = "quarter_wave";
+      form.elements.namedItem("response_model").value = "time_lag";
+      form.dispatchEvent(new Event("change", { bubbles: true }));
+      form.requestSubmit();
+    });
+    assert.deepEqual(await fields(), { absorber_count: true, absorber_orifice_length_m: false, interaction_index: true });
+    await P.until("document.querySelector('#chamber-modes-form .form-message').textContent.startsWith('Solved')");
+    const state = await evaluate(() => ({
+      modes: document.querySelectorAll("#chamber-modes-body tr").length,
+      verdict: document.querySelector("#acoustics [data-key=verdict]").textContent,
+      bars: document.querySelectorAll("#chamber-budget-chart .series-4").length > 0,
+    }));
+    assert.ok(state.modes >= 4);
+    assert.match(state.verdict, /decays|grows/);
+    assert.ok(state.bars, "absorber losses are missing from the budget chart");
+  });
+
   await suite.test("keyboard selects and calculates only the active sub-calculator", async () => {
     await open("total-state");
     await P.until("webUx.finished.size >= 2");

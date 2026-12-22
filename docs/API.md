@@ -733,6 +733,35 @@ Details: [TRANSPIRATION_COOLING.md](TRANSPIRATION_COOLING.md),
 [COMBUSTION_INSTABILITY.md](COMBUSTION_INSTABILITY.md) and
 [PROPELLANT_VAPORIZATION.md](PROPELLANT_VAPORIZATION.md).
 
+### Injector elements and chamber acoustics
+
+Nine routes in `api/injection_routes.py` and `api/acoustics_routes.py`. `{}`
+returns a worked case for each. Unknown options, inconsistent geometry and
+unresolved mode counts are refused with a code.
+
+| Route | Main inputs (defaults) | Returns |
+|---|---|---|
+| `/api/v1/injection/plain-orifice` | `diameter_m` (1e-3), `length_m` (5e-3), `inlet_radius_m` (0), `density_kg_m3`, `viscosity_pa_s`, `vapor_pressure_pa` (water), `upstream_pressure_pa` (6e5), `chamber_pressure_pa` (1e5) | Regime, flow and jet; flow over the chamber pressure |
+| `/api/v1/injection/flashing` | `fluid` (nitrous_oxide), `upstream_pressure_pa` (4.5e6), `chamber_pressure_pa` (2e6), `upstream_temperature_k` (saturated), `hole_diameter_m` (1.5e-3), `hole_count` (1), `discharge_coefficient` (0.9) | Critical point, three flow models, flow over the pressure drop |
+| `/api/v1/injection/swirl` | `mass_flow_kg_s` (0.1), `pressure_drop_pa` (1e6), `density_kg_m3`, `viscosity_pa_s` (LOX), `spray_half_angle_deg` (40), channel and length ratios, `transit_spread` (0.1, an assumption) | Geometry, steady flow, dynamic response over frequency |
+| `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
+| `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
+| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `response_model` (`constant`, `time_lag`, `injection`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; least stable mode |
+| `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
+| `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
+| `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
+
+All fields, with units and defaults, are in the docstrings of the two route
+modules. Models, checks and limits: [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md)
+and [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md).
+
+```powershell
+$body = @{ combustion_distribution = "vaporization"; absorber_type = "helmholtz" } | ConvertTo-Json
+$reply = Invoke-RestMethod -Method Post -ContentType "application/json" -Body $body `
+  -Uri http://127.0.0.1:8765/api/v1/acoustics/chamber-modes
+$reply.data.modes | Format-Table name, frequency_hz, growth_rate_s
+```
+
 The aerodynamics and real-fluid routes are `/api/v1/real-fluid`,
 `/api/v1/airfoil`, `/api/v1/wing`, `/api/v1/supersonic-body`,
 `/api/v1/flat-plate`, `/api/v1/entry` and `/api/v1/launch-vehicle-aero`; their

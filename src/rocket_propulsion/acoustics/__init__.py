@@ -1,0 +1,34 @@
+"""Linear and weakly nonlinear acoustics of rocket combustion chambers.
+
+* :mod:`.nozzle_admittance`: the choked nozzle as a boundary of longitudinal
+  and transverse modes.
+* :mod:`.absorbers`: Helmholtz and quarter-wave absorbers with viscous,
+  thermal and jet losses.
+* :mod:`.combustion_response`: sensitive-time-lag and injection-coupled
+  response functions ``R(s)``.
+* :mod:`.chamber_modes`: frequencies, growth rates, energy budgets and neutral
+  curves of the complete chamber.
+* :mod:`.contour_roots`: counting and locating the zeros of an analytic
+  function, so that a list of modes is complete.
+* :mod:`.limit_cycle`: amplitude of an unstable longitudinal mode.
+
+The derivations, checks and limits are in ``docs/ACOUSTIC_STABILITY.md``.
+"""
+
+from . import (
+    absorbers,
+    chamber_modes,
+    combustion_response,
+    contour_roots,
+    limit_cycle,
+    nozzle_admittance,
+)
+
+__all__ = [
+    "absorbers",
+    "chamber_modes",
+    "combustion_response",
+    "contour_roots",
+    "limit_cycle",
+    "nozzle_admittance",
+]

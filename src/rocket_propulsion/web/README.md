@@ -23,6 +23,9 @@ keystroke; `tests/test_web_scenes.py` checks it against `/api/v1/nozzle`.
   (model, assumptions, validity, references); reference labels
   are resolved through `references.json`, generated from `docs/REFERENCES.md` by
   `scripts/build_reference_index.py`.
+- `acoustics.js` handles the injector-element and chamber-acoustics views. Fields
+  with `data-when="name=value"` (or `!=`) show only for that choice of another
+  field; hidden fields are disabled and not sent.
 - `shell.mjs` routes `#view` hashes, builds labeled keyboard-accessible tabs
   and manages focus in the mobile module menu. A calculator runs on its first
   visible visit. Field changes request a recalculation, with a typing delay in

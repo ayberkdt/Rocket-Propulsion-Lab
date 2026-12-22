@@ -118,6 +118,7 @@ from rocket_propulsion.thermodynamics import (
     complete_ideal_gas_state,
 )
 
+from .acoustics_routes import ACOUSTICS_ROUTE_METADATA, ACOUSTICS_ROUTES
 from .aero_routes import AERO_ROUTE_METADATA, AERO_ROUTES
 from .capabilities import SideraCapabilityProbe
 from .chemistry_routes import CHEMISTRY_ROUTE_METADATA, CHEMISTRY_ROUTES
@@ -126,6 +127,7 @@ from .combustion_dynamics_routes import (
     COMBUSTION_DYNAMICS_ROUTES,
 )
 from .design_routes import DESIGN_ROUTE_METADATA, DESIGN_ROUTES
+from .injection_routes import INJECTION_ROUTE_METADATA, INJECTION_ROUTES
 from .numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
 from .thermal_routes import THERMAL_ROUTE_METADATA, THERMAL_ROUTES
 
@@ -3954,6 +3956,10 @@ ROUTES.update(COMBUSTION_DYNAMICS_ROUTES)
 ROUTE_METADATA.update(COMBUSTION_DYNAMICS_ROUTE_METADATA)
 ROUTES.update(DESIGN_ROUTES)
 ROUTE_METADATA.update(DESIGN_ROUTE_METADATA)
+ROUTES.update(ACOUSTICS_ROUTES)
+ROUTE_METADATA.update(ACOUSTICS_ROUTE_METADATA)
+ROUTES.update(INJECTION_ROUTES)
+ROUTE_METADATA.update(INJECTION_ROUTE_METADATA)
 
 
 def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:

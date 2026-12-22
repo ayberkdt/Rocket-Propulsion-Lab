@@ -78,6 +78,7 @@ The off-design pane shows the plume at the back pressure you set. Below, the sam
 | Area | Capabilities |
 | --- | --- |
 | **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and Rao or method-of-characteristics contours. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) |
+| **Injectors and stability** | Plain, flashing, swirl and impinging elements with their discharge regimes; chamber acoustic modes with nozzle damping, combustion response, injector coupling and absorbers. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) |
 | **Thermochemistry** | NASA9 species properties, gas equilibrium with six state constraints, multi-inlet combustion, optional NASA CEA, and finite-rate reactors with Cantera. [Thermochemistry guide](src/rocket_propulsion/thermochemistry/README.md) |
 | **Heat transfer and fluids** | Chamber and nozzle heat loads, regenerative and transpiration cooling, wall conduction, and real-fluid properties. [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Real fluids](docs/REAL_FLUIDS.md) |
 | **Aerodynamics** | Airfoil and wing calculations, supersonic bodies, launch-vehicle aerodynamics, and entry heating. [Aerothermodynamics](docs/AEROTHERMODYNAMICS.md) |

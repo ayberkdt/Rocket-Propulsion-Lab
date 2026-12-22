@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="/vendor/sunumatik/table-presets.css" />
     <link rel="stylesheet" href="/vendor/sunumatik/pano-odak.css" />
     <!-- ?v= : bypasses copies cached by older servers that sent no cache header -->
-    <link rel="stylesheet" href="/styles.css?v=22" />
+    <link rel="stylesheet" href="/styles.css?v=23" />
     <link rel="modulepreload" href="/shell.mjs?v=9" />
     <link rel="modulepreload" href="/vendor/sunumatik/pano-odak.mjs" />
     <link rel="modulepreload" href="/vendor/sunumatik/page-about.mjs" />
@@ -24,6 +24,7 @@
     <script src="/transient.js?v=4" defer></script>
     <script src="/aero.js?v=9" defer></script>
     <script src="/thermal.js?v=6" defer></script>
+    <script src="/acoustics.js?v=4" defer></script>
     <script type="module" src="/shell.mjs?v=9"></script>
   </head>
   <body>
@@ -75,6 +76,8 @@
             <li><a class="nav-link" href="#equilibrium"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-mixture-ratio"></use></svg>Equilibrium and O/F</a></li>
             <li><a class="nav-link" href="#performance"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-specific-impulse"></use></svg>Rocket performance</a></li>
             <li><a class="nav-link" href="#combustion"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg>Products and efficiency</a></li>
+            <li><a class="nav-link" href="#injectors"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-feed-system"></use></svg>Injector elements</a></li>
+            <li><a class="nav-link" href="#acoustics"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg>Chamber acoustics</a></li>
             <li><a class="nav-link" href="#propellants"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-propellant-tank"></use></svg>Propellant catalog</a></li>
           </ul>
         </div>
@@ -153,6 +156,8 @@
                 <li><a href="#equilibrium"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-mixture-ratio"></use></svg><span><strong>Equilibrium and O/F</strong><small>Flame temperature, c*, frozen/equilibrium Isp</small></span></a></li>
                 <li><a href="#performance"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-specific-impulse"></use></svg><span><strong>Rocket performance</strong><small>Chamber, throat and exit performance</small></span></a></li>
                 <li><a href="#combustion"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg><span><strong>Products and efficiency</strong><small>Products, reaction losses and stability</small></span></a></li>
+                <li><a href="#injectors"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-feed-system"></use></svg><span><strong>Injector elements</strong><small>Orifice regimes, flashing, swirl, impinging jets, passages</small></span></a></li>
+                <li><a href="#acoustics"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg><span><strong>Chamber acoustics</strong><small>Mode damping, absorbers, neutral curves, limit cycle</small></span></a></li>
                 <li><a href="#propellants"><svg class="icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-propellant-tank"></use></svg><span><strong>Propellant catalog</strong><small>Liquid, solid, hybrid screening</small></span></a></li>
               </ul>
             </div>
@@ -2709,6 +2714,302 @@
               <p class="model-warning" id="vaporization-warning" role="status"></p>
               <div class="chart-grid">
                 <figure class="chart-figure"><figcaption>Evaporated mass – chamber length</figcaption><div class="chart-legend"><span class="legend-1">oxidizer</span><span class="legend-2">fuel</span></div><svg class="sci-chart engineering-chart" id="vaporization-length-chart" role="img" aria-label="Evaporated mass percentage versus chamber length"></svg></figure>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view module" id="injectors" data-group="yanma" data-module="injectors" aria-labelledby="h-injectors">
+          <header class="module-heading">
+            <svg class="icon module-icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-feed-system"></use></svg>
+            <div>
+              <p class="eyebrow">Combustion · injector</p>
+              <h2 id="h-injectors">Injector elements</h2>
+              <p class="module-lede">Discharge regime, flashing, swirl and impingement of one element, and the acoustics of its passage.</p>
+            </div>
+          </header>
+          <div class="panes">
+            <div class="pane submodule" data-module="plain-orifice" data-pane="Orifice regimes">
+              <div class="workbench">
+                <form class="control-panel" id="plain-orifice-form">
+                  <div class="field-row two-columns"><label><span>Hole diameter (m)</span><input name="diameter_m" type="number" value="0.001" min="0" step="any" required /></label><label><span>Hole length (m)</span><input name="length_m" type="number" value="0.005" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Inlet edge radius (m)</span><input name="inlet_radius_m" type="number" value="0" min="0" step="any" /></label><label><span>Vapor pressure (Pa)</span><input name="vapor_pressure_pa" type="number" value="2340" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Density (kg/m³)</span><input name="density_kg_m3" type="number" value="998" min="0" step="any" required /></label><label><span>Viscosity (Pa·s)</span><input name="viscosity_pa_s" type="number" value="0.001" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Manifold pressure (Pa)</span><input name="upstream_pressure_pa" type="number" value="600000" min="0" step="any" required /></label><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="100000" min="0" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve orifice</button>
+                  <p class="form-note">Attached: Lichtarowicz fit (sharp edge, L/d 2–10). Cavitating: Nurick contraction. Flip limit as in the Fluent plain-orifice model.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Flow regime</span><strong class="result-text" data-key="regime">—</strong></div>
+                  <div class="result-group"><h3>Flow</h3><dl>
+                    <div><dt>Discharge coefficient</dt><dd data-key="discharge_coefficient">—</dd></div>
+                    <div><dt>Mass flow per hole (kg/s)</dt><dd data-key="mass_flow_kg_s">—</dd></div>
+                    <div><dt>Jet velocity (m/s)</dt><dd data-key="jet_velocity_m_s">—</dd></div>
+                    <div><dt>Jet diameter (m)</dt><dd data-key="jet_diameter_m">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Regime limits</h3><dl>
+                    <div><dt>Cavitation number K</dt><dd data-key="cavitation_number">—</dd></div>
+                    <div><dt>Inception K<sub>i</sub></dt><dd data-key="inception_number">—</dd></div>
+                    <div><dt>Flip K<sub>f</sub></dt><dd data-key="flip_number">—</dd></div>
+                    <div><dt>Response to chamber pressure</dt><dd data-key="chamber_pressure_sensitivity">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="plain-orifice-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Mass flow – chamber pressure, constant supply</figcaption><div class="chart-legend"><span class="legend-1">attached</span><span class="legend-2">cavitating</span><span class="legend-3">flipped</span></div><svg class="sci-chart engineering-chart" id="plain-orifice-chart" role="img" aria-label="Mass flow through the orifice versus chamber pressure for the three regimes"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="flashing-injection" data-pane="Flashing flow">
+              <div class="workbench">
+                <form class="control-panel" id="flashing-injection-form">
+                  <div class="field-row two-columns"><label><span>Propellant</span><select name="fluid"><option value="nitrous_oxide" selected>Nitrous oxide</option><option value="oxygen">Oxygen</option><option value="methane">Methane</option><option value="normal_hydrogen">Hydrogen</option><option value="nitrogen">Nitrogen</option></select></label><label><span>Discharge coefficient</span><input name="discharge_coefficient" type="number" value="0.9" min="0.01" max="1" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Supply pressure (Pa)</span><input name="upstream_pressure_pa" type="number" value="4500000" min="0" step="any" required /></label><label><span>Supply temperature (K), empty = saturated</span><input name="upstream_temperature_k" type="number" value="" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Hole diameter (m)</span><input name="hole_diameter_m" type="number" value="0.0015" min="0" step="any" required /></label><label><span>Number of holes</span><input name="hole_count" type="number" value="1" min="1" step="1" required /></label></div>
+                  <label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="2000000" min="0" step="any" required /></label>
+                  <button class="btn-primary" type="submit">Solve flashing flow</button>
+                  <p class="form-note">SPI, homogeneous equilibrium (HEM) and Dyer NHNE fluxes from the real-fluid equation of state. For saturated N₂O at 45 bar HEM gives the measured critical flow within its uncertainty but reaches it too early (12 against 17 bar); NHNE is 40 % above it there.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Equilibrium (HEM) flow (kg/s)</span><strong class="result-text" data-key="equilibrium_flow_kg_s">—</strong></div>
+                  <div class="result-group"><h3>Flow (kg/s)</h3><dl>
+                    <div><dt>Nonequilibrium (NHNE), upper estimate</dt><dd data-key="nonequilibrium_flow_kg_s">—</dd></div>
+                    <div><dt>Without boiling (SPI)</dt><dd data-key="incompressible_flow_kg_s">—</dd></div>
+                    <div><dt>Critical flow (HEM)</dt><dd data-key="critical_flow_kg_s">—</dd></div>
+                    <div><dt>Critical pressure drop (Pa)</dt><dd data-key="critical_pressure_drop_pa">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Inlet and exit</h3><dl>
+                    <div><dt>Inlet temperature (K)</dt><dd data-key="temperature_k">—</dd></div>
+                    <div><dt>Inlet density (kg/m³)</dt><dd data-key="density_kg_m3">—</dd></div>
+                    <div><dt>Vapor pressure (Pa)</dt><dd data-key="vapor_pressure_pa">—</dd></div>
+                    <div><dt>Equilibrium exit quality</dt><dd data-key="exit_quality">—</dd></div>
+                    <div><dt>Response to chamber pressure (HEM)</dt><dd data-key="equilibrium_pressure_sensitivity">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="flashing-injection-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Mass flow – pressure drop</figcaption><div class="chart-legend"><span class="legend-1">incompressible</span><span class="legend-2">equilibrium</span><span class="legend-3">nonequilibrium</span></div><svg class="sci-chart engineering-chart" id="flashing-chart" role="img" aria-label="Mass flow of the three models versus pressure drop"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="swirl-injector" data-pane="Swirl">
+              <div class="workbench">
+                <form class="control-panel" id="swirl-injector-form">
+                  <div class="field-row two-columns"><label><span>Mass flow per element (kg/s)</span><input name="mass_flow_kg_s" type="number" value="0.1" min="0" step="any" required /></label><label><span>Pressure drop (Pa)</span><input name="pressure_drop_pa" type="number" value="1000000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Density (kg/m³)</span><input name="density_kg_m3" type="number" value="1100" min="0" step="any" required /></label><label><span>Viscosity (Pa·s)</span><input name="viscosity_pa_s" type="number" value="0.00015" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Spray half-angle (°)</span><input name="spray_half_angle_deg" type="number" value="40" min="1" max="89" step="any" required /></label><label><span>Tangential channels</span><input name="inlet_count" type="number" value="4" min="1" max="64" step="1" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Swirl arm R<sub>in</sub>/R<sub>n</sub></span><input name="inlet_arm_ratio" type="number" value="2" min="0" step="any" required /></label><label><span>Channel loss coefficient</span><input name="inlet_loss_coefficient" type="number" value="0.6" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Vortex chamber length / diameter</span><input name="chamber_length_ratio" type="number" value="1" min="0" step="any" /></label><label><span>Nozzle length / diameter</span><input name="nozzle_length_ratio" type="number" value="0.5" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Channel length / diameter</span><input name="inlet_length_ratio" type="number" value="2" min="0" step="any" /></label><label><span>Swirl transit-time spread σ</span><input name="transit_spread" type="number" value="0.1" min="0" step="any" /></label></div>
+                  <label><span>Highest frequency (Hz)</span><input name="maximum_frequency_hz" type="number" value="5000" min="0" step="any" required /></label>
+                  <button class="btn-primary" type="submit">Size injector</button>
+                  <p class="form-note">Abramovich maximum-flow theory with friction and channel loss. The dynamic response is a linear long-wave film model derived in the documentation; it has no experimental validation yet, and the spread of the swirl-wave transit time is an assumption.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Nozzle radius (m)</span><strong class="result-text" data-key="nozzle_radius_m">—</strong></div>
+                  <div class="result-group"><h3>Geometry</h3><dl>
+                    <div><dt>Channel radius (m)</dt><dd data-key="inlet_radius_m">—</dd></div>
+                    <div><dt>Swirl arm (m)</dt><dd data-key="inlet_arm_m">—</dd></div>
+                    <div><dt>Vortex chamber radius (m)</dt><dd data-key="chamber_radius_m">—</dd></div>
+                    <div><dt>Geometric constant A</dt><dd data-key="geometric_constant">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Flow</h3><dl>
+                    <div><dt>Discharge coefficient</dt><dd data-key="discharge_coefficient">—</dd></div>
+                    <div><dt>Film thickness (m)</dt><dd data-key="film_thickness_m">—</dd></div>
+                    <div><dt>Axial velocity in nozzle (m/s)</dt><dd data-key="nozzle_axial_velocity_m_s">—</dd></div>
+                    <div><dt>Channel Reynolds number</dt><dd data-key="inlet_reynolds_number">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="swirl-injector-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Flow response to the pressure drop</figcaption><div class="chart-legend"><span class="legend-1">|Π|</span></div><svg class="sci-chart engineering-chart" id="swirl-gain-chart" role="img" aria-label="Magnitude of the swirl injector response versus frequency"></svg></figure>
+                <figure class="chart-figure"><figcaption>Phase of the response</figcaption><div class="chart-legend"><span class="legend-2">phase</span></div><svg class="sci-chart engineering-chart" id="swirl-phase-chart" role="img" aria-label="Phase of the swirl injector response versus frequency"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="impinging-jets" data-pane="Impinging jets">
+              <div class="workbench">
+                <form class="control-panel" id="impinging-jets-form">
+                  <div class="field-row two-columns"><label><span>Jet diameter (m)</span><input name="jet_diameter_m" type="number" value="0.001" min="0" step="any" required /></label><label><span>Jet velocity (m/s)</span><input name="jet_velocity_m_s" type="number" value="20" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Half impingement angle (°)</span><input name="half_angle_deg" type="number" value="30" min="1" max="90" step="any" required /></label><label><span>Chamber gas density (kg/m³)</span><input name="gas_density_kg_m3" type="number" value="2" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Liquid density (kg/m³)</span><input name="liquid_density_kg_m3" type="number" value="998" min="0" step="any" required /></label><label><span>Liquid viscosity (Pa·s)</span><input name="liquid_viscosity_pa_s" type="number" value="0.001" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Surface tension (N/m)</span><input name="surface_tension_n_m" type="number" value="0.0728" min="0" step="any" required /></label><label><span>Drop-size deviation σ<sub>g</sub></span><input name="spray_deviation" type="number" value="1.6" min="1.01" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Second jet flow (kg/s)</span><input name="second_jet_mass_flow_kg_s" type="number" value="0.006" min="0" step="any" required /></label><label><span>Second jet density (kg/m³)</span><input name="second_jet_density_kg_m3" type="number" value="800" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Second jet diameter (m)</span><input name="second_jet_diameter_m" type="number" value="0.0009" min="0" step="any" required /></label><label><span>Second jet angle (°)</span><input name="second_jet_angle_deg" type="number" value="30" min="0" max="89" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve sheet</button>
+                  <p class="form-note">Sheet of two equal jets: Hasson–Peck thickness and linear wave growth to exp(12). Trends agree with measurements, absolute drop sizes do not; use it to compare designs. The second jet only enters the unlike-doublet balance.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Drop diameter (m)</span><strong class="result-text" data-key="drop_diameter_m">—</strong></div>
+                  <div class="result-group"><h3>Like doublet</h3><dl>
+                    <div><dt>Breakup length (m)</dt><dd data-key="breakup_length_m">—</dd></div>
+                    <div><dt>Sheet thickness at breakup (m)</dt><dd data-key="sheet_thickness_at_breakup_m">—</dd></div>
+                    <div><dt>Sauter mean diameter (m)</dt><dd data-key="sauter_mean_diameter_m">—</dd></div>
+                    <div><dt>Weber number</dt><dd data-key="weber_number">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Unlike doublet</h3><dl>
+                    <div><dt>Momentum ratio</dt><dd data-key="momentum_ratio">—</dd></div>
+                    <div><dt>Resultant direction</dt><dd data-key="resultant_angle_deg">—</dd></div>
+                    <div><dt>Rupe number (1 = best mixing)</dt><dd data-key="rupe_number">—</dd></div>
+                    <div><dt>First jet diameter for Rupe = 1 (m)</dt><dd data-key="balanced_diameter_1_m">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="impinging-jets-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Sheet thickness at the breakup radius</figcaption><div class="chart-legend"><span class="legend-1">h(φ)</span></div><svg class="sci-chart engineering-chart" id="impinging-sheet-chart" role="img" aria-label="Sheet thickness versus azimuth"></svg></figure>
+                <figure class="chart-figure"><figcaption>Cumulative drop volume</figcaption><div class="chart-legend"><span class="legend-2">log-normal</span></div><svg class="sci-chart engineering-chart" id="impinging-drop-chart" role="img" aria-label="Volume fraction in smaller drops versus drop diameter"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="injector-passage" data-pane="Passage acoustics">
+              <div class="workbench">
+                <form class="control-panel" id="injector-passage-form">
+                  <div class="field-row two-columns"><label><span>Fluid</span><select name="fluid"><option value="oxygen" selected>Oxygen</option><option value="methane">Methane</option><option value="nitrous_oxide">Nitrous oxide</option><option value="stated">Stated values</option></select></label><label data-when="fluid!=stated"><span>Temperature (K)</span><input name="fluid_temperature_k" type="number" value="115" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns" data-when="fluid=stated"><label><span>Density (kg/m³)</span><input name="density_kg_m3" type="number" value="1100" min="0" step="any" required /></label><label><span>Sound speed (m/s)</span><input name="sound_speed_m_s" type="number" value="850" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Elements</span><input name="element_count" type="number" value="42" min="1" step="1" required /></label><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7760000" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Passage length (m)</span><input name="passage_length_m" type="number" value="0.068" min="0" step="any" required /></label><label><span>Passage diameter (m)</span><input name="passage_diameter_m" type="number" value="0.0036" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Metering drop at the inlet (Pa)</span><input name="inlet_pressure_drop_pa" type="number" value="1000000" min="0" step="any" /></label><label><span>Restriction at the exit (Pa)</span><input name="exit_pressure_drop_pa" type="number" value="0" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns"><label><span>Flow of these elements (kg/s)</span><input name="mass_flow_kg_s" type="number" value="5.6" min="0" step="any" required /></label><label><span>Total propellant flow (kg/s)</span><input name="total_mass_flow_kg_s" type="number" value="6.7" min="0" step="any" required /></label></div>
+                  <label><span>End correction (m)</span><input name="end_correction_m" type="number" value="0" min="0" step="any" /></label>
+                  <button class="btn-primary" type="submit">Solve passage</button>
+                  <p class="form-note">SP-194 line and orifice admittances. The defaults are the LOX posts of the DLR BKD chamber; its measured post resonances are about 5 and 10.2 kHz.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>First resonance (Hz)</span><strong class="result-text" data-key="first_resonance_hz">—</strong></div>
+                  <div class="result-group"><h3>Resonance</h3><dl>
+                    <div><dt>Decay rate (1/s)</dt><dd data-key="first_decay_s">—</dd></div>
+                    <div><dt>Second resonance (Hz)</dt><dd data-key="second_resonance_hz">—</dd></div>
+                    <div><dt>Inlet acts as</dt><dd data-key="inlet_label">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Inlet</h3><dl>
+                    <div><dt>Fluid velocity (m/s)</dt><dd data-key="velocity_m_s">—</dd></div>
+                    <div><dt>Impedance ratio r</dt><dd data-key="inlet_impedance_ratio">—</dd></div>
+                    <div><dt>Drop without reflection (Pa)</dt><dd data-key="matched_pressure_drop_pa">—</dd></div>
+                    <div><dt>Sound speed (m/s)</dt><dd data-key="sound_speed_m_s">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="injector-passage-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Injection admittance |G|</figcaption><div class="chart-legend"><span class="legend-1">this inlet</span><span class="legend-2">matched inlet</span></div><svg class="sci-chart engineering-chart" id="passage-chart" role="img" aria-label="Magnitude of the injection admittance versus frequency"></svg></figure>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view module" id="acoustics" data-group="yanma" data-module="acoustics" aria-labelledby="h-acoustics">
+          <header class="module-heading">
+            <svg class="icon module-icon" aria-hidden="true"><use href="/vendor/sunumatik/icons.svg#i-combustion-chamber"></use></svg>
+            <div>
+              <p class="eyebrow">Combustion · stability</p>
+              <h2 id="h-acoustics">Chamber acoustics</h2>
+              <p class="module-lede">Frequencies and growth rates of the chamber modes with nozzle, combustion and absorbers, and the amplitude of a limit cycle.</p>
+            </div>
+          </header>
+          <div class="panes">
+            <div class="pane submodule" data-module="chamber-modes" data-pane="Modes and damping">
+              <div class="workbench">
+                <form class="control-panel" id="chamber-modes-form">
+                  <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_CH4" selected>LOX / CH₄</option><option value="LOX_LH2">LOX / LH₂</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber radius (m)</span><input name="chamber_radius_m" type="number" value="0.1" min="0" step="any" required /></label><label><span>Cylindrical length (m)</span><input name="chamber_length_m" type="number" value="0.3" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Contraction ratio A<sub>c</sub>/A*</span><input name="contraction_ratio" type="number" value="3" min="1.05" step="any" required /></label><label><span>Convergent half-angle (°)</span><input name="convergent_half_angle_deg" type="number" value="30" min="1" max="89" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Effective / equilibrium sound speed</span><input name="sound_speed_factor" type="number" value="1" min="0.3" max="1.2" step="any" required /></label><label><span>Tangential orders</span><select name="maximum_tangential_order"><option value="1" selected>0 and 1</option><option value="2">0 to 2</option><option value="3">0 to 3</option></select></label></div>
+                  <label><span>Combustion</span><select name="combustion_distribution"><option value="face" selected>At the injector face</option><option value="uniform">Uniform over a length</option><option value="vaporization">Vaporization curve</option></select></label>
+                  <label data-when="combustion_distribution=uniform"><span>Combustion length (m)</span><input name="combustion_length_m" type="number" value="0.15" min="0" step="any" required /></label>
+                  <label data-when="combustion_distribution=vaporization"><span>Generalized length L<sub>gen</sub> (m)</span><input name="generalized_length_m" type="number" value="0.3" min="0" step="any" required /></label>
+                  <label><span>Burning-rate response</span><select name="response_model"><option value="constant" selected>None: pure damping</option><option value="time_lag">Sensitive time lag n, τ</option><option value="injection">Injection coupling through passages</option></select></label>
+                  <div class="field-row two-columns" data-when="response_model=time_lag"><label><span>Interaction index n</span><input name="interaction_index" type="number" value="0.6" min="0" step="any" /></label><label><span>Sensitive time lag τ (s)</span><input name="sensitive_time_lag_s" type="number" value="0.00015" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns" data-when="response_model=injection"><label><span>Elements</span><input name="element_count" type="number" value="90" min="1" step="1" required /></label><label><span>Injection to combustion lag (s)</span><input name="injection_time_lag_s" type="number" value="0.0001" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns" data-when="response_model=injection"><label><span>Passage length (m)</span><input name="passage_length_m" type="number" value="0.07" min="0" step="any" required /></label><label><span>Passage diameter (m)</span><input name="passage_diameter_m" type="number" value="0.004" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns" data-when="response_model=injection"><label><span>Liquid sound speed (m/s)</span><input name="passage_sound_speed_m_s" type="number" value="850" min="0" step="any" required /></label><label><span>Inlet drop / p<sub>c</sub></span><input name="passage_drop_fraction" type="number" value="0.15" min="0" step="any" /></label></div>
+                  <div data-when="response_model=injection"><label data-when="combustion_distribution!=face"><span>Propellant velocity to the flame (m/s), empty = one lag for all planes</span><input name="injection_axial_velocity_m_s" type="number" value="" min="0" step="any" /></label></div>
+                  <label><span>Absorbers</span><select name="absorber_type"><option value="none" selected>None</option><option value="helmholtz">Helmholtz resonators</option><option value="quarter_wave">Quarter-wave tubes</option></select></label>
+                  <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Number of absorbers</span><input name="absorber_count" type="number" value="24" min="1" step="1" required /></label><label><span>Aperture diameter (m)</span><input name="absorber_diameter_m" type="number" value="0.006" min="0" step="any" required /></label></div>
+                  <label data-when="absorber_type=helmholtz"><span>Orifice length (m)</span><input name="absorber_orifice_length_m" type="number" value="0.01" min="0" step="any" /></label>
+                  <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Tuned to (Hz), empty = rigid 1T</span><input name="absorber_tuning_frequency_hz" type="number" value="" min="0" step="any" /></label><label><span>Oscillation amplitude / p<sub>c</sub></span><input name="absorber_amplitude_fraction" type="number" value="0.05" min="0" step="any" /></label></div>
+                  <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Slot centre from the face (m)</span><input name="absorber_position_m" type="number" value="0.005" min="0" step="any" required /></label><label><span>Slot width (m)</span><input name="absorber_slot_width_m" type="number" value="0.01" min="0" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve chamber modes</button>
+                  <p class="form-note">Linear eigenvalue problem with mean flow, irrotational nozzle admittance (Crocco–Sirignano, Bell–Zinn), combustion planes and absorber slots. All modes in the window are counted before they are listed.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Least stable mode</span><strong class="result-text" data-key="least_stable_label">—</strong></div>
+                  <div class="result-group"><h3>Least stable mode</h3><dl>
+                    <div><dt>Frequency (Hz)</dt><dd data-key="worst_frequency_hz">—</dd></div>
+                    <div><dt>Growth rate α (1/s)</dt><dd data-key="worst_growth_rate_s">—</dd></div>
+                    <div><dt>Verdict</dt><dd data-key="verdict">—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Chamber</h3><dl>
+                    <div><dt>Sound speed (m/s)</dt><dd data-key="sound_speed_m_s">—</dd></div>
+                    <div><dt>Mach number at the nozzle</dt><dd data-key="mean_mach_number">—</dd></div>
+                    <div><dt>Mass flow (kg/s)</dt><dd data-key="mass_flow_kg_s">—</dd></div>
+                    <div><dt>Smallest n that sustains 1T</dt><dd data-key="minimum_interaction_index">—</dd></div>
+                    <div><dt>Its time lag (s)</dt><dd data-key="critical_time_lag_s">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="chamber-modes-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Where the growth rate comes from</figcaption><svg class="sci-chart engineering-chart" id="chamber-budget-chart" role="img" aria-label="Energy budget of each mode as stacked growth-rate contributions"></svg></figure>
+                <figure class="chart-figure"><figcaption>Modes: growth rate – frequency</figcaption><div class="chart-legend"><span class="legend-1">this chamber</span><span class="legend-3" data-needs-absorbers>without absorbers</span></div><svg class="sci-chart engineering-chart" id="chamber-plane-chart" role="img" aria-label="Growth rate versus frequency of the chamber modes"></svg></figure>
+                <figure class="chart-figure"><figcaption>Neutral curve of the first tangential mode</figcaption><div class="chart-legend"><span class="legend-1">without absorbers</span><span class="legend-2" data-needs-absorbers>with absorbers</span></div><svg class="sci-chart engineering-chart" id="chamber-neutral-chart" role="img" aria-label="Interaction index versus sensitive time lag at neutral stability"></svg></figure>
+              </div>
+              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Rigid cylinder f (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
+            </div>
+            <div class="pane submodule" data-module="nozzle-admittance" data-pane="Nozzle admittance">
+              <div class="workbench">
+                <form class="control-panel" id="nozzle-admittance-form">
+                  <div class="field-row two-columns"><label><span>Throat radius (m)</span><input name="throat_radius_m" type="number" value="0.05" min="0" step="any" required /></label><label><span>Contraction ratio</span><input name="contraction_ratio" type="number" value="3" min="1.05" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Convergent half-angle (°)</span><input name="convergent_half_angle_deg" type="number" value="30" min="1" max="89" step="any" required /></label><label><span>Throat curvature / r<sub>t</sub></span><input name="throat_curvature_ratio" type="number" value="1" min="0" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Entrance curvature / r<sub>t</sub></span><input name="entrance_curvature_ratio" type="number" value="0.8" min="0" step="any" /></label><label><span>Isentropic exponent γ</span><input name="gamma" type="number" value="1.2" min="1.01" max="3" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Chamber sound speed (m/s)</span><input name="sound_speed_m_s" type="number" value="1200" min="0" step="any" required /></label><label><span>Mode family</span><select name="tangential_order"><option value="1" selected>First tangential</option><option value="0">Longitudinal</option><option value="2">Second tangential</option></select></label></div>
+                  <button class="btn-primary" type="submit">Solve admittance</button>
+                  <p class="form-note">y = ρc u′/p′ at the nozzle entrance. Net energy flux above zero: the nozzle damps, even where Re y is negative. Checked against an exact solution and an independent integration.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Mach number at the entrance</span><strong class="result-text" data-key="mach_number">—</strong></div>
+                  <div class="result-group"><h3>Nozzle</h3><dl>
+                    <div><dt>Length (m)</dt><dd data-key="length_m">—</dd></div>
+                    <div><dt>Cut-on frequency (Hz)</dt><dd data-key="cut_on_frequency_hz">—</dd></div>
+                    <div><dt>Compact limit of y</dt><dd data-key="compact_admittance">—</dd></div>
+                    <div><dt>Refinement error</dt><dd data-key="refinement_error">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="nozzle-admittance-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Specific admittance</figcaption><div class="chart-legend"><span class="legend-1">Re y</span><span class="legend-2">Im y</span></div><svg class="sci-chart engineering-chart" id="admittance-chart" role="img" aria-label="Real and imaginary part of the nozzle admittance versus frequency"></svg></figure>
+                <figure class="chart-figure"><figcaption>Net acoustic energy leaving</figcaption><div class="chart-legend"><span class="legend-3">flux</span></div><svg class="sci-chart engineering-chart" id="admittance-flux-chart" role="img" aria-label="Net acoustic energy flux through the nozzle entrance versus frequency"></svg></figure>
+              </div>
+            </div>
+            <div class="pane submodule" data-module="limit-cycle" data-pane="Limit cycle">
+              <div class="workbench">
+                <form class="control-panel" id="limit-cycle-form">
+                  <label><span>Growth rates of 1L, 2L, 3L … (1/s), comma separated</span><input name="growth_rates_s" type="text" value="60, -250, -450, -700, -1000, -1350" required /></label>
+                  <div class="field-row two-columns"><label><span>Frequency of 1L (Hz)</span><input name="fundamental_frequency_hz" type="number" value="1600" min="0" step="any" required /></label><label><span>Isentropic exponent γ</span><input name="gamma" type="number" value="1.2" min="1.01" max="3" step="any" required /></label></div>
+                  <button class="btn-primary" type="submit">Solve limit cycle</button>
+                  <p class="form-note">Second-order gas dynamics couples the longitudinal modes (Culick). It fixes the amplitude of a linearly unstable mode; it cannot trigger a stable one.</p>
+                  <p class="form-message" role="status" aria-live="polite"></p>
+                </form>
+                <div class="results-panel">
+                  <div class="results-lead"><span>Peak-to-peak p′ / p<sub>c</sub></span><strong class="result-text" data-key="peak_to_peak">—</strong></div>
+                  <div class="result-group"><h3>Amplitudes over p<sub>c</sub></h3><dl>
+                    <div><dt>1L</dt><dd data-key="amplitude_1">—</dd></div>
+                    <div><dt>2L</dt><dd data-key="amplitude_2">—</dd></div>
+                    <div><dt>3L</dt><dd data-key="amplitude_3">—</dd></div>
+                    <div><dt>Frequency shift (Hz)</dt><dd data-key="frequency_shift_hz">—</dd></div>
+                  </dl></div>
+                </div>
+              </div>
+              <p class="model-warning" id="limit-cycle-warning" role="status"></p>
+              <div class="chart-grid">
+                <figure class="chart-figure"><figcaption>Pressure at the injector face over one period</figcaption><div class="chart-legend"><span class="legend-1">p′/p<sub>c</sub></span></div><svg class="sci-chart engineering-chart" id="limit-cycle-chart" role="img" aria-label="Pressure oscillation over one period"></svg></figure>
               </div>
             </div>
           </div>

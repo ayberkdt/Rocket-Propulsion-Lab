@@ -429,6 +429,8 @@ def _heater_insulation(
     np: Any, exterior: KITHeaterExterior, drawn: KITHeaterGeometry, cells_per_piece: int,
     steady: _HeaterExteriorBoundary, aluminum_resistance_k_w: float,
 ) -> _HeaterInsulation:
+    assert exterior.insulation_conductivity_w_m_k is not None
+    assert exterior.insulation_volumetric_heat_capacity_j_m3_k is not None
     capacities, links = _cylindrical_insulation_grid(
         np, drawn.outer_diameter_m / 2.0, exterior.insulation_thickness_m,
         radians(drawn.sector_span_degrees) * drawn.piece_length_m / cells_per_piece,

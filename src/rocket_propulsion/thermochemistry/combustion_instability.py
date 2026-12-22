@@ -129,8 +129,8 @@ def transverse_eigenvalue(tangential_order: int, radial_index: int) -> float:
     Returns
     -------
     float
-        ``s_nu,eta``; the roots are bracketed on a 0.05 grid and bisected to
-        an interval of 1e-13. Transverse frequency
+        ``s_nu,eta``; the roots are bracketed on a 0.05 grid that starts at
+        ``nu``, below the first root, and bisected to an interval of 1e-13. Transverse frequency
         ``f = s a / (2 pi r_c)``.
 
     References
@@ -156,7 +156,9 @@ def _eigenvalue(nu: int, eta: int) -> float:
         return 0.0
     step = 0.05
     found = 0
-    x0 = step
+    # j'_nu,1 >= nu (DLMF 10.21.3). Below it J_nu' of a high order is smaller than the
+    # rounding error of bessel_jn, whose sign changes would be counted as roots.
+    x0 = max(step, float(nu))
     f0 = _bessel_jn_derivative(nu, x0)
     while True:
         x1 = x0 + step

@@ -49,6 +49,23 @@ class TransverseEigenvalues(unittest.TestCase):
         self.assertGreater(abs(jn_prime(1, 8.5263)), 1e-3)
         self.assertLess(abs(ci.transverse_eigenvalue(1, 3) - 8.5363), 1e-4)
 
+    def test_high_orders_are_not_rounding_noise(self) -> None:
+        """``nu <= j'_nu,1`` and the interlacing ``j'_nu,k < j'_nu+1,k < j'_nu,k+1`` (DLMF 10.21(i)).
+
+        Scanning from zero returned 0.1745 for (10, 1): J_10' is below the rounding error of
+        bessel_jn there and its sign changes were taken for roots.
+        """
+        for nu in range(1, 30):
+            for eta in (1, 2, 3):
+                with self.subTest(nu=nu, eta=eta):
+                    here = ci.transverse_eigenvalue(nu, eta)
+                    self.assertGreaterEqual(here, nu)
+                    self.assertLess(here, ci.transverse_eigenvalue(nu + 1, eta))
+                    self.assertLess(ci.transverse_eigenvalue(nu + 1, eta), ci.transverse_eigenvalue(nu, eta + 1))
+                    self.assertLess(abs(jn_prime(nu, here)), 1e-12)
+                    self.assertGreater(abs(bessel_jn(nu, here)), 0.05)
+        self.assertAlmostEqual(ci.transverse_eigenvalue(10, 1), 11.770876674955582, places=11)
+
     def test_zero_root_counts_for_axisymmetric_modes(self) -> None:
         self.assertEqual(ci.transverse_eigenvalue(0, 1), 0.0)
         with self.assertRaises(DomainError):

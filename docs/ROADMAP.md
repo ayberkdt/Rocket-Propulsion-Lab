@@ -200,8 +200,24 @@ acceptance gates, and the first three sprints are specified in
   TN D-3532 total heat-load comparison, and HTTP routes and workbench panes
   for transpiration, stability and vaporization
 - Remaining: station-by-station coolant-side hot-fire validation, RP-1
-  burnout, hydrocarbon kinetics, pump-coupled and nonlinear combustion
-  instability
+  burnout, hydrocarbon kinetics, pump-coupled chugging
+
+## Milestone 11 — injector elements and chamber acoustics (implemented 2026-12-22)
+
+- Injection: orifice regimes with cavitation and hydraulic flip, flashing flow
+  from real-fluid equations of state, swirl injectors with a dynamic response,
+  impinging jets, spray distributions, passage acoustics
+- Acoustics: nozzle admittance, chamber modes with distributed combustion,
+  injection coupling and absorbers, energy budgets, neutral curves, limit cycle
+- Nine HTTP routes, two browser views, one example from an injector post to a
+  stability verdict
+- Remaining, in order of value:
+  1. A sound-speed and density profile along the chamber. A cold injection zone
+     moves the transverse modes by more than any other approximation of the model.
+  2. A comparison with measured decay or growth rates of a firing chamber.
+  3. Drop-size and mixing correlations for coaxial, swirl and pintle elements,
+     once their sources can be read.
+  4. Baffles, and a nonlinear burning-rate response for triggering.
 
 The reviewed interface, ownership boundary, phases and acceptance gates are in
 [`SIDERA_BURN_INTEGRATION_PLAN.md`](SIDERA_BURN_INTEGRATION_PLAN.md).

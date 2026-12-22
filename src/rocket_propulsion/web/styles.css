@@ -347,6 +347,7 @@ main:focus,
 
 label { display: grid; gap: var(--space-1); }
 /* side-by-side fields: a two-line label pushes its own text up, not its input down */
+[data-when][hidden] { display: none; }
 .field-row > label { grid-template-rows: 1fr auto; }
 .field-row > label > span { align-self: end; }
 label > span {
