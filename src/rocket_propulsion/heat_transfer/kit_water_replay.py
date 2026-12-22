@@ -12,6 +12,7 @@ from io import StringIO
 from itertools import pairwise
 from math import fsum, pi, sqrt
 from statistics import mean
+from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real
@@ -464,7 +465,8 @@ def _driver_stages(
     for time in sorted({start, *updates}):
         active.update(updates.get(time, {}))
         stage_inputs = (solver_times[time], active[DRIVER_CHANNELS[0]], active[DRIVER_CHANNELS[1]])
-        exterior_inputs = {_HEATER_EXTERIOR_DRIVERS[channel]: active[channel] for channel in heater_exterior_channels}
+        exterior_inputs: dict[str, Any] = {
+            _HEATER_EXTERIOR_DRIVERS[channel]: active[channel] for channel in heater_exterior_channels}
         if driver_channels == _PIECE_DRIVERS:
             powers = tuple(tuple(active[key] for key in row) for row in PIECE_POWER_CHANNELS)
             phases.append(KITTransientStage(*stage_inputs, heater_powers_by_piece_w=powers, **exterior_inputs))
