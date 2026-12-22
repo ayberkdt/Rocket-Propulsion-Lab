@@ -149,6 +149,36 @@ The flow is steady, adiabatic and inviscid with a fixed composition. The
 cross-sectional area changes along the axis, with linear interpolation in
 area used to locate the shock between supplied stations. [NASA TP-3447](https://ntrs.nasa.gov/citations/19950005582)
 
+## Injector elements and chamber acoustics
+
+**Combustion → Injector elements** answers whether an element does what it was
+sized for. Check the regime of a plain orifice at the lowest chamber pressure of
+the engine, not only at the design point: a hole that is attached at full
+pressure can cavitate or flip during start. For a propellant near saturation use
+the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
+
+**Combustion → Chamber acoustics** answers whether the chamber will oscillate.
+
+1. Solve the modes with the burning-rate response set to *None*. The result is
+   the damping of the chamber, and the bar chart shows where it comes from.
+2. Read the smallest interaction index that sustains 1T. A larger value is a
+   larger margin.
+3. Choose *Injection coupling* with your passages and vary the lag. A resonance
+   near a chamber mode is the case to avoid; the passage pane shows where the
+   resonances are.
+4. Add absorbers and look at all modes again. They help near their tuning
+   frequency and can make another mode worse.
+
+Set the effective sound speed below 1 when the injection zone is cold. Measured
+transverse frequencies are then lower than those of a chamber full of
+equilibrium gas; for the DLR BKD chamber the factor is 0.87.
+
+A mode that decays is a statement about small oscillations with the stated
+response. It is not proof that an engine is stable: the lag is not known in
+advance, and strong disturbances can trigger oscillations that linear theory
+does not see. [Acoustic stability](ACOUSTIC_STABILITY.md) ·
+[Injector elements](INJECTOR_ELEMENTS.md)
+
 ## Fidelity labels
 
 - **Perfect gas / frozen:** constant composition and, where stated, constant
