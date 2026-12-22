@@ -137,5 +137,7 @@ liquid and superheated vapor rows of NISTIR 5078 Table 3. They also cover satura
 endpoints through 647.09599 K, the critical point, nearby single-phase states,
 vapor below the triple-point pressure, and the upper temperature and pressure limits.
 
+## References
+
 - [IAPWS-95 release, R6-95(2018)](https://iapws.org/technical-guidance/release/IAPWS-95)
 - [CoolProp documentation for the water backends](https://coolprop.org/fluid_properties/IF97.html)

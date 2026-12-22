@@ -874,3 +874,12 @@ motion.
 A solve that exhausts its iteration budget returns HTTP 422 with the final
 residual and tolerance. A missing dependency for the chosen solver returns
 HTTP 501.
+
+## References
+
+Sources are linked where they are used. The comparisons rest on two:
+
+- **GHIA-GHIA-SHIN-1982**: <https://doi.org/10.1016/0021-9991(82)90058-4>
+- Botella and Peyret, spectral results on the lid-driven cavity flow: <https://doi.org/10.1016/S0045-7930(98)00002-4>
+
+All links are indexed in [REFERENCES.md](REFERENCES.md).

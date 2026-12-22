@@ -770,3 +770,41 @@ Records opened on 2026-12-06 (NTRS citation pages and API records; Crossref and 
 - **ROCKETFORGE-2026**: C. Eray, *RocketForge*, MIT licence, commit 5e769dca4fd09a5ae708e0874583974982d9686c. Source of the relations adapted in `rocket_propulsion.design` (injector orifice, chamber geometry, tank geometry, propellant budget, feed network) and the map to the TDK 1985 sample cases; its code was read, not executed, and every TDK value was re-transcribed from the NASA reports below. <https://github.com/halici21/rocketforge>
 - **NASA-CR-178740**: G. R. Nickerson and L. D. Dang, *Performance Predictions for an SSME Configuration with an Enlarged Throat*, NASA-CR-178740, Software and Engineering Associates for NASA MSFC, November 1985 (NTRS 19860012108). Used: TDK input decks, Figures 3-4, printed pp. 17-18 (PDF pp. 23-24), and printed output, Figures 6-7, printed pp. 20-21 (PDF pp. 26-27): chamber temperature, ISP (ODE) and ISP (ODF) of the current-design and large-throat 109 % power cases. PDF SHA-256 ed84e968f21b3edc1c9c0acddc9f6d3a2f2ed72a88522b89dada3ca709c46b5d (1,370,250 bytes, 44 pages). Accessed 2026-12-06. <https://ntrs.nasa.gov/citations/19860012108>
 - **NASA-CR-178628**: G. R. Nickerson, L. D. Dang and D. E. Coats, *Engineering and Programming Manual: Two-Dimensional Kinetic Reference Computer Program (TDK)*, NASA-CR-178628, Software and Engineering Associates, April 1985 (NTRS 19860007470). Used: ODE/ODF definitions (PDF pp. 98, 155, 167), vacuum specific impulse (PDF p. 174), RL-10 OTV sample, Tables 7-2 and 7-3, printed pp. 7-56 and 7-58 (PDF pp. 448, 450), and Advanced Space Engine sample, Tables 7-4 and 7-5, PDF p. 454 and printed p. 7-64 (PDF p. 456). PDF SHA-256 921ccd61539b187a950b4152c0ac62eb84932b1b8811404df9591e7491eb60e6 (12,822,080 bytes, 494 pages). Accessed 2026-12-06. <https://ntrs.nasa.gov/citations/19860007470>
+
+## CFD cavity and water equilibrium sources (indexed 2026-12-22)
+
+These entries index sources linked in the two pages. Each entry repeats the page's own link text; the
+sources were not re-read for the index.
+
+- SciPy bivariate spline interpolation — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.RectBivariateSpline.html>
+- Note on the disputed Table II entry — cited in `CFD_CAVITY_BENCHMARK.md`. <https://www.flow-deck.com/validation/benchmarks/lid-driven-cavity.html>
+- Botella and Peyret, Tables 9 and 10 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://cats2d.com/documentation/botellapeyret98.pdf#page=7>
+- Botella and Peyret, Tables 6, 12 and 13 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://doi.org/10.1016/S0045-7930(98)00002-4>
+- SciPy discrete sine transform — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.dstn.html>
+- Least-squares pressure reconstruction — cited in `CFD_CAVITY_BENCHMARK.md`. <https://meetings-archive.aps.org/dfd/2016/g31/3/>
+- Botella and Peyret, Tables 9 and 10 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://cats2d.com/documentation/botellapeyret98.pdf#page=6>
+- Signed Table 9 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://www.ljll.fr/~frey/papers/Navier-Stokes/Lid%20driven%20cavity/Botella%20O.%2C%20Benchmark%20spectral%20results%20on%20the%20lid-driven%20cavity%20flow.pdf#page=6>
+- Independent reproduction, Table 5.4 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://pure.manchester.ac.uk/ws/portalfiles/portal/188966073/FULL_TEXT.PDF#page=161>
+- Bicubic interpolation — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.interpolate.RectBivariateSpline.html>
+- VTK StructuredGrid format — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#structuredgrid>
+- Botella and Peyret, Table 16 — cited in `CFD_CAVITY_BENCHMARK.md`. <https://cats2d.com/documentation/botellapeyret98.pdf#page=10>
+- SciPy sparse LU documentation — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.splu.html>
+- SciPy GMRES documentation — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.gmres.html>
+- SciPy matrix-free linear operator — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.LinearOperator.html>
+- Finite-difference roundoff — cited in `CFD_CAVITY_BENCHMARK.md`. <https://fncbook.github.io/v1.0/localapprox/fd-converge.html#roundoff-error>
+- SuperLU column ordering — cited in `CFD_CAVITY_BENCHMARK.md`. <https://portal.nersc.gov/project/sparse/superlu/ug.pdf#page=27>
+- SciPy's sparse solve — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.scipy.org/doc/scipy-1.14.1/reference/generated/scipy.sparse.linalg.spsolve.html>
+- Open CASCADE STEP reader — cited in `CFD_CAVITY_BENCHMARK.md`. <https://dev.opencascade.org/doc/refman/html/class_s_t_e_p_control___reader.html>
+- Autodesk R12 DXF reference — cited in `CFD_CAVITY_BENCHMARK.md`. <https://damassets.autodesk.net/content/dam/autodesk/www/developer-network/platform-technologies/autocad-dxf-archive/acad_r12_dxf.pdf#page=51>
+- DXF LINE group codes — cited in `CFD_CAVITY_BENCHMARK.md`. <https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm>
+- DXF common entity group codes — cited in `CFD_CAVITY_BENCHMARK.md`. <https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-3610039E-27D1-4E23-B6D3-7E60B22BB5BD.htm>
+- LWPOLYLINE reference — cited in `CFD_CAVITY_BENCHMARK.md`. <https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm>
+- STEP wireframe schema — cited in `CFD_CAVITY_BENCHMARK.md`. <https://www.steptools.com/docs/stp_aim/html/t_edge_based_wireframe_shape_representation.html>
+- STEP surface representation — cited in `CFD_CAVITY_BENCHMARK.md`. <https://www.steptools.com/docs/stp_aim/html/t_manifold_surface_shape_representation.html>
+- VTK ImageData direction matrix — cited in `CFD_CAVITY_BENCHMARK.md`. <https://vtk.org/doc/nightly/release/9.5/html/classvtkImageData.html>
+- VTK binary XML writer — cited in `CFD_CAVITY_BENCHMARK.md`. <https://vtk.org/doc/nightly/release/9.5/html/classvtkXMLWriterBase.html>
+- Gmsh MSH 4.1 file format — cited in `CFD_CAVITY_BENCHMARK.md`. <https://www.gmsh.info/doc/texinfo/gmsh.pdf#page=365>
+- VTK PolyData format — cited in `CFD_CAVITY_BENCHMARK.md`. <https://docs.vtk.org/en/v9.6.0/vtk_file_formats/vtkxml_file_format.html#polydata>
+- CoolProp input pairs — cited in `WATER_EQUILIBRIUM.md`. <https://coolprop.org/_static/doxygen/html/namespace_cool_prop.html>
+- NISTIR 5078 Table 3 — cited in `WATER_EQUILIBRIUM.md`. <https://www.nist.gov/system/files/documents/srd/NISTIR5078-Tab3.pdf#page=7>
+- CoolProp documentation for the water backends — cited in `WATER_EQUILIBRIUM.md`. <https://coolprop.org/fluid_properties/IF97.html>
