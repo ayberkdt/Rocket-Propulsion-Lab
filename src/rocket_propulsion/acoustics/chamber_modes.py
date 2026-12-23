@@ -78,7 +78,7 @@ from typing import Literal, NamedTuple
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
-from rocket_propulsion.core.validation import numeric_range_guard, records
+from rocket_propulsion.core.validation import numeric_range_guard, real, records
 from rocket_propulsion.thermochemistry.combustion_instability import transverse_eigenvalue
 
 from ._checks import counting, nonnegative, positive
@@ -89,7 +89,7 @@ from .combustion_response import (
     split_response,
     time_lag_parameters,
 )
-from .contour_roots import ContourZero, Rectangle, zeros_in_rectangle
+from .contour_roots import ContourZero, Rectangle, refine_zero, zeros_in_rectangle
 from .nozzle_admittance import ConvergentContour, SupercriticalNozzle
 
 __all__ = [
@@ -102,6 +102,7 @@ __all__ = [
     "NeutralCurve",
     "NeutralPoint",
     "chamber_modes",
+    "follow_mode",
     "neutral_curve",
 ]
 
@@ -340,7 +341,7 @@ class AcousticChamber:
 
 @lru_cache(maxsize=2048)
 def _layered_wave_number(layers: tuple[tuple[float, float, float], ...], kappa: float, nodes: int) -> float:
-    """``omega/c`` of a closed layered duct from the phase of its axial solution [Sturm].
+    """``omega/c`` of a closed layered duct from the phase of its axial solution (Pruefer's angle).
 
     ``layers`` holds length, density ratio and sound speed ratio. The phase ``n pi + delta`` with
     ``tan(delta) = -(p'/rho)/p`` rises with frequency and is ``nodes * pi`` at the eigenvalue.
@@ -1274,9 +1275,9 @@ def _label(tangential: int, radial_index: int, longitudinal: int) -> str:
 
 
 def _search_rectangle(chamber: AcousticChamber, minimum_hz: float, maximum_hz: float,
-                      damping: float) -> Rectangle:
+                      damping: float, fastest_decay: float | None = None) -> Rectangle:
     top = 2.0 * pi * maximum_hz
-    lower = -damping * top
+    lower = -damping * top if fastest_decay is None else max(-damping * top, fastest_decay)
     if chamber.nozzle_flow is not None:
         lower = max(lower, 0.9 * chamber.nozzle_flow.minimum_growth_rate_s)
     return Rectangle(lower, damping * top, 2.0 * pi * minimum_hz, top)
@@ -1447,7 +1448,8 @@ def _tie_velocities(family: _Family, response: _Response, start: complex, frozen
 @numeric_range_guard("chamber")
 def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_frequency_hz: float,
                   minimum_frequency_hz: float | None = None, response: CombustionResponse | None = None,
-                  damping_window: float = 0.1, maximum_evaluations: int = 20000) -> tuple[ChamberMode, ...]:
+                  damping_window: float = 0.1, minimum_growth_rate_s: float | None = None,
+                  maximum_evaluations: int = 20000) -> tuple[ChamberMode, ...]:
     """Every mode of one azimuthal order in a frequency window, with its growth rate.
 
     Parameters
@@ -1471,6 +1473,10 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     damping_window : float, optional
         Modes are sought for ``|alpha| < damping_window * 2 pi f_max``, 0.005 to
         0.5. A mode that decays faster is not listed.
+    minimum_growth_rate_s : float, optional
+        A tighter limit, below 0. A response that was fitted to a table is not
+        known at fast decay, where it also adds modes of its own; see
+        :mod:`.transfer_function`.
     maximum_evaluations : int, optional
         Evaluation budget of each transverse family; with absorbers, of the
         whole azimuthal order.
@@ -1496,6 +1502,9 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
         raise DomainError("damping_window must be from 0.005 to 0.5.", field="damping_window")
     if response is not None and not callable(response):
         raise DomainError("response must be callable.", field="response")
+    fastest = None if minimum_growth_rate_s is None else real(minimum_growth_rate_s, "minimum_growth_rate_s")
+    if fastest is not None and fastest >= 0.0:
+        raise DomainError("The limit must be below 0.", field="minimum_growth_rate_s")
     if minimum_frequency_hz is not None and positive(minimum_frequency_hz, "minimum_frequency_hz") >= top:
         raise DomainError("The frequency window is empty.", field="minimum_frequency_hz")
     # A mode on the upper edge moves the counting contour outward; what lies beyond is dropped.
@@ -1513,7 +1522,7 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
         family = _Family(chamber, order, range(1, _COUPLED_RADIAL_ORDERS + 1), 2.0 * pi * top)
         if bottom >= top:
             return ()
-        window = _search_rectangle(chamber, bottom, top, damping)
+        window = _search_rectangle(chamber, bottom, top, damping, fastest)
         if chamber.absorber_pressure_amplitude_pa > 0.0:
             found = _finite_amplitudes(family, drive, window, maximum_evaluations)
         else:
@@ -1538,14 +1547,14 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
                 results.extend(
                     replace(_describe(family, zero.value, zero.multiplicity, drive, (order, index, 0)),
                             name=f"{_label(order, index, 0)}-inj")
-                    for zero in _solve_window(family, drive, _search_rectangle(chamber, bottom, top, damping),
+                    for zero in _solve_window(family, drive, _search_rectangle(chamber, bottom, top, damping, fastest),
                                               maximum_evaluations) if zero.value.imag <= highest)
             continue
         family = _Family(chamber, order, (index,))
         # The family is always counted from its first mode, so that the labels do
         # not depend on where the requested window starts.
         first = min(bottom, _window_bottom(None, order, index, floor * cut_on, c, reach))
-        rectangle = _search_rectangle(chamber, first, top, damping)
+        rectangle = _search_rectangle(chamber, first, top, damping, fastest)
         # Names come from the modes at constant burning rate, also from those just above the window.
         passive = [zero.value for zero in _solve_window(
             family, constant, _search_rectangle(chamber, first, 1.3 * top, damping), maximum_evaluations)
@@ -1686,11 +1695,7 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     if span > 0.3:
         raise DomainError("relative_span must be at most 0.3.", field="relative_span")
     number = counting(points, "points", 5, 2001)
-    if chamber.absorbers:
-        family = _Family(chamber, mode.tangential_order, range(1, _COUPLED_RADIAL_ORDERS + 1),
-                         2.0 * pi * mode.frequency_hz * (1.0 + span))
-    else:
-        family = _Family(chamber, mode.tangential_order, (mode.radial_index,))
+    family = _family_of(chamber, mode, 1.0 + span)
     middle = number // 2
     found: dict[int, complex] = {}
     for direction in (range(middle, number), range(middle - 1, -1, -1)):
@@ -1709,6 +1714,63 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     if best is None or mode.growth_rate_s >= 0.0:
         return NeutralCurve(mode, tuple(results), None, None)
     return NeutralCurve(mode, tuple(results), best.interaction_index, best.time_lag_s)
+
+
+def _family_of(chamber: AcousticChamber, mode: ChamberMode, reach: float) -> _Family:
+    """Dispersion relation that a mode belongs to, up to ``reach`` times its frequency."""
+    if chamber.absorbers:
+        return _Family(chamber, mode.tangential_order, range(1, _COUPLED_RADIAL_ORDERS + 1),
+                       2.0 * pi * mode.frequency_hz * reach)
+    return _Family(chamber, mode.tangential_order, (mode.radial_index,))
+
+
+@numeric_range_guard("chamber")
+def follow_mode(chamber: AcousticChamber, mode: ChamberMode, *,
+                response: CombustionResponse | None = None) -> complex:
+    """``s = alpha + i omega`` of a known mode after a small change of the chamber or the response.
+
+    Newton's method starts at the mode and nothing is counted. It serves for
+    sensitivities; after a change that moves modes past each other use
+    :func:`chamber_modes`.
+
+    Parameters
+    ----------
+    chamber : AcousticChamber
+        The changed chamber.
+    mode : ChamberMode
+        A mode of multiplicity 1 from before the change.
+    response : callable, optional
+        The changed response, as for :func:`chamber_modes`.
+
+    Returns
+    -------
+    complex
+
+    Raises
+    ------
+    ConvergenceError
+        If the mode moves by more than 2 % of its angular frequency, or not to
+        one solution.
+    """
+    if not isinstance(chamber, AcousticChamber):
+        raise DomainError("chamber must be an AcousticChamber.", field="chamber")
+    if not isinstance(mode, ChamberMode) or mode.multiplicity != 1:
+        raise DomainError("mode must be a ChamberMode of multiplicity 1.", field="mode")
+    if response is not None and not callable(response):
+        raise DomainError("response must be callable.", field="response")
+    family = _family_of(chamber, mode, 1.02)
+    drive = _Response(response, [plane.position_m for plane in chamber.combustion])
+    start = complex(mode.growth_rate_s, 2.0 * pi * mode.frequency_hz)
+    reach = 0.02 * start.imag
+    if chamber.absorber_pressure_amplitude_pa > 0.0:
+        _freeze_velocities(family, mode.frequency_hz)
+        found: complex | None = _tie_velocities(family, drive, start, list(family.velocities), 1)
+    else:
+        found = refine_zero(lambda s: family.dispersion(s, drive(s)), start, reach)
+    if found is None or abs(found - start) > reach:
+        raise ConvergenceError("The mode was lost.", code="mode_lost", field="mode",
+                               details={"name": mode.name, "frequency_hz": mode.frequency_hz})
+    return found
 
 
 def _required_response(family: _Family, s: complex, guess: complex | None) -> complex:

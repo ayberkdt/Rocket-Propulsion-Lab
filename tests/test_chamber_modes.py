@@ -15,6 +15,7 @@ from __future__ import annotations
 import cmath
 import math
 import unittest
+from dataclasses import replace
 from itertools import pairwise
 
 import numpy as np
@@ -27,6 +28,7 @@ from rocket_propulsion.acoustics.chamber_modes import (
     AcousticChamber,
     CombustionPlane,
     chamber_modes,
+    follow_mode,
     neutral_curve,
 )
 from rocket_propulsion.acoustics.combustion_response import (
@@ -36,7 +38,7 @@ from rocket_propulsion.acoustics.combustion_response import (
     SensitiveTimeLag,
 )
 from rocket_propulsion.acoustics.nozzle_admittance import ConvergentContour, conical_convergent
-from rocket_propulsion.core.errors import RocketPropulsionError
+from rocket_propulsion.core.errors import ConvergenceError, RocketPropulsionError
 
 R, L, C, RHO, GAMMA = 0.1, 0.3, 1200.0, 3.0, 1.2
 T1 = 1.8411837813406593
@@ -536,6 +538,38 @@ class NeutralStability(unittest.TestCase):
                            1.1 * bare)
 
 
+class FollowedModes(unittest.TestCase):
+    def test_a_followed_mode_is_the_counted_one(self) -> None:
+        ring = AbsorberRing(tuned_resonator(3520.0, 0.003, 1.5), 24, 0.005, 0.010)
+        before, after = SensitiveTimeLag(0.6, 1.4e-4), SensitiveTimeLag(0.605, 1.41e-4)
+        for name, chamber in (("bare", engine()), ("absorbers", engine(absorbers=(ring,))),
+                              ("finite amplitude", engine(absorbers=(ring,), absorber_pressure_amplitude_pa=1e5))):
+            for order in (0, 1):
+                old, new = (chamber_modes(chamber, tangential_order=order, maximum_frequency_hz=3900.0, response=response)
+                            for response in (before, after))
+                self.assertEqual([mode.name for mode in old], [mode.name for mode in new])
+                for mode, counted in zip(old, new):
+                    s = follow_mode(chamber, mode, response=after)
+                    with self.subTest(chamber=name, mode=mode.name):
+                        self.assertNotAlmostEqual(mode.growth_rate_s, counted.growth_rate_s, places=2)
+                        self.assertAlmostEqual(s.real, counted.growth_rate_s, delta=1e-5)
+                        self.assertAlmostEqual(s.imag / (2.0 * math.pi), counted.frequency_hz, delta=1e-5)
+
+    def test_a_mode_that_moves_far_is_lost(self) -> None:
+        mode = chamber_modes(engine(), tangential_order=1, maximum_frequency_hz=3900.0)[0]
+        with self.assertRaises(ConvergenceError) as caught:
+            follow_mode(engine(sound_speed_m_s=1100.0), mode)
+        self.assertEqual(caught.exception.code, "mode_lost")
+
+    def test_the_search_stops_at_the_stated_decay(self) -> None:
+        everything = chamber_modes(engine(), tangential_order=0, maximum_frequency_hz=5000.0)
+        limit = min(mode.growth_rate_s for mode in everything) + 1.0
+        some = chamber_modes(engine(), tangential_order=0, maximum_frequency_hz=5000.0, minimum_growth_rate_s=limit)
+        self.assertEqual([mode.name for mode in some],
+                         [mode.name for mode in everything if mode.growth_rate_s > limit])
+        self.assertLess(len(some), len(everything))
+
+
 class Validation(unittest.TestCase):
     def test_bad_inputs(self) -> None:
         ring = AbsorberRing(tuned_resonator(3500.0), 24, 0.05, 0.010)
@@ -553,6 +587,9 @@ class Validation(unittest.TestCase):
             lambda: chamber_modes(engine(), tangential_order=1, maximum_frequency_hz=3000.0,
                                   minimum_frequency_hz=4000.0),
             lambda: chamber_modes(engine(), tangential_order=1, maximum_frequency_hz=3000.0, response=1.0),
+            lambda: chamber_modes(engine(), tangential_order=1, maximum_frequency_hz=3900.0, minimum_growth_rate_s=0.0),
+            lambda: follow_mode(engine(), "1T"), lambda: follow_mode("x", mode),
+            lambda: follow_mode(engine(), mode, response=1.0), lambda: follow_mode(engine(), replace(mode, multiplicity=2)),
             lambda: chamber_modes("x", tangential_order=1, maximum_frequency_hz=3000.0),
             lambda: neutral_curve(engine(nozzle=None, combustion=()), mode),
             lambda: neutral_curve(engine(), mode, relative_span=0.5),
