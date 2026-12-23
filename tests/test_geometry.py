@@ -9,6 +9,7 @@ from rocket_propulsion.geometry import (
     generate_moc_nozzle,
     generate_nozzle_contour,
     generate_rao_contour,
+    solve_contour_flow,
 )
 
 
@@ -64,7 +65,8 @@ class NozzleGeometryTests(unittest.TestCase):
         self.assertEqual(rao.contour, "rao")
         self.assertAlmostEqual(rao.exit_area_m2 / rao.throat_area_m2, 25.0)
         self.assertLess(rao.diverging_length_m, cone.diverging_length_m)
-        self.assertGreater(rao.estimated_divergence_efficiency or 0.0, 0.95)
+        self.assertIsNone(rao.estimated_divergence_efficiency)
+        self.assertGreater(solve_contour_flow(rao, 1.22).divergence_efficiency, 0.985)
 
     def test_moc_meets_exit_state_and_boundary_compatibility(self) -> None:
         design = generate_moc_nozzle(

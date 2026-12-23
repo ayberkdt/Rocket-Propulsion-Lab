@@ -11,17 +11,31 @@ chosen pressures.
 
 | Module | Content |
 |---|---|
+| `injected_state` | phase, density and sound speed of a propellant at the injector, and the cold vapour of one that boils |
 | `orifice_regimes` | attached, cavitating and hydraulically flipped flow of a plain hole, and the holes that pass a stated flow |
 | `flashing` | liquids that boil in the hole: critical flow and three flow models from a real-fluid equation of state |
 | `nitrous_oxide` | equation of state of nitrous oxide |
 | `swirl` | pressure-swirl injectors: sizing, film, spray angle and dynamic response |
 | `impinging` | sheet, breakup length and drop size of a like doublet; direction and momentum balance of an unlike one |
 | `spray` | drop-size distributions, and the combustion planes that follow from vaporization |
-| `element_dynamics` | acoustics of the passage behind the face, and the admittances handed to the stability analysis |
+| `element_dynamics` | acoustics of the liquid passage behind the face, and the admittances handed to the stability analysis |
+| `gas_post` | the same for a tube that carries gas at high speed |
 
 HTTP routes: `POST /api/v1/injection/plain-orifice`, `flashing`, `swirl`,
-`impinging` and `passage` (fields in [API.md](API.md)). Workbench:
-**Combustion → Injector elements**.
+`impinging`, `passage` and `gas-post` (fields in [API.md](API.md)). Workbench:
+**Combustion → Injector elements**. Its panes take flows, pressures and propellant
+states from **Thrust chamber** and hand their results on to **Chamber acoustics**.
+
+## State of the propellant
+
+An element needs to know whether its propellant arrives as a liquid or as a gas.
+`injected_state(fluid, temperature_k=..., pressure_pa=...)` takes density, sound speed and
+viscosity from the equations of [REAL_FLUIDS.md](REAL_FLUIDS.md) for oxygen, methane,
+hydrogen and nitrous oxide. Fluid below its critical temperature and above its vapour
+pressure is a liquid; everything else is a gas, also the dense fluid just above the critical
+temperature. The equation for oxygen ends at 300 K. Hotter oxygen, such as the product of an
+oxygen-rich preburner, is an ideal gas; at 300 K its density is then off by 4 % at 7 MPa and
+6 % at 15 MPa.
 
 ## Plain orifice
 
@@ -172,7 +186,9 @@ usually the Sauter mean of a correlation into the mass median that the
 vaporization model of [PROPELLANT_VAPORIZATION.md](PROPELLANT_VAPORIZATION.md)
 needs. `vaporization_planes` turns the vaporization curve into the combustion
 planes of the acoustic model, under the assumption that the propellant burns where
-it vaporizes.
+it vaporizes. `vaporization_station` gives the place where a stated share has
+vaporized, which is what the layered gas of
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#cold-propellant-in-the-chamber) asks for.
 
 ## The passage behind the injector face
 
@@ -192,6 +208,39 @@ At `r = 1` nothing is reflected and the passage has no resonance.
 12.3 MPa for oxygen at 26 m/s, more than the chamber pressure: the resonance cannot
 be damped at the inlet, it has to be moved by the length of the post.
 
+## Gas posts
+
+The oxidizer post of a staged-combustion engine carries hot gas at a Mach number of 0.2 to
+0.5. It differs from a liquid passage in three ways: the flow carries the waves, the jet
+gives its momentum back to the pressure where it spreads over the chamber, and the gas pushes
+the chamber gas aside before it burns. With plane waves in a tube of length `L`, posts that
+take the share `sigma` of the chamber section, and the admittance `y = -rho c u'/p'` of the
+inlet:
+
+```
+choked inlet:  y = (1 + g) M/(1 + g M^2)                plenum:  y = 1/(M (1 + K))
+E(s) = (1 - y)/(1 + y) exp(-2 s L/(c (1 - M^2)))
+W(s) = 2 g (1 - M y)/(1 + y) exp(-s L/(c - u) - s L/u)
+D(s) = (1 + E)(1 + k M^2) - 2 k M (1 - E) + k M^2 W,    k = sigma (1 - sigma)
+G(s) = (m_i/m) [(1 - E) - M (1 + E) - M W]/(gamma M D)
+```
+
+`W` belongs to the entropy wave that leaves the inlet and drifts with the flow. `gamma` is
+`rho c^2/p`, and `g = beta c^2/c_p` the Grüneisen parameter, `gamma - 1` in an ideal gas. Cold
+gases under pressure are not ideal: methane at 200 K and 10 MPa has `gamma - 1 = 7.6` and
+`g = 0.75`. For a listed fluid both come from its equation of state. A choked
+inlet makes the post a quarter-wave resonator, a plenum a half-wave one. The free
+oscillation decays fast, because either inlet reflects only part of a wave that arrives
+against the flow. Nineteen posts of 100 mm
+that carry 8 kg/s of oxygen at 700 K and 7 MPa run at `M = 0.20`; behind a choked inlet
+they resonate at 1185, 3556 … Hz and lose 1256 1/s, behind a plenum at 2371, 4742 … Hz and
+942 1/s.
+
+`gas_post_stream` hands the post to the stability analysis with an interaction index and a
+lag for its flame. In the variable-length combustor of Purdue University this chain, set on
+two post lengths, tells which of the other three oscillate strongly:
+[comparison with firings](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
+
 ## Handing an element to the stability analysis
 
 | Element | Stream for `InjectionCoupledResponse` |
@@ -201,6 +250,7 @@ be damped at the inlet, it has to be moved by the length of the post.
 | boiling liquid | `orifice_stream` with `equilibrium_pressure_sensitivity` of `FlashingFlow`; 0 when choked |
 | swirl injector | `swirl_stream(...)` |
 | passage with metering hole | `InjectorPassage(...).stream(...)` |
+| gas post | `gas_post_stream(GasPost(...), ...)` |
 
 Each carries the resonances of the element, which the mode count needs. The
 complete chain is in
@@ -225,7 +275,8 @@ rescue the 118 mm post and make the 140 mm post worse.
 
 Tests: `tests/test_orifice_regimes.py`, `test_flashing_injection.py`,
 `test_swirl_injector.py`, `test_impinging_jets.py`, `test_spray.py`,
-`test_element_dynamics.py`, `test_api_injection.py`.
+`test_element_dynamics.py`, `test_gas_post.py`, `test_injected_state.py`,
+`test_api_injection.py`.
 
 | Check | Result |
 |---|---|
@@ -241,6 +292,10 @@ Tests: `tests/test_orifice_regimes.py`, `test_flashing_injection.py`,
 | Wave growth along the sheet by quadrature | exp(12) |
 | Spray moments against quadrature | closed forms reproduced |
 | Passage: resonances are poles of the admittance; matched inlet equals an endless passage; `Re G >= 0` | 1e-12 |
+| Gas post: mass and volume admittance against the linearised Euler equations marched from the inlet, three inlets | 1e-7 |
+| Gas post: slow limit behind a choked inlet, and Bernoulli's limit behind a plenum | 1e-6, 2e-3 |
+| Gas posts on random chambers without a flame response | no mode grows |
+| Inlet of a gas post with cold methane, hydrogen and oxygen against their equations of state | 3e-4 |
 
 ### Comparison with experiments
 
@@ -253,7 +308,7 @@ the measured critical drop.
 
 ![Mass flow of saturated nitrous oxide through a 1.5 mm hole over the pressure drop from 45 bar. The single-phase curve rises to 90 g/s at 20 bar, the nonequilibrium curve to 82 g/s at 35 bar, and the homogeneous equilibrium curve levels off at 43 g/s from 12 bar on. The measured critical point, 45.4 plus or minus 5.0 g/s at 17.0 plus or minus 0.9 bar, lies on the equilibrium curve](media/validation-nitrous-oxide-flow.png)
 
-*Computed with `scripts/plot_acoustics_evidence.py`.*
+*Computed with `python -m scripts.plot_acoustics_evidence`.*
 
 **LOX posts of the BKD chamber** (Armbruster et al. 2021; 68 mm long, 3.6 mm bore,
 115 K, 77.6 bar). The measured resonances are near 5000 and 10200 Hz. An open post
@@ -280,6 +335,8 @@ quoted from memory do not belong in a library:
   acoustics of the gas core, no waves on the free sheet.
 - Passages: linear plane waves at low Mach number, no wall friction, a manifold that
   holds its pressure, and elements that all answer the pressure at their own exit.
+- Gas posts: linear plane waves at Mach numbers up to 0.7, no friction or heat transfer, an
+  entropy wave that keeps its shape, jets that spread over a short distance.
 - Chemistry, ignition and flame anchoring are not part of this package.
 
 ## References
@@ -289,6 +346,7 @@ quoted from memory do not belong in a library:
 - **MIT-ROCKET-TEAM-INJECTOR**: <https://wikis.mit.edu/confluence/display/RocketTeam/Modeling>
 - **SWIRL-THESIS-CORE-304993753**: <https://core.ac.uk/download/304993753.pdf>
 - **ARMBRUSTER-2021-BKD**: <https://core.ac.uk/download/355872142.pdf>
+- **YU-2011-CVRC**: <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf>
 - **NASA-SP-194-1972**: <https://ntrs.nasa.gov/citations/19720026079>
 - **NASA-CR-168066-AEROJET-1983**: <https://ntrs.nasa.gov/citations/19830023615>
 - **COOLPROP-8.1.0**: <https://github.com/CoolProp/CoolProp>

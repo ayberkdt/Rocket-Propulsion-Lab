@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations
-from math import exp, fsum, isfinite, log
+from math import exp, fsum, isfinite, lcm, log
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 
@@ -71,11 +71,53 @@ def _rref(rows: list[list[Fraction]], columns: int) -> tuple[int, ...]:
     return tuple(pivots)
 
 
+def _integer_inverse(matrix: list[list[int]]) -> tuple[int, list[list[int]]] | None:
+    """``(d, N)`` with ``matrix^-1 = N/d`` and ``d > 0``, or None for a singular matrix.
+
+    Bareiss's elimination keeps every intermediate value an integer.
+    """
+    size = len(matrix)
+    rows = [[*row, *(int(i == j) for j in range(size))] for i, row in enumerate(matrix)]
+    previous = 1
+    for column in range(size):
+        pivot = next((k for k in range(column, size) if rows[k][column]), None)
+        if pivot is None:
+            return None
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        row = rows[column]
+        lead = row[column]
+        for k in range(size):
+            if k != column:
+                factor = rows[k][column]
+                rows[k] = [(lead * a - factor * b) // previous for a, b in zip(rows[k], row, strict=True)]
+        previous = lead
+    if previous < 0:
+        return -previous, [[-value for value in row[size:]] for row in rows]
+    return previous, [row[size:] for row in rows]
+
+
 @dataclass(frozen=True, slots=True)
 class _Basis:
     indices: tuple[int, ...]
-    inverse: tuple[tuple[Fraction, ...], ...]
-    transformed: tuple[tuple[float, ...], ...]
+    denominator: int
+    numerators: tuple[tuple[int, ...], ...]  #: inverse of the basis, times the denominator
+    active: tuple[tuple[Fraction, ...], ...]  #: independent elements in every species, shared by all bases
+
+
+@lru_cache(maxsize=1024)
+def _transformed(basis: _Basis) -> tuple[tuple[float, ...], ...]:
+    """Every species in the coordinates of one basis.
+
+    A solution starts from one of the feasible bases. Four elements and 36 species have
+    59 000 bases, so this is computed for those that are used, not for all.
+    """
+    return tuple(
+        tuple(
+            float(sum(a * b for a, b in zip(row, column, strict=True)) / basis.denominator)
+            for row in basis.numerators
+        )
+        for column in basis.active
+    )
 
 
 @lru_cache(maxsize=128)
@@ -85,20 +127,26 @@ def _basis_library(
     independent = _rref([list(column) for column in columns], len(columns[0]))
     active = tuple(tuple(column[i] for i in independent) for column in columns)
     size = len(independent)
+    # A species in multiples of its smallest whole-numbered formula, so that the elimination uses integers.
+    scales = [lcm(*(value.denominator for value in column)) for column in active]
+    whole = [[int(value * scale) for value in column] for column, scale in zip(active, scales, strict=True)]
     bases = []
     for indices in combinations(range(len(columns)), size):
-        rows = [
-            [active[index][i] for index in indices] + [Fraction(i == j) for j in range(size)]
-            for i in range(size)
-        ]
-        if len(_rref(rows, size)) != size:
+        inverse = _integer_inverse([[whole[index][i] for index in indices] for i in range(size)])
+        if inverse is None:
             continue
-        inverse = tuple(tuple(row[size:]) for row in rows)
-        transformed = tuple(
-            tuple(float(sum(a * b for a, b in zip(row, column, strict=True))) for row in inverse)
-            for column in active
+        denominator, numerators = inverse
+        bases.append(
+            _Basis(
+                indices,
+                denominator,
+                tuple(
+                    tuple(scales[index] * value for value in row)
+                    for index, row in zip(indices, numerators, strict=True)
+                ),
+                active,
+            )
         )
-        bases.append(_Basis(indices, inverse, transformed))
     return independent, tuple(bases)
 
 
@@ -114,16 +162,18 @@ def _feasible_vertices(
     columns: tuple[tuple[Fraction, ...], ...], inventory: tuple[Fraction, ...]
 ) -> tuple[tuple[_Vertex, ...], tuple[int, ...]]:
     independent, bases = _basis_library(columns)
-    reduced = tuple(inventory[i] for i in independent)
+    scale = lcm(*(inventory[i].denominator for i in independent))
+    whole = tuple(int(inventory[i] * scale) for i in independent)
     support: set[int] = set()
     vertices = []
     for basis in bases:
-        amounts = tuple(
-            sum(value * coefficient for value, coefficient in zip(reduced, row, strict=True))
-            for row in basis.inverse
-        )
-        if any(amount < 0 for amount in amounts):
+        parts = [
+            sum(value * coefficient for value, coefficient in zip(whole, row, strict=True))
+            for row in basis.numerators
+        ]
+        if min(parts) < 0:
             continue
+        amounts = tuple(Fraction(part, basis.denominator * scale) for part in parts)
         if any(
             sum(
                 columns[i][element] * quantity
@@ -156,7 +206,7 @@ class _MomentSystem:
     """Log-positive minus log-negative balance rows in a stoichiometric basis."""
 
     def __init__(self, vertex: _Vertex) -> None:
-        self.columns = vertex.basis.transformed
+        self.columns = _transformed(vertex.basis)
         self.size = len(vertex.amounts)
         self.groups = []
         for i in range(self.size):

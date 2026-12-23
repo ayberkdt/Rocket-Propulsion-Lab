@@ -321,6 +321,7 @@ main:focus,
   align-items: start;
 }
 .workbench + .chart-grid,
+.model-warning + .chart-grid,
 .workbench + .model-notes,
 .workbench + .table-wrap,
 .chart-grid + .model-notes,
@@ -457,6 +458,13 @@ details[open] > summary::before { content: "−"; }
   font-size: var(--fs-sm);
   line-height: 1.5;
 }
+/* values taken over from another calculator (handover.js) */
+.handover-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-rule); }
+.handover-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.handover-note[hidden],
+.handover-note [hidden],
+.handover-actions [hidden] { display: none; }
+label[data-linked] > span::after { content: " ↳"; color: var(--color-accent); }
 .form-message:empty {
   position: absolute;
   width: 1px;

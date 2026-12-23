@@ -1,43 +1,212 @@
 {
-  "_about": "Published values used to test the acoustics and injection packages. Only values read in the cited open copies on 2026-12-22 are listed.",
-  "oschwald_2008_absorber": {
-    "source": "M. Oschwald, Z. Farago, G. Searby, F. Cheuret, Resonance Frequencies and Damping of a Combustor Acoustically Coupled to an Absorber, J. Propulsion and Power 24(3), 2008, doi:10.2514/1.32313",
-    "url": "https://core.ac.uk/download/11136316.pdf",
-    "chamber_radius_m": 0.1,
-    "chamber_length_m": 0.04,
-    "absorber_diameter_m": 0.0124,
-    "medium": "air at ambient conditions",
-    "tuned_length_over_radius_1T": 0.8532,
-    "tuned_length_over_radius_2T": 0.51,
-    "tuned_length_note": "Both lengths equal a quarter wave of the mode, pi/(2 s_nu,eta): the authors' tuning condition, not a measured optimum.",
-    "modes_near_1T_at_length_over_radius_0_85": 3
+ "_about": "Published values used to test the acoustics and injection packages. Only values read in the cited open copies on 2026-12-22 are listed.",
+ "oschwald_2008_absorber": {
+  "source": "M. Oschwald, Z. Farago, G. Searby, F. Cheuret, Resonance Frequencies and Damping of a Combustor Acoustically Coupled to an Absorber, J. Propulsion and Power 24(3), 2008, doi:10.2514/1.32313",
+  "url": "https://core.ac.uk/download/11136316.pdf",
+  "chamber_radius_m": 0.1,
+  "chamber_length_m": 0.04,
+  "absorber_diameter_m": 0.0124,
+  "medium": "air at ambient conditions",
+  "tuned_length_over_radius_1T": 0.8532,
+  "tuned_length_over_radius_2T": 0.51,
+  "tuned_length_note": "Both lengths equal a quarter wave of the mode, pi/(2 s_nu,eta): the authors' tuning condition, not a measured optimum.",
+  "modes_near_1T_at_length_over_radius_0_85": 3
+ },
+ "bkd_2021": {
+  "source": "W. Armbruster, J. S. Hardi, M. Oschwald, Experimental Investigation of Injection-Coupled High-Frequency Combustion Instabilities, in: Future Space-Transport-System Components under High Thermal and Mechanical Loads, Springer, 2021, doi:10.1007/978-3-030-53847-7_16",
+  "url": "https://core.ac.uk/download/355872142.pdf",
+  "chamber_diameter_m": 0.08,
+  "lox_post_length_m": 0.068,
+  "lox_post_diameter_m": 0.0036,
+  "chamber_pressure_pa": 7760000.0,
+  "mixture_ratio": 5.3,
+  "oxygen_temperature_k": 115.0,
+  "measured_post_1L_hz": 5000.0,
+  "measured_post_2L_hz": 10200.0,
+  "measured_chamber_1T_hz": 10400.0,
+  "locators": "geometry p. 253; Table 1, p. 254; frequencies p. 257",
+  "fuel_temperature_k": 102.0,
+  "chamber_length_m": 0.2,
+  "contraction_ratio": 2.56,
+  "geometry_source": "G. Waxenegger-Wilfing et al., Early Detection of Thermoacoustic Instabilities in a Cryogenic Rocket Thrust Chamber using Combustion Noise Features and Machine Learning, arXiv:2011.14985, 2020, Sect. II: 80 mm bore, 200 mm long, throat 50 mm, contraction ratio 2.56"
+ },
+ "nitrous_oxide_2021": {
+  "source": "Study of nitrous oxide flow through single injectors of a hybrid rocket, Aerospace 8(11), 317, 2021",
+  "url": "https://www.mdpi.com/2226-4310/8/11/317",
+  "orifice_diameter_m": 0.0015,
+  "orifice_length_m": 0.004,
+  "upstream_pressure_pa": 4500000.0,
+  "upstream_state": "saturated liquid, about 45 bar",
+  "critical_mass_flow_kg_s": 0.0454,
+  "critical_mass_flow_uncertainty_kg_s": 0.005,
+  "critical_pressure_drop_pa": 1700000.0,
+  "critical_pressure_drop_uncertainty_pa": 90000.0,
+  "water_discharge_coefficient": 0.9,
+  "authors_error_of_homogeneous_equilibrium_model": 0.125
+ },
+ "methane_les_2023": {
+  "source": "Numerical Investigation of Supercritical Combustion Dynamics in a Multi-Element LOx-Methane Combustor Using Flamelet-Generated Manifold Approach, arXiv:2311.15034, 2023",
+  "url": "https://arxiv.org/abs/2311.15034",
+  "kind": "large-eddy simulation, not a measurement",
+  "chamber_pressure_pa": 6400000.0,
+  "mixture_ratio": 3.4,
+  "fuel_temperature_k": 231.0,
+  "chamber_diameter_m": 0.0605,
+  "chamber_length_m": 0.138,
+  "contraction_ratio": 17.47,
+  "simulated_1T_hz": 8000.0,
+  "simulated_1L_hz": 4000.0,
+  "derived": "Diameter and length follow from the paper's own estimates with a sound speed of 1200 m/s: 11630 Hz for 1T and 4347 Hz for 1L. Contraction ratio from a chamber diameter of 4.18 throat diameters.",
+  "locators": "Sects. IV.A and IV.D"
+ },
+ "cvrc_2011": {
+  "source": "Y. C. Yu, L. O'Hara, R. J. Smith, W. E. Anderson, C. L. Merkle, Integrated Method for Combustion Stability Prediction, Progress in Propulsion Physics 2, 297-316, 2011",
+  "url": "https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf",
+  "locators": "Table 1",
+  "tests": [
+   {
+    "post_length_m": 0.1905,
+    "frequency_hz": 1280.0,
+    "growth_rate_s": null,
+    "limit_cycle_kpa": 13.79
+   },
+   {
+    "post_length_m": 0.1651,
+    "frequency_hz": 1260.0,
+    "growth_rate_s": 164.8,
+    "limit_cycle_kpa": 241.32
+   },
+   {
+    "post_length_m": 0.1651,
+    "frequency_hz": 1290.0,
+    "growth_rate_s": 148.2,
+    "limit_cycle_kpa": 227.54
+   },
+   {
+    "post_length_m": 0.1397,
+    "frequency_hz": 1300.0,
+    "growth_rate_s": 270.0,
+    "limit_cycle_kpa": 220.64
+   },
+   {
+    "post_length_m": 0.1397,
+    "frequency_hz": 1330.0,
+    "growth_rate_s": 246.6,
+    "limit_cycle_kpa": 213.74
+   },
+   {
+    "post_length_m": 0.1016,
+    "frequency_hz": 1370.0,
+    "growth_rate_s": 318.3,
+    "limit_cycle_kpa": 131.01
+   },
+   {
+    "post_length_m": 0.1016,
+    "frequency_hz": 1410.0,
+    "growth_rate_s": 178.7,
+    "limit_cycle_kpa": 144.79
+   },
+   {
+    "post_length_m": 0.0953,
+    "frequency_hz": 1360.0,
+    "growth_rate_s": 36.6,
+    "limit_cycle_kpa": 27.58,
+    "fit_r_squared": 0.626
+   }
+  ],
+  "chamber_length_m": 0.381,
+  "conditions": {
+   "source": "R. Garby, L. Selle, T. Poinsot, Comptes Rendus Mecanique 341, 220-229, 2013, doi:10.1016/j.crme.2012.10.020",
+   "oxidizer_flow_kg_s": 0.318,
+   "fuel_flow_kg_s": 0.0272,
+   "oxidizer_temperature_k": 1030.0,
+   "fuel_temperature_k": 300.0,
+   "chamber_pressure_pa": 1340000.0,
+   "burned_gamma": 1.182,
+   "burned_gas_constant_j_kg_k": 389.2,
+   "adiabatic_temperature_k": 2512.0,
+   "inferred_temperature_k": 1904.0,
+   "oxidizer_mass_fractions": {
+    "O2": 0.42,
+    "H2O": 0.58
+   },
+   "oxidizer_gamma": 1.264,
+   "oxidizer_gamma_note": "Not in the source: NASA Glenn heat capacities of 42 % O2 and 58 % H2O at 1030 K."
   },
-  "bkd_2021": {
-    "source": "W. Armbruster, J. S. Hardi, M. Oschwald, Experimental Investigation of Injection-Coupled High-Frequency Combustion Instabilities, in: Future Space-Transport-System Components under High Thermal and Mechanical Loads, Springer, 2021, doi:10.1007/978-3-030-53847-7_16",
-    "url": "https://core.ac.uk/download/355872142.pdf",
-    "chamber_diameter_m": 0.08,
-    "lox_post_length_m": 0.068,
-    "lox_post_diameter_m": 0.0036,
-    "chamber_pressure_pa": 7760000.0,
-    "mixture_ratio": 5.3,
-    "oxygen_temperature_k": 115.0,
-    "measured_post_1L_hz": 5000.0,
-    "measured_post_2L_hz": 10200.0,
-    "measured_chamber_1T_hz": 10400.0,
-    "locators": "geometry p. 253; Table 1, p. 254; frequencies p. 257"
-  },
-  "nitrous_oxide_2021": {
-    "source": "Study of nitrous oxide flow through single injectors of a hybrid rocket, Aerospace 8(11), 317, 2021",
-    "url": "https://www.mdpi.com/2226-4310/8/11/317",
-    "orifice_diameter_m": 0.0015,
-    "orifice_length_m": 0.004,
-    "upstream_pressure_pa": 4500000.0,
-    "upstream_state": "saturated liquid, about 45 bar",
-    "critical_mass_flow_kg_s": 0.0454,
-    "critical_mass_flow_uncertainty_kg_s": 0.005,
-    "critical_pressure_drop_pa": 1700000.0,
-    "critical_pressure_drop_uncertainty_pa": 90000.0,
-    "water_discharge_coefficient": 0.9,
-    "authors_error_of_homogeneous_equilibrium_model": 0.125
+  "chamber_radius_m": 0.0225,
+  "throat_radius_m": 0.0104,
+  "post_radius_m": 0.0102,
+  "geometry_source": "J. Xu, C. Huang, K. Duraisamy, Reduced Order Modeling Framework for Combustor Instabilities Using Truncated Domain Training, arXiv:1809.08684, 2018, Table 1",
+  "flame_length_m": 0.07,
+  "flame_length_source": "M. L. Frezzotti, F. Nasuti, C. Huang, C. Merkle, W. E. Anderson, Parametric Analysis of Response Function in Modeling Combustion Instability by a Quasi-1D Solver, 6th EUCASS, 2015, https://core.ac.uk/download/54527228.pdf, p. 2: combustion products enter between 0.1334 and 0.2096 m from the inlet of a post of 0.1397 m. A choice of their model, not a measurement."
+ },
+ "bkd_load_points": {
+  "source": "A. Urbano, L. Selle, G. Staffelbach, B. Cuenot, T. Schmitt, S. Ducruix, S. Candel, Exploration of combustion instability triggering using Large Eddy Simulation of a multiple injector liquid rocket engine, Combustion and Flame 169, 129-140, 2016, doi:10.1016/j.combustflame.2016.03.020",
+  "url": "https://cerfacs.fr/wp-content/uploads/2017/01/CFD_Urbano_15677.pdf",
+  "locators": "Table 1; Sect. 5.1",
+  "points": {
+   "LP1": {
+    "chamber_pressure_pa": 7000000.0,
+    "mixture_ratio": 4.0,
+    "fuel_temperature_k": 94.0,
+    "oxygen_temperature_k": 112.0,
+    "measured_1T_hz": 10800.0,
+    "simulated_1T_hz": 11100.0
+   },
+   "LP4": {
+    "chamber_pressure_pa": 8000000.0,
+    "mixture_ratio": 6.0,
+    "fuel_temperature_k": 96.0,
+    "oxygen_temperature_k": 111.0,
+    "measured_1T_hz": 10260.0,
+    "simulated_1T_hz": 10700.0
+   }
   }
+ },
+ "bkd_frequency_ratios_2013": {
+  "source": "S. Groening, D. Suslov, M. Oschwald, T. Sattelmayer, Stability behaviour of a cylindrical rocket engine combustion chamber operated with liquid hydrogen and liquid oxygen, 5th EUCASS, 2013",
+  "url": "https://www.eucass.eu/component/docindexer/?task=download&id=4282",
+  "locators": "Table 1, mean of 92 load points: 50 to 80 bar, mixture ratio 2 to 7, hydrogen at 80 to 115 K",
+  "2T_over_1T": 1.618,
+  "3T_over_2T": 1.362,
+  "4T_over_3T": 1.249
+ },
+ "bkd_growth_rates_2017": {
+  "source": "A. Chemnitz, N. Kings, T. Sattelmayer, N. Blanco, J. Hardi, M. Oschwald, E. Boujo, G. Bonciolini, N. Noiray, Thermo-acoustic growth rate determination from numerical and experimental data for rocket engine applications, SFB/TRR 40 Summer Program Report 2017",
+  "url": "https://www.epc.ed.tum.de/fileadmin/w00cgc/aer/Forschung/SFB_SS2017/05_Chemnitz.pdf",
+  "locators": "Table 1, p. 10; Sect. 5.1.2, pp. 8-9; Table 2 and Figs. 9-10, pp. 10-12",
+  "measured_near_LP1_s": {
+   "lorentzian": -2124.0,
+   "fokker_planck": -2287.0
+  },
+  "measured_LP1_fokker_planck_s": -200.0,
+  "note": "The mode of LP1 itself is not isolated in the spectrum. The report leaves the factor of ten between its two analyses open (p. 12).",
+  "linearized_euler_without_flame_s": {
+   "LP3": -1995.0,
+   "LP4": -1480.0
+  },
+  "linearized_euler_note": "LP4 read from Fig. 10 (right). LP3 is LP4 with colder hydrogen: 80.2 bar, mixture ratio 6, hydrogen 80 K against 113 K (A. Urbano et al., Investigations on Thermoacoustic Feedback on a Representative Test Chamber Configuration, SFB/TRR 40 Summer Program 2013, Tables 1 and 2)."
+ },
+ "bkd_methane_2021": {
+  "source": "J. Martin, W. Armbruster, J. Hardi, D. Suslov, Experimental Investigation of Self-Excited Combustion Instabilities in a LOX/LNG Rocket Combustor, J. Propulsion and Power 37(6), 2021, doi:10.2514/1.B38289",
+  "url": "https://elib.dlr.de/145843/1/1.b38289.pdf",
+  "locators": "Sect. II (two cylindrical segments of 200 mm), Table 1, Table 2 p. 948, p. 947",
+  "chamber_diameter_m": 0.08,
+  "chamber_length_m": 0.4,
+  "contraction_ratio": 2.56,
+  "points": {
+   "C": {
+    "chamber_pressure_pa": 5000000.0,
+    "mixture_ratio": 1.7,
+    "measured_1T_hz": 4700.0,
+    "hot_gas_1T_hz": 8742.0
+   },
+   "A": {
+    "chamber_pressure_pa": 6000000.0,
+    "mixture_ratio": 2.0,
+    "measured_1T_hz": 5000.0
+   }
+  },
+  "not_in_source": "Bore and contraction ratio are those of the same combustor in arXiv:2011.14985. The frequency of test A is given as about 5 kHz."
+ }
 }

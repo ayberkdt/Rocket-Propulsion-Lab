@@ -198,7 +198,6 @@ def generate_rao_contour(
         stations=tuple(stations),
         model_fidelity="Rao thrust-optimized parabola approximation",
         wall_tangency_residual_deg=0.0,
-        estimated_divergence_efficiency=0.5 * (1.0 + cos(radians(effective_angle))),
         surface_area_m2=surface_area,
         source="Rao-style quadratic tangent construction; NASA SP-8120 context",
     ))

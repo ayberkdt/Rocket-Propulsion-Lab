@@ -13,6 +13,8 @@
 | Internal-shock nozzle | mass-flow residual | `1e-8` relative | quasi-1D conservation |
 | MOC | exit Mach | `1e-8` absolute | characteristic compatibility |
 | MOC | refined contour length | `1%` relative | 2× characteristic count |
+| Contour flow | divergence factor of a cone | `0.1%` (6° to 15°), `0.3%` (20°) absolute | formula `(1 + cos α)/2` |
+| Contour flow | default against finer grids | `3e-4` absolute | first-order grid error, extrapolated |
 | STL round trip | throat/exit area | `1e-9` absolute in tests | generated vertices retain radii |
 | Loss budget | thrust/Isp residual | `1e-10` absolute | exact sequential accounting |
 | Cooling | bulk energy residual | `1e-8` W | same heat load on both sides |
@@ -26,6 +28,11 @@
 | Transient conduction | energy residual | `1e-9` of the stored-energy change | finite-volume conservation |
 | Gray enclosures | summation, reciprocity; energy | `1e-12`; `1e-9` W | exact linear algebra |
 | Regenerative cooling | coolant energy balance; wall network | `1e-9` of the heat load; `1e-9` relative | station bisection to 1e-9 |
+| Chamber modes, layered gas | complex frequency against linearised Euler solutions | `2e-3` of `abs(s)` at `M = 0.1` | error of order `M²`, checked by halving `M` |
+| Chamber modes | energy budget without absorbers | `1e-6 f` | exact balance of the discrete model |
+| Gas posts | mass and volume admittance | `1e-7` absolute | against a march of the linearised Euler equations |
+| Flame from a table | true error over the stated standard error, 24 noisy tables | median 0.5 to 1.3, below 2 in 90 of 100 | statistical; the flames are known |
+| Firings | 1T of layered gas with default settings | `3%` (LOX/H₂), `11%` (LOX/LNG) relative | records the comparison; not an accuracy elsewhere |
 | Loss chain | delivered Isp by two paths | `1e-12` absolute | same bookkeeping |
 
 Tests use the stricter of the tabulated value and the physical invariant. A

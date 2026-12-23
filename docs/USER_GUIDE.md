@@ -151,6 +151,13 @@ area used to locate the shock between supplied stations. [NASA TP-3447](https://
 
 ## Injector elements and chamber acoustics
 
+**Combustion → Thrust chamber** is the start of a chain. Enter thrust, chamber
+pressure, propellant and the element count. The results panel offers **Carry on
+with**: the flows, pressures, propellant states and dimensions go to the hole
+sizing, the elements and the chamber acoustics. A field that was filled this way
+carries the mark ↳ and names its source. It follows the source when you change the
+thrust, and stays as it is once you edit it. **Unlink** cuts the connection.
+
 **Combustion → Injector elements** answers whether an element does what it was
 sized for. Check the regime of a plain orifice at the lowest chamber pressure of
 the engine, not only at the design point: a hole that is attached at full
@@ -159,19 +166,25 @@ the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
 
 **Combustion → Chamber acoustics** answers whether the chamber will oscillate.
 
-1. Solve the modes with the burning-rate response set to *None*. The result is
+1. Leave **Gas** at *Layered* when the fuel enters as a gas or boils in the
+   chamber. The cold fuel near the injector lowers the transverse modes: with
+   uniform hot gas, 1T of the DLR chamber BKD comes out 13 to 16 % too high with
+   hydrogen and 84 to 87 % too high with natural gas.
+2. Solve the modes with **Burning-rate response** at *None: pure damping*. The result is
    the damping of the chamber, and the bar chart shows where it comes from.
-2. Read the smallest interaction index that sustains 1T. A larger value is a
-   larger margin.
-3. Choose *Injection coupling* with your passages and vary the lag. A resonance
-   near a chamber mode is the case to avoid; the passage pane shows where the
-   resonances are.
-4. Add absorbers and look at all modes again. They help near their tuning
+3. Read the smallest interaction index that sustains 1T. A larger value is a
+   larger margin. Vary the length of the flame; it is the least known input.
+4. Choose a response. Injection through liquid passages or gas posts needs your
+   element and a lag, an evaporating spray the lifetime of its drops. The table takes
+   gain and phase of a flame from CFD or a rig. A resonance of the injector near a
+   chamber mode is the case to avoid.
+5. Add absorbers and look at all modes again. They help near their tuning
    frequency and can make another mode worse.
 
-Set the effective sound speed below 1 when the injection zone is cold. Measured
-transverse frequencies are then lower than those of a chamber full of
-equilibrium gas; for the DLR BKD chamber the factor is 0.87.
+With a measured frequency, change the flame length and the effective sound speed
+until 1T and the spacing of the tangential modes agree. The damping computed after
+that is closer to the measured one; see the
+[comparison with firings](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
 
 A mode that decays is a statement about small oscillations with the stated
 response. It is not proof that an engine is stable: the lag is not known in

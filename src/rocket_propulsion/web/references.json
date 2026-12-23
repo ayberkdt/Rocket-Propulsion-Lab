@@ -611,6 +611,11 @@
    "text": "NOAA/NASA/USAF, U.S. Standard Atmosphere 1976, section 1.3.11, printed p. 19, equation (51) with beta = 1.458e-6 kg/(s m K^0.5) and S = 110.4 K; Table III printed p. 101, Z = 0 m: mu = 1.7894e-5 N s/m^2; NTRS errata sheet appended to the PDF (S = 110.4 K; Table III conductivity column off by 1000). Accessed 2026-10-25.",
    "url": "https://ntrs.nasa.gov/citations/19770009539"
   },
+  "YU-2011-CVRC": {
+   "key": "YU-2011-CVRC",
+   "text": "Y. C. Yu, L. O'Hara, R. J. Smith, W. E. Anderson and C. L. Merkle, Integrated Method for Combustion Stability Prediction, Progress in Propulsion Physics 2, 297-316, 2011. Used: Table 1, frequencies, growth rates and limit-cycle amplitudes for five lengths of the oxidizer post. Accessed 2026-12-22.",
+   "url": "https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf"
+  },
   "https://doi.org/10.35097/1421": {
    "key": "",
    "text": "Laube, Dietrich, Marocco and Wetzel, published measurement archive.",

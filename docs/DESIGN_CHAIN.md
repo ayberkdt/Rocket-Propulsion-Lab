@@ -1,9 +1,10 @@
 # Steady design chain
 
 `rocket_propulsion.design` sizes one engine branch in steady state from stated
-inputs only: injector orifices, a cylindrical chamber with a conical
-convergent, propellant tanks, the propellant budget and the series feed line
-closed against the injector pressure ledger. The relations are adapted from
+inputs only: flows, throat and chamber for a thrust, injector orifices, a
+cylindrical chamber with a conical convergent, propellant tanks, the propellant
+budget and the series feed line closed against the injector pressure ledger. All
+relations except those of `thrust_chamber` are adapted from
 RocketForge (MIT licence; notice in `LICENSE`), commit
 `5e769dca4fd09a5ae708e0874583974982d9686c`, and rewritten to the conventions of
 this package.
@@ -25,11 +26,29 @@ Three rules hold in every module:
 
 | Module | Relation | Refusals (codes) |
 |---|---|---|
+| `thrust_chamber` | `mdot = F/(g0 eta_c eta_n I)`, `A_t = mdot eta_c c*/p_c`, split by mixture ratio, chamber as below | both or neither of thrust and mass flow (`sizing_mode`); an efficiency outside (0, 1] |
 | `injector_orifice` | `A = mdot / (Cd sqrt(2 rho dp))`, `v = Cd sqrt(2 dp / rho)`; whole-hole split by count or diameter, with the built drop `dp (A / A_whole)^2` | `Cd` outside (0, 1]; a hole count below 1 or not whole; both split forms at once |
 | `chamber_geometry` | `Vc = L* At`, `Ac = eps_c At`, conical frustum `V_conv = (L_conv / 3)(Ac + sqrt(Ac At) + At)`, `L_cyl = (Vc - V_conv) / Ac` | `convergent_exceeds_chamber_volume`, with the smallest admissible `L*` in `details` |
 | `tank_geometry` | liquid volume plus exactly one ullage form; sphere, or cylinder with oblate half-spheroid domes, diameter- or length-fixed (length mode solves `1.5 x^2 - 0.5 x^3 = V / V_max` on [0, 1]) | `ullage_statement`, `sizing_mode`, `diameter_too_large`, `length_too_short`, `envelope_exceeded` |
 | `propellant_budget` | usable `mdot t_b`, reserve, allowances, residual by expulsion efficiency or stated masses, boil-off, loaded mass | non-resolved term without reason; value on a non-resolved term; negative mass; `duplicate_term` |
 | `feed_network` | Darcy-Weisbach pipes (laminar `64 / Re` to `Re = 2300`, Colebrook for `3000 <= Re <= 1e8`), `K rho v^2 / 2` losses, stated drops, static head, final velocity head; closure against chamber pressure, injector drop and ledger | `topology_invalid`, `network_empty`, `ledger_key`, `double_counted`, `eps/D > 0.05` |
+
+### From a thrust to a chamber
+
+`thrust_chamber` starts from a vacuum thrust or a mass flow. The ideal characteristic
+velocity `c*` and the ideal vacuum specific impulse `I` come from outside; the HTTP route
+takes them from the shifting-equilibrium solution. `eta_c` compares `c*` with its ideal
+value and `eta_n` the thrust coefficient with that of the ideal nozzle. For LOX and methane
+at 7 MPa, mixture ratio 3.4 and area ratio 40, `I` = 368.6 s and `c*` = 1840 m/s. With
+`eta_c` = 0.96 and `eta_n` = 0.97, 100 kN in vacuum need 29.7 kg/s and a throat of
+48.9 mm radius.
+
+The route also returns the state of both propellants at the injector and the flow of one
+element. In the workbench this is the start of a chain. **Combustion → Thrust chamber**
+hands flows, pressures, states and geometry to the injector panes, to **Chamber acoustics**,
+to the nozzle contour and to the feed-coupled stability. A handed-on field is marked, follows
+its source when that changes, and stays as it is once it was edited by hand. From a thrust to
+the stability verdict no value has to be entered twice.
 
 ### Why the frustum volume carries the factor 1/3
 
@@ -69,7 +88,7 @@ volume only; it does not establish combustion completeness or stability.
 
 ## API
 
-The five routes are listed in `API.md` under "Steady design chain". Their
+The six routes are listed in `API.md` under "Steady design chain". Their
 inputs are SI and every required field must be present.
 
 ## Verification

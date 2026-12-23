@@ -39,7 +39,7 @@ from rocket_propulsion.core.validation import real
 
 from ._checks import counting
 
-__all__ = ["ContourZero", "Rectangle", "count_zeros", "zeros_in_rectangle"]
+__all__ = ["ContourZero", "Rectangle", "count_zeros", "refine_zero", "zeros_in_rectangle"]
 
 _MAXIMUM_PHASE_STEP = 0.8
 #: Largest difference between the change of the logarithm and its prediction from the midpoint slope.
@@ -193,8 +193,23 @@ def _roots_from_moments(moments: list[complex], count: int) -> list[complex]:
     return roots
 
 
-def _polish(function: _Budget, start: complex, scale: float) -> complex | None:
-    """Newton's method with a central-difference slope; None when it does not settle."""
+def refine_zero(function: Callable[[complex], complex], start: complex, scale: float) -> complex | None:
+    """Zero that Newton's method with a central-difference slope reaches from a near guess.
+
+    Parameters
+    ----------
+    function : callable
+        Analytic near the zero.
+    start : complex
+        The guess.
+    scale : float
+        Size of the neighborhood; one step is at most a fifth of it.
+
+    Returns
+    -------
+    complex or None
+        None when the iteration does not settle.
+    """
     z = start
     h = 1e-6 * scale
     previous = float("inf")
@@ -236,7 +251,7 @@ def _locate(function: _Budget, rectangle: Rectangle, depth: int) -> list[Contour
         for guess in _roots_from_moments(moments, count):
             if abs(guess) > 3.0:
                 continue
-            root = _polish(function, centre + scale * guess, scale)
+            root = refine_zero(function, centre + scale * guess, scale)
             if root is not None and rectangle.contains(root, 1e-9) and all(
                     abs(root - other) > 1e-6 * scale for other in distinct):
                 distinct.append(root)

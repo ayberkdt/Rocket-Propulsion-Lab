@@ -1,10 +1,10 @@
-/* Rocket Propulsion Lab — injector elements and chamber acoustics.
+/* Rocket Propulsion Lab — thrust chamber, injector elements and chamber acoustics.
  *
- * This file does not calculate: every number comes from the /api/v1/injection/* and
- * /api/v1/acoustics/* endpoints (api/injection_routes.py, api/acoustics_routes.py). It shows the
- * fields that belong to the selected options, turns metres into micrometres for two axes and
- * draws. Shared functions come from app.js
- * (calculate, renderResults, renderLineChart) and visuals.js (window.labCharts).   */
+ * This file does not calculate: every number comes from the /api/v1/design/*, /api/v1/injection/*
+ * and /api/v1/acoustics/* endpoints (api/design_routes.py, api/injection_routes.py,
+ * api/acoustics_routes.py). It shows the fields that belong to the selected options, reads tables,
+ * scales a few axes and draws. Shared functions come from app.js (calculate, renderResults,
+ * renderLineChart) and visuals.js (window.labCharts).   */
 
 (() => {
   const byId = (id) => document.getElementById(id);
@@ -24,28 +24,59 @@
     if (node) node.textContent = messages.filter(Boolean).map((item) => item.message || item).join(" ");
   }
 
-  // Fields with data-when="name=value" or "name!=value" follow the selection of that field.
+  // Fields with data-when="name=value", "name=value|other" or "name!=value" follow the selection of that field.
   function bindConditions(form) {
     const targets = [...form.querySelectorAll("[data-when]")];
     if (!targets.length) return;
     const sync = () => {
       for (const target of targets) {
         const [, name, operator, value] = target.dataset.when.match(/^(\w+)(!?=)(.+)$/);
-        const equal = form.elements.namedItem(name).value === value;
+        const equal = value.split("|").includes(form.elements.namedItem(name).value);
         target.hidden = operator === "=" ? !equal : equal;
-        for (const input of target.querySelectorAll("input, select")) input.disabled = Boolean(input.closest("[hidden]"));
+      }
+      for (const input of form.querySelectorAll("[data-when] :is(input, select, textarea)")) {
+        input.disabled = Boolean(input.closest("[data-when][hidden]"));
       }
     };
     form.addEventListener("change", sync);
     sync();
   }
 
-  // Empty optional fields are left out, so that the endpoint chooses its own value.
+  // Empty optional fields are left out, so that the endpoint chooses its own value. Tables become lists of rows.
   function filledFields(form) {
-    return Object.fromEntries(Object.entries(formPayload(form)).filter(([, value]) => value !== ""));
+    return Object.fromEntries(Object.entries(formPayload(form)).filter(([, value]) => value !== "").map(([name, value]) =>
+      [name, form.elements.namedItem(name).tagName === "TEXTAREA" ? readTable(form.elements.namedItem(name)) : value]));
+  }
+
+  function readTable(field) {
+    const rows = field.value.split("\n").map((text) => text.trim()).filter(Boolean)
+      .map((text) => text.split(/[\s,;]+/).filter(Boolean).map(Number));
+    if (rows.some((row) => row.length !== rows[0].length || row.some((value) => !Number.isFinite(value)))) {
+      throw new Error("Each row of the table needs the same number of values, separated by commas or spaces, with a decimal point.");
+    }
+    return rows;
   }
 
   const renderers = {
+    "thrust-chamber-form": ["/api/v1/design/thrust-chamber", (data) => {
+      const { geometry } = data.chamber;
+      const { oxidizer, fuel } = data.propellants;
+      scoped("thrust-chamber", {
+        ...geometry, ...data.chamber, oxidizer_element_flow: oxidizer.element_mass_flow_kg_s, fuel_element_flow: fuel.element_mass_flow_kg_s,
+        oxidizer_phase: oxidizer.state?.phase, oxidizer_density: oxidizer.state?.density_kg_m3,
+        fuel_phase: fuel.state?.phase, fuel_density: fuel.state?.density_kg_m3,
+      });
+      line("thrust-chamber-chart", [[[{ x: 0, y: 0 }, { x: 0, y: geometry.chamber_radius_m },
+        { x: geometry.cylinder_length_m, y: geometry.chamber_radius_m },
+        { x: geometry.injector_to_throat_length_m, y: geometry.throat_radius_m }], "x", "y", 1]],
+      { xLabel: "distance from the injector face (m)", yLabel: "radius (m)" });
+      warn("thrust-chamber-warning", [...data.warnings,
+        fuel.fluid ? "" : "No equation of state is available for this fuel; its density has to be entered where it is needed."]);
+    }],
+    "injector-holes-form": ["/api/v1/design/injector-orifice", (data, inputs) => {
+      scoped("injector-holes", { ...data.holes, drop_fraction: data.holes.whole_hole_pressure_drop_pa / inputs.chamber_pressure_pa });
+      warn("injector-holes-warning", data.warnings);
+    }],
     "plain-orifice-form": ["/api/v1/injection/plain-orifice", (data) => {
       scoped("plain-orifice", data.flow);
       const regimes = ["attached", "cavitating", "flipped"];
@@ -90,6 +121,14 @@
         { xLabel: "frequency (Hz)", yLabel: "|G| = (p_c/ṁ)|ṁ′/p′|" });
       warn("injector-passage-warning", []);
     }],
+    "gas-post-form": ["/api/v1/injection/gas-post", (data) => {
+      const [first, second] = data.modes;
+      scoped("gas-post", { ...data, ...data.fluid, first_resonance_hz: first?.frequency_hz, first_decay_s: first?.growth_rate_s,
+        second_resonance_hz: second?.frequency_hz });
+      line("gas-post-chart", [[data.curve, "frequency_hz", "magnitude", 1]],
+        { xLabel: "frequency (Hz)", yLabel: "|G| = (p_c/ṁ)|ṁ′/p′|" });
+      warn("gas-post-warning", []);
+    }],
     "chamber-modes-form": ["/api/v1/acoustics/chamber-modes", renderChamberModes],
     "nozzle-admittance-form": ["/api/v1/acoustics/nozzle-admittance", (data) => {
       scoped("nozzle-admittance", data);
@@ -121,11 +160,14 @@
 
   function renderChamberModes(data, inputs) {
     const worst = data.least_stable;
+    const tangential = data.modes.find((mode) => /^1T(-a)?$/.test(mode.name));
+    const shift = tangential && 100 * (tangential.rigid_frequency_hz / tangential.uniform_gas_frequency_hz - 1);
     scoped("chamber-modes", {
       ...data.chamber,
       least_stable_label: worst ? worst.name : "none in this range",
       worst_frequency_hz: worst?.frequency_hz, worst_growth_rate_s: worst?.growth_rate_s,
       verdict: worst ? (worst.stable ? "decays" : "grows: unstable") : null,
+      cold_gas_shift: tangential ? `${shift > -0.05 ? "0" : shift.toFixed(1).replace("-", "−")} %` : null,
     });
     const parts = [["combustion_response", 1, "combustion response"], ["gas_generation", 2, "gas generation"],
       ["nozzle", 3, "nozzle"], ["absorbers", 4, "absorbers"]];
@@ -143,8 +185,12 @@
     line("chamber-plane-chart", series, { xLabel: "frequency (Hz)", yLabel: "growth rate α (1/s)" });
     byId("chamber-modes-body").replaceChildren(...data.modes.map((mode) => {
       const row = document.createElement("tr");
-      const cells = [mode.name, formatValue(mode.frequency_hz, "frequency_hz"), formatValue(mode.growth_rate_s, "rate"),
-        formatValue(mode.logarithmic_decrement, "decrement"), formatValue(mode.rigid_frequency_hz, "frequency_hz")];
+      const error = mode.growth_rate_error_s;
+      const [growth, spread] = [mode.growth_rate_s, error ?? 0].map((value) => (
+        formatValue(error === null ? value : Number(value.toFixed(error < 10 ? 1 : 0)), "rate")));
+      const cells = [mode.name, formatValue(mode.frequency_hz, "frequency_hz"), error === null ? growth : `${growth} ± ${spread}`,
+        formatValue(mode.logarithmic_decrement, "decrement"), formatValue(mode.rigid_frequency_hz, "frequency_hz"),
+        formatValue(mode.uniform_gas_frequency_hz, "frequency_hz")];
       cells.forEach((text, index) => {
         const cell = document.createElement(index ? "td" : "th");
         if (!index) cell.scope = "row";
@@ -156,9 +202,15 @@
     for (const item of document.querySelectorAll("[data-module='chamber-modes'] [data-needs-absorbers]")) {
       item.hidden = !data.modes_without_absorbers;
     }
-    const passage = data.passage?.resonances[0];
-    warn("chamber-modes-warning", [...data.warnings,
-      passage ? `First passage resonance: ${formatValue(passage.frequency_hz, "frequency_hz")} Hz.` : ""]);
+    const { sound_speed_m_s: hot } = data.chamber;
+    const gas = data.gas_profile ?? [0, inputs.chamber_length_m].map((position) => ({ position_m: Number(position), sound_speed_m_s: hot }));
+    line("chamber-gas-chart", [
+      [gas.map((row) => ({ x: row.position_m, y: row.sound_speed_m_s / hot })), "x", "y", 1],
+      ...(data.gas_profile ? [[gas, "position_m", "velocity_ratio", 2], [gas, "position_m", "burned_fraction", 3]] : []),
+    ], { xLabel: "distance from the injector face (m)", yLabel: "relative to the burned gas" });
+    const element = (data.passage ?? data.gas_post)?.resonances[0];
+    warn("chamber-modes-warning", [...data.warnings, element ? `First resonance of the ${data.passage ? "passages" : "posts"}: ${
+      formatValue(element.frequency_hz, "frequency_hz")} Hz.` : ""]);
     drawNeutralCurve(inputs);
   }
 
@@ -168,10 +220,9 @@
     const request = ++neutralRequest;
     const chart = byId("chamber-neutral-chart");
     chart.replaceChildren();
-    const ignored = new Set(["maximum_tangential_order", "response_model", "interaction_index", "sensitive_time_lag_s",
-      "element_count", "injection_time_lag_s", "injection_axial_velocity_m_s", "passage_length_m", "passage_diameter_m",
-      "passage_sound_speed_m_s", "passage_drop_fraction"]);
-    const payload = Object.fromEntries(Object.entries(inputs).filter(([name]) => !ignored.has(name)));
+    // The curve asks which time lag would sustain the mode, so the response of the form does not enter.
+    const responseField = /^(response|passage|post|injection|interaction|sensitive|vapor|vaporization|heat|flow|flame|element|mass|maximum)_/;
+    const payload = Object.fromEntries(Object.entries(inputs).filter(([name]) => !responseField.test(name)));
     const response = await fetch("/api/v1/acoustics/neutral-curve", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       signal: AbortSignal.timeout(120_000),
@@ -193,6 +244,14 @@
       node.textContent = formatValue(best?.[key], key);
     }
   }
+
+  // A propellant pair brings its usual mixture ratio and fuel temperature.
+  const pair = byId("thrust-chamber-form").elements.namedItem("propellant_pair");
+  pair.addEventListener("change", () => {
+    const { ratio, fuelTemperature } = pair.selectedOptions[0].dataset;
+    pair.form.elements.namedItem("oxidizer_fuel_ratio").value = ratio;
+    if (fuelTemperature) pair.form.elements.namedItem("fuel_temperature_k").value = fuelTemperature;
+  });
 
   for (const [formId, [endpoint, render, readPayload = filledFields]] of Object.entries(renderers)) {
     const form = byId(formId);

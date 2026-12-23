@@ -222,19 +222,22 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
 
   await suite.test("injector and acoustics modules show the fields of the chosen options and solve", async () => {
     await open("injectors");
+    await P.until("document.querySelector('#injector-holes-form .form-message').textContent.startsWith('Solved')");
+    assert.deepEqual(await paths(), ["/api/v1/design/injector-orifice"]);
+    await evaluate(() => document.querySelectorAll("#injectors .pane-tabs [role=tab]")[1].click());
     await P.until("document.querySelector('#plain-orifice-form .form-message').textContent.startsWith('Solved')");
-    assert.deepEqual(await paths(), ["/api/v1/injection/plain-orifice"]);
     assert.equal(await evaluate(() => document.querySelector("#injectors [data-key=regime]").textContent), "flipped");
     await open("acoustics");
     await P.until("document.querySelector('#chamber-modes-form .form-message').textContent.startsWith('Solved')");
     await P.until("document.getElementById('chamber-neutral-chart').childElementCount > 0");
     assert.deepEqual(await paths(), ["/api/v1/acoustics/chamber-modes", "/api/v1/acoustics/neutral-curve"]);
-    const fields = () => evaluate(() => Object.fromEntries(["absorber_count", "absorber_orifice_length_m", "interaction_index"]
+    const fields = () => evaluate(() => Object.fromEntries(["absorber_count", "absorber_orifice_length_m", "interaction_index",
+      "injection_time_lag_s"]
       .map((name) => {
         const field = document.getElementById("chamber-modes-form").elements.namedItem(name);
         return [name, !field.disabled && field.offsetParent !== null];
       })));
-    assert.deepEqual(await fields(), { absorber_count: false, absorber_orifice_length_m: false, interaction_index: false });
+    assert.deepEqual(await fields(), { absorber_count: false, absorber_orifice_length_m: false, interaction_index: false, injection_time_lag_s: false });
     await evaluate(() => {
       const form = document.getElementById("chamber-modes-form");
       form.elements.namedItem("absorber_type").value = "quarter_wave";
@@ -242,7 +245,7 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
       form.dispatchEvent(new Event("change", { bubbles: true }));
       form.requestSubmit();
     });
-    assert.deepEqual(await fields(), { absorber_count: true, absorber_orifice_length_m: false, interaction_index: true });
+    assert.deepEqual(await fields(), { absorber_count: true, absorber_orifice_length_m: false, interaction_index: true, injection_time_lag_s: false });
     await P.until("document.querySelector('#chamber-modes-form .form-message').textContent.startsWith('Solved')");
     const state = await evaluate(() => ({
       modes: document.querySelectorAll("#chamber-modes-body tr").length,
@@ -252,6 +255,96 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     assert.ok(state.modes >= 4);
     assert.match(state.verdict, /decays|grows/);
     assert.ok(state.bars, "absorber losses are missing from the budget chart");
+    // Tables are read as rows of numbers; a broken row is refused before anything is sent.
+    const choose = (name, value) => evaluate((name, value) => {
+      const form = document.getElementById("chamber-modes-form");
+      form.elements.namedItem(name).value = value;
+      form.dispatchEvent(new Event("change", { bubbles: true }));
+      form.requestSubmit();
+    }, name, value);
+    await choose("response_model", "table");
+    await P.until("document.getElementById('chamber-modes-warning').textContent.includes('misses the table by')");
+    const rates = await evaluate(() => [...document.querySelectorAll("#chamber-modes-body tr")].map((row) => row.cells[2].textContent));
+    assert.ok(rates.length && rates.every((rate) => /^-?[\d.,]+ ± [\d.,]+$/.test(rate)), `no error in ${rates}`);
+    await choose("gas_profile", "table");
+    await P.until("document.querySelector('#chamber-modes-form > .form-message').textContent.startsWith('Solved')");
+    await choose("gas_table", "0, 0, 70\n0.1, 1");
+    await P.until("document.querySelector('#chamber-modes-form > .form-message').textContent.startsWith('Each row')");
+  });
+
+  await suite.test("one engine from thrust to stability without a value entered twice", async () => {
+    const text = (id) => evaluate((id) => document.querySelector(`#${id} > .form-message`).textContent, id);
+    const solved = (id) => P.until(`document.querySelector('#${id} > .form-message').textContent.startsWith('Solved')
+      && !document.querySelector('#${id} [type=submit]').disabled`);
+    const fields = (id, ...names) => evaluate((id, names) => names.map((name) => {
+      const field = document.getElementById(id).elements.namedItem(name);
+      return [field.value, field.title];
+    }), id, names);
+    const result = (module, key) => evaluate((module, key) => Number(document.querySelector(`[data-module="${module}"] [data-key="${key}"]`)
+      .textContent.replaceAll(",", "")), module, key);
+    const near = (text, value) => assert.ok(Math.abs(Number(text) / value - 1) < 1e-5, `${text} is not ${value}`);
+    const carryOn = async (id, label, next) => {
+      await evaluate((id, label) => {
+        const button = [...document.querySelectorAll(`[data-handover-from="${id}"]`)].find((item) => item.textContent === label);
+        if (!button || button.hidden || button.disabled) throw new Error(`${label} is not offered`);
+        button.click();
+      }, id, label);
+      await P.until(`document.getElementById('${next}').offsetParent !== null`);
+      await sleep(350);
+    };
+    const edit = (id, name, value) => evaluate((id, name, value) => {
+      const field = document.getElementById(id).elements.namedItem(name);
+      field.value = value;
+      for (const type of ["input", "change"]) field.dispatchEvent(new Event(type, { bubbles: true }));
+    }, id, name, value);
+    const note = (id) => evaluate((id) => document.getElementById(`${id}-links-text`).textContent, id);
+
+    await open("thrust-chamber");
+    await solved("thrust-chamber-form");
+    await carryOn("thrust-chamber-form", "Oxidizer holes", "injector-holes-form");
+    await solved("injector-holes-form");
+    near((await fields("injector-holes-form", "mass_flow_kg_s"))[0][0], await result("thrust-chamber", "oxidizer_flow_kg_s"));
+    await carryOn("injector-holes-form", "Passage acoustics", "injector-passage-form");
+    await solved("injector-passage-form");
+    near((await fields("injector-passage-form", "passage_diameter_m"))[0][0], await result("injector-holes", "hole_diameter_m"));
+    await carryOn("injector-passage-form", "Chamber acoustics", "chamber-modes-form");
+    await solved("chamber-modes-form");
+    const [radius, passage, response] = await fields("chamber-modes-form", "chamber_radius_m", "passage_diameter_m", "response_model");
+    near(radius[0], await result("thrust-chamber", "chamber_radius_m"));
+    near(passage[0], await result("injector-holes", "hole_diameter_m"));
+    assert.deepEqual([radius[1], passage[1], response], ["From Thrust chamber", "From Passage acoustics", ["injection", "From Passage acoustics"]]);
+    assert.match(await evaluate(() => document.querySelector("#acoustics [data-key=verdict]").textContent), /decays|grows/);
+
+    // A new thrust runs through the chain; a value edited by hand stays.
+    await edit("chamber-modes-form", "contraction_ratio", "4");
+    await solved("chamber-modes-form");
+    await evaluate(() => { location.hash = "#thrust-chamber"; });
+    await edit("thrust-chamber-form", "vacuum_thrust_n", "200000");
+    await P.until(`Number(document.getElementById('chamber-modes-form').elements.namedItem('passage_diameter_m').value) > ${1.3 * Number(passage[0])}`);
+    await solved("chamber-modes-form");
+    near((await fields("chamber-modes-form", "mass_flow_kg_s"))[0][0], await result("thrust-chamber", "mass_flow_kg_s"));
+    assert.deepEqual((await fields("chamber-modes-form", "contraction_ratio"))[0], ["4", ""]);
+
+    // Gaseous oxygen has no liquid passages: their link ends, and with it what they passed on.
+    await edit("thrust-chamber-form", "oxidizer_temperature_k", "700");
+    await P.until("document.getElementById('injector-passage-form-links-text').textContent.startsWith('No longer linked')");
+    assert.equal(await note("chamber-modes-form"), "The marked values follow Thrust chamber until you edit them.");
+    await solved("thrust-chamber-form");
+    await carryOn("thrust-chamber-form", "Oxidizer gas posts", "gas-post-form");
+    await solved("gas-post-form");
+    await carryOn("gas-post-form", "Chamber acoustics", "chamber-modes-form");
+    await solved("chamber-modes-form");
+    assert.deepEqual(await fields("chamber-modes-form", "response_model", "oxidizer_state"),
+      [["gas_post", "From Gas posts"], ["gas", "From Gas posts"]]);
+
+    // What is not known is asked for: no property of another fluid stays behind.
+    await evaluate(() => { location.hash = "#thrust-chamber"; });
+    await edit("thrust-chamber-form", "propellant_pair", "LOX_RP1");
+    await P.until("document.querySelector('[data-module=thrust-chamber] [data-key=fuel_density]').textContent === '—'");
+    await solved("thrust-chamber-form");
+    await carryOn("thrust-chamber-form", "Fuel holes", "injector-holes-form");
+    await P.until("document.querySelector('#injector-holes-form > .form-message').classList.contains('error')");
+    assert.match(await text("injector-holes-form"), /^Density/);
   });
 
   await suite.test("keyboard selects and calculates only the active sub-calculator", async () => {

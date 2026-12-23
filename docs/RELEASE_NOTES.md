@@ -1,5 +1,54 @@
 # Release notes
 
+## 0.10.0 — engineering preview
+
+**Transverse modes were too fast and looked too stable.** The chamber acoustics filled the
+whole chamber with hot gas. Cold hydrogen or methane that has not burned yet lies near the
+injector, and a transverse mode collects there. `gas_profile="layered"` computes the gas along
+the chamber from the progress of combustion; `"table"` takes it from a flow simulation. For the
+LOX/H₂ firings of the DLR combustor BKD the first tangential mode is now 0 to 3 % off instead of
+13 to 16 %, for LOX with natural gas 10 % instead of 84 to 87 %. The interaction index that
+sustains it falls to about four fifths. The workbench uses layered gas by default. The HTTP route
+keeps `uniform` as its default, so earlier requests give the same numbers, and warns when a
+propellant enters as a gas.
+
+**Compared with combustors that were fired.** `scripts/firing_comparison.py` compares 19 measured
+quantities of the BKD and of the variable-length combustor CVRC of Purdue University with the
+model, misses included: the ratios of the higher tangential modes come out 3 to 5 % low, and one
+of three predicted growth rates is half the measured one. See
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
+
+**Combustion responses.** New are the response of evaporating drops, a flame transfer function
+from a table of gain and phase, posts of gas with their mean flow and entropy wave, and the
+damping of gas that burns at a fixed flame temperature. The scatter of a table gives every growth
+rate a standard error, so that a mode whose sign the table leaves open is named.
+
+**The efficiency of a nozzle contour comes from its flow.** Every contour took its divergence
+efficiency from the cone formula. That ranked an 80 % bell below the cone it replaces (97.3 %; the
+axisymmetric flow gives 99.2 %) and gave the planar characteristic contour 100 % (99.3 %, with an
+internal shock). `geometry.contour_flow` computes the flow through any contour, and
+`optimize_bell_angles` finds the wall angles with the most thrust. The thrust calculation does not
+use these efficiencies and is unchanged. See [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md).
+
+**One engine from a thrust to a stability verdict.** The view **Thrust chamber** sizes flows, throat
+and chamber. **Carry on with** hands its results to the injector elements, the chamber acoustics,
+the nozzle contour and the feed-coupled stability; linked fields follow their source until they are
+edited. New routes: `/api/v1/design/thrust-chamber` and `/api/v1/injection/gas-post`. New examples:
+`thrust_to_stability.py` and `flame_table_to_modes.py`.
+
+**Two defects of the chamber acoustics are fixed.** In a long chamber with absorbers (from about eight
+radii for 1T, five for 2T) the higher modes were computed with a rigid end in place of the nozzle, which
+changed their growth rates by about a factor of two; frequencies moved by less than 1 %. Without
+absorbers the growth rates were right, but the energy budget of injector resonances with a pattern that
+does not propagate (`-inj`) could be wrong by rounding errors that grow along the chamber.
+
+**Faster.** The first equilibrium of NTO/MMH in a session took 50 s and now takes 2 s, with the same bits
+in the result. Chambers with injector elements and absorbers are solved three to five times faster.
+
+**Changed results.** `estimated_divergence_efficiency` of `/api/v1/nozzle-contour` and the contour
+comparison are those of the flow solution. The same mode of a chamber differs between the workbench
+of 0.9 and this one because the workbench now starts with layered gas.
+
 Two packages are new. `rocket_propulsion.injection` describes injector elements:
 attached, cavitating and flipped orifices, liquids that boil in the hole, swirl
 injectors with their dynamic response, impinging jets, sprays and the acoustics of

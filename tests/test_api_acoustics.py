@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import cmath
 import json
 import math
+import random
 import unittest
 
 from rocket_propulsion.api.routes import ROUTE_METADATA, dispatch_calculation
@@ -142,6 +144,219 @@ class ChamberModes(unittest.TestCase):
                 dispatch_calculation(MODES, payload)
 
 
+def named(result: dict, name: str) -> dict:
+    return next(mode for mode in result["modes"] if mode["name"] == name)
+
+
+def codes(result: dict) -> list[str]:
+    return [warning["code"] for warning in result["warnings"]]
+
+
+class LayeredGas(unittest.TestCase):
+    """The gas between the injector and the end of the flame."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.uniform = dispatch_calculation(MODES, {"combustion_distribution": "uniform"})
+        cls.layered = dispatch_calculation(MODES, {"gas_profile": "layered"})
+
+    def test_the_cold_layer_lowers_the_transverse_modes(self) -> None:
+        for name in ("1T", "1T1L"):
+            with self.subTest(mode=name):
+                self.assertLess(named(self.layered, name)["frequency_hz"], 0.96 * named(self.uniform, name)["frequency_hz"])
+                self.assertAlmostEqual(named(self.layered, name)["uniform_gas_frequency_hz"],
+                                       named(self.uniform, name)["rigid_frequency_hz"], places=6)
+        for mode in self.layered["modes"]:
+            self.assertLess(mode["rigid_frequency_hz"], mode["uniform_gas_frequency_hz"])
+
+    def test_profile_runs_from_the_propellant_to_the_burned_gas(self) -> None:
+        self.assertIsNone(self.uniform["gas_profile"])
+        profile, chamber = self.layered["gas_profile"], self.layered["chamber"]
+        self.assertEqual((profile[0]["position_m"], profile[0]["burned_fraction"]), (0.0, 0.0))
+        self.assertAlmostEqual(profile[-1]["position_m"], 0.15, places=12)
+        self.assertEqual(profile[-1]["density_kg_m3"], chamber["density_kg_m3"])
+        methane = dispatch_calculation("/api/v1/real-fluid", {
+            "fluid": "methane", "temperature_k": 250.0, "pressure_pa": 7.0e6})["state"]
+        self.assertAlmostEqual(profile[0]["density_kg_m3"] / methane["density_kg_m3"], 1.0, places=9)
+
+    def test_warnings_follow_the_propellants(self) -> None:
+        severity = {item["code"]: item["severity"] for item in self.uniform["warnings"]}
+        self.assertEqual(severity["uniform_gas"], "warning")
+        self.assertNotIn("uniform_gas", codes(self.layered))
+        liquid = {"propellant_pair": "LOX_RP1"}
+        both = dispatch_calculation(MODES, {**liquid, "gas_profile": "layered"})
+        self.assertIn("no_unburned_gas", codes(both))
+        plain = dispatch_calculation(MODES, {**liquid, "combustion_distribution": "uniform", "combustion_planes": 20})
+        self.assertEqual({item["code"]: item["severity"] for item in plain["warnings"]}["uniform_gas"], "info")
+        for a, b in zip(both["modes"], plain["modes"], strict=True):
+            self.assertAlmostEqual(a["frequency_hz"] / b["frequency_hz"], 1.0, places=9)
+            self.assertAlmostEqual(a["growth_rate_s"] / b["growth_rate_s"], 1.0, places=7)
+
+    def test_a_table_replaces_the_model(self) -> None:
+        """Only ratios to the last row count, so a table in other units of flow gives the same chamber."""
+        rows = [[row["position_m"], row["burned_fraction"], 2.0 * row["density_kg_m3"], row["sound_speed_m_s"],
+                 300.0 * row["velocity_ratio"]] for row in self.layered["gas_profile"]]
+        table = dispatch_calculation(MODES, {"gas_profile": "table", "gas_table": rows})
+        for a, b in zip(self.layered["modes"], table["modes"], strict=True):
+            self.assertAlmostEqual(b["frequency_hz"] / a["frequency_hz"], 1.0, delta=5e-4)
+            self.assertAlmostEqual(b["growth_rate_s"] / a["growth_rate_s"], 1.0, delta=5e-3)
+        self.assertEqual(table["gas_profile"][-1]["density_kg_m3"], table["chamber"]["density_kg_m3"])
+
+    def test_a_stated_gas_equals_its_equation_of_state(self) -> None:
+        first = self.layered["gas_profile"][0]
+        stated = dispatch_calculation(MODES, {
+            "gas_profile": "layered", "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
+            "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
+        for a, b in zip(self.layered["modes"], stated["modes"], strict=True):
+            self.assertAlmostEqual(b["frequency_hz"] / a["frequency_hz"], 1.0, places=9)
+
+    def test_a_liquid_fuel_that_boils_fills_the_chamber_with_its_vapor(self) -> None:
+        fields = {"gas_profile": "layered", "maximum_tangential_order": 1}
+        vapor = dispatch_calculation(MODES, {**fields, "fuel_state": "vapor"})
+        first = vapor["gas_profile"][0]
+        gas = dispatch_calculation(MODES, {**fields, "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
+                                           "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
+        self.assertEqual(vapor["modes"], gas["modes"])
+        liquid = dispatch_calculation(MODES, {**fields, "fuel_state": "liquid"})
+        lowest = [min(mode["frequency_hz"] for mode in result["modes"] if mode["name"] == "1T") for result in (vapor, liquid)]
+        self.assertLess(lowest[0], 0.9 * lowest[1])
+        self.assertIn("vapor", next(w for w in liquid["warnings"] if w["code"] == "no_unburned_gas")["message"])
+
+    def test_absorbers_keep_the_layers(self) -> None:
+        for position in (0.005, 0.10):
+            damped = dispatch_calculation(MODES, {
+                "gas_profile": "layered", "absorber_type": "helmholtz", "absorber_position_m": position})
+            with self.subTest(position=position):
+                self.assertEqual(damped["modes_without_absorbers"], self.layered["modes"])
+                self.assertIn("combustion_moved_out_of_slot", codes(damped))
+                tangential = [mode for mode in damped["modes"] if mode["name"] in ("1T", "1T-a", "1T-b")]
+                self.assertLess(max(mode["growth_rate_s"] for mode in tangential),
+                                named(self.layered, "1T")["growth_rate_s"] - 300.0)
+        # Absorbers tuned to the mode of the layered chamber, not to that of a uniform one.
+        resonator = damped["absorber"]["absorber"]
+        speed, area = resonator["gas"]["sound_speed_m_s"], math.pi * 0.003 ** 2
+        tuned = speed / (2.0 * math.pi) * math.sqrt(area / (0.013 * resonator["cavity_volume_m3"]))
+        self.assertAlmostEqual(tuned / named(self.layered, "1T")["rigid_frequency_hz"], 1.0, places=9)
+
+    def test_fixed_flame_temperature_damps(self) -> None:
+        fixed = dispatch_calculation(MODES, {"gas_profile": "layered", "flame_temperature": "fixed"})
+        for a, b in zip(self.layered["modes"], fixed["modes"], strict=True):
+            self.assertLess(b["growth_rate_s"], a["growth_rate_s"])
+        self.assertIn("constant_burning_rate", codes(fixed))
+
+    def test_refusals(self) -> None:
+        rows = [[0.0, 0.0, 70.0, 380.0, 4.0], [0.1, 1.0, 5.0, 1270.0, 250.0]]
+        cases = (
+            ({"gas_profile": "mixed"}, "gas_profile"), ({"gas_profile": "layered", "combustion_distribution": "face"},
+                                                        "combustion_distribution"),
+            ({"gas_profile": "layered", "fuel_temperature_k": 120.0}, "fuel_temperature_k"),
+            ({"gas_profile": "layered", "fuel_state": "plasma"}, "fuel_state"),
+            ({"gas_profile": "layered", "propellant_pair": "LOX_RP1", "fuel_state": "gas"}, "fuel_state"),
+            ({"gas_profile": "layered", "fuel_state": "stated"}, "fuel_density_kg_m3"),
+            ({"gas_profile": "layered", "combustion_planes": 2}, "combustion_planes"),
+            ({"gas_profile": "table"}, "gas_table"), ({"gas_profile": "table", "gas_table": rows[:1]}, "gas_table"),
+            ({"gas_profile": "table", "gas_table": [rows[1], rows[0]]}, "gas_table"),
+            ({"gas_profile": "table", "gas_table": [rows[0], [0.5, *rows[1][1:]]]}, "gas_table"),
+            ({"gas_profile": "table", "gas_table": [rows[0], [*rows[1][:4], True]]}, "gas_table"),
+            ({"flame_temperature": "cold"}, "flame_temperature"),
+        )
+        for payload, field in cases:
+            with self.subTest(payload=payload), self.assertRaises(RocketPropulsionError) as caught:
+                dispatch_calculation(MODES, payload)
+            self.assertEqual(caught.exception.field, field)
+
+
+class Responses(unittest.TestCase):
+    """Vaporization, tables and gas posts."""
+
+    def test_vaporization_drives(self) -> None:
+        plain = dispatch_calculation(MODES, {"gas_profile": "layered"})
+        spray = dispatch_calculation(MODES, {"gas_profile": "layered", "response_model": "vaporization",
+                                             "vaporization_half_life_s": 2.0e-4})
+        self.assertGreater(named(spray, "1T")["growth_rate_s"], named(plain, "1T")["growth_rate_s"] + 100.0)
+
+    def test_a_table_of_the_time_lag_gives_its_modes(self) -> None:
+        index, lag = 0.6, 1.5e-4
+        rows = []
+        for frequency in range(1200, 6001, 200):
+            angle = 2.0 * math.pi * frequency * lag
+            real, imaginary = index * (1.0 - math.cos(angle)), index * math.sin(angle)
+            rows.append([frequency, math.hypot(real, imaginary), math.degrees(math.atan2(imaginary, real))])
+        formula = dispatch_calculation(MODES, {"response_model": "time_lag"})
+        table = dispatch_calculation(MODES, {"response_model": "table", "response_table": rows})
+        self.assertIn("table_fit", codes(table))
+        self.assertNotIn("growth_sign_open", codes(table))
+        self.assertTrue(all(mode["growth_rate_error_s"] is None for mode in formula["modes"]))
+        self.assertTrue(all(0.0 < mode["growth_rate_error_s"] < 10.0 for mode in table["modes"]))
+        for name in ("1T", "1L"):
+            with self.subTest(mode=name):
+                self.assertAlmostEqual(named(table, name)["frequency_hz"], named(formula, name)["frequency_hz"], delta=1.0)
+                self.assertAlmostEqual(named(table, name)["growth_rate_s"], named(formula, name)["growth_rate_s"], delta=5.0)
+        # Propellant that burns at the face feels the same pressure either way.
+        face = dispatch_calculation(MODES, {"response_model": "table", "response_table": rows, "response_pressure": "face"})
+        self.assertAlmostEqual(named(face, "1T")["growth_rate_s"], named(table, "1T")["growth_rate_s"], delta=1e-3)
+
+    def test_a_table_does_not_speak_for_what_it_does_not_cover(self) -> None:
+        rows = [[frequency, 0.4, -0.05 * frequency] for frequency in range(300, 3001, 100)]
+        result = dispatch_calculation(MODES, {"response_model": "table", "response_table": rows})
+        self.assertIn("outside_table", codes(result))
+        self.assertIn("fast_decay_not_sought", codes(result))
+
+    def test_scatter_of_a_table_leaves_an_error(self) -> None:
+        """Two halves of one noisy table give growth rates that differ as their errors say."""
+        source, index, lag = random.Random(1), 0.45, 1.2e-4
+        rows = []
+        for frequency in range(500, 6001, 50):
+            value = index * (1.0 - cmath.exp(-2j * math.pi * frequency * lag))
+            rows.append([frequency, abs(value) * (1.0 + source.gauss(0.0, 0.06)),
+                         math.degrees(cmath.phase(value) + source.gauss(0.0, 0.06))])
+        exact = dispatch_calculation(MODES, {"response_model": "time_lag", "interaction_index": index,
+                                             "sensitive_time_lag_s": lag})
+        for part in (rows[::2], rows[1::2]):
+            result = dispatch_calculation(MODES, {"response_model": "table", "response_table": part})
+            self.assertEqual([mode["name"] for mode in result["modes"]], [mode["name"] for mode in exact["modes"]])
+            self.assertIn("growth_sign_open", codes(result))
+            for mode, true in zip(result["modes"], exact["modes"]):
+                with self.subTest(mode=mode["name"]):
+                    self.assertGreater(mode["growth_rate_error_s"], 2.0)
+                    self.assertLess(abs(mode["growth_rate_s"] - true["growth_rate_s"]), 3.0 * mode["growth_rate_error_s"])
+
+    def test_gas_posts(self) -> None:
+        chamber = {"gas_profile": "layered", "oxidizer_state": "gas", "response_model": "gas_post",
+                   "post_diameter_m": 0.02}
+        result = dispatch_calculation(MODES, chamber)
+        post = result["gas_post"]
+        self.assertIsNone(result["passage"])
+        ratio = result["chamber"]["oxidizer_fuel_ratio"]
+        alone = dispatch_calculation("/api/v1/injection/gas-post", {
+            "post_diameter_m": 0.02, "mass_flow_kg_s": result["chamber"]["mass_flow_kg_s"] * ratio / (1.0 + ratio),
+            "total_mass_flow_kg_s": result["chamber"]["mass_flow_kg_s"]})
+        self.assertAlmostEqual(post["mach_number"], alone["mach_number"], places=12)
+        for a, b in zip(post["resonances"], alone["modes"], strict=True):
+            self.assertAlmostEqual(a["frequency_hz"] / b["frequency_hz"], 1.0, places=12)
+            self.assertAlmostEqual(a["growth_rate_s"] / b["growth_rate_s"], 1.0, places=12)
+        open_end = dispatch_calculation(MODES, {**chamber, "post_inlet": "plenum"})["gas_post"]
+        self.assertAlmostEqual(open_end["resonances"][0]["frequency_hz"] / post["resonances"][0]["frequency_hz"], 2.0, places=9)
+
+    def test_refusals(self) -> None:
+        rows = [[1000.0 * k, 0.5, 0.0] for k in range(1, 7)]
+        gas = {"response_model": "gas_post", "oxidizer_state": "gas", "post_diameter_m": 0.02}
+        cases = (
+            ({"response_model": "table"}, "response_table"), ({"response_model": "table", "response_table": rows[:3]}, "response_table"),
+            ({"response_model": "table", "response_table": rows[::-1]}, "response_table"),
+            ({"response_model": "table", "response_table": rows, "response_pressure": "wall"}, "response_pressure"),
+            ({"response_model": "vaporization", "vapor_pressure_ratio": 1.0}, "vapor_pressure_ratio"),
+            ({"response_model": "gas_post"}, "oxidizer_state"), ({**gas, "post_diameter_m": 0.002}, "post_diameter_m"),
+            ({**gas, "post_inlet": "valve"}, "post_inlet"), ({**gas, "post_propellant": "water"}, "post_propellant"),
+            ({**gas, "oxidizer_state": "stated", "oxidizer_density_kg_m3": 10.0, "oxidizer_sound_speed_m_s": 300.0},
+             "oxidizer_sound_speed_m_s"),
+        )
+        for payload, field in cases:
+            with self.subTest(payload=payload), self.assertRaises(RocketPropulsionError) as caught:
+                dispatch_calculation(MODES, payload)
+            self.assertEqual(caught.exception.field, field)
+
+
 class NeutralCurve(unittest.TestCase):
     def test_minimum_and_absorbers(self) -> None:
         bare = dispatch_calculation(NEUTRAL, {})["curves"]
@@ -151,6 +366,11 @@ class NeutralCurve(unittest.TestCase):
         both = dispatch_calculation(NEUTRAL, {"absorber_type": "helmholtz"})["curves"]
         self.assertEqual([curve["chamber"] for curve in both], ["bare", "absorbers"])
         self.assertGreater(both[1]["minimum_interaction_index"], both[0]["minimum_interaction_index"])
+
+    def test_the_uniform_model_overstates_the_margin(self) -> None:
+        uniform = dispatch_calculation(NEUTRAL, {})["curves"][0]["minimum_interaction_index"]
+        layered = dispatch_calculation(NEUTRAL, {"gas_profile": "layered"})["curves"][0]["minimum_interaction_index"]
+        self.assertLess(layered, 0.95 * uniform)
 
     def test_neutral_point_is_neutral_in_the_mode_route(self) -> None:
         curve = dispatch_calculation(NEUTRAL, {})["curves"][0]

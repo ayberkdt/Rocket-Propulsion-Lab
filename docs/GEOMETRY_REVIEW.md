@@ -101,6 +101,13 @@ boundary evidence; the [axis departure review](MOC_AXIS_DEPARTURE_REVIEW.md)
 retains a failed coupled stencil and its second-order regularity repair.
 Neither qualifies the legacy mapped field.
 
+**Follow-up, 2026-12-23.** The [flow through a contour](NOZZLE_CONTOUR_FLOW.md) is now
+computed with the axisymmetric Euler equations, for every contour family. For the
+mapped characteristic contour it finds an internal shock and 99.3 % of the ideal
+thrust at area ratio 25, where the comparison had reported 100 %. The construction
+findings above stand: the wall still belongs to a planar nozzle, and the correction
+switch still changes labels only. The workbench and the API say so.
+
 ## References
 
 Autodesk documents vertex/subclass/closure codes and insertion units:

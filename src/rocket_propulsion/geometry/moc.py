@@ -2,11 +2,16 @@
 
 The characteristic compatibility equations of steady, irrotational,
 constant-gamma supersonic flow are solved in the planar field [1]_, with the
-Prandtl-Meyer function supplying the Riemann invariants [2]_. An optional
-first-order axisymmetric area mapping preserves the requested throat and exit
-radii; it is labelled as a correction, not a full axisymmetric source-term
-MOC solution. The NASA Glenn design-tool page [3]_ is cited as design context
-only.
+Prandtl-Meyer function supplying the Riemann invariants [2]_. The planar wall
+is then mapped to the requested throat and exit radii of a round nozzle.
+
+The mapped wall is not a characteristic solution of the round nozzle. The
+flow through it, computed by :mod:`.contour_flow`, has an internal shock that
+costs about half of the total pressure near the axis at area ratios of 10 to
+60 and leaves an uneven exit Mach number. At an area ratio of 25 it gives
+0.1 % more thrust than an 80 % bell with 60 % of its length. The contour is
+kept as a study of the planar method; it is not a design to build. The NASA
+Glenn design-tool page [3]_ is cited as design context only.
 
 References
 ----------
@@ -145,8 +150,8 @@ class MocDesign:
         Wall, centreline and exit-Mach residuals.
     refined_length_change_relative : float
         Relative change in diverging length when the characteristic count is
-        doubled (capped at 80); a mesh-sensitivity indicator, not an error
-        bound.
+        doubled, or halved for counts above 40; a mesh-sensitivity indicator,
+        not an error bound.
     source, source_url : str
         Design-context reference.
 
@@ -573,15 +578,10 @@ def _build_design(
         half_angle_deg=0.5
         * (calculate_isentropic(exit_mach, gamma).prandtl_meyer_deg or 0.0),
         stations=tuple(stations),
-        model_fidelity=(
-            "planar MOC compatibility with first-order axisymmetric area mapping"
-            if axisymmetric_correction
-            else "planar minimum-length MOC with equivalent circular-area contour"
-        ),
+        model_fidelity="planar characteristic net mapped to a round nozzle; not an axisymmetric solution",
         wall_tangency_residual_deg=residuals.wall_tangency_max_deg,
         centerline_symmetry_residual_deg=residuals.centerline_symmetry_max_deg,
         convergence_delta_exit_mach=residuals.exit_mach_absolute,
-        estimated_divergence_efficiency=1.0,
         surface_area_m2=surface_area,
         source="planar characteristic compatibility; NASA MOC design context",
     )
@@ -597,7 +597,7 @@ def generate_moc_nozzle(
     characteristic_count: int = 20,
     axisymmetric_correction: bool = True,
 ) -> MocDesign:
-    """Generate a minimum-length characteristic contour and a refinement check.
+    """Generate a planar minimum-length contour, mapped to a round nozzle, and a refinement check.
 
     Parameters
     ----------
@@ -610,8 +610,9 @@ def generate_moc_nozzle(
     characteristic_count : int, default 20
         Number of expansion-fan characteristics, between 5 and 80.
     axisymmetric_correction : bool, default True
-        Label the mapped contour as axisymmetric-area-corrected
-        (``"moc-axisymmetric-corrected"``) instead of ``"moc-planar"``.
+        Label the mapped contour ``"moc-axisymmetric-corrected"`` instead of
+        ``"moc-planar"``. The geometry is the same: neither is an axisymmetric
+        characteristic solution.
 
     Returns
     -------
@@ -633,11 +634,12 @@ def generate_moc_nozzle(
     ratio [2]_. The planar minimum-length net is built with the compatibility
     relations ``theta -+ nu = const`` along ``C+``/``C-`` [1]_, [2]_ and mapped
     to the requested radii. The design is repeated with twice the
-    characteristic count (capped at 80) and the relative change in diverging
-    length is reported as a mesh-sensitivity indicator. The divergence
-    efficiency is set to one because the contour is designed for axial exit
-    flow; viscous and real-gas effects are not included. The NASA Glenn
-    design-tool page [3]_ is design context, not validation.
+    characteristic count, or half of it above 40, and the relative change in
+    diverging length is reported as a mesh-sensitivity indicator. No divergence
+    efficiency is stated: the axial exit flow of the planar design is lost in
+    the mapping, and :func:`~rocket_propulsion.geometry.contour_flow.solve_contour_flow`
+    computes what remains. The NASA Glenn design-tool page [3]_ is design
+    context, not validation.
 
     References
     ----------
@@ -673,7 +675,8 @@ def generate_moc_nozzle(
         throat_area_m2=throat_area_m2,
         area_ratio=area_ratio,
         gamma=gamma,
-        characteristic_count=min(80, characteristic_count * 2),
+        characteristic_count=(characteristic_count * 2 if characteristic_count <= 40
+                              else characteristic_count // 2),
         axisymmetric_correction=axisymmetric_correction,
     )
     relative_change = dimensional(abs(F(refined.diverging_length_m)-F(contour.diverging_length_m))

@@ -51,6 +51,7 @@ from ._checks import counting, finite_complex, nonnegative, positive
 __all__ = [
     "CombinedResponse",
     "CombustionResponse",
+    "FixedFlameTemperature",
     "InjectionCoupledResponse",
     "InjectionStream",
     "SensitiveTimeLag",
@@ -95,6 +96,34 @@ class SensitiveTimeLag:
 
 
 @dataclass(frozen=True, slots=True)
+class FixedFlameTemperature:
+    """Correction for burned gas that enters at the flame temperature: ``R = -(gamma - 1)/gamma``.
+
+    The classical theory gives new gas the temperature of the gas around it,
+    which rises and falls with the pressure. Gas that burns at constant
+    enthalpy always has the flame temperature. At high pressure it then takes
+    less volume than the classical theory assigns to it, which acts like a small
+    negative response and damps every mode. Combine it with the other parts of a
+    response by :class:`CombinedResponse`. Leaving it out is the cautious choice.
+
+    Attributes
+    ----------
+    gamma : float
+        Isentropic exponent of the burned gas, above 1.
+    """
+
+    gamma: float
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "gamma", positive(self.gamma, "gamma"))
+        if self.gamma <= 1.0:
+            raise DomainError("gamma must exceed 1.", field="gamma")
+
+    def __call__(self, s: complex) -> complex:
+        return complex(-(self.gamma - 1.0) / self.gamma)
+
+
+@dataclass(frozen=True, slots=True)
 class InjectionStream:
     """One propellant whose injected flow follows the chamber pressure.
 
@@ -113,14 +142,32 @@ class InjectionStream:
         Velocity of the propellant on its way to the stations where it burns;
         the lag at the distance ``z`` from the face is ``time_lag_s + z/velocity``.
         None means one lag for all stations.
+    gas_density_ratio : float, optional
+        Density of the propellant as it is injected over that of the burned gas.
+        A gas pushes the chamber gas aside before it burns, so its flow
+        oscillation also acts at the face, without a lag. None states that this
+        volume is negligible, as for a liquid.
+    interaction_index : float, optional
+        Relative change of the burning rate per relative change of this flow.
+        1, the default, burns what is injected. Other values describe a flame
+        limited by the other propellant or by mixing.
+    volume_admittance : callable, optional
+        ``admittance`` for the volume of a gas rather than its mass, where the two
+        differ because its temperature oscillates as well. Not used without
+        ``gas_density_ratio``.
     """
 
     admittance: Callable[[complex], complex]
     time_lag_s: float
     denominator: Callable[[complex], complex] | None = None
     axial_velocity_m_s: float | None = None
+    gas_density_ratio: float | None = None
+    interaction_index: float = 1.0
+    volume_admittance: Callable[[complex], complex] | None = None
 
     def __post_init__(self) -> None:
+        if self.volume_admittance is not None and not callable(self.volume_admittance):
+            raise DomainError("volume_admittance must be callable.", field="volume_admittance")
         if not callable(self.admittance):
             raise DomainError("admittance must be callable.", field="admittance")
         if self.denominator is not None and not callable(self.denominator):
@@ -128,6 +175,9 @@ class InjectionStream:
         object.__setattr__(self, "time_lag_s", nonnegative(self.time_lag_s, "time_lag_s"))
         if self.axial_velocity_m_s is not None:
             object.__setattr__(self, "axial_velocity_m_s", positive(self.axial_velocity_m_s, "axial_velocity_m_s"))
+        if self.gas_density_ratio is not None:
+            object.__setattr__(self, "gas_density_ratio", positive(self.gas_density_ratio, "gas_density_ratio"))
+        object.__setattr__(self, "interaction_index", nonnegative(self.interaction_index, "interaction_index"))
 
     def lag_at(self, position_m: float) -> float:
         """Time from injection to burning at ``position_m`` from the face."""
@@ -167,9 +217,14 @@ class InjectionCoupledResponse:
 
     def at_stations(self, s: complex, positions_m: Sequence[float]) -> tuple[complex, ...]:
         """Relative burning rate at each station over the relative pressure at the injector face."""
-        admittances = [stream.admittance(s) for stream in self.streams]
+        admittances = [stream.interaction_index * stream.admittance(s) for stream in self.streams]
         return tuple(-sum((value * cmath.exp(-s * stream.lag_at(position))
                            for value, stream in zip(admittances, self.streams)), 0j) for position in positions_m)
+
+    def direct_volume(self, s: complex) -> complex:
+        """Volume flow of the injected gas over that of all burned gas, per relative pressure at the face."""
+        return -sum(((stream.volume_admittance or stream.admittance)(s) / stream.gas_density_ratio
+                     for stream in self.streams if stream.gas_density_ratio is not None), 0j)
 
     def __call__(self, s: complex) -> complex:
         return self.at_stations(s, (0.0,))[0]

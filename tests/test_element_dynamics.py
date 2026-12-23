@@ -197,6 +197,15 @@ class InjectionCoupling(unittest.TestCase):
                         self.assertAlmostEqual(a.frequency_hz, b.frequency_hz, delta=0.05)
                         self.assertAlmostEqual(a.growth_rate_s, b.growth_rate_s, delta=0.05)
 
+    def test_the_budget_closes_for_patterns_that_die_out(self) -> None:
+        """Such a pattern falls by ``exp(-kappa L)`` to the nozzle, and the rounding error of a march grows as much."""
+        for planes in (1, 6):
+            for mode in self.modes(self.PASSAGE, 2e-4, planes=planes):
+                with self.subTest(planes=planes, mode=mode.name):
+                    self.assertLess(abs(mode.budget.closure), 1e-9 * mode.frequency_hz)
+                    if mode.name.endswith("-inj"):
+                        self.assertLess(abs(mode.budget.nozzle), 1e-6)
+
     def test_resonant_passage_drives_and_matched_inlet_does_not(self) -> None:
         quiet = replace(self.PASSAGE, inlet_pressure_drop_pa=matched_pressure_drop(self.PASSAGE))
         lags = [k / 12.0 / 3500.0 for k in range(12)]

@@ -97,7 +97,11 @@ class NozzleContour:
     convergence_delta_exit_mach : float or None
         Exit-Mach discrepancy reported by the generator, if any.
     estimated_divergence_efficiency : float or None
-        Divergence factor estimate, if available.
+        Divergence factor ``(1 + cos(alpha))/2`` of a cone [1]_, and 1 for a
+        contour that ends at the throat. None for every other family, because no
+        wall angle describes a bell in that formula;
+        :func:`~rocket_propulsion.geometry.contour_flow.solve_contour_flow`
+        computes the value from the flow.
     surface_area_m2 : float or None
         Wetted wall area from the sampled stations, if available.
     source : str or None
@@ -370,7 +374,9 @@ def generate_nozzle_contour(
             "analytical cosine contraction; sonic exit" if area_ratio == 1.0 else
             "analytical conical" if normalized_contour == "conical" else "preliminary Hermite"
         ),
-        estimated_divergence_efficiency=0.5 * (1.0 + cos(radians(effective_angle))),
+        estimated_divergence_efficiency=(
+            0.5 * (1.0 + cos(radians(effective_angle)))
+            if normalized_contour == "conical" or area_ratio == 1.0 else None),
         surface_area_m2=surface_area,
         source=(
             "cosine contraction ending at sonic throat; no diverging span"

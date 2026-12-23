@@ -4,6 +4,8 @@ import os
 import random
 import unittest
 from dataclasses import replace
+from fractions import Fraction
+from itertools import combinations
 from math import exp, fsum, log, sqrt
 
 from rocket_propulsion.api.routes import dispatch_calculation
@@ -15,6 +17,12 @@ from rocket_propulsion.thermochemistry import (
     EquilibriumProblem,
     LocalEquilibriumProvider,
     get_species,
+)
+from rocket_propulsion.thermochemistry.gibbs import (
+    _basis_library,
+    _feasible_vertices,
+    _integer_inverse,
+    _transformed,
 )
 
 R = UNIVERSAL_GAS_CONSTANT_J_MOL_K
@@ -148,6 +156,64 @@ class GibbsAnalyticTests(unittest.TestCase):
         self.assertAlmostEqual(nitrogen.moles / 1e-18, 1.0, places=9)
         self.assertLess(result.residuals.maximum_element_relative, 5.0e-10)
         self.assertLess(result.optimality.chemical_stationarity_rt, 1.0e-10)
+
+
+def _determinant(matrix):
+    """Expansion along the first row, in exact fractions."""
+    if not matrix:
+        return Fraction(1)
+    return sum(((-1) ** j * value * _determinant([row[:j] + row[j + 1:] for row in matrix[1:]])
+                for j, value in enumerate(matrix[0]) if value), Fraction(0))
+
+
+class GibbsBasisTests(unittest.TestCase):
+    """Bases of the element balance against determinants."""
+
+    def test_integer_inverse(self):
+        source = random.Random(8)
+        for size in (1, 2, 3, 4, 5):
+            for _ in range(60):
+                matrix = [[source.choice((0, 0, 1, 1, 2, 3, -1, 7)) for _ in range(size)] for _ in range(size)]
+                determinant, result = _determinant(matrix), _integer_inverse(matrix)
+                if determinant == 0:
+                    self.assertIsNone(result)
+                    continue
+                denominator, numerators = result
+                self.assertGreater(denominator, 0)
+                for i in range(size):
+                    for j in range(size):
+                        product = sum(matrix[i][k] * numerators[k][j] for k in range(size))
+                        self.assertEqual(product, denominator * (i == j))
+
+    def test_every_feasible_basis_is_found(self):
+        # C, H, N and O; the formula of one fuel is not a whole number.
+        columns = tuple(tuple(map(Fraction, column)) for column in (
+            (1, 0, 0, 1), (1, 0, 0, 2), (0, 2, 0, 1), (0, 2, 0, 0), (0, 0, 2, 0), (0, 0, 1, 1), (0, 0, 0, 2),
+            (1, "39/20", 0, 0), (0, 3, 1, 0), (1, 1, 1, 0)))
+        inventory = tuple(map(Fraction, ("1/3", "6/5", 1, "4/7")))
+        independent, bases = _basis_library(columns)
+        self.assertEqual(independent, (0, 1, 2, 3))
+        expected = {}
+        for indices in combinations(range(len(columns)), 4):
+            matrix = [[columns[j][i] for j in indices] for i in range(4)]
+            determinant = _determinant(matrix)
+            if determinant:
+                expected[indices] = tuple(
+                    _determinant([row[:k] + [inventory[i]] + row[k + 1:] for i, row in enumerate(matrix)]) / determinant
+                    for k in range(4))
+        self.assertEqual([basis.indices for basis in bases], list(expected))
+        vertices, support = _feasible_vertices(columns, inventory)
+        feasible = {indices: amounts for indices, amounts in expected.items() if min(amounts) >= 0}
+        self.assertEqual([vertex.basis.indices for vertex in vertices], list(feasible))
+        for vertex in vertices:
+            amounts = feasible[vertex.basis.indices]
+            self.assertEqual(vertex.amounts, tuple(map(float, amounts)))
+            for column, coordinates in zip(columns, _transformed(vertex.basis), strict=True):
+                for i in range(4):
+                    rebuilt = sum(columns[j][i] * Fraction(c) for j, c in zip(vertex.basis.indices, coordinates, strict=True))
+                    self.assertAlmostEqual(float(rebuilt), float(column[i]), places=14)
+        self.assertEqual(set(support), {i for indices, amounts in feasible.items()
+                                        for i, amount in zip(indices, amounts, strict=True) if amount})
 
 
 class GibbsClosureTests(unittest.TestCase):
