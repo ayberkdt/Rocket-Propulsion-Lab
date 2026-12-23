@@ -18,6 +18,7 @@ from urllib.request import urlopen
 
 from rocket_propulsion.api import server as server_module
 from rocket_propulsion.api.server import WEB_ROOT, RocketPropulsionHandler, resolve_web_asset
+from rocket_propulsion.thermochemistry import PROPELLANT_PAIRS
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 VENDOR = WEB_ROOT / "vendor" / "sunumatik"
@@ -148,6 +149,14 @@ class VendoredPresetTests(unittest.TestCase):
         self.assertIn("/vendor/sunumatik/page-about.mjs", seen)
         self.assertIn("/scenes/host.mjs", seen)
         self.assertIn("/vendor/sunumatik/presets/roket_lule_akis_3b/lule-akis-gpu.mjs", seen)
+
+    def test_the_thrust_chamber_offers_the_reference_mixture_of_each_pair(self) -> None:
+        form = (WEB_ROOT / "index.html").read_text(encoding="utf-8").split('id="thrust-chamber-form"')[1].split("</select>")[0]
+        offered = dict(re.findall(r'<option value="(\w+)" data-ratio="([\d.]+)"', form))
+        self.assertEqual(set(offered), {"LOX_CH4", "LOX_LH2", "LOX_RP1"})
+        for pair, ratio in offered.items():
+            with self.subTest(pair=pair):
+                self.assertEqual(float(ratio), PROPELLANT_PAIRS[pair].reference_oxidizer_fuel_ratio)
 
     def test_every_icon_used_by_the_shell_is_in_the_sprite(self) -> None:
         html = (WEB_ROOT / "index.html").read_text(encoding="utf-8")

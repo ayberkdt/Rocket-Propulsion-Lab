@@ -23,9 +23,14 @@ keystroke; `tests/test_web_scenes.py` checks it against `/api/v1/nozzle`.
   (model, assumptions, validity, references); reference labels
   are resolved through `references.json`, generated from `docs/REFERENCES.md` by
   `scripts/build_reference_index.py`.
-- `acoustics.js` handles the injector-element and chamber-acoustics views. Fields
-  with `data-when="name=value"` (or `!=`) show only for that choice of another
-  field; hidden fields are disabled and not sent.
+- `acoustics.js` handles the thrust-chamber, injector-element and
+  chamber-acoustics views. Fields with `data-when="name=value"` (or `!=`, several
+  values as `a|b`) show only for that choice of another field; fields hidden this way
+  are disabled and not sent. A `textarea` holds a table, one row per line.
+- `handover.js` carries results from one calculator to the next. `STEPS` lists what
+  each step hands on. A linked field shows the mark ↳ and names its source, follows
+  it when the source is solved again, and is released when it is edited. A value that
+  the source cannot give empties the field instead of leaving a stale number.
 - `shell.mjs` routes `#view` hashes, builds labeled keyboard-accessible tabs
   and manages focus in the mobile module menu. A calculator runs on its first
   visible visit. Field changes request a recalculation, with a typing delay in
