@@ -2,6 +2,7 @@
 
 The modules size one engine branch in steady state from stated inputs only:
 
+* :mod:`.thrust_chamber` - propellant flows, throat and chamber for a thrust;
 * :mod:`.injector_orifice` - total orifice area, holes and whole-hole drop;
 * :mod:`.chamber_geometry` - cylindrical chamber with a conical convergent
   from ``L*``, contraction ratio and half-angle;
@@ -59,6 +60,7 @@ from .tank_geometry import (
     size_spherical_tank,
     tank_volumes,
 )
+from .thrust_chamber import THRUST_CHAMBER_METADATA, ThrustChamber, size_thrust_chamber
 
 __all__ = [
     "CHAMBER_GEOMETRY_METADATA",
@@ -68,6 +70,7 @@ __all__ = [
     "LEDGER_KEYS",
     "PROPELLANT_BUDGET_METADATA",
     "TANK_GEOMETRY_METADATA",
+    "THRUST_CHAMBER_METADATA",
     "ChamberGeometry",
     "ComponentDrop",
     "FeedComponent",
@@ -81,6 +84,7 @@ __all__ = [
     "TankGeometry",
     "TankVolumes",
     "TermStatus",
+    "ThrustChamber",
     "close_feed_pressure",
     "conical_frustum_volume",
     "dome_area",
@@ -90,6 +94,7 @@ __all__ = [
     "size_cylindrical_tank",
     "size_injector_orifice",
     "size_spherical_tank",
+    "size_thrust_chamber",
     "solve_feed_line",
     "split_by_hole_count",
     "split_by_hole_diameter",
