@@ -10,8 +10,11 @@
   balance of unlike doublets.
 * :mod:`.spray`: drop-size distributions and the combustion planes that follow
   from vaporization.
-* :mod:`.element_dynamics`: acoustics of injector passages and the injection
-  admittances used by :mod:`rocket_propulsion.acoustics`.
+* :mod:`.element_dynamics`: acoustics of liquid injector passages and the
+  injection admittances used by :mod:`rocket_propulsion.acoustics`.
+* :mod:`.gas_post`: the same for posts that carry gas at high speed.
+* :mod:`.injected_state`: phase, density and sound speed of a propellant at the
+  injector.
 
 Total orifice area and hole count for a stated ``Cd`` are in
 :mod:`rocket_propulsion.design.injector_orifice`. Derivations, checks and limits
@@ -21,7 +24,9 @@ are in ``docs/INJECTOR_ELEMENTS.md``.
 from . import (
     element_dynamics,
     flashing,
+    gas_post,
     impinging,
+    injected_state,
     nitrous_oxide,
     orifice_regimes,
     spray,
@@ -31,7 +36,9 @@ from . import (
 __all__ = [
     "element_dynamics",
     "flashing",
+    "gas_post",
     "impinging",
+    "injected_state",
     "nitrous_oxide",
     "orifice_regimes",
     "spray",
