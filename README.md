@@ -2,7 +2,8 @@
 
 **A browser workbench and Python library for preliminary propulsion analysis.**
 
-Calculate combustion equilibrium, nozzle flow, heat transfer and finite burns.
+Calculate combustion equilibrium, nozzle flow, injectors, combustion stability, heat
+transfer and finite burns.
 The workbench, JSON API and Python library use the same models and report inputs
 and results in SI units.
 
@@ -77,8 +78,8 @@ The off-design pane shows the plume at the back pressure you set. Below, the sam
 
 | Area | Capabilities |
 | --- | --- |
-| **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and Rao or method-of-characteristics contours. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) |
-| **Injectors and stability** | Plain, flashing, swirl and impinging elements with their discharge regimes; chamber acoustic modes with nozzle damping, combustion response, injector coupling and absorbers. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) |
+| **Flow and nozzles** | Isentropic flow, shocks, Fanno and Rayleigh lines, variable-heat-capacity nozzle profiles, back-pressure effects, and nozzle contours with the axisymmetric flow through them and the bell angles with the most thrust. [Compressible flow](docs/COMPRESSIBLE_ADVANCED.md) · [Contour flow](docs/NOZZLE_CONTOUR_FLOW.md) |
+| **Injectors and stability** | Flows, throat and chamber for a thrust; plain, flashing, swirl and impinging elements, liquid passages and gas posts; chamber acoustic modes with the cold propellant near the injector, nozzle damping, combustion response and absorbers. [Injector elements](docs/INJECTOR_ELEMENTS.md) · [Acoustic stability](docs/ACOUSTIC_STABILITY.md) |
 | **Thermochemistry** | NASA9 species properties, gas equilibrium with six state constraints, multi-inlet combustion, optional NASA CEA, and finite-rate reactors with Cantera. [Thermochemistry guide](src/rocket_propulsion/thermochemistry/README.md) |
 | **Heat transfer and fluids** | Chamber and nozzle heat loads, regenerative and transpiration cooling, wall conduction, and real-fluid properties. [Regenerative cooling](docs/REGENERATIVE_COOLING.md) · [Real fluids](docs/REAL_FLUIDS.md) |
 | **Aerodynamics** | Airfoil and wing calculations, supersonic bodies, launch-vehicle aerodynamics, and entry heating. [Aerothermodynamics](docs/AEROTHERMODYNAMICS.md) |
@@ -108,6 +109,32 @@ and 196 observations that characterize discrepancies.
 | **Reference tables** | Compressible flow, atmospheric pressure, NASA9 heat capacity, and thermally perfect nitrogen flow. |
 | **Independent solvers** | NASA CEA and Cantera comparisons assess numerical agreement for the stated inputs and assumptions. |
 | **Laboratory measurements** | Acoustic measurements, the KIT water-loop replay, and heat-transfer observations from published firings. Each comparison applies to its reported observable and configuration. |
+
+### Combustion stability against firings
+
+The chamber acoustics are compared with two research combustors that were fired and
+oscillated: the BKD of DLR Lampoldshausen and the CVRC of Purdue University. For the BKD every
+setting is the default of the workbench. For the CVRC three numbers were set on two post
+lengths, and the other three lengths are predicted.
+
+| Fired combustor | Quantity | Measured | Computed | Difference |
+|---|---|---|---|---|
+| BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.80, 10.52, 10.69 kHz | +0, +3, +3 % |
+| BKD, LOX/natural gas | first tangential mode, two tests | 4.70, 5.00 kHz | 5.15, 5.50 kHz | +10, +10 % |
+| BKD, LOX/H₂ | frequency ratios 2T/1T, 3T/2T, 4T/3T | 1.618, 1.362, 1.249 | 1.535, 1.305, 1.217 | -5, -4, -3 % |
+| BKD, LOX/H₂ | decay rate of the first tangential mode | 2124–2287 1/s | 1816 1/s | -18 % |
+| CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s |
+| CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s |
+| CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s |
+
+With uniform hot gas instead of cold fuel near the injector, the first row is 13 to 16 % too
+high and the second 84 to 87 %. Not everything agrees: the higher tangential modes lie too close
+together, and the growth rate at 101.6 mm is half the measured one.
+[Full table, sources and limits](docs/ACOUSTIC_STABILITY.md#combustors-that-were-fired)
+
+<p align="center">
+  <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas lies 0 to 3 percent above the measured frequency with LOX and hydrogen and 10 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">
+</p>
 
 The intended use is preliminary engineering analysis. Model confidence is
 reported by observable, configuration and operating range.

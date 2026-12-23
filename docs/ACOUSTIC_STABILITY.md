@@ -9,13 +9,18 @@ longitudinal mode it also gives the amplitude at which the growth stops.
 The closed-form relations of NASA SP-194 in
 [COMBUSTION_INSTABILITY.md](COMBUSTION_INSTABILITY.md) treat the chamber as a
 rigid closed cylinder and need the damping as an input. Here the nozzle, the
-mean flow, the place where the propellant burns, the injector and the absorbers
-are part of one eigenvalue problem, and the damping is a result.
+mean flow, the place where the propellant burns, the cold propellant that has not
+burned yet, the injector and the absorbers are part of one eigenvalue problem, and
+the damping is a result. Its results are compared
+[with combustors that were fired](#combustors-that-were-fired).
 
 | Module | Content |
 |---|---|
 | `nozzle_admittance` | the choked nozzle as a boundary of longitudinal, tangential and radial modes |
+| `gas_profile` | density, sound speed and velocity of the gas while the propellant burns, from a model or from a table |
 | `combustion_response` | how the burning rate follows the pressure: sensitive time lag, injection coupling |
+| `vaporization_response` | the response of evaporating drops |
+| `transfer_function` | a response from a table of gain and phase, measured or simulated |
 | `absorbers` | impedance of Helmholtz and quarter-wave absorbers with viscous and jet losses |
 | `chamber_modes` | all modes of a chamber in a frequency window, their energy budget and neutral curves |
 | `contour_roots` | counting and locating the zeros of an analytic function |
@@ -56,8 +61,41 @@ to side below the cut-on frequency of the convergent and carries almost no
 energy out. The damping of 1T comes from accelerating the new gas, and the
 combustion needs an interaction index above 0.43 to overcome it.
 
-[`examples/injector_to_stability.py`](../examples/injector_to_stability.py)
-starts from a LOX post and ends with a verdict for the chamber.
+That chamber is full of hot gas from the injector on. Methane injected at 250 K
+that burns over the first 150 mm changes the answer:
+
+```python
+from dataclasses import replace
+
+from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flame
+from rocket_propulsion.injection.injected_state import injected_state
+
+methane = injected_state("methane", temperature_k=250.0, pressure_pa=7.0e6)
+flame = stratified_flame(burned_density_kg_m3=5.14, burned_sound_speed_m_s=1277.0, position_of=lambda b: 0.15 * b,
+                         unburned=[UnburnedGas(1.0 / 4.4, methane.density_kg_m3, methane.sound_speed_m_s)])
+layered = replace(chamber, combustion=flame.combustion, layers=flame.layers)
+mode = chamber_modes(layered, tangential_order=1, maximum_frequency_hz=3900.0)[0]
+curve = neutral_curve(layered, mode)
+print(f"{mode.name} {mode.frequency_hz:.0f} Hz  {mode.growth_rate_s:.0f} 1/s  n > {curve.minimum_interaction_index:.3f}")
+```
+
+```
+1T 3248 Hz  -723 1/s  n > 0.375
+```
+
+The mode is 13 % slower. It is damped more strongly and still easier to drive,
+because it now sits where the flames are. An absorber tuned to 3749 Hz would miss it.
+
+Three examples go further:
+
+| Example | Question |
+|---|---|
+| [`injector_to_stability.py`](../examples/injector_to_stability.py) | which length of a LOX post excites the chamber |
+| [`thrust_to_stability.py`](../examples/thrust_to_stability.py) | how to tune wall tubes when the flame length is not known |
+| [`flame_table_to_modes.py`](../examples/flame_table_to_modes.py) | which modes a flame transfer function from CFD or a rig drives |
+
+In the workbench the same chain starts at **Combustion → Thrust chamber** and goes on
+with **Carry on with**.
 
 ## Conventions
 
@@ -99,10 +137,9 @@ transverse mode is negative although energy still leaves with the mean flow.
 
 ## The chamber
 
-The chamber is a cylinder with uniform sound speed and density. The propellant
-turns into gas at *combustion planes*, each with a stated share, so the mean
-Mach number rises in steps up to its value at the nozzle entrance. Between the
-planes
+The chamber is a cylinder. The propellant turns into gas at *combustion planes*,
+each with a stated share, so the mean Mach number rises in steps up to its value at
+the nozzle entrance. Between the planes, in uniform gas,
 
 ```
 (1 - M^2) phi'' - 2 (s/c) M phi' - (s^2/c^2 + kappa^2) phi = 0
@@ -136,15 +173,88 @@ The first contains Crocco's classical result: `R = n (1 - exp(-s tau))`
 reaches `2 n` at half a period of lag, so 1L is sustained from
 `n = (gamma + 1)/(4 gamma)` on.
 
+## Cold propellant in the chamber
+
+Hydrogen or methane enters a coaxial injector as a cold, dense gas in which sound is
+slow. Until it has burned it lies beside the flames. A transverse mode collects in
+that zone: at its frequency a wave can travel along the axis in the cold gas, and dies
+out in the hot gas behind it. The frequency of the mode drops, little of it reaches the
+nozzle, and most of it is where the propellant burns.
+
+### The mean gas
+
+Let `b` be the burned share of the propellant at a station, `Y_i` the mass share of the
+gaseous propellant `i` in the total flow and `v` a specific volume. The burned gas and
+what is left of the propellant flow side by side, unmixed, at one pressure and one
+velocity. One kilogram of total flow has brought
+
+```
+mass             m = b + (1 - b) sum Y_i
+volume           V = b v_b + (1 - b) sum Y_i v_i
+compressibility  K = [b v_b^2/c_b^2 + (1 - b) sum Y_i v_i^2/c_i^2]/V
+
+density m/V,   velocity ratio V/v_b,   sound speed (V/(m K))^(1/2)
+```
+
+Liquid that has not burned is left out. A drop or a dense jet hardly follows a wave of
+some kilohertz and takes little room. A chamber fed with liquids only is therefore
+uniform in this model. A liquid that boils before it burns is not: liquid methane fills
+the space around the oxygen jets with its cold vapour.
+`injection.injected_state.vapor_state` gives that gas, and the HTTP route takes it with
+`fuel_state="vapor"`.
+
+Where the propellant burns has to be stated, and with it how much of the chamber is
+cold. The route takes half the chamber when nothing is given. `tabulated_flame` replaces
+the model by a table, for example the section means of a flow simulation.
+
+These assumptions give the strongest layering. Where hot gas mixes with the remaining
+fuel, it heats all of it at once; where a wave moves the light and the dense stream at
+different velocities, the mixture answers faster. Both bring the chamber closer to
+uniform hot gas. A real chamber lies between the two models; the
+[comparison](#combustors-that-were-fired) shows where.
+
+### Conditions at a plane
+
+The gas between two planes is uniform, with its own `rho`, `c` and `U`. Across a plane,
+with `Um = (U_1 + U_2)/2`:
+
+```
+volume: [u' + U p'/(rho c^2)]_2 - [u' + U p'/(rho c^2)]_1
+            = (U_2 - U_1) R(s) p'/p + Um p' [1/(rho_2 c_2^2) - 1/(rho_1 c_1^2)]
+axial:  (1 + M_2^2) s phi_2 - U_2 (1 - M_2^2) phi_2' - 2 U_2 u_v
+            = (rho_1/rho_2) [(1 + M_1^2) s phi_1 - U_1 (1 - M_1^2) phi_1'] - Um (1 - rho_1/rho_2) phi_1'
+u_v = (kappa^2/s)(U_2 phi_2 - a phi_1),   a = [(rho_1/rho_2)(U_1 + U_2) - (U_2 - U_1)]/2
+```
+
+`u'` contains `u_v` downstream. The planes stand for a gradual change over a distance much
+longer than `U/omega`. A wave moves the gas to and fro through that gradient, and the
+density it carries along gives the last term of the second line and `a` in place of `U_1`.
+In uniform gas both lines are those of the last section.
+
+New gas is given the temperature of the gas around it, as in the classical theory. Gas
+that burns at constant enthalpy always has the flame temperature; in this balance it acts
+like a response of `-(gamma - 1)/gamma`, about -0.16, and damps every mode.
+`FixedFlameTemperature` adds it. The default leaves it out, which is the cautious choice.
+
+The planes are placed so that burned share and specific volume advance in even steps. The
+error of a mode falls with the square of their number; 24 planes give a frequency to 0.05 %.
+
 ## How the burning rate follows the pressure
 
 `R(s)` is the relative oscillation of the burning rate over that of the
-pressure. The two mechanisms differ in *which* pressure they follow:
+pressure. The mechanisms differ in *which* pressure they follow:
 
 | Mechanism | `R(s)` | Pressure |
 |---|---|---|
 | sensitive time lag, `SensitiveTimeLag(n, tau)` | `n (1 - exp(-s tau))` | where the propellant burns |
+| evaporating drops, `VaporizationResponse(t_v, x, t_p/t_v)` | see below | where the propellant burns |
+| table, `fit_transfer_function(f, gain, phase)` | `sum_k a_k exp(-s k d)` | as the table was made |
 | injection coupling, `InjectionCoupledResponse(streams)` | `-sum_i G_i(s) exp(-s tau_i)` | at the injector face, wherever it burns |
+
+`CombinedResponse` adds mechanisms, and any function `R(s)` can be passed; a
+plain function follows the local pressure.
+
+### Injection coupling
 
 `G_i = -(p_c/m)(m_i'/p')` is the injection admittance of one propellant. An
 injector feels only the pressure at its own exit. For combustion at the face
@@ -154,8 +264,57 @@ the test case by a fifth. A stream may state the velocity at which its
 propellant moves to the flame; the travel time is then added to the lag of each
 plane.
 
-`CombinedResponse` adds mechanisms, and any function `R(s)` can be passed; a
-plain function follows the local pressure.
+A gas pushes the chamber gas aside before it burns. A stream of a gas states the
+density ratio to the burned gas, and the volume that enters at the face then follows
+the pressure at once, the rest when it burns. A stream also carries an interaction index,
+the relative change of the burning rate per relative change of its flow. At 1, the
+default, what is injected burns; other values stand for a flame that the other propellant
+or the mixing limits. [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md#gas-posts) has the element for a
+post of hot gas.
+
+### Evaporating drops
+
+Where vaporization limits the burning rate, `n` and `tau` need not be guessed. The mass
+`M` of a drop fed at a constant rate and its vapour pressure `p_v` obey, in relative
+perturbations,
+
+```
+w' = M'/2 + p'/2 + beta (p_v' - p'),   beta = x/((1 - x) ln(1/(1 - x))),   x = p_v/p
+t_v dM'/dt = -w'
+t_p dp_v'/dt = M'/2 + p'/2 - w'
+
+R(s) = (2 t_v s)/(1 + 2 t_v s) * (beta + (1 - 2 beta) t_p s)/(2 (beta + t_p s))
+```
+
+with the lifetime `t_v` and `t_p/t_v = c R_v T^2/h^2` from the heat balance of the drop.
+Slow changes give `R = 0`: what is injected burns, whatever the pressure. Fast ones give
+`1/2 - beta < 0`. In between the drop drives the oscillation, with a real part of at most
+0.4 to 0.6. The idea and the numbers are those of Heidmann and Wieber (NASA TN D-3749);
+their formula is not legible in the scanned report, so the equations were set up again
+from its statements. They hold below the critical pressure of the liquid. Oxygen at
+5 MPa and more has no surface that evaporates in this sense.
+
+### A flame from a simulation or a rig
+
+A flame computed with CFD comes as gain and phase at a number of real frequencies. The
+mode count needs a function of the complex `s`. A flame remembers the past for a finite
+time, so its response is a sum of delayed answers, `sum_k a_k exp(-s k d)`. It has no poles,
+which would upset the count. The lag can be at most half the inverse of the widest frequency
+gap in the table, because a longer one turns the phase too far from one row to the next.
+
+The weights minimize the misfit plus `lambda sum_k (a_k exp(D k d))^2`, the mean square of the
+response to a pressure that decays at the rate `D`. The table itself chooses `lambda` and `D`,
+by generalized cross-validation. Its scatter gives a standard error of the response at every
+`s`, and that one of every growth rate: `-20 ± 25 1/s` means that the table does not
+tell whether the mode grows. The error rises with the decay rate. Where it reaches a tenth of the
+largest gain the search ends, because a mode that decays faster multiplies late answers that the
+table cannot show, and the fitted function adds modes of its own there.
+
+In 240 random chambers with noisy tables of known flames, 14 to 80 rows and 1 to 6 % scatter, two
+thirds of 1083 growth rates were within one standard error of the exact value and 95 of 100
+within 2.3. With fewer than 14 rows the scatter cannot be told from the flame, and the error is
+too small. It does not contain what the scatter does not show: a wrong flame model, or the range
+outside the table. The HTTP route warns when a mode lies there.
 
 ## Absorbers
 
@@ -236,8 +395,11 @@ can be solved for it. `neutral_curve` does this around a mode and writes the
 result as the `n` and `tau` that just sustain the oscillation. SP-194
 Eq. (4.2.2-23) gives the same curve once a damping factor is supplied; here the
 chamber supplies it. For a LOX/CH4 chamber (the defaults of the HTTP route) 1T
-needs `n > 0.431`; with 24 resonators tuned to it, `n > 0.712` at an amplitude of
-5 % of the chamber pressure.
+needs `n > 0.431` in uniform hot gas and `n > 0.375` with cold methane near the
+injector. In the hydrogen chamber BKD the needed index falls to about four fifths.
+Uniform gas therefore overstates the margin of a transverse mode. With 24 resonators
+tuned to 1T, the uniform chamber needs `n > 0.712` at an amplitude of 5 % of the
+chamber pressure.
 
 ## Limit cycles
 
@@ -261,7 +423,9 @@ is not covered.
 
 Tests: `tests/test_nozzle_admittance.py`, `test_combustion_response.py`,
 `test_absorbers.py`, `test_contour_roots.py`, `test_chamber_modes.py`,
-`test_element_dynamics.py`, `test_limit_cycle.py`, `test_api_acoustics.py`.
+`test_layered_gas.py`, `test_gas_profile.py`, `test_vaporization_response.py`,
+`test_transfer_function.py`, `test_element_dynamics.py`, `test_gas_post.py`,
+`test_limit_cycle.py`, `test_firing_comparison.py`, `test_api_acoustics.py`.
 
 | Check | Result |
 |---|---|
@@ -277,16 +441,28 @@ Tests: `tests/test_nozzle_admittance.py`, `test_combustion_response.py`,
 | Slot with absorbers against a finite-volume solution in `(r, z)` | 1.5e-5 and 1.7e-4 of `abs(s)` for two slot positions |
 | Chambers without a response, with spread combustion, absorbers and two amplitudes | no mode grows |
 | A vanishing absorber (coupled orders) against the chamber without one (orders one by one), next to an injector resonance | the same five modes within 0.05 Hz and 0.05 1/s |
+| The same in a campaign of 880 random chambers with uniform or layered gas, time lags, liquid passages and gas posts | 3000 modes within 2e-5 of `abs(s)`; injector patterns closer together than 2e-4 are listed once, with multiplicity two |
+| Energy budget without absorbers, 2200 modes of random chambers | closes to 1e-13 of the frequency |
 | Modes at finite absorber amplitude against Newton's method from 56 starting points | none missed |
 | A neutral point inserted as `n` and `tau` | `alpha = 0` within 1e-5 1/s |
+| Layers of equal gas against the uniform chamber | 371 modes, 4e-14 |
+| Complete linearised Euler equations, with entropy and vorticity, for a density that falls to a quarter or to 15 % along the flame | below 0.2 % of `abs(s)` at `M = 0.1`, falling with `M^2`; driven locally and from the face |
+| Closed chamber with varying density against finite volumes | 0.05 Hz (0.2 Hz for 1L) |
+| Absorber slot in layered gas against finite volumes in `(r, z)` | 4e-4 of `abs(s)` |
+| Random chambers with layered gas, without a response and with gas posts | 1400 modes, none grows |
+| Evaporating heptane drops: largest in-phase response | 0.415; the report states 0.42 |
+| The same drop equations integrated in time | 2e-3 |
+| Table of a time lag, read back as a response, against its formula | the same modes, 1 1/s |
 | Limit cycle of two modes, closed form | 1e-8 |
 | Limit cycle of twenty equally growing modes: sawtooth with first harmonic `8 gamma alpha L/((gamma + 1) c pi)` | 2 % |
 
-### Comparison with experiments
+## Comparison with experiments
 
-**An absorber on a cylinder** (Oschwald et al. 2008; cold air, chamber 100 mm in
-radius and 40 mm long, one tube of 12.4 mm bore on the wall). Near 1T the authors
-report three resonances for a tube of 0.85 chamber radii. The model gives three:
+### An absorber on a cylinder
+
+Oschwald et al. (2008) measured in cold air, in a chamber of 100 mm radius and 40 mm
+length with one tube of 12.4 mm bore on the wall. Near 1T they report three
+resonances for a tube of 0.85 chamber radii. The model gives three:
 931, 1005 and 1067 Hz at 0.8532 R, the middle one with its pressure node at the
 tube and therefore unchanged. The other two exchange their damping at 0.850 R;
 the paper calls 0.8532 R, a quarter wave of 1T, the tuned length. That is a check
@@ -295,29 +471,109 @@ widths are not compared here.
 
 ![Two stacked charts over the tube length divided by the chamber radius, from 0.72 to 1. Top: frequencies near 1T; the upper coupled mode falls from 1200 to 1027 Hz, the lower from 978 to 827 Hz, and the mode with a pressure node at the tube stays at 1005 Hz. Bottom: decay rates of the coupled modes, which cross at 25 per second near 0.85, where a dashed line marks the quarter-wave length 0.8532 R](media/absorber-tuning.png)
 
-*Computed with `scripts/plot_acoustics_evidence.py`; the dashed line is the tuned
+*Computed with `python -m scripts.plot_acoustics_evidence`; the dashed line is the tuned
 length stated by Oschwald et al.*
 
-**The BKD chamber of DLR Lampoldshausen** (Armbruster et al. 2021; LOX/H2,
-77.6 bar, mixture ratio 5.3, bore 80 mm). The measured 1T frequency is about
-10400 Hz. With the equilibrium sound speed of the propellants the closed cylinder
-gives 12086 Hz and the full model 11928 Hz. The hot gas does not fill the chamber
-near the injector, and a uniform gas cannot show that. `sound_speed_factor` in
-the HTTP route scales the sound speed to a measured or estimated effective value:
-0.87 here. A 1T frequency computed without such a value is probably too high. The
-LOX posts of the same chamber are compared in
-[INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md#comparison-with-experiments).
+### Combustors that were fired
 
-No comparison with a measured growth or decay rate of a firing chamber has been
-made.
+`python -m scripts.firing_comparison` prints this table, and
+`tests/test_firing_comparison.py` holds it to the code. The BKD of DLR Lampoldshausen has
+42 coaxial elements and a bore of 80 mm. The CVRC of Purdue University has one element and
+an oxidizer post of variable length.
+
+- *Uniform hot gas*: the chamber full of burned gas.
+- *Layered, defaults*: the route with `gas_profile="layered"` and nothing else, so with a
+  flame half as long as the chamber. No number was chosen with a measurement in view.
+- *Calibrated*: a few numbers set to the measured values in italics; the other values of
+  the column are predictions.
+
+| Combustor | Quantity | Measured | Uniform hot gas | Layered, defaults | Calibrated |
+|---|---|---|---|---|---|
+| BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10798 (+0.0 %) | *10800 (+0.0 %)* |
+| BKD, LOX/H2 | 1T at LP4 | 10260 Hz | 11612 (+13.2 %) | 10517 (+2.5 %) | 10125 (-1.3 %) |
+| BKD, LOX/H2 | 1T at 77.6 bar | 10400 Hz | 11928 (+14.7 %) | 10687 (+2.8 %) | 10383 (-0.2 %) |
+| BKD, LOX/H2 | frequency ratio 2T/1T | 1.618 | 1.650 (+1.9 %) | 1.535 (-5.1 %) | *1.618 (+0.0 %)* |
+| BKD, LOX/H2 | frequency ratio 3T/2T | 1.362 | 1.371 (+0.6 %) | 1.305 (-4.2 %) | 1.341 (-1.5 %) |
+| BKD, LOX/H2 | frequency ratio 4T/3T | 1.249 | 1.263 (+1.1 %) | 1.217 (-2.6 %) | 1.237 (-1.0 %) |
+| BKD, LOX/H2 | growth rate of 1T near LP1 | -2124, -2287 1/s | -1100 (+1106) | -1816 (+389) | -1908 (+298) |
+| BKD, LOX/LNG | 1T in test C | 4700 Hz | 8778 (+86.8 %) | 5155 (+9.7 %) | *4700 (+0.0 %)* |
+| BKD, LOX/LNG | 1T in test A | 5000 Hz | 9196 (+83.9 %) | 5497 (+9.9 %) | 4997 (-0.1 %) |
+| CVRC, H2O2/CH4 | 1L, 190.5 mm post | 1280 Hz | – | – | 1254 (-2.0 %) |
+| CVRC, H2O2/CH4 | growth rate, 190.5 mm post | no growth | – | – | +36 (+36) |
+| CVRC, H2O2/CH4 | 1L, 165.1 mm post | 1260, 1290 Hz | – | – | *1278 (+0.2 %)* |
+| CVRC, H2O2/CH4 | growth rate, 165.1 mm post | +165, +148 1/s | – | – | *+158 (+2)* |
+| CVRC, H2O2/CH4 | 1L, 139.7 mm post | 1300, 1330 Hz | – | – | *1313 (-0.2 %)* |
+| CVRC, H2O2/CH4 | growth rate, 139.7 mm post | +270, +247 1/s | – | – | *+257 (-1)* |
+| CVRC, H2O2/CH4 | 1L, 101.6 mm post | 1370, 1410 Hz | – | – | 1408 (+1.3 %) |
+| CVRC, H2O2/CH4 | growth rate, 101.6 mm post | +318, +179 1/s | – | – | +133 (-115) |
+| CVRC, H2O2/CH4 | 1L, 95.3 mm post | 1360 Hz | – | – | 1428 (+5.0 %) |
+| CVRC, H2O2/CH4 | growth rate, 95.3 mm post | +37 1/s | – | – | +23 (-14) |
+
+![Dot chart of the first tangential mode in five firings. LOX and hydrogen at 70, 77.6 and 80 bar: measured 10.8, 10.4 and 10.3 kHz; layered gas 0, 3 and 3 percent above; uniform hot gas 16, 15 and 13 percent above. LOX and natural gas at 60 and 50 bar: measured 5.0 and 4.7 kHz; layered gas 10 percent above in both; uniform hot gas 84 and 87 percent above](media/validation-first-tangential.png)
+
+*Computed with `python -m scripts.plot_acoustics_evidence`.*
+
+**What agrees.** The cold fuel explains the frequency of 1T. With uniform gas it comes out
+13 to 16 % too high with hydrogen and 84 to 87 % with natural gas; the layered model with its
+defaults is within 3 % and 10 %. It also gives more damping: -1816 instead of -1100 1/s, where
+the firing showed about -2200.
+
+**What does not.** The ratios of the higher tangential modes are 3 to 5 % too low with the
+default flame, worse than with uniform gas. The model collects them too strongly at the
+injector. Two numbers repair this: a flame of 27 mm and a sound speed of the burned gas
+lowered to 88 %. Set on one load point and one ratio, they predict the two other load points
+within 1.5 %, the two other ratios within 1.5 % and a decay of -1908 1/s. They are effective
+numbers, not properties of the flame. In a large-eddy simulation of the same chamber (Urbano
+et al. 2016) the gas still heats up 100 mm behind the injector, and it leaves the chamber at
+91 to 97 % of the equilibrium temperature, not at the 78 % that such a sound speed would mean.
+
+**The growth rates of the CVRC** come from linear fits to the first cycles of the
+instability. Three numbers were set on two post lengths: a flame that answers the oxidizer
+flow 2.27 times as strongly, after 0.256 ms, and a burned gas of 2088 K. Of the five lengths
+the model then has the strongest growth at 139.7 mm and little growth at both ends, as
+measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/s, and at
+190.5 mm a slow growth of 36 1/s where none was seen.
+
+![Two stacked charts over the length of the oxidizer post, 90 to 195 mm. Top: the computed frequency falls from 1450 to 1250 Hz; eight measured values lie within 70 Hz of it. Bottom: the computed growth rate rises from zero at 94 mm to 277 per second at 126 mm and falls to zero near 197 mm. Measured values at 139.7 and 165.1 mm were used for the calibration; at 101.6 mm the measured 179 and 318 lie above the curve, at 95.3 mm the measured 37 lies on it, and at 190.5 mm no growth was seen where the curve shows 36](media/validation-post-length.png)
+
+*Computed with `python -m scripts.plot_acoustics_evidence`.*
+
+**What the comparison rests on.**
+
+- The measured decay rate belongs to a load point *like* LP1 (Chemnitz et al. 2017). For LP1
+  itself, whose mode is not isolated in the spectrum, the same report gives a rate ten times
+  smaller and leaves the difference open. Armbruster et al. (2020) find that at LP1 the flame
+  takes about as much energy out of 1T as it feeds in, which is why the rate can be compared
+  with a passive model.
+- The ratios of the tangential modes are means over 92 load points from 50 to 80 bar.
+- The bore of the CVRC, its throat and its post come from a later paper about the same rig
+  (Xu and Duraisamy 2018), and flows and temperatures from Garby et al. (2013);
+  the flame length of 70 mm is the one of a published quasi-one-dimensional model. Flames of
+  50 to 150 mm change the predicted rates to 123 … 180 1/s at 101.6 mm, 9 … 92 1/s at 95.3 mm
+  and 34 … 36 1/s at 190.5 mm.
+
+**Computed references.** For a load point with 113 K hydrogen, linearised Euler equations
+without a flame response give a decay of about 1480 1/s; with 80 K hydrogen they give 1995 1/s
+(Chemnitz et al. 2017). The layered model gives 1625 and 1596 1/s. The size agrees, the
+influence of the hydrogen temperature does not appear. In a large-eddy simulation of a
+seven-element LOX/methane chamber 1T lies at 8 kHz and 1L near 4 kHz. Uniform gas gives
+12.5 kHz for 1T; layered gas gives 9.1 to 8.4 kHz and 3.8 to 3.7 kHz for flames of 100 to
+135 mm in a chamber of 138 mm.
 
 ## Using the results
 
-- The frequencies and the damping without a response are the most reliable part.
-  They need the sound speed, the geometry and the place where the propellant
-  burns.
-- `R(s)` is not predicted. A design is judged by scanning the lag, or by the
-  neutral curve: a larger minimum index is a larger margin.
+- With a gaseous or boiling fuel use layered gas. Uniform gas overstates the frequency and the
+  margin of every transverse mode, and the HTTP route warns about it.
+- When a measured frequency exists, calibrate: change `combustion_length_m` and
+  `sound_speed_factor` until 1T and one ratio of tangential frequencies agree, then trust the
+  damping more than without.
+- An absorber is tuned to the frequency of the layered chamber, and tested over the range that
+  the unknown flame length leaves open. In `examples/thrust_to_stability.py` 1T lies between
+  3170 and 3640 Hz, depending on the flame, and at 4420 Hz with uniform gas. Tubes for 3400 Hz
+  do not help with the shortest flame. Tubes for 3900 Hz raise the needed interaction index in
+  the worst case from 0.49 to 0.68.
+- `R(s)` is the weakest link. Without measured or simulated data a design is judged by
+  scanning the lag, or by the neutral curve: a larger minimum index is a larger margin.
 - Combustion spread over the chamber lowers the driving of longitudinal modes
   and moves the damping. Compare `face` with a distribution before trusting a
   margin.
@@ -327,16 +583,18 @@ made.
 
 ## Limits
 
-- Linear waves in a circular cylinder of uniform gas. Sound speed and density do
-  not vary along or across the chamber.
+- Linear waves in a circular cylinder. The gas may change along the axis; each layer is a mean
+  over the section, without a hot core or a cold wall film.
+- Burned and unburned gas share one velocity and do not mix. That is the strong limit of the
+  layering (see above).
 - Terms of order `M^2` are incomplete, and the vorticity shed at the combustion
   planes is not carried on to the next plane or the nozzle. The metadata limit
   the nozzle-entrance Mach number to 0.4.
-- No entropy waves, no drag of droplets, no wall friction, no baffles, no liner
+- No entropy waves in the chamber, no drag of droplets, no wall friction, no baffles, no liner
   along the whole wall, no annular chamber.
 - At most four absorber slots, and no combustion inside a slot.
-- The burning-rate response is an input. Nothing here says which `n` and `tau` an
-  injector has.
+- The burning-rate response is an input, except for drops that evaporate below the critical
+  pressure. Nothing here says which `n` and `tau` a coaxial injector has.
 - The limit cycle covers longitudinal modes with quadratic gas dynamics only.
 
 ## References
@@ -345,8 +603,23 @@ made.
 - **NASA-CR-121129-BELL-ZINN-1973**: <https://ntrs.nasa.gov/citations/19730009080>
 - **NASA-TECH-BRIEF-B73-10233**: <https://ntrs.nasa.gov/citations/19730000233>
 - **NASA-SP-194-1972**: <https://ntrs.nasa.gov/citations/19720026079>
+- **NASA-TN-D-3749-HEIDMANN-WIEBER-1966**: <https://ntrs.nasa.gov/citations/19670003840>
 - **OSCHWALD-2008-ABSORBER**: <https://core.ac.uk/download/11136316.pdf>
 - **ARMBRUSTER-2021-BKD**: <https://core.ac.uk/download/355872142.pdf>
+- **URBANO-2016-BKD**: <https://cerfacs.fr/wp-content/uploads/2017/01/CFD_Urbano_15677.pdf>
+- **GROENING-2013-BKD**: <https://www.eucass.eu/component/docindexer/?task=download&id=4282>
+- **CHEMNITZ-2017-BKD**: <https://www.epc.ed.tum.de/fileadmin/w00cgc/aer/Forschung/SFB_SS2017/05_Chemnitz.pdf>
+- **URBANO-2013-BKD**: <https://www.epc.ed.tum.de/fileadmin/w00cgc/aer/Forschung/SFB_SS2013/12-SP2013.pdf>
+- **ARMBRUSTER-2020-BKD**: <https://elib.dlr.de/137686/1/Armbruster2020_PROCI_BKD_RI.pdf>
+- **WAXENEGGER-WILFING-2020-BKD**: <https://arxiv.org/abs/2011.14985>
+- **MARTIN-2021-BKD-LNG**: <https://elib.dlr.de/145843/1/1.b38289.pdf>
+- **YU-2011-CVRC**: <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p297.pdf>
+- **GARBY-2013-CVRC**: <https://doi.org/10.1016/j.crme.2012.10.020>
+- **XU-DURAISAMY-2018-CVRC**: <https://arxiv.org/abs/1809.08684>
+- **FREZZOTTI-2015-CVRC**: <https://core.ac.uk/download/54527228.pdf>
+- **SHARMA-2023-METHANE-LES**: <https://arxiv.org/abs/2311.15034>
+- **GOLUB-HEATH-WAHBA-1979**: <https://doi.org/10.1080/00401706.1979.10489751>
+- **WAHBA-1983-INTERVALS**: <https://pages.stat.wisc.edu/~wahba/stat860public/lect/lect13/lect13.pdf>
 - **TSIEN-1952**, **MARBLE-CANDEL-1977**, **CANTRELL-HART-1964**,
   **ZWIKKER-KOSTEN-1949**, **TIJDEMAN-1975**, **INGARD-ISING-1967**,
   **ZINN-1970**, **DELVES-LYNESS-1967**, **CULICK-1976**, **AWAD-CULICK-1986**
