@@ -10,7 +10,7 @@ from rocket_propulsion.api.routes import ROUTE_METADATA, dispatch_calculation
 from rocket_propulsion.core.errors import RocketPropulsionError
 from rocket_propulsion.injection import flashing, nitrous_oxide
 
-NAMES = ("flashing", "impinging", "passage", "plain-orifice", "swirl")
+NAMES = ("flashing", "gas-post", "impinging", "passage", "plain-orifice", "swirl")
 
 
 def call(name: str, **payload: object) -> dict:
@@ -81,8 +81,27 @@ class InjectionRoutes(unittest.TestCase):
         self.assertAlmostEqual(oxygen["fluid"]["sound_speed_m_s"], 749.0, delta=0.5)
         self.assertIsNotNone(call("passage", inlet_pressure_drop_pa=0.0)["curve"])
 
+    def test_gas_post(self) -> None:
+        response = self.responses["gas-post"]
+        sound, mach = response["fluid"]["sound_speed_m_s"], response["mach_number"]
+        self.assertAlmostEqual(response["modes"][0]["frequency_hz"], sound * (1.0 - mach ** 2) / 0.4, places=9)
+        # A choked inlet keeps the flow constant for slow changes.
+        self.assertLess(response["curve"][0]["magnitude"], 0.05 * max(point["magnitude"] for point in response["curve"]))
+        stated = call("gas-post", fluid="stated", **response["fluid"])
+        self.assertAlmostEqual(stated["velocity_m_s"], response["velocity_m_s"], places=9)
+        self.assertAlmostEqual(stated["inlet_reflection"], response["inlet_reflection"], places=9)
+        # A cold dense gas is not ideal, and stating its numbers does not say so.
+        cold = {"fluid_temperature_k": 200.0, "chamber_pressure_pa": 1e7, "mass_flow_kg_s": 2.0}
+        real = call("gas-post", fluid="methane", **cold)
+        ideal = call("gas-post", fluid="stated", **cold, **real["fluid"])
+        self.assertGreater(real["inlet_reflection"], ideal["inlet_reflection"] + 0.05)
+
     def test_refusals(self) -> None:
         cases = (
+            ("gas-post", {"fluid": "kerosene"}), ("gas-post", {"fluid_temperature_k": 95.0}),
+            ("gas-post", {"post_inlet": "open"}), ("gas-post", {"mass_flow_kg_s": 12.0}),
+            ("gas-post", {"post_diameter_m": 0.004}), ("gas-post", {"maximum_frequency_hz": 1e8}),
+            ("gas-post", {"chamber_radius_m": 0.02}), ("gas-post", {"fluid": "stated", "chamber_pressure_pa": 2e7}),
             ("plain-orifice", {"upstream_pressure_pa": 1e4}), ("plain-orifice", {"inlet_radius_m": 5e-4}),
             ("flashing", {"fluid": "water"}), ("flashing", {"upstream_pressure_pa": 7.3e6}),
             ("flashing", {"upstream_temperature_k": 300.0}), ("flashing", {"chamber_pressure_pa": 5e6}),

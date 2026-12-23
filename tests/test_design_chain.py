@@ -25,6 +25,7 @@ from rocket_propulsion.design import (
     size_cylindrical_tank,
     size_injector_orifice,
     size_spherical_tank,
+    size_thrust_chamber,
     solve_feed_line,
     split_by_hole_count,
     split_by_hole_diameter,
@@ -173,6 +174,45 @@ class ChamberGeometryTests(unittest.TestCase):
                            ("convergent_half_angle_deg", float("nan"))):
             with self.subTest(field=field, value=bad), self.assertRaises(DomainError) as raised:
                 size_cylindrical_conical_chamber(**{**good, field: bad})
+            self.assertEqual(raised.exception.field, field)
+
+
+# c* = 1600 m/s and Isp = 300 s with efficiencies 0.95 and 0.98: c* delivered 1520 m/s,
+# Isp delivered 279.3 s. F = 10 kN: mdot = 1e4 / (g0 279.3) = 3.6509 kg/s, at 5 MPa
+# At = mdot 1520 / 5e6 = 1.1099e-3 m^2; O/F = 3 splits the flow 3:1.
+THRUST_CHAMBER = {
+    "chamber_pressure_pa": 5.0e6, "oxidizer_fuel_ratio": 3.0, "characteristic_velocity_m_s": 1600.0,
+    "vacuum_specific_impulse_s": 300.0, "characteristic_velocity_efficiency": 0.95,
+    "thrust_coefficient_efficiency": 0.98, "contraction_ratio": 4.0, "characteristic_length_m": 1.0,
+    "convergent_half_angle_deg": 45.0}
+
+
+class ThrustChamberTests(unittest.TestCase):
+    def test_flows_and_throat_match_the_hand_calculation(self):
+        chamber = size_thrust_chamber(**THRUST_CHAMBER, vacuum_thrust_n=1.0e4)
+        flow = 1.0e4 / (G0 * 279.3)
+        self.assertAlmostEqual(chamber.mass_flow_kg_s, flow, places=12)
+        self.assertAlmostEqual(chamber.geometry.throat_area_m2, flow * 1520.0 / 5.0e6, places=15)
+        self.assertAlmostEqual(chamber.oxidizer_flow_kg_s, 0.75 * flow, places=12)
+        self.assertAlmostEqual(chamber.oxidizer_flow_kg_s + chamber.fuel_flow_kg_s, flow, places=12)
+        self.assertAlmostEqual(chamber.vacuum_thrust_n, 1.0e4, places=8)
+
+    def test_a_stated_mass_flow_gives_the_thrust(self):
+        chamber = size_thrust_chamber(**THRUST_CHAMBER, mass_flow_kg_s=2.0)
+        self.assertAlmostEqual(chamber.vacuum_thrust_n, 2.0 * G0 * 279.3, places=9)
+        self.assertAlmostEqual(chamber.geometry.throat_area_m2, 2.0 * 1520.0 / 5.0e6, places=15)
+
+    def test_refusals(self):
+        for changes in ({}, {"vacuum_thrust_n": 1e4, "mass_flow_kg_s": 1.0}):
+            with self.subTest(changes=changes), self.assertRaises(InputError) as raised:
+                size_thrust_chamber(**THRUST_CHAMBER, **changes)
+            self.assertEqual(raised.exception.code, "sizing_mode")
+        for field, bad in (("chamber_pressure_pa", 0.0), ("oxidizer_fuel_ratio", -1.0),
+                           ("characteristic_velocity_efficiency", 1.01), ("thrust_coefficient_efficiency", 0.0),
+                           ("characteristic_velocity_m_s", float("nan")), ("contraction_ratio", 1.0),
+                           ("characteristic_length_m", 1e-3)):
+            with self.subTest(field=field, value=bad), self.assertRaises(DomainError) as raised:
+                size_thrust_chamber(**{**THRUST_CHAMBER, field: bad}, vacuum_thrust_n=1e4)
             self.assertEqual(raised.exception.field, field)
 
 
@@ -554,9 +594,16 @@ class FeedNetworkTests(unittest.TestCase):
                                 **kwargs)
 
 
+THRUST_REQUEST = {
+    "propellant_pair": "LOX_CH4", "chamber_pressure_pa": 7.0e6, "oxidizer_fuel_ratio": 3.4, "area_ratio": 25.0,
+    "vacuum_thrust_n": 1.0e5, "characteristic_velocity_efficiency": 0.97, "thrust_coefficient_efficiency": 0.98,
+    "contraction_ratio": 3.0, "characteristic_length_m": 1.0, "convergent_half_angle_deg": 30.0,
+    "element_count": 90, "oxidizer_temperature_k": 95.0, "fuel_temperature_k": 250.0}
+
+
 class DesignRouteTests(unittest.TestCase):
     def test_every_design_route_is_registered_with_metadata(self):
-        for name in ("injector-orifice", "chamber-geometry", "tank-geometry",
+        for name in ("thrust-chamber", "injector-orifice", "chamber-geometry", "tank-geometry",
                      "propellant-budget", "feed-network"):
             with self.subTest(route=name):
                 metadata = ROUTE_METADATA[f"/api/v1/design/{name}"]
@@ -576,6 +623,55 @@ class DesignRouteTests(unittest.TestCase):
             dispatch_calculation("/api/v1/design/injector-orifice", {
                 "mass_flow_kg_s": 1.0, "density_kg_m3": 1000.0, "pressure_drop_pa": 2e5,
                 "discharge_coefficient": 0.5, "hole_count": 2.5})
+
+    def test_thrust_chamber_route(self):
+        body = dispatch_calculation("/api/v1/design/thrust-chamber", THRUST_REQUEST)
+        ideal = dispatch_calculation("/api/v1/rocket-performance", {
+            "propellant_pair": "LOX_CH4", "chamber_pressure_pa": 7.0e6, "oxidizer_fuel_ratio": 3.4,
+            "area_ratios": [25.0]})["result"]
+        chamber = body["chamber"]
+        self.assertAlmostEqual(chamber["characteristic_velocity_m_s"],
+                               0.97 * ideal["characteristic_velocity_m_s"], places=9)
+        self.assertAlmostEqual(chamber["vacuum_thrust_n"], 1.0e5, places=6)
+        oxidizer, fuel = body["propellants"]["oxidizer"], body["propellants"]["fuel"]
+        self.assertEqual((oxidizer["state"]["phase"], fuel["state"]["phase"]), ("liquid", "gas"))
+        self.assertAlmostEqual(90 * (oxidizer["element_mass_flow_kg_s"] + fuel["element_mass_flow_kg_s"]),
+                               chamber["mass_flow_kg_s"], places=9)
+        kerosene = dispatch_calculation("/api/v1/design/thrust-chamber", {
+            **THRUST_REQUEST, "propellant_pair": "LOX_RP1", "oxidizer_fuel_ratio": 2.7, "oxidizer_temperature_k": None})
+        self.assertIsNone(kerosene["propellants"]["fuel"]["fluid"])
+        self.assertIsNone(kerosene["propellants"]["oxidizer"]["state"])
+
+    def test_the_acoustic_chamber_has_the_same_gas_and_flow(self):
+        """The efficiency goes over as a factor on the sound speed.
+
+        The flows differ by 4 %: the acoustic chamber expands with a frozen exponent (2 %) and
+        neglects the square of the Mach number in the density (2 %). A stated flow closes the gap.
+        """
+        body = dispatch_calculation("/api/v1/design/thrust-chamber", THRUST_REQUEST)
+        geometry = body["chamber"]["geometry"]
+        fields = {
+            "propellant_pair": "LOX_CH4", "chamber_pressure_pa": 7.0e6, "oxidizer_fuel_ratio": 3.4,
+            "sound_speed_factor": 0.97, "contraction_ratio": 3.0, "convergent_half_angle_deg": 30.0,
+            "chamber_radius_m": geometry["chamber_radius_m"], "chamber_length_m": geometry["cylinder_length_m"]}
+        chamber = dispatch_calculation("/api/v1/acoustics/chamber-modes", fields)["chamber"]
+        self.assertAlmostEqual(chamber["sound_speed_m_s"] / body["gas"]["sound_speed_m_s"], 1.0, places=12)
+        self.assertAlmostEqual(chamber["density_kg_m3"] / body["gas"]["density_kg_m3"], 1.0, places=12)
+        flow = body["chamber"]["mass_flow_kg_s"]
+        self.assertAlmostEqual(chamber["mass_flow_kg_s"] / flow, 1.0, delta=0.05)
+        for stated, mismatch in ((flow, False), (1.5 * flow, True)):
+            result = dispatch_calculation("/api/v1/acoustics/chamber-modes", {**fields, "mass_flow_kg_s": stated})
+            self.assertEqual(result["chamber"]["mass_flow_kg_s"], stated)
+            self.assertEqual("flow_mismatch" in [warning["code"] for warning in result["warnings"]], mismatch)
+
+    def test_thrust_chamber_refusals(self):
+        for changes, field in (({"element_count": 2.5}, "element_count"), ({"element_count": 0}, "element_count"),
+                               ({"vacuum_thrust_n": None}, "vacuum_thrust_n"), ({"mass_flow_kg_s": 3.0}, "vacuum_thrust_n"),
+                               ({"propellant_pair": None}, "propellant_pair"), ({"area_ratio": 1.0}, "area_ratios"),
+                               ({"contraction_ratio": None}, "contraction_ratio")):
+            with self.subTest(changes=changes), self.assertRaises((InputError, DomainError)) as raised:
+                dispatch_calculation("/api/v1/design/thrust-chamber", {**THRUST_REQUEST, **changes})
+            self.assertEqual(raised.exception.field, field)
 
     def test_chamber_and_tank_routes(self):
         body = dispatch_calculation("/api/v1/design/chamber-geometry", {

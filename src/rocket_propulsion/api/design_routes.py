@@ -1,4 +1,4 @@
-"""HTTP routes for the steady design chain (injector, chamber, tank, budget, feed).
+"""HTTP routes for the steady design chain (thrust chamber, injector, chamber, tank, budget, feed).
 
 Handlers translate JSON to the calls of :mod:`rocket_propulsion.design`; the
 relations and their sources are documented there and in
@@ -21,13 +21,16 @@ from math import isfinite
 from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean
+from rocket_propulsion.api.combustion_dynamics_routes import _chamber_state
 from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.design import (
     CHAMBER_GEOMETRY_METADATA,
     FEED_NETWORK_METADATA,
     INJECTOR_ORIFICE_METADATA,
     PROPELLANT_BUDGET_METADATA,
     TANK_GEOMETRY_METADATA,
+    THRUST_CHAMBER_METADATA,
     FeedComponent,
     ResidualStatement,
     StatedTerm,
@@ -37,12 +40,19 @@ from rocket_propulsion.design import (
     size_cylindrical_tank,
     size_injector_orifice,
     size_spherical_tank,
+    size_thrust_chamber,
     solve_feed_line,
     split_by_hole_count,
     split_by_hole_diameter,
     tank_volumes,
 )
 from rocket_propulsion.design.feed_network import COMPONENT_FIELDS
+from rocket_propulsion.injection.injected_state import PROPELLANT_FLUIDS, injected_state
+from rocket_propulsion.thermochemistry import (
+    get_propellant_pair,
+    reactants_for_mass_ratio,
+    solve_rocket_performance,
+)
 
 
 def _number(payload: dict[str, Any], key: str) -> float:
@@ -103,6 +113,81 @@ def _term(value: Any, field: str) -> StatedTerm:
 
 def _terms(value: Any, field: str) -> list[StatedTerm]:
     return [_term(item, f"{field}[{index}]") for index, item in enumerate(_list(value, field))]
+
+
+@numeric_range_guard("chamber_pressure_pa")
+def thrust_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Flows, throat, chamber and propellant states for a vacuum thrust or a mass flow [1]_.
+
+    The ideal performance is the shifting-equilibrium solution of
+    ``/api/v1/rocket-performance``.
+
+    Parameters
+    ----------
+    payload : dict
+        propellant_pair : str
+            Preset key.
+        chamber_pressure_pa, oxidizer_fuel_ratio, area_ratio : float
+        vacuum_thrust_n, mass_flow_kg_s : float
+            Exactly one.
+        characteristic_velocity_efficiency, thrust_coefficient_efficiency : float
+        contraction_ratio, characteristic_length_m, convergent_half_angle_deg : float
+        element_count : int
+            Injector elements that share both flows equally.
+        oxidizer_temperature_k, fuel_temperature_k : float, optional
+            Propellants at the injector. Left out, or for a propellant without
+            an equation of state, its state is null.
+
+    Returns
+    -------
+    dict
+        ``chamber`` (flows and geometry), ``ideal`` performance, the combustion
+        ``gas`` with the combustion efficiency applied to its sound speed,
+        ``propellants`` and ``warnings``.
+
+    References
+    ----------
+    .. [1] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket
+           Propulsion Elements", 9th ed., Wiley, 2017.
+    """
+    pair = get_propellant_pair(_text(payload, "propellant_pair"))
+    pressure = _number(payload, "chamber_pressure_pa")
+    ratio = _number(payload, "oxidizer_fuel_ratio")
+    count = _number(payload, "element_count")
+    if not count.is_integer() or not 1 <= count <= 100000:
+        raise InputError("Field element_count must be a whole number from 1 to 100000.", field="element_count")
+    ideal = solve_rocket_performance(reactants=reactants_for_mass_ratio(pair, ratio), chamber_pressure_pa=pressure,
+                                     area_ratios=(_number(payload, "area_ratio"),))
+    combustion = _number(payload, "characteristic_velocity_efficiency")
+    chamber = size_thrust_chamber(
+        chamber_pressure_pa=pressure, oxidizer_fuel_ratio=ratio,
+        characteristic_velocity_m_s=ideal.characteristic_velocity_m_s,
+        vacuum_specific_impulse_s=ideal.exits[0].vacuum_specific_impulse_s,
+        characteristic_velocity_efficiency=combustion,
+        thrust_coefficient_efficiency=_number(payload, "thrust_coefficient_efficiency"),
+        contraction_ratio=_number(payload, "contraction_ratio"),
+        characteristic_length_m=_number(payload, "characteristic_length_m"),
+        convergent_half_angle_deg=_number(payload, "convergent_half_angle_deg"),
+        vacuum_thrust_n=_optional_number(payload, "vacuum_thrust_n"),
+        mass_flow_kg_s=_optional_number(payload, "mass_flow_kg_s"))
+    gas = _chamber_state(pair.key, pressure, ratio)
+    # c* is proportional to the sound speed at a given exponent, so a loss of c* is one of the sound speed.
+    speed = combustion * gas["sound_speed_m_s"]
+    oxidizer, fuel = PROPELLANT_FLUIDS[pair.key]
+    propellants = {}
+    for name, fluid, temperature, flow in (
+            ("oxidizer", oxidizer, _optional_number(payload, "oxidizer_temperature_k"), chamber.oxidizer_flow_kg_s),
+            ("fuel", fuel, _optional_number(payload, "fuel_temperature_k"), chamber.fuel_flow_kg_s)):
+        propellants[name] = {
+            "fluid": fluid, "mass_flow_kg_s": flow, "element_mass_flow_kg_s": flow / count,
+            "state": None if fluid is None or temperature is None else injected_state(
+                fluid, temperature_k=temperature, pressure_pa=pressure)}
+    return _clean({
+        "chamber": chamber, "ideal": {"characteristic_velocity_m_s": ideal.characteristic_velocity_m_s,
+                                      "vacuum_specific_impulse_s": ideal.exits[0].vacuum_specific_impulse_s},
+        "gas": {"temperature_k": gas["temperature_k"], "gamma": gas["gamma"], "sound_speed_m_s": speed,
+                "density_kg_m3": gas["gamma"] * pressure / speed ** 2},
+        "propellants": propellants, "warnings": list(chamber.warnings)})
 
 
 def injector_orifice_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -363,6 +448,7 @@ def feed_network_route(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 DESIGN_ROUTES = {
+    "/api/v1/design/thrust-chamber": thrust_chamber_route,
     "/api/v1/design/injector-orifice": injector_orifice_route,
     "/api/v1/design/chamber-geometry": chamber_geometry_route,
     "/api/v1/design/tank-geometry": tank_geometry_route,
@@ -371,6 +457,7 @@ DESIGN_ROUTES = {
 }
 
 DESIGN_ROUTE_METADATA = {
+    "/api/v1/design/thrust-chamber": THRUST_CHAMBER_METADATA,
     "/api/v1/design/injector-orifice": INJECTOR_ORIFICE_METADATA,
     "/api/v1/design/chamber-geometry": CHAMBER_GEOMETRY_METADATA,
     "/api/v1/design/tank-geometry": TANK_GEOMETRY_METADATA,

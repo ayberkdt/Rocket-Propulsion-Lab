@@ -1,4 +1,4 @@
-"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement and passages.
+"""HTTP routes for injector elements: orifice regimes, flashing, swirl, impingement, passages and gas posts.
 
 Handlers translate JSON to the calls of :mod:`rocket_propulsion.injection`; the
 physics, its checks and its sources are documented there and in
@@ -26,7 +26,9 @@ from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import (
     element_dynamics,
     flashing,
+    gas_post,
     impinging,
+    injected_state,
     nitrous_oxide,
     orifice_regimes,
     spray,
@@ -318,8 +320,85 @@ def passage_route(payload: dict[str, Any]) -> dict[str, Any]:
         "matched_pressure_drop_pa": matched.inlet_pressure_drop_pa, "modes": modes, "curve": curve})
 
 
+@numeric_range_guard("post_length_m")
+def gas_post_route(payload: dict[str, Any]) -> dict[str, Any]:
+    """Resonances and injection admittance of gas posts [1]_.
+
+    Parameters
+    ----------
+    payload : dict
+        fluid : str, default "oxygen"
+            A fluid of :data:`rocket_propulsion.injection.injected_state.INJECTED_FLUIDS`,
+            or ``stated`` for the two values below.
+        fluid_temperature_k : float, default 700
+        density_kg_m3, sound_speed_m_s : float, default 40, 500
+            For ``stated``.
+        post_count : int, default 19
+        post_length_m, post_diameter_m : float, default 0.10, 0.012
+        post_inlet : {"choked", "plenum"}, default "choked"
+        post_inlet_loss : float, default 0
+            Velocity heads lost at a plenum inlet.
+        mass_flow_kg_s, total_mass_flow_kg_s : float, default 8, 10
+            Flow of the posts and of all propellant.
+        chamber_pressure_pa, chamber_radius_m : float, default 7e6, 0.10
+        maximum_frequency_hz : float, default 2.6 times the half-wave frequency
+
+    Returns
+    -------
+    dict
+        ``fluid``, velocity and Mach number in the posts, inlet reflection,
+        ``modes`` and the curve of ``|G|`` and its phase.
+
+    References
+    ----------
+    .. [1] NASA-SP-194-1972. NASA SP-194, 1972, Sect. 5.4.1,
+           https://ntrs.nasa.gov/citations/19720026079
+    """
+    pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
+    density = _positive(payload, "density_kg_m3", 40.0)
+    speed = _positive(payload, "sound_speed_m_s", 500.0)
+    temperature = _positive(payload, "fluid_temperature_k", 700.0)
+    name, gruneisen = _text(payload, "fluid", "oxygen"), None
+    if name != "stated":
+        state = injected_state.injected_state(name, temperature_k=temperature, pressure_pa=pressure)
+        if state.phase == "liquid":
+            raise InputError("This fluid is liquid at the injector; use the liquid passage.", field="fluid_temperature_k")
+        density, speed, gruneisen = state.density_kg_m3, state.sound_speed_m_s, state.gruneisen
+    elif density * speed ** 2 <= pressure:
+        raise InputError("The stated density and sound speed are too low for a gas at the chamber pressure: "
+                         "rho c^2/p must exceed 1.", field="sound_speed_m_s")
+    total = _positive(payload, "total_mass_flow_kg_s", 10.0)
+    flow = _positive(payload, "mass_flow_kg_s", 8.0)
+    if flow > total:
+        raise InputError("mass_flow_kg_s cannot exceed total_mass_flow_kg_s.", field="mass_flow_kg_s")
+    inlet = _text(payload, "post_inlet", "choked")
+    if inlet not in ("choked", "plenum"):
+        raise InputError("post_inlet must be choked or plenum.", field="post_inlet")
+    post = gas_post.GasPost(
+        _integer(payload, "post_count", 19, 1, 100000), _positive(payload, "post_length_m", 0.10),
+        0.25 * pi * _positive(payload, "post_diameter_m", 0.012) ** 2, density, speed, density * speed ** 2 / pressure,
+        flow, "choked" if inlet == "choked" else "plenum", _number(payload, "post_inlet_loss", 0.0), gruneisen)
+    # The density of the burned gas only enters the volume of the stream, which is not shown here.
+    stream = gas_post.gas_post_stream(
+        post, flow_share=flow / total, chamber_area_m2=pi * _positive(payload, "chamber_radius_m", 0.10) ** 2,
+        burned_density_kg_m3=density, time_lag_s=0.0)
+    half_wave = 0.5 * speed * (1.0 - post.mach_number ** 2) / post.length_m
+    top = _positive(payload, "maximum_frequency_hz", 2.6 * half_wave)
+    if top > 100.0 * half_wave:
+        raise InputError("maximum_frequency_hz is too high for this post.", field="maximum_frequency_hz")
+    curve = []
+    for frequency in _linspace(0.002 * top, top, 400):
+        value = stream.admittance(2j * pi * frequency)
+        curve.append({"frequency_hz": frequency, "magnitude": abs(value), "phase_deg": degrees(cmath.phase(value))})
+    return _clean({
+        "fluid": {"density_kg_m3": density, "sound_speed_m_s": speed}, "velocity_m_s": post.velocity_m_s,
+        "mach_number": post.mach_number, "inlet_reflection": post.inlet_reflection,
+        "modes": list(gas_post.gas_post_modes(post, 4)), "curve": curve})
+
+
 INJECTION_ROUTES = {
     "/api/v1/injection/flashing": flashing_route,
+    "/api/v1/injection/gas-post": gas_post_route,
     "/api/v1/injection/impinging": impinging_route,
     "/api/v1/injection/passage": passage_route,
     "/api/v1/injection/plain-orifice": plain_orifice_route,
@@ -328,6 +407,7 @@ INJECTION_ROUTES = {
 
 INJECTION_ROUTE_METADATA: dict[str, ModelMetadata] = {
     "/api/v1/injection/flashing": flashing.FLASHING_METADATA,
+    "/api/v1/injection/gas-post": gas_post.GAS_POST_METADATA,
     "/api/v1/injection/impinging": impinging.IMPINGING_METADATA,
     "/api/v1/injection/passage": element_dynamics.ELEMENT_DYNAMICS_METADATA,
     "/api/v1/injection/plain-orifice": orifice_regimes.PLAIN_ORIFICE_METADATA,

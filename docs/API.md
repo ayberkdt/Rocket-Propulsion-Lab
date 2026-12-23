@@ -735,7 +735,7 @@ Details: [TRANSPIRATION_COOLING.md](TRANSPIRATION_COOLING.md),
 
 ### Injector elements and chamber acoustics
 
-Nine routes in `api/injection_routes.py` and `api/acoustics_routes.py`. `{}`
+Ten routes in `api/injection_routes.py` and `api/acoustics_routes.py`. `{}`
 returns a worked case for each. Unknown options, inconsistent geometry and
 unresolved mode counts are refused with a code.
 
@@ -746,7 +746,8 @@ unresolved mode counts are refused with a code.
 | `/api/v1/injection/swirl` | `mass_flow_kg_s` (0.1), `pressure_drop_pa` (1e6), `density_kg_m3`, `viscosity_pa_s` (LOX), `spray_half_angle_deg` (40), channel and length ratios, `transit_spread` (0.1, an assumption) | Geometry, steady flow, dynamic response over frequency |
 | `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
 | `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
-| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `response_model` (`constant`, `time_lag`, `injection`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; least stable mode |
+| `/api/v1/injection/gas-post` | `fluid` (oxygen, or `stated`), `fluid_temperature_k` (700), `post_count` (19), `post_length_m` (0.10), `post_diameter_m` (0.012), `post_inlet` (`choked`, `plenum`), flows (8 of 10 kg/s), `chamber_radius_m` (0.10) | Mach number, resonances, admittance over frequency |
+| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
 | `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
 | `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
 | `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
@@ -755,8 +756,19 @@ All fields, with units and defaults, are in the docstrings of the two route
 modules. Models, checks and limits: [INJECTOR_ELEMENTS.md](INJECTOR_ELEMENTS.md)
 and [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md).
 
+`gas_profile` is `uniform` unless stated, which keeps the answers of earlier versions. When a
+propellant enters as a gas the response then carries the warning `uniform_gas`: transverse
+modes come out too high in frequency and too stable. Two inputs are tables:
+
+- `gas_table`: rows `[position_m, burned_fraction, density_kg_m3, sound_speed_m_s, velocity_m_s]`
+  from the injector face to the end of combustion. Only ratios to the last row count.
+- `response_table`: rows `[frequency_hz, gain, phase_deg]` of a flame transfer function; a delay
+  has a negative phase. Every mode then carries `growth_rate_error_s`, the standard error that the
+  scatter of the rows leaves. `table_accepted_error` (0.1) is the error of the fitted response that
+  is accepted, over the largest gain; modes that decay so fast that it would be larger are not sought.
+
 ```powershell
-$body = @{ combustion_distribution = "vaporization"; absorber_type = "helmholtz" } | ConvertTo-Json
+$body = @{ gas_profile = "layered"; absorber_type = "helmholtz" } | ConvertTo-Json
 $reply = Invoke-RestMethod -Method Post -ContentType "application/json" -Body $body `
   -Uri http://127.0.0.1:8765/api/v1/acoustics/chamber-modes
 $reply.data.modes | Format-Table name, frequency_hz, growth_rate_s
@@ -819,6 +831,18 @@ coordinate-rounding-adjusted equation residuals and never claim full nozzle
 or physical qualification. This kernel is not connected to the current HTTP
 MOC nozzle generator; its construction findings remain open. See the
 [unit-process review](MOC_UNIT_PROCESS_REVIEW.md).
+
+## Flow through a nozzle contour
+
+`POST /api/v1/nozzle-contour` returns `exit_flow`, the inviscid axisymmetric flow
+through the contour: its vacuum specific impulse over that of one-dimensional flow
+(`divergence_efficiency`), the exit Mach number on the axis and at the wall, the mean
+exit angle, the exit profile and the total pressure lost in shocks.
+`estimated_divergence_efficiency` repeats the efficiency. If the flow behind an internal
+shock becomes subsonic, both are null and `exit_flow_note` says why. With
+`contour="rao"` and `optimize_angles="true"` the two wall angles are those with the
+most thrust for the length, returned as `throat_angle_deg` and `exit_angle_deg`.
+Model and checks: [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md).
 
 ## Sampled geometry exports (contour model metadata 2.1)
 
@@ -916,12 +940,20 @@ shared thermodynamic temperature range is 300–3000 K.
 
 ## Steady design chain
 
-Five routes size one engine branch in steady state (model metadata version 1.0;
+Six routes size one engine branch in steady state (model metadata version 1.0;
 equations, refusal codes and limits in `DESIGN_CHAIN.md`). All inputs are SI.
 No field has a default: a missing required field is an `InputError` naming it,
-and an out-of-domain value is refused, never clamped. The injector and chamber
-responses also carry a top-level `warnings` list.
+and an out-of-domain value is refused, never clamped. The thrust-chamber, injector
+and chamber responses also carry a top-level `warnings` list.
 
+- `POST /api/v1/design/thrust-chamber`: `propellant_pair`, `chamber_pressure_pa`,
+  `oxidizer_fuel_ratio`, `area_ratio`, exactly one of `vacuum_thrust_n` or
+  `mass_flow_kg_s`, `characteristic_velocity_efficiency`,
+  `thrust_coefficient_efficiency`, `contraction_ratio`, `characteristic_length_m`,
+  `convergent_half_angle_deg`, `element_count` (whole number); optional
+  `oxidizer_temperature_k` and `fuel_temperature_k`. Returns `chamber` (flows and
+  geometry), `ideal` performance, the combustion `gas` and the `propellants` at the
+  injector, whose `state` is null without a temperature or an equation of state.
 - `POST /api/v1/design/injector-orifice`: `mass_flow_kg_s`, `density_kg_m3`,
   `pressure_drop_pa`, `discharge_coefficient` (0 < Cd <= 1); optionally one of
   `hole_count` (whole number) or `hole_diameter_m`. Returns `sizing` and
