@@ -68,6 +68,7 @@ References
 from __future__ import annotations
 
 import cmath
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -557,8 +558,11 @@ class _Family:
     """Dispersion relation of one azimuthal order, or of one transverse mode without absorbers."""
 
     def __init__(self, chamber: AcousticChamber, tangential_order: int, radial_indices: Sequence[int],
-                 alias_limit: float) -> None:
+                 highest: float = 0.0) -> None:
+        """``highest`` is the largest angular frequency at which a chamber with absorbers is evaluated."""
         self.chamber = chamber
+        self.highest = highest
+        self.reaching: dict[float, bool] = {}
         self.order = tangential_order
         self.velocities = [0.0] * len(chamber.absorbers)
         self.evaluations = 0
@@ -566,7 +570,8 @@ class _Family:
         self.potentials: dict[tuple[complex, float], tuple[complex, complex]] = {}
         eigenvalues = [(tangential_order, index) for index in radial_indices]
         if chamber.absorbers:
-            eigenvalues += self._alias_orders(tangential_order, alias_limit)
+            eigenvalues += self._alias_orders(
+                tangential_order, 1.3 * highest * chamber.radius_m / chamber.lowest_sound_speed_m_s)
         self.azimuthal_orders = tuple(sorted({azimuthal for azimuthal, _ in eigenvalues}))
         self.modes: list[tuple[float, float, float]] = []
         for azimuthal, index in eigenvalues:
@@ -578,8 +583,15 @@ class _Family:
         self.face_gas, self.end = gases[0], gases[-1]
         self.planes = [_Plane(plane.position_m, before, after)
                        for plane, before, after in zip(chamber.combustion, gases, gases[1:])]
+        self.stations = [plane.position for plane in self.planes]
+        #: Combustion planes at the injector face itself, 0 or 1.
+        self.at_face = int(bool(self.stations) and self.stations[0] == 0.0)
         self.pressure = chamber.mean_pressure_pa
         self.quiet = _Drive(0j, (0j,) * len(self.planes))
+        #: What the last ``s`` and response gave at the planes; many stations are asked for one of them.
+        self.marched: tuple[complex, _Drive] = 0j, self.quiet
+        self.states: dict[tuple[bool, float], list[_State]] = {}
+        self.rows: dict[tuple[float, int], tuple[_Rows, _Rows]] = {}
         self.near_field = [
             _near_field(tangential_order, len(radial_indices), chamber.radius_m, ring.slot_width_m,
                         ring.axial_position_m - 0.5 * ring.slot_width_m)
@@ -617,9 +629,36 @@ class _Family:
 
     # -- nozzle -------------------------------------------------------------
 
-    def feels_nozzle(self, kappa: float) -> bool:
-        """False for an order that decays by more than ``exp(-15)`` between the last slot and the nozzle."""
-        return kappa * (self.chamber.length_m - self.last_slot) < 15.0
+    def feels_nozzle(self, s: complex, kappa: float) -> bool:
+        """False where the waves of an order die out by more than ``exp(-15)`` between the last slot and the nozzle.
+
+        Above its cut-on frequency an order travels without loss, whatever its wave number. With
+        absorbers the answer belongs to the whole window and is that at its highest frequency:
+        a dispersion function that changed its form inside the window could not be counted.
+        """
+        if kappa * (self.chamber.length_m - self.last_slot) < 15.0:
+            return True
+        if not self.chamber.absorbers:
+            return self._decay(s, kappa) < 15.0
+        if kappa not in self.reaching:
+            self.reaching[kappa] = self._decay(1.05j * self.highest, kappa) < 15.0
+        return self.reaching[kappa]
+
+    def _decay(self, s: complex, kappa: float) -> float:
+        """Exponent by which the waves of an order die out between the last slot and the nozzle."""
+        end, gas, decay = self.chamber.length_m, self.end, 0.0
+        for plane, previous, _ in reversed(self.planes):
+            if plane <= self.last_slot:
+                break
+            decay += self.fading(gas, s, kappa) * (end - plane)
+            end, gas = plane, previous
+        return decay + self.fading(gas, s, kappa) * (end - self.last_slot)
+
+    @staticmethod
+    def fading(gas: _Gas, s: complex, kappa: float) -> float:
+        """Rate at which the slower-fading of the two waves of an order dies out along the axis."""
+        wave, beta = s / gas.speed, 1.0 - gas.mach * gas.mach
+        return max(0.0, (cmath.sqrt(wave * wave + beta * kappa * kappa).real - abs(wave.real) * gas.mach) / beta)
 
     def nozzle_potential(self, nozzle: SupercriticalNozzle, s: complex, eigenvalue: float) -> tuple[complex, complex]:
         """``(phi, phi')`` at the nozzle entrance; remembered, because a mode shape needs it at many stations."""
@@ -708,6 +747,19 @@ class _Family:
                      complex(-ratio * u1 * beta_1 - 0.5 * (u1 + u2) * (1.0 - ratio))))
         return (after[0], after[1], 1.0 + 0j, 0j), (before[0], before[1], 1.0 + 0j, 0j)
 
+    def _recall(self, s: complex, drive: _Drive) -> None:
+        """Forget the planes of another ``s`` or response."""
+        if self.marched[0] != s or self.marched[1] != drive:
+            self.marched, self.states, self.rows = (s, drive), {}, {}
+
+    def plane_rows(self, index: int, s: complex, kappa: float, drive: _Drive) -> tuple[_Rows, _Rows]:
+        """:meth:`_plane_rows`, remembered."""
+        self._recall(s, drive)
+        key = kappa, index
+        if key not in self.rows:
+            self.rows[key] = self._plane_rows(index, s, kappa, drive)
+        return self.rows[key]
+
     def _gain(self, index: int, response: complex) -> complex:
         """Volume source of a plane per ``p'/p``: the volume created there times the response."""
         plane = self.planes[index]
@@ -720,7 +772,7 @@ class _Family:
         ``face`` is ``p'/p`` at the injector face, which the injection-coupled
         part of the source follows.
         """
-        after, before = self._plane_rows(index, s, kappa, drive)
+        after, before = self.plane_rows(index, s, kappa, drive)
         source, target = (before, after) if downstream else (after, before)
         phi, slope = state
         supply = self._gain(index, drive.face[index]) * face
@@ -760,22 +812,25 @@ class _Family:
 
         At a combustion plane the downstream side is returned unless ``upstream`` is set.
         """
-        state = self.front(s, kappa, drive)
-        if z == 0.0 and upstream and self.planes and self.planes[0].position == 0.0:
-            after, before = self._plane_rows(0, s, kappa, drive)
-            return (after[2] * state[0] + after[3] * state[1]) / before[2], 0j
-        face = self.face_pressure(s, kappa) if any(drive.face) else 0j
-        position, gas = 0.0, self.gas_at(0.0)
-        for index, (plane, _, following) in enumerate(self.planes):
-            if plane == 0.0:
-                continue
-            if plane > z or (upstream and plane == z):
-                break
-            state = self.advance(state, gas, s, kappa, plane - position)
-            position = plane
-            state = self.cross(state, index, s, kappa, drive, face * exp(-kappa * plane))
-            gas = following
-        return self.advance(state, gas, s, kappa, z - position) if z > position else state
+        self._recall(s, drive)
+        states = self.states.setdefault((True, kappa), [])
+        if not states:
+            states.append(self.front(s, kappa, drive))
+        if z == 0.0 and upstream and self.at_face:
+            after, before = self.plane_rows(0, s, kappa, drive)
+            return (after[2] * states[0][0] + after[3] * states[0][1]) / before[2], 0j
+        # states[k] lies downstream of k planes, not counting one at the face.
+        crossed = max(0, (bisect_left if upstream else bisect_right)(self.stations, z) - self.at_face)
+        if len(states) <= crossed:
+            face = self.face_pressure(s, kappa) if any(drive.face) else 0j
+            for index in range(self.at_face + len(states) - 1, self.at_face + crossed):
+                plane, before_plane, _ = self.planes[index]
+                position = self.stations[index - 1] if index else 0.0
+                state = self.advance(states[-1], before_plane, s, kappa, plane - position)
+                states.append(self.cross(state, index, s, kappa, drive, face * exp(-kappa * plane)))
+        last = self.at_face + crossed - 1
+        position, gas = (self.stations[last], self.planes[last].after) if last >= 0 else (0.0, self.face_gas)
+        return self.advance(states[crossed], gas, s, kappa, z - position) if z > position else states[crossed]
 
     def right(self, z: float, s: complex, kappa: float, eigenvalue: float, drive: _Drive, *,
               upstream: bool = False) -> _State:
@@ -784,23 +839,23 @@ class _Family:
         The response to the face pressure is left out: it is a source, not a property of the
         flow downstream of ``z``.
         """
-        chamber = self.chamber
-        nozzle = chamber.nozzle_flow
-        state: _State = (1.0 + 0j, 0j)
-        # Where the end condition is not felt, a rigid end replaces it.
-        if nozzle is not None and self.feels_nozzle(kappa):
-            state = self.nozzle_potential(nozzle, s, eigenvalue)
-        position = chamber.length_m
-        gas = self.end
-        for index in range(len(self.planes) - 1, -1, -1):
-            plane, previous, _ = self.planes[index]
-            if plane < z or (plane == z and not upstream):
-                break
-            state = self.advance(state, gas, s, kappa, plane - position)
-            position = plane
-            state = self.cross(state, index, s, kappa, drive, downstream=False)
-            gas = previous
-        return self.advance(state, gas, s, kappa, z - position)
+        self._recall(s, drive)
+        states = self.states.setdefault((False, kappa), [])
+        nozzle, end = self.chamber.nozzle_flow, len(self.planes)
+        if not states:
+            # Where the end condition is not felt, a rigid end replaces it.
+            states.append(self.nozzle_potential(nozzle, s, eigenvalue)
+                          if nozzle is not None and self.feels_nozzle(s, kappa) else (1.0 + 0j, 0j))
+        # states[k] lies upstream of the last k planes.
+        crossed = end - (bisect_left if upstream else bisect_right)(self.stations, z)
+        for index in range(end - len(states), end - crossed - 1, -1):
+            plane, _, behind = self.planes[index]
+            position = self.stations[index + 1] if index + 1 < end else self.chamber.length_m
+            state = self.advance(states[-1], behind, s, kappa, plane - position)
+            states.append(self.cross(state, index, s, kappa, drive, downstream=False))
+        position, gas = ((self.stations[end - crossed], self.planes[end - crossed].before) if crossed
+                         else (self.chamber.length_m, self.end))
+        return self.advance(states[crossed], gas, s, kappa, z - position)
 
     # -- dispersion function --------------------------------------------------
 
@@ -849,12 +904,38 @@ class _Family:
     def shape(self, s: complex, drive: _Drive) -> tuple[list[complex], list[list[_Source]]]:
         """Aperture velocities of the slots at a mode, and the point sources of every transverse order."""
         if not self.chamber.absorbers:
-            return [], [[]]
+            return [], [self._bare_shape(s, drive)]
         velocities = _null_vector(self._slot_matrix(s, drive)[0])
         return velocities, [
             _Order(self, s, eigenvalue, kappa, drive).sources(
                 [-coupling * velocity * weight for coupling, velocity in zip(self.couplings, velocities)])
             for eigenvalue, kappa, weight in self.modes]
+
+    def _bare_shape(self, s: complex, drive: _Drive) -> list[_Source]:
+        """Mode shape without absorbers, in the same form.
+
+        At a mode the solutions that satisfy the conditions at the two ends are one. Where waves
+        die out along the axis, the rounding error of a march grows as fast as the mode falls:
+        the solution from the injector is good near the injector only, and the other one near
+        the nozzle. They are joined where they agree best. Flames that follow the pressure at
+        the injector face are sources instead.
+        """
+        eigenvalue, kappa, _ = self.modes[0]
+        flames = _Order(self, s, eigenvalue, kappa, drive).flames if any(drive.face) else []
+        if flames:
+            return [(z, gain * to_left, gain * to_right) for z, gain, to_left, to_right in flames]
+        unit = abs(s) / self.end.speed + kappa
+        best, joint = 2.0, (0.0, 1.0 + 0j, 1.0 + 0j)
+        for z in sorted({0.0, self.chamber.length_m, *(plane.position for plane in self.planes)}):
+            a, b = self.left(z, s, kappa, drive), self.right(z, s, kappa, eigenvalue, drive)
+            size_a, size_b = (sqrt(unit * unit * abs(state[0]) ** 2 + abs(state[1]) ** 2) for state in (a, b))
+            if size_a == 0.0 or size_b == 0.0:
+                continue
+            apart = unit * abs(a[0] * b[1] - a[1] * b[0]) / size_a / size_b
+            if apart < best:
+                ratio = (unit * unit * b[0].conjugate() * a[0] + b[1].conjugate() * a[1]) / size_b / size_a
+                best, joint = apart, (z, 1.0 / size_a + 0j, ratio / size_b)
+        return [joint]
 
     def potential(self, z: float, s: complex, drive: _Drive, order: tuple[float, float, float],
                   sources: Sequence[_Source], *, upstream: bool = False) -> _State:
@@ -864,10 +945,6 @@ class _Family:
         ``upstream`` is set.
         """
         eigenvalue, kappa, _ = order
-        if not self.chamber.absorbers:
-            phi, slope = self.left(z, s, kappa, drive, upstream=upstream)
-            growth = exp(kappa * z)  # undo the factor carried by the march
-            return phi * growth, slope * growth
         at_left = at_right = 0j
         for position, amplitude_left, amplitude_right in sources:
             fade = exp(-kappa * abs(z - position))
@@ -876,11 +953,12 @@ class _Family:
             else:
                 at_right += amplitude_right * fade
         phi = slope = 0j
+        local = self.without_injection(drive)
         if at_left != 0j:
-            state = self.left(z, s, kappa, self.without_injection(drive), upstream=upstream)
+            state = self.left(z, s, kappa, local, upstream=upstream)
             phi, slope = at_left * state[0], at_left * state[1]
         if at_right != 0j:
-            state = self.right(z, s, kappa, eigenvalue, drive, upstream=upstream)
+            state = self.right(z, s, kappa, eigenvalue, local, upstream=upstream)
             phi, slope = phi + at_right * state[0], slope + at_right * state[1]
         return phi, slope
 
@@ -1002,7 +1080,7 @@ class _Order:
             gain, z = family._gain(index, drive.face[index]), plane.position
             if z == 0.0 or gain == 0j:
                 continue
-            after, _ = family._plane_rows(index, s, kappa, local)
+            after, _ = family.plane_rows(index, s, kappa, local)
             a, b = family.left(z, s, kappa, local), family.right(z, s, kappa, eigenvalue, local)
             # B_2^-1 (1, 0): what a unit volume source at the plane adds to the downstream state.
             determinant = after[0] * after[3] - after[1] * after[2]
@@ -1026,7 +1104,7 @@ class _Order:
         for index, (position, one, _) in enumerate(family.planes):
             if position > self.slots[0]:
                 # ``right`` was divided by this determinant when it crossed the plane.
-                _, before = family._plane_rows(index, s, kappa, self.local)
+                _, before = family.plane_rows(index, s, kappa, self.local)
                 scale = -(1.0 - one.mach * one.mach) * (s if family.chamber.gas_injection == "normal" else 1.0)
                 factor *= (before[0] * before[3] - before[1] * before[2]) / scale
         return factor
@@ -1432,8 +1510,7 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     if chamber.absorbers:
         cut_on = transverse_eigenvalue(order, 1) * c / (2.0 * pi * radius)
         bottom = _window_bottom(minimum_frequency_hz, order, 1, floor * cut_on, c, reach)
-        family = _Family(chamber, order, range(1, _COUPLED_RADIAL_ORDERS + 1),
-                         1.3 * 2.0 * pi * top * radius / chamber.lowest_sound_speed_m_s)
+        family = _Family(chamber, order, range(1, _COUPLED_RADIAL_ORDERS + 1), 2.0 * pi * top)
         if bottom >= top:
             return ()
         window = _search_rectangle(chamber, bottom, top, damping)
@@ -1457,14 +1534,14 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
             first_cut_on = transverse_eigenvalue(order, 1) * c / (2.0 * pi * radius)
             bottom = _window_bottom(minimum_frequency_hz, order, 1, floor * first_cut_on, c, reach)
             if bottom < top:
-                family = _Family(chamber, order, (index,), 0.0)
+                family = _Family(chamber, order, (index,))
                 results.extend(
                     replace(_describe(family, zero.value, zero.multiplicity, drive, (order, index, 0)),
                             name=f"{_label(order, index, 0)}-inj")
                     for zero in _solve_window(family, drive, _search_rectangle(chamber, bottom, top, damping),
                                               maximum_evaluations) if zero.value.imag <= highest)
             continue
-        family = _Family(chamber, order, (index,), 0.0)
+        family = _Family(chamber, order, (index,))
         # The family is always counted from its first mode, so that the labels do
         # not depend on where the requested window starts.
         first = min(bottom, _window_bottom(None, order, index, floor * cut_on, c, reach))
@@ -1611,10 +1688,9 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     number = counting(points, "points", 5, 2001)
     if chamber.absorbers:
         family = _Family(chamber, mode.tangential_order, range(1, _COUPLED_RADIAL_ORDERS + 1),
-                         1.3 * 2.0 * pi * mode.frequency_hz * (1.0 + span) * chamber.radius_m
-                         / chamber.lowest_sound_speed_m_s)
+                         2.0 * pi * mode.frequency_hz * (1.0 + span))
     else:
-        family = _Family(chamber, mode.tangential_order, (mode.radial_index,), 0.0)
+        family = _Family(chamber, mode.tangential_order, (mode.radial_index,))
     middle = number // 2
     found: dict[int, complex] = {}
     for direction in (range(middle, number), range(middle - 1, -1, -1)):

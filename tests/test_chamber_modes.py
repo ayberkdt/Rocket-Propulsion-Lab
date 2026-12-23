@@ -372,7 +372,7 @@ class Absorbers(unittest.TestCase):
             listed = [complex(mode.growth_rate_s, 2.0 * math.pi * mode.frequency_hz) for mode in chamber_modes(
                 chamber, tangential_order=1, minimum_frequency_hz=low, maximum_frequency_hz=high,
                 damping_window=damping)]
-            family = solver._Family(chamber, 1, range(1, 4), 1.3 * 2.0 * math.pi * high * R / C)
+            family = solver._Family(chamber, 1, range(1, 4), 2.0 * math.pi * high)
             constant = solver._Response(None, [0.0])
             width = damping * 2.0 * math.pi * high
             found: list[complex] = []
@@ -399,6 +399,25 @@ class Absorbers(unittest.TestCase):
         mode = chamber_modes(engine(absorbers=(ring,)), tangential_order=1, maximum_frequency_hz=3900.0)[-1]
         self.assertAlmostEqual(mode.frequency_hz / bare.frequency_hz, 1.0, places=5)
         self.assertAlmostEqual(mode.growth_rate_s / bare.growth_rate_s, 1.0, places=3)
+
+    def test_a_long_chamber_still_feels_its_nozzle(self) -> None:
+        """Above its cut-on frequency an order reaches the nozzle however long the chamber is.
+
+        The wave number alone once decided that it does not, and a rigid end took the place of the
+        nozzle: 1T of the first chamber then decayed with 197 instead of 117 1/s.
+        """
+        tiny = HelmholtzResonator(1e-5, 0.012, 1e-9, 0.0, 1.5, GAS)
+        for order, length in ((1, 0.9), (2, 0.6)):
+            planes = (CombustionPlane(0.02, 0.5), CombustionPlane(0.04, 0.5))
+            bare = engine(length_m=length, combustion=planes)
+            damped = engine(length_m=length, combustion=planes, absorbers=(AbsorberRing(tiny, 24, 0.006, 0.010),))
+            top = 1.02 * bare.rigid_frequency_hz(order, 1, 2)
+            found = chamber_modes(damped, tangential_order=order, maximum_frequency_hz=top)
+            for mode in chamber_modes(bare, tangential_order=order, maximum_frequency_hz=top):
+                near = min(found, key=lambda other, f=mode.frequency_hz: abs(other.frequency_hz - f))
+                with self.subTest(length=length, mode=mode.name):
+                    self.assertAlmostEqual(near.frequency_hz, mode.frequency_hz, delta=0.02)
+                    self.assertAlmostEqual(near.growth_rate_s, mode.growth_rate_s, delta=0.05)
 
 
 class Passivity(unittest.TestCase):
