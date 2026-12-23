@@ -6,6 +6,8 @@
   thermal and jet losses.
 * :mod:`.combustion_response`: sensitive-time-lag and injection-coupled
   response functions ``R(s)``.
+* :mod:`.gas_profile`: density, sound speed and velocity along a chamber in which
+  the propellant is still burning.
 * :mod:`.chamber_modes`: frequencies, growth rates, energy budgets and neutral
   curves of the complete chamber.
 * :mod:`.contour_roots`: counting and locating the zeros of an analytic
@@ -20,6 +22,7 @@ from . import (
     chamber_modes,
     combustion_response,
     contour_roots,
+    gas_profile,
     limit_cycle,
     nozzle_admittance,
 )
@@ -29,6 +32,7 @@ __all__ = [
     "chamber_modes",
     "combustion_response",
     "contour_roots",
+    "gas_profile",
     "limit_cycle",
     "nozzle_admittance",
 ]

@@ -41,9 +41,15 @@ from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.validation import numeric_range_guard, real
 from rocket_propulsion.thermochemistry.vaporization import PRIEM_HEIDMANN_CURVE, percent_vaporized
 
-from ._checks import counting, positive
+from ._checks import counting, nonnegative, positive
 
-__all__ = ["LogNormalSpray", "RosinRammlerSpray", "VaporizationDistribution", "vaporization_planes"]
+__all__ = [
+    "LogNormalSpray",
+    "RosinRammlerSpray",
+    "VaporizationDistribution",
+    "vaporization_planes",
+    "vaporization_station",
+]
 
 _INCH_M = 0.0254
 
@@ -189,6 +195,38 @@ class VaporizationDistribution:
 
 
 @numeric_range_guard("generalized_length_m")
+def vaporization_station(vaporized: float, *, chamber_length_m: float, generalized_length_m: float) -> float:
+    """Distance from the face where a share of all that vaporizes has vaporized [1]_.
+
+    Parameters
+    ----------
+    vaporized : float
+        Share, from 0 to 1, of what vaporizes in the chamber.
+    chamber_length_m, generalized_length_m : float
+        As for :func:`vaporization_planes`.
+
+    Returns
+    -------
+    float
+        0 for 0 and the chamber length for 1; rises in between.
+
+    References
+    ----------
+    .. [1] NASA-CR-168066-AEROJET-1983. NASA CR-168066, 1983, Appendix C,
+           https://ntrs.nasa.gov/citations/19830023615
+    """
+    length = positive(chamber_length_m, "chamber_length_m")
+    reach = positive(generalized_length_m, "generalized_length_m")
+    share = nonnegative(vaporized, "vaporized")
+    if share > 1.0:
+        raise DomainError("vaporized must be at most 1.", field="vaporized")
+    if share == 0.0:
+        return 0.0
+    if share == 1.0:
+        return length
+    return length * _generalized_length_at(percent_vaporized(reach) * share) / reach
+
+
 def vaporization_planes(*, chamber_length_m: float, generalized_length_m: float, planes: int) -> VaporizationDistribution:
     """Combustion planes from the Priem-Heidmann vaporization curve [1]_.
 

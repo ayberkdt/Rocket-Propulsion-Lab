@@ -8,12 +8,15 @@ problem and returns the complex frequencies ``s = alpha + i omega``: a mode
 grows when ``alpha > 0``.
 
 Model (derivation in ``docs/ACOUSTIC_STABILITY.md``). The chamber is a
-circular cylinder with uniform sound speed and density. Its mean Mach number
-rises in steps at the *combustion planes*, where stated fractions of the
-propellant become gas, and reaches the nozzle-entrance value. Between planes
-the velocity potential obeys the convected wave equation, so each transverse
-mode ``J_nu(s_nu,eta r/R) cos(nu theta)`` is a pair of axial waves. The
-conditions are
+circular cylinder. Its mean velocity rises in steps at the *combustion planes*,
+where stated fractions of the propellant become gas, and reaches the
+nozzle-entrance value. The gas is uniform, or each stretch between two planes
+has its own density, sound speed and velocity (``layers``). Layered gas stands
+for the cold propellant beside the burned gas near the injector; it lowers the
+frequency of transverse modes and brings them close to the flames.
+:mod:`.gas_profile` derives the layers. Between planes the velocity potential
+obeys the convected wave equation, so each transverse mode
+``J_nu(s_nu,eta r/R) cos(nu theta)`` is a pair of axial waves. The conditions are
 
 * at the injector face: no axial velocity;
 * at a combustion plane: conservation of mass with the source
@@ -22,7 +25,9 @@ conditions are
   injector face, which is what an injector element feels. With
   ``gas_injection="normal"`` the new gas carries no acoustic velocity and must
   be accelerated, which damps every mode; ``"irrotational"`` omits that and
-  gives the classical homentropic irrotational theory;
+  gives the classical homentropic irrotational theory. Where the gas differs on
+  the two sides, the plane also carries the change of density, of
+  compressibility and of mean momentum;
 * at the nozzle entrance: the potential of
   :class:`~rocket_propulsion.acoustics.nozzle_admittance.SupercriticalNozzle`;
 * at an absorber slot: the radial velocity of the absorbers. The slot couples
@@ -39,16 +44,16 @@ Verification (``tests/test_chamber_modes.py``): exact two-wave solution for a
 constant nozzle admittance, 1e-10; Crocco's minimum interaction index
 ``(gamma + 1)/(4 gamma)`` as ``M -> 0``; a spectral solution of the
 linearised Euler equations with distributed combustion, driven locally and
-from the face, difference proportional to ``M^2``; a finite-volume solution of
-the slotted chamber, 2e-4; no growing mode without a response; the energy
-balance of every mode.
+from the face, difference proportional to ``M^2``, in uniform gas and with a
+density that falls to a quarter along the flame; a finite-volume solution of
+the slotted chamber, 2e-4, and 4e-4 in layered gas; no growing mode without a
+response; the energy balance of every mode.
 
 Limits: linear oscillations (amplitude enters only through the absorber jet
-loss); uniform sound speed, although a cold injection zone lowers measured
-transverse frequencies (by about 14 % for the 1T mode of the DLR BKD chamber, see the
-documentation); terms of order ``M^2`` are not complete; the vorticity shed at
-the combustion planes and entropy waves are not followed to the nozzle; no
-droplet drag, wall friction or baffles.
+loss); layers are means over the section, without a radial profile; terms of
+order ``M^2`` are not complete; the vorticity shed at the combustion planes and
+entropy waves are not followed to the nozzle; no droplet drag, wall friction or
+baffles.
 
 References
 ----------
@@ -65,8 +70,9 @@ from __future__ import annotations
 import cmath
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from itertools import pairwise
-from math import exp, fsum, pi, sqrt
+from math import atan2, cos, exp, fsum, pi, sin, sqrt, tanh
 from typing import Literal, NamedTuple
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
@@ -90,6 +96,7 @@ __all__ = [
     "AcousticChamber",
     "ChamberMode",
     "CombustionPlane",
+    "GasLayer",
     "GrowthBudget",
     "NeutralCurve",
     "NeutralPoint",
@@ -98,10 +105,10 @@ __all__ = [
 ]
 
 CHAMBER_MODES_METADATA = ModelMetadata(
-    model="linear chamber modes with mean flow, combustion, nozzle and absorbers", version="1.0",
+    model="linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers", version="1.1",
     assumptions=(
-        "Circular cylinder with uniform sound speed and density",
-        "Mean Mach number rises in steps at the combustion planes; accurate to first order in it",
+        "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
+        "Mean velocity rises in steps at the combustion planes; accurate to first order in the Mach number",
         "Homentropic waves; vorticity and entropy waves are not followed to the nozzle",
         "Burning rate follows the pressure at the flame (time lag) or at the injector face (injection coupling)",
         "No droplet drag, wall friction or baffles",
@@ -141,6 +148,30 @@ class CombustionPlane:
 
 
 @dataclass(frozen=True, slots=True)
+class GasLayer:
+    """Gas between two combustion planes, relative to the gas at the nozzle entrance.
+
+    Attributes
+    ----------
+    density_ratio, sound_speed_ratio : float
+        Above 0.
+    velocity_ratio : float
+        Mean axial velocity over that at the nozzle entrance, from 0 to 1.
+        Above 0 in the first layer it is the velocity of gas injected through
+        the face.
+    """
+
+    density_ratio: float
+    sound_speed_ratio: float
+    velocity_ratio: float
+
+    def __post_init__(self) -> None:
+        for name in ("density_ratio", "sound_speed_ratio"):
+            object.__setattr__(self, name, positive(getattr(self, name), name))
+        object.__setattr__(self, "velocity_ratio", nonnegative(self.velocity_ratio, "velocity_ratio"))
+
+
+@dataclass(frozen=True, slots=True)
 class AcousticChamber:
     """Cylindrical chamber with its nozzle, combustion distribution and absorbers.
 
@@ -150,7 +181,8 @@ class AcousticChamber:
         Chamber radius and distance from the injector face to the nozzle
         entrance (the convergent section is not part of it).
     sound_speed_m_s, density_kg_m3, gamma : float
-        Uniform chamber gas state. ``gamma`` is the isentropic exponent.
+        Gas at the nozzle entrance, and without ``layers`` everywhere.
+        ``gamma`` is the isentropic exponent.
     nozzle : ConvergentContour or None
         Converging section; None closes the chamber with a rigid wall and
         leaves no mean flow.
@@ -165,6 +197,11 @@ class AcousticChamber:
         the small-amplitude limit.
     gas_injection : {"normal", "irrotational"}
         Momentum of the generated gas, see the module description.
+    layers : tuple of GasLayer
+        Gas upstream of the first combustion plane, between the planes and
+        downstream of the last one, so one more than there are planes. The last
+        layer is the gas at the nozzle entrance. Empty for uniform gas.
+        :mod:`.gas_profile` derives them from a flame length.
     nozzle_flow : SupercriticalNozzle or None
         Steady nozzle flow, built from the fields above.
 
@@ -184,6 +221,7 @@ class AcousticChamber:
     absorbers: tuple[AbsorberRing, ...] = ()
     absorber_pressure_amplitude_pa: float = 0.0
     gas_injection: GasInjection = "normal"
+    layers: tuple[GasLayer, ...] = ()
     nozzle_flow: SupercriticalNozzle | None = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -201,6 +239,8 @@ class AcousticChamber:
         object.__setattr__(self, "absorbers", rings)
         self._check_planes(planes)
         self._check_rings(planes, rings)
+        object.__setattr__(self, "layers", records(self.layers, GasLayer, "layers"))
+        self._check_layers()
         if self.nozzle is None:
             object.__setattr__(self, "nozzle_flow", None)
             return
@@ -247,6 +287,23 @@ class AcousticChamber:
                 raise DomainError("A combustion plane lies inside an absorber slot; move it to an edge "
                                   "of the slot.", code="plane_in_slot", field="combustion")
 
+    def _check_layers(self) -> None:
+        if not self.layers:
+            return
+        if len(self.layers) != len(self.combustion) + 1:
+            raise DomainError("Layered gas needs one layer more than there are combustion planes.", field="layers",
+                              details={"layers": len(self.layers), "planes": len(self.combustion)})
+        if self.gas_injection != "normal":
+            raise DomainError("Irrotational gas injection is defined for uniform gas only.", field="gas_injection")
+        if self.combustion and self.combustion[0].position_m == 0.0:
+            raise DomainError("In layered gas the first combustion plane lies downstream of the injector face.",
+                              field="combustion")
+        last = self.layers[-1]
+        if max(abs(value - 1.0) for value in (last.density_ratio, last.sound_speed_ratio, last.velocity_ratio)) > 1e-9:
+            raise DomainError("The last layer is the gas at the nozzle entrance, so its ratios are 1.", field="layers")
+        if any(b.velocity_ratio < a.velocity_ratio for a, b in pairwise(self.layers)):
+            raise DomainError("The mean velocity cannot fall where propellant burns.", field="layers")
+
     @property
     def mean_mach_number(self) -> float:
         """Mach number at the nozzle entrance; 0 for a closed chamber."""
@@ -258,10 +315,70 @@ class AcousticChamber:
         return self.density_kg_m3 * self.sound_speed_m_s ** 2 / self.gamma
 
     def rigid_frequency_hz(self, tangential_order: int, radial_index: int, longitudinal_order: int) -> float:
-        """Mode frequency of the closed chamber without flow, SP-194 Eq. (3.5.1-19)."""
+        """Mode frequency of the closed chamber without flow.
+
+        SP-194 Eq. (3.5.1-19) in uniform gas. In layered gas it is the
+        eigenvalue of ``(p'/rho)' + (omega^2/(rho c^2) - kappa^2/rho) p = 0`` whose
+        pressure has ``longitudinal_order`` nodes along the axis.
+        """
         kappa = transverse_eigenvalue(tangential_order, radial_index) / self.radius_m
-        axial = counting(longitudinal_order, "longitudinal_order", 0, 100) * pi / self.length_m
+        nodes = counting(longitudinal_order, "longitudinal_order", 0, 100)
+        if self.layers:
+            stations = (0.0, *(plane.position_m for plane in self.combustion), self.length_m)
+            return self.sound_speed_m_s * _layered_wave_number(tuple(
+                (end - start, layer.density_ratio, layer.sound_speed_ratio)
+                for start, end, layer in zip(stations, stations[1:], self.layers)), kappa, nodes) / (2.0 * pi)
+        axial = nodes * pi / self.length_m
         return self.sound_speed_m_s * sqrt(kappa * kappa + axial * axial) / (2.0 * pi)
+
+    @property
+    def lowest_sound_speed_m_s(self) -> float:
+        """Smallest sound speed along the chamber."""
+        return self.sound_speed_m_s * min((layer.sound_speed_ratio for layer in self.layers), default=1.0)
+
+
+@lru_cache(maxsize=2048)
+def _layered_wave_number(layers: tuple[tuple[float, float, float], ...], kappa: float, nodes: int) -> float:
+    """``omega/c`` of a closed layered duct from the phase of its axial solution [Sturm].
+
+    ``layers`` holds length, density ratio and sound speed ratio. The phase ``n pi + delta`` with
+    ``tan(delta) = -(p'/rho)/p`` rises with frequency and is ``nodes * pi`` at the eigenvalue.
+    """
+    if kappa == 0.0 and nodes == 0:
+        return 0.0
+
+    def phase(wave: float) -> float:
+        turns, delta = 0, 0.0
+        for length, density, speed in layers:
+            square = (wave / speed) ** 2 - kappa * kappa
+            if square > 0.0:
+                number = sqrt(square)
+                total = atan2(density * sin(delta), number * cos(delta)) + number * length
+                shift = round(total / pi)
+                rest = total - shift * pi
+                turns, delta = turns + shift, atan2(number * sin(rest), density * cos(rest))
+            else:
+                number = sqrt(-square)
+                p, w = cos(delta), -sin(delta)
+                grown = tanh(number * length)
+                over = density * (grown / number if number * length > 1e-6 else length)
+                p, w = p + w * over, w + p * number / density * grown
+                if p < 0.0:
+                    turns, p, w = turns + 1, -p, -w
+                delta = atan2(-w, p)
+        return turns * pi + delta
+
+    span = sum(layer[0] for layer in layers)
+    low, high = 0.0, 1.01 * max(layer[2] for layer in layers) * sqrt(kappa ** 2 + ((nodes + 1) * pi / span) ** 2)
+    for _ in range(100):
+        middle = 0.5 * (low + high)
+        if middle in (low, high):
+            break
+        if phase(middle) < nodes * pi:
+            low = middle
+        else:
+            high = middle
+    return 0.5 * (low + high)
 
 
 @dataclass(frozen=True, slots=True)
@@ -357,15 +474,52 @@ _Rows = tuple[complex, complex, complex, complex]
 _Source = tuple[float, complex, complex]
 
 
-class _Drive(NamedTuple):
-    """Burning-rate response at one ``s``."""
+class _Gas(NamedTuple):
+    """Uniform gas between two stations."""
 
-    local: complex  #: to the pressure where the propellant burns
-    face: tuple[complex, ...]  #: per combustion plane, to the pressure at the injector face
+    density: float
+    speed: float
+    velocity: float
+    mach: float
+
+    @property
+    def compressibility(self) -> float:
+        """``1/(rho c^2)``."""
+        return 1.0 / (self.density * self.speed ** 2)
+
+
+class _Plane(NamedTuple):
+    """Combustion plane: its place and the gas on both sides."""
+
+    position: float
+    before: _Gas
+    after: _Gas
+
+
+def _gases(chamber: AcousticChamber) -> list[_Gas]:
+    """Gas upstream of the first combustion plane, between the planes and downstream of the last one."""
+    density, speed, mach = chamber.density_kg_m3, chamber.sound_speed_m_s, chamber.mean_mach_number
+    if chamber.layers:
+        return [_Gas(density * layer.density_ratio, speed * layer.sound_speed_ratio,
+                     mach * speed * layer.velocity_ratio, mach * layer.velocity_ratio / layer.sound_speed_ratio)
+                for layer in chamber.layers]
+    gases, reached = [_Gas(density, speed, 0.0, 0.0)], 0.0
+    for plane in chamber.combustion:
+        reached += plane.fraction * mach
+        gases.append(_Gas(density, speed, reached * speed, reached))
+    return gases
+
+
+class _Drive(NamedTuple):
+    """Response of the propellant at one ``s``."""
+
+    local: complex  #: burning rate, to the pressure where the propellant burns
+    face: tuple[complex, ...]  #: burning rate per combustion plane, to the pressure at the injector face
+    direct: complex = 0j  #: volume of the gas injected at the face, over that of all burned gas
 
 
 class _Response:
-    """A burning-rate response split into its two kinds and evaluated at the combustion planes."""
+    """A burning-rate response split into its kinds and evaluated at the combustion planes."""
 
     def __init__(self, response: CombustionResponse | None, positions: Sequence[float]) -> None:
         self.local, self.face = split_response(response)
@@ -382,7 +536,8 @@ class _Response:
         if not self.face:
             return _Drive(local, self.quiet)
         rows = [part.at_stations(s, self.positions) for part in self.face]
-        return _Drive(local, tuple(complex(sum(values)) for values in zip(*rows)))
+        return _Drive(local, tuple(complex(sum(values)) for values in zip(*rows)),
+                      sum((part.direct_volume(s) for part in self.face), 0j))
 
 
 def _hyperbolic(q: complex, length: float, kappa: float) -> tuple[complex, complex]:
@@ -405,8 +560,6 @@ class _Family:
                  alias_limit: float) -> None:
         self.chamber = chamber
         self.order = tangential_order
-        self.c = chamber.sound_speed_m_s
-        self.mach_end = chamber.mean_mach_number
         self.velocities = [0.0] * len(chamber.absorbers)
         self.evaluations = 0
         self.last_slot = chamber.absorbers[-1].axial_position_m if chamber.absorbers else 0.0
@@ -420,20 +573,21 @@ class _Family:
             value = transverse_eigenvalue(azimuthal, index)
             weight = 1.0 if value == 0.0 else 1.0 - (azimuthal / value) ** 2
             self.modes.append((value, value / chamber.radius_m, 2.0 / (chamber.radius_m * weight)))
-        mach = 0.0
-        self.planes: list[tuple[float, float, float]] = []
-        for plane in chamber.combustion:
-            following = mach + plane.fraction * self.mach_end
-            self.planes.append((plane.position_m, mach, following))
-            mach = following
+        gases = _gases(chamber)
+        #: Gas next to the injector face, upstream of all combustion.
+        self.face_gas, self.end = gases[0], gases[-1]
+        self.planes = [_Plane(plane.position_m, before, after)
+                       for plane, before, after in zip(chamber.combustion, gases, gases[1:])]
+        self.pressure = chamber.mean_pressure_pa
         self.quiet = _Drive(0j, (0j,) * len(self.planes))
         self.near_field = [
             _near_field(tangential_order, len(radial_indices), chamber.radius_m, ring.slot_width_m,
                         ring.axial_position_m - 0.5 * ring.slot_width_m)
             for ring in chamber.absorbers]
-        self.couplings = [
-            chamber.density_kg_m3 * ring.count * ring.absorber.aperture_area_m2 / (2.0 * pi * chamber.radius_m)
-            for ring in chamber.absorbers]
+        #: Aperture area of a slot over the chamber perimeter and wave number unit.
+        self.couplings = [ring.count * ring.absorber.aperture_area_m2 / (2.0 * pi * chamber.radius_m)
+                          for ring in chamber.absorbers]
+        self.slot_gas = [self.gas_at(ring.axial_position_m) for ring in chamber.absorbers]
 
     def _alias_orders(self, order: int, limit: float) -> list[tuple[int, int]]:
         """Azimuthal orders ``|m + j N|`` that a ring of ``N`` discrete absorbers also excites.
@@ -478,12 +632,21 @@ class _Family:
 
     # -- transfer relations -------------------------------------------------
 
-    def advance(self, state: _State, mach: float, s: complex, kappa: float, length: float) -> _State:
+    def gas_at(self, z: float) -> _Gas:
+        """Gas just downstream of ``z``."""
+        gas = self.face_gas
+        for plane in self.planes:
+            if plane.position <= z:
+                gas = plane.after
+        return gas
+
+    @staticmethod
+    def advance(state: _State, gas: _Gas, s: complex, kappa: float, length: float) -> _State:
         """``(phi, phi')`` after ``length`` (negative: upstream), times ``exp(-kappa |length|)``."""
-        wave = s / self.c
-        beta = 1.0 - mach * mach
+        wave = s / gas.speed
+        beta = 1.0 - gas.mach * gas.mach
         q = cmath.sqrt(wave * wave + beta * kappa * kappa) / beta
-        drift = wave * mach / beta
+        drift = wave * gas.mach / beta
         cosh, sinh = _hyperbolic(q, length, kappa)
         factor = cmath.exp(drift * length)
         phi, slope = state
@@ -491,54 +654,70 @@ class _Family:
         value = phi * cosh + odd * sinh
         return factor * value, factor * (drift * value + phi * q * q * sinh + odd * cosh)
 
+    @staticmethod
+    def pressure_of(state: _State, gas: _Gas, s: complex) -> complex:
+        """Acoustic pressure of a potential."""
+        return -gas.density * (s * state[0] + gas.velocity * state[1])
+
     def _plane_rows(self, index: int, s: complex, kappa: float, drive: _Drive) -> tuple[_Rows, _Rows]:
         """``(B_2, B_1)`` of ``B_2 (phi, phi')_2 = B_1 (phi, phi')_1`` at a combustion plane.
 
-        First row: mass; second row: axial momentum, or continuity of the
-        potential when the flow is taken as irrotational. With normal injection
-        the transverse momentum balance sheds a vorticity wave of axial
-        velocity ``(kappa^2/s)(U_2 phi_2 - U_1 phi_1)``, which enters both rows.
-        It must be kept in the second although it is ``O(M^2)`` for a
+        First row: volume flux ``u' + U p'/(rho c^2)``, which in uniform gas is
+        mass over density; second row: axial momentum over ``-rho_2``, or
+        continuity of the potential when the flow is taken as irrotational.
+        With normal injection the transverse momentum balance sheds a vorticity
+        wave of axial velocity ``(kappa^2/s)(U_2 phi_2 - a phi_1)``, which enters both
+        rows. It must be kept in the second although it is ``O(M^2)`` for a
         propagating mode: for the evanescent orders coupled by an absorber it is
         not small, and without it ``B_2`` is singular at ``s = +-i U_2 kappa`` instead
         of ``+-U_2 kappa``, where potential and vorticity waves really coincide.
+
+        Where the density changes, a plane is one step of a gradual change over
+        a distance much longer than ``U/omega``. The gas that a wave moves to and
+        fro through the gradient then carries a density fluctuation of
+        ``-(u'/s) d rho/dz`` with it. This adds ``u' int U d rho`` to the momentum
+        balance and replaces ``U_1`` by ``a`` in the shed wave. Both vanish in
+        uniform gas.
 
         The local response uses the pressure downstream of the plane at the
         injector face, where there is no flow upstream, and upstream of it
         elsewhere; the two differ by ``O(M^2)``. The response to the face
         pressure is included here only for combustion at the face itself.
         """
-        position, mach_1, mach_2 = self.planes[index]
-        c2 = self.c * self.c
-        u1, u2 = mach_1 * self.c, mach_2 * self.c
-        beta_1, beta_2 = 1.0 - mach_1 * mach_1, 1.0 - mach_2 * mach_2
+        position, one, two = self.planes[index]
+        u1, u2 = one.velocity, two.velocity
+        beta_1, beta_2 = 1.0 - one.mach * one.mach, 1.0 - two.mach * two.mach
         normal = self.chamber.gas_injection == "normal"
         shed = kappa * kappa / s if normal else 0j
-        after = [u2 * (shed - s / c2), beta_2 + 0j]
-        before = [u1 * (shed - s / c2), beta_1 + 0j]
+        ratio = one.density / two.density
+        carried = u1 if ratio == 1.0 else 0.5 * (ratio * (u1 + u2) - (u2 - u1))
+        after = [u2 * (shed - s / two.speed ** 2), beta_2 + 0j]
+        before = [carried * shed - u1 * s / one.speed ** 2, beta_1 + 0j]
         if position == 0.0:
-            gain = self._gain(index, drive.local + drive.face[index])
+            gain = self._gain(index, drive.local + drive.face[index]) / self.pressure * two.density
             after[0] += gain * s
             after[1] += gain * u2
         else:
-            gain = self._gain(index, drive.local)
+            gain = (self._gain(index, drive.local) / self.pressure
+                    + 0.5 * (u1 + u2) * (two.compressibility - one.compressibility)) * one.density
             before[0] -= gain * s
             before[1] -= gain * u1
         if normal:
-            return ((after[0], after[1], (1.0 + mach_2 * mach_2) * s - 2.0 * u2 * u2 * shed, complex(-u2 * beta_2)),
-                    (before[0], before[1], (1.0 + mach_1 * mach_1) * s - 2.0 * u1 * u2 * shed, complex(-u1 * beta_1)))
+            return ((after[0], after[1], (1.0 + two.mach ** 2) * s - 2.0 * u2 * u2 * shed, complex(-u2 * beta_2)),
+                    (before[0], before[1], ratio * (1.0 + one.mach ** 2) * s - 2.0 * u2 * carried * shed,
+                     complex(-ratio * u1 * beta_1 - 0.5 * (u1 + u2) * (1.0 - ratio))))
         return (after[0], after[1], 1.0 + 0j, 0j), (before[0], before[1], 1.0 + 0j, 0j)
 
     def _gain(self, index: int, response: complex) -> complex:
-        """Volume source of a plane per ``p'/rho``: ``dU gamma R/c^2``."""
-        _, mach_1, mach_2 = self.planes[index]
-        return (mach_2 - mach_1) * self.chamber.gamma * response / self.c
+        """Volume source of a plane per ``p'/p``: the volume created there times the response."""
+        plane = self.planes[index]
+        return (plane.after.velocity - plane.before.velocity) * response
 
     def cross(self, state: _State, index: int, s: complex, kappa: float, drive: _Drive,
               face: complex = 0j, downstream: bool = True) -> _State:
         """State on the other side of combustion plane ``index``.
 
-        ``face`` is ``p'/rho`` at the injector face, which the injection-coupled
+        ``face`` is ``p'/p`` at the injector face, which the injection-coupled
         part of the source follows.
         """
         after, before = self._plane_rows(index, s, kappa, drive)
@@ -551,18 +730,30 @@ class _Family:
         return ((first * target[3] - second * target[1]) / determinant,
                 (second * target[0] - first * target[2]) / determinant)
 
+    def _face_row(self, s: complex, kappa: float, drive: _Drive) -> _State:
+        """Volume condition at the injector face, downstream of combustion and gas injection there."""
+        if self.planes and self.planes[0].position == 0.0:
+            gas = self.planes[0].after
+            after, _ = self._plane_rows(0, s, kappa, drive)
+            row = after[0], after[1]
+        else:
+            gas = self.face_gas
+            shed = kappa * kappa / s if self.chamber.gas_injection == "normal" else 0j
+            row = gas.velocity * (shed - s / gas.speed ** 2), 1.0 - gas.mach * gas.mach + 0j
+        if drive.direct == 0j:
+            return row
+        gain = self.end.velocity * drive.direct / self.pressure * gas.density
+        return row[0] + gain * s, row[1] + gain * gas.velocity
+
     def front(self, s: complex, kappa: float, drive: _Drive) -> _State:
-        """``(phi, phi')`` of ``left`` at the face, downstream of combustion there."""
-        if not self.planes or self.planes[0][0] > 0.0:
-            return 1.0 + 0j, 0j
+        """``(phi, phi')`` of ``left`` at the face, downstream of what enters there."""
         # The face condition itself, up to a factor that is dropped.
-        after, _ = self._plane_rows(0, s, kappa, drive)
-        return after[1], -after[0]
+        row = self._face_row(s, kappa, drive)
+        return row[1], -row[0]
 
     def face_pressure(self, s: complex, kappa: float) -> complex:
-        """``p'/rho`` of ``left`` at the injector face; it does not depend on the response."""
-        phi, slope = self.front(s, kappa, self.quiet)
-        return -(s * phi + self.mach_at(0.0) * self.c * slope)
+        """``p'/p`` of ``left`` at the injector face; it does not depend on the response."""
+        return self.pressure_of(self.front(s, kappa, self.quiet), self.gas_at(0.0), s) / self.pressure
 
     def left(self, z: float, s: complex, kappa: float, drive: _Drive, *, upstream: bool = False) -> _State:
         """Solution that satisfies the injector-face condition, at ``z``, times ``exp(-kappa z)``.
@@ -570,21 +761,21 @@ class _Family:
         At a combustion plane the downstream side is returned unless ``upstream`` is set.
         """
         state = self.front(s, kappa, drive)
-        if z == 0.0 and upstream and self.mach_at(0.0) > 0.0:
+        if z == 0.0 and upstream and self.planes and self.planes[0].position == 0.0:
             after, before = self._plane_rows(0, s, kappa, drive)
             return (after[2] * state[0] + after[3] * state[1]) / before[2], 0j
         face = self.face_pressure(s, kappa) if any(drive.face) else 0j
-        position, mach = 0.0, self.mach_at(0.0)
+        position, gas = 0.0, self.gas_at(0.0)
         for index, (plane, _, following) in enumerate(self.planes):
             if plane == 0.0:
                 continue
             if plane > z or (upstream and plane == z):
                 break
-            state = self.advance(state, mach, s, kappa, plane - position)
+            state = self.advance(state, gas, s, kappa, plane - position)
             position = plane
             state = self.cross(state, index, s, kappa, drive, face * exp(-kappa * plane))
-            mach = following
-        return self.advance(state, mach, s, kappa, z - position) if z > position else state
+            gas = following
+        return self.advance(state, gas, s, kappa, z - position) if z > position else state
 
     def right(self, z: float, s: complex, kappa: float, eigenvalue: float, drive: _Drive, *,
               upstream: bool = False) -> _State:
@@ -600,16 +791,16 @@ class _Family:
         if nozzle is not None and self.feels_nozzle(kappa):
             state = self.nozzle_potential(nozzle, s, eigenvalue)
         position = chamber.length_m
-        mach = self.mach_end
+        gas = self.end
         for index in range(len(self.planes) - 1, -1, -1):
             plane, previous, _ = self.planes[index]
             if plane < z or (plane == z and not upstream):
                 break
-            state = self.advance(state, mach, s, kappa, plane - position)
+            state = self.advance(state, gas, s, kappa, plane - position)
             position = plane
             state = self.cross(state, index, s, kappa, drive, downstream=False)
-            mach = previous
-        return self.advance(state, mach, s, kappa, z - position)
+            gas = previous
+        return self.advance(state, gas, s, kappa, z - position)
 
     # -- dispersion function --------------------------------------------------
 
@@ -648,7 +839,8 @@ class _Family:
         for i, ring in enumerate(rings):
             total[i][i] -= s * self.near_field[i]
             numerator, denominator = ring.absorber.impedance_quotient(s, self.velocities[i])
-            matrix.append([(numerator if i == j else 0j) - denominator * total[i][j] * self.couplings[j]
+            density = self.slot_gas[i].density
+            matrix.append([(numerator if i == j else 0j) - denominator * total[i][j] * density * self.couplings[j]
                            for j in range(count)])
         return matrix, product
 
@@ -659,10 +851,9 @@ class _Family:
         if not self.chamber.absorbers:
             return [], [[]]
         velocities = _null_vector(self._slot_matrix(s, drive)[0])
-        rho = self.chamber.density_kg_m3
         return velocities, [
             _Order(self, s, eigenvalue, kappa, drive).sources(
-                [-coupling * velocity * weight / rho for coupling, velocity in zip(self.couplings, velocities)])
+                [-coupling * velocity * weight for coupling, velocity in zip(self.couplings, velocities)])
             for eigenvalue, kappa, weight in self.modes]
 
     def potential(self, z: float, s: complex, drive: _Drive, order: tuple[float, float, float],
@@ -694,23 +885,16 @@ class _Family:
         return phi, slope
 
     def without_injection(self, drive: _Drive) -> _Drive:
-        """The response without its injection-coupled part, except for combustion at the face itself."""
-        return _Drive(drive.local, tuple(
-            value if plane == 0.0 else 0j for value, (plane, _, _) in zip(drive.face, self.planes)))
+        """The response without its injection-coupled part, except for what acts at the face itself."""
+        return drive._replace(face=tuple(
+            value if plane.position == 0.0 else 0j for value, plane in zip(drive.face, self.planes)))
 
-    def mach_at(self, z: float) -> float:
-        """Mean Mach number just downstream of ``z``."""
-        mach = 0.0
-        for plane, _, following in self.planes:
-            if plane <= z:
-                mach = following
-        return mach
-
-    def flux(self, state: _State, mach: float, s: complex) -> float:
-        """``Re[conj(-s phi) m'/rho]``: twice the acoustic energy flux over the density [Cantrell-Hart]."""
+    @staticmethod
+    def flux(state: _State, gas: _Gas, s: complex) -> float:
+        """Twice the acoustic energy flux, ``rho Re[conj(-s phi) m'/rho]`` [Cantrell-Hart]."""
         phi, slope = state
-        flow = slope * (1.0 - mach * mach) - s / self.c * mach * phi
-        return ((-s * phi).conjugate() * flow).real
+        flow = slope * (1.0 - gas.mach * gas.mach) - s / gas.speed * gas.mach * phi
+        return gas.density * ((-s * phi).conjugate() * flow).real
 
     def budget(self, s: complex, drive: _Drive) -> GrowthBudget:
         """Energy balance of the mode at ``s``."""
@@ -718,54 +902,59 @@ class _Family:
         velocities, shapes = self.shape(s, drive)
         energy = absorbed = nozzle = work = generation = 0.0
         slots = [ring.axial_position_m for ring in chamber.absorbers]
-        marks = sorted({0.0, chamber.length_m, *slots, *(plane for plane, _, _ in self.planes)})
-        rho = chamber.density_kg_m3
-        c2 = self.c * self.c
+        marks = sorted({0.0, chamber.length_m, *slots, *(plane.position for plane in self.planes)})
         for order, sources in zip(self.modes, shapes, strict=True):
             _, kappa, weight = order
             share = 1.0 / weight
             for start, end in pairwise(marks):
-                mach = self.mach_at(start)
-                u = mach * self.c
-                pieces = max(1, round((end - start) * (abs(s) / self.c + kappa) / 2.0))
+                gas = self.gas_at(start)
+                pieces = max(1, round((end - start) * (abs(s) / gas.speed + kappa) / 2.0))
                 for piece in range(min(pieces, 40)):
                     width = (end - start) / min(pieces, 40)
                     for node, node_weight in _GAUSS_8:
                         z = start + (piece + node) * width
                         phi, slope = self.potential(z, s, drive, order, sources)
-                        pressure = -(s * phi + u * slope)
-                        energy += share * width * node_weight * 0.5 * (
-                            abs(pressure) ** 2 / c2 + abs(slope) ** 2 + kappa * kappa * abs(phi) ** 2
-                            + 2.0 * u * (pressure.conjugate() * slope).real / c2)
-            nozzle -= share * self.flux(self.potential(chamber.length_m, s, drive, order, sources),
-                                        self.mach_end, s)
-            state = self.potential(0.0, s, drive, order, sources)
-            face = -(s * state[0] + self.mach_at(0.0) * self.c * state[1])
-            for index, (plane, mach_1, mach_2) in enumerate(self.planes):
+                        pressure = -(s * phi + gas.velocity * slope)
+                        energy += share * width * node_weight * 0.5 * gas.density * (
+                            abs(pressure) ** 2 / gas.speed ** 2 + abs(slope) ** 2 + kappa * kappa * abs(phi) ** 2
+                            + 2.0 * gas.velocity * (pressure.conjugate() * slope).real / gas.speed ** 2)
+            nozzle -= share * self.flux(self.potential(chamber.length_m, s, drive, order, sources), self.end, s)
+            state, gas = self.potential(0.0, s, drive, order, sources), self.gas_at(0.0)
+            face = self.pressure_of(state, gas, s) / self.pressure
+            if gas.velocity > 0.0 or drive.direct != 0j:
+                # Gas that enters at the face, unless it is that of combustion there.
+                injected = share * gas.density * (
+                    (-s * state[0]).conjugate() * self.end.velocity * drive.direct * face).real
+                work += injected
+                if self.planes[0].position > 0.0:
+                    generation += share * self.flux(state, gas, s) - injected
+                else:
+                    generation -= injected
+            for index, (plane, one, two) in enumerate(self.planes):
                 before = self.potential(plane, s, drive, order, sources, upstream=True)
                 after = self.potential(plane, s, drive, order, sources)
-                side, mach_side = (after, mach_2) if plane == 0.0 else (before, mach_1)
-                pressure = -(s * side[0] + mach_side * self.c * side[1])
+                pressure = (self.pressure_of(after, two, s) if plane == 0.0
+                            else self.pressure_of(before, one, s)) / self.pressure
                 source = self._gain(index, drive.local) * pressure + self._gain(index, drive.face[index]) * face
-                driven = share * ((-s * after[0]).conjugate() * source).real
+                driven = share * two.density * ((-s * after[0]).conjugate() * source).real
                 work += driven
-                generation += share * (self.flux(after, mach_2, s) - self.flux(before, mach_1, s)) - driven
+                generation += share * (self.flux(after, two, s) - self.flux(before, one, s)) - driven
         for index, (ring, velocity) in enumerate(zip(chamber.absorbers, velocities)):
             # Re Z(alpha + i omega) - Re Z(i omega) is alpha times the energy stored in the
             # absorber; only the second term is lost.
-            amplitude = self.velocities[index]
+            amplitude, gas = self.velocities[index], self.slot_gas[index]
             growth = s.real if abs(s.real) > 1e-6 * abs(s) else 1e-6 * abs(s)
             steady = ring.absorber.impedance(1j * s.imag, amplitude).real
             stored = (ring.absorber.impedance(growth + 1j * s.imag, amplitude).real - steady) / growth
-            flow = self.couplings[index] * abs(velocity) ** 2 / (rho * rho)
+            flow = self.couplings[index] * abs(velocity) ** 2
             absorbed -= flow * steady
             # The fluid that leaves takes its mean-flow enthalpy with it.
             z = ring.axial_position_m
             slope = sum((0.5 * (self.potential(z, s, drive, order, sources, upstream=True)[1]
                                 + self.potential(z, s, drive, order, sources)[1])
                          for order, sources in zip(self.modes, shapes)), 0j)
-            absorbed -= self.couplings[index] / rho * self.mach_at(z) * self.c * (slope.conjugate() * velocity).real
-            energy += 0.5 * flow * (stored + self.couplings[index] * self._slot_mass(index, s, drive))
+            absorbed -= self.couplings[index] * gas.density * gas.velocity * (slope.conjugate() * velocity).real
+            energy += 0.5 * flow * (stored + gas.density * self.couplings[index] * self._slot_mass(index, s, drive))
         scale = 1.0 / (2.0 * energy)
         work, generation, nozzle, absorbed = work * scale, generation * scale, nozzle * scale, absorbed * scale
         return GrowthBudget(work, generation, nozzle, absorbed,
@@ -773,12 +962,12 @@ class _Family:
 
     def _slot_mass(self, index: int, s: complex, drive: _Drive) -> float:
         """Added mass of slot ``index`` that the line-source mode shape leaves out."""
-        ring = self.chamber.absorbers[index]
+        ring, gas = self.chamber.absorbers[index], self.slot_gas[index]
         total = self.near_field[index]
         for eigenvalue, kappa, weight in self.modes:
             order = _Order(self, s, eigenvalue, kappa, drive)
             left, right = order.lefts[index], order.rights[index]
-            mean = _slot_average(left, right, order.machs[index], s / self.c, kappa, ring.slot_width_m)
+            mean = _slot_average(left, right, gas.mach, s / gas.speed, kappa, ring.slot_width_m)
             total -= weight * ((mean - left[0] * right[0]) / order.wronskians[index]).real
         return total
 
@@ -800,18 +989,17 @@ class _Order:
         self.slots = [ring.axial_position_m for ring in rings]
         self.lefts = [family.left(z, s, kappa, local) for z in self.slots]
         self.rights = [family.right(z, s, kappa, eigenvalue, local) for z in self.slots]
-        self.machs = [family.mach_at(z) for z in self.slots]
-        self.wronskians = [(1.0 - mach * mach) * (a[0] * b[1] - a[1] * b[0])
-                           for a, b, mach in zip(self.lefts, self.rights, self.machs)]
+        self.wronskians = [(1.0 - gas.mach * gas.mach) * (a[0] * b[1] - a[1] * b[0])
+                           for a, b, gas in zip(self.lefts, self.rights, family.slot_gas)]
         if any(value == 0 for value in self.wronskians):
             raise ConvergenceError("The slot equations are evaluated at an uncoupled mode.",
                                    code="zero_on_contour")
-        # Flames: position, source per p'/rho at the face, and the waves of a unit source.
+        # Flames: position, source per p'/p at the face, and the waves of a unit source.
         self.flames: list[tuple[float, complex, complex, complex]] = []
         self.front = family.face_pressure(s, kappa) if any(drive.face) else 0j
         loop = 0j
-        for index, (z, _, _) in enumerate(family.planes):
-            gain = family._gain(index, drive.face[index])
+        for index, plane in enumerate(family.planes):
+            gain, z = family._gain(index, drive.face[index]), plane.position
             if z == 0.0 or gain == 0j:
                 continue
             after, _ = family._plane_rows(index, s, kappa, local)
@@ -827,7 +1015,7 @@ class _Order:
         self.loop = 1.0 - loop
 
     def _face(self, slot: int) -> complex:
-        """``p'/rho`` at the injector face per unit source at a slot."""
+        """``p'/p`` at the injector face per unit source at a slot."""
         return self.front * self.rights[slot][0] / self.wronskians[slot] * exp(
             -self.kappa * self.slots[slot]) / self.loop
 
@@ -835,11 +1023,11 @@ class _Order:
         """Factor that removes the poles of :meth:`greens`: a Wronskian without denominators, and the loop."""
         family, s, kappa = self.family, self.s, self.kappa
         factor = self.wronskians[0] * family.chamber.radius_m * self.loop
-        for index, (plane, mach_1, _) in enumerate(family.planes):
-            if plane > self.slots[0]:
+        for index, (position, one, _) in enumerate(family.planes):
+            if position > self.slots[0]:
                 # ``right`` was divided by this determinant when it crossed the plane.
                 _, before = family._plane_rows(index, s, kappa, self.local)
-                scale = -(1.0 - mach_1 * mach_1) * (s if family.chamber.gas_injection == "normal" else 1.0)
+                scale = -(1.0 - one.mach * one.mach) * (s if family.chamber.gas_injection == "normal" else 1.0)
                 factor *= (before[0] * before[3] - before[1] * before[2]) / scale
         return factor
 
@@ -850,11 +1038,12 @@ class _Order:
         count = len(rings)
         greens = [[0j] * count for _ in range(count)]
         for i, ring in enumerate(rings):
-            u = self.machs[i] * family.c
+            gas = family.slot_gas[i]
+            u = gas.velocity
             for j in range(count):
                 if i == j:
                     left, right = self.lefts[i], self.rights[i]
-                    mean = _slot_average(left, right, self.machs[i], s / family.c, kappa, ring.slot_width_m)
+                    mean = _slot_average(left, right, gas.mach, s / gas.speed, kappa, ring.slot_width_m)
                     value = s * mean + 0.5 * u * (left[1] * right[0] + left[0] * right[1])
                 else:
                     here, there = (self.lefts[i], self.rights[j]) if i < j else (self.rights[i], self.lefts[j])
@@ -1234,15 +1423,17 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     # A mode on the upper edge moves the counting contour outward; what lies beyond is dropped.
     highest = 2.0 * pi * top * (1.0 + 1e-9)
     c, radius = chamber.sound_speed_m_s, chamber.radius_m
+    # A transverse mode can live in the slowest gas alone, but no lower than its cut-on there.
+    floor = min(0.6, 0.97 * chamber.lowest_sound_speed_m_s / c)
     positions = [plane.position_m for plane in chamber.combustion]
     drive, constant = _Response(response, positions), _Response(None, positions)
     reach = chamber.length_m + (0.0 if chamber.nozzle is None else chamber.nozzle.length_m)
     results: list[ChamberMode] = []
     if chamber.absorbers:
         cut_on = transverse_eigenvalue(order, 1) * c / (2.0 * pi * radius)
-        bottom = _window_bottom(minimum_frequency_hz, order, 1, cut_on, c, reach)
+        bottom = _window_bottom(minimum_frequency_hz, order, 1, floor * cut_on, c, reach)
         family = _Family(chamber, order, range(1, _COUPLED_RADIAL_ORDERS + 1),
-                         1.3 * 2.0 * pi * top * radius / c)
+                         1.3 * 2.0 * pi * top * radius / chamber.lowest_sound_speed_m_s)
         if bottom >= top:
             return ()
         window = _search_rectangle(chamber, bottom, top, damping)
@@ -1258,13 +1449,13 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
         return _name_split_modes(results)
     for index in range(1, 31):
         cut_on = transverse_eigenvalue(order, index) * c / (2.0 * pi * radius)
-        bottom = _window_bottom(minimum_frequency_hz, order, index, cut_on, c, reach)
-        if max(bottom, 0.6 * cut_on) >= top:
+        bottom = _window_bottom(minimum_frequency_hz, order, index, floor * cut_on, c, reach)
+        if max(bottom, floor * cut_on) >= top:
             if index > _COUPLED_RADIAL_ORDERS or not drive.resonant:
                 break
             # No wave of this order propagates in the window, but the injector can oscillate with its pattern.
             first_cut_on = transverse_eigenvalue(order, 1) * c / (2.0 * pi * radius)
-            bottom = _window_bottom(minimum_frequency_hz, order, 1, first_cut_on, c, reach)
+            bottom = _window_bottom(minimum_frequency_hz, order, 1, floor * first_cut_on, c, reach)
             if bottom < top:
                 family = _Family(chamber, order, (index,), 0.0)
                 results.extend(
@@ -1276,7 +1467,7 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
         family = _Family(chamber, order, (index,), 0.0)
         # The family is always counted from its first mode, so that the labels do
         # not depend on where the requested window starts.
-        first = min(bottom, _window_bottom(None, order, index, cut_on, c, reach))
+        first = min(bottom, _window_bottom(None, order, index, floor * cut_on, c, reach))
         rectangle = _search_rectangle(chamber, first, top, damping)
         # Names come from the modes at constant burning rate, also from those just above the window.
         passive = [zero.value for zero in _solve_window(
@@ -1293,11 +1484,11 @@ def chamber_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     return _name_split_modes(results)
 
 
-def _window_bottom(requested: float | None, order: int, index: int, cut_on: float, c: float,
+def _window_bottom(requested: float | None, order: int, index: int, lowest: float, c: float,
                    reach: float) -> float:
     if requested is not None:
         return positive(requested, "minimum_frequency_hz")
-    return 0.6 * cut_on if order or index > 1 else 0.125 * c / reach
+    return lowest if order or index > 1 else 0.125 * c / reach
 
 
 def _describe(family: _Family, s: complex, multiplicity: int, response: _Response,
@@ -1421,7 +1612,7 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     if chamber.absorbers:
         family = _Family(chamber, mode.tangential_order, range(1, _COUPLED_RADIAL_ORDERS + 1),
                          1.3 * 2.0 * pi * mode.frequency_hz * (1.0 + span) * chamber.radius_m
-                         / chamber.sound_speed_m_s)
+                         / chamber.lowest_sound_speed_m_s)
     else:
         family = _Family(chamber, mode.tangential_order, (mode.radial_index,), 0.0)
     middle = number // 2

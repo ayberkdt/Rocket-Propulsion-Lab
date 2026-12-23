@@ -8,7 +8,12 @@ import unittest
 from scipy.integrate import quad
 
 from rocket_propulsion.core.errors import DomainError, RocketPropulsionError
-from rocket_propulsion.injection.spray import LogNormalSpray, RosinRammlerSpray, vaporization_planes
+from rocket_propulsion.injection.spray import (
+    LogNormalSpray,
+    RosinRammlerSpray,
+    vaporization_planes,
+    vaporization_station,
+)
 from rocket_propulsion.thermochemistry.vaporization import percent_vaporized
 
 
@@ -66,6 +71,17 @@ class CombustionDistribution(unittest.TestCase):
         for k, plane in enumerate(result.planes):
             here = percent_vaporized(reach * plane.position_m / length) / percent_vaporized(reach)
             self.assertAlmostEqual(here, (k + 0.5) / 10.0, places=11)
+
+    def test_station_inverts_the_curve(self) -> None:
+        length, reach = 0.25, 0.20
+        shares = [0.0, 0.1, 0.45, 0.9, 1.0]
+        places = [vaporization_station(share, chamber_length_m=length, generalized_length_m=reach) for share in shares]
+        self.assertEqual((places[0], places[-1]), (0.0, length))
+        for share, place in zip(shares[1:], places[1:]):
+            self.assertAlmostEqual(percent_vaporized(reach * place / length) / percent_vaporized(reach), share, places=11)
+        for bad in (-0.1, 1.1, True):
+            with self.subTest(share=bad), self.assertRaises(RocketPropulsionError):
+                vaporization_station(bad, chamber_length_m=length, generalized_length_m=reach)
 
     def test_finer_drops_burn_closer_to_the_face(self) -> None:
         centre = {}
