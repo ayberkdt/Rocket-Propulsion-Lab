@@ -1,10 +1,11 @@
 """Minimal Python workflow using the public domain functions."""
 
 from rocket_propulsion.compressible import calculate_off_design_nozzle
-from rocket_propulsion.geometry import generate_rao_contour
+from rocket_propulsion.geometry import generate_rao_contour, solve_contour_flow
 from rocket_propulsion.propulsion import calculate_loss_budget
 
 contour = generate_rao_contour(throat_area_m2=0.01, area_ratio=25.0)
+flow = solve_contour_flow(contour, gamma=1.22)
 nozzle = calculate_off_design_nozzle(
     chamber_pressure_pa=5_000_000.0,
     chamber_temperature_k=3500.0,
@@ -17,7 +18,7 @@ nozzle = calculate_off_design_nozzle(
 losses = calculate_loss_budget(
     ideal_thrust_n=nozzle.thrust_n,
     ideal_specific_impulse_s=nozzle.specific_impulse_s,
-    divergence_efficiency=contour.estimated_divergence_efficiency or 1.0,
+    divergence_efficiency=flow.divergence_efficiency,
 )
 
 print(f"regime={nozzle.regime}")

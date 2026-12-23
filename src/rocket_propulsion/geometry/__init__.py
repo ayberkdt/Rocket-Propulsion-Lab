@@ -5,6 +5,7 @@ The package provides axisymmetric converging-diverging nozzle contours
 parabola [2]_), a planar minimum-length method-of-characteristics nozzle [3]_, local
 characteristic unit processes (interior, axis, wall and axis departure) and a
 marched supersonic characteristic field, Hall's transonic throat expansion,
+the axisymmetric flow through a contour and its thrust efficiency,
 contour comparison metrics and text exports (CSV, SVG, DXF, ASCII STL). Each
 public callable documents its own assumptions, validity limits and sources.
 
@@ -19,6 +20,13 @@ References
 """
 
 from .comparison import ContourComparison, compare_nozzle_contours
+from .contour_flow import (
+    ContourFlow,
+    ExitFlowPoint,
+    OptimumBell,
+    optimize_bell_angles,
+    solve_contour_flow,
+)
 from .export import ContourExportBundle, ContourExportInputs, export_nozzle_contour
 from .hall_throat import (
     HallSonicInputs,
@@ -58,6 +66,8 @@ __all__ = [
     "ContourComparison",
     "ContourExportBundle",
     "ContourExportInputs",
+    "ContourFlow",
+    "ExitFlowPoint",
     "HallSonicInputs",
     "HallSonicResult",
     "HallThroatInputs",
@@ -78,6 +88,7 @@ __all__ = [
     "MocWallSegment",
     "NozzleContour",
     "NozzleStation",
+    "OptimumBell",
     "compare_nozzle_contours",
     "evaluate_hall_throat",
     "export_nozzle_contour",
@@ -85,6 +96,8 @@ __all__ = [
     "generate_nozzle_contour",
     "generate_rao_contour",
     "locate_hall_sonic_point",
+    "optimize_bell_angles",
+    "solve_contour_flow",
     "solve_moc_axis_departure",
     "solve_moc_axis_point",
     "solve_moc_field",

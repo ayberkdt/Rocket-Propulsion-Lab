@@ -40,7 +40,12 @@ from rocket_propulsion.core.constants import (
     AIR_SPECIFIC_GAS_CONSTANT_J_KG_K,
     STANDARD_GRAVITY_M_S2,
 )
-from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
+from rocket_propulsion.core.errors import (
+    ConvergenceError,
+    DomainError,
+    FeatureUnavailableError,
+    InputError,
+)
 from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
 from rocket_propulsion.geometry import (
     NozzleContour,
@@ -49,6 +54,8 @@ from rocket_propulsion.geometry import (
     generate_moc_nozzle,
     generate_nozzle_contour,
     generate_rao_contour,
+    optimize_bell_angles,
+    solve_contour_flow,
 )
 from rocket_propulsion.integrations import export_sidera_artifact, inspect_sidera_capabilities
 from rocket_propulsion.propulsion import (
@@ -849,12 +856,15 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
             Conical/preliminary shape parameters (defaults 15, 2.5 and 0.8).
         throat_angle_deg, exit_angle_deg : float
             Rao wall angles (defaults 30 and 8), deg.
+        optimize_angles : {"true", "false"}, default "false"
+            Replace the two Rao angles by those with the most thrust for the
+            length; takes about 3 s.
         station_count : int, default 121
             Number of contour stations.
         characteristic_count : int, default 20
             Number of characteristics for the MOC design.
         axisymmetric_correction : {"true", "false"}, default "true"
-            Apply the axisymmetric correction to the MOC design.
+            Label of the MOC design; the geometry does not depend on it.
         include_exports, include_comparison : {"true", "false"}, default "false"
             Attach CSV/SVG/DXF/STL exports, or a comparison of all four families.
         angular_segments : int, default 32
@@ -863,7 +873,9 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
     Returns
     -------
     dict
-        Fields of the nozzle contour plus ``characteristic_lines``; MOC evidence,
+        Fields of the nozzle contour plus ``characteristic_lines`` and
+        ``exit_flow``, the axisymmetric flow through the contour, whose
+        efficiency is also ``estimated_divergence_efficiency``; MOC evidence,
         ``exports`` and ``comparison`` when applicable.
 
     Raises
@@ -879,7 +891,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
     -----
     Rao thrust-optimized parabola [1]_; preliminary and conical shapes [2]_;
     MOC characteristic and compatibility equations [3]_ with averaged
-    axisymmetric coefficients [4]_. Exports are a sampled fluid domain in
+    axisymmetric coefficients [4]_. The exit flow is a marched solution of the
+    axisymmetric Euler equations [7]_. Exports are a sampled fluid domain in
     metres (DXF [5]_, ASCII STL [6]_), not a manufactured wall.
 
     References
@@ -897,6 +910,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
            https://help.autodesk.com/cloudhelp/2018/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm
     .. [6] LOC-STL-ASCII. Library of Congress, ASCII STL records and metadata
            limitations, https://www.loc.gov/preservation/digital/formats/fdd/fdd000506.shtml
+    .. [7] KURGANOV-TADMOR-2000. A. Kurganov and E. Tadmor, J. Computational
+           Physics 160(1), 241-282, 2000, doi:10.1006/jcph.2000.6459
     """
 
     model = str(payload.get("contour", "preliminary")).strip().lower()
@@ -908,6 +923,19 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
     characteristic_lines: list[list[dict[str, Any]]] = []
     evidence: dict[str, Any] = {}
     contour: NozzleContour
+    throat_angle = _number(payload, "throat_angle_deg", default=30.0)
+    exit_angle = _number(payload, "exit_angle_deg", default=8.0)
+    optimize = str(payload.get("optimize_angles", "false")).lower()
+    if optimize not in {"true", "false"}:
+        raise InputError("optimize_angles must be true or false.", field="optimize_angles")
+    if model == "rao" and optimize == "true":
+        bell = optimize_bell_angles(
+            throat_area_m2=throat_area,
+            area_ratio=area_ratio,
+            gamma=gamma,
+            length_fraction=_number(payload, "bell_length_fraction", default=0.8),
+        )
+        throat_angle, exit_angle = bell.throat_angle_deg, bell.exit_angle_deg
     if model in {"conical", "preliminary"}:
         contour = generate_nozzle_contour(
             throat_area_m2=throat_area,
@@ -925,11 +953,12 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
             area_ratio=area_ratio,
             gamma=gamma,
             length_fraction=_number(payload, "bell_length_fraction", default=0.8),
-            throat_angle_deg=_number(payload, "throat_angle_deg", default=30.0),
-            exit_angle_deg=_number(payload, "exit_angle_deg", default=8.0),
+            throat_angle_deg=throat_angle,
+            exit_angle_deg=exit_angle,
             chamber_radius_ratio=_number(payload, "chamber_radius_ratio", default=2.5),
             station_count=_integer(payload, "station_count", default=121),
         )
+        evidence = {"throat_angle_deg": throat_angle, "exit_angle_deg": exit_angle}
     elif model == "moc":
         correction = str(payload.get("axisymmetric_correction", "true")).lower()
         if correction not in {"true", "false"}:
@@ -965,6 +994,16 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
 
     result: dict[str, Any] = asdict(contour)
     result["characteristic_lines"] = characteristic_lines
+    result["exit_flow"] = None
+    if contour.area_ratio >= 1.05 and 1.05 <= gamma <= 1.67:
+        try:
+            flow = solve_contour_flow(contour, gamma)
+        except ConvergenceError as error:
+            result["estimated_divergence_efficiency"] = None
+            result["exit_flow_note"] = str(error)
+        else:
+            result["estimated_divergence_efficiency"] = flow.divergence_efficiency
+            result["exit_flow"] = asdict(flow)
     result.update(evidence)
     include_exports = str(payload.get("include_exports", "false")).lower()
     if include_exports not in {"true", "false"}:
@@ -1012,8 +1051,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
                     area_ratio=area_ratio,
                     gamma=gamma,
                     length_fraction=length_fraction,
-                    throat_angle_deg=_number(payload, "throat_angle_deg", default=30.0),
-                    exit_angle_deg=_number(payload, "exit_angle_deg", default=8.0),
+                    throat_angle_deg=throat_angle,
+                    exit_angle_deg=exit_angle,
                     chamber_radius_ratio=chamber_ratio,
                     station_count=station_count,
                 ),
@@ -1033,7 +1072,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
                 'moc': 'Supersonic MOC construction requires area_ratio > 1.',
             }
         result["comparison"] = [
-            asdict(record) for record in compare_nozzle_contours(contours)
+            asdict(record) for record in compare_nozzle_contours(
+                contours, gamma if 1.05 <= gamma <= 1.67 else None)
         ]
     return result
 

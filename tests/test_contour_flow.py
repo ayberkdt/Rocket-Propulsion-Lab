@@ -1,0 +1,216 @@
+"""Axisymmetric flow through nozzle contours: exact source flow, cones, bells and refusals."""
+
+import dataclasses
+import unittest
+from math import atan, cos, radians, sin, sqrt, tan
+
+from rocket_propulsion.api.routes import calculate_nozzle_contour_route
+from rocket_propulsion.compressible.isentropic import mach_from_isentropic
+from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.geometry import (
+    compare_nozzle_contours,
+    generate_moc_nozzle,
+    generate_nozzle_contour,
+    generate_rao_contour,
+    optimize_bell_angles,
+    solve_contour_flow,
+)
+from rocket_propulsion.geometry.contour_flow import _March
+
+
+def cone(half_angle_deg, area_ratio=25.0, gamma=1.22, stations=121):
+    return generate_nozzle_contour(throat_area_m2=0.01, area_ratio=area_ratio, gamma=gamma, contour="conical",
+                                   half_angle_deg=half_angle_deg, station_count=stations)
+
+
+class SourceFlow(unittest.TestCase):
+    """A spherical source flow in a cone is an exact solution of the axisymmetric Euler equations."""
+
+    def error(self, cells, half_angle_deg=15.0, gamma=1.22, start_mach=1.6):
+        march = _March(cone(half_angle_deg, area_ratio=16.0, gamma=gamma, stations=401), gamma, cells)
+        slope = tan(radians(half_angle_deg))
+        apex = 1.0 / slope  # distance from the apex to the starting plane, over its radius
+        reference = apex * apex + 1.0  # squared distance to the wall at the start
+        start_area = ((2.0 / (gamma + 1.0)) * (1.0 + 0.5 * (gamma - 1.0) * start_mach ** 2)) ** (
+            (gamma + 1.0) / (2.0 * (gamma - 1.0))) / start_mach
+
+        def state(x, r):
+            distance = (apex + x) ** 2 + r * r
+            mach = mach_from_isentropic("area_ratio_supersonic", start_area * distance / reference, gamma)
+            square = 1.0 / (1.0 + 0.5 * (gamma - 1.0) * mach * mach)
+            density = square ** (1.0 / (gamma - 1.0))
+            angle = atan(r / (apex + x))
+            speed = mach * sqrt(square)
+            return density, speed * cos(angle), speed * sin(angle), density * square / gamma, mach
+
+        for k in range(cells):
+            inner, outer = march.edges[k], march.edges[k + 1]
+            totals = [0.0, 0.0, 0.0]
+            for node, weight in ((0.21132486540518713, 0.5), (0.7886751345948129, 0.5)):
+                r = inner + node * (outer - inner)
+                density, u, v, pressure, _ = state(0.0, r)
+                for index, value in enumerate((density * u, density * u * u + pressure, density * u * v)):
+                    totals[index] += weight * value * r * (outer - inner)
+            march.mass[k], march.axial[k], march.radial[k] = totals
+        before = sum(march.mass)
+        march.run()
+        self.assertAlmostEqual(sum(march.mass) / before, 1.0, delta=1e-12)
+        end, radius = march.wall.x[-1], march.wall.r[-1]
+        return max(abs(point.mach / state(end, point.radius_ratio * radius)[4] - 1.0) for point in march.profile())
+
+    def test_the_error_falls_faster_than_linearly(self):
+        coarse, fine = self.error(16), self.error(32)
+        self.assertLess(fine, 1.5e-3)
+        self.assertGreater(coarse / fine, 2.2)
+
+    def test_compressible_exponents_and_angles(self):
+        for half_angle, gamma in ((8.0, 1.4), (25.0, 1.15)):
+            with self.subTest(half_angle=half_angle, gamma=gamma):
+                self.assertLess(self.error(32, half_angle, gamma), 3e-3)
+
+
+class Cones(unittest.TestCase):
+    def test_divergence_factor(self):
+        for half_angle, tolerance in ((6.0, 1e-3), (10.0, 1e-3), (15.0, 1e-3), (20.0, 3e-3)):
+            with self.subTest(half_angle=half_angle):
+                flow = solve_contour_flow(cone(half_angle), 1.22)
+                self.assertAlmostEqual(flow.divergence_efficiency, 0.5 * (1.0 + cos(radians(half_angle))),
+                                       delta=tolerance)
+                self.assertGreater(flow.minimum_total_pressure_ratio, 0.95)
+
+    def test_one_dimensional_reference(self):
+        flow = solve_contour_flow(cone(10.0), 1.22)
+        self.assertAlmostEqual(flow.one_dimensional_exit_mach,
+                               mach_from_isentropic("area_ratio_supersonic", 25.0, 1.22), delta=3e-3)
+
+
+class Bells(unittest.TestCase):
+    def setUp(self):
+        self.k = {"throat_area_m2": 0.01, "area_ratio": 25.0, "gamma": 1.22}
+
+    def test_a_short_bell_beats_the_cone_it_replaces(self):
+        bell, straight = generate_rao_contour(length_fraction=0.8, **self.k), cone(15.0)
+        records = compare_nozzle_contours([straight, bell], 1.22)
+        self.assertLess(records[1].diverging_length_m, 0.81 * records[0].diverging_length_m)
+        self.assertGreater(records[1].estimated_divergence_efficiency,
+                           records[0].estimated_divergence_efficiency + 0.005)
+        self.assertAlmostEqual(records[1].estimated_divergence_efficiency, 0.9919, delta=5e-4)
+
+    def test_default_grids_against_a_finer_pair(self):
+        for contour in (generate_rao_contour(**self.k), generate_moc_nozzle(**self.k).contour, cone(15.0)):
+            with self.subTest(contour=contour.contour):
+                self.assertAlmostEqual(solve_contour_flow(contour, 1.22).divergence_efficiency,
+                                       solve_contour_flow(contour, 1.22, radial_cells=96).divergence_efficiency,
+                                       delta=3e-4)
+
+    def test_scale_does_not_matter(self):
+        small = generate_rao_contour(throat_area_m2=1e-6, area_ratio=25.0, gamma=1.22)
+        self.assertAlmostEqual(solve_contour_flow(small, 1.22).divergence_efficiency,
+                               solve_contour_flow(generate_rao_contour(**self.k), 1.22).divergence_efficiency,
+                               delta=1e-9)
+
+    def test_the_planar_characteristic_contour_has_an_internal_shock(self):
+        flow = solve_contour_flow(generate_moc_nozzle(**self.k).contour, 1.22)
+        self.assertLess(flow.minimum_total_pressure_ratio, 0.6)
+        self.assertLess(flow.exit_mach_axis, 0.9 * flow.one_dimensional_exit_mach)
+        self.assertLess(flow.divergence_efficiency, 0.995)
+
+    def test_only_a_cone_states_an_efficiency_without_the_flow(self):
+        self.assertIsNone(generate_rao_contour(**self.k).estimated_divergence_efficiency)
+        self.assertIsNone(generate_moc_nozzle(**self.k).contour.estimated_divergence_efficiency)
+        self.assertIsNone(generate_nozzle_contour(contour="preliminary", **self.k).estimated_divergence_efficiency)
+        self.assertAlmostEqual(cone(15.0).estimated_divergence_efficiency, 0.5 * (1.0 + cos(radians(15.0))),
+                               delta=1e-15)
+
+
+class OptimumAngles(unittest.TestCase):
+    def test_the_optimum_is_flat_and_better_than_fixed_angles(self):
+        for area_ratio, gain in ((4.0, 3e-3), (50.0, 1e-3)):
+            with self.subTest(area_ratio=area_ratio):
+                k = {"throat_area_m2": 0.01, "area_ratio": area_ratio, "gamma": 1.2}
+                best = optimize_bell_angles(**k)
+                fixed = solve_contour_flow(generate_rao_contour(**k), 1.2).divergence_efficiency
+                self.assertGreater(best.flow.divergence_efficiency, fixed + gain)
+                for throat, end in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+                    near = solve_contour_flow(generate_rao_contour(
+                        throat_angle_deg=best.throat_angle_deg + throat, exit_angle_deg=best.exit_angle_deg + end,
+                        **k), 1.2).divergence_efficiency
+                    self.assertAlmostEqual(near, best.flow.divergence_efficiency, delta=5e-4)
+
+    def test_a_larger_area_ratio_turns_more_at_the_throat_and_less_at_the_exit(self):
+        small, large = (optimize_bell_angles(throat_area_m2=0.01, area_ratio=ratio, gamma=1.2)
+                        for ratio in (4.0, 25.0))
+        self.assertGreater(large.throat_angle_deg, small.throat_angle_deg + 5.0)
+        self.assertLess(large.exit_angle_deg, small.exit_angle_deg - 2.0)
+
+    def test_small_area_ratios_are_refused(self):
+        with self.assertRaises(DomainError):
+            optimize_bell_angles(throat_area_m2=0.01, area_ratio=1.2, gamma=1.2)
+
+
+class RefinementIndicator(unittest.TestCase):
+    def test_the_largest_count_is_not_compared_with_itself(self):
+        design = generate_moc_nozzle(throat_area_m2=0.01, area_ratio=25.0, gamma=1.22, characteristic_count=80)
+        self.assertGreater(design.refined_length_change_relative, 0.0)
+
+
+class Refusals(unittest.TestCase):
+    def test_arguments(self):
+        contour = cone(15.0)
+        for arguments in ({"gamma": 1.0}, {"gamma": 1.9}, {"gamma": 1.2, "radial_cells": 15},
+                          {"gamma": 1.2, "radial_cells": 33}, {"gamma": 1.2, "radial_cells": 1000},
+                          {"gamma": True}):
+            with self.subTest(arguments=arguments), self.assertRaises(DomainError):
+                solve_contour_flow(contour, **arguments)
+        with self.assertRaises(DomainError):
+            solve_contour_flow("cone", 1.2)
+        with self.assertRaises(DomainError):
+            solve_contour_flow(cone(15.0, area_ratio=1.02), 1.2)
+
+    def test_a_strong_internal_shock_is_refused(self):
+        contour = cone(15.0, area_ratio=4.0)
+        middle = next(k for k, s in enumerate(contour.stations)
+                      if s.x_m > 0.0 and s.radius_m > 1.5 * contour.throat_radius_m)
+        stations = list(contour.stations)
+        for k in range(middle, len(stations)):  # the wall turns inward by about 45 degrees
+            stations[k] = dataclasses.replace(
+                stations[k], radius_m=stations[middle].radius_m - 0.8 * (stations[k].x_m - stations[middle].x_m)
+                if stations[k].x_m < stations[middle].x_m + 0.4 * contour.throat_radius_m
+                else 1.2 * contour.throat_radius_m)
+        broken = dataclasses.replace(contour, stations=tuple(stations))
+        with self.assertRaises(ConvergenceError) as caught:
+            solve_contour_flow(broken, 1.22)
+        self.assertEqual(caught.exception.code, "contour_flow_subsonic")
+        record = compare_nozzle_contours([broken], 1.22)[0]
+        self.assertIsNone(record.estimated_divergence_efficiency)
+        self.assertIn("subsonic", record.flow_note)
+
+
+class Route(unittest.TestCase):
+    def test_the_route_reports_the_flow_and_ranks_by_it(self):
+        result = calculate_nozzle_contour_route({"contour": "rao", "throat_area_m2": 0.01, "area_ratio": 25,
+                                                 "gamma": 1.22, "include_comparison": "true"})
+        self.assertAlmostEqual(result["estimated_divergence_efficiency"],
+                               result["exit_flow"]["divergence_efficiency"], delta=0.0)
+        records = {record["contour"]: record for record in result["comparison"]}
+        self.assertGreater(records["rao"]["estimated_divergence_efficiency"],
+                           records["conical"]["estimated_divergence_efficiency"])
+        self.assertLess(records["moc-axisymmetric-corrected"]["minimum_total_pressure_ratio"], 0.6)
+
+    def test_the_route_can_choose_the_angles(self):
+        payload = {"contour": "rao", "throat_area_m2": 0.01, "area_ratio": 4, "gamma": 1.2}
+        fixed = calculate_nozzle_contour_route(payload)
+        best = calculate_nozzle_contour_route({**payload, "optimize_angles": "true"})
+        self.assertEqual((fixed["throat_angle_deg"], fixed["exit_angle_deg"]), (30.0, 8.0))
+        self.assertLess(best["throat_angle_deg"], 26.0)
+        self.assertGreater(best["estimated_divergence_efficiency"], fixed["estimated_divergence_efficiency"] + 3e-3)
+
+    def test_no_flow_without_a_diverging_section(self):
+        result = calculate_nozzle_contour_route({"contour": "conical", "throat_area_m2": 0.01, "area_ratio": 1.0,
+                                                 "gamma": 1.22})
+        self.assertIsNone(result["exit_flow"])
+        self.assertEqual(result["estimated_divergence_efficiency"], 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
