@@ -211,13 +211,26 @@ acceptance gates, and the first three sprints are specified in
   injection coupling and absorbers, energy budgets, neutral curves, limit cycle
 - Nine HTTP routes, two browser views, one example from an injector post to a
   stability verdict
+
+## Milestone 12 — layered chambers, firings and one design chain (implemented 2026-12-23)
+
+- Gas that changes along the chamber while the propellant burns, from a model of
+  cold fuel next to burned gas or from a table of a flow simulation
+- Combustion responses: evaporating drops, flame transfer functions from a table,
+  gas posts with mean flow and entropy wave
+- Comparison with 19 measured values of the DLR combustor BKD and the Purdue
+  combustor CVRC, misses included (`scripts/firing_comparison.py`)
+- Axisymmetric flow through a nozzle contour; bell angles optimised for thrust
+- One chain in the workbench from a thrust to a stability verdict
 - Remaining, in order of value:
-  1. A sound-speed and density profile along the chamber. A cold injection zone
-     moves the transverse modes by more than any other approximation of the model.
-  2. A comparison with measured decay or growth rates of a firing chamber.
+  1. A response model for coaxial flames, checked against measured flame transfer
+     functions.
+  2. Layers with a radial profile: the present ones are too strong near the
+     injector, which shows in the ratios of the higher tangential modes.
   3. Drop-size and mixing correlations for coaxial, swirl and pintle elements,
      once their sources can be read.
   4. Baffles, and a nonlinear burning-rate response for triggering.
+  5. A nozzle contour optimised point by point with the axisymmetric flow.
 
 The reviewed interface, ownership boundary, phases and acceptance gates are in
 [`SIDERA_BURN_INTEGRATION_PLAN.md`](SIDERA_BURN_INTEGRATION_PLAN.md).

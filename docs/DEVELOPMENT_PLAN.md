@@ -20,15 +20,22 @@ Boğaz ve tasarım dışı nozül akışı
         ↓
 Nozül geometrisi ve kayıplar
         ↓
+Enjektör elemanı ve oda akustiği
+        ↓
 İtki, Isp, kütle debisi ve görev karşılaştırması
         ↓
 Grafik, tablo, belirsizlik ve dışa aktarma
 ```
 
-Araç ön tasarım ve eğitim amaçlı olacaktır. Üç boyutlu CFD, yanma
-kararsızlığı, ayrıntılı enjektör tasarımı, yapısal sonlu eleman analizi ve uçuş
-sertifikasyonu `1.0.0` kapsamına dahil değildir. Bu sınır, "eksiksiz" ifadesini
-belirsiz bırakmamak için bilinçli olarak konmuştur.
+Araç ön tasarım ve eğitim amaçlı olacaktır. Üç boyutlu CFD, yapısal sonlu
+eleman analizi ve uçuş sertifikasyonu `1.0.0` kapsamına dahil değildir. Bu
+sınır, "eksiksiz" ifadesini belirsiz bırakmamak için bilinçli olarak konmuştur.
+
+Enjektör tasarımı ve yanma kararsızlığı ilk planda kapsam dışıydı; Aralık
+2026'da kapsama alındı (Faz 6b). Kapsam, tek bir enjektör elemanının akışı ve
+dinamiği ile odanın doğrusal kararlılığıdır. Koaksiyel alevin tepkisini öngören
+model, bölmeli (baffle) odalar ve büyük bir bozuntuyla tetiklenen kararsızlık
+hâlâ dışarıdadır.
 
 ## 2. Geliştirme ilkeleri
 
@@ -270,12 +277,46 @@ paketi API ve tarayıcı iş akışına bağlandı.
 - Dışa aktarılan rapor model sürümlerini, veri kaynaklarını ve bütün uyarıları
   içerir.
 
+### Faz 6b — `0.10.0`: enjektör, oda akustiği ve tek zincir
+
+**Durum:** Uygulandı (2026-12-23). `injection` ve `acoustics` paketleri, itkiden
+kararlılık sonucuna giden zincir ve ateşlenmiş iki odayla karşılaştırma eklendi.
+Nozül verimi artık koni formülünden değil, eksenel simetrik akış çözümünden
+geliyor.
+
+**Teslimatlar**
+
+- Enjektör elemanları: düz delik, kaynayan sıvı, girdaplı ve çarpışan jetli
+  eleman, sprey, sıvı geçidi ve sıcak gaz taşıyan boru.
+- Oda modları: nozül admitansı, ortalama akış, enjektör yakınındaki soğuk yakıt,
+  duvar soğurucuları; frekans, büyüme hızı ve enerji bütçesi.
+- Yanma tepkisi: duyarlı zaman gecikmesi, enjeksiyon kuplajı, buharlaşan damla
+  ve CFD ya da deneyden alınan transfer fonksiyonu tablosu.
+- Kontur akışı ve en çok itki veren çan açıları.
+- Arayüzde itki → enjektör → akustik zinciri; değerler modüller arasında aktarılır.
+
+**Kabul ölçütleri ve sonuç**
+
+| Ölçüt | Sonuç |
+|---|---|
+| Koni verimi bilinen formülden en fazla %0,3 sapar, çan koniden verimli çıkar | koni %98,32 (formül %98,30), %80 çan %99,19 |
+| Düz profil önceki sonuçları aynen verir | 371 modda bağıl fark 4·10⁻¹⁴ |
+| Ölçüme bakılmadan seçilen profille DLR odasında 1T frekansı %5 içinde | üç yük noktasında en çok %2,8 |
+| Ölçülen–hesaplanan tablosu, tutmayan noktalarla | [`ACOUSTIC_STABILITY.md`](ACOUSTIC_STABILITY.md#combustors-that-were-fired) |
+| Yayımlanmış buharlaşma tepkisi tutar | en büyük tepki 0,415 (rapor 0,42) |
+| Tablo olarak verilen n–τ, formülle aynı modları verir | büyüme hızında en çok 1 1/s fark |
+| Zincirde hiçbir değer iki kez girilmez | tarayıcı testi `scripts/verify_web_ux.mjs` |
+
+Tutmayanlar: varsayılan soğuk katman enjektör yakınında fazla güçlü; yüksek
+teğetsel modların frekans oranları %3–5 düşük çıkıyor. Purdue odasında 101,6 mm
+boru için hesaplanan büyüme hızı ölçülenin yaklaşık yarısı.
+
 ### Faz 7 — `1.0.0`: doğrulama ve kararlı yayın (8–12 gün)
 
 **Durum:** Yerel yayın kapıları ve dokuz noktalı CEA kapısı kapandı. Tolerans
 matrisi, kullanıcı/API kılavuzu, örnek çalışma, klavye/print/küçük ekran CSS'i,
 Windows paket betiği ve 3.11/3.12 CI hazırdır. `1.0.0` etiketi için kalan tek
-kapı temiz makinede paket kurulum denemesidir; mevcut paket sürümü `0.9.0`'dır.
+kapı temiz makinede paket kurulum denemesidir; mevcut paket sürümü `0.10.0`'dır.
 
 **Teslimatlar**
 
@@ -315,10 +356,13 @@ Hedef paket yapısı aşağıdaki gibi olacaktır:
 
 ```text
 src/rocket_propulsion/
+├── acoustics/           oda modları, nozül admitansı, yanma tepkisi, soğurucular
 ├── api/                 HTTP sözleşmesi ve şema dönüştürme
 ├── compressible/        1B akış, şoklar, kanal ve nozül rejimleri
 ├── core/                birimler, meta veri, uyarılar, nümerik çözücüler
-├── geometry/            conical, preliminary bell, Rao, MOC, dışa aktarma
+├── design/              itkiden oda, enjektör deliği, tank ve besleme hattı
+├── geometry/            conical, preliminary bell, Rao, MOC, kontur akışı, dışa aktarma
+├── injection/           enjektör elemanları, sprey ve geçit akustiği
 ├── propulsion/          itki, görev ve motor çevrimleri
 ├── studies/             vaka, tarama, belirsizlik ve optimizasyon
 ├── thermochemistry/     tür verisi, karışımlar, denge ve CEA adaptörü

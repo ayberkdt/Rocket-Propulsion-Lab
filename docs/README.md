@@ -1,9 +1,14 @@
 # Documentation
 
-- [Acoustic stability of the chamber](ACOUSTIC_STABILITY.md): modes with nozzle admittance, distributed
-  combustion, injection coupling and absorbers, their energy budgets, neutral curves and limit cycles.
+- [Acoustic stability of the chamber](ACOUSTIC_STABILITY.md): modes with nozzle admittance, cold propellant
+  near the injector, combustion responses and absorbers, their energy budgets, neutral curves and limit
+  cycles, compared with combustors that were fired.
 - [Injector elements](INJECTOR_ELEMENTS.md): orifice regimes, flashing flow, swirl and impinging elements,
-  sprays and the acoustics of injector passages.
+  sprays and the acoustics of liquid passages and gas posts.
+- [Steady design chain](DESIGN_CHAIN.md): flows, throat and chamber for a thrust, injector orifices, tanks,
+  propellant budget and feed line.
+- [Flow and thrust of a nozzle contour](NOZZLE_CONTOUR_FLOW.md): the axisymmetric flow through a contour, its
+  efficiency, and the bell angles with the most thrust.
 
 - [KIT heated-water rig](KIT_WATER_RIG.md) covers the drawn geometry, conjugate wall conduction,
   sensor readings and the 185-run experimental comparison.

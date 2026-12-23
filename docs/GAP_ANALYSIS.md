@@ -16,7 +16,8 @@ and what would require a higher-fidelity model.
 | Off-design with chemistry | Implemented | Perfect gas calibrated to the equilibrium design point; exact mass flow and design exit pressure |
 | Shock trains / nozzle separation | Partial | Internal normal shock; Summerfield screen and Schmucker's criterion (NASA TM-77396), which locates incipient separation on the 1-D wall pressure; no shock train, side loads or viscous separation field |
 | Boundary layer / heat transfer | Implemented (1-D) | Coupled gas/wall/coolant regenerative solve (Bartz at the local wall temperature, fin lands, Taylor or Gnielinski coolant side, real-fluid coolant, optional WSGG gas radiation); transient multilayer conduction; convection and radiation libraries (see the heat-transfer section); no axial or circumferential wall conduction, no two-phase coolant, no CFD |
-| Method of characteristics | Partial | Local interior, boundary, axis-departure and straight-wall field processes have targeted checks; the legacy full-nozzle generator uses axisymmetric area mapping and has unresolved characteristic-geometry defects (`GEOMETRY_REVIEW.md`) |
+| Flow through a nozzle contour | Implemented | Steady axisymmetric Euler equations marched from the throat, perfect gas, shocks captured; cone against `(1 + cos α)/2` within 0.1 %, exact source flow 0.12 % (`NOZZLE_CONTOUR_FLOW.md`); uniform start at the throat, no boundary layer |
+| Method of characteristics | Partial | Local interior, boundary, axis-departure and straight-wall field processes have targeted checks. The full-nozzle generator solves a planar nozzle and maps its wall to a round one; the axisymmetric flow through that wall has an internal shock and gives 99.3 % of the ideal thrust at area ratio 25 (`NOZZLE_CONTOUR_FLOW.md`, `GEOMETRY_REVIEW.md`) |
 
 ## Thermodynamics
 
@@ -45,7 +46,7 @@ and what would require a higher-fidelity model.
 | Smooth bell-like nozzle | Implemented | Hermite preliminary approximation |
 | Station-by-station flow | Implemented | Isentropic branch selected from geometry |
 | Engineering plots | Implemented | Responsive SVG, local and dependency-free |
-| Rao optimum / MOC contour | Partial | Rao/TOP approximation and legacy mapped mesh; no verified optimized full-nozzle characteristic field; mesh self-refinement is not independent validation |
+| Rao optimum / MOC contour | Partial | Parabola with wall angles entered or optimised for thrust with the axisymmetric flow solution; the characteristic contour is a planar study. No contour optimised point by point |
 | CAD/mesh export | Implemented | CSV/SVG/DXF/STL; preliminary engineering exchange only |
 
 ## External aerodynamics
@@ -91,9 +92,10 @@ and what would require a higher-fidelity model.
 | Combustion efficiency | Implemented | Measured efficiencies, vaporisation-limited c*, Rupe mixing and JANNAF ERE bookkeeping, SP-8089 mixing, L*; Priem–Heidmann generalized length and curve as tabulated in NASA CR-168066 (TR R-67 itself not on NTRS) |
 | Finite-rate kinetics | Implemented (H₂–O₂) | GRI-Mech 3.0 subset with RODAS; LOX/LH₂ only; chamber-start mode does not resolve fast throat chemistry; no published ODK or TDK kinetic result compared. Four TDK 1985 sample cases (SSME current design and large throat, NASA-CR-178740; RL-10 OTV and Advanced Space Engine, NASA-CR-178628) are compared in the V&V catalog as observations of their ideal ODE and ODF values only: our equilibrium chamber temperature is 0.40-0.48 % below TDK's, vacuum Isp within 0.10 % (equilibrium) and 0.14 % (frozen at the chamber); this is not a kinetics comparison |
 | Combustion instability, closed form | Implemented | SP-194 chamber modes, chugging and Crocco–Cheng limits, n–τ neutral curve, resonator tuning, response factor, Q and decay rate; feed-coupled chugging (lines, manifolds, orifices, tanks; Nyquist); no pumps |
-| Chamber acoustics | Implemented (linear, uniform gas) | Irrotational nozzle admittance for 3-D modes, mean flow, combustion spread over the chamber, sensitive time lag and injection coupling, Helmholtz and quarter-wave absorbers with jet losses, energy budget, neutral curves, counted modes; against linearised Euler solutions the error falls with M² (1.2 % of the 1T decay at M = 0.1, 4.5 % at 0.2). The gas is uniform, so 1T of the DLR BKD chamber comes out 15 % high without an effective sound speed. n and τ are inputs; no measured growth rate compared; no baffles, sound-speed gradients, droplet drag or entropy waves |
+| Chamber acoustics | Implemented (linear) | Irrotational nozzle admittance for 3-D modes, mean flow, gas that changes along the chamber while the propellant burns (model or table), Helmholtz and quarter-wave absorbers with jet losses, energy budget, neutral curves, counted modes; against linearised Euler solutions the error falls with M². Compared with 19 measured values of two fired combustors: 1T within 3 % (LOX/H₂) and 10 % (LOX/LNG) without calibration, decay rate 14–21 % low, ratios of the higher tangential modes 3–5 % low, growth rate over post length predicted from two calibrated lengths with one miss by a factor of two (`ACOUSTIC_STABILITY.md`). Layers are section means; no baffles, droplet drag or entropy waves in the chamber |
+| Combustion response | Partial | Sensitive time lag, injection coupling through liquid passages and gas posts, evaporating drops (Heidmann–Wieber), and a table of gain and phase from CFD or a rig, with the error that its scatter leaves in every growth rate. No model that predicts the response of a coaxial flame |
 | Nonlinear oscillations | Partial | Limit cycle of longitudinal modes from second-order gas dynamics (Culick's equations); no nonlinear combustion, no triggering, no transverse limit cycles |
-| Injector elements | Implemented (single element) | Attached, cavitating and flipped orifices; flashing flow (critical flow of N₂O within the measured uncertainty, critical pressure drop 28 % low); swirl sizing and derived dynamic response (not validated by experiment); like and unlike doublets (drop size only for comparison); passage acoustics (BKD LOX posts within 3–5 % with end corrections). No coaxial or pintle correlations, no swirl drop size, no element interaction |
+| Injector elements | Implemented (single element) | Attached, cavitating and flipped orifices; flashing flow (critical flow of N₂O within the measured uncertainty, critical pressure drop 28 % low); swirl sizing and derived dynamic response (not validated by experiment); like and unlike doublets (drop size only for comparison); passage acoustics (BKD LOX posts within 3–5 % with end corrections); gas posts with mean flow. No coaxial or pintle correlations, no swirl drop size, no element interaction |
 
 ## Highest-value next steps
 
@@ -101,3 +103,5 @@ and what would require a higher-fidelity model.
 2. Sourced HTPB and paraffin thermochemistry to compute the hybrid families.
 3. Line priming once a primary model source is available.
 4. Clean-machine (not only clean-environment) package smoke test for the 1.0 tag.
+5. A response model for coaxial flames, checked against measured flame transfer functions. It is the weakest link of
+   the stability analysis.
