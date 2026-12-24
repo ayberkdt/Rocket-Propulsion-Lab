@@ -50,6 +50,26 @@ class Archive(unittest.TestCase):
     def test_the_same_state_gives_the_same_bytes(self):
         self.assertEqual(release.archive(ANSWERS, "0" * 40), self.content)
 
+    def test_a_claim_without_support_stops_the_release(self):
+        with mock.patch.object(release.knowledge, "audit", return_value={"a#1": "supported", "b#2": "stale"}), self.assertRaises(SystemExit) as caught:
+            release.research_object(Path("ykn"))
+        self.assertEqual(str(caught.exception), "claim b#2 is stale")
+
+    def test_the_export_of_the_claims_is_added_with_its_digests(self):
+        def export(command, **settings):
+            target = Path(command[command.index("--output") + 1])
+            target.mkdir()
+            (target / "ro-crate-metadata.json").write_bytes(b"{}")
+
+        with (mock.patch.object(release.knowledge, "audit", return_value={"a#1": "supported"}), mock.patch.object(release, "_git", return_value="2026-12-24T18:00:00Z"),
+              mock.patch.object(release.subprocess, "run", side_effect=export)):
+            more = release.research_object(Path("ykn"))
+        self.assertEqual(more, {"research_object/ro-crate-metadata.json": b"{}"})
+        content = release.archive(ANSWERS, "0" * 40, more)
+        self.assertEqual(self.verify(content), [])
+        with zipfile.ZipFile(io.BytesIO(content)) as source:
+            self.assertTrue(any(name.endswith("/research_object/ro-crate-metadata.json") for name in source.namelist()))
+
     def test_it_holds_the_evidence_and_no_program(self):
         with zipfile.ZipFile(io.BytesIO(self.content)) as source:
             names = {name.split("/", 1)[1] for name in source.namelist()}

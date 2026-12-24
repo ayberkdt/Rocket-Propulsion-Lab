@@ -1,12 +1,13 @@
 """Check, build and verify a release.
 
     PYTHONPATH=src python -m scripts.release check
-    PYTHONPATH=src python -m scripts.release build [--output dist]
+    PYTHONPATH=src python -m scripts.release build [--output dist] [--ykn ../YKN]
     PYTHONPATH=src python -m scripts.release verify ARCHIVE
 
 ``check`` lists everything that keeps this state from being released. ``build`` runs it, builds wheel and source
 distribution and writes an archive with the evidence of the version: the stored results, the revision of every
-model, the answers of all routes and a digest of each file. ``verify`` is for somebody else: it calculates the answers
+model, the answers of all routes and a digest of each file. With a clone of YKN it first runs the tests behind every
+claim and adds the claims with this evidence as JSON, PROV and RO-Crate. ``verify`` is for somebody else: it calculates the answers
 of all routes with the installed version and compares them with those in the archive by the classes of
 ``docs/NUMERICAL_POLICY.md``.
 
@@ -19,13 +20,16 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import platform
 import re
 import subprocess
 import sys
 import tomllib
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from benchmarks import work
@@ -33,7 +37,7 @@ from rocket_propulsion import __version__
 from rocket_propulsion.core import model_registry
 from validation import protocol
 
-from . import evidence, model_revisions, platform_fingerprint
+from . import evidence, knowledge, model_revisions, platform_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 #: What the archive keeps: stored results, declarations with their data, and the texts that state them.
@@ -72,10 +76,25 @@ def problems(*, clean: bool = True) -> list[str]:
     return found
 
 
-def archive(answers: dict[str, Any], commit: str) -> bytes:
+def research_object(ykn: Path) -> dict[str, bytes]:
+    """Every claim with its evidence, judged and written by YKN. A claim without support stops the release."""
+    open_claims = {name: state for name, state in knowledge.audit(ykn).items() if state != "supported"}
+    if open_claims:
+        raise SystemExit("\n".join(f"claim {name} is {state}" for name, state in open_claims.items()))
+    environment = {**os.environ, "PYTHONPATH": f"{ykn / 'src'}{os.pathsep}{ROOT / 'src'}"}
+    with TemporaryDirectory() as folder:
+        target = Path(folder) / "export"
+        subprocess.run([sys.executable, "-m", "ykn", "export", "--format", "json,markdown,prov,ro-crate", "--output", str(target),
+                        "--generated-at", _git("show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "HEAD")],
+                       cwd=ROOT, env={**environment, "TZ": "UTC"}, check=True)
+        return {f"research_object/{path.relative_to(target).as_posix()}": path.read_bytes() for path in sorted(target.rglob("*")) if path.is_file()}
+
+
+def archive(answers: dict[str, Any], commit: str, more: Mapping[str, bytes] | None = None) -> bytes:
     """Evidence of this version as a ZIP file; the same content gives the same bytes."""
     files = {path.relative_to(ROOT).as_posix(): path.read_bytes().replace(b"\r\n", b"\n") if path.suffix != ".png"
              else path.read_bytes() for pattern in KEPT for path in sorted(ROOT.glob(pattern))}
+    files.update(more or {})
     files[ANSWERS] = (json.dumps(answers, indent=0, sort_keys=True) + "\n").encode()
     manifest = {
         "schema": 1, "name": "Rocket Propulsion Lab", "version": __version__, "commit": commit,
@@ -97,12 +116,13 @@ def _answers() -> dict[str, Any]:
             "answers": platform_fingerprint.answers()}
 
 
-def build(output: Path) -> list[Path]:
+def build(output: Path, ykn: Path | None = None) -> list[Path]:
     """Packages and evidence of this version."""
+    more = research_object(ykn) if ykn is not None else None
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-m", "build", "--outdir", str(output), str(ROOT)], check=True)
     target = output / f"rocket-propulsion-lab-{__version__}-evidence.zip"
-    target.write_bytes(archive(_answers(), _git("rev-parse", "HEAD")))
+    target.write_bytes(archive(_answers(), _git("rev-parse", "HEAD"), more))
     return sorted(output.glob(f"*{__version__}*"))
 
 
@@ -124,7 +144,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
-    commands.add_parser("build").add_argument("--output", type=Path, default=ROOT / "dist")
+    order = commands.add_parser("build")
+    order.add_argument("--output", type=Path, default=ROOT / "dist")
+    order.add_argument("--ykn", type=Path, help="clone of YKN, to audit the claims and add them with their evidence")
     commands.add_parser("verify").add_argument("archive", type=Path)
     chosen = parser.parse_args()
     if chosen.command == "verify":
@@ -137,7 +159,7 @@ def main() -> int:
         return 1
     print("Nothing keeps this state from being released.")
     if chosen.command == "build":
-        print("\n".join(str(item) for item in build(chosen.output)))
+        print("\n".join(str(item) for item in build(chosen.output, chosen.ykn and chosen.ykn.resolve())))
     return 0
 
 
