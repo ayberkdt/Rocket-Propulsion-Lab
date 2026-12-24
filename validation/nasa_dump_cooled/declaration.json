@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "id": "nasa_dump_cooled",
+ "title": "Heat load of a dump-cooled engine with oxygen and hydrogen",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "NASA-TN-D-3532-PAVLI-1966",
+   "locator": "Fig. 3, p. 3; Table I, p. 9; Eq. (1), p. 11; Fig. 15, p. 20; Table II, p. 44"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/hotfire_tn_d3532.json"
+ ],
+ "transcription": "Copied from the page images on 2026-10-25. The owner of the repository has not confirmed the values yet.",
+ "models": [
+  {
+   "id": "regen-chamber",
+   "role": "Bartz's coefficient integrated over the wall of the drawing at a stated wall temperature"
+  },
+  {
+   "id": "real-fluid",
+   "role": "enthalpy of the hydrogen at inlet and outlet"
+  }
+ ],
+ "inputs": {
+  "segments": 1500,
+  "convergence_half_angle_deg": 20.0,
+  "wall_temperature_k": {
+   "nominal": 1250.0,
+   "band": [
+    900.0,
+    1600.0
+   ]
+  },
+  "statement": "Measured is the rise of the enthalpy of the coolant between its manifolds. The gas has the flame temperature that the source calculated for the measured impulse, and the characteristic velocity falls with its root."
+ },
+ "quantities": [
+  {
+   "name": "heat load",
+   "unit": "W",
+   "points": "firings 8, 9 and 10",
+   "model": [
+    "regen-chamber"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The repository holds no error of the source. The pressure of the surroundings is assumed to be 14.7 psi. Hydrogen counts as parahydrogen; normal hydrogen would give 13 % less heat.",
+    "locator": "Table II"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "temperature of the hot wall",
+   "treatment": "900 to 1600 K, the range of the calculated curve in Fig. 15 read by eye; one value for the whole wall"
+  },
+  {
+   "name": "convergence half-angle",
+   "treatment": "20 degrees; the drawing allows 15 to 24.7, which changes the load by less than 1 %"
+  }
+ ],
+ "numerical_error": "None carried: with twice the 1500 segments the load changes by less than 1e-6.",
+ "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported is where the measured load lies in the band.",
+ "known_before": [
+  "The band 0.93 to 1.35 of the measured load for walls of 900 to 1600 K was known (docs/REGENERATIVE_COOLING.md). Recomputed in the common form, not blind."
+ ]
+}

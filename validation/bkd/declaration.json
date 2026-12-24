@@ -1,0 +1,169 @@
+{
+ "schema": 1,
+ "id": "bkd",
+ "title": "First tangential mode of the combustor BKD with hydrogen and with natural gas",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "ARMBRUSTER-2021-BKD",
+   "locator": "geometry p. 253, Table 1 p. 254, frequencies p. 257"
+  },
+  {
+   "key": "WAXENEGGER-WILFING-2020-BKD",
+   "locator": "Sect. II, bore, length and throat"
+  },
+  {
+   "key": "URBANO-2016-BKD",
+   "locator": "Table 1 and Sect. 5.1, load points LP1 and LP4"
+  },
+  {
+   "key": "GROENING-2013-BKD",
+   "locator": "Table 1, mean frequency ratios of 92 load points"
+  },
+  {
+   "key": "CHEMNITZ-2017-BKD",
+   "locator": "Table 1, p. 10; Sect. 5.1.2; p. 12"
+  },
+  {
+   "key": "MARTIN-2021-BKD-LNG",
+   "locator": "Sect. II, Table 1, Table 2 p. 948, p. 947"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/injector_chamber_acoustics.json"
+ ],
+ "transcription": "Values copied from open copies on 2026-12-22 with their pages. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {
+   "id": "acoustics-chamber-modes",
+   "role": "modes in gas whose properties follow the progress of combustion along the chamber; the burning rate does not respond to the pressure"
+  }
+ ],
+ "inputs": {
+  "combustion_planes": 24,
+  "flame_length_over_chamber_length": {
+   "nominal": 0.5,
+   "band": [
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7
+   ]
+  },
+  "statement": "Pressure, mixture ratio and fuel temperature of each firing as printed. Fuel enters as gas (hydrogen) or as cold vapour (methane in place of natural gas), oxygen as liquid. The frequency ratios are compared with LP1, because the source prints only their mean over 92 load points."
+ },
+ "quantities": [
+  {
+   "name": "frequency of 1T",
+   "unit": "Hz",
+   "points": "LP1, LP4 and 77.6 bar with hydrogen, tests C and A with natural gas",
+   "model": [
+    "acoustics-chamber-modes"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "No error is given. The values are rounded to 10 to 100 Hz, and test A is given as about 5 kHz. A mode that decays with 2000 1/s has a spectral line about 640 Hz wide.",
+    "locator": "pages above"
+   }
+  },
+  {
+   "name": "frequency ratio",
+   "unit": "1",
+   "points": "2T/1T, 3T/2T and 4T/3T",
+   "model": [
+    "acoustics-chamber-modes"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Means over 92 load points without a spread.",
+    "locator": "GROENING-2013-BKD, Table 1"
+   }
+  },
+  {
+   "name": "growth rate of 1T",
+   "unit": "1/s",
+   "points": "two analyses of firings near LP1, one of LP1 itself",
+   "model": [
+    "acoustics-chamber-modes"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Two analyses near LP1 give -2124 and -2287 1/s, a third of LP1 itself -200 1/s. The source leaves the factor of ten between them open (p. 12).",
+    "locator": "CHEMNITZ-2017-BKD, Table 1 and p. 12"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "nothing fitted",
+   "fitted": "nothing",
+   "predicted": "everything, with the band of the flame length"
+  },
+  {
+   "name": "flame from LP1",
+   "fitted": "length of the flame from the frequency of 1T at LP1",
+   "predicted": "the other two firings with hydrogen, ratios and growth rates"
+  },
+  {
+   "name": "flame from LP4",
+   "fitted": "length of the flame from the frequency of 1T at LP4",
+   "predicted": "as before"
+  },
+  {
+   "name": "flame from 77.6 bar",
+   "fitted": "length of the flame from the frequency of 1T at 77.6 bar",
+   "predicted": "as before"
+  },
+  {
+   "name": "flame and sound speed from LP1",
+   "fitted": "length of the flame and a factor on the sound speed from the frequency of 1T at LP1 and the ratio 2T/1T",
+   "predicted": "the other two firings with hydrogen, the higher ratios and the growth rates"
+  },
+  {
+   "name": "flame from test C",
+   "fitted": "length of the flame from the frequency of 1T in test C",
+   "predicted": "test A"
+  },
+  {
+   "name": "flame from test A",
+   "fitted": "length of the flame from the frequency of 1T in test A",
+   "predicted": "test C"
+  }
+ ],
+ "fit": {
+  "residuals": "1 % of a frequency or a ratio counts as one unit",
+  "ranges": {
+   "flame_length_over_chamber_length": [
+    0.02,
+    0.95
+   ],
+   "sound_speed_factor": [
+    0.6,
+    1.2
+   ]
+  },
+  "rule": "A parameter at the edge of its range, or a condition number of the scaled sensitivities above 100, ends a fit as not identified. Nothing is predicted from it."
+ },
+ "unknown_inputs": [
+  {
+   "name": "length of the flame",
+   "treatment": "0.3 to 0.7 chamber lengths, five values. The ends are a judgement: no source gives the length. The default of 0.5 is not a prediction."
+  },
+  {
+   "name": "gas temperature next to the injector",
+   "treatment": "follows from the progress of combustion; no band"
+  },
+  {
+   "name": "composition of the natural gas",
+   "treatment": "pure methane"
+  }
+ ],
+ "numerical_error": "That of the route, from a solution with half the planes of heat release.",
+ "judgement": "Outcome of each value by validation/protocol.py. No source states an error, so no value can show an error of the model. Reported are the relative differences and how far the measured value lies outside the band.",
+ "known_before": [
+  "Every value of the first split and of the split from LP1 with two parameters had been calculated before this declaration (docs/ACOUSTIC_STABILITY.md). They are recomputed here in the common form and are not blind.",
+  "The fits to LP4, to 77.6 bar and to test A had not been calculated."
+ ]
+}

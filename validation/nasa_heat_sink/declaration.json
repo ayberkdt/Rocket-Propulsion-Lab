@@ -1,0 +1,72 @@
+{
+ "schema": 1,
+ "id": "nasa_heat_sink",
+ "title": "Film coefficient at chamber and throat of a heat-sink chamber with oxygen and hydrogen",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {
+   "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+   "locator": "Table I, pp. 10-11; Fig. 1, p. 3"
+  }
+ ],
+ "data": [
+  "../../tests/reference_data/hotfire_tn_d6396.json"
+ ],
+ "transcription": "Copied from the page images on 2026-10-25. One printed mixture ratio contradicts the printed fuel share and was replaced; the note stands in the data. The owner of the repository has not confirmed the values yet.",
+ "models": [
+  {
+   "id": "regen-chamber",
+   "role": "Bartz's coefficient with the correction for the wall temperature, the gas side of the cooling march"
+  }
+ ],
+ "inputs": {
+  "statement": "Equilibrium gas at the printed pressure and at the mixture ratio of the printed fuel share, gaseous hydrogen and liquid oxygen. The coefficient is calculated at the mean of the six measured wall temperatures, so that only the correlation is judged."
+ },
+ "quantities": [
+  {
+   "name": "film coefficient",
+   "unit": "kW/(m^2 K)",
+   "points": "five readings, cylinder (area ratio 4.64) and throat, mean of six plugs around the circumference",
+   "model": [
+    "regen-chamber"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "The report states no error of the thermocouples, pressures or flows. It gives the variation around the circumference, up to 38 % in the chamber and 27 % at the throat (p. 9), and a standard deviation of 0.0038 for its own constant C (p. 21). The variation is a real difference between places and no error of a plug.",
+    "locator": "pp. 9, 21 and 26, read in a text extraction; page numbers approximate"
+   }
+  },
+  {
+   "name": "adiabatic wall temperature",
+   "unit": "K",
+   "points": "as before",
+   "model": [
+    "regen-chamber"
+   ],
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Not measured: computed by the authors. The row compares two calculations.",
+    "locator": "Table I"
+   }
+  }
+ ],
+ "splits": [
+  {
+   "name": "all",
+   "fitted": "nothing",
+   "predicted": "everything"
+  }
+ ],
+ "unknown_inputs": [
+  {
+   "name": "temperature of the wall between the plugs",
+   "treatment": "band: coefficient at the lowest and at the highest of the six measured wall temperatures"
+  }
+ ],
+ "numerical_error": "None: a closed formula.",
+ "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported is the ratio of computed to measured coefficient beside the spread of the plugs.",
+ "known_before": [
+  "The same ratios were known: 1.07 to 1.30 at the cylinder and 1.13 to 1.61 at the throat (docs/REGENERATIVE_COOLING.md). Recomputed in the common form, not blind."
+ ]
+}
