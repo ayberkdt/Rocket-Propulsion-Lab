@@ -538,6 +538,9 @@ class LiftingLineTests(unittest.TestCase):
             ratio = delta / figure_value
             self.assertGreater(ratio, ref["documented_ratio_band"][0])
             self.assertLess(ratio, ref["documented_ratio_band"][1])
+            # A section slope of 5.0 per rad instead of 2 pi gives all values of the figure.
+            alike = lift_slope(trapezoidal_wing(1.0, 1.0 / ar, 1.0, section_lift_slope=5.0)).induced_drag_factor
+            self.assertAlmostEqual(alike, figure_value, delta=1.3 * ref["read_tolerance"])
         ordered = [computed[ar] for ar in sorted(computed)]
         self.assertEqual(ordered, sorted(ordered))  # delta grows with AR at taper 1, as in the figure
         tapers = [0.2 + 0.02 * k for k in range(16)]

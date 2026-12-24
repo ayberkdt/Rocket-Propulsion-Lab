@@ -126,9 +126,16 @@
   {
    "output": "induced_drag_factor",
    "kind": "published_table",
-   "statement": "70 to 80 % of the values read from Anderson Fig. 5.20, not resolved",
+   "statement": "70 to 80 % of the values read from Anderson Fig. 5.20; with a section slope of 5.0 per rad instead of 2 pi all of them within 0.004",
    "outcome": "outside_declared_limit",
    "artifact": "tests/test_aero_subsonic.py"
+  },
+  {
+   "output": "induced_drag_factor",
+   "kind": "independent_code",
+   "statement": "Prandtl's equation solved with horseshoe vortices, eight wings: within 0.0001",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_oracle_aerodynamics.py"
   }
  ],
  "references": [

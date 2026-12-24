@@ -282,6 +282,13 @@
   },
   {
    "output": "kinetics/vacuum_specific_impulse_s",
+   "kind": "independent_code",
+   "statement": "second solution in velocity, temperature and mass fractions with the rates and the equilibrium of Cantera 3.2.0: impulse within 3e-7, exit temperature within 2e-6 and mole fractions within 2e-5 for three mixtures",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_nozzle_kinetics_cantera.py"
+  },
+  {
+   "output": "kinetics/vacuum_specific_impulse_s",
    "kind": "refinement",
    "statement": "stated numerical error holds in at least 95 % of 200 random nozzles against a tenth of the tolerance",
    "outcome": "inside_declared_limit",

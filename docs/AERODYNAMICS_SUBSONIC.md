@@ -119,7 +119,8 @@ PDF is offset by +23). Reference values with their locators are in
 | Lifting panels, NACA 23012 (160 panels) | Anderson Ex. 4.6-4.7 | `alpha_L=0 = -1.17°` (-1.1°), `c_l(4°) = 0.625` (0.55, +14 %); panel `x_ac ≈ 0.26` vs measured 0.241 |
 | Lifting line, elliptic wing | Eqs. 5.42-5.43, 5.69 | exact to round-off (`delta = 0`, constant `alpha_i`) |
 | Lifting line helpers | Anderson Ex. 5.1, 5.2 | `a = 4.97/rad`, `C_L = 0.4335`, `C_D,i = 0.00789`; Ex. 5.2 values to the printed digits |
-| Lifting line `delta` vs taper | Anderson Fig. 5.20 (read ±0.003) | trend and minimum (taper ≈ 0.36-0.4 vs read ≈ 0.3) agree, but the computed values are 0.0285/0.0483/0.0676/0.0859 at taper 1 for AR 4/6/8/10 against 0.042/0.062/0.085/0.105 read from the figure, and 0.0444 at AR 8, taper 0.8 against Anderson's 0.055 — about 70-80 % of the figure. Not resolved; pinned in the tests |
+| Lifting line `delta` vs taper | Anderson Fig. 5.20 (read ±0.003) | trend and minimum (taper ≈ 0.36-0.4 vs read ≈ 0.3) agree, but the computed values are 0.0285/0.0483/0.0676/0.0859 at taper 1 for AR 4/6/8/10 against 0.042/0.062/0.085/0.105 read from the figure, and 0.0444 at AR 8, taper 0.8 against Anderson's 0.055 — about 70-80 % of the figure. A section slope of 5.0 per rad instead of `2 pi` gives all five values within 0.004 |
+| Lifting line `delta` and slope, 8 wings | Prandtl's equation solved with 200 to 800 horseshoe vortices and extrapolated (`tests/test_oracle_aerodynamics.py`) | `delta` within 1e-4, slope within 2e-4 |
 
 ## Not verified / not provided
 
@@ -130,9 +131,12 @@ PDF is offset by +23). Reference values with their locators are in
   (classical Joukowski sections) and refuses them; the exact cusped Joukowski
   solution itself is provided and tested (Kutta circulation, flat-plate limit).
 - Kármán–Trefftz sections are not implemented (no primary source opened).
-- The origin of the Fig. 5.20 discrepancy (McCormick's data, cited by
-  Anderson) was not traced; NACA TR-572 Fig. 4 (rounded tips, `m0 = 5.79`)
-  was read only qualitatively and is not used as an oracle.
+- Fig. 5.20 (McCormick's data, cited by Anderson) does not show the solution of
+  Prandtl's equation for thin sections: a second method gives this library's
+  values. The figure agrees with a section slope of 5.0 per rad. Whether
+  McCormick used one is not known here, because the book was not opened. NACA
+  TR-572 Fig. 4 (rounded tips, `m0 = 5.79`) was read only qualitatively and is
+  not used as an oracle.
 - Experimental `c_m,ac` of the NACA 2412 (TR-824 p. 136 plot) was not
   digitised; its printed aerodynamic-centre positions (0.239-0.247) are quoted
   but not tested.

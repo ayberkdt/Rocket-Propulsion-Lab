@@ -194,6 +194,17 @@ Convergence:
 - Changing the start station: A/A_t = 1.05 gives 450.641836 s, 1.1 gives
   450.642034 s and 1.2 gives 450.642521 s.
 
+A second solution (`tests/test_nozzle_kinetics_cantera.py`):
+
+- Velocity, temperature and mass fractions are the unknowns instead of entropy, SciPy integrates, and Cantera gives the
+  equilibrium up to the start station and the rates, from its own copy of GRI-Mech 3.0. The species data are the same.
+- For three mixtures of hydrogen and oxygen at 0.5-2 MPa and throat radii of 5-20 mm the vacuum impulse agrees within
+  1e-7, the exit temperature within 7e-7 and every mole fraction, down to 1e-9, within 1.2e-5. The gas
+  constants of the two programs differ by 5.7e-6. In chamber mode with a hundredth of the rates the states before and behind the
+  sonic point agree as well.
+- With the thermodynamic data that belong to GRI-Mech the impulse rises by 4e-5 to 1.8e-4, and 15 to 24 % less OH leaves the nozzle. For
+  the impulse the choice of species data is unimportant; for traces of OH it is not.
+
 Bray estimate: 449.62, 450.34 and 450.48 s for K = 0.42, 1.0 and 1.25, with
 freezing at A/A_t of 3.05, 3.76 and 3.97 (T_f of 2577, 2474 and 2448 K). The
 sudden-freezing estimate falls 0.16-1.02 s below the finite-rate result. In

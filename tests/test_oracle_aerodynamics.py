@@ -19,6 +19,8 @@ import itertools
 import math
 import unittest
 
+import numpy as np
+
 from rocket_propulsion.aerodynamics import airfoil_geometry as ag
 from rocket_propulsion.aerodynamics import lifting_line as ll
 from rocket_propulsion.aerodynamics import panel_methods as pm
@@ -39,6 +41,32 @@ class EllipticWingExact(unittest.TestCase):
                     self.assertLess(abs(r.induced_drag_coefficient - cl * cl / (math.pi * ar)), 1e-13)
                     self.assertLess(abs(r.span_efficiency - 1.0), 1e-12)
                     self.assertLess(max(r.induced_angles_rad) - min(r.induced_angles_rad), 1e-15)
+
+    def test_other_planforms_against_horseshoe_vortices(self) -> None:
+        """Prandtl's equation once more, without a series: equal strips of constant circulation, each with two free vortices.
+
+        The error is of first and then of second order in the width of the strips, so three grids give the limit.
+        """
+        for aspect_ratio, taper in ((4.0, 1.0), (10.0, 1.0), (8.0, 0.8), (8.0, 0.4)):
+            for section in (2.0 * math.pi, 5.0):
+                found = []
+                for count in (200, 400, 800):
+                    width = 2.0 / count  # the half-span is 1, the speed and the angle of attack are 1
+                    edges = np.linspace(-1.0, 1.0, count + 1)
+                    middle = 0.5 * (edges[1:] + edges[:-1])
+                    root = 4.0 / (aspect_ratio * (1.0 + taper))
+                    chord, area = root * (1.0 - (1.0 - taper) * np.abs(middle)), root * (1.0 + taper)
+                    downwash = (1.0 / (middle[:, None] - edges[None, :-1]) - 1.0 / (middle[:, None] - edges[None, 1:])) / (4.0 * math.pi)
+                    circulation = np.linalg.solve(np.eye(count) + 0.5 * section * chord[:, None] * downwash, 0.5 * section * chord)
+                    lift = 2.0 * width * circulation.sum() / area
+                    drag = 2.0 * width * (circulation @ (downwash @ circulation)) / area
+                    found.append(np.array([lift, drag * math.pi * aspect_ratio / lift**2 - 1.0]))
+                first = [2.0 * b - a for a, b in itertools.pairwise(found)]
+                slope, factor = (4.0 * first[1] - first[0]) / 3.0
+                wing = ll.lift_slope(ll.trapezoidal_wing(1.0, 2.0 / (aspect_ratio * (1.0 + taper)), taper, section_lift_slope=section))
+                with self.subTest(aspect_ratio=aspect_ratio, taper=taper, section=section):
+                    self.assertAlmostEqual(wing.lift_slope_per_rad / slope, 1.0, delta=2e-4)
+                    self.assertAlmostEqual(wing.induced_drag_factor, factor, delta=1e-4)
 
     def test_every_planform_has_efficiency_at_most_one(self) -> None:
         for taper in (0.1, 0.3, 0.45, 0.7, 1.0):
