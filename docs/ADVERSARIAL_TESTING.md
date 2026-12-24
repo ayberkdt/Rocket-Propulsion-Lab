@@ -38,6 +38,11 @@ that it works. Four rules apply:
 | `test_oracle_equilibrium.py` | Gibbs-minimum composition | KKT element-potential certificate; SciPy SLSQP never finds a lower G; extensive scaling; Le Chatelier; HP/TP consistency |
 | `test_oracle_kinetics.py` | Finite-rate H₂–O₂ reactor and Jacobian | SciPy Radau; atom conservation; Kc from species data; fourth-order finite-difference Jacobian; detailed balance at the Gibbs equilibrium (slow, `RPL_SLOW_TESTS=1`) |
 | `test_oracle_aerodynamics.py` | Lifting line and the vortex-panel method | Elliptic-wing closed forms; `e ≤ 1`; Kutta–Joukowski against integrated pressure; d'Alembert; Kutta condition; refinement; thin-airfoil limit; an independent Hess–Smith code |
+| `test_api_extreme_pairs.py` | Two numeric fields of a valid request at once, with absolute extremes or the valid value times a power of ten | Coded refusal or finite JSON. The nightly run draws new pairs |
+| `test_properties.py` | Number handling, records, units, linear systems, perfect gas, fluid states, equilibrium, thrust-chamber sizing and the whole chain of calculators, for inputs that Hypothesis draws and reduces | Statements that hold for every input: conservation, identities, round trips, refusal by name. The nightly run draws new inputs |
+| `test_metamorphic.py` | 35 pairs of similar problems over the whole answer of 32 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
+| `test_helmholtz_precision.py` | Ten properties of six fluids in 120 random states | One free energy as a function of temperature and density, differentiated by `mpmath` with fifty digits |
+| `test_openturns.py` | Rank measures with ties and correlated inputs, total indices | OpenTURNS on the same samples (weekly run) |
 
 ## Defects these tests found
 
@@ -96,6 +101,12 @@ All of the following were fixed, and each has a regression test.
   a float zero from an exact `Fraction`, turning the thrust into a float before
   it was projected onto the force and acceleration axes. The zero is now a
   `Fraction`.
+- **Two extremes at a time.** 31,000 random pairs of extreme inputs found eight requests in six calculators that ended in a bare
+  `ZeroDivisionError` or `OverflowError`, or in an infinite result without a name. Results are now checked in one place:
+  the refusal has the code `numeric_range` and names the first result that is not finite.
+- **A chain that only missed a mass flow.** Random engines with warm oxygen ended with "Missing required field: mass_flow_kg_s",
+  because holes are sized for liquids and the step from the thrust chamber did not apply. The refusal now names the step and the
+  condition.
 
 ## Known limits (deliberate)
 
@@ -116,9 +127,9 @@ python scripts/run_numeric_mutations.py --list
 python scripts/run_numeric_mutations.py --output-dir output/assurance/numeric_mutations
 ```
 
-`--case NAME` selects a particular fault and can be repeated. The current case
-file contains 72 selected admission, integer-budget, ownership, range, profile, reuse and
-test-oracle faults. That count is an inventory, not a passing result or an
+`--case NAME` selects a particular fault and can be repeated. The case
+file contains selected admission, integer-budget, ownership, range, profile, reuse and
+test-oracle faults. It is an inventory, not a passing result or an
 exhaustive mutation score. Each case loads a fresh source/test copy, runs its
 original control, applies one compilable change, restores the exact original
 bytes and runs the restored control. A kill requires an assertion failure;

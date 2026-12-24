@@ -175,7 +175,7 @@
    "group": "Thermochemistry and fluid properties",
    "name": "Real-fluid states of H2, O2, N2, CH4, He, N2O",
    "class": 1,
-   "evidence": "106 NIST WebBook rows within 11 ppm; CoolProp at 8325 random states within 3.2e-6 (helium 2.7e-4, caused by the gas constant alone)",
+   "evidence": "106 NIST WebBook rows within 11 ppm; CoolProp at 8325 random states within 3.2e-6 (helium 2.7e-4, caused by the gas constant alone); ten properties of six fluids equal to a calculation with fifty digits within 1e-10",
    "measured": "the equations of state were fitted to measurements by their authors",
    "limit": "pure fluids, published ranges",
    "guide": "REAL_FLUIDS.md"
@@ -435,8 +435,8 @@
    "group": "Combustion stability",
    "name": "Flame response from a table, with its error",
    "class": 3,
-   "evidence": "1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors",
-   "measured": "no measured flame table used",
+   "evidence": "1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; halves of five measured tables agree within two stated errors in 97 % of 2616 comparisons",
+   "measured": "the scatter of five measured tables; no comparison of a growth rate",
    "limit": "the common errors of the table have to be stated by the user; the error of the model is not included",
    "guide": "ACOUSTIC_STABILITY.md"
   },
@@ -495,7 +495,7 @@
    "group": "Design chain and propulsion systems",
    "name": "Pressure-fed blowdown, regulated feed, lumped feed line",
    "class": 3,
-   "evidence": "Polytropic end points, mass closure, derivatives against differences",
+   "evidence": "Polytropic end points, mass closure, derivatives against differences; a tank and an engine of another size have the same pressures at the same times",
    "measured": "not compared",
    "limit": "ideal gas, lumped",
    "guide": "BLOWDOWN_MODEL.md"
@@ -515,7 +515,7 @@
    "group": "Design chain and propulsion systems",
    "name": "Engine cycles, staging, loss budget, two-phase band",
    "class": 3,
-   "evidence": "Power, thrust and impulse residuals",
+   "evidence": "Power, thrust and impulse residuals; every number of the answer follows a change of size",
    "measured": "not compared",
    "limit": "constant properties; the band is a scenario, not a model",
    "guide": "CYCLE_COMPONENT_REVIEW.md"
@@ -525,7 +525,7 @@
    "group": "Design chain and propulsion systems",
    "name": "Electric propulsion, pulse mode, engine-out scenarios",
    "class": 3,
-   "evidence": "Closed-form limits, probability completeness",
+   "evidence": "Closed-form limits, probability completeness; pulse mode and scenarios follow a change of size, a heavier vehicle accelerates less and nothing else changes",
    "measured": "not compared",
    "limit": "declared performance",
    "guide": "ELECTRIC_PROPULSION.md"
@@ -665,9 +665,9 @@
    "group": "Platform",
    "name": "HTTP contract and refusals",
    "class": 1,
-   "evidence": "Every field of every route attacked with wrong types and extreme numbers",
+   "evidence": "Every field of every route attacked with wrong types and extreme numbers; 31,000 random pairs of extreme numbers",
    "measured": "not applicable",
-   "limit": "single-field attacks",
+   "limit": "pairs are sampled, three fields at once are not tried",
    "guide": "API.md"
   },
   {
