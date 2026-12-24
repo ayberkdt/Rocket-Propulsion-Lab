@@ -47,6 +47,7 @@ References
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass
 from math import exp, isfinite, log, pi, radians, sqrt, tan
@@ -67,6 +68,7 @@ from .species import get_reactant
 _SQRT_EPS = 1.4901161193847656e-08
 _MINIMUM_TEMPERATURE_K = 300.0
 _SONIC_CLAMP_RELATIVE = 1.0e-4
+_PROFILE_STATIONS = 41
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,7 +202,13 @@ class NozzleKineticsResult:
     vacuum_specific_impulse_s : float
         ``(V_e + p_e A_e/mdot)/g0``.
     stations : tuple of NozzleStation
-        Accepted integration points from the start to the exit.
+        Accepted integration points from the start to the exit. The step
+        control places them, so they move a little with the tolerance and with
+        the rounding of the machine.
+    profile : tuple of NozzleStation
+        The same solution at fixed area ratios, 41 in even steps of their
+        logarithm from ``start_area_ratio`` to the exit; use it to compare
+        two runs.
     mass_flow_iterations : int
         Subsonic marches used to find the choking mass flow (``0`` in the
         ``"equilibrium_throat"`` mode).
@@ -224,6 +232,7 @@ class NozzleKineticsResult:
     exit: NozzleStation
     vacuum_specific_impulse_s: float
     stations: tuple[NozzleStation, ...]
+    profile: tuple[NozzleStation, ...]
     mass_flow_iterations: int
     accepted_steps: int
     maximum_element_residual: float
@@ -614,6 +623,22 @@ def _finite_difference_jacobian(function, x, y):
     return matrix
 
 
+def _hermite(points, x, function):
+    """Cubic interpolation of the marched state between two accepted points, with their slopes."""
+    after = min(max(bisect_left(points, x, key=lambda point: point[0]), 1), len(points) - 1)
+    (x_a, y_a), (x_b, y_b) = points[after - 1], points[after]
+    if x <= x_a:
+        return y_a
+    if x >= x_b:
+        return y_b
+    h = x_b - x_a
+    s = (x - x_a) / h
+    slope_a, slope_b = function(x_a, list(y_a)), function(x_b, list(y_b))
+    left, right = (1.0 + 2.0 * s) * (1.0 - s) ** 2, s * s * (3.0 - 2.0 * s)
+    return tuple(left * a + right * b + h * s * (1.0 - s) * ((1.0 - s) * da - s * db)
+                 for a, b, da, db in zip(y_a, y_b, slope_a, slope_b, strict=True))
+
+
 def solve_nozzle_kinetics(
     *,
     reactants: Mapping[str, float],
@@ -798,6 +823,17 @@ def solve_nozzle_kinetics(
                                           clamp=x <= clamp_limit))
     exit_station = stations[-1]
     y_exit = supersonic_points[-1][1]
+    path_points = [(x_switch, tuple(y_switch)), *supersonic_points]
+    profile = []
+    for k in range(_PROFILE_STATIONS - 1):
+        ratio = start_area_ratio * (nozzle.exit_area_ratio / start_area_ratio) ** (k / (_PROFILE_STATIONS - 1))
+        x = nozzle.position(ratio, divergent=True)
+        if x < x_switch * (1.0 - 1.0e-12):
+            continue  # upstream of the supersonic march of the "chamber" mode
+        state = _hermite(path_points, x, rhs_supersonic)
+        profile.append(expansion.station(x, ratio, list(state), flux / nozzle.area_ratio(x), "sup",
+                                         clamp=x <= clamp_limit))
+    profile.append(exit_station)
     vacuum = (exit_station.velocity_m_s
               + exit_station.pressure_pa * nozzle.exit_area_ratio / flux) / STANDARD_GRAVITY_M_S2
     warnings = [
@@ -830,6 +866,7 @@ def solve_nozzle_kinetics(
         exit=exit_station,
         vacuum_specific_impulse_s=vacuum,
         stations=tuple(stations),
+        profile=tuple(profile),
         mass_flow_iterations=iterations,
         accepted_steps=accepted,
         maximum_element_residual=expansion.element_residual(y_exit[:size]),

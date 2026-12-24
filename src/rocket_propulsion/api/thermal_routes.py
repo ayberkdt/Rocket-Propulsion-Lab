@@ -834,7 +834,8 @@ def combustion_losses_route(payload: dict[str, Any]) -> dict[str, Any]:
     -------
     dict
         Frozen/shifting limits, the finite-area combustor, the finite-rate
-        result when available and the JANNAF-style loss chain.
+        result when available, at 41 fixed area ratios, and the JANNAF-style
+        loss chain.
 
     References
     ----------
@@ -879,7 +880,7 @@ def combustion_losses_route(payload: dict[str, Any]) -> dict[str, Any]:
         kinetics = {"vacuum_specific_impulse_s": solution.vacuum_specific_impulse_s,
                     "stations": [{"area_ratio": s.area_ratio, "temperature_k": s.temperature_k,
                                   **{f"x_{k}": v for k, v in s.mole_fractions if k in {"H", "O", "OH", "H2O"}}}
-                                 for s in solution.stations[:: max(1, len(solution.stations) // 120)]],
+                                 for s in solution.profile],
                     "warnings": solution.warnings}
     chain = efficiency.jannaf_isp_loss_chain(
         ode_specific_impulse_s=limits.equilibrium_specific_impulse_s, kinetic_efficiency=kinetic_efficiency,
