@@ -31,6 +31,12 @@ from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, FeatureUnavailableError
 from rocket_propulsion.core.metadata import WarningMessage
 
+from .rocket_equilibrium import (
+    OxidizerFuelSweep,
+    OxidizerFuelSweepPoint,
+    get_propellant_pair,
+    sweep_ratios,
+)
 from .rocket_performance import RocketExit, RocketPerformance, RocketStation
 from .species import CondensedReactant, get_reactant, require_first_data_set
 
@@ -136,29 +142,35 @@ class _CeaPropellants:
         products = self.cea.Mixture(names, products_from_reactants=True)
         self.solver = self.cea.RocketSolver(products, reactants=self.reactants)
 
-    def solve(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float, area_ratios: Sequence[float],
-              chemistry: str) -> RocketPerformance:
-        """Check one case, run it and translate the answer."""
+    def solution(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float, ratios: Sequence[float], chemistry: str) -> Any:
+        """Check one case and run it."""
         if not isfinite(oxidizer_fuel_ratio) or oxidizer_fuel_ratio <= 0.0:
             raise DomainError("O/F ratio must be positive.", field="oxidizer_fuel_ratio")
         if not isfinite(chamber_pressure_pa) or chamber_pressure_pa <= 0.0:
             raise DomainError("Chamber pressure must be positive.", field="chamber_pressure_pa")
-        ratios = [float(value) for value in area_ratios]
         if not ratios or any(not isfinite(value) or value <= 1.0 for value in ratios):
             raise DomainError("Rocket area ratios must all exceed one.", field="area_ratios")
         if chemistry not in ("equilibrium", "frozen"):
             raise DomainError("Rocket chemistry must be equilibrium or frozen.", field="chemistry")
-        cea, info = self.cea, self.info
+        cea = self.cea
         solution = cea.RocketSolution(self.solver)
         weights = self.reactants.of_ratio_to_weights(self.array([0.0, 1.0]), self.array([1.0, 0.0]),
                                                      oxidizer_fuel_ratio)
         enthalpy = self.reactants.calc_property(cea.ENTHALPY, weights, self.temperatures) / cea.R
-        options: dict[str, Any] = {"supar": ratios, "hc": enthalpy, "iac": True}
+        options: dict[str, Any] = {"supar": list(ratios), "hc": enthalpy, "iac": True}
         if chemistry == "frozen":
             options["n_frz"] = 1
         self.solver.solve(solution, weights, chamber_pressure_pa / 1.0e5, **options)
         if not solution.converged:
-            raise ConvergenceError("NASA CEA did not converge.", code="cea_not_converged")
+            raise ConvergenceError("NASA CEA did not converge.", code="cea_not_converged",
+                                   details={"oxidizer_fuel_ratio": oxidizer_fuel_ratio, "chamber_pressure_pa": chamber_pressure_pa})
+        return solution
+
+    def solve(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float, area_ratios: Sequence[float],
+              chemistry: str) -> RocketPerformance:
+        """Run one case and translate the answer."""
+        ratios, info = [float(value) for value in area_ratios], self.info
+        solution = self.solution(oxidizer_fuel_ratio, chamber_pressure_pa, ratios, chemistry)
         exits = []
         for offset, ratio in enumerate(ratios):
             index = 2 + offset
@@ -313,3 +325,67 @@ def solve_cea_rocket_batch(
         except (DomainError, ConvergenceError) as error:
             found.append(CeaCase(ratio, pressure, None, error.code))
     return tuple(found)
+
+
+def generate_cea_oxidizer_fuel_sweep(
+    *,
+    propellant_pair: str,
+    chamber_pressure_pa: float,
+    area_ratio: float,
+    minimum_ratio: float | None = None,
+    maximum_ratio: float | None = None,
+    point_count: int = 9,
+) -> OxidizerFuelSweep:
+    """The curves of :func:`.generate_oxidizer_fuel_sweep` with NASA CEA as the solver [1]_.
+
+    Each chemistry has its own throat, and the composition is held or shifts along the real expansion. The local sweep
+    expands with the properties of the chamber: the chamber is the same, its frozen impulses are up to 1.4 % and its
+    thrust coefficients up to 2.5 % higher.
+
+    Parameters
+    ----------
+    propellant_pair, chamber_pressure_pa, area_ratio, minimum_ratio, maximum_ratio, point_count
+        As in :func:`.generate_oxidizer_fuel_sweep`.
+
+    Returns
+    -------
+    OxidizerFuelSweep
+        Without the residual of the elements, which CEA does not report.
+
+    Raises
+    ------
+    FeatureUnavailableError
+        If the ``cea`` package is not installed.
+    DomainError
+        If a pressure, a ratio or the number of points is out of range.
+    ConvergenceError
+        If CEA does not converge at a point; the details name it.
+
+    References
+    ----------
+    .. [1] NASA-CEA-PY. NASA Glenn Research Center, "CEA: Chemical Equilibrium
+           with Applications", Python package. https://pypi.org/project/cea/
+    """
+
+    pair = get_propellant_pair(propellant_pair)
+    solver, points = _CeaPropellants(pair.fuel_reactant, pair.oxidizer_reactant), []
+    for ratio in sweep_ratios(pair, minimum_ratio, maximum_ratio, point_count):
+        shifting, frozen = (solver.solution(ratio, chamber_pressure_pa, (float(area_ratio),), kind) for kind in ("equilibrium", "frozen"))
+        thrust = [float(item.coefficient_of_thrust[2]) * float(item.Isp_vacuum[2]) / float(item.Isp[2]) for item in (shifting, frozen)]
+        points.append(OxidizerFuelSweepPoint(
+            oxidizer_fuel_ratio=ratio,
+            adiabatic_flame_temperature_k=float(shifting.T[0]),
+            molecular_mass_kg_mol=float(shifting.MW[0]) / 1000.0,
+            gamma=float(shifting.cp_fr[0]) / float(shifting.cv_fr[0]),
+            characteristic_velocity_m_s=float(frozen.c_star[-1]),
+            frozen_thrust_coefficient=thrust[1],
+            frozen_vacuum_specific_impulse_s=float(frozen.Isp_vacuum[2]) / STANDARD_GRAVITY_M_S2,
+            equilibrium_thrust_coefficient=thrust[0],
+            equilibrium_vacuum_specific_impulse_s=float(shifting.Isp_vacuum[2]) / STANDARD_GRAVITY_M_S2,
+            maximum_element_relative_residual=None,
+        ))
+    return OxidizerFuelSweep(
+        pair=pair, chamber_pressure_pa=chamber_pressure_pa, area_ratio=area_ratio, points=tuple(points),
+        provider="nasa-cea", provider_version=str(solver.info.version),
+        warnings=(WarningMessage(code="cea_sweep", message="NASA CEA gives each chemistry its own throat and expansion. The fast expansion of the "
+                                                           "local solver gives impulses up to 1.4 % higher.", severity="info"),))

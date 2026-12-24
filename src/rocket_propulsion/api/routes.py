@@ -110,6 +110,7 @@ from rocket_propulsion.thermochemistry import (
     Mixture,
     cea_library_info,
     finite_rate_available,
+    generate_cea_oxidizer_fuel_sweep,
     generate_oxidizer_fuel_sweep,
     get_species,
     solve_combustion,
@@ -3004,8 +3005,9 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
             Oxidizer-to-fuel ratio interval; defaults to the preset range.
         point_count : int, default 5
             Number of mixture ratios.
-        provider : {"local"}, default "local"
-            Only the local provider supports this route.
+        provider : {"local", "cea-library"}, default "local"
+            Local solver, or NASA CEA through the optional Python package,
+            which needs about four milliseconds for a point.
 
     Returns
     -------
@@ -3019,8 +3021,10 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
         number.
     DomainError
         If the values are outside the model domain.
-        Also raised with code ``"provider_not_supported_for_route"`` for a
-        non-local provider.
+        Also raised with code ``"provider_not_supported_for_route"`` for
+        another provider.
+    FeatureUnavailableError
+        If ``cea-library`` is asked for without the package.
 
     Notes
     -----
@@ -3041,23 +3045,19 @@ def calculate_oxidizer_fuel_sweep_route(payload: dict[str, Any]) -> dict[str, An
            https://ntrs.nasa.gov/citations/20020085330
     """
 
-    provider = _equilibrium_provider(payload)
-    if not isinstance(provider, LocalEquilibriumProvider):
-        raise InputError(
-            "The structured CEA rocket sweep requires a configured CEA rocket adapter; "
-            "use the local provider in this release.",
-            code="provider_not_supported_for_route",
-            field="provider",
-        )
+    name = str(payload.get("provider", "local")).strip().lower()
+    if name not in ("local", "cea-library"):
+        raise InputError("The O/F sweep runs with the provider local or cea-library.", code="provider_not_supported_for_route",
+                         field="provider", details={"supported": ["local", "cea-library"]})
+    sweep = generate_oxidizer_fuel_sweep if name == "local" else generate_cea_oxidizer_fuel_sweep
     return asdict(
-        generate_oxidizer_fuel_sweep(
+        sweep(
             propellant_pair=str(payload.get("propellant_pair", "LOX_LH2")),
             chamber_pressure_pa=_number(payload, "chamber_pressure_pa"),
             area_ratio=_number(payload, "area_ratio", default=20.0),
             minimum_ratio=_optional_number(payload, "minimum_ratio"),
             maximum_ratio=_optional_number(payload, "maximum_ratio"),
             point_count=_integer(payload, "point_count", default=5),
-            provider=provider,
         )
     )
 

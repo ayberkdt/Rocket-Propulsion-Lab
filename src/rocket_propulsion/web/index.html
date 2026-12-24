@@ -683,10 +683,12 @@
                 <label><span>Minimum O/F</span><input name="minimum_ratio" type="number" value="4" min="0.01" step="any" required /></label>
                 <label><span>Maximum O/F</span><input name="maximum_ratio" type="number" value="8" min="0.01" step="any" required /></label>
               </div>
-              <input name="provider" type="hidden" value="local" />
-              <input name="point_count" type="hidden" value="5" />
+              <div class="field-row two-columns">
+                <label><span>Solver</span><select name="provider"><option value="local" selected>Local solver</option><option value="cea-library">NASA CEA (optional package)</option></select></label>
+                <label><span>Number of points</span><input name="point_count" type="number" value="5" min="3" max="41" step="1" required /></label>
+              </div>
               <button class="btn-primary" type="submit">Run equilibrium scan</button>
-              <p class="form-note">Liquid reactants enter at CEA storage enthalpy (O₂(L) 90.17 K). Fast expansion; CEA-equivalent values are in Rocket performance.</p>
+              <p class="form-note">Liquid reactants enter at CEA storage enthalpy (O₂(L) 90.17 K). The local solver expands with the properties of the chamber (impulse up to 1.4 % high); NASA CEA and Rocket performance follow the composition.</p>
               <p class="form-message" role="status" aria-live="polite"></p>
             </form>
             <div class="results-panel">

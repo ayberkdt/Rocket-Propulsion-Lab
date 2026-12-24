@@ -216,8 +216,8 @@ class OxidizerFuelSweepPoint:
         Frozen-expansion vacuum performance.
     equilibrium_thrust_coefficient, equilibrium_vacuum_specific_impulse_s : float
         Equilibrium-expansion vacuum performance.
-    maximum_element_relative_residual : float
-        Chamber element-conservation residual.
+    maximum_element_relative_residual : float or None
+        Chamber element-conservation residual; NASA CEA reports none.
 
     References
     ----------
@@ -237,7 +237,7 @@ class OxidizerFuelSweepPoint:
     frozen_vacuum_specific_impulse_s: float
     equilibrium_thrust_coefficient: float
     equilibrium_vacuum_specific_impulse_s: float
-    maximum_element_relative_residual: float
+    maximum_element_relative_residual: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -583,6 +583,18 @@ def compare_nozzle_chemistry(
     )
 
 
+def sweep_ratios(pair: PropellantPair, minimum_ratio: float | None, maximum_ratio: float | None, point_count: int) -> list[float]:
+    """Evenly spaced mixture ratios between two limits, or over the range of the preset."""
+    low = pair.minimum_oxidizer_fuel_ratio if minimum_ratio is None else minimum_ratio
+    high = pair.maximum_oxidizer_fuel_ratio if maximum_ratio is None else maximum_ratio
+    if not isfinite(low) or not isfinite(high) or low <= 0.0 or high <= low:
+        raise DomainError("O/F sweep limits must be positive and increasing.")
+    if not 3 <= point_count <= 41:
+        raise DomainError("O/F sweep point count must be between 3 and 41.")
+    step = (high - low) / (point_count - 1)
+    return [low + index * step for index in range(point_count)]
+
+
 def generate_oxidizer_fuel_sweep(
     *,
     propellant_pair: str,
@@ -642,17 +654,9 @@ def generate_oxidizer_fuel_sweep(
     """
 
     pair = get_propellant_pair(propellant_pair)
-    low = pair.minimum_oxidizer_fuel_ratio if minimum_ratio is None else minimum_ratio
-    high = pair.maximum_oxidizer_fuel_ratio if maximum_ratio is None else maximum_ratio
-    if not isfinite(low) or not isfinite(high) or low <= 0.0 or high <= low:
-        raise DomainError("O/F sweep limits must be positive and increasing.")
-    if not 3 <= point_count <= 41:
-        raise DomainError("O/F sweep point count must be between 3 and 41.")
     active_provider = provider or LocalEquilibriumProvider()
-    step = (high - low) / (point_count - 1)
     points: list[OxidizerFuelSweepPoint] = []
-    for index in range(point_count):
-        ratio = low + index * step
+    for ratio in sweep_ratios(pair, minimum_ratio, maximum_ratio, point_count):
         comparison = compare_nozzle_chemistry(
             reactants=reactants_for_mass_ratio(pair, ratio),
             chamber_pressure_pa=chamber_pressure_pa,

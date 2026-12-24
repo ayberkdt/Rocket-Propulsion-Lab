@@ -50,6 +50,7 @@ from .cea_library import (
     CeaCase,
     CeaLibraryInfo,
     cea_library_info,
+    generate_cea_oxidizer_fuel_sweep,
     solve_cea_rocket,
     solve_cea_rocket_batch,
 )
@@ -176,6 +177,7 @@ __all__ = [
     "equilibrium_transport_properties",
     "finite_area_combustor",
     "finite_rate_available",
+    "generate_cea_oxidizer_fuel_sweep",
     "generate_oxidizer_fuel_sweep",
     "get_propellant_pair",
     "get_reactant",

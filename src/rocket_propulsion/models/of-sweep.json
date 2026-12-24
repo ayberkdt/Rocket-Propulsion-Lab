@@ -11,9 +11,8 @@
  ],
  "implementation": [
   "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
-  "rocket_propulsion.thermochemistry.cea.CeaEquilibriumProvider",
-  "rocket_propulsion.thermochemistry.cea.CeaSubprocessAdapter",
-  "rocket_propulsion.thermochemistry.rocket_equilibrium.generate_oxidizer_fuel_sweep"
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.generate_oxidizer_fuel_sweep",
+  "rocket_propulsion.thermochemistry.cea_library.generate_cea_oxidizer_fuel_sweep"
  ],
  "equations": [
   {
@@ -30,7 +29,7 @@
   "mixture of ideal gases from NASA-9 species data"
  ],
  "numerical_limits": [
-  "the expansion is the fast hybrid one; rocket-performance has the solution that agrees with CEA"
+  "the local expansion is the fast hybrid one; the provider cea-library and rocket-performance give each chemistry its own throat"
  ],
  "assumptions": {
   "gas-reactants-298-15-k-local": "gas reactants at 298.15 K for local provider",
@@ -90,7 +89,7 @@
   {
    "name": "provider",
    "unit": "1",
-   "meaning": "Equilibrium provider used"
+   "meaning": "local solver, or NASA CEA through its Python package (cea-library)"
   },
   {
    "name": "thermodynamic_data",
