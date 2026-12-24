@@ -234,13 +234,22 @@ def _percent(value: float | None, digits: int = 1) -> str:
 def calibration_coverage() -> str:
     """Share of new engines inside the intervals of the calibration, for known truths."""
     return _table(
-        ("Engines", "Spread between engines / burns", "New engine inside", "Width over known spread",
+        ("Engines", "Spread between engines / burns, uncertainty of a measurement", "New engine inside", "Width over known spread",
          "Another burn of one engine inside", "Until version 0.10"),
-        [(str(row["engines"]), f"{_percent(row['spread_between_engines'])} / {_percent(row['spread_between_burns'])}",
+        [(str(row["engines"]), " / ".join(_percent(row[f"spread_between_{name}"]) for name in ("engines", "burns")) + f", {_percent(row['standard_uncertainty'])}",
           "refused" if row["new_engine"] is None else _percent(row["new_engine"]),
           "-" if row["median_width_over_known_spread"] is None else f"{row['median_width_over_known_spread']:.1f}",
           _percent(row["another_burn_of_an_engine"]), _percent(row["former_distribution"]))
          for row in _stored("calibration_coverage.json")["rows"]])
+
+
+def discrepancy_coverage() -> str:
+    """Share of new validation cases inside the interval of a discrepancy factor, for known truths."""
+    rows = _stored("calibration_coverage.json")["model_discrepancy"]
+    spreads = sorted({(row["spread_between_cases"], row["standard_uncertainty"]) for row in rows}, reverse=True)
+    held = {(row["cases"], row["spread_between_cases"], row["standard_uncertainty"]): row["new_case"] for row in rows}
+    return _table(("Cases", *(f"Spread {_percent(between)}, uncertainty {_percent(own)}" for between, own in spreads)),
+                  [(cases, *(_percent(held[cases, *spread]) for spread in spreads)) for cases in sorted({row["cases"] for row in rows})])
 
 
 def flame_table_coverage() -> str:
@@ -282,6 +291,19 @@ def certified_modes() -> str:
          f"{found['median_seconds']:.1f} / {found['most_seconds']:.1f}"),
         (f"firings of the BKD, {len(firings)}", sum(item["outcome"] == "proven" for item in firings), sum(item.get("modes", 0) for item in firings), f"{margin:.0e}",
          f"{sorted(item['seconds'] for item in firings)[len(firings) // 2]:.1f} / {max(item['seconds'] for item in firings):.1f}")])
+
+
+def certified_indices() -> str:
+    """How many smallest interaction indices were proven, and at what cost."""
+    data, rows = _stored("certified_modes.json"), []
+    for label, where, name in (("random", "indices", "number"), ("firings of the BKD", "firing_indices", "firing")):
+        found = certificates.index_summary(data, where, name)
+        if found["unexplained"]:
+            raise SystemExit("A smallest interaction index is contradicted.")
+        rows.append((f"{label}, {found['chambers']}", found["curves"], found["proven"], found["neighbours"], found["undecided"],
+                     f"{found['median_seconds']:.1f} / {found['most_seconds']:.1f}"))
+    return _table(("Chambers", "Curves", "Index proven", "Next mode needs less at the end of the range", "Undecided",
+                   "Processor time of a curve, median / largest (s)"), rows)
 
 
 def certified_discs() -> str:
@@ -396,6 +418,55 @@ def benchmark_times() -> str:
               "of a virtual machine, empty caches.")
 
 
+def benchmark_start() -> str:
+    """Time and memory of a new process, and the way over HTTP."""
+    found = _benchmark("overview.json")
+    way = found["over_http"]
+    rows = [(name, f"{item['seconds']:.2f}", f"{item['megabytes']:.0f}") for name, item in found["start"].items()]
+    return (_table(("A new process", "Time, s", "Largest memory, MB"), rows)
+            + f"\n\nA small calculation takes {way['function_ms']:.2f} ms as a function, {way['with_record_ms']:.2f} ms with its record and "
+              f"{way['http_ms']:.1f} ms over HTTP.")
+
+
+def benchmark_many() -> str:
+    """A series of mixtures on one and two processes and with NASA CEA."""
+    found = _benchmark("overview.json")["many"]
+    text = (f"{found['calculations']} mixtures of oxygen and methane take {found['one_process_s']:.1f} s one after the other and "
+            f"{found['two_processes_s']:.1f} s on two processes, with {'the same' if found['same_bits'] else 'OTHER'} bits.")
+    if "nasa_cea_s" in found:
+        text += f" NASA CEA takes {found['nasa_cea_s']:.2f} s; the impulses differ by at most {found['largest_difference_to_cea']:.0e}."
+    return text
+
+
+def benchmark_levels() -> str:
+    """Time against the distance from the finest grid."""
+    return _table(("Result", "Setting", "Time, s", "Distance from the last row"),
+                  [(row["result"], row["setting"], f"{row['seconds']:.2f}", f"{row['relative_error']:.1e}" if row["relative_error"] else "-") for row in _benchmark("overview.json")["levels"]])
+
+
+def benchmark_caches() -> str:
+    """What the caches hold and how often they help."""
+    found = _benchmark("overview.json")["caches"]
+    rows = [(f"`{item['cache']}`", item["limit"] if item["limit"] is not None else "none", item["held"], f"{item['looks']:,}", _percent(item["hits"], 0))
+            for item in found["listed"]]
+    return (_table(("Cache", "Limit", "Entries held", "Looks", "Found"), rows)
+            + f"\n\n{found['number']} caches in all; {found['without_a_look']} of them are not used by the examples of the calculators, and the others are asked fewer than "
+              f"{found['seldom_seen_below']} times.")
+
+
+def physics_faults() -> str:
+    """Faults put into the code for sound and cooling: what the tests found, and what they missed."""
+    document, rows = _stored("physics_faults.json"), []
+    for group, seed in sorted({(item["group"], item["seed"]) for item in document["faults"]}):
+        items = [item for item in document["faults"] if (item["group"], item["seed"]) == (group, seed)]
+        added, harmless = sum(bool(item.get("new_test")) for item in items), sum(bool(item.get("reason")) for item in items)
+        rows.append((f"{group.capitalize()}, {('first', 'second', 'third')[seed - 1]} draw", len(items), len(items) - added - harmless, added, harmless))
+    whole = document["formulas"]
+    rows.append(("Correlations of convection, every place", whole["faults"], whole["found_without_the_formulas"],
+                 whole["found"] - whole["found_without_the_formulas"], len(whole["not_found"])))
+    return _table(("Place of the faults", "Faults", "Found by the tests that existed", "Found by tests written for them", "Change nothing that matters"), rows)
+
+
 def browser_check() -> str:
     found = _stored("browser_forms.json")
     return (f"on {found['date']}, {found['browser'].replace('/', ' ')} solved {found['solved']} of the {found['forms']} "
@@ -415,12 +486,13 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-history": catalogue_history, "firing-table": firing_table,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
     "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions, "linear-range": linear_range,
-    "calibration-coverage": calibration_coverage, "flame-table-coverage": flame_table_coverage,
+    "calibration-coverage": calibration_coverage, "discrepancy-coverage": discrepancy_coverage, "flame-table-coverage": flame_table_coverage,
     "measured-flame-tables": measured_flame_tables,
     "thermochemical-data": thermochemical_data, "six-results": six_results,
-    "bounded-states": bounded_states, "benchmark-times": benchmark_times,
-    "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
-    "certified-modes": certified_modes, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
+    "bounded-states": bounded_states, "benchmark-times": benchmark_times, "benchmark-start": benchmark_start,
+    "benchmark-many": benchmark_many, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
+    "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "models": models, "model-count": model_count,
+    "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
 }
 

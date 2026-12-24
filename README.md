@@ -114,9 +114,9 @@ for every one.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 43 |
+| 1 | implemented and independently verified | 44 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 20 |
+| 3 | implemented with only internal consistency checks | 19 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |

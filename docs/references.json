@@ -2495,6 +2495,22 @@
       "status": "locator_given",
       "basis": "page, table or equation named in the entry"
      }
+    },
+    {
+     "key": "HTCIE-INTERNAL-CONVECTION",
+     "text": "Documentation of the Python package htcie, Internal Forced Convection. Used: literature uncertainty of about 10 % for the Gnielinski and about 25 % for the Dittus-Boelter correlation. <https://alinbobolea.github.io/docs/htcie/correlations/internal.html>",
+     "reading": {
+      "status": "read",
+      "basis": "the passages in the extract of a search engine, 24 December 2026; the original papers were not read"
+     }
+    },
+    {
+     "key": "NUCLEAR-POWER-GNIELINSKI",
+     "text": "Nuclear Power for Everybody, Dittus-Boelter equation. Used: errors as large as 25 % may result from the Dittus-Boelter and Sieder-Tate equations. <https://www.nuclear-power.com/?p=20476>",
+     "reading": {
+      "status": "read",
+      "basis": "the passage in the extract of a search engine, 24 December 2026"
+     }
     }
    ]
   },
@@ -4000,6 +4016,30 @@
      "reading": {
       "status": "read",
       "basis": "sections 5.2, 5.4 and 8.3 in the open copy PMC2667312; its formulas are pictures, the form of expression (12) was taken from arXiv:2110.07856, equation (2)"
+     }
+    },
+    {
+     "key": "VIECHTBAUER-2007",
+     "text": "W. Viechtbauer, Confidence intervals for the amount of heterogeneity in meta-analysis, Statistics in Medicine 26(1), 37-52, 2007: every value of the weighted sum of squares stands for one variance between groups. <https://doi.org/10.1002/sim.2514>",
+     "reading": {
+      "status": "read",
+      "basis": "the abstract in the extract of a search engine, 24 December 2026; the paper was not read"
+     }
+    },
+    {
+     "key": "NAGASHIMA-2019",
+     "text": "K. Nagashima, H. Noma and T. A. Furukawa, Prediction intervals for random-effects meta-analysis: a confidence distribution approach, Statistical Methods in Medical Research 28(6), 1689-1702, 2019: distribution of the variance between groups from the data, and a new group averaged over it. <https://doi.org/10.1177/0962280218773520>",
+     "reading": {
+      "status": "read",
+      "basis": "passages of arXiv:1804.01054 and arXiv:2110.07856, section 2.4, in the extract of a search engine, 24 December 2026; the paper was not read as a whole"
+     }
+    },
+    {
+     "key": "NOMA-SCHWARZER-2026",
+     "text": "H. Noma and G. Schwarzer, Frequentist prediction intervals for random-effects meta-analysis via confidence-distribution propagation, arXiv:2608.26527, 2026. <https://arxiv.org/abs/2608.26527>",
+     "reading": {
+      "status": "read",
+      "basis": "title and first sentences of the abstract in the extract of a search engine, 24 December 2026; the paper was not read"
      }
     },
     {

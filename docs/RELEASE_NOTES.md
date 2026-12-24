@@ -14,6 +14,7 @@ result say what it is, what it rests on and how large its known errors are.
 | Decay rate of the first tangential mode at LP1 | 1816 1/s | 1990 1/s | the same, and an error in the balance of two gases that differ in `rho c^2` (below) |
 | Growth rates with absorbers in a flow | – | up to 2 % different in the default chamber, up to a third of the damping in random ones | The flow over the slot was taken at its centre only and left out of its near field (below). |
 | Exit Mach number of a nozzle contour on the axis | one value | `exit_samples` at 10, 50 and 90 % of the radius and `mean_exit_mach`, each with its grid error | The value of the innermost cell did not converge where an internal shock meets the axis. `exit_mach_axis` stays for one release and is listed in `deprecated_fields`. |
+| Nozzle admittance and chamber modes for short waves, `abs(s) L_nozzle/c` above 10 | about 30 steps at every frequency | steps in proportion to the frequency | Between 30 and 100 the error of the admittance had reached 7 %. The first three tangential modes of an ordinary chamber stay below 8 and keep their numbers. |
 | Stations of the finite-rate nozzle | wherever the integrator stopped | 41 fixed area ratios | The positions moved by up to 7e-4 between Python versions. |
 
 The first change moves all five frequencies away from the measured values. It is a correction, not
@@ -27,7 +28,8 @@ modes in 50 random chambers, and the energy budget closes to rounding with absor
 burned gas, and terms with the squared Mach number.
 
 **Lists of modes that are proven.** `certify_modes` shows in ball arithmetic that a window holds exactly the listed modes, and encloses each one in a disc. The lists of 200 random chambers
-and of five firings are proven, most of them in about a second. It needs the optional package `python-flint` (extra `certificates`).
+and of five firings are proven, most of them in about a second. `certify_interaction_index` proves that no time lag with a smaller interaction index than that of a neutral curve sustains an oscillation
+in its range. Both need the optional package `python-flint` (extra `certificates`).
 [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
 
 **One chain for the workbench and Python.** What **Carry on with** hands from one calculator to the next is declared once, in `api/chain.py`. The browser evaluates a copy, and `run_chain` runs an engine
@@ -116,8 +118,9 @@ solvers were checked with chosen solutions; thirteen faults of one line were put
 a neutral curve is now sought between its points. [NUMERICAL_ERRORS.md](NUMERICAL_ERRORS.md)
 
 **Honest intervals for a new engine.** The interval of the hot-fire calibration was meant to hold 95 % of new engines and held 72 to 95 % of them, fewest for few engines.
-It now uses Student's distribution, as meta-analysis does, and holds 94 to 97 %. After three engines it is several times wider than before. Two engines give a reason in
-place of an interval. The factor that the ensemble layer receives has the same distribution (`truncated-student-t`). [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md)
+It is now averaged over all variances that the measurements allow, and holds 94.5 to 99.8 % of the new engines of invented campaigns, also where the measurements are more uncertain than the engines
+differ. After three engines it is two to four times as wide as with known variances. Two engines give a reason in place of an interval. The factor that the ensemble layer receives, and the one for the
+discrepancy of a model (93.4 to 98.5 % of new cases), have the same distribution (`truncated-student-t`). [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md)
 
 **Errors that a whole flame table shares.** A wrong gain, phase or delay of the instrument shifts all rows. State its standard uncertainty, and every growth rate carries
 its share. With invented tables of known error 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; without the statement it was
@@ -135,13 +138,38 @@ value the mode jumps. The workbench shows them as a table of what 1 % more of ea
 **Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
 answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
 
+**Tests with inputs that nobody chose.** Three kinds of tests are new. Hypothesis draws inputs for statements that hold for every input, such as conservation and round trips, and
+reduces a failing one to its simplest form. Pairs of similar problems must have similar answers in every number: 35 relations over 32 calculators hold within 1e-9. And two inputs at a time take extreme
+values; eight of about 31,000 such requests had ended in a bare error or an infinite number and are now refused by name. The nightly run draws new inputs, and a weekly run repeats the
+random comparisons with new cases. [ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md)
+
+**Faults in the code for sound and cooling.** Small faults were put into the code to see whether the tests notice them. Many went unnoticed at first, most of them in the correlations of convection, where the
+examples of a textbook test one point of a formula. Every gap has a test now, and every correlation is held against a second transcription. No correlation was wrong.
+[ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-the-code-for-sound-and-for-cooling)
+
+**The error of a flame table, tested with measured flames.** Five tables that other projects published were cut into halves that share no point, with rules that were fixed first. The chamber modes of
+two halves agree within the errors that the library states for them. [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md)
+
+**NASA CEA for a sweep of the mixture ratio.** The calculator offers it as a second solver, with a flow of finite speed in the chamber and a shifting or frozen expansion. Five points take
+milliseconds instead of up to four seconds.
+
+**Two models, one quantity.** `compare_answers` puts the values of several models side by side with their stated errors, ranges, evidence and assumptions. If they differ by more than those errors, it reports the
+spread as an error of the models. It names no winner. [MODEL_REGISTRY.md](MODEL_REGISTRY.md)
+
+**The finite-rate nozzle solved twice.** The same flow with other unknowns, the rates and the equilibrium of Cantera and another integrator gives the same vacuum impulse within 1e-7 and the same traces of
+radicals within 1.2e-5. [FINITE_RATE_KINETICS.md](FINITE_RATE_KINETICS.md)
+
+**The lifting line and a figure that disagrees.** A second solution of Prandtl's equation gives the induced drag of this library within 1e-4. The curves in Anderson's textbook lie 22 to 47 % higher; all of them come out with a
+section slope of 5.0 per rad in place of 2 pi. [AERODYNAMICS_SUBSONIC.md](AERODYNAMICS_SUBSONIC.md)
+
 **Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
 answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
 [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).
 
 **Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
 file with thousands of nested levels did as well. Without SciPy, three calculators called the request wrong (HTTP 400); they now
-name the missing package (HTTP 501), as all others do.
+name the missing package (HTTP 501), as all others do. The search for the temperature of the largest heat capacity refused pressures up to 3 %
+above the critical one and now answers there.
 
 **Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
 guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every

@@ -164,8 +164,8 @@
    "id": "C-16",
    "group": "Thermochemistry and fluid properties",
    "name": "Finite-rate chemistry in nozzles and reactors",
-   "class": 3,
-   "evidence": "Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse; the stated error of the integration holds in 99 % of 200 random nozzles",
+   "class": 1,
+   "evidence": "Hairer's stiff test set; zero-rate limit; second solution of the nozzle with Cantera's rates and equilibrium: impulse within 1e-7, mole fractions within 1.2e-5; the stated error of the integration holds in 99 % of 200 random nozzles",
    "measured": "not compared",
    "limit": "rate set not validated at rocket conditions; no ODK result compared",
    "guide": "FINITE_RATE_KINETICS.md"
@@ -247,7 +247,7 @@
    "class": 1,
    "evidence": "Lienhard examples and the Hatch-Papell example to printed digits",
    "measured": "not compared as a set",
-   "limit": "the scatter of a correlation is not carried into the result",
+   "limit": "the published scatter (10 % for Gnielinski, 25 % for Dittus-Boelter) stands beside the result and is not carried through a cooling calculation",
    "guide": "HEAT_CONVECTION.md"
   },
   {
@@ -415,7 +415,7 @@
    "group": "Combustion stability",
    "name": "Neutral curve and stability margin",
    "class": 1,
-   "evidence": "All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error",
+   "evidence": "Smallest index of 778 of 792 curves proven in ball arithmetic, and in the other 14 the next mode needs less at the end of the range; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error",
    "measured": "not compared",
    "limit": "as for the chamber modes",
    "guide": "ACOUSTIC_STABILITY.md"
@@ -565,9 +565,9 @@
    "group": "Statistics and uncertainty",
    "name": "Hot-fire scale calibration",
    "class": 1,
-   "evidence": "NIST 7.4.4 variance components reproduced; intervals equal to statsmodels and SciPy within 1e-5; in 42,000 invented campaigns the 95 % interval holds 94 to 97 % of new engines for 3 to 20 engines",
+   "evidence": "NIST 7.4.4 variance components reproduced; variance between engines and consensus equal to statsmodels within 1e-5; in 84,000 invented campaigns the 95 % interval holds 94.5 to 99.8 % of new engines for 3 to 20 engines",
    "measured": "no measured campaign",
-   "limit": "two engines give no interval; with three it is several times wider than the true spread",
+   "limit": "two engines give no interval; with three it is two to four times as wide as the true spread",
    "guide": "HOT_FIRE_CALIBRATION.md"
   },
   {
@@ -575,7 +575,7 @@
    "group": "Statistics and uncertainty",
    "name": "Constant model-discrepancy factor",
    "class": 3,
-   "evidence": "Consensus plus predictive variance, evidence bookkeeping",
+   "evidence": "Evidence bookkeeping; in 63,000 invented campaigns the 95 % interval holds 93.4 to 98.5 % of new validation cases for 3 to 20 cases",
    "measured": "no measured campaign",
    "limit": "constant inside a domain; checked with invented data only",
    "guide": "MODEL_DISCREPANCY_TRANSFER.md"
@@ -615,9 +615,9 @@
    "group": "Aerodynamics and flow benchmarks",
    "name": "Subsonic airfoils and wings",
    "class": 1,
-   "evidence": "Cylinder and Joukowski solutions; separate Hess-Smith code",
+   "evidence": "Cylinder and Joukowski solutions; separate Hess-Smith code; Prandtl's equation solved in a second way",
    "measured": "yes: section lift 14 % high (inviscid)",
-   "limit": "lifting-line factor 70-80 % of Anderson's figure, unresolved",
+   "limit": "Anderson's figure shows an induced drag factor 22-47 % higher, that of a section slope of 5.0 instead of 2 pi; its source is not opened",
    "guide": "AERODYNAMICS_SUBSONIC.md"
   },
   {

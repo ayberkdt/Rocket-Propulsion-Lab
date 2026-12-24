@@ -49,7 +49,7 @@ Basis of the statements:
 - Growth rate of a chamber mode, data: change of the growth rate with the species data that NASA published in 1993, 200 random cases.
 - Growth rate of a chamber mode, model: the measured decay rates contradict each other.
 - Thrust scale of a new engine after hot-fire tests, numerical: root of the Mandel-Paule equation.
-- Thrust scale of a new engine after hot-fire tests, parameter: spread between engines and burns and the uncertainty of the consensus, with Student's distribution.
+- Thrust scale of a new engine after hot-fire tests, parameter: spread between engines and burns, averaged over the variances that the measurements allow, and the uncertainty of the consensus.
 - Thrust scale of a new engine after hot-fire tests, measurement: the stated errors of the measurements are in the fit; an error common to all of them is not.
 - Thrust scale of a new engine after hot-fire tests, model: the discrepancy of the corrected model is not in it.
 <!-- /evidence -->

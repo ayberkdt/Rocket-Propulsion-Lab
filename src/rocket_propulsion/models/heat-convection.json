@@ -181,6 +181,14 @@
   {
    "key": "LIENHARD-AHTT-6.00",
    "role": "equations"
+  },
+  {
+   "key": "HTCIE-INTERNAL-CONVECTION",
+   "role": "scatter of the correlations"
+  },
+  {
+   "key": "NUCLEAR-POWER-GNIELINSKI",
+   "role": "scatter of the correlations"
   }
  ],
  "uncertainty": {
@@ -197,14 +205,30 @@
     "basis": "no measurement enters"
    }
   },
-  "nusselt": {
+  "gnielinski": {
    "model": {
     "status": "quantified",
-    "basis": "scatter that is usually stated for the Gnielinski correlation in its range",
+    "basis": "uncertainty of about 10 % stated for this correlation in its range [HTCIE-INTERNAL-CONVECTION]; the property correction is not included",
     "form": "interval",
     "lower": -0.1,
     "upper": 0.1,
     "relative": true
+   }
+  },
+  "dittus_boelter": {
+   "model": {
+    "status": "quantified",
+    "basis": "errors as large as 25 % [NUCLEAR-POWER-GNIELINSKI], about 25 % [HTCIE-INTERNAL-CONVECTION]",
+    "form": "interval",
+    "lower": -0.25,
+    "upper": 0.25,
+    "relative": true
+   }
+  },
+  "colburn": {
+   "model": {
+    "status": "unknown",
+    "basis": "no scatter of its own was found; it has the form of the Dittus-Boelter correlation"
    }
   }
  },

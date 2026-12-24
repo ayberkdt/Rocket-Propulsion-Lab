@@ -23,6 +23,7 @@ the damping is a result. Its results are compared
 | `transfer_function` | a response from a table of gain and phase, measured or simulated |
 | `absorbers` | impedance of Helmholtz and quarter-wave absorbers with viscous and jet losses |
 | `chamber_modes` | all modes of a chamber in a frequency window, their energy budget and neutral curves |
+| `certify`, `certify_index` | proof that a list of modes is complete and that no smaller interaction index sustains a mode; needs `python-flint` |
 | `contour_roots` | counting and locating the zeros of an analytic function |
 | `limit_cycle` | amplitude of an unstable longitudinal mode |
 
@@ -394,7 +395,11 @@ field, is known in closed form and has two parts:
 
 A few discrete absorbers also couple the azimuthal orders `|nu + j N|`; those
 that propagate are included, which is how a single tube splits the 1T pair into
-three modes.
+three modes. One set of orders serves the whole window: those that propagate below 1.3 times its
+upper end. With up to eight absorbers a mode therefore depends a little on where
+the window ends. In a chamber 0.2 m wide with three absorbers the second 1T mode decays with 250 1/s if
+the window ends at 3.9 kHz and with 280 1/s if it ends at 14 kHz; with twelve absorbers
+nothing changes.
 
 At finite amplitude the jet loss belongs to the frequency of each mode, and the
 dispersion function is no longer analytic. The window is cut into bands over
@@ -473,8 +478,8 @@ Between the points the function is bounded by following the wave in two solution
 <!-- evidence:certified-modes -->
 | Chambers | Lists proven | Modes | Smallest `nozzle_margin` | Processor time of a chamber, median / largest (s) |
 |---|---|---|---|---|
-| random, 200, layered gas | 200 | 970 | 4e-05 | 1.0 / 3.5 |
-| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.3 / 1.8 |
+| random, 200, layered gas | 200 | 970 | 4e-05 | 1.3 / 4.0 |
+| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.4 / 2.0 |
 <!-- /evidence -->
 
 ## The energy budget
@@ -510,6 +515,41 @@ injector. In the hydrogen chamber BKD the needed index falls by 9 to 14 %.
 Uniform gas therefore overstates the margin of a transverse mode. With 24 resonators
 tuned to 1T, the uniform chamber needs `n > 0.705` at an amplitude of 5 % of the
 chamber pressure.
+
+### Proving the smallest index
+
+`neutral_curve` follows one solution from frequency to frequency. With distributed combustion there are as many solutions as
+combustion planes, and another one could need less. `certify_interaction_index` proves in ball arithmetic that none does: up to
+0.999 times the smallest index of the curve no time lag sustains an oscillation of the transverse pattern in the range of the
+curve. It also proves that the smallest index itself does. Absorbers are not covered.
+
+```python
+from rocket_propulsion.acoustics.certify_index import certify_interaction_index
+from rocket_propulsion.acoustics.chamber_modes import AcousticChamber, CombustionPlane, chamber_modes, neutral_curve
+from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
+
+nozzle = conical_convergent(throat_radius_m=0.05, contraction_ratio=4.0, half_angle_deg=30.0,
+                            throat_curvature_ratio=1.0, entrance_curvature_ratio=1.0)
+chamber = AcousticChamber(0.1, 0.3, 1200.0, 6.0, 1.2, nozzle, (CombustionPlane(0.0, 0.5), CombustionPlane(0.05, 0.5)))
+curve = neutral_curve(chamber, chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=4500.0)[0])
+proof = certify_interaction_index(chamber, curve)
+print(f"{curve.mode.name}: the smallest index is between {proof.insufficient_index:.5f} and {proof.sufficient_index:.5f}")
+```
+
+```
+1T: the smallest index is between 0.40973 and 0.41014
+```
+
+The range of a curve can hold a part of the curve of the next mode. If that mode needs less there, the proof stops with the code
+`smaller_index` and names the frequency; a smaller `relative_span` of the curve then separates the two. For the first four modes of
+the random chambers above and of the five firings:
+
+<!-- evidence:certified-indices -->
+| Chambers | Curves | Index proven | Next mode needs less at the end of the range | Undecided | Processor time of a curve, median / largest (s) |
+|---|---|---|---|---|---|
+| random, 200 | 777 | 765 | 12 | 0 | 1.4 / 12.3 |
+| firings of the BKD, 5 | 15 | 13 | 2 | 0 | 3.6 / 13.3 |
+<!-- /evidence -->
 
 ## Derivatives
 
@@ -565,7 +605,7 @@ Tests: `tests/test_nozzle_admittance.py`, `test_combustion_response.py`,
 `test_layered_gas.py`, `test_gas_profile.py`, `test_vaporization_response.py`,
 `test_transfer_function.py`, `test_element_dynamics.py`, `test_gas_post.py`,
 `test_limit_cycle.py`, `test_firing_comparison.py`, `test_api_acoustics.py`,
-`test_euler_modes.py`, `test_certify.py`.
+`test_euler_modes.py`, `test_certify.py`, `test_certify_index.py`.
 
 | Check | Result |
 |---|---|
@@ -573,6 +613,7 @@ Tests: `tests/test_nozzle_admittance.py`, `test_combustion_response.py`,
 | Nozzle with linear steady velocity (hypergeometric solution; Tsien, Marble and Candel), 15 cases | 4e-9 |
 | Three-dimensional nozzle modes against an independent integration in mass flow, total enthalpy and transverse velocity | 1e-9 |
 | Nozzle step count, 400 random nozzles at 10 steps per piece | error of `y` over `1 + abs(y)`: median 7e-8, largest 1e-4 |
+| The same for short waves, `abs(s) L_nozzle/c` from 10 to 100, where the number of steps grows with the frequency | largest 1.3e-5 in 167 random nozzles; with a fixed number, as in 0.10.0, up to 7e-2 |
 | Closed cylinder: all modes of three tangential orders | none missing, none added, 1e-11 |
 | Two-wave closed form with constant nozzle admittance | 1e-10 |
 | Crocco's minimum index as `M -> 0` | 2e-4 |

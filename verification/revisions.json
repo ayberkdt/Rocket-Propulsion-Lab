@@ -453,5 +453,116 @@
    "wing",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "For abs(s) L_nozzle/c above 10 the integration takes steps in proportion to the frequency. The error of the admittance had reached 0.1 % up to 30 and 7 % up to 100. Results below 10 are the same.",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-nozzle-admittance"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same.",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same.",
+  "models": [
+   "acoustics-neutral-curve"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "The interval of a new engine and the factor for the ensemble are averaged over every variance that the measurements allow, in place of Student's distribution with k - 2 degrees of freedom. They now also hold their share where the measurements are more uncertain than the engines differ, and three engines give a narrower interval.",
+  "models": [
+   "transient-calibration"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "The factor for a new case has the distribution of the hot-fire calibration in place of a normal one, and two cases give the reason in place of a factor.",
+  "models": [
+   "model-discrepancy"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "The answers of all examples are the same. Changed are: NASA CEA as an optional second solver of the mixture-ratio sweep, the temperature of the largest heat capacity up to 3 % above the critical pressure, which was refused before, and the added functions compare_answers and certify_interaction_index.",
+  "models": [
+   "burn-export-sidera",
+   "burn-report",
+   "burn-simulate",
+   "case-comparison",
+   "chemistry-capabilities",
+   "combustion",
+   "combustion-finite-rate",
+   "combustion-losses",
+   "combustion-products",
+   "combustion-stability",
+   "design-feed-network",
+   "design-thrust-chamber",
+   "duct-flow",
+   "engine-cycle",
+   "engine-operating-point",
+   "equilibrium",
+   "flow-boiling-burnout",
+   "frozen-gas-process",
+   "frozen-gas-state",
+   "heat-convection",
+   "ideal-gas",
+   "injection-impinging",
+   "injection-passage",
+   "injection-swirl",
+   "integrations-sidera-capabilities",
+   "isentropic",
+   "isentropic-sweep",
+   "kit-water-replay",
+   "kit-water-rig",
+   "kit-water-transient",
+   "loss-budget",
+   "normal-shock",
+   "nozzle",
+   "nozzle-chemistry",
+   "nozzle-contour",
+   "nozzle-flow",
+   "nozzle-off-design",
+   "nozzle-thermal",
+   "oblique-shock",
+   "of-sweep",
+   "polytropic",
+   "propellant-vaporization",
+   "propellants",
+   "regen-chamber",
+   "rocket-equation",
+   "rocket-performance",
+   "species",
+   "staging",
+   "stagnation",
+   "thermal-properties",
+   "thermo-process",
+   "thrust",
+   "transpiration-cooling",
+   "two-phase-band",
+   "uncertainty",
+   "variable-wall-tube",
+   "verification-cavity",
+   "water-equilibrium",
+   "water-pressure-enthalpy",
+   "water-pressure-entropy",
+   "water-volume-energy",
+   "workspace"
+  ]
  }
 ]

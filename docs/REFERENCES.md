@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 32 |
+| read | read, or the passages that are used were read | 37 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
 | not read | cited for its origin; the text was not read | 64 |
@@ -395,6 +395,8 @@ Read but not used for equations: NESC Technical Bulletin 22-03 (names the Joukow
 - **NASA-SP125-COOLANT-SIDE**: D. K. Huzel and D. H. Huang, *Design of Liquid Propellant Rocket Engines*, NASA SP-125, 2nd ed., 1971. Used: coolant-side heat transfer, Fig. 4-27 and Eqs. (4-23)-(4-25), printed pp. 105-106 (PDF p. 115); Eq. (4-24) not implemented (coolant constant C2 not given). Accessed 2026-10-25. <https://ntrs.nasa.gov/api/citations/19710019929/downloads/19710019929.pdf> [passage named]
 - **NASA-SP-8087-1972**: NASA, *Liquid Rocket Engine Fluid-Cooled Combustion Chambers*, NASA SP-8087, April 1972. Used: sec. 2.1.1.5 (Bartz and Hatch-Papell as the accepted methods, burnout data scatter, Titan margins; pp. 15-16), sec. 3.1.1.5.2 (80 % burnout-flux rule, curvature guidance; p. 61); Table XI (film-cooling procedure, p. 92) read but not implemented. Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19730022965> [passage named]
 - **NASA-TN-D-130-HATCH-PAPELL-1959**: J. E. Hatch and S. S. Papell, *Use of a Theoretical Flow Model to Correlate Data for Film Cooling or Heating an Adiabatic Wall by Tangential Injection of Gases of Different Fluid Properties*, NASA TN D-130, November 1959. Used: Summary data ranges (p. 1), assumption (6) (p. 2), Eqs. (9)-(12a) (pp. 5-6), accuracy (pp. 6-8, 10), Eq. (13) and worked example (pp. 8-10), symbols (pp. 11-12). Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19890068390> [passage named]
+- **HTCIE-INTERNAL-CONVECTION**: Documentation of the Python package htcie, Internal Forced Convection. Used: literature uncertainty of about 10 % for the Gnielinski and about 25 % for the Dittus-Boelter correlation. <https://alinbobolea.github.io/docs/htcie/correlations/internal.html> [read]
+- **NUCLEAR-POWER-GNIELINSKI**: Nuclear Power for Everybody, Dittus-Boelter equation. Used: errors as large as 25 % may result from the Dittus-Boelter and Sieder-Tate equations. <https://www.nuclear-power.com/?p=20476> [read]
 
 ## Thermal radiation (verified 2026-10-25)
 
@@ -628,6 +630,9 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **ROACHE-1998**: P. J. Roache, Verification and Validation in Computational Science and Engineering, Hermosa Publishers, 1998, ISBN 978-0-913478-08-0: grid convergence index. [not read]
 - **ROY-2005**: C. J. Roy, Review of code and solution verification procedures for computational simulation, J. Computational Physics 205(1), 131-156, 2005: manufactured solutions and the observed order. <https://doi.org/10.1016/j.jcp.2004.10.036> [not read]
 - **HIGGINS-2009**: J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter, A re-evaluation of random-effects meta-analysis, J. Royal Statistical Society A 172(1), 137-159, 2009: prediction interval for a new group. <https://doi.org/10.1111/j.1467-985X.2008.00552.x> [read]
+- **VIECHTBAUER-2007**: W. Viechtbauer, Confidence intervals for the amount of heterogeneity in meta-analysis, Statistics in Medicine 26(1), 37-52, 2007: every value of the weighted sum of squares stands for one variance between groups. <https://doi.org/10.1002/sim.2514> [read]
+- **NAGASHIMA-2019**: K. Nagashima, H. Noma and T. A. Furukawa, Prediction intervals for random-effects meta-analysis: a confidence distribution approach, Statistical Methods in Medical Research 28(6), 1689-1702, 2019: distribution of the variance between groups from the data, and a new group averaged over it. <https://doi.org/10.1177/0962280218773520> [read]
+- **NOMA-SCHWARZER-2026**: H. Noma and G. Schwarzer, Frequentist prediction intervals for random-effects meta-analysis via confidence-distribution propagation, arXiv:2608.26527, 2026. <https://arxiv.org/abs/2608.26527> [read]
 - **JCGM-100-2008-G**: JCGM 100:2008, Annex G: degrees of freedom and the Welch-Satterthwaite formula (G.2b). <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf> [not read]
 - **ABRAMOWITZ-STEGUN-26.7**: M. Abramowitz and I. A. Stegun (eds.), Handbook of Mathematical Functions, National Bureau of Standards, Applied Mathematics Series 55, 1964, equations 26.7.3 and 26.7.4: Student's distribution for an integer number of degrees of freedom. [not read]
 - **NASA-TM-4513**: B. J. McBride, S. Gordon and M. A. Reno, Coefficients for Calculating Thermodynamic and Transport Properties of Individual Species, NASA TM-4513, 1993: the second set of species data. <https://ntrs.nasa.gov/citations/19940013151> [not read]
