@@ -1,0 +1,179 @@
+{
+ "case": "ct57",
+ "declaration": {
+  "revision": 1,
+  "sha256": "d5deb687d6a1d79deb00d31881df03a2999b47271eae76de57f76311d20b3f2a",
+  "commit": "3e65d4535a6dd5d0661f16e31743c2ef3b97d706"
+ },
+ "data": {
+  "data/impedance.json": "afe490293f23709bf4a8a6bf48b19a15cc357d9ccf26f2082e877b9c2f440baf"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "wall-absorbers": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [
+  {
+   "name": "zero of the reactance against the quarter wave of the depth",
+   "passed": true,
+   "found": "2D-FEM -0.004, Q3D-FEM -0.019; limit 0.05"
+  }
+ ],
+ "summary": [
+  {
+   "quantity": "resistance",
+   "group": "2D-FEM",
+   "split": "all",
+   "points": 6,
+   "not_decidable": 6,
+   "relative_difference": {
+    "smallest": -0.4327483829,
+    "median": 0.1752430761,
+    "largest": 1.234595768
+   }
+  },
+  {
+   "quantity": "reactance",
+   "group": "2D-FEM",
+   "split": "all",
+   "points": 6,
+   "not_decidable": 6,
+   "relative_difference": {
+    "smallest": -0.651414271,
+    "median": 0.424379543,
+    "largest": 1.184543663
+   }
+  },
+  {
+   "quantity": "resistance",
+   "group": "Q3D-FEM",
+   "split": "all",
+   "points": 6,
+   "not_decidable": 6,
+   "relative_difference": {
+    "smallest": -0.5435395456,
+    "median": -0.02404386893,
+    "largest": 1.191622772
+   }
+  },
+  {
+   "quantity": "reactance",
+   "group": "Q3D-FEM",
+   "split": "all",
+   "points": 6,
+   "not_decidable": 6,
+   "relative_difference": {
+    "smallest": -0.66323396,
+    "median": 0.4405612466,
+    "largest": 1.170259936
+   }
+  }
+ ],
+ "extra": {
+  "difference_between_the_codes": [
+   {
+    "frequency_hz": 500,
+    "resistance": 0.55,
+    "reactance": 0.39
+   },
+   {
+    "frequency_hz": 1000,
+    "resistance": 0.03,
+    "reactance": 0.04
+   },
+   {
+    "frequency_hz": 1500,
+    "resistance": 0.02,
+    "reactance": -0.06
+   },
+   {
+    "frequency_hz": 2000,
+    "resistance": 0.13,
+    "reactance": 0.15
+   },
+   {
+    "frequency_hz": 2500,
+    "resistance": -0.04,
+    "reactance": 0.06
+   },
+   {
+    "frequency_hz": 3000,
+    "resistance": 0.01,
+    "reactance": 0.0
+   }
+  ],
+  "reactance_without_losses": [
+   {
+    "frequency_hz": 500,
+    "reactance": -1.762755932
+   },
+   {
+    "frequency_hz": 1000,
+    "reactance": -0.005893648166
+   },
+   {
+    "frequency_hz": 1500,
+    "reactance": 1.729602598
+   },
+   {
+    "frequency_hz": 2000,
+    "reactance": 142.0711997
+   },
+   {
+    "frequency_hz": 2500,
+    "reactance": -1.797191793
+   },
+   {
+    "frequency_hz": 3000,
+    "reactance": -0.01782349011
+   }
+  ],
+  "air": {
+   "temperature_k": 293.15,
+   "sound_speed_m_s": 343.7608632,
+   "end_correction_m": 0.000153
+  },
+  "tube_radius_over_viscous_layer": [
+   {
+    "frequency_hz": 500,
+    "ratio": 3.054413594
+   },
+   {
+    "frequency_hz": 3000,
+    "ratio": 7.481754769
+   }
+  ]
+ },
+ "rows": [
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 500}, "measured": 0.51, "computed": 0.4838480816, "band": [0.4720099881, 0.5025696653], "relative_difference": -0.05127827132, "beyond_band": 0.01456928363, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 500}, "measured": -1.68, "computed": -1.300196196, "band": [-1.339189621, -1.271111334], "scale": 1.755704987, "relative_difference": 0.2163255254, "beyond_band": 0.1941159715, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 500}, "measured": 1.06, "computed": 0.4838480816, "band": [0.4720099881, 0.5025696653], "relative_difference": -0.5435395456, "beyond_band": 0.5258776742, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 500}, "measured": -1.29, "computed": -1.300196196, "band": [-1.339189621, -1.271111334], "scale": 1.66964068, "relative_difference": -0.006106820746, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 1000}, "measured": 0.46, "computed": 0.6448116348, "band": [0.6414422229, 0.653587906], "relative_difference": 0.4017644235, "beyond_band": 0.3944396149, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 1000}, "measured": 0.0, "computed": 0.3882283919, "band": [0.331794894, 0.4298318388], "scale": 0.46, "relative_difference": 0.843974765, "beyond_band": 0.7212932477, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 1000}, "measured": 0.49, "computed": 0.6448116348, "band": [0.6414422229, 0.653587906], "relative_difference": 0.3159421119, "beyond_band": 0.3090657609, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 1000}, "measured": 0.04, "computed": 0.3882283919, "band": [0.331794894, 0.4298318388], "scale": 0.4916299421, "relative_difference": 0.7083140429, "beyond_band": 0.593525473, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 1500}, "measured": 1.02, "computed": 2.279287683, "band": [2.118507946, 2.422342552], "relative_difference": 1.234595768, "beyond_band": 1.076968575, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 1500}, "measured": 1.3, "computed": 1.962316712, "band": [1.843871574, 2.038980156], "scale": 1.652392205, "relative_difference": 0.4008229464, "beyond_band": 0.3291419388, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 1500}, "measured": 1.04, "computed": 2.279287683, "band": [2.118507946, 2.422342552], "relative_difference": 1.191622772, "beyond_band": 1.037026871, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 1500}, "measured": 1.24, "computed": 1.962316712, "band": [1.843871574, 2.038980156], "scale": 1.618394266, "relative_difference": 0.4463169003, "beyond_band": 0.3731300752, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 2000}, "measured": 4.05, "computed": 2.658355228, "band": [2.430648493, 2.972836168], "relative_difference": -0.343615993, "beyond_band": 0.2659663783, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 2000}, "measured": 0.62, "computed": -2.048962799, "band": [-2.07401373, -1.955381546], "scale": 4.097181958, "relative_difference": -0.651414271, "beyond_band": 0.6285738765, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 2000}, "measured": 4.18, "computed": 2.658355228, "band": [2.430648493, 2.972836168], "relative_difference": -0.3640298497, "beyond_band": 0.2887951751, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 2000}, "measured": 0.77, "computed": -2.048962799, "band": [-2.07401373, -1.955381546], "scale": 4.250329399, "relative_difference": -0.66323396, "beyond_band": 0.6412165483, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 2500}, "measured": 1.54, "computed": 0.8735674904, "band": [0.8386669551, 0.931860301], "relative_difference": -0.4327483829, "beyond_band": 0.3948959085, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 2500}, "measured": -1.6, "computed": -0.6052589855, "band": [-0.7245199931, -0.5164101946], "scale": 2.220720604, "relative_difference": 0.4479361396, "beyond_band": 0.3942323971, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 2500}, "measured": 1.5, "computed": 0.8735674904, "band": [0.8386669551, 0.931860301], "relative_difference": -0.4176216731, "beyond_band": 0.3787597993, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 2500}, "measured": -1.54, "computed": -0.6052589855, "band": [-0.7245199931, -0.5164101946], "scale": 2.149790687, "relative_difference": 0.4348055929, "beyond_band": 0.379329956, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "2D-FEM", "frequency_hz": 3000}, "measured": 0.7, "computed": 1.024147004, "band": [0.9865147539, 1.064666174], "relative_difference": 0.4630671483, "beyond_band": 0.4093067912, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "2D-FEM", "frequency_hz": 3000}, "measured": -0.29, "computed": 0.6075214716, "band": [0.461844928, 0.7160984547], "scale": 0.7576938696, "relative_difference": 1.184543663, "beyond_band": 0.9922806007, "outcome": "not_decidable"},
+  {"quantity": "resistance", "condition": {"group": "Q3D-FEM", "frequency_hz": 3000}, "measured": 0.71, "computed": 1.024147004, "band": [0.9865147539, 1.064666174], "relative_difference": 0.4424605688, "beyond_band": 0.3894573998, "outcome": "not_decidable"},
+  {"quantity": "reactance", "condition": {"group": "Q3D-FEM", "frequency_hz": 3000}, "measured": -0.29, "computed": 0.6075214716, "band": [0.461844928, 0.7160984547], "scale": 0.7669419796, "relative_difference": 1.170259936, "beyond_band": 0.9803152625, "outcome": "not_decidable"}
+ ]
+}
