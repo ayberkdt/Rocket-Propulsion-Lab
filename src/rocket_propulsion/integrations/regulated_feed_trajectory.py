@@ -22,7 +22,7 @@ from importlib import import_module
 from itertools import pairwise
 from math import hypot, isfinite, nextafter
 
-from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError
 from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import real, real_mapping, vector3
 from rocket_propulsion.propulsion.burns.feed_system import (
@@ -265,7 +265,7 @@ def propagate_regulated_feed(
         dop853 = integrators.DOP853
         brentq = import_module("scipy.optimize").brentq
     except ImportError as error:
-        raise DomainError("Reference feed trajectory requires SciPy; install the dev extra.") from error
+        raise FeatureUnavailableError("Reference feed trajectory requires SciPy; install the dev extra.") from error
 
     nonliquid_mass = exact_fraction(initial_vehicle_mass_kg) - exact_fraction(
         initial_feed_state.propellant_mass_kg)

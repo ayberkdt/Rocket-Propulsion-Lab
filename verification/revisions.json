@@ -386,5 +386,15 @@
    "water-volume-energy",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "kept",
+  "reason": "A missing package is reported as feature_unavailable; no number changes",
+  "models": [
+   "kit-water-replay",
+   "kit-water-transient",
+   "variable-wall-layer"
+  ]
  }
 ]

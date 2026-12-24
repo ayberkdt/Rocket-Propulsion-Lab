@@ -8,7 +8,7 @@ from importlib import import_module
 from math import cosh, fsum, log, log1p, sinh, tanh
 from typing import Any
 
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 
 from .tube_angular_film import _conductivities, _kays_eddy_diffusivity_ratio, _momentum_rings
@@ -137,7 +137,7 @@ def tube_thermal_entry_step(
         np = import_module("numpy")
         eigen = import_module("scipy.linalg").eigh_tridiagonal
     except ImportError as exc:
-        raise InputError("The thermal entry solver requires the wall-layers extra.", field="dependency") from exc
+        raise FeatureUnavailableError("The thermal entry solver requires the wall-layers extra.") from exc
 
     faces = [1.0 - (1.0 - i / cells)**2 for i in range(cells + 1)]
     rings, velocities = _momentum_rings(faces, re_tau, momentum_model)

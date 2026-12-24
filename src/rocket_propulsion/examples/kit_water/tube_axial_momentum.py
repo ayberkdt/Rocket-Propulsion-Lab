@@ -8,7 +8,7 @@ from importlib import import_module
 from math import pi
 from typing import Any
 
-from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 
 
@@ -81,7 +81,7 @@ def tube_axial_momentum(
         sparse = import_module("scipy.sparse")
         spsolve = import_module("scipy.sparse.linalg").spsolve
     except ImportError as exc:
-        raise InputError("The pipe momentum solver requires the wall-layers extra.", field="dependency") from exc
+        raise FeatureUnavailableError("The pipe momentum solver requires the wall-layers extra.") from exc
     faces = 1.0 - (1.0 - np.linspace(0.0, 1.0, rings + 1))**2
     radii = 0.5 * (faces[:-1] + faces[1:])
     areas = np.diff(faces**2)

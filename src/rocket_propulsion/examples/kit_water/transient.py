@@ -10,7 +10,12 @@ from itertools import pairwise
 from math import ceil, expm1, fsum, isfinite, log, pi, sqrt
 from typing import Any
 
-from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.errors import (
+    ConvergenceError,
+    DomainError,
+    FeatureUnavailableError,
+    InputError,
+)
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.heat_transfer.convection import (
@@ -1542,7 +1547,7 @@ def solve_kit_water_transient(
         linalg = import_module("scipy.linalg")
         solve_banded = linalg.solve_banded
     except ImportError as exc:
-        raise InputError("The KIT transient requires the wall-layers extra.", field="dependency") from exc
+        raise FeatureUnavailableError("The KIT transient requires the wall-layers extra.") from exc
 
     geometry = kit_water_geometry(nickel_dimensions)
     outer_diameters = geometry.drawn_outer_diameter_spans_m if nickel_wall_profile == "drawn" else ()

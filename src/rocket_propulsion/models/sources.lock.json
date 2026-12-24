@@ -1318,7 +1318,7 @@
     218,
     220
    ],
-   "digest": "d689c9e287c5d01ec17d0b338a25aa99e476c38f8cf25fb33ff46509cc2d435c"
+   "digest": "6313a647785ddc925bfecebc4b424756a634e9599aa6a7c4b8f550a2495bd08e"
   },
   "kit-water-rig": {
    "revision": 2,
@@ -1387,7 +1387,7 @@
     218,
     220
    ],
-   "digest": "12de3b8928b5bd8c7e50aca9875a6c52b1e1f6f300b53465aea8eee62cf27e87"
+   "digest": "590edf5738214203cc1497d56d4b6d1f3aa62509d7aac4c8a44072dce6bc28e6"
   },
   "launch-vehicle-aero": {
    "revision": 1,
@@ -2348,7 +2348,7 @@
     216,
     220
    ],
-   "digest": "48a0f2939a4943e9d4baedab5334ad3c25a51b5064141c95d70e19cfde1c8146"
+   "digest": "c9106f79a36ee67680e6dac41b5f4788c6383ea7f83daafb40e3d3ef9b4726e9"
   },
   "variable-wall-tube": {
    "revision": 1,

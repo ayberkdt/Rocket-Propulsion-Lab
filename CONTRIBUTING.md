@@ -41,5 +41,6 @@ A result that contradicts a model is evidence and stays in the report.
 
 `python -m scripts.release check` lists what is missing. `python -m scripts.release build` writes the packages and an archive with the
 stored evidence, the revision of every model and the answers of all routes. Anyone with the installed version can repeat
-them: `python -m scripts.release verify ARCHIVE`. With `--ykn ../YKN`, a clone of [YKN](https://github.com/ayberkdt/YKN), the
+them: `python -m scripts.release verify ARCHIVE`. It names the routes whose optional package is not installed and leaves them out.
+With `--ykn ../YKN`, a clone of [YKN](https://github.com/ayberkdt/YKN), the
 tests behind every claim run first, and the archive also holds the claims with this evidence as JSON, PROV and RO-Crate.

@@ -21,6 +21,7 @@ from typing import Any
 
 from rocket_propulsion.api.routes import ROUTES, dispatch_calculation
 from rocket_propulsion.core.equality import differences, same
+from rocket_propulsion.core.errors import FeatureUnavailableError
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "route_examples.json"
 
@@ -30,12 +31,21 @@ TOLERANCES: dict[str, float] = {}
 FLOOR = 1e-9
 
 
-def answers() -> dict[str, Any]:
-    """The answer of every route to its example, through JSON as a client receives it."""
+def answers(left_out: list[str] | None = None) -> dict[str, Any]:
+    """The answer of every route to its example, through JSON as a client receives it.
+
+    A route whose optional package is not installed goes to the list ``left_out``; without such a list it is an error.
+    """
     examples = json.loads(EXAMPLES.read_text("utf-8"))
     found = {}
     for route in sorted(ROUTES):
-        first, second = (json.loads(json.dumps(dispatch_calculation(route, dict(examples[route])))) for _ in range(2))
+        try:
+            first, second = (json.loads(json.dumps(dispatch_calculation(route, dict(examples[route])))) for _ in range(2))
+        except FeatureUnavailableError:
+            if left_out is None:
+                raise
+            left_out.append(route)
+            continue
         if not same(first, second, "bitwise"):
             raise SystemExit(f"{route} gives two answers to one request.")
         found[route] = first

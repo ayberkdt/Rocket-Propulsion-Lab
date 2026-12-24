@@ -33,12 +33,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from benchmarks import work
 from rocket_propulsion import __version__
 from rocket_propulsion.core import model_registry
-from validation import protocol
 
-from . import evidence, knowledge, model_revisions, platform_fingerprint
+from . import knowledge, platform_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 #: What the archive keeps: stored results, declarations with their data, and the texts that state them.
@@ -65,6 +63,12 @@ def _git(*arguments: str) -> str:
 
 def problems(*, clean: bool = True) -> list[str]:
     """Everything that keeps this state from being released."""
+    # These need the packages of a developer; ``verify`` has to work with the library alone.
+    from benchmarks import work
+    from validation import protocol
+
+    from . import evidence, model_revisions
+
     found = [f"{name} states version {value}, the package {__version__}" for name, value in versions().items()
              if value != __version__]
     found += [f"out of date: {item}" for item in evidence.outdated()]
@@ -114,9 +118,9 @@ def archive(answers: dict[str, Any], commit: str, more: Mapping[str, bytes] | No
     return stream.getvalue()
 
 
-def _answers() -> dict[str, Any]:
+def _answers(left_out: list[str] | None = None) -> dict[str, Any]:
     return {"python": platform.python_version(), "system": platform.system(), "machine": platform.machine(),
-            "answers": platform_fingerprint.answers()}
+            "answers": platform_fingerprint.answers(left_out)}
 
 
 def build(output: Path, ykn: Path | None = None) -> list[Path]:
@@ -129,8 +133,11 @@ def build(output: Path, ykn: Path | None = None) -> list[Path]:
     return sorted(output.glob(f"*{__version__}*"))
 
 
-def verify(path: Path) -> list[str]:
-    """What is wrong with an archive, or what this installation answers differently."""
+def verify(path: Path, left_out: list[str] | None = None) -> list[str]:
+    """What is wrong with an archive, or what this installation answers differently.
+
+    Routes whose optional package is not installed here go to the list ``left_out``.
+    """
     with zipfile.ZipFile(path) as source:
         contents = {name.split("/", 1)[1]: source.read(name) for name in source.namelist()}
     manifest = json.loads(contents[MANIFEST])
@@ -140,7 +147,11 @@ def verify(path: Path) -> list[str]:
         return [*found, f"the archive belongs to version {manifest['version']}, installed is {__version__}"]
     changed = [name for name, revision in manifest["models"].items() if model_registry.model(name).revision != revision]
     found += [f"model {name} has another revision here" for name in changed]
-    return found + platform_fingerprint.compare(json.loads(contents[ANSWERS]), _answers())
+    archived, missing = json.loads(contents[ANSWERS]), [] if left_out is None else left_out
+    own = _answers(missing)
+    for route in missing:
+        archived["answers"].pop(route, None)
+    return found + platform_fingerprint.compare(archived, own)
 
 
 def main() -> int:
@@ -153,8 +164,12 @@ def main() -> int:
     commands.add_parser("verify").add_argument("archive", type=Path)
     chosen = parser.parse_args()
     if chosen.command == "verify":
-        found = verify(chosen.archive)
-        print("\n".join(found) or "The archive is intact, and this installation gives the archived answers of all routes.")
+        missing: list[str] = []
+        found = verify(chosen.archive, missing)
+        count = len(platform_fingerprint.ROUTES) - len(missing)
+        print("\n".join(found) or f"The archive is intact, and this installation gives the archived answers of {count} routes.")
+        if missing:
+            print(f"Not compared, because an optional package is not installed: {', '.join(missing)}")
         return int(bool(found))
     found = problems()
     if found:

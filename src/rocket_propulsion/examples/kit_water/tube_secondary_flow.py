@@ -8,7 +8,7 @@ from importlib import import_module
 from math import cosh, log1p, pi
 from typing import Any
 
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.errors import FeatureUnavailableError, InputError
 from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 
 from .tube_thermal_entry import TubeThermalEntryPoint, _radial_thermal_operator
@@ -18,7 +18,7 @@ def _libraries() -> tuple[Any, Any, Any]:
     try:
         return import_module("numpy"), import_module("scipy.linalg"), import_module("scipy.special")
     except ImportError as exc:
-        raise InputError("The pipe secondary-flow solver requires the wall-layers extra.", field="dependency") from exc
+        raise FeatureUnavailableError("The pipe secondary-flow solver requires the wall-layers extra.") from exc
 
 
 def _basis(np: Any, jacobi: Any, radii: Any, n: int, size: int) -> tuple[Any, Any, Any, Any, Any]:

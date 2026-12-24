@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from math import cosh, log1p, pi, sinh
 
-from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.errors import FeatureUnavailableError, InputError
 from rocket_propulsion.core.validation import numeric_range_guard, real
 
 from .tube_thermal_entry import TubeThermalEntryField, _radial_thermal_operator
@@ -51,7 +51,7 @@ def tube_developed_energy(
         np = import_module("numpy")
         linear = import_module("scipy.linalg")
     except ImportError as exc:
-        raise InputError("The developed pipe energy solver requires the wall-layers extra.", field="dependency") from exc
+        raise FeatureUnavailableError("The developed pipe energy solver requires the wall-layers extra.") from exc
     try:
         u = np.asarray(axial_velocity_m_s, dtype=float)
     except (TypeError, ValueError) as exc:

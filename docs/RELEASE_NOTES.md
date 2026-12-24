@@ -140,7 +140,8 @@ answer of the contour route, in the chart of the workbench and through `contour_
 [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).
 
 **Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
-file with thousands of nested levels did as well.
+file with thousands of nested levels did as well. Without SciPy, three calculators called the request wrong (HTTP 400); they now
+name the missing package (HTTP 501), as all others do.
 
 **Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
 guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every

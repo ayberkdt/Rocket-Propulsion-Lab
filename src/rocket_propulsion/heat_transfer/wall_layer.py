@@ -8,7 +8,12 @@ from importlib import import_module
 from math import isfinite, sqrt
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
-from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.errors import (
+    ConvergenceError,
+    DomainError,
+    FeatureUnavailableError,
+    InputError,
+)
 from rocket_propulsion.core.validation import integer, real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidProperties, wall_fluid_isobar
 
@@ -114,7 +119,7 @@ def solve_laminar_wall_layer(
         np = import_module("numpy")
         solve_bvp = import_module("scipy.integrate").solve_bvp
     except ImportError as error:
-        raise InputError("The wall-layer solver requires the wall-layers extra.",
+        raise FeatureUnavailableError("The wall-layer solver requires the wall-layers extra.",
                          code="wall_layer_dependency_missing") from error
 
     scale = max(abs(t_wall - t_edge), speed**2 / edge.cp_j_kg_k, 1.0)

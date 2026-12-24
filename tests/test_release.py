@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
+import subprocess
+import sys
 import unittest
 import zipfile
 from pathlib import Path
@@ -50,6 +53,23 @@ class Archive(unittest.TestCase):
 
     def test_the_same_state_gives_the_same_bytes(self):
         self.assertEqual(release.archive(ANSWERS, "0" * 40), self.content)
+
+    def test_a_route_without_its_optional_package_is_named_and_not_compared(self):
+        def answers(left_out):
+            left_out.append("/api/v1/isentropic")
+            return {**ANSWERS, "answers": {}}
+
+        missing: list[str] = []
+        with TemporaryDirectory() as folder, mock.patch.object(release, "_answers", side_effect=answers):
+            path = Path(folder) / "evidence.zip"
+            path.write_bytes(self.content)
+            self.assertEqual(release.verify(path, missing), [])
+        self.assertEqual(missing, ["/api/v1/isentropic"])
+
+    def test_the_library_alone_can_verify(self):
+        """The packages of a developer must not be needed for it."""
+        hidden = "import sys\nfor name in ('numpy', 'scipy', 'flint', 'pytest'): sys.modules[name] = None\nfrom scripts import release\n"
+        subprocess.run([sys.executable, "-c", hidden], cwd=release.ROOT, env={**os.environ, "PYTHONPATH": str(release.ROOT / "src")}, check=True)
 
     def test_a_claim_without_support_stops_the_release(self):
         with mock.patch.object(release.knowledge, "audit", return_value={"a#1": "supported", "b#2": "stale"}), self.assertRaises(SystemExit) as caught:
