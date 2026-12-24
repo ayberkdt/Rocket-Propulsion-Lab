@@ -15,6 +15,8 @@
 * :mod:`.sensitivity`: derivatives of modes and of the smallest interaction index.
 * :mod:`.contour_roots`: counting and locating the zeros of an analytic
   function, so that a list of modes is complete.
+* :mod:`.certify`, :mod:`.certify_index`: proof of a list of modes and of the smallest
+  interaction index; not imported here, because they need ``python-flint``.
 * :mod:`.limit_cycle`: amplitude of an unstable longitudinal mode.
 
 The derivations, checks and limits are in ``docs/ACOUSTIC_STABILITY.md``.

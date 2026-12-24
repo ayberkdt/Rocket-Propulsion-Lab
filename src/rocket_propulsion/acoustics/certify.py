@@ -41,7 +41,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib import import_module
 from itertools import zip_longest
-from math import ceil, exp, fsum, inf, isfinite, log, pi, sqrt
+from math import ceil, exp, fsum, hypot, inf, isfinite, log, pi, sqrt
 from operator import mul
 from typing import Any
 
@@ -60,6 +60,7 @@ from .combustion_response import (
 from .contour_roots import Rectangle
 from .nozzle_admittance import _C as _INVERSE
 from .nozzle_admittance import _G as _ROW_SUMS
+from .nozzle_admittance import USUAL_REACH
 from .transfer_function import TransferFunctionResponse
 
 __all__ = ["CertifiedCount", "ModeCertificate", "ModeEnclosure", "certified_count", "certify_modes", "enclose_zero"]
@@ -170,10 +171,10 @@ def _precision(flint: Any, bits: int = PRECISION_BITS) -> Iterator[None]:
 # Enclosures of any analytic function.
 
 class _Enclosure:
-    """Function with its count of evaluations."""
+    """Function with its count of evaluations, and what a polynomial may leave out of it, as a share of the function in the middle."""
 
-    def __init__(self, function: BallFunction, flint: Any, maximum_evaluations: int) -> None:
-        self.function, self.flint, self.budget, self.evaluations = function, flint, maximum_evaluations, 0
+    def __init__(self, function: BallFunction, flint: Any, maximum_evaluations: int, left_out: float = _LEFT_OUT) -> None:
+        self.function, self.flint, self.budget, self.evaluations, self.left_out = function, flint, maximum_evaluations, 0, left_out
         self.zero, self.one = flint.acb(0), flint.arb(1)
         #: Chebyshev points of the first kind, and roots of unity: the points on a circle and what gives the coefficients.
         self.nodes = [(flint.arb(2 * k + 1) / (2 * _NODES)).cos_pi() for k in range(_NODES)]
@@ -233,7 +234,7 @@ class _Enclosure:
             found = bounds(radius)
             if found is None:
                 return 0.0, radius, inf
-            rho, share = 2.0, 4.0 * found[0] / (0.99 * _LEFT_OUT * size)
+            rho, share = 2.0, 4.0 * found[0] / (0.99 * self.left_out * size)
             for _ in range(12):  # rho^(N - 1) (rho - 1) = share
                 rho = max(1.001, (share / (rho - 1.0)) ** (1.0 / (_NODES - 1)))
             return 2.0 * radius / (rho + 1.0 / rho), radius, found[0]
@@ -265,7 +266,7 @@ class _Enclosure:
             return None, 2.0 * most, radius
         rho = (x + sqrt(x * x - 1.0)) * (1.0 - 1e-12)  # the ellipse stays inside the disc
         tail, on_piece = (4 * arb(bound) * arb(rho) ** (1 - _NODES) / (arb(rho) - 1)).upper(), bounds(abs(half))
-        if on_piece is None or not tail < _LEFT_OUT * size:
+        if on_piece is None or not tail < self.left_out * size:
             return None, 1.8 * most, radius
         values = [centre if 2 * k + 1 == _NODES else self(acb(middle) + acb(half) * node)[0] for k, node in enumerate(self.nodes)]
         polynomial = self.flint.acb_poly([sum((weight * value for weight, value in zip(row, values, strict=True)), self.zero)
@@ -436,11 +437,13 @@ def enclose_zero(function: BallFunction, centre: complex, *, multiplicity: int =
 
 # The dispersion function of a chamber.
 
-def _delays(parts: Sequence[CombustionResponse]) -> list[tuple[float, float]]:
-    """Weights and lags of a response as ``sum a exp(-s t)``."""
-    found: list[tuple[float, float]] = []
+def _delays(parts: Sequence[CombustionResponse | complex]) -> list[tuple[complex, float]]:
+    """Weights and lags of a response as ``sum a exp(-s t)``. A number stands for a response that is the same at every ``s``."""
+    found: list[tuple[complex, float]] = []
     for part in parts:
-        if isinstance(part, SensitiveTimeLag):
+        if isinstance(part, complex):
+            found.append((part, 0.0))
+        elif isinstance(part, SensitiveTimeLag):
             found += [(part.interaction_index, 0.0), (-part.interaction_index, part.time_lag_s)]
         elif isinstance(part, FixedFlameTemperature):
             found.append((-(part.gamma - 1.0) / part.gamma, 0.0))
@@ -513,7 +516,7 @@ class _BallChamber:
     bounds than the products of balls, which forget how their factors depend on ``s``.
     """
 
-    def __init__(self, family: _Family, eigenvalue: float, kappa: float, parts: Sequence[CombustionResponse]) -> None:
+    def __init__(self, family: _Family, eigenvalue: float, kappa: float, parts: Sequence[CombustionResponse | complex]) -> None:
         self.family, self.eigenvalue, self.kappa, self.delays, self.flint = family, eigenvalue, kappa, _delays(parts), _flint()
         #: A solution that dies out by ``exp(-k l)`` loses up to twice that many digits to the one that grows.
         self.bits = PRECISION_BITS + ceil(2.0 * kappa * family.chamber.length_m / log(2.0))
@@ -1066,6 +1069,17 @@ def _clear_edge(edge: float, outward: float, places: Sequence[float], step: floa
     return candidates[enough if enough is not None else distances.index(max(distances))]
 
 
+def _refuse_short_waves(chamber: AcousticChamber, fastest: float, field: str) -> None:
+    """Refuse an ``|s|`` at which the march through the nozzle changes its steps with the frequency."""
+    if chamber.nozzle_flow is None or chamber.nozzle is None:
+        return
+    reach = fastest * chamber.nozzle.length_m / chamber.sound_speed_m_s
+    if reach > USUAL_REACH:
+        raise DomainError("Above this frequency the nozzle is integrated with a number of steps that depends on the frequency, which a "
+                          "proof cannot follow.", field=field, code="nozzle_frequency_limit",
+                          details={"largest_angular_frequency_s": fastest * USUAL_REACH / reach})
+
+
 @numeric_range_guard("maximum_frequency_hz")
 def certify_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_frequency_hz: float,
                   minimum_frequency_hz: float | None = None, response: CombustionResponse | None = None,
@@ -1091,7 +1105,9 @@ def certify_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     FeatureUnavailableError
         Without ``python-flint``.
     DomainError
-        With the code ``no_ball_arithmetic`` for absorbers and for other responses.
+        With the code ``no_ball_arithmetic`` for absorbers and for other responses. With the code
+        ``nozzle_frequency_limit`` for ``|s| L_nozzle/c`` above 10, where the integration through the nozzle takes
+        a number of steps that depends on the frequency.
     ConvergenceError
         With the code ``undecided`` when the bounds are too wide. With the code ``count_mismatch`` when the
         proven number differs from that of the list, which would be a defect of the library.
@@ -1122,6 +1138,7 @@ def certify_modes(chamber: AcousticChamber, *, tangential_order: int, maximum_fr
     window = Rectangle(left, _clear_edge(damping_window * highest, 1.0, growth, step),
                        _clear_edge(lowest, -1.0, omega, 0.1 * lowest / 10.0), _clear_edge(highest, 1.0, omega, step))
     inside = [mode for mode in found if window.contains(complex(mode.growth_rate_s, 2.0 * pi * mode.frequency_hz))]
+    _refuse_short_waves(chamber, hypot(max(-window.real_minimum, window.real_maximum), window.imag_maximum), "maximum_frequency_hz")
     counts, enclosures, margin = [], [], inf
     slowest = min(0.6, 0.97 * chamber.lowest_sound_speed_m_s / chamber.sound_speed_m_s)
     for index in range(1, 31):

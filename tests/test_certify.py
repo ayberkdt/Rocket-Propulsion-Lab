@@ -385,6 +385,15 @@ class Chambers(unittest.TestCase):
                 certify_modes(chamber, tangential_order=0, maximum_frequency_hz=4000.0, response=response)
             self.assertEqual(caught.exception.code, "no_ball_arithmetic")
 
+    def test_waves_that_are_short_in_the_nozzle_are_refused(self) -> None:
+        """There the march through the nozzle takes more steps, by a rule that depends on the frequency."""
+        chamber = layered()
+        limit = certify.USUAL_REACH * chamber.sound_speed_m_s / chamber.nozzle.length_m / (2.0 * math.pi)
+        with self.assertRaises(DomainError) as caught:
+            certify_modes(chamber, tangential_order=0, minimum_frequency_hz=0.95 * limit, maximum_frequency_hz=1.05 * limit)
+        self.assertEqual(caught.exception.code, "nozzle_frequency_limit")
+        self.assertAlmostEqual(caught.exception.details["largest_angular_frequency_s"] / (2.0 * math.pi * limit), 1.0, 12)
+
     def test_without_the_package(self) -> None:
         with (mock.patch.object(certify, "import_module", side_effect=ImportError("no module named flint")),
               self.assertRaises(FeatureUnavailableError)):

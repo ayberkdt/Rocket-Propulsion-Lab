@@ -1,6 +1,6 @@
 {
  "id": "acoustics-chamber-modes",
- "revision": 5,
+ "revision": 6,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-40",
@@ -74,7 +74,8 @@
  ],
  "numerical_limits": [
   "all modes of a window are counted by the argument principle before they are located",
-  "second order in the number of planes of heat release; the error comes from half the planes"
+  "second order in the number of planes of heat release; the error comes from half the planes",
+  "with up to eight absorbers a mode depends on the upper end of the window, which decides how many azimuthal orders are coupled; growth rates moved by up to 12 % with three absorbers"
  ],
  "assumptions": {
   "circular-cylinder-gas-uniform-uniform-over": "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
@@ -734,7 +735,7 @@
   {
    "output": "modes",
    "kind": "independent_code",
-   "statement": "lists of 196 of 200 random chambers with layered gas and of five firings proven complete in ball arithmetic; none contradicted, four undecided",
+   "statement": "lists of 200 random chambers with layered gas and of five firings proven complete in ball arithmetic; none contradicted, none undecided",
    "outcome": "inside_declared_limit",
    "artifact": "verification/certified_modes.json"
   }
@@ -836,6 +837,11 @@
    "revision": 5,
    "release": "0.11.0",
    "change": "Two errors found by an independent solver of the linearised Euler equations: in layered gas the volume source at a combustion plane held the change of compressibility once too often (growth rates up to 17 % of the damping off where the gases differ in rho c^2), and at an absorber slot in a flow the part U dphi/dz of the pressure was not averaged over the slot and missing in its near field (up to 31 %)."
+  },
+  {
+   "revision": 6,
+   "release": "0.11.0",
+   "change": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same."
   }
  ]
 }

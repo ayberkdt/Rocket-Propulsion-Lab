@@ -1,6 +1,6 @@
 {
  "id": "acoustics-neutral-curve",
- "revision": 6,
+ "revision": 7,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-41",
@@ -452,6 +452,13 @@
   },
   {
    "output": "minimum_interaction_index",
+   "kind": "independent_code",
+   "statement": "ball arithmetic proves the smallest index of 765 of 777 curves in 200 random chambers and of 13 of 15 curves in five firings; in the other 14 the next mode needs less at the end of the range of the curve",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/certified_modes.json"
+  },
+  {
+   "output": "minimum_interaction_index",
    "kind": "refinement",
    "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
    "outcome": "inside_declared_limit",
@@ -521,6 +528,11 @@
    "revision": 6,
    "release": "0.11.0",
    "change": "The corrections of acoustics-chamber-modes in layered gas and at absorber slots in a flow. The stated numerical error is 1.25 times as wide."
+  },
+  {
+   "revision": 7,
+   "release": "0.11.0",
+   "change": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same."
   }
  ]
 }
