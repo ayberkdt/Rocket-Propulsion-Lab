@@ -152,6 +152,11 @@ def changed_models(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
 
 # Numbers.
 
+def undecided() -> list[str]:
+    """Models whose files changed since the last decision."""
+    return changed_models(json.loads(LOCK.read_text("utf-8")), build_lock())
+
+
 def numbers(value: Any) -> Any:
     """The numbers of an answer; of a long list a few that are spread over it."""
     if isinstance(value, dict):

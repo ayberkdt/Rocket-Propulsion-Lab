@@ -8,7 +8,10 @@ constant in :mod:`rocket_propulsion.core.constants` retains its SI value.
 
 Rational terms retain the normalized binary inputs exactly. A bounded adaptive
 Decimal log enclosure resolves each exported binary64 rounding; it is numerical
-evidence for the retained fit, not a thermodynamic accuracy bound.
+evidence for the retained fit, not a thermodynamic accuracy bound. A record of
+all properties is first tried with 50-digit arithmetic and an error radius; it
+gives the same numbers in a third of the time and hands over to the exact
+evaluation wherever the radius does not decide the last bit.
 
 References
 ----------
@@ -21,11 +24,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal
+from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
-from math import fsum, inf, log, log1p
+from math import fsum, inf, isfinite, log, log1p
 from typing import TypedDict
 
 from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
@@ -104,6 +107,71 @@ def _exact_terms(coefficients, temperature):
     enthalpy = r*(-a/t+c*t+d*t**2/2+e*t**3/3+f*t**4/4+g*t**5/5+h)
     entropy = r*(-a/(2*t**2)-b/t+d*t+e*t**2/2+f*t**3/3+g*t**4/4+s)
     return (cp, Fraction(0)), (enthalpy, r*b), (entropy, r*c)
+
+
+_BOUNDED = Context(prec=50, Emax=MAX_EMAX, Emin=MIN_EMIN, rounding=ROUND_HALF_EVEN, traps=[], flags=[],
+                   capitals=1, clamp=0)
+#: Radius of a value over the sum of its absolute terms; see :func:`_bounded_properties`.
+_BOUNDED_RADIUS = Decimal((0, (1,), -44))
+
+
+@lru_cache(maxsize=4096)
+def _decimal_coefficients(coefficients):
+    """Return the exact decimal values of nine coefficients and their magnitudes."""
+    values = tuple(map(Decimal.from_float, coefficients))
+    return values, tuple(value.copy_abs() for value in values)
+
+
+@lru_cache(maxsize=4096)
+def _decimal_powers(temperature):
+    """Return ``T, 1/T, 1/T^2, T^2, T^3, T^4, T^5`` and ``ln T`` with 50 digits."""
+    with localcontext(_BOUNDED):
+        t = Decimal.from_float(temperature)
+        inverse = 1 / t
+        square = t * t
+        cube = square * t
+        fourth = cube * t
+        return t, inverse, inverse * inverse, square, cube, fourth, fourth * t, t.ln()
+
+
+def _bounded_properties(coefficients, temperature, molar_mass):
+    """Return the nine rounded species properties from 50-digit arithmetic, or None.
+
+    The fields are molar ``cp, H, S``, then ``R/M, cp/M, cv/M, cp/cv, H/M, S/M``. A field counts only if both ends
+    of an interval around the computed value round to one binary64 number. That number is then the one that the exact
+    rational evaluation rounds to. Otherwise the answer is None and the caller evaluates exactly.
+
+    Every operation has a relative error of at most ``5e-50``. A term of a sum passes through at most seven
+    operations, the sum through eight and the products with ``R`` and ``1/M`` through three. The error of a value
+    is therefore below ``1e-48`` of the sum of its absolute terms. The interval uses ``1e-44``, and twice the
+    first-order bound for a quotient, so it also covers the rounding of the bound itself.
+    """
+    (a, b, c, d, e, f, g, h, s), (a_, b_, c_, d_, e_, f_, g_, h_, s_) = _decimal_coefficients(coefficients)
+    t, i, i2, t2, t3, t4, t5, ln = _decimal_powers(temperature)
+    with localcontext(_BOUNDED):
+        r = Decimal.from_float(UNIVERSAL_GAS_CONSTANT_J_MOL_K)
+        unit, size = _BOUNDED_RADIUS * r, abs(ln)
+        cp = r * (a * i2 + b * i + c + d * t + e * t2 + f * t3 + g * t4)
+        cp_ = unit * (a_ * i2 + b_ * i + c_ + d_ * t + e_ * t2 + f_ * t3 + g_ * t4)
+        enthalpy = r * (b * ln - a * i + c * t + d * t2 / 2 + e * t3 / 3 + f * t4 / 4 + g * t5 / 5 + h)
+        enthalpy_ = unit * (b_ * size + a_ * i + c_ * t + d_ * t2 + e_ * t3 + f_ * t4 + g_ * t5 + h_)
+        entropy = r * (c * ln - a * i2 / 2 - b * i + d * t + e * t2 / 2 + f * t3 / 3 + g * t4 / 4 + s)
+        entropy_ = unit * (c_ * size + a_ * i2 + b_ * i + d_ * t + e_ * t2 + f_ * t3 + g_ * t4 + s_)
+        cv, cv_ = cp - r, cp_ + unit
+        if cv <= cv_ * 1000000:
+            return None  # close to zero: the exact evaluation decides the sign
+        inverse_mass = 1 / Decimal.from_float(molar_mass)
+        twice = 2 * inverse_mass
+        rounded = []
+        for value, radius in ((cp, cp_), (enthalpy, enthalpy_), (entropy, entropy_), (r * inverse_mass, unit * twice),
+                              (cp * inverse_mass, cp_ * twice), (cv * inverse_mass, cv_ * twice),
+                              (cp / cv, 2 * (cp_ + abs(cp) * cv_ / cv) / cv),
+                              (enthalpy * inverse_mass, enthalpy_ * twice), (entropy * inverse_mass, entropy_ * twice)):
+            lower, upper = float(value - radius), float(value + radius)
+            if lower != upper or lower == 0.0 or not isfinite(lower):
+                return None
+            rounded.append(lower)
+    return rounded
 
 
 @dataclass(frozen=True, slots=True)

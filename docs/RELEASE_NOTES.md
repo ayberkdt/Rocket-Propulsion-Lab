@@ -61,6 +61,14 @@ tubes. For a liner of tubes of 0.6 mm the computed resonance lies 13 % below the
 all other values, and the reason for the difference is open.
 Reports: [ring](../validation/cold_absorber/REPORT.md), [liner](../validation/ct57/REPORT.md)
 
+**Faster, with the same numbers.** Species records are computed with 50-digit numbers and an error radius before the exact evaluation is needed; a
+million random states gave the same bits. The cooling march starts each density of the coolant from the last one and takes a quarter of the
+time; its results move by less than 1e-14 of the density. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
+of eleven calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
+
+**Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
+answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
+
 **Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
 answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
 [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).

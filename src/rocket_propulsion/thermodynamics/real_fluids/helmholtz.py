@@ -1286,6 +1286,86 @@ class RealFluid:
                                 delta / m.rho_reduce_mol_m3)[0]
 
 
+class StatePath:
+    """States along a path: each density is solved from the one before.
+
+    A calculation that marches through neighbouring states above the critical pressure needs neither the saturation
+    curve nor the search for a bracket at every step. Newton's method starts from the last density, and the root counts
+    only if it is known to be the stable one. At and above the critical temperature the pressure rises with the density all
+    the way, so there is one root. Below it, every other root lies between the saturated densities; a root above the
+    saturated liquid density of this or of a lower temperature is therefore the liquid. Everything else goes to
+    :meth:`RealFluid.state_tp`, with which the results agree to the tolerance of the density, 1e-14.
+
+    The last density belongs to this object. Create one for each calculation: its answers then depend on the inputs of
+    that calculation and not on what ran before.
+
+    Parameters
+    ----------
+    fluid : RealFluid
+        Calculator whose states are wanted.
+    """
+
+    __slots__ = ("_delta", "_liquid", "fluid", "model")
+
+    def __init__(self, fluid: RealFluid) -> None:
+        if not isinstance(fluid, RealFluid):
+            raise InputError("fluid must be a RealFluid.", field="fluid")
+        self.fluid = fluid
+        self.model = fluid.model
+        self._delta: float | None = None
+        self._liquid: tuple[float, float] | None = None  # temperature and saturated liquid density there
+
+    def state_tp(self, temperature_k: float, pressure_pa: float) -> FluidState:
+        """Return the stable single-phase state at ``(T, p)``; see :meth:`RealFluid.state_tp`.
+
+        Parameters
+        ----------
+        temperature_k, pressure_pa : float
+            State inside the validity range.
+
+        Returns
+        -------
+        FluidState
+            Liquid, vapor or supercritical state.
+        """
+        fluid, m = self.fluid, self.model
+        temperature = fluid._temperature(temperature_k)
+        pressure = fluid._pressure_value(pressure_pa)
+        delta = self._near(temperature, pressure) if pressure > m.p_crit_pa else None
+        if delta is not None:
+            self._delta = delta
+            return fluid._build(temperature, delta, "liquid" if temperature < m.t_crit_k else "supercritical")
+        state = fluid.state_tp(temperature, pressure)
+        self._delta = state.molar_density_mol_m3 / m.rho_reduce_mol_m3
+        if temperature < m.t_crit_k:
+            self._liquid = temperature, fluid._saturation_deltas(temperature)[0]
+        return state
+
+    def _near(self, temperature: float, pressure: float) -> float | None:
+        """Root next to the last density, or None if it is not found or not certain."""
+        x = self._delta
+        if x is None:
+            return None
+        lowest = 0.0
+        if temperature < self.model.t_crit_k:
+            if self._liquid is None or temperature < self._liquid[0]:
+                return None
+            lowest = self._liquid[1]
+        for _ in range(12):
+            p, dp = self.fluid._p_of_delta(temperature, x)
+            if not (dp > 0.0 and isfinite(dp)):
+                return None
+            step = (p - pressure) / dp
+            if abs(step) > 0.5 * x:
+                return None
+            if abs(p - pressure) <= 1e-15 * pressure:
+                return x if x >= lowest else None
+            x -= step
+            if abs(step) <= _DENSITY_REL_TOL * x:
+                return x if x >= lowest else None
+        return None
+
+
 def with_reference_state(ideal: IdealHelmholtz, *, gas_constant_j_mol_k: float,
                          t_reduce_k: float, rho_reduce_mol_m3: float, temperature_k: float,
                          pressure_pa: float, enthalpy_j_mol: float,

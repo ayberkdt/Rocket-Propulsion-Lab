@@ -46,7 +46,13 @@ from .cea_inputs import (
     CeaReactantAmount,
     CeaSpeciesDefinition,
 )
-from .cea_library import CeaLibraryInfo, cea_library_info, solve_cea_rocket
+from .cea_library import (
+    CeaCase,
+    CeaLibraryInfo,
+    cea_library_info,
+    solve_cea_rocket,
+    solve_cea_rocket_batch,
+)
 from .combustion import (
     CombustionInlet,
     CombustionResiduals,
@@ -115,6 +121,7 @@ __all__ = [
     "CEA_MANUAL_URL",
     "PROPELLANT_PAIRS",
     "UNIVERSAL_GAS_CONSTANT_J_MOL_K",
+    "CeaCase",
     "CeaEquilibriumProblem",
     "CeaEquilibriumProvider",
     "CeaLibraryInfo",
@@ -182,6 +189,7 @@ __all__ = [
     "render_cea_equilibrium_input",
     "render_cea_rocket_input",
     "solve_cea_rocket",
+    "solve_cea_rocket_batch",
     "solve_combustion",
     "solve_finite_rate_reactor",
     "solve_rocket_performance",

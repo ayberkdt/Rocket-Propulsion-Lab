@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "library": "0.11.0",
+ "python": "3.12.3",
+ "system": "Linux",
+ "machine": "x86_64",
+ "processors": 2,
+ "statement": "Each run starts with empty caches. A virtual machine that shares its processor: times vary by tens of per cent.",
+ "cases": {
+  "equilibrium of three mixtures": {
+   "median_s": 0.1029,
+   "fastest_s": 0.0944,
+   "slowest_s": 0.1208
+  },
+  "rocket performance": {
+   "median_s": 0.5411,
+   "fastest_s": 0.4131,
+   "slowest_s": 0.7407
+  },
+  "combustion losses": {
+   "median_s": 2.652,
+   "fastest_s": 2.3358,
+   "slowest_s": 3.8485
+  },
+  "cooling march": {
+   "median_s": 0.8493,
+   "fastest_s": 0.6129,
+   "slowest_s": 1.2226
+  },
+  "cooling march, two-dimensional wall": {
+   "median_s": 4.2722,
+   "fastest_s": 2.9601,
+   "slowest_s": 4.5455
+  },
+  "contour with marched flow": {
+   "median_s": 0.1504,
+   "fastest_s": 0.1494,
+   "slowest_s": 0.156
+  },
+  "chamber modes, uniform gas": {
+   "median_s": 0.1958,
+   "fastest_s": 0.1846,
+   "slowest_s": 0.2563
+  },
+  "chamber modes, layered gas": {
+   "median_s": 0.3331,
+   "fastest_s": 0.3188,
+   "slowest_s": 0.3891
+  },
+  "chamber modes with absorbers": {
+   "median_s": 2.3648,
+   "fastest_s": 2.1792,
+   "slowest_s": 2.7794
+  },
+  "neutral curve": {
+   "median_s": 0.1294,
+   "fastest_s": 0.1224,
+   "slowest_s": 0.1693
+  },
+  "vaporising spray": {
+   "median_s": 1.2727,
+   "fastest_s": 1.1448,
+   "slowest_s": 1.3872
+  }
+ }
+}

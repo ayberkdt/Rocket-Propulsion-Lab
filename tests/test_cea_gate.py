@@ -15,7 +15,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
-from rocket_propulsion.thermochemistry.cea_library import cea_library_info, solve_cea_rocket
+from rocket_propulsion.thermochemistry.cea_library import (
+    cea_library_info,
+    solve_cea_rocket,
+    solve_cea_rocket_batch,
+)
 from rocket_propulsion.thermochemistry.rocket_performance import solve_rocket_performance
 from rocket_propulsion.thermochemistry.species import get_reactant
 
@@ -126,6 +130,28 @@ class InstalledCeaTests(unittest.TestCase):
                                        point["expected"]["chamber_temperature_k"], delta=1.0e-6)
                 self.assertAlmostEqual(result.exits[0].vacuum_specific_impulse_s,
                                        point["expected"]["vacuum_specific_impulse_s"], delta=1.0e-6)
+
+
+@unittest.skipUnless(cea_library_info().available, "NASA cea package not installed")
+class BatchTests(unittest.TestCase):
+    CASES = ((2.8, 5.0e6), (3.4, 7.0e6), (3.4, 7.0e6), (4.1, 2.0e6), (3.0, 1.2e7))
+
+    def test_a_batch_gives_the_bits_of_single_runs_in_any_order(self) -> None:
+        options = {"fuel": "CH4(L)", "oxidizer": "O2(L)", "area_ratios": (10.0, 40.0)}
+        single = {case: solve_cea_rocket(oxidizer_fuel_ratio=case[0], chamber_pressure_pa=case[1], **options)
+                  for case in self.CASES}
+        for cases in (self.CASES, self.CASES[::-1]):
+            found = solve_cea_rocket_batch(cases=cases, **options)
+            self.assertEqual([(item.oxidizer_fuel_ratio, item.chamber_pressure_pa) for item in found], list(cases))
+            for case, item in zip(cases, found, strict=True):
+                self.assertEqual(item.performance, single[case])
+                self.assertIsNone(item.error)
+
+    def test_a_case_that_fails_does_not_stop_the_others(self) -> None:
+        found = solve_cea_rocket_batch(fuel="H2(L)", oxidizer="O2(L)", cases=((-1.0, 5.0e6), (6.0, 5.0e6)))
+        self.assertIsNone(found[0].performance)
+        self.assertTrue(found[0].error)
+        self.assertIsNotNone(found[1].performance)
 
 
 class MissingCeaTests(unittest.TestCase):

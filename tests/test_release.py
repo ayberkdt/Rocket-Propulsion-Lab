@@ -1,0 +1,82 @@
+"""A release states one version everywhere, and its archive finds a changed file and a changed answer."""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import unittest
+import zipfile
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
+
+from rocket_propulsion import __version__
+from scripts import release
+
+ANSWERS = {"python": "3.13.0", "system": "Linux", "machine": "x86_64", "answers": {"/api/v1/isentropic": {"mach": 2.0}}}
+
+
+class Versions(unittest.TestCase):
+    def test_every_place_states_the_version_of_the_package(self):
+        self.assertEqual(set(release.versions().values()), {__version__}, release.versions())
+
+    def test_the_citation_file_has_the_required_fields(self):
+        """Required by the schema of the Citation File Format 1.2.0."""
+        text = (release.ROOT / "CITATION.cff").read_text("utf-8")
+        for name in ("cff-version", "message", "title", "authors"):
+            self.assertRegex(text, re.compile(rf"^{name}:", re.MULTILINE))
+
+
+class Archive(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.content = release.archive(ANSWERS, "0" * 40)
+
+    def verify(self, content: bytes, answers: dict = ANSWERS) -> list[str]:
+        with TemporaryDirectory() as folder, mock.patch.object(release, "_answers", return_value=answers):
+            path = Path(folder) / "evidence.zip"
+            path.write_bytes(content)
+            return release.verify(path)
+
+    def changed(self, name: str, replace) -> bytes:
+        stream = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(self.content)) as old, zipfile.ZipFile(stream, "w") as new:
+            for item in old.namelist():
+                content = old.read(item)
+                new.writestr(item, replace(content) if item.endswith(name) else content)
+        return stream.getvalue()
+
+    def test_the_same_state_gives_the_same_bytes(self):
+        self.assertEqual(release.archive(ANSWERS, "0" * 40), self.content)
+
+    def test_it_holds_the_evidence_and_no_program(self):
+        with zipfile.ZipFile(io.BytesIO(self.content)) as source:
+            names = {name.split("/", 1)[1] for name in source.namelist()}
+        for name in ("manifest.json", "answers.json", "verification/evidence.json", "validation/jpl_nozzle/result.json",
+                     "benchmarks/work.json", "docs/references.json", "src/rocket_propulsion/models/regen-chamber.json"):
+            self.assertIn(name, names)
+        self.assertFalse([name for name in names if name.endswith(".py")])
+
+    def test_an_intact_archive_is_accepted(self):
+        self.assertEqual(self.verify(self.content), [])
+
+    def test_a_changed_file_is_found(self):
+        found = self.verify(self.changed("verification/evidence.json", lambda content: content + b" "))
+        self.assertEqual(found, ["verification/evidence.json does not have the digest of the manifest"])
+
+    def test_a_changed_answer_is_found(self):
+        other = {**ANSWERS, "answers": {"/api/v1/isentropic": {"mach": 2.0001}}}
+        self.assertEqual(len(self.verify(self.content, other)), 1)
+        nearly = {**ANSWERS, "answers": {"/api/v1/isentropic": {"mach": 2.0 * (1.0 + 1e-14)}}}
+        self.assertEqual(self.verify(self.content, nearly), [])
+
+    def test_another_version_is_refused(self):
+        def replace(content: bytes) -> bytes:
+            return json.dumps({**json.loads(content), "version": "0.0.1"}).encode()
+
+        self.assertIn("belongs to version 0.0.1", self.verify(self.changed("manifest.json", replace))[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

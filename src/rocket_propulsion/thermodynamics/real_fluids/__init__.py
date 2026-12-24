@@ -47,6 +47,7 @@ from .helmholtz import (
     ResidualHelmholtz,
     ResidualTerm,
     SaturationState,
+    StatePath,
     VaporPressureAncillary,
     with_reference_state,
 )
@@ -94,6 +95,7 @@ __all__ = [
     "ResidualHelmholtz",
     "ResidualTerm",
     "SaturationState",
+    "StatePath",
     "TransportProperties",
     "TransportTableInfo",
     "TransportValidity",

@@ -33,7 +33,7 @@ from . import firing_comparison as firing
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
-DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix() for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md")
+DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix() for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md")
                             for path in sorted(ROOT.glob(pattern))))
 
 
@@ -178,6 +178,30 @@ def route_count() -> str:
     return str(len(ROUTES))
 
 
+def _benchmark(name: str) -> Any:
+    return json.loads((ROOT / "benchmarks" / name).read_text("utf-8"))
+
+
+def bounded_states() -> str:
+    found = _benchmark("bounded_properties.json")
+    if found["equal_records"] != found["states"]:
+        return f"{found['states'] - found['equal_records']} records that differ in {found['states']:,} states."
+    time = found["microseconds_per_record"]
+    return (f"no difference in {found['states']:,} states of {found['species']} species; "
+            f"{found['handed_over_to_the_exact_evaluation']:,} of them needed the exact evaluation. On that machine a record took "
+            f"{time['bounded']:.0f} µs in place of {time['exact']:.0f} µs.")
+
+
+def benchmark_times() -> str:
+    """Calls and median time of every case."""
+    work, times = _benchmark("work.json")["cases"], _benchmark("timing.json")
+    rows = [(name, f"{item['calls']:,}", f"{times['cases'][name]['median_s']:.2f}" if name in times["cases"] else "")
+            for name, item in work.items()]
+    return (_table(("Calculation", "Function calls", "Median time, s"), rows)
+            + f"\n\nLibrary {times['library']}, Python {times['python']} on {times['system']} ({times['machine']}), one processor "
+              "of a virtual machine, empty caches.")
+
+
 def browser_check() -> str:
     found = _stored("browser_forms.json")
     return (f"on {found['date']}, {found['browser'].replace('/', ' ')} solved {found['solved']} of the {found['forms']} "
@@ -196,6 +220,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-failed": catalogue_failed, "catalogue-live": catalogue_live, "catalogue-run": catalogue_run,
     "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
+    "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
     **validation.SECTIONS,
 }

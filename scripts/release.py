@@ -1,0 +1,144 @@
+"""Check, build and verify a release.
+
+    PYTHONPATH=src python -m scripts.release check
+    PYTHONPATH=src python -m scripts.release build [--output dist]
+    PYTHONPATH=src python -m scripts.release verify ARCHIVE
+
+``check`` lists everything that keeps this state from being released. ``build`` runs it, builds wheel and source
+distribution and writes an archive with the evidence of the version: the stored results, the revision of every
+model, the answers of all routes and a digest of each file. ``verify`` is for somebody else: it calculates the answers
+of all routes with the installed version and compares them with those in the archive by the classes of
+``docs/NUMERICAL_POLICY.md``.
+
+Tagging and uploading are left to a person.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import platform
+import re
+import subprocess
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+from typing import Any
+
+from benchmarks import work
+from rocket_propulsion import __version__
+from rocket_propulsion.core import model_registry
+from validation import protocol
+
+from . import evidence, model_revisions, platform_fingerprint
+
+ROOT = Path(__file__).resolve().parents[1]
+#: What the archive keeps: stored results, declarations with their data, and the texts that state them.
+KEPT = ("README.md", "CITATION.cff", "docs/RELEASE_NOTES.md", "docs/VALIDATION_REPORT.md", "docs/CAPABILITIES.md",
+        "docs/references.json", "verification/*.json", "validation/*/*.json", "validation/*/*.md", "validation/*/*.png",
+        "validation/*/data/*.json", "benchmarks/*.json", "tests/reference_data/route_examples.json",
+        "src/rocket_propulsion/models/*.json")
+ANSWERS, MANIFEST = "answers.json", "manifest.json"
+
+
+def versions() -> dict[str, str | None]:
+    """The version as each place states it."""
+    citation = re.search(r"^version: *(\S+)$", (ROOT / "CITATION.cff").read_text("utf-8"), re.MULTILINE)
+    notes = re.search(r"^## (\d+\.\d+\.\d+)", (ROOT / "docs" / "RELEASE_NOTES.md").read_text("utf-8"), re.MULTILINE)
+    return {"package": __version__,
+            "pyproject.toml": tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"],
+            "CITATION.cff": citation and citation.group(1), "docs/RELEASE_NOTES.md": notes and notes.group(1)}
+
+
+def _git(*arguments: str) -> str:
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def problems(*, clean: bool = True) -> list[str]:
+    """Everything that keeps this state from being released."""
+    found = [f"{name} states version {value}, the package {__version__}" for name, value in versions().items()
+             if value != __version__]
+    found += [f"out of date: {item}" for item in evidence.outdated()]
+    found += [f"model without a decision about its revision: {name}" for name in model_revisions.undecided()]
+    for case in protocol.cases():
+        found += [line for line in (*protocol.problems(case), protocol.order(case)) if line]
+    found += [f"more work than stored: {line}" for line in work.compare(work.measure())[0]]
+    if clean and _git("status", "--porcelain"):
+        found.append("the working tree has changes that are not committed")
+    return found
+
+
+def archive(answers: dict[str, Any], commit: str) -> bytes:
+    """Evidence of this version as a ZIP file; the same content gives the same bytes."""
+    files = {path.relative_to(ROOT).as_posix(): path.read_bytes().replace(b"\r\n", b"\n") if path.suffix != ".png"
+             else path.read_bytes() for pattern in KEPT for path in sorted(ROOT.glob(pattern))}
+    files[ANSWERS] = (json.dumps(answers, indent=0, sort_keys=True) + "\n").encode()
+    manifest = {
+        "schema": 1, "name": "Rocket Propulsion Lab", "version": __version__, "commit": commit,
+        "python": platform.python_version(), "system": f"{platform.system()} {platform.machine()}",
+        "models": {name: model_registry.model(name).revision for name in model_registry.model_ids()},
+        "files": {name: hashlib.sha256(content).hexdigest() for name, content in sorted(files.items())}}
+    files[MANIFEST] = (json.dumps(manifest, indent=1) + "\n").encode()
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as target:
+        for name, content in sorted(files.items()):
+            entry = zipfile.ZipInfo(f"rocket-propulsion-lab-{__version__}-evidence/{name}", (1980, 1, 1, 0, 0, 0))
+            entry.compress_type, entry.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
+            target.writestr(entry, content)
+    return stream.getvalue()
+
+
+def _answers() -> dict[str, Any]:
+    return {"python": platform.python_version(), "system": platform.system(), "machine": platform.machine(),
+            "answers": platform_fingerprint.answers()}
+
+
+def build(output: Path) -> list[Path]:
+    """Packages and evidence of this version."""
+    output.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, "-m", "build", "--outdir", str(output), str(ROOT)], check=True)
+    target = output / f"rocket-propulsion-lab-{__version__}-evidence.zip"
+    target.write_bytes(archive(_answers(), _git("rev-parse", "HEAD")))
+    return sorted(output.glob(f"*{__version__}*"))
+
+
+def verify(path: Path) -> list[str]:
+    """What is wrong with an archive, or what this installation answers differently."""
+    with zipfile.ZipFile(path) as source:
+        contents = {name.split("/", 1)[1]: source.read(name) for name in source.namelist()}
+    manifest = json.loads(contents[MANIFEST])
+    found = [f"{name} does not have the digest of the manifest" for name, sha in manifest["files"].items()
+             if hashlib.sha256(contents.get(name, b"")).hexdigest() != sha]
+    if manifest["version"] != __version__:
+        return [*found, f"the archive belongs to version {manifest['version']}, installed is {__version__}"]
+    changed = [name for name, revision in manifest["models"].items() if model_registry.model(name).revision != revision]
+    found += [f"model {name} has another revision here" for name in changed]
+    return found + platform_fingerprint.compare(json.loads(contents[ANSWERS]), _answers())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("check")
+    commands.add_parser("build").add_argument("--output", type=Path, default=ROOT / "dist")
+    commands.add_parser("verify").add_argument("archive", type=Path)
+    chosen = parser.parse_args()
+    if chosen.command == "verify":
+        found = verify(chosen.archive)
+        print("\n".join(found) or "The archive is intact, and this installation gives the archived answers of all routes.")
+        return int(bool(found))
+    found = problems()
+    if found:
+        print("\n".join(found), file=sys.stderr)
+        return 1
+    print("Nothing keeps this state from being released.")
+    if chosen.command == "build":
+        print("\n".join(str(item) for item in build(chosen.output)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

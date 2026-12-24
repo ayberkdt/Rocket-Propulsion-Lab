@@ -43,6 +43,7 @@ from .nasa_polynomials import (
     UNIVERSAL_GAS_CONSTANT_J_MOL_K,
     NasaIntervalRecord,
     NasaPolynomialInterval,
+    _bounded_properties,
     _export,
     _owned_intervals,
     interval_from_record,
@@ -372,6 +373,20 @@ class Species:
 @lru_cache(maxsize=4096)
 def _species_properties(species: Species, temperature_k: float) -> SpeciesProperties:
     """Evaluate one owned species state; equal immutable inputs share a result."""
+    bounded = _bounded_properties(species._interval(temperature_k).coefficients, temperature_k,
+                                  species.molecular_mass_kg_mol)
+    if bounded is None:
+        return _exact_species_properties(species, temperature_k)
+    cp_molar, enthalpy_molar, entropy_molar, gas_constant, cp, cv, gamma, enthalpy, entropy = bounded
+    return SpeciesProperties(
+        species=species.key, temperature_k=temperature_k, molecular_mass_kg_mol=species.molecular_mass_kg_mol,
+        cp_molar_j_mol_k=cp_molar, enthalpy_molar_j_mol=enthalpy_molar, entropy_molar_j_mol_k=entropy_molar,
+        gas_constant_j_kg_k=gas_constant, cp_j_kg_k=cp, cv_j_kg_k=cv, gamma=gamma, enthalpy_j_kg=enthalpy,
+        entropy_j_kg_k=entropy)
+
+
+def _exact_species_properties(species: Species, temperature_k: float) -> SpeciesProperties:
+    """The same record from exact rational terms; every field is rounded once."""
     interval = species._interval(temperature_k)
     (cp, _), (h, hlog), (s, slog) = interval._terms(temperature_k)
     mass = Fraction(species.molecular_mass_kg_mol)

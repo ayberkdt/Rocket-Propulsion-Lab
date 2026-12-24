@@ -66,8 +66,11 @@ from rocket_propulsion.heat_transfer import conduction, convection, radiation
 from rocket_propulsion.heat_transfer.channel_wall import solve_channel_wall_section
 from rocket_propulsion.thermodynamics.heat_transfer import BartzContour, snapshot_thermal_contour
 from rocket_propulsion.thermodynamics.materials import CitedProperty, get_wall_material
-from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
-from rocket_propulsion.thermodynamics.real_fluids.transport import transport_tp
+from rocket_propulsion.thermodynamics.real_fluids import (
+    StatePath,
+    reference_fluid,
+    transport_from_state,
+)
 
 CoolantCorrelation = Literal["auto", "gnielinski", "taylor"]
 GasRadiation = Literal["none", "wsgg"]
@@ -716,9 +719,8 @@ def _with_axial_conduction(**arguments) -> RegenChamberResult:
     return replace(result, warnings=(*result.warnings, note))
 
 
-def _temperature_from_enthalpy(fluid: str, enthalpy: float, pressure: float, guess: float) -> float:
+def _temperature_from_enthalpy(model: StatePath, enthalpy: float, pressure: float, guess: float) -> float:
     """Invert ``h(T, p) = enthalpy``: Newton on ``dh/dT = cp``, bisection as fallback."""
-    model = reference_fluid(fluid)
     temperature = guess
     for _ in range(12):
         try:
@@ -943,7 +945,7 @@ def solve_regen_chamber(
 
     stations = list(contour.stations)
     order = list(reversed(range(len(stations)))) if coolant.counterflow else list(range(len(stations)))
-    fluid = reference_fluid(coolant.fluid)
+    fluid = StatePath(reference_fluid(coolant.fluid))
     geometry = {index: geometry_at(stations[index].x_m) for index in order}
     counts = {index: count_at(stations[index].x_m) for index in order}
 
@@ -985,9 +987,10 @@ def solve_regen_chamber(
         if land <= 0.0:
             raise DomainError("Channels do not fit the circumference at this station.",
                               field="width_m", details={"x_m": station.x_m})
-        properties = transport_tp(coolant.fluid, temperature, pressure)
+        local_state = fluid.state_tp(temperature, pressure)
+        properties = transport_from_state(coolant.fluid, local_state)
         if properties.phase == "liquid" and fluid.model.p_crit_pa > pressure:
-            saturation = fluid.saturation_p(pressure)
+            saturation = fluid.fluid.saturation_p(pressure)
             if temperature >= saturation.temperature_k * 0.999:
                 raise DomainError("Coolant reaches saturation; two-phase flow is not modelled.",
                                   code="coolant_boiling", field="coolant")
@@ -1092,7 +1095,6 @@ def solve_regen_chamber(
             if high - low < 1.0e-9 * middle:
                 break
         hot_wall = 0.5 * (low + high)
-        local_state = fluid.state_tp(temperature, pressure)
         coolant_velocity = mass_flux / local_state.density_kg_m3
         recording = True
         _, q_gas, h_gas, recovery, h_cool, efficiency = balance(hot_wall)
@@ -1162,7 +1164,7 @@ def solve_regen_chamber(
         next_temperature, next_pressure = temperature, pressure
         for _ in range(200):
             # fixed-point iteration on the downstream state: Wadel Eq. (14) and Euler's rho v dv = -dp
-            next_temperature = _temperature_from_enthalpy(coolant.fluid, enthalpy, next_pressure, next_temperature)
+            next_temperature = _temperature_from_enthalpy(fluid, enthalpy, next_pressure, next_temperature)
             next_density = fluid.state_tp(next_temperature, next_pressure).density_kg_m3
             mean_density = 0.5 * (density + next_density)
             velocity, next_velocity = mass_flux / density, next_mass_flux / next_density
@@ -1183,7 +1185,7 @@ def solve_regen_chamber(
             raise ConvergenceError("Coolant pressure did not converge over a segment; the flow is near choking.",
                                    code="coolant_pressure_not_converged", details={"x_m": following.x_m})
         pressure = next_pressure
-        temperature = _temperature_from_enthalpy(coolant.fluid, enthalpy, pressure, next_temperature)
+        temperature = _temperature_from_enthalpy(fluid, enthalpy, pressure, next_temperature)
 
     outlet_enthalpy = fluid.state_tp(temperature, pressure).enthalpy_j_kg
     residual = mass_flow * (outlet_enthalpy - inlet_state.enthalpy_j_kg) - total_heat
