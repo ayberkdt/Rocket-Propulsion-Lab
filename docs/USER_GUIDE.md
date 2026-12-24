@@ -2,11 +2,11 @@
 
 ## Start and navigate
 
-Run `scripts/run.ps1`, then open <http://127.0.0.1:8765>. The server is local;
+Run `rocket-propulsion` after an installation, or `scripts/run.ps1` in a checkout on Windows, then open
+<http://127.0.0.1:8765>. The server is local;
 no analysis input is sent to an external service. Each of the
 <!-- evidence:forms -->66<!-- /evidence --> forms uses SI units and shows its unit beside the field
-or result. Use the skip link or the horizontal
-module navigation with the keyboard.
+or result. The modules stand in the navigation on the left; a skip link leads past it with the keyboard.
 
 ## Recommended analysis chain
 
@@ -29,10 +29,10 @@ module navigation with the keyboard.
 
 ## Workspaces
 
-The current schema is version 2. Opening a version-1 document migrates it in
-memory; saving writes version 2. A workspace stores inputs, scalar results,
-model versions, warnings, and dataset identifiers. It does not embed large
-thermochemical tables. A save/open round trip is deterministic.
+The current schema is version 3. Opening a document of version 1 or 2 migrates it in
+memory; saving writes version 3. A workspace stores inputs, scalar results,
+warnings, and the [record](RESULT_RECORDS.md) of each result: model, revision, source files and data sets. It does not
+embed large thermochemical tables. A save/open round trip is deterministic.
 
 ## Temperature-dependent gas states and equilibrium
 
@@ -182,9 +182,8 @@ the flashing pane, and read the critical flow instead of `Cd A sqrt(2 rho dp)`.
 5. Add absorbers and look at all modes again. They help near their tuning
    frequency and can make another mode worse.
 
-With a measured frequency, change the flame length and the effective sound speed
-until 1T and the spacing of the tangential modes agree. The damping computed after
-that is closer to the measured one; see the
+With a measured frequency, change the flame length until 1T agrees. This predicts 1T of other load points, not the
+damping: the measured values contradict each other. See the
 [comparison with firings](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
 
 A mode that decays is a statement about small oscillations with the stated
