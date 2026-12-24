@@ -40,17 +40,17 @@ milliseconds for a case, the solver of this library two to three hundred.
 <!-- evidence:benchmark-times -->
 | Calculation | Function calls | Median time, s |
 |---|---|---|
-| equilibrium of three mixtures | 33,541 | 0.10 |
-| rocket performance | 165,453 | 0.54 |
+| equilibrium of three mixtures | 33,541 | 0.09 |
+| rocket performance | 165,453 | 0.38 |
 | combustion losses | 1,269,549 | 2.65 |
-| cooling march | 343,579 | 0.85 |
-| cooling march, two-dimensional wall | 635,593 | 4.27 |
-| contour with marched flow | 14,947 | 0.15 |
-| chamber modes, uniform gas | 30,268 | 0.20 |
-| chamber modes, layered gas | 174,726 | 0.33 |
-| chamber modes with absorbers | 2,240,999 | 2.36 |
-| neutral curve | 29,783 | 0.13 |
-| vaporising spray | 395,464 | 1.27 |
+| cooling march | 343,579 | 0.80 |
+| cooling march, two-dimensional wall | 635,593 | 3.43 |
+| contour with marched flow | 14,947 | 0.08 |
+| chamber modes, uniform gas | 30,268 | 0.10 |
+| chamber modes, layered gas | 174,726 | 0.27 |
+| chamber modes with absorbers | 2,240,999 | 2.34 |
+| neutral curve | 29,783 | 0.09 |
+| vaporising spray | 395,464 | 0.92 |
 
 Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches.
 <!-- /evidence -->

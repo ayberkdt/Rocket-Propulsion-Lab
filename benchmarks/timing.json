@@ -8,59 +8,59 @@
  "statement": "Each run starts with empty caches. A virtual machine that shares its processor: times vary by tens of per cent.",
  "cases": {
   "equilibrium of three mixtures": {
-   "median_s": 0.1029,
-   "fastest_s": 0.0944,
-   "slowest_s": 0.1208
+   "median_s": 0.0917,
+   "fastest_s": 0.0909,
+   "slowest_s": 0.1158
   },
   "rocket performance": {
-   "median_s": 0.5411,
-   "fastest_s": 0.4131,
-   "slowest_s": 0.7407
+   "median_s": 0.3767,
+   "fastest_s": 0.371,
+   "slowest_s": 0.3986
   },
   "combustion losses": {
-   "median_s": 2.652,
-   "fastest_s": 2.3358,
-   "slowest_s": 3.8485
+   "median_s": 2.654,
+   "fastest_s": 2.5512,
+   "slowest_s": 2.8257
   },
   "cooling march": {
-   "median_s": 0.8493,
-   "fastest_s": 0.6129,
-   "slowest_s": 1.2226
+   "median_s": 0.8023,
+   "fastest_s": 0.7556,
+   "slowest_s": 0.8309
   },
   "cooling march, two-dimensional wall": {
-   "median_s": 4.2722,
-   "fastest_s": 2.9601,
-   "slowest_s": 4.5455
+   "median_s": 3.4322,
+   "fastest_s": 3.3,
+   "slowest_s": 4.2917
   },
   "contour with marched flow": {
-   "median_s": 0.1504,
-   "fastest_s": 0.1494,
-   "slowest_s": 0.156
+   "median_s": 0.082,
+   "fastest_s": 0.0804,
+   "slowest_s": 0.084
   },
   "chamber modes, uniform gas": {
-   "median_s": 0.1958,
-   "fastest_s": 0.1846,
-   "slowest_s": 0.2563
+   "median_s": 0.103,
+   "fastest_s": 0.1024,
+   "slowest_s": 0.1313
   },
   "chamber modes, layered gas": {
-   "median_s": 0.3331,
-   "fastest_s": 0.3188,
-   "slowest_s": 0.3891
+   "median_s": 0.272,
+   "fastest_s": 0.2692,
+   "slowest_s": 0.2796
   },
   "chamber modes with absorbers": {
-   "median_s": 2.3648,
-   "fastest_s": 2.1792,
-   "slowest_s": 2.7794
+   "median_s": 2.3435,
+   "fastest_s": 2.323,
+   "slowest_s": 2.5855
   },
   "neutral curve": {
-   "median_s": 0.1294,
-   "fastest_s": 0.1224,
-   "slowest_s": 0.1693
+   "median_s": 0.0887,
+   "fastest_s": 0.0874,
+   "slowest_s": 0.0901
   },
   "vaporising spray": {
-   "median_s": 1.2727,
-   "fastest_s": 1.1448,
-   "slowest_s": 1.3872
+   "median_s": 0.9225,
+   "fastest_s": 0.9214,
+   "slowest_s": 0.9829
   }
  }
 }
