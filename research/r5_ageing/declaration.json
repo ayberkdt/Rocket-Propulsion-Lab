@@ -23,7 +23,7 @@
   "today": "documentation in the archive of the current release",
   "three years": "documentation in the archive of the last release before 2023-12-24, if there is one"
  },
- "run": "Both with the current release and the current versions of what it needs, on Python 3.12, with the extras all, doc, docs, test and tests where they exist. All examples of a file run in their order. 120 s per file. Only PyPI and GitHub can be reached.",
+ "run": "Both with the current release and the current versions of what it needs, on Python 3.12, with the extras all, doc, docs, test and tests where they exist. All examples of a file run in their order. 120 s per file. The examples run without a network and as a user without rights.",
  "outcomes": {
   "same text": "equal after white space is made even",
   "same numbers": "as many numbers, each within one unit of the last printed digit",

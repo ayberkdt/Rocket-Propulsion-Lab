@@ -2,7 +2,8 @@
 
     PYTHONPATH=src python -m research.r5_ageing.pilot run --folder EMPTY_FOLDER
 
-The run needs PyPI, GitHub and ``uv``, takes about 20 minutes, and executes code of the drawn packages; use a container.
+The run needs PyPI, GitHub and ``uv``, takes about 20 minutes, and executes code of the drawn packages; use a container and
+a user without rights. The examples get no network: their requests go to a port where nobody answers.
 ``result.json`` keeps the packages, their versions and the outcome of each claim. A later run draws the same packages as
 long as PyPI offers the same archives, but tests what is current then.
 """
@@ -132,9 +133,8 @@ def documents(folder: Path) -> list[Path]:
 
 def run_file(python: Path, path: Path, home: Path) -> list[dict[str, Any]]:
     command = [str(python), "-I", str(HERE / "run_examples.py"), str(path)]
-    keep = {key: value for key, value in os.environ.items() if key.lower() in {"path", "https_proxy", "http_proxy", "ssl_cert_file", "requests_ca_bundle"}}
     try:
-        done = subprocess.run(command, cwd=path.parent, env={**keep, "HOME": str(home), "MPLBACKEND": "Agg"}, capture_output=True, text=True,
+        done = subprocess.run(command, cwd=path.parent, env={"PATH": os.environ["PATH"], "HOME": str(home), "MPLBACKEND": "Agg", "https_proxy": "http://127.0.0.1:9", "http_proxy": "http://127.0.0.1:9"}, capture_output=True, text=True,
                               timeout=120, check=False)
         return list(json.loads(done.stdout[done.stdout.index("[{"):])) if "[{" in done.stdout else []
     except (subprocess.TimeoutExpired, ValueError):
