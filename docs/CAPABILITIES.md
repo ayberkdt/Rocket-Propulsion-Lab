@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 40 |
+| 1 | implemented and independently verified | 41 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 19 |
 | 4 | partially implemented | 5 |
@@ -128,6 +128,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-58 | Discrepancy that varies over the domain | 6 | – | – | available in the separate package Uncertis |
 | C-59 | [Sensitivity for dependent inputs](UNCERTAINTY_OF_RESULTS.md) | 1 | Shapley effects against the closed form of a linear model with three dependent normal inputs | not applicable | needs the separate package Uncertis, which has the same author |
 | C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
+| C-73 | [Derivatives of modes, neutral curves and cooling](ACOUSTIC_STABILITY.md) | 1 | Closed chambers exactly; twelve inputs of random chambers within 1e-6 and twelve inputs of cooled chambers within 1.5e-6 of differences of complete solutions | not applicable | a straight line: see the table of the guide for how far it carries; fin model of the wall only |
 
 ### Aerodynamics and flow benchmarks
 

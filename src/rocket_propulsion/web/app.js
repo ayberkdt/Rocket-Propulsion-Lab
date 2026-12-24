@@ -78,6 +78,38 @@ function svgElement(tag, attributes = {}, text = "") {
   return element;
 }
 
+const INPUT_LABELS = {
+  chamber_pressure_pa: "Chamber pressure (Pa)", oxidizer_fuel_ratio: "Mixture ratio", chamber_radius_m: "Chamber radius (m)",
+  chamber_length_m: "Cylindrical length (m)", contraction_ratio: "Contraction ratio", convergent_half_angle_deg: "Convergent half-angle",
+  sound_speed_factor: "Sound speed factor", combustion_length_m: "Flame length (m)", interaction_index: "Interaction index n",
+  sensitive_time_lag_s: "Sensitive time lag (s)", absorber_tuning_frequency_hz: "Tuning of the absorbers (Hz)",
+  absorber_diameter_m: "Aperture diameter (m)", absorber_position_m: "Slot centre from the face (m)", throat_area_m2: "Throat area (m²)",
+  area_ratio: "Area ratio", coolant_inlet_temperature_k: "Coolant inlet temperature (K)", coolant_inlet_pressure_pa: "Coolant inlet pressure (Pa)",
+  coolant_mass_flow_kg_s: "Coolant flow (kg/s)", channel_width_m: "Channel width (m)", channel_height_m: "Channel height (m)",
+  hot_wall_thickness_m: "Hot wall thickness (m)", roughness_m: "Roughness (m)", channel_helix_angle_deg: "Helix angle",
+};
+
+// One row per input with the change that 1 % more of it makes; largest effect on the first quantity on top.
+function renderEffects(id, rows, columns) {
+  const container = document.getElementById(id);
+  container.hidden = !rows?.length;
+  if (container.hidden) return;
+  const effect = (row, [key, scale = 1]) => 0.01 * row.value * row[key] * scale;
+  const sorted = [...rows].sort((a, b) => Math.abs(effect(b, columns[0])) - Math.abs(effect(a, columns[0])));
+  container.querySelector("tbody").replaceChildren(...sorted.map((row) => {
+    const line = document.createElement("tr");
+    const texts = [INPUT_LABELS[row.input] ?? row.input, formatValue(row.value, row.input),
+      ...columns.map((column) => tickFormatter.format(Number(effect(row, column).toPrecision(3))).replace("-", "−"))];
+    texts.forEach((text, index) => {
+      const cell = document.createElement(index ? "td" : "th");
+      if (!index) cell.scope = "row";
+      cell.textContent = text;
+      line.append(cell);
+    });
+    return line;
+  }));
+}
+
 const tickFormatter = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4 });
 const SUPERSCRIPT_DIGITS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 

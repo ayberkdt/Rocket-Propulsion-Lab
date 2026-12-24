@@ -2559,6 +2559,7 @@
                   <div class="field-row two-columns"><label><span>Propellant pair</span><select name="propellant_pair"><option value="LOX_CH4" selected>LOX / CH₄</option><option value="LOX_LH2">LOX / LH₂</option><option value="LOX_RP1">LOX / RP-1</option></select></label><label><span>Coolant</span><select name="coolant"><option value="methane" selected>Methane</option><option value="parahydrogen">Parahydrogen</option></select></label></div>
                   <div class="field-row two-columns"><label><span>Chamber pressure (Pa)</span><input name="chamber_pressure_pa" type="number" value="7000000" min="100000" step="any" required /></label><label><span>Number of channels</span><input name="channel_count" type="number" value="100" min="4" max="1000" step="1" required /></label></div>
                   <label><span>Wall material</span><select name="wall_material"><option value="grcop-84" selected>GRCop-84</option><option value="ofhc-copper">OFHC copper</option><option value="inconel-718">Inconel 718</option><option value="stainless-304">304 stainless</option></select></label>
+                  <label><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For wall, heat load and coolant</option></select></label>
                   <button class="btn-primary" type="submit">Solve cooling</button>
                   <p class="form-note">NASA RTE method (Wadel, NASA/TM-1998-206313): counterflow, Chen friction, momentum loss; Taylor for hydrogen, Gnielinski otherwise. Channel 1.5×5 mm, wall 1 mm, A* 0.01 m², ε 10, coolant 15 MPa.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -2581,6 +2582,7 @@
                 <figure class="chart-figure"><figcaption>Coolant pressure – axis</figcaption><div class="chart-legend"><span class="legend-5">p<sub>c</sub></span></div><svg class="sci-chart engineering-chart" id="regen-pressure-chart" role="img" aria-label="Coolant pressure along the axis"></svg></figure>
                 <figure class="chart-figure scene-figure" data-scene="regen-wall" data-scene-form="regen-form" data-scene-result data-scene-note="The 3D view needs WebGL 2 (hardware acceleration). The charts show the same wall temperatures and heat flux."><figcaption>3D cooled wall · this case</figcaption><div class="scene-frame" aria-busy="true"></div></figure>
               </div>
+              <div class="table-wrap" id="regen-effects" hidden><table class="sci-table sci-table--data comparison-table"><caption>What 1 % more of an input does, the other inputs held</caption><thead><tr><th>Input</th><th>Value</th><th>Peak wall temperature (K)</th><th>Heat load (kW)</th><th>Outlet temperature (K)</th><th>Pressure drop (kPa)</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="pane submodule" data-module="transpiration" data-pane="Transpiration">
               <div class="workbench">
@@ -3115,6 +3117,7 @@
                     <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Tuned to (Hz), empty = 1T</span><input name="absorber_tuning_frequency_hz" type="number" value="" min="0" step="any" /></label><label><span>Oscillation amplitude / p<sub>c</sub></span><input name="absorber_amplitude_fraction" type="number" value="0.05" min="0" step="any" /></label></div>
                     <div class="field-row two-columns" data-when="absorber_type!=none"><label><span>Slot centre from the face (m)</span><input name="absorber_position_m" type="number" value="0.005" min="0" step="any" required /></label><label><span>Slot width (m)</span><input name="absorber_slot_width_m" type="number" value="0.01" min="0" step="any" required /></label></div>
                   </fieldset></details>
+                  <label><span>What 1 % more of an input does</span><select name="derivatives"><option value="false" selected>Not computed</option><option value="true">For the least stable mode</option></select></label>
                   <button class="btn-primary" type="submit">Solve chamber modes</button>
                   <p class="form-note">Linear eigenvalue problem with mean flow, irrotational nozzle admittance (Crocco–Sirignano, Bell–Zinn), combustion planes with the gas between them and absorber slots. All modes in the window are counted before they are listed.</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -3144,6 +3147,7 @@
                 <figure class="chart-figure"><figcaption>Neutral curve of 1T</figcaption><div class="chart-legend"><span class="legend-1">without absorbers</span><span class="legend-2" data-needs-absorbers>with absorbers</span></div><svg class="sci-chart engineering-chart" id="chamber-neutral-chart" role="img" aria-label="Interaction index versus sensitive time lag at neutral stability"></svg></figure>
               </div>
               <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes. ± is the scatter of a flame table only</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Closed chamber f (Hz)</th><th>Same in uniform hot gas (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
+              <div class="table-wrap" id="chamber-effects" hidden><table class="sci-table sci-table--data comparison-table"><caption>What 1 % more of an input does to the least stable mode, the other inputs held</caption><thead><tr><th>Input</th><th>Value</th><th>Growth rate α (1/s)</th><th>Frequency (Hz)</th></tr></thead><tbody></tbody></table></div>
             </div>
             <div class="pane submodule" data-module="nozzle-admittance" data-pane="Nozzle admittance">
               <div class="workbench">

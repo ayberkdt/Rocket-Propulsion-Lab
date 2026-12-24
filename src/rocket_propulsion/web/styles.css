@@ -326,6 +326,7 @@ main:focus,
 .workbench + .table-wrap,
 .chart-grid + .model-notes,
 .chart-grid + .table-wrap,
+.table-wrap + .table-wrap,
 .submodule > .model-warning { margin-top: var(--space-6); }
 
 .control-panel,

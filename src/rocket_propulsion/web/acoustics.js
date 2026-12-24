@@ -199,6 +199,7 @@
       });
       return row;
     }));
+    renderEffects("chamber-effects", data.derivatives?.inputs, [["growth_rate_s_per_unit"], ["frequency_hz_per_unit"]]);
     for (const item of document.querySelectorAll("[data-module='chamber-modes'] [data-needs-absorbers]")) {
       item.hidden = !data.modes_without_absorbers;
     }
@@ -221,7 +222,7 @@
     const chart = byId("chamber-neutral-chart");
     chart.replaceChildren();
     // The curve asks which time lag would sustain the mode, so the response of the form does not enter.
-    const responseField = /^(response|passage|post|injection|interaction|sensitive|vapor|vaporization|heat|flow|flame|element|mass|maximum)_/;
+    const responseField = /^(response|passage|post|injection|interaction|sensitive|vapor|vaporization|heat|flow|flame|element|mass|maximum)_|^derivatives$/;
     const payload = Object.fromEntries(Object.entries(inputs).filter(([name]) => !responseField.test(name)));
     const response = await fetch("/api/v1/acoustics/neutral-curve", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),

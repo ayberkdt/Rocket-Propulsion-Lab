@@ -216,6 +216,15 @@ def manufactured_solutions() -> str:
     return _table(("Solver", "Quantity", "Error on four grids, %", "Order of the scheme", "Order observed"), rows)
 
 
+def linear_range() -> str:
+    """Share of the change of a growth rate that a derivative misses when the flame grows or shrinks by 10 %."""
+    stored = _stored("linear_range.json")
+    return _table(("Chamber", "Changes", "Missed in the median", "90 % of cases below", "Largest"),
+                  [(name[0].upper() + name[1:], str(found["changes"]), _percent(found["median"], 0),
+                    _percent(found["size_90_percent"], 0), _percent(found["largest"], 0))
+                   for name, found in stored.items() if isinstance(found, dict)])
+
+
 def _percent(value: float | None, digits: int = 1) -> str:
     return "none" if value is None else f"{100.0 * value:.{digits}f} %"
 
@@ -363,7 +372,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-failed": catalogue_failed, "catalogue-live": catalogue_live, "catalogue-run": catalogue_run,
     "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
-    "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions,
+    "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions, "linear-range": linear_range,
     "calibration-coverage": calibration_coverage, "flame-table-coverage": flame_table_coverage,
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,

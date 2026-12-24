@@ -257,6 +257,11 @@
    "meaning": "Convergent half-angle"
   },
   {
+   "name": "derivatives",
+   "unit": "1",
+   "meaning": "Adds the derivatives of the smallest interaction index"
+  },
+  {
    "name": "entrance_curvature_ratio",
    "unit": "1",
    "meaning": "Radius of curvature of the arc at the chamber end over r_t; 0 for a sharp corner"
@@ -417,6 +422,16 @@
    "name": "curves/*/critical_time_lag_s",
    "unit": "s",
    "meaning": "Time lag that belongs to it"
+  },
+  {
+   "name": "curves/*/critical_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Frequency at the smallest interaction index"
+  },
+  {
+   "name": "curves/*/derivatives/*/interaction_index_per_unit",
+   "unit": "1 per unit of the input",
+   "meaning": "Change of the smallest interaction index, the other inputs held"
   }
  ],
  "evidence": [
@@ -440,6 +455,13 @@
    "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
    "outcome": "inside_declared_limit",
    "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "curves/*/derivatives",
+   "kind": "identity",
+   "statement": "derivatives of the smallest index in random chambers equal differences of the lowest points within 2e-6",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_sensitivity.py"
   }
  ],
  "references": [

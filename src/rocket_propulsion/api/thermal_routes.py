@@ -16,10 +16,12 @@ References
 from __future__ import annotations
 
 from dataclasses import asdict
+from functools import lru_cache
 from math import cos, pi, radians, sqrt
 from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
+from rocket_propulsion.api.request import Request
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer import (
@@ -35,9 +37,11 @@ from rocket_propulsion.heat_transfer import (
     wall_layer,
     wall_tube,
 )
+from rocket_propulsion.heat_transfer.cooling_sensitivity import cooling_derivatives
 from rocket_propulsion.heat_transfer.regen_chamber import (
     Coolant,
     CoolingChannels,
+    HotGas,
     cooling_grid_error,
     hot_gas_from_propellant,
     solve_regen_chamber,
@@ -54,6 +58,7 @@ from rocket_propulsion.thermochemistry.nozzle_kinetics import (
     kinetics_error,
     solve_nozzle_kinetics,
 )
+from rocket_propulsion.thermochemistry.species import thermochemical_data_set
 from rocket_propulsion.thermodynamics.materials import get_wall_material
 from rocket_propulsion.thermodynamics.real_fluids import (
     reference_fluid_model,
@@ -704,12 +709,16 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         closeout_thickness_m : float, default 0 (``"2d"`` only)
         axial_conduction : bool, default false
         station_count : int, default 41, from 41 to 401
+        derivatives : bool, default false
+            Adds the derivatives of the totals with respect to the numerical inputs; for the
+            fin model without axial conduction.
 
     Returns
     -------
     dict
         Station profiles (temperatures, heat flux, coolant state) and totals. ``numerical_error`` holds the error of the
-        totals from a second march over every second station.
+        totals from a second march over every second station. ``derivatives`` (or null) holds the change of the highest
+        wall temperature, heat load, outlet temperature and pressure drop per unit of each input with the others held.
 
     References
     ----------
@@ -717,6 +726,40 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
            (RTE station-marching coolant model).
     """
 
+    payload = payload if isinstance(payload, Request) else Request(payload)
+    arguments, fuel_flow = _cooling_arguments(payload)
+    result = solve_regen_chamber(**arguments)
+    slopes = None
+    if _flag(payload, "derivatives"):
+        used = {**payload.defaults, **{name: value for name, value in payload.items() if value not in (None, "")},
+                "coolant_mass_flow_kg_s": arguments["coolant"].mass_flow_kg_s}
+        values = {name: float(used[name]) for name in _COOLING_INPUTS if float(used[name]) != 0.0}
+        slopes = [{"input": item.input, "value": item.value,
+                   **{f"{name}_per_unit": getattr(item, name) for name in _COOLING_RESULTS}}
+                  for item in cooling_derivatives(lambda changed: _cooling_arguments({**payload, **changed})[0], values,
+                                                  result=result)]
+    return _clean({"gas": arguments["gas"], "fuel_flow_kg_s": fuel_flow,
+                   "coolant_flow_kg_s": arguments["coolant"].mass_flow_kg_s, **asdict(result),
+                   "numerical_error": asdict(cooling_grid_error(result, **arguments)), "derivatives": slopes})
+
+
+#: Inputs and results of the derivatives of the cooling route.
+_COOLING_INPUTS = ("chamber_pressure_pa", "throat_area_m2", "area_ratio", "coolant_inlet_temperature_k",
+                   "coolant_inlet_pressure_pa", "coolant_mass_flow_kg_s", "channel_width_m", "channel_height_m",
+                   "hot_wall_thickness_m", "roughness_m", "channel_helix_angle_deg")
+_COOLING_RESULTS = ("maximum_hot_wall_temperature_k", "total_heat_load_w", "coolant_outlet_temperature_k",
+                    "coolant_pressure_drop_pa")
+
+
+@lru_cache(maxsize=16)
+def _hot_gas(pair: str, pressure: float, curvature_radius: float, _data_set: str) -> HotGas:
+    """Burned gas of a propellant pair; most inputs of a cooling calculation do not change it."""
+    return hot_gas_from_propellant(propellant_pair=pair, chamber_pressure_pa=pressure,
+                                   throat_radius_of_curvature_m=curvature_radius)
+
+
+def _cooling_arguments(payload: dict[str, Any]) -> tuple[dict[str, Any], float]:
+    """Arguments of the cooling march for one request, and the flow of fuel through the throat."""
     pair = get_propellant_pair(_text(payload, "propellant_pair", "LOX_CH4"))
     pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
     throat_area = _positive(payload, "throat_area_m2", 0.01)
@@ -764,22 +807,18 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         raise InputError("A closeout needs wall_model='2d'.", field='closeout_thickness_m')
     axial = _flag(payload, 'axial_conduction')
     station_count = _integer(payload, 'station_count', 41, 41, 401)
-    gas = hot_gas_from_propellant(propellant_pair=pair.key, chamber_pressure_pa=pressure,
-                                  throat_radius_of_curvature_m=sqrt(throat_area / pi))
+    gas = _hot_gas(pair.key, pressure, sqrt(throat_area / pi), thermochemical_data_set())
     contour = generate_nozzle_contour(contour="conical", throat_area_m2=throat_area, area_ratio=area_ratio,
                                       gamma=gas.gamma, chamber_radius_ratio=2.0, station_count=station_count)
     total_flow = pressure * throat_area / gas.characteristic_velocity_m_s
     fuel_flow = total_flow / (1.0 + pair.reference_oxidizer_fuel_ratio)
     flow = fuel_flow if explicit_flow is None else explicit_flow
-    arguments: dict[str, Any] = {
+    return {
         "contour": contour, "gas": gas, "channels": channels,
         "coolant": Coolant(fluid=coolant_name, inlet_temperature_k=inlet_temperature, inlet_pressure_pa=inlet_pressure,
                            mass_flow_kg_s=flow),
         "wall_material": material_name, "wall_model": wall_model, "closeout_thickness_m": closeout,
-        "axial_conduction": axial}
-    result = solve_regen_chamber(**arguments)
-    return _clean({"gas": gas, "fuel_flow_kg_s": fuel_flow, "coolant_flow_kg_s": flow, **asdict(result),
-                   "numerical_error": asdict(cooling_grid_error(result, **arguments))})
+        "axial_conduction": axial}, fuel_flow
 
 
 def combustion_products_route(payload: dict[str, Any]) -> dict[str, Any]:

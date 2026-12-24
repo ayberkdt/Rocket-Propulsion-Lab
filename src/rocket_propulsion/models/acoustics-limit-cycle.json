@@ -88,7 +88,7 @@
   },
   {
    "name": "growth_rates_s",
-   "unit": "s",
+   "unit": "1/s",
    "meaning": "Growth rates of 1L, 2L, 3L …, comma separated"
   }
  ],

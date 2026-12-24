@@ -85,6 +85,13 @@ from rocket_propulsion.heat_transfer.regen_chamber import (
   wall_temperature_k)` returns the gas-side coefficient and the recovery
   temperature at one station.
 
+- `cooling_sensitivity.cooling_derivatives(build, inputs)` returns the change of the peak wall temperature, the
+  heat load, the outlet temperature and the pressure drop per unit of each input. The balances of the wall and of the
+  coolant hold for every value of an input, so their partial derivatives at the solution are enough: the changes march once
+  along the channel, without an equation of state for each input. For twelve inputs and two coolants they agree with
+  differences of complete solutions within 1.5e-6. They exist for the fin model without axial conduction; the
+  route returns them with `derivatives=true`.
+
 ## Equations at a station
 
 1. **Gas side.** Bartz's correlation, SP-125 eqs. 4-13 and 4-14 [BARTZ], with

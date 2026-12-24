@@ -3995,6 +3995,22 @@
      }
     },
     {
+     "key": "ORCHINI-2020",
+     "text": "A. Orchini, L. Magri, C. F. Silva, G. A. Mensah and J. P. Moeck, \"Degenerate perturbation theory in thermoacoustics: high-order sensitivities and exceptional points\", *J. Fluid Mechanics* 903, A37, 2020. Where two modes merge, their derivatives have no limit. <https://doi.org/10.1017/jfm.2020.586>",
+     "reading": {
+      "status": "page_opened",
+      "basis": "abstract read"
+     }
+    },
+    {
+     "key": "GRIEWANK-WALTHER-2008",
+     "text": "A. Griewank and A. Walther, *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*, 2nd ed., SIAM, 2008. Derivatives of the solution of an equation from the derivatives of the equation. <https://doi.org/10.1137/1.9780898717761>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for the method; the implicit function theorem used here is textbook material"
+     }
+    },
+    {
      "key": "OWEN-PRIEUR-2017",
      "text": "A. B. Owen and C. Prieur, On Shapley Value for Measuring Importance of Dependent Inputs, SIAM/ASA J. Uncertainty Quantification 5(1), 986-1002, 2017. <https://doi.org/10.1137/16M1097717>",
      "reading": {

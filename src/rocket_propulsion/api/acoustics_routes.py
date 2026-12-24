@@ -15,7 +15,7 @@ References
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import replace
 from math import fsum, pi, radians, sqrt
@@ -28,12 +28,15 @@ from rocket_propulsion.acoustics import (
     gas_profile,
     limit_cycle,
     nozzle_admittance,
+    sensitivity,
     transfer_function,
     vaporization_response,
 )
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
 from rocket_propulsion.api.combustion_dynamics_routes import _chamber_state
 from rocket_propulsion.api.design_routes import _optional_number
+from rocket_propulsion.api.request import Request
+from rocket_propulsion.api.thermal_routes import _flag
 from rocket_propulsion.core.errors import ConvergenceError, InputError, RocketPropulsionError
 from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.validation import numeric_range_guard
@@ -512,8 +515,8 @@ def _mode_rows(modes: Sequence[chamber_modes.ChamberMode], chamber: chamber_mode
 _ModeErrors = dict[str, tuple[float, float]]
 
 
-class _Solved(NamedTuple):
-    """Chamber, flame, response and modes of one request."""
+class _Problem(NamedTuple):
+    """Chamber, flame and response of one request."""
 
     bare: chamber_modes.AcousticChamber
     gas: dict[str, float]
@@ -523,13 +526,19 @@ class _Solved(NamedTuple):
     complete: Callable[[Any], combustion_response.CombinedResponse | None]
     mass_flow_kg_s: float
     throat_flow_kg_s: float
+
+
+class _Solved(NamedTuple):
+    """A request with its modes, without and with absorbers."""
+
+    problem: _Problem
     highest_order: int
     plain: list[chamber_modes.ChamberMode]
     modes: list[chamber_modes.ChamberMode]
 
 
-def _solve(payload: dict[str, Any]) -> _Solved:
-    """Modes of the chamber that a request describes, with and without its absorbers."""
+def _problem(payload: dict[str, Any]) -> _Problem:
+    """Chamber and burning-rate response that a request describes."""
     bare, gas, flame = _bare_chamber(payload)
     pressure = gas["pressure_pa"]
     throat_flow = gas["density_kg_m3"] * bare.mean_mach_number * bare.sound_speed_m_s * pi * bare.radius_m ** 2
@@ -545,7 +554,14 @@ def _solve(payload: dict[str, Any]) -> _Solved:
             [combustion_response.FixedFlameTemperature(gas["gamma"])] if temperature == "fixed" else [])
         return combustion_response.CombinedResponse(tuple(parts)) if parts else None
 
-    response = complete(answer.propellant)
+    return _Problem(bare, gas, flame, damped, answer, complete, mass_flow, throat_flow)
+
+
+def _solve(payload: dict[str, Any]) -> _Solved:
+    """Modes of the chamber that a request describes, with and without its absorbers."""
+    problem = _problem(payload)
+    bare, answer = problem.bare, problem.answer
+    response = problem.complete(answer.propellant)
     highest_order = _integer(payload, "maximum_tangential_order", 1, 0, 4)
     first = bare.rigid_frequency_hz(1, 1, 0)
     default_top = 1.3 * (bare.rigid_frequency_hz(highest_order, 1, 0) if highest_order else first)
@@ -564,8 +580,7 @@ def _solve(payload: dict[str, Any]) -> _Solved:
         return sorted(found, key=lambda mode: mode.frequency_hz)
 
     plain = modes_of(bare)
-    return _Solved(bare, gas, flame, damped, answer, complete, mass_flow, throat_flow, highest_order, plain,
-                   plain if damped is None else modes_of(damped))
+    return _Solved(problem, highest_order, plain, plain if problem.damped is None else modes_of(problem.damped))
 
 
 #: A flame is divided into planes of heat release. The stated error is this multiple of the change from half the planes,
@@ -596,7 +611,7 @@ def _other_planes(payload: dict[str, Any], flame: _Flame) -> tuple[dict[str, Any
 
 def _plane_errors(payload: dict[str, Any], solved: _Solved) -> tuple[_ModeErrors, _ModeErrors]:
     """Error of frequency and growth rate of every mode, and of every mode without absorbers, by name."""
-    second = _other_planes(payload, solved.flame)
+    second = _other_planes(payload, solved.problem.flame)
     if second is None:
         return {mode.name: (0.0, 0.0) for mode in solved.modes}, {mode.name: (0.0, 0.0) for mode in solved.plain}
     other = _solve(second[0])
@@ -610,6 +625,48 @@ def _plane_errors(payload: dict[str, Any], solved: _Solved) -> tuple[_ModeErrors
                 for mode in modes if mode.name in same}
 
     return errors(solved.modes, other.modes), errors(solved.plain, other.plain)
+
+
+#: Inputs whose derivatives a request can ask for. One that the request does not use, or that is zero, is left out.
+_DERIVATIVE_INPUTS = (
+    "chamber_pressure_pa", "oxidizer_fuel_ratio", "chamber_radius_m", "chamber_length_m", "contraction_ratio",
+    "convergent_half_angle_deg", "sound_speed_factor", "combustion_length_m", "interaction_index", "sensitive_time_lag_s",
+    "absorber_tuning_frequency_hz", "absorber_diameter_m", "absorber_position_m")
+
+
+def _noted(payload: dict[str, Any]) -> Request:
+    """The request with a note of the values that are read from it."""
+    return payload if isinstance(payload, Request) else Request(payload)
+
+
+def _values_used(payload: Request, names: Sequence[str]) -> dict[str, float]:
+    """Numbers that a request was solved with, stated or default."""
+    values = {**payload.defaults, **{name: value for name, value in payload.items() if value not in (None, "")}}
+    unread = payload.unread
+    return {name: float(values[name]) for name in names
+            if name in values and name not in unread and float(values[name]) != 0.0}
+
+
+def _mode_derivatives(payload: Request, solved: _Solved, least_stable: chamber_modes.ChamberMode | None
+                      ) -> dict[str, Any]:
+    """Derivatives of one mode with respect to the inputs of the request, each with the others held."""
+    name = _text(payload, "derivative_mode", "" if least_stable is None else least_stable.name)
+    mode = next((item for item in solved.modes if item.name == name), None)
+    if mode is None:
+        raise InputError(f"There is no mode called {name!r}.", field="derivative_mode",
+                         details={"modes": [item.name for item in solved.modes]})
+    values = _values_used(payload, _DERIVATIVE_INPUTS)
+
+    def build(changed: Mapping[str, float]) -> tuple[chamber_modes.AcousticChamber, Any]:
+        problem = _problem({**payload, **changed})
+        return problem.damped or problem.bare, problem.complete(problem.answer.propellant)
+
+    found = sensitivity.mode_derivatives(build, values, mode)
+    return {"mode": mode.name, "nearest_mode_distance": found.nearest_mode_distance,
+            "inputs": [{"input": item.input, "value": item.value, "growth_rate_s_per_unit": item.growth_rate,
+                        "frequency_hz_per_unit": item.frequency}
+                       for item in found.derivatives if item.growth_rate or item.frequency],
+            "warnings": found.warnings}
 
 
 @numeric_range_guard("chamber_radius_m")
@@ -712,6 +769,11 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
             position, slot width, sound speed, tuning frequency, viscosity,
             Prandtl number and wall pressure amplitude over p_c. Combustion
             planes inside the slot are moved to its nearer edge.
+        derivatives : bool, default false
+            Adds the derivatives of one mode with respect to the numerical inputs that the
+            request uses, from the converged mode and without a new search.
+        derivative_mode : str, default the least stable mode
+            Name of that mode.
 
     Returns
     -------
@@ -728,6 +790,9 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         ``frequency_numerical_error_hz`` and ``growth_rate_numerical_error_s``
         come from a second solution with half the planes of heat release; they
         are 0 for a flame in one plane and null where the planes cannot be halved.
+        ``derivatives`` (or null) holds the change of growth rate and frequency per
+        unit of each input with the other inputs held, defaults included, and the
+        distance to the next mode over the frequency (null beyond 2 %).
         ``rigid_frequency_hz`` of a mode is that of the closed chamber with its
         own gas, ``uniform_gas_frequency_hz`` that of one filled with
         combustion gas.
@@ -739,11 +804,10 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
     .. [2] NASA-CR-121129-BELL-ZINN-1973. NASA CR-121129, 1973,
            https://ntrs.nasa.gov/citations/19730009080
     """
+    payload = _noted(payload)
     solved = _solve(payload)
-    bare, gas, flame, damped, answer = solved.bare, solved.gas, solved.flame, solved.damped, solved.answer
-    mass_flow, throat_flow = solved.mass_flow_kg_s, solved.throat_flow_kg_s
-    plain, modes, complete = solved.plain, solved.modes, solved.complete
-    highest_order = solved.highest_order
+    bare, gas, flame, damped, answer, complete, mass_flow, throat_flow = solved.problem
+    plain, modes, highest_order = solved.plain, solved.modes, solved.highest_order
     grid, plain_grid = _plane_errors(payload, solved)
     warnings = []
     if abs(mass_flow / throat_flow - 1.0) > 0.1:
@@ -785,6 +849,10 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
             warnings.append({"code": "outside_table", "severity": "warning", "message": (
                 "Some modes lie outside the frequency range of the table; their growth rates are extrapolated.")})
     worst = max(modes, key=lambda mode: mode.growth_rate_s, default=None)
+    slopes = _mode_derivatives(payload, solved, worst) if _flag(payload, "derivatives") else None
+    if slopes is not None:
+        warnings.extend({"code": item.code, "severity": item.severity, "message": item.message}
+                        for item in slopes.pop("warnings"))
     if bare.layers and all(layer.density_ratio == 1.0 for layer in bare.layers):
         warnings.append({"code": "no_unburned_gas", "severity": "info", "message": (
             "Both propellants enter as liquids, so the layered gas is uniform. If the fuel boils before it burns, "
@@ -827,10 +895,11 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
                                                     "growth_rate_s": worst.growth_rate_s, "stable": worst.stable,
                                                     "frequency_numerical_error_hz": grid.get(worst.name, (None, None))[0],
                                                     "growth_rate_numerical_error_s": grid.get(worst.name, (None, None))[1]},
+        "derivatives": slopes,
         "warnings": warnings})
 
 
-def _neutral_curves(payload: dict[str, Any]) -> tuple[chamber_modes.AcousticChamber, dict[str, float], _Flame,
+def _neutral_curves(payload: Request) -> tuple[chamber_modes.AcousticChamber, dict[str, float], _Flame,
                                                     list[dict[str, Any]]]:
     """Chamber, gas, flame and the neutral curves of the first modes."""
     bare, gas, flame = _bare_chamber(payload)
@@ -839,6 +908,24 @@ def _neutral_curves(payload: dict[str, Any]) -> tuple[chamber_modes.AcousticCham
     span = _positive(payload, "relative_span", 0.06)
     points = _integer(payload, "points", 41, 5, 201)
     curves = []
+    values = _values_used(payload, _DERIVATIVE_INPUTS) if _flag(payload, "derivatives") else None
+
+    def slopes(label: str, curve: chamber_modes.NeutralCurve) -> list[dict[str, Any]] | None:
+        """Derivatives of the smallest index; None when none are asked for or the curve has no lowest point."""
+        if values is None or not curve.minimum_inside_range:
+            return None
+
+        def build(changed: Mapping[str, float]) -> tuple[chamber_modes.AcousticChamber, None]:
+            request = {**payload, **changed}
+            plain, state, _ = _bare_chamber(request)
+            chamber = plain if label == "bare" else _with_absorbers(request, plain, state["pressure_pa"])
+            assert chamber is not None
+            return chamber, None
+
+        names = [name for name in values if label != "bare" or not name.startswith("absorber_")]
+        return [{"input": item.input, "value": item.value, "interaction_index_per_unit": item.interaction_index}
+                for item in sensitivity.index_derivatives(build, values, curve, names=names) if item.interaction_index]
+
     for label, chamber in (("bare", bare), ("absorbers", damped)):
         if chamber is None:
             continue
@@ -853,7 +940,9 @@ def _neutral_curves(payload: dict[str, Any]) -> tuple[chamber_modes.AcousticCham
                 "minimum_interaction_index": curve.minimum_interaction_index,
                 "minimum_interaction_index_numerical_error": None,
                 "critical_time_lag_s": curve.critical_time_lag_s,
+                "critical_frequency_hz": curve.critical_frequency_hz,
                 "minimum_inside_range": curve.minimum_inside_range,
+                "derivatives": slopes(label, curve),
                 "points": [{"frequency_hz": point.frequency_hz, "time_lag_s": point.time_lag.time_lag_s,
                             "interaction_index": point.time_lag.interaction_index}
                            for point in curve.points if point.time_lag is not None]})
@@ -872,6 +961,9 @@ def neutral_curve_route(payload: dict[str, Any]) -> dict[str, Any]:
         relative_span : float, default 0.06
             Half-width of the frequency range over the mode frequency.
         points : int, default 41
+        derivatives : bool, default false
+            Adds the change of the smallest interaction index per unit of every numerical
+            input that the request uses, the others held.
 
     Returns
     -------
@@ -890,10 +982,11 @@ def neutral_curve_route(payload: dict[str, Any]) -> dict[str, Any]:
     .. [1] NASA-SP-194-1972. NASA SP-194, 1972, Sect. 4.2.2,
            https://ntrs.nasa.gov/citations/19720026079
     """
+    payload = _noted(payload)
     bare, gas, flame, curves = _neutral_curves(payload)
     second = _other_planes(payload, flame)
     others = {} if second is None else {(item["chamber"], item["mode"]): item["minimum_interaction_index"]
-                                        for item in _neutral_curves(second[0])[3]}
+                                        for item in _neutral_curves(Request({**second[0], "derivatives": False}))[3]}
     for item in curves:
         value, other = item["minimum_interaction_index"], others.get((item["chamber"], item["mode"]))
         if value is not None and second is None:

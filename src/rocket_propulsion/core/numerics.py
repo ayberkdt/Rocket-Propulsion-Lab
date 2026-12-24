@@ -10,8 +10,9 @@ from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import islice
 from math import copysign, fsum, isfinite, log, log1p, sqrt
+from typing import TypeVar
 
-from .errors import ConvergenceError, DomainError, InputError
+from .errors import ConvergenceError, DomainError, InputError, RocketPropulsionError
 from .validation import coerce_fields, integer, ordered_items, real, text
 
 EVIDENCE_KIND = 'finite_binary_callback_bisection_trace_v1'
@@ -384,3 +385,45 @@ def minimize_bounded(function: Callable[[float], float], low: float, high: float
         tol1 = root_eps * abs(xf) + tolerance / 3.0
         tol2 = 2.0 * tol1
     raise ConvergenceError("The minimum was not located.", code="minimum_not_converged")
+
+
+_Built = TypeVar("_Built")
+
+
+def difference_rule(build: Callable[[float], _Built], value: float, relative_step: float,
+                    ) -> tuple[tuple[float, _Built], ...]:
+    """What ``build`` makes of values near ``value``, with the weights that give a derivative.
+
+    The weighted sum of a quantity over the results is its derivative, with an error that falls with the
+    square of the step. Where the value stands at an edge of its range, so that ``build`` refuses one
+    side, both steps lie on the other side.
+
+    Parameters
+    ----------
+    build : callable
+        Raises a :class:`.RocketPropulsionError` for a value outside its range.
+    value : float
+        Not zero, because the step is a share of it.
+    relative_step : float
+
+    Returns
+    -------
+    tuple of (float, object)
+    """
+    width = relative_step * abs(value)
+    refused: RocketPropulsionError | None = None
+    sides: list[tuple[float, _Built]] = []
+    for place in (value + width, value - width):
+        try:
+            sides.append((place, build(place)))
+        except RocketPropulsionError as error:
+            refused = error
+    if len(sides) == 2:
+        (above, first), (below, second) = sides
+        return (1.0 / (above - below), first), (-1.0 / (above - below), second)
+    if not sides:
+        assert refused is not None
+        raise refused
+    near, middle = sides[0]
+    far = value + 2.0 * (near - value)
+    return (-1.5 / (near - value), build(value)), (2.0 / (near - value), middle), (-0.5 / (near - value), build(far))

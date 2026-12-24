@@ -176,6 +176,11 @@
    "meaning": "Bulk inlet temperature, K"
   },
   {
+   "name": "derivatives",
+   "unit": "1",
+   "meaning": "Adds the derivatives of the totals with respect to the numerical inputs"
+  },
+  {
    "name": "hot_wall_thickness_m",
    "unit": "m",
    "meaning": "Hot-wall thickness t under the channel"
@@ -341,6 +346,26 @@
    "name": "numerical_error/stations",
    "unit": "1",
    "meaning": "Stations of the coarser march"
+  },
+  {
+   "name": "derivatives/*/maximum_hot_wall_temperature_k_per_unit",
+   "unit": "K per unit of the input",
+   "meaning": "Change of the highest wall temperature, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/total_heat_load_w_per_unit",
+   "unit": "W per unit of the input",
+   "meaning": "Change of the heat load, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/coolant_outlet_temperature_k_per_unit",
+   "unit": "K per unit of the input",
+   "meaning": "Change of the outlet temperature, the other inputs held"
+  },
+  {
+   "name": "derivatives/*/coolant_pressure_drop_pa_per_unit",
+   "unit": "Pa per unit of the input",
+   "meaning": "Change of the pressure drop, the other inputs held"
   }
  ],
  "evidence": [
@@ -385,6 +410,13 @@
    "statement": "stated numerical errors of the four totals hold in at least 95 % of 200 random chambers against 161 stations",
    "outcome": "inside_declared_limit",
    "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "derivatives",
+   "kind": "identity",
+   "statement": "derivatives with respect to twelve inputs equal differences of complete solutions within 1.5e-6 for two coolants",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_sensitivity.py"
   }
  ],
  "references": [

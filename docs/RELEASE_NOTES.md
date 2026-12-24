@@ -90,6 +90,11 @@ its share. With invented tables of known error 63 to 72 % of the true growth rat
 temperature rises by 2 to 6 K, the vacuum impulse changes by up to 0.05 %. [UNCERTAINTY_OF_RESULTS.md](UNCERTAINTY_OF_RESULTS.md) shows for the six main results what is known
 about numerical, parameter, measurement, data and model error, and how dependent inputs are handled with the package Uncertis.
 
+**What an input does.** `derivatives=true` returns the change of a chamber mode, of the smallest interaction index or of the main results of a cooling calculation per unit of
+each numerical input. The derivatives come from the equations at the solution, so nothing is searched again: with ten to thirteen inputs a request takes two to three times as long
+in place of twenty times. They agree with differences of complete solutions within 1e-6 (modes) and 1.5e-6 (cooling). The answer names a second mode that lies close, and an input at whose
+value the mode jumps. The workbench shows them as a table of what 1 % more of each input does.
+
 **Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
 answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
 

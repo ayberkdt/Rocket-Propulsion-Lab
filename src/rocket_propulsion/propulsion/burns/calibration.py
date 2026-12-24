@@ -113,7 +113,7 @@ class CalibrationScope(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class ScalePrediction:
-    """Interval for the scale of a burn that was not part of a calibration.
+    """Interval for the scale of a burn that was not part of a calibration [1]_.
 
     Attributes
     ----------
@@ -130,6 +130,11 @@ class ScalePrediction:
         From ``k - 2`` and ``N - k`` for a new engine, ``N - k`` for another burn of a known one.
     not_included : tuple of str
         What the interval leaves out.
+
+    References
+    ----------
+    .. [1] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009,
+           https://doi.org/10.1111/j.1467-985X.2008.00552.x
     """
 
     scope: CalibrationScope
@@ -194,10 +199,15 @@ def predictive_degrees(groups: int, member: str, *, between: float = 1.0, within
 
 def predictive_factor(*, name: str, relative_scale: float, degrees_of_freedom: int, coverage_factor: float | None,
                       uncertainty_class: UncertaintyClass, source: str, rationale: str) -> UncertainParameter:
-    """Factor around one with Student's distribution, for the ensemble layer.
+    """Factor around one with Student's distribution, for the ensemble layer [1]_.
 
     It is cut where a probability of 0.001 lies beyond on each side, or ``coverage_factor`` scales from one if that is
     given, and at zero. More than 1000 degrees of freedom count as 1000, which is wider.
+
+    References
+    ----------
+    .. [1] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009,
+           https://doi.org/10.1111/j.1467-985X.2008.00552.x
     """
     if coverage_factor is not None and (not isfinite(coverage_factor) or coverage_factor <= 0.0):
         raise DomainError("Calibration coverage factor must be positive and finite.", field="coverage_factor")

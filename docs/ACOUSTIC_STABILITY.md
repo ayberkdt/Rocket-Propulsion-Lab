@@ -53,7 +53,7 @@ print(f"1T needs n > {curve.minimum_interaction_index:.3f} at a lag of {1e3 * cu
 ```
 1T     3748.9 Hz   -509.7 1/s  gas generation  -507.7  nozzle   -2.0
 1T1L   4218.1 Hz   -713.4 1/s  gas generation  -661.6  nozzle  -51.8
-1T needs n > 0.430 at a lag of 0.135 ms
+1T needs n > 0.430 at a lag of 0.136 ms
 ```
 
 The nozzle hardly damps the pure tangential mode: its fluid sloshes from side
@@ -430,15 +430,45 @@ can be solved for it. `neutral_curve` does this around a mode and writes the
 result as the `n` and `tau` that just sustain the oscillation. It starts with the
 secant method from the first-order estimate. Where that fails, which happens near an
 absorber, it finds every root of the polynomial inside a square with the argument
-principle and takes the smallest. A mode whose pressure node lies in the flame needs a
+principle and takes the smallest. The lowest point of the curve is sought between its frequencies as
+well, so it does not depend on their number. A mode whose pressure node lies in the flame needs a
 response without limit; there the curve ends. SP-194
 Eq. (4.2.2-23) gives the same curve once a damping factor is supplied; here the
 chamber supplies it. For a LOX/CH4 chamber (the defaults of the HTTP route) 1T
-needs `n > 0.431` in uniform hot gas and `n > 0.375` with cold methane near the
+needs `n > 0.429` in uniform hot gas and `n > 0.374` with cold methane near the
 injector. In the hydrogen chamber BKD the needed index falls to about four fifths.
 Uniform gas therefore overstates the margin of a transverse mode. With 24 resonators
-tuned to 1T, the uniform chamber needs `n > 0.712` at an amplitude of 5 % of the
+tuned to 1T, the uniform chamber needs `n > 0.711` at an amplitude of 5 % of the
 chamber pressure.
+
+## Derivatives
+
+At a mode `D(s, p) = 0` holds for every value of an input `p`, so its change follows from the dispersion
+function alone: `ds/dp = -(dD/dp)/(dD/ds)`. `sensitivity.mode_derivatives` takes a function that builds the chamber
+from named inputs, evaluates `D` at the known mode for a slightly larger and a slightly smaller value of
+each, and searches nothing. What lies between the inputs and the chamber, such as the burned gas of a pressure and a
+mixture ratio, is differentiated with it. With `derivatives=true` the route returns the change of growth rate and
+frequency for each of its numerical inputs, the others held.
+
+`sensitivity.index_derivatives` does the same for the smallest interaction index. At the lowest point of the neutral
+curve a small change of the frequency does not change `n`, so the change of the response at that frequency is enough.
+
+In random chambers with twelve inputs, with and without absorbers, the derivatives agree with differences of
+complete solutions within 1e-6 (`tests/test_sensitivity.py`). They rank inputs and carry small uncertainties. They do not replace a
+scan. `scripts/linear_range.py` lets flames grow and shrink by 10 % and compares the change of the growth rate with the straight
+line:
+
+<!-- evidence:linear-range -->
+| Chamber | Changes | Missed in the median | 90 % of cases below | Largest |
+|---|---|---|---|---|
+| Without absorbers | 200 | 1 % | 9 % | 18 % |
+| Tubes tuned to the mode | 200 | 3 % | 20 % | 57 % |
+<!-- /evidence -->
+
+Three limits are part of the answer. `nearest_mode_distance` gives the distance to the next mode, and the warning `modes_close`
+appears below 1 %: the closer a second mode, the shorter the line, and where two modes merge there is no
+derivative. `absorbers_present` recalls the second row of the table. `no_derivative` names an input at whose value the mode
+jumps, for example the position of a slot at which a plane of the flame changes from one edge of the slot to the other.
 
 ## Limit cycles
 

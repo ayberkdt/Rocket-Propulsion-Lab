@@ -49,7 +49,7 @@ from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 from math import cos, isfinite, pi, radians, sqrt
 from sys import float_info
-from typing import Any, Literal, cast
+from typing import Any, Literal, NamedTuple, cast
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.grid_error import two_grids
@@ -829,6 +829,205 @@ def _temperature_from_enthalpy(model: StatePath, enthalpy: float, pressure: floa
     return 0.5 * (low + high)
 
 
+class _Place(NamedTuple):
+    """One station of the march: the wall, one channel with its land, and the flow through it."""
+
+    number: int  #: of the station in the contour
+    station: Any  #: contour station with x_m, radius_m, area_ratio and mach
+    width: float
+    height: float
+    thickness: float
+    channels: int
+    circumference: float  #: of the wall over one channel and its land, normal to the channel
+    hydraulic: float
+    mass_flux: float
+    source: float  #: heat conducted in along the wall, W/m2
+
+    @property
+    def land(self) -> float:
+        """Width of the metal between two channels."""
+        return self.circumference - self.width
+
+    def distance_to(self, following: _Place) -> float:
+        """Length of the wall between two stations."""
+        here, there = self.station, following.station
+        return sqrt((there.x_m - here.x_m) ** 2 + (there.radius_m - here.radius_m) ** 2)
+
+
+class _Bulk(NamedTuple):
+    """Coolant at one station with the numbers of its flow."""
+
+    temperature: float
+    pressure: float
+    density: float
+    viscosity: float
+    conductivity: float
+    prandtl: float
+    reynolds: float
+    friction: float
+    distance: float  #: from the inlet along the channel
+
+
+#: Excess of the heat that enters the wall, gas flux, gas coefficient, recovery temperature, coolant coefficient, fin efficiency.
+_Balance = tuple[float, float, float, float, float, float]
+
+
+def _places(contour: NozzleContour | BartzContour, channels: CoolingChannels | ChannelProfile, coolant: Coolant,
+            sources: Mapping[int, float]) -> tuple[list[_Place], float]:
+    """Stations in the order of the march, and the roughness of the channels."""
+    stations: list[Any] = list(contour.stations)
+    order = list(reversed(range(len(stations)))) if coolant.counterflow else list(range(len(stations)))
+    if isinstance(channels, ChannelProfile):
+        geometry_at = channels.geometry_at
+        count_at = channels.count_at
+        _, roughness, cos_helix = _channel_scalars(count_at(channels.x_m[0]), channels.roughness_m,
+                                                   channels.helix_angle_deg)
+    else:
+        fixed_count, roughness, cos_helix = _channel_scalars(channels.count, channels.roughness_m,
+                                                             channels.helix_angle_deg)
+
+        def count_at(x_m: float) -> int:
+            return fixed_count
+
+        constant = (_positive(channels.width_m, "width_m"), _positive(channels.height_m, "height_m"),
+                    _positive(channels.hot_wall_thickness_m, "hot_wall_thickness_m"))
+
+        def geometry_at(x_m: float) -> tuple[float, float, float]:
+            return constant
+    mass_flow = _positive(coolant.mass_flow_kg_s, "mass_flow_kg_s")
+    places = []
+    for index in order:
+        station = stations[index]
+        width, height, thickness = geometry_at(station.x_m)
+        count, area = count_at(station.x_m), width * height
+        places.append(_Place(
+            index, station, width, height, thickness, count,
+            2.0 * pi * (station.radius_m + thickness) * cos_helix / count,
+            2.0 * area / (width + height), mass_flow / (count * area), sources.get(index, 0.0)))
+    return places, roughness
+
+
+class _Equations:
+    """Balances of the march at one station and between two.
+
+    :func:`solve_regen_chamber` solves them and :mod:`.cooling_sensitivity` differentiates them, so both use the
+    same physics. Coolant correlations run with ``extrapolate=True`` so that the march can finish. Their range
+    warnings are kept while ``recording`` is set, for the converged wall temperature and not for the probes.
+    """
+
+    def __init__(self, gas: HotGas, fluid: str, mass_flow: float, throat_radius_m: float, conductivity: float,
+                 correlation: CoolantCorrelation, gas_radiation: GasRadiation, roughness_m: float) -> None:
+        self.gas = gas
+        self.fluid = fluid
+        self.mass_flow = mass_flow
+        self.throat_radius_m = throat_radius_m
+        self.conductivity = conductivity
+        self.correlation = correlation
+        self.gas_radiation = gas_radiation
+        self.roughness_m = roughness_m
+        self.recording = False
+        self.radiation_skipped = 0
+        self.extrapolated: dict[str, tuple[str, set[int]]] = {}
+
+    def _note(self, warnings: Sequence[WarningMessage], station_index: int) -> None:
+        if not self.recording:
+            return
+        for item in warnings:
+            if item.code == "correlation_extrapolated":
+                _, _, stated = item.message.partition(" lies outside the stated range of ")
+                self.extrapolated.setdefault(str(item.field), (stated.rstrip("."), set()))[1].add(station_index)
+
+    def bulk(self, place: _Place, temperature: float, pressure: float, density: float, properties: Any,
+             distance: float) -> _Bulk:
+        """Coolant of a stated temperature and pressure, with the Reynolds number and the friction factor."""
+        reynolds = place.mass_flux * place.hydraulic / properties.viscosity_pa_s
+        friction = convection.chen_friction_factor(reynolds, self.roughness_m / place.hydraulic).value
+        return _Bulk(temperature, pressure, density, properties.viscosity_pa_s,
+                     properties.thermal_conductivity_w_m_k, properties.prandtl_number, reynolds, friction, distance)
+
+    def coolant_coefficient(self, place: _Place, bulk: _Bulk, wall_temperature: float) -> float:
+        if self.correlation == "taylor":
+            taylor = convection.taylor_hydrogen_coefficient(
+                fluid=self.fluid, bulk_temperature_k=bulk.temperature, wall_temperature_k=wall_temperature,
+                pressure_pa=bulk.pressure, mass_flux_kg_m2_s=place.mass_flux, diameter_m=place.hydraulic,
+                distance_from_entrance_m=max(bulk.distance, 50.0 * place.hydraulic),
+                bulk_viscosity_pa_s=bulk.viscosity,
+                bulk_conductivity_w_m_k=bulk.conductivity,
+                extrapolate=True)
+            self._note(taylor.warnings, place.number)
+            return taylor.heat_transfer_coefficient_w_m2_k
+        gnielinski = convection.gnielinski_nusselt(bulk.reynolds, bulk.prandtl,
+                                                   darcy_friction_factor=bulk.friction, extrapolate=True)
+        self._note(gnielinski.warnings, place.number)
+        return gnielinski.value * bulk.conductivity / place.hydraulic
+
+    def radiative(self, place: _Place, wall_temperature: float) -> float:
+        gas = self.gas
+        if self.gas_radiation == "none" or (gas.h2o_mole_fraction + gas.co2_mole_fraction) <= 0.0:
+            return 0.0
+        compression = 1.0 + 0.5 * (gas.gamma - 1.0) * place.station.mach**2
+        gas_temperature = gas.chamber_temperature_k / compression
+        static_pressure = gas.chamber_pressure_pa * compression ** (-gas.gamma / (gas.gamma - 1.0))
+        beam = radiation.mean_beam_length_for_geometry("infinite_cylinder", 2.0 * place.station.radius_m)
+        try:
+            emission = radiation.wsgg_mixture_emissivity(
+                temperature_k=gas_temperature, path_length_m=beam, total_pressure_pa=static_pressure,
+                h2o_mole_fraction=gas.h2o_mole_fraction, co2_mole_fraction=gas.co2_mole_fraction,
+                allow_pressure_extrapolation=True)
+            absorption = radiation.wsgg_mixture_absorptivity(
+                gas_temperature_k=gas_temperature, wall_temperature_k=wall_temperature, path_length_m=beam,
+                total_pressure_pa=static_pressure, h2o_mole_fraction=gas.h2o_mole_fraction,
+                co2_mole_fraction=gas.co2_mole_fraction, allow_pressure_extrapolation=True)
+        except DomainError:
+            self.radiation_skipped += 1
+            return 0.0
+        return radiation.gas_to_black_wall_heat_flux(
+            gas_emissivity=emission.value, gas_absorptivity=absorption.value,
+            gas_temperature_k=gas_temperature, wall_temperature_k=wall_temperature)
+
+    def balance(self, place: _Place, bulk: _Bulk, wall_temperature: float) -> _Balance:
+        """Heat into the hot wall minus the heat that the coolant takes, and its parts."""
+        conductivity, thickness, temperature = self.conductivity, place.thickness, bulk.temperature
+        h_gas, recovery = bartz_coefficient(self.gas, throat_radius_m=self.throat_radius_m,
+                                            area_ratio=place.station.area_ratio, mach=place.station.mach,
+                                            wall_temperature_k=wall_temperature)
+        q_rad = self.radiative(place, wall_temperature)
+        q_gas = h_gas * (recovery - wall_temperature) + q_rad
+        # Taylor's T_w is the coolant-side wall, one conduction drop below the hot wall;
+        # bisection probes far below the root are floored at the bulk temperature.
+        h_cool = self.coolant_coefficient(place, bulk, max(
+            wall_temperature - (q_gas + place.source) * thickness / conductivity, temperature))
+        fin = conduction.straight_fin(
+            thermal_conductivity_w_m_k=conductivity, heat_transfer_coefficient_w_m2_k=h_cool,
+            perimeter_m=2.0, cross_section_area_m2=place.land, length_m=place.height,
+            base_temperature_k=temperature + 1.0, fluid_temperature_k=temperature)
+        wetted = place.width + 2.0 * fin.efficiency * place.height
+        resistance = thickness / conductivity + place.circumference / (h_cool * wetted)
+        conducted = (wall_temperature - temperature) / resistance
+        return q_gas + place.source - conducted, q_gas, h_gas, recovery, h_cool, fin.efficiency
+
+    def junction(self, place: _Place, following: _Place, bulk: _Bulk) -> float:
+        """Pressure lost where the number of channels changes: GFSSP Eqs. (38)-(41) for the total flow area."""
+        if following.channels == place.channels:
+            return 0.0
+        area, next_area = self.mass_flow / place.mass_flux, self.mass_flow / following.mass_flux
+        coefficient = sudden_area_change_coefficient(area / next_area, bulk.reynolds, bulk.friction)
+        return coefficient * place.mass_flux**2 / (2.0 * bulk.density)
+
+    @staticmethod
+    def downstream_pressure(place: _Place, following: _Place, bulk: _Bulk, path: float, next_density: float) -> float:
+        """Static pressure at the next station for a density there: Wadel Eq. (14) and Euler's ``rho v dv = -dp``."""
+        density = bulk.density
+        mean_density = 0.5 * (density + next_density)
+        velocity, next_velocity = place.mass_flux / density, following.mass_flux / next_density
+        mean_velocity = 0.5 * (velocity + next_velocity)
+        viscous = (bulk.friction * path / (0.5 * (place.hydraulic + following.hydraulic)) * mean_density
+                   * mean_velocity**2 / 2.0)
+        # integral of rho v dv with the trapezoidal mean of rho v = G
+        momentum = 0.5 * (place.mass_flux + following.mass_flux) * (next_velocity - velocity)
+        return bulk.pressure - viscous - momentum
+
+
 @numeric_range_guard("contour")
 def solve_regen_chamber(
     *,
@@ -991,68 +1190,24 @@ def solve_regen_chamber(
             wall_thermal_conductivity_w_m_k=wall_thermal_conductivity_w_m_k,
             coolant_correlation=coolant_correlation, gas_radiation=gas_radiation, wall_model=wall_model,
             closeout_thickness_m=closeout, closeout_conductivity_w_m_k=closeout_conductivity_w_m_k)
-    sources = dict(_axial_sources or {})
-    if isinstance(channels, ChannelProfile):
-        geometry_at = channels.geometry_at
-        count_at = channels.count_at
-        _, roughness, cos_helix = _channel_scalars(count_at(channels.x_m[0]), channels.roughness_m,
-                                                   channels.helix_angle_deg)
-    else:
-        fixed_count, roughness, cos_helix = _channel_scalars(channels.count, channels.roughness_m,
-                                                             channels.helix_angle_deg)
-
-        def count_at(x_m: float) -> int:
-            return fixed_count
-
-        constant = (_positive(channels.width_m, "width_m"), _positive(channels.height_m, "height_m"),
-                    _positive(channels.hot_wall_thickness_m, "hot_wall_thickness_m"))
-
-        def geometry_at(x_m: float) -> tuple[float, float, float]:
-            return constant
+    places, roughness = _places(contour, channels, coolant, _axial_sources or {})
     mass_flow = _positive(coolant.mass_flow_kg_s, "mass_flow_kg_s")
-
-    stations = list(contour.stations)
-    order = list(reversed(range(len(stations)))) if coolant.counterflow else list(range(len(stations)))
+    cos_helix = _channel_scalars(places[0].channels, channels.roughness_m, channels.helix_angle_deg)[2]
     fluid = StatePath(reference_fluid(coolant.fluid))
-    geometry = {index: geometry_at(stations[index].x_m) for index in order}
-    counts = {index: count_at(stations[index].x_m) for index in order}
-
-    def passage(index: int) -> tuple[float, float]:
-        """Return the hydraulic diameter and mass flux at a station."""
-        local_width, local_height, _ = geometry[index]
-        area = local_width * local_height
-        return 2.0 * area / (local_width + local_height), mass_flow / (counts[index] * area)
+    equations = _Equations(gas, coolant.fluid, mass_flow, contour.throat_radius_m, conductivity, coolant_correlation,
+                           gas_radiation, roughness)
 
     temperature, pressure = float(coolant.inlet_temperature_k), float(coolant.inlet_pressure_pa)
     junctions, junction_loss = 0, 0.0
     inlet_state = fluid.state_tp(temperature, pressure)
     enthalpy = inlet_state.enthalpy_j_kg
     total_heat = 0.0
-    radiation_skipped = 0
     distance = 0.0
     solved: dict[int, ThermalStation] = {}
     warnings: list[WarningMessage] = list(wall_notes)
-    # Coolant correlations run with extrapolate=True so the march can finish. Their range
-    # warnings are kept only for the converged wall temperature (not for bisection probes)
-    # and are reported once per out-of-range parameter at the end.
-    extrapolated: dict[str, tuple[str, set[int]]] = {}
-    recording = False
-
-    def note(result_warnings: Sequence[WarningMessage], station_index: int) -> None:
-        if not recording:
-            return
-        for item in result_warnings:
-            if item.code == "correlation_extrapolated":
-                _, _, stated = item.message.partition(" lies outside the stated range of ")
-                extrapolated.setdefault(str(item.field), (stated.rstrip("."), set()))[1].add(station_index)
-
-    for step, index in enumerate(order):
-        station = stations[index]
-        width, height, thickness = geometry[index]
-        hydraulic, mass_flux = passage(index)
-        circumference_per_channel = 2.0 * pi * (station.radius_m + thickness) * cos_helix / counts[index]
-        land = circumference_per_channel - width
-        if land <= 0.0:
+    for step, place in enumerate(places):
+        station = place.station
+        if place.land <= 0.0:
             raise DomainError("Channels do not fit the circumference at this station.",
                               field="width_m", details={"x_m": station.x_m})
         local_state = fluid.state_tp(temperature, pressure)
@@ -1062,77 +1217,10 @@ def solve_regen_chamber(
             if temperature >= saturation.temperature_k * 0.999:
                 raise DomainError("Coolant reaches saturation; two-phase flow is not modelled.",
                                   code="coolant_boiling", field="coolant")
-        reynolds = mass_flux * hydraulic / properties.viscosity_pa_s
-        friction = convection.chen_friction_factor(reynolds, roughness / hydraulic).value
+        bulk = equations.bulk(place, temperature, pressure, local_state.density_kg_m3, properties, distance)
 
-        def coolant_coefficient(wall_temperature: float, *, temperature=temperature,
-                                pressure=pressure, distance=distance, properties=properties,
-                                index=index, reynolds=reynolds, friction=friction,
-                                mass_flux=mass_flux, hydraulic=hydraulic) -> float:
-            if coolant_correlation == "taylor":
-                taylor = convection.taylor_hydrogen_coefficient(
-                    fluid=coolant.fluid, bulk_temperature_k=temperature, wall_temperature_k=wall_temperature,
-                    pressure_pa=pressure, mass_flux_kg_m2_s=mass_flux, diameter_m=hydraulic,
-                    distance_from_entrance_m=max(distance, 50.0 * hydraulic),
-                    bulk_viscosity_pa_s=properties.viscosity_pa_s,
-                    bulk_conductivity_w_m_k=properties.thermal_conductivity_w_m_k,
-                    extrapolate=True)
-                note(taylor.warnings, index)
-                return taylor.heat_transfer_coefficient_w_m2_k
-            gnielinski = convection.gnielinski_nusselt(reynolds, properties.prandtl_number,
-                                                       darcy_friction_factor=friction, extrapolate=True)
-            note(gnielinski.warnings, index)
-            return gnielinski.value * properties.thermal_conductivity_w_m_k / hydraulic
-
-        def radiative(wall_temperature: float, *, station=station) -> float:
-            nonlocal radiation_skipped
-            if gas_radiation == "none" or (gas.h2o_mole_fraction + gas.co2_mole_fraction) <= 0.0:
-                return 0.0
-            compression = 1.0 + 0.5 * (gas.gamma - 1.0) * station.mach**2
-            gas_temperature = gas.chamber_temperature_k / compression
-            static_pressure = gas.chamber_pressure_pa * compression ** (-gas.gamma / (gas.gamma - 1.0))
-            beam = radiation.mean_beam_length_for_geometry("infinite_cylinder", 2.0 * station.radius_m)
-            try:
-                emission = radiation.wsgg_mixture_emissivity(
-                    temperature_k=gas_temperature, path_length_m=beam, total_pressure_pa=static_pressure,
-                    h2o_mole_fraction=gas.h2o_mole_fraction, co2_mole_fraction=gas.co2_mole_fraction,
-                    allow_pressure_extrapolation=True)
-                absorption = radiation.wsgg_mixture_absorptivity(
-                    gas_temperature_k=gas_temperature, wall_temperature_k=wall_temperature, path_length_m=beam,
-                    total_pressure_pa=static_pressure, h2o_mole_fraction=gas.h2o_mole_fraction,
-                    co2_mole_fraction=gas.co2_mole_fraction, allow_pressure_extrapolation=True)
-            except DomainError:
-                radiation_skipped += 1
-                return 0.0
-            return radiation.gas_to_black_wall_heat_flux(
-                gas_emissivity=emission.value, gas_absorptivity=absorption.value,
-                gas_temperature_k=gas_temperature, wall_temperature_k=wall_temperature)
-
-        station_source = sources.get(index, 0.0)
-
-        def balance(wall_temperature: float, *, station=station, temperature=temperature,
-                    land=land, circumference_per_channel=circumference_per_channel,
-                    coolant_coefficient=coolant_coefficient, radiative=radiative,
-                    width=width, height=height,
-                    thickness=thickness,
-                    source=station_source) -> tuple[float, float, float, float, float, float]:
-            h_gas, recovery = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m,
-                                                area_ratio=station.area_ratio, mach=station.mach,
-                                                wall_temperature_k=wall_temperature)
-            q_rad = radiative(wall_temperature)
-            q_gas = h_gas * (recovery - wall_temperature) + q_rad
-            # Taylor's T_w is the coolant-side wall, one conduction drop below the hot wall;
-            # bisection probes far below the root are floored at the bulk temperature.
-            h_cool = coolant_coefficient(max(wall_temperature - (q_gas + source) * thickness / conductivity,
-                                             temperature))
-            fin = conduction.straight_fin(
-                thermal_conductivity_w_m_k=conductivity, heat_transfer_coefficient_w_m2_k=h_cool,
-                perimeter_m=2.0, cross_section_area_m2=land, length_m=height,
-                base_temperature_k=temperature + 1.0, fluid_temperature_k=temperature)
-            wetted = width + 2.0 * fin.efficiency * height
-            resistance = thickness / conductivity + circumference_per_channel / (h_cool * wetted)
-            conducted = (wall_temperature - temperature) / resistance
-            return q_gas + source - conducted, q_gas, h_gas, recovery, h_cool, fin.efficiency
+        def balance(wall_temperature: float, place: _Place = place, bulk: _Bulk = bulk) -> _Balance:
+            return equations.balance(place, bulk, wall_temperature)
 
         recovery_guess = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m,
                                            area_ratio=station.area_ratio, mach=station.mach,
@@ -1163,10 +1251,10 @@ def solve_regen_chamber(
             if high - low < 1.0e-9 * middle:
                 break
         hot_wall = 0.5 * (low + high)
-        coolant_velocity = mass_flux / local_state.density_kg_m3
-        recording = True
+        coolant_velocity = place.mass_flux / local_state.density_kg_m3
+        equations.recording = True
         _, q_gas, h_gas, recovery, h_cool, efficiency = balance(hot_wall)
-        source = station_source
+        source, thickness = place.source, place.thickness
         cold_wall = hot_wall - (q_gas + source) * thickness / conductivity
         hot_wall_mean = hot_wall
         section_error = None
@@ -1177,10 +1265,10 @@ def solve_regen_chamber(
                 h_gas, recovery = bartz_coefficient(gas, throat_radius_m=contour.throat_radius_m,
                                                     area_ratio=station.area_ratio, mach=station.mach,
                                                     wall_temperature_k=mean_hot)
-                q_rad = radiative(mean_hot)
-                h_cool = coolant_coefficient(max(mean_cold, temperature))
+                q_rad = equations.radiative(place, mean_hot)
+                h_cool = equations.coolant_coefficient(place, bulk, max(mean_cold, temperature))
                 cross_section: dict[str, Any] = {
-                    "pitch_m": circumference_per_channel, "channel_width_m": width, "channel_height_m": height,
+                    "pitch_m": place.circumference, "channel_width_m": place.width, "channel_height_m": place.height,
                     "hot_wall_thickness_m": thickness, "thermal_conductivity_w_m_k": conductivity,
                     "gas_coefficient_w_m2_k": h_gas, "recovery_temperature_k": recovery,
                     "coolant_coefficient_w_m2_k": h_cool, "coolant_temperature_k": temperature,
@@ -1199,38 +1287,30 @@ def solve_regen_chamber(
             q_gas = section.mean_heat_flux_w_m2 - source
             hot_wall, hot_wall_mean, cold_wall = section.peak_hot_wall_temperature_k, mean_hot, mean_cold
             section_error = wall_grid_error(section, **cross_section).peak_hot_wall_temperature_k
-        recording = False
-        solved[index] = ThermalStation(
+        equations.recording = False
+        solved[place.number] = ThermalStation(
             x_m=station.x_m, radius_m=station.radius_m, area_ratio=station.area_ratio, mach=station.mach,
             adiabatic_wall_temperature_k=recovery, gas_side_coefficient_w_m2_k=h_gas,
             radiative_heat_flux_w_m2=q_gas - h_gas * (recovery - hot_wall_mean), heat_flux_w_m2=q_gas,
             hot_wall_temperature_k=hot_wall, cold_wall_temperature_k=cold_wall,
             coolant_temperature_k=temperature, coolant_pressure_pa=pressure,
-            coolant_side_coefficient_w_m2_k=h_cool, coolant_reynolds=reynolds,
+            coolant_side_coefficient_w_m2_k=h_cool, coolant_reynolds=bulk.reynolds,
             land_fin_efficiency=efficiency, wall_limit_margin_k=None if limit is None else limit - hot_wall,
             coolant_velocity_m_s=coolant_velocity, coolant_mach=coolant_velocity / local_state.speed_of_sound_m_s,
-            channel_width_m=width, channel_height_m=height, hot_wall_thickness_m=thickness,
+            channel_width_m=place.width, channel_height_m=place.height, hot_wall_thickness_m=thickness,
             hot_wall_mean_temperature_k=hot_wall_mean, axial_conduction_flux_w_m2=source,
             wall_section_error_k=section_error)
-        if step == len(order) - 1:
+        if step == len(places) - 1:
             break
-        following_index = order[step + 1]
-        following = stations[following_index]
-        segment = sqrt((following.x_m - station.x_m) ** 2 + (following.radius_m - station.radius_m) ** 2)
+        following = places[step + 1]
+        segment = place.distance_to(following)
         path = segment / cos_helix
         heat = (q_gas + source) * 2.0 * pi * station.radius_m * segment
         total_heat += heat
         distance += path
         enthalpy += heat / mass_flow
-        density = local_state.density_kg_m3
-        next_hydraulic, next_mass_flux = passage(following_index)
-        junction = 0.0
-        if counts[following_index] != counts[index]:
-            # bifurcation or merge: sudden change of the total flow area (GFSSP Eqs. (38)-(41))
-            total_area = mass_flow / mass_flux
-            next_total_area = mass_flow / next_mass_flux
-            coefficient = sudden_area_change_coefficient(total_area / next_total_area, reynolds, friction)
-            junction = coefficient * mass_flux**2 / (2.0 * density)
+        junction = equations.junction(place, following, bulk)
+        if following.channels != place.channels:
             junctions += 1
             junction_loss += junction
         next_temperature, next_pressure = temperature, pressure
@@ -1238,13 +1318,7 @@ def solve_regen_chamber(
             # fixed-point iteration on the downstream state: Wadel Eq. (14) and Euler's rho v dv = -dp
             next_temperature = _temperature_from_enthalpy(fluid, enthalpy, next_pressure, next_temperature)
             next_density = fluid.state_tp(next_temperature, next_pressure).density_kg_m3
-            mean_density = 0.5 * (density + next_density)
-            velocity, next_velocity = mass_flux / density, next_mass_flux / next_density
-            mean_velocity = 0.5 * (velocity + next_velocity)
-            viscous = friction * path / (0.5 * (hydraulic + next_hydraulic)) * mean_density * mean_velocity**2 / 2.0
-            # integral of rho v dv with the trapezoidal mean of rho v = G
-            momentum = 0.5 * (mass_flux + next_mass_flux) * (next_velocity - velocity)
-            updated = pressure - viscous - momentum - junction
+            updated = equations.downstream_pressure(place, following, bulk, path, next_density) - junction
             if updated <= 0.0:
                 raise DomainError("Coolant pressure drop exceeds the inlet pressure.",
                                   code="coolant_pressure_exhausted")
@@ -1255,13 +1329,13 @@ def solve_regen_chamber(
         else:
             # the iteration contracts unless the coolant is close to choking
             raise ConvergenceError("Coolant pressure did not converge over a segment; the flow is near choking.",
-                                   code="coolant_pressure_not_converged", details={"x_m": following.x_m})
+                                   code="coolant_pressure_not_converged", details={"x_m": following.station.x_m})
         pressure = next_pressure
         temperature = _temperature_from_enthalpy(fluid, enthalpy, pressure, next_temperature)
 
     outlet_enthalpy = fluid.state_tp(temperature, pressure).enthalpy_j_kg
     residual = mass_flow * (outlet_enthalpy - inlet_state.enthalpy_j_kg) - total_heat
-    ordered = tuple(solved[index] for index in range(len(stations)))
+    ordered = tuple(solved[index] for index in range(len(places)))
     hottest = max(item.hot_wall_temperature_k for item in ordered)
     warnings.append(WarningMessage(
         "rte_class_model",
@@ -1273,18 +1347,18 @@ def solve_regen_chamber(
         + "no curvature or entrance enhancement, frozen chamber gas "
         "properties; not validated against hardware data.",
         severity="info"))
-    for parameter, (stated, indices) in extrapolated.items():
+    for parameter, (stated, indices) in equations.extrapolated.items():
         warnings.append(WarningMessage(
             "coolant_correlation_extrapolated",
             f"{parameter} lies outside the stated range of {stated} at {len(indices)} of "
-            f"{len(stations)} stations; the correlation was extrapolated there.",
+            f"{len(places)} stations; the correlation was extrapolated there.",
             severity="warning", field="coolant"))
     if gas_radiation == "wsgg":
         warnings.append(WarningMessage(
             "wsgg_pressure_extrapolated",
-            f"Gas radiation uses 1 atm WSGG fits extrapolated in pressure; {radiation_skipped} station "
+            f"Gas radiation uses 1 atm WSGG fits extrapolated in pressure; {equations.radiation_skipped} station "
             "evaluations were outside the 300-2400 K fit range and got no radiation.",
-            severity="critical" if radiation_skipped else "warning"))
+            severity="critical" if equations.radiation_skipped else "warning"))
     if junctions:
         warnings.append(WarningMessage(
             "channel_count_change",

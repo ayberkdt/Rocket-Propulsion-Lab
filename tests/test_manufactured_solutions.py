@@ -95,10 +95,10 @@ class Faults(unittest.TestCase):
 
     def test_cooling_march(self) -> None:
         self.check("cooling_march", regen_chamber, (
-            ("segment = sqrt((following.x_m - station.x_m) ** 2 + (following.radius_m - station.radius_m) ** 2)",
-             "segment = abs(following.x_m - station.x_m)"),
-            ("updated = pressure - viscous - momentum - junction", "updated = pressure - viscous - junction"),
-            ("mean_density * mean_velocity**2 / 2.0", "mean_density * mean_velocity**2")), **REFERENCE)
+            ("return sqrt((there.x_m - here.x_m) ** 2 + (there.radius_m - here.radius_m) ** 2)",
+             "return abs(there.x_m - here.x_m)"),
+            ("return bulk.pressure - viscous - momentum", "return bulk.pressure - viscous"),
+            ("* mean_velocity**2 / 2.0)", "* mean_velocity**2)")), **REFERENCE)
 
     def test_layered_chamber(self) -> None:
         self.check("layered_chamber", gas_profile, (

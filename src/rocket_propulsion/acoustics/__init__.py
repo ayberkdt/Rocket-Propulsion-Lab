@@ -12,6 +12,7 @@
   the propellant is still burning.
 * :mod:`.chamber_modes`: frequencies, growth rates, energy budgets and neutral
   curves of the complete chamber.
+* :mod:`.sensitivity`: derivatives of modes and of the smallest interaction index.
 * :mod:`.contour_roots`: counting and locating the zeros of an analytic
   function, so that a list of modes is complete.
 * :mod:`.limit_cycle`: amplitude of an unstable longitudinal mode.
@@ -27,6 +28,7 @@ from . import (
     gas_profile,
     limit_cycle,
     nozzle_admittance,
+    sensitivity,
     transfer_function,
     vaporization_response,
 )
@@ -39,6 +41,7 @@ __all__ = [
     "gas_profile",
     "limit_cycle",
     "nozzle_admittance",
+    "sensitivity",
     "transfer_function",
     "vaporization_response",
 ]

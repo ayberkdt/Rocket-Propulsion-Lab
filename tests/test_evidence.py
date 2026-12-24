@@ -1,5 +1,7 @@
 """The generated numbers in README.md and the guides, their sources and the links between pages."""
 
+import contextlib
+import io
 import json
 import re
 import unittest
@@ -51,6 +53,23 @@ class GeneratedSections(unittest.TestCase):
         self.assertEqual(evidence.render(text), text)
         self.assertNotEqual(evidence.render(text.replace("routes -->", "routes -->1").replace("rows -->", "rows -->9")),
                             text.replace("rows -->", "rows -->9"))
+
+    def test_printed_output_in_the_guides(self):
+        """Code of a page that is followed by its output prints that output, block after block."""
+        pages = 0
+        for page in PAGES:
+            blocks = re.findall(r"```python\n(.*?)```(?:\n\n```\n(.*?)```)?", page.read_text("utf-8"), flags=re.DOTALL)
+            if not any(printed for _, printed in blocks):
+                continue
+            pages, names = pages + 1, {}
+            for code, printed in blocks:
+                stream = io.StringIO()
+                with contextlib.redirect_stdout(stream):
+                    exec(compile(code, page.name, "exec"), names)  # noqa: S102 - the page is part of this repository
+                if printed:
+                    with self.subTest(page=page.name, code=code[:60]):
+                        self.assertEqual(stream.getvalue(), printed)
+        self.assertGreater(pages, 0)
 
     def test_unknown_and_open_sections_are_refused(self):
         for text in ("<!-- evidence:no-such -->1<!-- /evidence -->", "<!-- evidence:routes -->1"):
