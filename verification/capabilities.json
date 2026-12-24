@@ -745,7 +745,7 @@
    "group": "Combustion stability",
    "name": "Proof that a list of chamber modes is complete",
    "class": 1,
-   "evidence": "Ball arithmetic: 196 of 200 random layered chambers and five firings proven, no list contradicted, four undecided",
+   "evidence": "Ball arithmetic: the lists of 200 random layered chambers and of five firings are proven",
    "measured": "not applicable",
    "limit": "no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint",
    "guide": "ACOUSTIC_STABILITY.md"

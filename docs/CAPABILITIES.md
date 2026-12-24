@@ -104,7 +104,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
 | C-72 | [Absorbers: impedance of tubes and cavities, damping without a flame](ACOUSTIC_STABILITY.md) | 1 | Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4 | yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit | no comparison with hot gas, grazing flow or high amplitude |
-| C-74 | [Proof that a list of chamber modes is complete](ACOUSTIC_STABILITY.md) | 1 | Ball arithmetic: 196 of 200 random layered chambers and five firings proven, no list contradicted, four undecided | not applicable | no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint |
+| C-74 | [Proof that a list of chamber modes is complete](ACOUSTIC_STABILITY.md) | 1 | Ball arithmetic: the lists of 200 random layered chambers and of five firings are proven | not applicable | no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint |
 
 ### Design chain and propulsion systems
 

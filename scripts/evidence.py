@@ -266,10 +266,20 @@ def certified_modes() -> str:
     """How many mode lists were proven, and at what cost."""
     data = _stored("certified_modes.json")
     found, firings = certificates.summary(data), data["firings"]
-    return _table(("Chambers", "Lists proven", "Modes", "Processor time of a chamber, median / largest (s)"), [
-        (f"random, {found['chambers']}, layered gas", found["proven"], found["modes"], f"{found['median_seconds']:.1f} / {found['most_seconds']:.1f}"),
-        (f"firings of the BKD, {len(firings)}", sum(item["outcome"] == "proven" for item in firings), sum(item.get("modes", 0) for item in firings),
+    margin = min(item["nozzle_margin"] for item in firings if item["outcome"] == "proven")
+    return _table(("Chambers", "Lists proven", "Modes", "Smallest `nozzle_margin`", "Processor time of a chamber, median / largest (s)"), [
+        (f"random, {found['chambers']}, layered gas", found["proven"], found["modes"], f"{found['smallest_margin']:.0e}",
+         f"{found['median_seconds']:.1f} / {found['most_seconds']:.1f}"),
+        (f"firings of the BKD, {len(firings)}", sum(item["outcome"] == "proven" for item in firings), sum(item.get("modes", 0) for item in firings), f"{margin:.0e}",
          f"{sorted(item['seconds'] for item in firings)[len(firings) // 2]:.1f} / {max(item['seconds'] for item in firings):.1f}")])
+
+
+def certified_discs() -> str:
+    """Discs on which the bound was compared with the function; none may lie below it."""
+    found = certificates.summary(_stored("certified_modes.json"))
+    if not found["smallest_excess"] > 0.0:
+        raise SystemExit("A bound of the certificates lies below the function.")
+    return str(found["discs"] - found["discs_without_a_bound"])
 
 
 _DATA_LABELS = {
@@ -399,7 +409,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
-    "certified-modes": certified_modes, "traceability": traceability, "claim-count": claim_count,
+    "certified-modes": certified_modes, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
 }
 

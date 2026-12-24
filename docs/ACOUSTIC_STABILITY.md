@@ -447,11 +447,14 @@ discrete form in which it is marched, with an error of about 1e-7; `proof.nozzle
 of its answer that could change the count. Absorbers are not covered, and neither is a response that is a plain function
 or an injector element. Such a request is refused, and so is one whose bounds are too wide.
 
+Between the points the function is bounded by following the wave in two solutions of the equations at the middle of each piece. On
+<!-- evidence:certified-discs -->1098<!-- /evidence --> random discs this bound was compared with the function at six points and was never below it.
+
 <!-- evidence:certified-modes -->
-| Chambers | Lists proven | Modes | Processor time of a chamber, median / largest (s) |
-|---|---|---|---|
-| random, 200, layered gas | 196 | 942 | 13.8 / 69.8 |
-| firings of the BKD, 5 | 5 | 27 | 2.8 / 23.5 |
+| Chambers | Lists proven | Modes | Smallest `nozzle_margin` | Processor time of a chamber, median / largest (s) |
+|---|---|---|---|---|
+| random, 200, layered gas | 200 | 970 | 4e-05 | 1.3 / 5.5 |
+| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.3 / 1.9 |
 <!-- /evidence -->
 
 ## The energy budget

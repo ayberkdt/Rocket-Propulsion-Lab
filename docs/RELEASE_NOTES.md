@@ -26,8 +26,9 @@ the flow over the slot was not averaged. Growth rates were off by up to 17 % and
 modes in 50 random chambers, and the energy budget closes to rounding with absorbers too. What still differs is stated: gas that is more than seven times as dense as the
 burned gas, and terms with the squared Mach number.
 
-**Lists of modes that are proven.** `certify_modes` shows in ball arithmetic that a window holds exactly the listed modes, and encloses each one in a disc. It needs the optional
-package `python-flint` (extra `certificates`). [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
+**Lists of modes that are proven.** `certify_modes` shows in ball arithmetic that a window holds exactly the listed modes, and encloses each one in a disc. The lists of 200 random chambers
+and of five firings are proven, most of them in about a second. It needs the optional package `python-flint` (extra `certificates`).
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
 
 **One chain for the workbench and Python.** What **Carry on with** hands from one calculator to the next is declared once, in `api/chain.py`. The browser evaluates a copy, and `run_chain` runs an engine
 from a thrust to its limit cycle in one call. Units are checked, unknown values are asked for by name, and assumptions that do not fit together are reported. On 51 recorded inputs
