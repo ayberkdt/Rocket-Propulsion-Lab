@@ -184,6 +184,7 @@ def thrust_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         "propellants": propellants, "warnings": list(chamber.warnings)})
 
 
+@numeric_range_guard("mass_flow_kg_s")
 def injector_orifice_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Size one branch's injector orifice and, if asked, split it into holes [1]_.
 
@@ -229,6 +230,7 @@ def injector_orifice_route(payload: dict[str, Any]) -> dict[str, Any]:
                    "warnings": list(holes.warnings) if holes is not None else []})
 
 
+@numeric_range_guard("throat_area_m2")
 def chamber_geometry_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Size a cylindrical chamber with a conical convergent from L* [1]_.
 
@@ -259,6 +261,7 @@ def chamber_geometry_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean({"geometry": geometry, "warnings": list(geometry.warnings)})
 
 
+@numeric_range_guard("liquid_mass_kg")
 def tank_geometry_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Tank volume from the liquid load and ullage, then its geometry [1]_.
 
@@ -320,6 +323,7 @@ def tank_geometry_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean({"volumes": volumes, "geometry": geometry})
 
 
+@numeric_range_guard("mass_flow_kg_s")
 def propellant_budget_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Usable, reserve, residual and loaded propellant of one branch [1]_.
 
@@ -392,6 +396,7 @@ def _component(value: Any, field: str) -> FeedComponent:
         acceleration_m_s2=values.get("acceleration_m_s2"))
 
 
+@numeric_range_guard("mass_flow_kg_s")
 def feed_network_route(payload: dict[str, Any]) -> dict[str, Any]:
     """Series feed-line drops closed against the injector pressure ledger [1]_.
 

@@ -22,7 +22,7 @@ from dataclasses import dataclass, field, replace
 from math import isfinite
 from typing import Any, Literal
 
-from .errors import ConvergenceError, DomainError
+from .errors import ConvergenceError, DomainError, InputError
 from .records import canonical_json, digest, with_upstream
 
 __all__ = ["Choice", "Combined", "Condition", "Constant", "Converted", "Coupled", "Expression", "Filled", "Graph", "GraphError", "Node",
@@ -383,11 +383,15 @@ class NodeResult:
     assumptions: Mapping[str, tuple[str, str]]
     conflicts: tuple[str, ...]
 
-    def handed_on(self, step: Step, linked: bool, conversions: Mapping[str, Callable[[Any], Any]]) -> dict[str, Any] | None:
-        """What a step takes from this node; an input that was left out counts with the default of the model."""
+    def scope(self, conversions: Mapping[str, Callable[[Any], Any]]) -> _Scope:
+        """What a step may look at; an input that was left out counts with the default of the model."""
         defaults = self.record["defaults"] if self.record else {}
-        return step.values({**defaults, **{name: value for name, value in self.inputs.items() if value not in (None, "")}},
-                           self.outputs, linked=linked, conversions=conversions)
+        return _Scope({**defaults, **{name: value for name, value in self.inputs.items() if value not in (None, "")}}, self.outputs, conversions)
+
+    def handed_on(self, step: Step, linked: bool, conversions: Mapping[str, Callable[[Any], Any]]) -> dict[str, Any] | None:
+        """What a step takes from this node."""
+        scope = self.scope(conversions)
+        return step.values(scope.inputs, scope.outputs, linked=linked, conversions=conversions)
 
 
 class Graph:
@@ -482,9 +486,11 @@ class Graph:
         return found
 
     def _run_node(self, name: str, inputs: dict[str, Any], found: Mapping[str, NodeResult]) -> NodeResult:
-        node, filled, used = self.nodes[name], dict[str, tuple[Any, str]](), list[str]()
+        node, filled, used, closed = self.nodes[name], dict[str, tuple[Any, str]](), list[str](), list[Step]()
         for step in (step for step in self.steps if step.target == name):
             values = found[step.source].handed_on(step, bool(used), self.conversions)
+            if values is None:
+                closed.append(step)
             for key, value in (values or {}).items():
                 known = filled.get(key)
                 if known is not None and None not in (value, known[0]) and canonical_json(value) != canonical_json(known[0]):
@@ -502,7 +508,10 @@ class Graph:
         key = digest({"model": node.model, "revision": node.revision, "inputs": inputs})
         upstream = [str(record["record_key"]) for source in used if (record := found[source].record)]
         if key not in self.store:
-            self.store[key] = node.run(inputs, upstream)
+            try:
+                self.store[key] = node.run(inputs, upstream)
+            except InputError as error:
+                raise self._explained(name, error, closed, found) from error
             self.calculated.append(name)
         outcome = self.store[key]
         if outcome.record and outcome.record["upstream"] != upstream:  # the same calculation behind other records
@@ -520,6 +529,18 @@ class Graph:
                 if own[0] != word and conflict not in conflicts:
                     conflicts.append(conflict)
         return NodeResult(inputs, outcome.outputs, outcome.record, key, tuple(warnings), assumptions, tuple(conflicts))
+
+    def _explained(self, name: str, error: InputError, closed: Sequence[Step], found: Mapping[str, NodeResult]) -> DomainError:
+        """The refusal of a model; if a step that does not apply was to fill the input, with the reason why it does not."""
+        for step in closed:
+            if error.code == "missing_field" and error.field in {item.name for item in step.fields}:
+                scope = found[step.source].scope(self.conversions)
+                reasons = [f"{condition.of.path} is {condition.of.value(scope)}" for condition in step.when
+                           if isinstance(condition.of, Taken) and not condition.holds(scope)]
+                return GraphError(f"{name} needs {error.field}. The step from {step.source} that fills it does not apply"
+                                  f"{': ' + ', '.join(reasons) if reasons else ''}.", code="missing_input", field=error.field,
+                                  details={"unknown": [error.field]})
+        return error
 
 
 # Models that need each other.

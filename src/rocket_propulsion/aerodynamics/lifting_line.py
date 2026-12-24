@@ -331,6 +331,7 @@ class LiftingLineResult:
     induced_angles_rad: tuple[float, ...]
 
 
+@numeric_range_guard("wing")
 def solve_lifting_line(wing: Wing, root_angle_of_attack_rad: float, *, terms: int = 40) -> LiftingLineResult:
     """Solve Prandtl's lifting-line equation for a wing with Glauert's series.
 
@@ -455,6 +456,7 @@ class LiftSlopeResult:
     aspect_ratio: float
 
 
+@numeric_range_guard("wing")
 def lift_slope(wing: Wing, *, terms: int = 40) -> LiftSlopeResult:
     """Lift slope, ``tau`` and ``delta`` of a wing with uniform section slope.
 

@@ -17,7 +17,7 @@ from rocket_propulsion.api.chain import (
     chain_graph,
     run_chain,
 )
-from rocket_propulsion.core.errors import RocketPropulsionError
+from rocket_propulsion.core.errors import InputError, RocketPropulsionError
 from rocket_propulsion.core.graph import GraphError
 from rocket_propulsion.core.model_registry import model
 
@@ -133,6 +133,15 @@ class RunTests(unittest.TestCase):
         self.assertEqual(found["injection-gas-post"].inputs["fluid"], "methane")
         self.assertEqual(found["acoustics-chamber-modes"].inputs["post_propellant"], "fuel")
         self.assertEqual(found["acoustics-chamber-modes"].inputs["post_inlet"], "choked")  # the default of the post
+
+    def test_a_step_that_does_not_apply_is_named(self):
+        """Holes are sized for a liquid. Warm oxygen is a gas, and the calculator alone would only miss a mass flow."""
+        with self.assertRaises(GraphError) as caught:
+            run_chain({"design-thrust-chamber": {**ENGINE, "oxidizer_temperature_k": 250.0}, "design-injector-orifice": HOLES})
+        self.assertEqual((caught.exception.code, caught.exception.field), ("missing_input", "mass_flow_kg_s"))
+        self.assertIn("propellants/oxidizer/state/phase is gas", str(caught.exception))
+        with self.assertRaises(InputError):  # nothing was to fill this one
+            run_chain({"design-injector-orifice": {}})
 
     def test_two_starting_points_of_the_burned_gas_are_reported(self):
         inputs = {"design-thrust-chamber": ENGINE, "design-injector-orifice": HOLES, "injection-passage": {"passage_length_m": 0.07},

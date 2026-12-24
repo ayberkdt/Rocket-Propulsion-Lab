@@ -3466,6 +3466,7 @@ def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Req
         If the path is not registered.
     DomainError
         ``outside_declared_range`` for an input outside an enforced range of the model.
+        ``numeric_range`` for a result that is not finite.
     RocketPropulsionError
         Any other input, domain, convergence or availability error raised by the
         route.
@@ -3491,8 +3492,25 @@ def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Req
     request = Request(payload)
     if any(item["name"] == "thermodynamic_data" for item in described.inputs):
         with thermochemical_data(request.get("thermodynamic_data", THERMOCHEMICAL_DATA[0]) or THERMOCHEMICAL_DATA[0]):
-            return route(request), request, notes
-    return route(request), request, notes
+            data = route(request)
+    else:
+        data = route(request)
+    lost = _not_finite(data)
+    if lost is not None:
+        raise DomainError(f"{lost} is no finite number: the inputs lie outside the floating-point range of the model.",
+                          code="numeric_range", field=lost)
+    return data, request, notes
+
+
+def _not_finite(value: Any, name: str = "") -> str | None:
+    """Name of the first result that is infinite or not a number."""
+    if isinstance(value, float):
+        return None if isfinite(value) else name
+    if isinstance(value, dict):
+        return next((lost for key, item in value.items() if (lost := _not_finite(item, str(key))) is not None), None)
+    if isinstance(value, list | tuple):
+        return next((lost for item in value if (lost := _not_finite(item, name)) is not None), None)
+    return None
 
 
 def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:
