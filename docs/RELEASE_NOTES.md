@@ -40,6 +40,16 @@ the old and the new hand-over fill the same fields. One case is corrected: a pas
 **Tests that say what they prove.** <!-- evidence:claim-count -->36<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
 it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
 
+**Five questions with an open outcome.** The folder [`research/`](../research/README.md) holds studies whose question and rule were fixed before the calculation. No feature comes from them.
+
+| Question | Outcome |
+|---|---|
+| [Does a calibrated stability model carry to another length of the post?](../research/r1_transfer/REPORT.md) | The hypothesis is refuted, by a test that turned out to be nearly blind. The model beats rules without physics. The published firings do not determine the time lag. |
+| [Do cold streams and hot gas move together?](../research/r2_common_motion/NOTE.md) | A slip with one time constant is dropped: it needs twice the measured damping. |
+| [How should absorbers be tuned?](../research/r3_absorber_tuning/REPORT.md) | The hypothesis is refuted by two engines of a hundred. With cold gas at the injector, tubes 14 % above the first tangential mode are better than tubes at the mode in every engine. |
+| [How often do searches miss modes?](../research/r4_mode_searches/REPORT.md) | A contour integral with its default settings misses <!-- evidence:r4-decision -->1429 of 2250 modes, 63.5 % (60.3 to 66.6 %)<!-- /evidence --> of networks that are hard to search. The search of this library misses none. |
+| [How fast do printed numbers age?](../research/r5_ageing/REPORT.md) | Pilot: <!-- evidence:r5-hold -->131 of 252 printed numbers<!-- /evidence --> in the documentation of ten packages still come out. |
+
 **One rig, one place.** The code for the water rig of KIT left `heat_transfer` for `rocket_propulsion.examples.kit_water`, and its three calculators are marked as a worked example.
 Addresses and answers of the routes are the same bit for bit. Python imports change: `heat_transfer.kit_water_rig`, `kit_water_transient`, `kit_water_replay`, `kit_heater`, `kit_outlet_mixer`,
 `kit_pressure_sensor` are now `examples.kit_water.rig`, `transient`, `replay`, `heater`, `outlet_mixer`, `pressure_sensor`; the five modules `tube_*` keep their names. The comparison with this rig is
