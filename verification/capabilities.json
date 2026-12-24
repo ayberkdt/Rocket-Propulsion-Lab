@@ -555,7 +555,7 @@
    "group": "Statistics and uncertainty",
    "name": "Monte Carlo and global sensitivity for independent inputs",
    "class": 1,
-   "evidence": "Ishigami function and rocket equation inside 99 % bootstrap intervals; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance",
+   "evidence": "Ishigami function and rocket equation inside 99 % bootstrap intervals; 95 % intervals hold the exact index in 93 to 96 % of 1500 analyses with 256 and 1024 rows; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance",
    "measured": "not applicable",
    "limit": "independent inputs only",
    "guide": "PROPULSION_UNCERTAINTY.md"

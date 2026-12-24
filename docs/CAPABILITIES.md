@@ -123,7 +123,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 
 | Id | Capability | Class | Strongest evidence | Compared with measurement | Main limit |
 |---|---|---|---|---|---|
-| C-55 | [Monte Carlo and global sensitivity for independent inputs](PROPULSION_UNCERTAINTY.md) | 1 | Ishigami function and rocket equation inside 99 % bootstrap intervals; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance | not applicable | independent inputs only |
+| C-55 | [Monte Carlo and global sensitivity for independent inputs](PROPULSION_UNCERTAINTY.md) | 1 | Ishigami function and rocket equation inside 99 % bootstrap intervals; 95 % intervals hold the exact index in 93 to 96 % of 1500 analyses with 256 and 1024 rows; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance | not applicable | independent inputs only |
 | C-56 | [Hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | 1 | NIST 7.4.4 variance components reproduced; variance between engines and consensus equal to statsmodels within 1e-5; in 84,000 invented campaigns the 95 % interval holds 94.5 to 99.8 % of new engines for 3 to 20 engines | no measured campaign | two engines give no interval; with three it is two to four times as wide as the true spread |
 | C-57 | [Constant model-discrepancy factor](MODEL_DISCREPANCY_TRANSFER.md) | 3 | Evidence bookkeeping; in 63,000 invented campaigns the 95 % interval holds 93.4 to 98.5 % of new validation cases for 3 to 20 cases | no measured campaign | constant inside a domain; checked with invented data only |
 | C-58 | Discrepancy that varies over the domain | 6 | – | – | available in the separate package Uncertis |

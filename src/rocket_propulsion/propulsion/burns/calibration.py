@@ -154,7 +154,13 @@ _CUT_PROBABILITY = 1.0e-3
 
 
 def enough_groups(groups: int, member: str) -> None:
-    """Refuse a prediction for a new engine or case after two of them, with the reason."""
+    """Refuse a prediction for a new engine or case after two of them, with the reason [1]_.
+
+    References
+    ----------
+    .. [1] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009, Sect. 5.4,
+           https://doi.org/10.1111/j.1467-985X.2008.00552.x
+    """
     if groups < 3:
         raise DomainError(f"Two {member}s show one difference. That does not tell how much a third {member} may "
                           f"differ, so there is no interval for it. Calibrate with at least three {member}s.",

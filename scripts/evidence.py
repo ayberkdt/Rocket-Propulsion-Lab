@@ -252,6 +252,13 @@ def discrepancy_coverage() -> str:
                   [(cases, *(_percent(held[cases, *spread]) for spread in spreads)) for cases in sorted({row["cases"] for row in rows})])
 
 
+def sobol_coverage() -> str:
+    """How often the bootstrap intervals of Sobol indices hold the exact ones: smallest and largest share."""
+    rows = _stored("sensitivity_coverage.json")["rows"]
+    shares = [row[name] for row in rows for name in ("first_order", "total")]
+    return f"{_percent(min(shares), 0)} to {_percent(max(shares), 0)}"
+
+
 def flame_table_coverage() -> str:
     """Share of growth rates within one and two stated errors, without and with the common errors of the table."""
     return _table(
@@ -491,7 +498,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times, "benchmark-start": benchmark_start,
     "benchmark-many": benchmark_many, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
-    "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "models": models, "model-count": model_count,
+    "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
 }

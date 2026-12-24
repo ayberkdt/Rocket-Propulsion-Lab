@@ -17,7 +17,7 @@ LIBRARY = Path(__file__).resolve().parents[1] / "src" / "rocket_propulsion"
 #: Builtin sums over integers, truth values or fractions that do not show it in their text. The certificates add
 #: balls, which enclose the rounding of their own sum.
 EXACT_SUMS = {
-    "acoustics/certify.py": 13,
+    "acoustics/certify.py": 13, "acoustics/certify_index.py": 4,
     "acoustics/contour_roots.py": 2, "api/transient_routes.py": 1, "core/numerics.py": 1,
     "geometry/contour_flow.py": 1, "geometry/hall_throat.py": 4, "geometry/moc_field.py": 2,
     "examples/kit_water/pressure_sensor.py": 3, "examples/kit_water/replay.py": 3,

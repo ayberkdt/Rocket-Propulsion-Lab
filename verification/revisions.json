@@ -564,5 +564,16 @@
    "water-volume-energy",
    "workspace"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "Two docstrings: the source for the refusal after two groups, and how often the intervals of the Sobol indices hold the exact ones.",
+  "models": [
+   "model-discrepancy",
+   "transient-calibration",
+   "transient-uncertainty",
+   "uncertainty"
+  ]
  }
 ]

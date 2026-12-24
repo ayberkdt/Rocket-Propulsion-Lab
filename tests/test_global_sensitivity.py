@@ -13,6 +13,7 @@ independent factors ``X Y`` for which ``V = E[X^2]E[Y^2] - (E X E Y)^2``,
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import unittest
@@ -30,6 +31,7 @@ from rocket_propulsion.studies.global_sensitivity import (
     sobol_indices,
 )
 from rocket_propulsion.studies.sampling import ParameterRange
+from scripts import sensitivity_coverage
 
 
 def numpy_rank_measures(columns: dict[str, np.ndarray], y: np.ndarray):
@@ -187,6 +189,24 @@ class SobolAgainstClosedForms(unittest.TestCase):
                 lo, hi = index.total_interval
                 self.assertTrue(lo <= total <= hi, (lo, total, hi))
                 self.assertGreaterEqual(index.total, index.first_order - 0.03)
+
+    def test_how_often_the_intervals_hold_the_exact_index(self) -> None:
+        """``verification/sensitivity_coverage.json``: 95 % is claimed, for inputs that matter and for one that acts only together with another."""
+        stored = json.loads(sensitivity_coverage.OUTPUT.read_text("utf-8"))
+        self.assertEqual(stored["confidence"], 0.95)
+        self.assertEqual({(row["function"], row["samples"]) for row in stored["rows"]},
+                         {(function, samples) for function in sensitivity_coverage.FUNCTIONS for samples in sensitivity_coverage.SAMPLES})
+        for row in stored["rows"]:
+            with self.subTest(row=row):
+                self.assertEqual(row["repeats"], 1500)
+                for share in (row["first_order"], row["total"]):
+                    self.assertGreaterEqual(share, 0.88 if row["samples"] == 64 else 0.925)
+                    self.assertLessEqual(share, 0.97)
+
+    def test_a_part_of_that_study_again(self) -> None:
+        found = [sensitivity_coverage.analysis(("Ishigami", 64, seed)) for seed in range(60)]
+        held = [sum(item[k][n] for item in found) for k in range(3) for n in (0, 1)]
+        self.assertGreaterEqual(min(held), 48)  # 55 are expected, with a standard deviation below 2.5
 
     def test_additive_model_and_dummy_input(self) -> None:
         weights = {"a": 4.0, "b": -2.0, "c": 0.5}

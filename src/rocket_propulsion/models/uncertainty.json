@@ -152,6 +152,13 @@
    "artifact": "tests/test_global_sensitivity.py"
   },
   {
+   "output": "sobol_indices",
+   "kind": "synthetic_truth",
+   "statement": "95 % bootstrap intervals hold the exact index in 89 to 95 % of 1500 analyses with 64 rows and in 93 to 96 % with 256 and 1024 rows",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/sensitivity_coverage.json"
+  },
+  {
    "output": "rank_measures",
    "kind": "independent_code",
    "statement": "SciPy and OpenTURNS to 1.3e-15",
