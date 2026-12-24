@@ -286,18 +286,23 @@ def transient_conduction(rng: random.Random) -> list[Value]:
 
 
 class Check(NamedTuple):
-    """A function of one random case, the reference that it uses and the factor in the code."""
+    """A function of one random case, the reference that it uses and the factor in the code, for all quantities or by name."""
 
     case: Callable[[random.Random], list[Value]]
     reference: str
-    factor: float | None = None
+    factor: float | dict[str, float] | None = None
+
+    def factor_of(self, quantity: str) -> float | None:
+        return self.factor.get(quantity) if isinstance(self.factor, dict) else self.factor
 
 
 CHECKS = {
     "contour": Check(contour, "128 cells over the radius"),
     "wall_section": Check(wall_section, "four times the cells in each direction", WALL_FACTOR),
     "cooling_march": Check(cooling_march, "161 stations", regen_chamber.GRID_FACTOR),
-    "combustion_planes": Check(combustion_planes, "80 planes of heat release", acoustics_routes.PLANE_FACTOR),
+    "combustion_planes": Check(combustion_planes, "80 planes of heat release", {
+        "frequency": acoustics_routes.PLANE_FACTOR, "growth_rate_over_angular_frequency": acoustics_routes.PLANE_FACTOR,
+        "minimum_interaction_index": acoustics_routes.PLANE_FACTOR * acoustics_routes.INDEX_FACTOR}),
     "nozzle_kinetics": Check(nozzle_kinetics, "a tenth of the tolerance", TOLERANCE_FACTOR),
     "transient_conduction": Check(transient_conduction, "four times the cells and the steps",
                                   conduction.TRANSIENT_GRID_FACTOR),
@@ -345,7 +350,7 @@ def run(name: str, cases: int = 200, seed: int = 101, jobs: int = 1) -> dict[str
             break
     check = CHECKS[name]
     return {"cases": cases, "refused": refused, "seed": seed, "reference": check.reference,
-            "quantities": {quantity: summarize(*values, factor=check.factor) for quantity, values in found.items()}}
+            "quantities": {quantity: summarize(*values, factor=check.factor_of(quantity)) for quantity, values in found.items()}}
 
 
 def main() -> None:

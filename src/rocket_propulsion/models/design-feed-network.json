@@ -118,6 +118,16 @@
    "name": "mass_flow_kg_s",
    "unit": "kg/s",
    "meaning": "Exactly one of them"
+  },
+  {
+   "name": "tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure available at the tank outlet, to compare with the required one"
+  },
+  {
+   "name": "viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity of the liquid; empty: unknown, and the friction of pipes stays unresolved"
   }
  ],
  "outputs": [

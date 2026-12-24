@@ -275,5 +275,48 @@
    "water-pressure-entropy",
    "water-volume-energy"
   ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "raised",
+  "reason": "Two errors found by an independent solver of the linearised Euler equations: in layered gas the volume source at a combustion plane held the change of compressibility once too often (growth rates up to 17 % of the damping off where the gases differ in rho c^2), and at an absorber slot in a flow the part U dphi/dz of the pressure was not averaged over the slot and missing in its near field (up to 31 %).",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "raised",
+  "reason": "The corrections of acoustics-chamber-modes in layered gas and at absorber slots in a flow.",
+  "models": [
+   "acoustics-neutral-curve"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "kept",
+  "reason": "The solver of chamber modes is imported but not run by this model; the other change is a docstring.",
+  "models": [
+   "injection-impinging",
+   "model-discrepancy"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "kept",
+  "reason": "The smallest interaction index states a wider numerical error, part of revision 6 of acoustics-neutral-curve, which is not published yet; no computed value changes.",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-limit-cycle",
+   "acoustics-neutral-curve",
+   "acoustics-nozzle-admittance"
+  ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "kept",
+  "reason": "Quoted numbers of the study of the linear range in a docstring and a warning; no computed value changes.",
+  "models": []
  }
 ]

@@ -77,6 +77,16 @@
  },
  "inputs": [
   {
+   "name": "heat_transfer_j",
+   "unit": "J",
+   "meaning": "Heat given to the gas; negative when it leaves"
+  },
+  {
+   "name": "outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Stated temperature of the products, where the heat transfer follows from it"
+  },
+  {
    "name": "pressure_pa",
    "unit": "Pa",
    "meaning": "State at which the properties are evaluated"
@@ -95,6 +105,11 @@
    "name": "thermodynamic_data",
    "unit": "1",
    "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
+   "name": "volume_m3",
+   "unit": "m^3",
+   "meaning": "Volume of the closed vessel (constant-volume processes)"
   }
  ],
  "outputs": [

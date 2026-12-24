@@ -154,7 +154,7 @@ class HydrogenChamber(unittest.TestCase):
         for flame in (None, 0.12):
             case = chamber(self.case, "LOX_LH2", "normal_hydrogen", flame, planes=16)
             margins.append(neutral_curve(case, lowest(case, 1, 13500.0), points=21).minimum_interaction_index)
-        self.assertLess(margins[1], 0.85 * margins[0])
+        self.assertLess(margins[1], 0.89 * margins[0])
 
     def test_planes_converge(self) -> None:
         values = [lowest(chamber(self.case, "LOX_LH2", "normal_hydrogen", 0.12, planes), 1, 12100.0).frequency_hz

@@ -91,6 +91,11 @@
    "meaning": "Ambient temperature"
   },
   {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Circumferential mixing coefficient β"
+  },
+  {
    "name": "angular_mixing_model",
    "unit": "1",
    "meaning": "Circumferential mixing"
@@ -126,6 +131,36 @@
    "meaning": "harmonics"
   },
   {
+   "name": "heater_aluminum_conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Conductivity of the heater blocks (heater with axial cells)"
+  },
+  {
+   "name": "heater_ambient_conductance_per_sector_w_k",
+   "unit": "W/K",
+   "meaning": "Conductance from a heater sector to the room"
+  },
+  {
+   "name": "heater_axial_cells_per_piece",
+   "unit": "1",
+   "meaning": "Axial cells of a heater block; empty: one temperature per block"
+  },
+  {
+   "name": "heater_axial_conductance_w_k",
+   "unit": "W/K",
+   "meaning": "Conductance between neighbouring heater blocks"
+  },
+  {
+   "name": "heater_capacity_per_sector_j_k",
+   "unit": "J/K",
+   "meaning": "Heat capacity of the heater per sector"
+  },
+  {
+   "name": "heater_contact_resistance_m2_k_w",
+   "unit": "m^2*K/W",
+   "meaning": "Contact resistance between heater and tube"
+  },
+  {
    "name": "heater_flux_w_m2",
    "unit": "W/m^2",
    "meaning": "Sector input"
@@ -139,6 +174,21 @@
    "name": "heater_layout",
    "unit": "1",
    "meaning": "Heated sectors"
+  },
+  {
+   "name": "heater_separator_conductance_w_k",
+   "unit": "W/K",
+   "meaning": "Conductance through a separator between two heater blocks"
+  },
+  {
+   "name": "heater_separator_heat_capacity_j_k",
+   "unit": "J/K",
+   "meaning": "Heat capacity of a separator between two heater blocks"
+  },
+  {
+   "name": "initial_temperature_k",
+   "unit": "K",
+   "meaning": "Uniform temperature of the rig at the start"
   },
   {
    "name": "inlet_pressure_pa",
@@ -204,11 +254,6 @@
    "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
    "unit": "W/(m^2*K)",
    "meaning": "unheated ambient heat transfer coefficients"
-  },
-  {
-   "name": "angular_fluid_mixing_ratio",
-   "unit": "1",
-   "meaning": "Circumferential mixing coefficient β"
   }
  ],
  "outputs": [
@@ -303,6 +348,13 @@
    "output": "wall_temperature",
    "kind": "experiment",
    "statement": "replay of the measured ramps",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_transient.py"
+  },
+  {
+   "output": "water_temperature",
+   "kind": "conservation",
+   "statement": "an enthalpy front moves without a loss of energy on uniform and graded meshes; storage and loss of an isolated heater against the analytic step",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_kit_water_transient.py"
   }

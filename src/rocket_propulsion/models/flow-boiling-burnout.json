@@ -49,6 +49,13 @@
    "statement": "ethanol: 22 of 23 low-pressure tests within 20 %",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_burnout.py"
+  },
+  {
+   "output": "burnout_heat_flux_w_m2",
+   "kind": "published_table",
+   "statement": "both correlations against their formulas in the units of the sources, within 1e-12",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burnout.py"
   }
  ],
  "references": [

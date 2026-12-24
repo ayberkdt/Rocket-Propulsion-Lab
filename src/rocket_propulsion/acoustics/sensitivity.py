@@ -12,7 +12,7 @@ frequency does not change the index, so only the direct effect of the input rema
 
 A derivative is a straight line. It ranks inputs and carries small uncertainties. In 100 random chambers
 whose flame grew or shrank by 10 % the line missed 1 % of the change of the growth rate in the median
-and 18 % at worst, with tubes tuned to the mode 3 % and 57 % (``scripts/linear_range.py``). Where a second
+and 20 % at worst, with tubes tuned to the mode 2 % and 58 % (``scripts/linear_range.py``). Where a second
 mode is near, the line is shorter still, and where two modes meet there is none [2]_. The distance to the
 next mode is part of every result.
 
@@ -291,7 +291,7 @@ def _limits(chamber: AcousticChamber, mode: ChamberMode, distance: float | None,
         warnings.append(WarningMessage(
             "absorbers_present",
             "With absorbers tuned to a mode the straight line of a derivative ends early: for flames 10 % longer or "
-            "shorter it missed a fifth of the change of the growth rate in one of ten random chambers, and 57 % at worst.",
+            "shorter it missed a fifth of the change of the growth rate in one of ten random chambers, and 58 % at worst.",
             severity="info", field="mode"))
     return tuple(warnings)
 

@@ -28,12 +28,16 @@ from typing import Any
 from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core import model_registry
 from validation import tables as validation
+from verification.euler_modes import tables as euler_modes
 
+from . import certified_modes as certificates
 from . import firing_comparison as firing
+from . import knowledge
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
-DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix() for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md")
+DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix()
+                            for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md", "verification/*/*.md")
                             for path in sorted(ROOT.glob(pattern))))
 
 
@@ -246,6 +250,26 @@ def flame_table_coverage() -> str:
          for name, found in _stored("flame_table_coverage.json").items()])
 
 
+def traceability() -> str:
+    """Every claim with the tests that show it."""
+    return _table(("Model and output", "Claim", "Shown by (compared with)", "Sources"), list(knowledge.matrix()))
+
+
+def claim_count() -> str:
+    """Number of claims that tests show."""
+    return str(len(knowledge.claims()))
+
+
+def certified_modes() -> str:
+    """How many mode lists were proven, and at what cost."""
+    data = _stored("certified_modes.json")
+    found, firings = certificates.summary(data), data["firings"]
+    return _table(("Chambers", "Lists proven", "Modes", "Processor time of a chamber, median / largest (s)"), [
+        (f"random, {found['chambers']}, layered gas", found["proven"], found["modes"], f"{found['median_seconds']:.1f} / {found['most_seconds']:.1f}"),
+        (f"firings of the BKD, {len(firings)}", sum(item["outcome"] == "proven" for item in firings), sum(item.get("modes", 0) for item in firings),
+         f"{sorted(item['seconds'] for item in firings)[len(firings) // 2]:.1f} / {max(item['seconds'] for item in firings):.1f}")])
+
+
 _DATA_LABELS = {
     "chamber_temperature_k": "Chamber temperature", "characteristic_velocity_m_s": "Characteristic velocity",
     "vacuum_specific_impulse_s": "Vacuum impulse", "mode_frequency_hz": "Frequency of the least stable mode",
@@ -373,7 +397,8 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
-    **validation.SECTIONS,
+    "certified-modes": certified_modes, "traceability": traceability, "claim-count": claim_count,
+    **validation.SECTIONS, **euler_modes.SECTIONS,
 }
 
 

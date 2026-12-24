@@ -139,6 +139,16 @@
  },
  "inputs": [
   {
+   "name": "angular_segments",
+   "unit": "1",
+   "meaning": "Segments of a revolution in the STL export"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Exit area ratio, Aₑ/A*"
+  },
+  {
    "name": "bell_length_fraction",
    "unit": "1",
    "meaning": "Length fraction"
@@ -147,6 +157,16 @@
    "name": "chamber_radius_ratio",
    "unit": "1",
    "meaning": "Chamber radius / r*"
+  },
+  {
+   "name": "characteristic_count",
+   "unit": "1",
+   "meaning": "Number of characteristics of the MOC contour"
+  },
+  {
+   "name": "contour",
+   "unit": "1",
+   "meaning": "Contour"
   },
   {
    "name": "exit_angle_deg",
@@ -187,16 +207,6 @@
    "name": "throat_angle_deg",
    "unit": "deg",
    "meaning": "Rao throat angle"
-  },
-  {
-   "name": "area_ratio",
-   "unit": "1",
-   "meaning": "Exit area ratio, Aₑ/A*"
-  },
-  {
-   "name": "contour",
-   "unit": "1",
-   "meaning": "Contour"
   },
   {
    "name": "throat_area_m2",

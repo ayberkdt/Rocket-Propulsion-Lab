@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+import pytest
+
 from rocket_propulsion.acoustics import chamber_modes as acoustics
 from rocket_propulsion.acoustics import sensitivity
 from rocket_propulsion.acoustics.absorbers import AbsorberRing, CavityGas, HelmholtzResonator
@@ -92,6 +94,8 @@ def first_mode(chamber: AcousticChamber, response: SensitiveTimeLag | None = Non
 
 
 class Modes(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#derivatives",
+                           oracle={"kind": "hand_derivation", "revision": "central differences of complete solutions"})
     def test_twelve_inputs_of_random_chambers(self) -> None:
         rng = random.Random(41)
         for case in range(9):
@@ -297,6 +301,8 @@ class Cooling(unittest.TestCase):
                 "coolant": Coolant(fluid=fluid, inlet_temperature_k=values["inlet_temperature_k"],
                                    inlet_pressure_pa=values["inlet_pressure_pa"], mass_flow_kg_s=values["mass_flow_kg_s"])}
 
+    @pytest.mark.ykn_claim("rpl.regen_chamber#derivatives",
+                           oracle={"kind": "hand_derivation", "revision": "central differences of complete solutions"})
     def test_twelve_inputs(self) -> None:
         first = {"chamber_pressure_pa": 6.0e6, "chamber_temperature_k": 3400.0, "throat_area_m2": 0.008, "area_ratio": 6.0,
                  "inlet_temperature_k": 130.0, "inlet_pressure_pa": 1.6e7, "mass_flow_kg_s": 7.0, "channel_width_m": 1.4e-3,

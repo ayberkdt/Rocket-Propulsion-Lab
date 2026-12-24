@@ -11,8 +11,6 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-09 | Full characteristic nozzle contour | partially implemented | a study of the planar method |
 | C-31 | Gas radiation at chamber pressure | partially implemented | no model for the rocket chamber; no alumina |
 | C-60 | One uncertainty statement per result | partially implemented | many sources are marked unknown, and no total is formed |
-| C-68 | Hand-over from one calculator to the next | partially implemented | exists only in the browser; no Python call can run or check the chain |
-| C-71 | Model registry, result provenance, knowledge graph | partially implemented | questions across models, tests and sources cannot be asked by command yet |
 | C-21 | Mixtures of real fluids | missing | only pure fluids; a blend such as natural gas is treated as methane |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | missing | no source that can be read freely was found |
 | C-44 | Response of a coaxial flame | missing | the weakest link of the stability chain |

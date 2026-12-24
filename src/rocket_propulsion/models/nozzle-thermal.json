@@ -114,14 +114,14 @@
  },
  "inputs": [
   {
-   "name": "bell_length_fraction",
-   "unit": "1",
-   "meaning": "Preliminary diverging length as a fraction of a 15 degree cone with the same area ratio, in [0.5, 1.2]"
-  },
-  {
    "name": "area_ratio",
    "unit": "1",
    "meaning": "Area ratio"
+  },
+  {
+   "name": "bell_length_fraction",
+   "unit": "1",
+   "meaning": "Preliminary diverging length as a fraction of a 15 degree cone with the same area ratio, in [0.5, 1.2]"
   },
   {
    "name": "chamber_pressure_pa",
@@ -149,6 +149,11 @@
    "meaning": "Channel length"
   },
   {
+   "name": "characteristic_count",
+   "unit": "1",
+   "meaning": "Number of characteristics of the MOC contour"
+  },
+  {
    "name": "characteristic_velocity_m_s",
    "unit": "m/s",
    "meaning": "c*"
@@ -162,6 +167,16 @@
    "name": "coolant",
    "unit": "1",
    "meaning": "Coolant"
+  },
+  {
+   "name": "coolant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "coolant_dynamic_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Coolant μ"
   },
   {
    "name": "coolant_inlet_temperature_k",
@@ -179,6 +194,11 @@
    "meaning": "Coolant-side h"
   },
   {
+   "name": "coolant_specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Coolant cp"
+  },
+  {
    "name": "dynamic_viscosity_pa_s",
    "unit": "Pa*s",
    "meaning": "μ"
@@ -187,6 +207,11 @@
    "name": "gamma",
    "unit": "1",
    "meaning": "γ"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Half-angle of the conical contour"
   },
   {
    "name": "hydraulic_diameter_m",
@@ -252,21 +277,6 @@
    "name": "wall_thickness_m",
    "unit": "m",
    "meaning": "Wall thickness"
-  },
-  {
-   "name": "coolant_specific_heat_j_kg_k",
-   "unit": "J/(kg*K)",
-   "meaning": "Coolant cp"
-  },
-  {
-   "name": "coolant_density_kg_m3",
-   "unit": "kg/m^3",
-   "meaning": "Density"
-  },
-  {
-   "name": "coolant_dynamic_viscosity_pa_s",
-   "unit": "Pa*s",
-   "meaning": "Coolant μ"
   }
  ],
  "outputs": [

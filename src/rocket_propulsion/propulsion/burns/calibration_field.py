@@ -58,7 +58,7 @@ References
        https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
 .. [6] MIT-TOTAL-VARIANCE. MIT RES.6-012, lecture 13.7, conditional and
        between-group variance identity (law of total variance).
-.. [7] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+.. [7] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
        https://ntrs.nasa.gov/citations/20140002378
 """
 

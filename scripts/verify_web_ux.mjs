@@ -321,6 +321,11 @@ test("Workbench navigation, loading and result lifecycle", { timeout: 180_000 },
     await carryOn("thrust-chamber-form", "Fuel holes", "injector-holes-form");
     await P.until("document.querySelector('#injector-holes-form > .form-message').classList.contains('error')");
     assert.match(await text("injector-holes-form"), /^Density/);
+    // A passage of kerosene does not take over the oxygen of the engine before it.
+    await edit("injector-holes-form", "density_kg_m3", "810");
+    await solved("injector-holes-form");
+    await carryOn("injector-holes-form", "Passage acoustics", "injector-passage-form");
+    assert.deepEqual((await fields("injector-passage-form", "fluid", "density_kg_m3", "sound_speed_m_s")).map(([value]) => value), ["stated", "810", ""]);
   });
 
   await suite.test("keyboard selects and calculates only the active sub-calculator", async () => {

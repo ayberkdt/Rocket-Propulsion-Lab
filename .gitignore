@@ -21,6 +21,9 @@ venv/
 env/
 .python-version
 
+# Records of YKN (python -m scripts.knowledge audit)
+.science/
+
 # Test and coverage reports
 .coverage
 .coverage.*

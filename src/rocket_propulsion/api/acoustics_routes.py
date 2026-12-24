@@ -587,6 +587,8 @@ def _solve(payload: dict[str, Any]) -> _Solved:
 #: at least the second number times the frequency or the interaction index, and the third times the angular frequency for a
 #: growth rate. ``verification/grid_error.json`` holds how many of 200 random chambers it covers.
 PLANE_FACTOR, _FREQUENCY_FLOOR, _GROWTH_FLOOR = 1.0, 1.0e-4, 3.0e-5
+#: Allowance on top for the smallest interaction index, whose change from half the planes is more often an accident.
+INDEX_FACTOR = 1.25
 #: Most planes of a request: four times the default of layered gas, so that a stated error can be checked by a request.
 MAXIMUM_PLANES = 80
 #: Planes of the second solution where the first has too few to halve, and the allowance for what is left of their error.
@@ -992,7 +994,7 @@ def neutral_curve_route(payload: dict[str, Any]) -> dict[str, Any]:
         if value is not None and second is None:
             item["minimum_interaction_index_numerical_error"] = 0.0
         elif value is not None and second is not None and other is not None:
-            item["minimum_interaction_index_numerical_error"] = two_grids(other, value, factor=second[1],
+            item["minimum_interaction_index_numerical_error"] = two_grids(other, value, factor=INDEX_FACTOR * second[1],
                                                                           floor=_FREQUENCY_FLOOR)
     return _clean({"chamber": {**gas, "propellant_enthalpy": _enthalpy_basis(payload),
                                "mean_mach_number": bare.mean_mach_number}, "curves": curves})

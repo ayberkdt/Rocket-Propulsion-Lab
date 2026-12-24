@@ -50,6 +50,47 @@ to the nozzle contour and to the feed-coupled stability. A handed-on field is ma
 its source when that changes, and stays as it is once it was edited by hand. From a thrust to
 the stability verdict no value has to be entered twice.
 
+### The same chain from Python
+
+`api/chain.py` declares which result fills which input. The browser evaluates a copy of that declaration
+(`web/chain.js`, written by `scripts/build_handover.py`), and `run_chain` runs it in Python. A model takes part when it is
+named. Its inputs are what the chain fills and what is stated for it.
+
+```python
+from rocket_propulsion.api.chain import run_chain
+
+engine = {
+    "design-thrust-chamber": {
+        "propellant_pair": "LOX_CH4", "vacuum_thrust_n": 100e3, "chamber_pressure_pa": 7e6, "oxidizer_fuel_ratio": 3.3,
+        "area_ratio": 40, "characteristic_velocity_efficiency": 0.97, "thrust_coefficient_efficiency": 0.98,
+        "characteristic_length_m": 1.0, "contraction_ratio": 3, "convergent_half_angle_deg": 30, "element_count": 90,
+        "fuel_temperature_k": 250, "oxidizer_temperature_k": 95},
+    "design-injector-orifice": {"pressure_drop_pa": 1.4e6, "discharge_coefficient": 0.75},
+    "injection-passage": {"passage_length_m": 0.07},
+    "acoustics-chamber-modes": {"gas_profile": "layered", "combustion_length_m": 0.15},
+}
+found = run_chain(engine)
+modes = found["acoustics-chamber-modes"]
+print(f"{1e3 * modes.inputs['chamber_radius_m']:.1f} mm radius, {1e3 * modes.inputs['passage_diameter_m']:.2f} mm passages")
+print(", ".join(f"{mode['name']} {mode['frequency_hz']:.0f} Hz" for mode in modes.outputs["modes"]))
+print(modes.conflicts)
+```
+
+```
+84.4 mm radius, 2.74 mm passages
+1L 1726 Hz, 2L 3343 Hz, 1T 3666 Hz, 1T1L 4571 Hz
+('propellant_enthalpy: injected at acoustics-chamber-modes, storage at design-thrust-chamber',)
+```
+
+- `role="fuel"` follows the fuel side of the injector instead of the oxidizer side.
+- A value that no model of the chain knows, such as the surface tension of a propellant, is asked for by name
+  (`missing_input`). Kerosene has no equation of state here, so its density and sound speed have to be stated; the liquid of
+  another engine is never taken in its place.
+- `warnings` holds those of the whole path, each with the model where it arose. `conflicts` names assumptions that do not fit
+  together. In the example the chamber is sized for propellants that bring the enthalpy of the tank, and the layered acoustics
+  count from the methane as it enters, 160 kJ/kg richer. `propellant_enthalpy="storage"` for the acoustics removes the conflict.
+- Every result carries its [record](RESULT_RECORDS.md) with the keys of the results in front of it.
+
 ### Why the frustum volume carries the factor 1/3
 
 A straight cone of half-angle `theta` has `r(z) = Rt + z tan(theta)` and

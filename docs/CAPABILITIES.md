@@ -6,10 +6,10 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 41 |
+| 1 | implemented and independently verified | 43 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 19 |
-| 4 | partially implemented | 5 |
+| 3 | implemented with only internal consistency checks | 20 |
+| 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |
 | 7 | outside the intended scope | 1 |
@@ -96,7 +96,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 |---|---|---|---|---|---|
 | C-38 | [SP-194 relations: rigid modes, time lag, chugging](COMBUSTION_INSTABILITY.md) | 1 | SP-194 Table 3.5.1 within 1.5e-4; Example 5.5.1.1 | not compared | linear, uniform gas |
 | C-39 | [Nozzle admittance](ACOUSTIC_STABILITY.md) | 1 | Linearised Euler solutions | not compared | irrotational |
-| C-40 | [Chamber modes with layered gas, mean flow and absorbers](ACOUSTIC_STABILITY.md) | 1 | Linearised Euler solutions within 0.2 % at M = 0.1; second order on an exact mode in layered gas; the stated error of the flame's planes holds for 97 to 98 % of the modes of 200 random chambers; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers) | yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas), within 3 % after another firing has set the length; higher ratios 2 to 6 % low; one of two contradictory decay rates inside the range. With three fitted parameters the growth over the post length is right for long posts and never for both short ones | the length of the flame is unknown before a firing; not a validated prediction |
+| C-40 | [Chamber modes with layered gas, mean flow and absorbers](ACOUSTIC_STABILITY.md) | 1 | The same number of modes as a separate program for the complete linearised Euler equations in 50 random chambers with layered gas, absorbers and answering flames; at small Mach numbers growth rates within 1.3 % of the damping, 3 % in one chamber with very dense unburned gas; second order on an exact mode in layered gas; the stated error of the flame's planes holds for 97 to 98 % of the modes of 200 random chambers | yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas), within 3 % after another firing has set the length; higher ratios 2 to 6 % low; one of two contradictory decay rates inside the range. With three fitted parameters the growth over the post length is right for long posts and never for both short ones | the length of the flame is unknown before a firing; not a validated prediction |
 | C-41 | [Neutral curve and stability margin](ACOUSTIC_STABILITY.md) | 1 | All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error | not compared | as for the chamber modes |
 | C-42 | [Vaporisation length and response of evaporating drops](PROPELLANT_VAPORIZATION.md) | 3 | Curve nodes of NASA CR-168066 | not compared | original report not read; curve from a secondary source |
 | C-43 | [Flame response from a table, with its error](ACOUSTIC_STABILITY.md) | 3 | 1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors | no measured flame table used | the common errors of the table have to be stated by the user; the error of the model is not included |
@@ -104,6 +104,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
 | C-72 | [Absorbers: impedance of tubes and cavities, damping without a flame](ACOUSTIC_STABILITY.md) | 1 | Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4 | yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit | no comparison with hot gas, grazing flow or high amplitude |
+| C-74 | [Proof that a list of chamber modes is complete](ACOUSTIC_STABILITY.md) | 1 | Ball arithmetic: 196 of 200 random layered chambers and five firings proven, no list contradicted, four undecided | not applicable | no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint |
 
 ### Design chain and propulsion systems
 
@@ -146,8 +147,8 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 |---|---|---|---|---|---|
 | C-66 | [HTTP contract and refusals](API.md) | 1 | Every field of every route attacked with wrong types and extreme numbers | not applicable | single-field attacks |
 | C-67 | [Browser workbench](USER_GUIDE.md) | 3 | HTTP, HTML and script checks; 65 of 66 forms solved in a browser with their default values, the other needs a file | not applicable | other inputs than the defaults are not tried in a browser |
-| C-68 | [Hand-over from one calculator to the next](DESIGN_CHAIN.md) | 4 | 17 declared steps between 11 calculators, no cycle | not applicable | exists only in the browser; no Python call can run or check the chain |
+| C-68 | [Hand-over from one calculator to the next](DESIGN_CHAIN.md) | 1 | 22 steps between 11 calculators declared once and evaluated in Python and in the browser; both fill the same fields for 51 recorded inputs; units, unknown names, contradictions and cycles are refused | not applicable | one-way transfer; no iteration between two calculators |
 | C-69 | [Workspaces and comparison of cases](USER_GUIDE.md) | 3 | Exact round trip, migration from versions 1 and 2, every case keeps the record of its result | not applicable | results are stored as plain numbers; the browser does not solve a stored case again by itself |
 | C-70 | [Machine-readable model metadata](MODEL_REGISTRY.md) | 3 | Every route has a described model with revision, range and basis; enforced limits are tried in the tests; a changed source file needs a decision | not applicable | for most correlations the scatter is unknown and marked as unknown |
-| C-71 | [Model registry, result provenance, knowledge graph](RESULT_RECORDS.md) | 4 | Records of all routes follow a schema; keys are equal over hash seeds and Python versions | not applicable | questions across models, tests and sources cannot be asked by command yet |
+| C-71 | [Model registry, result provenance, knowledge graph](RESULT_RECORDS.md) | 3 | Records of all routes follow a schema; a stored answer is calculated again with the commit that has the same source files; claims name the tests that show them, and seven questions about a model are answered by command | not applicable | most tests are not tied to a claim; the program YKN that audits the claims is optional |
 <!-- /evidence -->

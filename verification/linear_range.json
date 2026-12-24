@@ -1,18 +1,18 @@
 {
- "cases": 100,
+ "cases": 60,
  "change_of_the_flame_length": 0.1,
  "without absorbers": {
-  "changes": 200,
+  "changes": 120,
   "lost": 0,
   "median": 0.0122,
-  "size_90_percent": 0.0917,
-  "largest": 0.181
+  "size_90_percent": 0.0904,
+  "largest": 0.197
  },
  "tubes tuned to the mode": {
-  "changes": 200,
+  "changes": 120,
   "lost": 0,
-  "median": 0.026,
-  "size_90_percent": 0.205,
-  "largest": 0.567
+  "median": 0.021,
+  "size_90_percent": 0.215,
+  "largest": 0.579
  }
 }

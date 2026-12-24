@@ -25,6 +25,7 @@ import unittest
 from math import atan, ceil, floor, pi, sqrt, tan
 
 import mpmath as mp
+import pytest
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.thermochemistry import feed_coupled_instability as fc
@@ -272,6 +273,8 @@ class PhysicalFeeds(unittest.TestCase):
         self.assertEqual(sweep[1].admittance,
                          ox.admittance(2j * pi * 112.5, total_mass_flow_kg_s=10.0, chamber_pressure_pa=PC))
 
+    @pytest.mark.ykn_claim("rpl.feed_coupled_stability#polynomial_roots",
+                           oracle={"kind": "exact_solution", "revision": "roots of the polynomial"})
     def test_finite_tank_zero_length_line_against_polynomial_roots(self) -> None:
         # G_ox=G_f=0.01*s/(1+0.01*s), including the finite tank DC limit.
         # With zero combustion lag the closed-loop equation is quadratic.

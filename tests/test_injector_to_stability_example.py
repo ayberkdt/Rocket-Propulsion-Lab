@@ -31,6 +31,8 @@ class InjectorToStabilityExample(unittest.TestCase):
         self.assertLess(abs(plain_hz - resonance), 60)  # the chamber sings at the frequency of the post
         self.assertGreater(plain, 300)
         self.assertLess(quiet, 0)
+        guide = (EXAMPLE.parents[1] / "docs" / "INJECTOR_ELEMENTS.md").read_text(encoding="utf-8").splitlines()
+        self.assertEqual([], [line for line in text.splitlines() if line not in guide])
 
 
 if __name__ == "__main__":

@@ -74,14 +74,34 @@
    "meaning": "\"mole\" or \"mass\" (case-insensitive)"
   },
   {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density, one of the two stated properties"
+  },
+  {
+   "name": "enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific enthalpy, one of the two stated properties"
+  },
+  {
+   "name": "entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific entropy, one of the two stated properties"
+  },
+  {
    "name": "input_pair",
    "unit": "1",
    "meaning": "input pair"
   },
   {
-   "name": "composition",
-   "unit": "1",
-   "meaning": "composition"
+   "name": "internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific internal energy, one of the two stated properties"
   },
   {
    "name": "pressure_pa",

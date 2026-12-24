@@ -14,7 +14,7 @@ References
 ----------
 .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
        https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-.. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+.. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
        https://ntrs.nasa.gov/citations/20140002378
 .. [3] NASA, "Calibration of Predictor Models Using Multiple Validation
        Experiments". https://ntrs.nasa.gov/citations/20150006032
@@ -92,7 +92,7 @@ class DiscrepancyKind(str, Enum):
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     """
 
@@ -253,7 +253,7 @@ class ScaleDiscrepancyCalibration:
     ----------
     .. [1] NASA, "Calibration of Predictor Models Using Multiple Validation
            Experiments". https://ntrs.nasa.gov/citations/20150006032
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] PAULE-MANDEL-1982. R. C. Paule and J. Mandel, "Consensus Values and
            Weighting Factors", J. Res. Natl. Bur. Stand. 87(5), 377-385, 1982.
@@ -325,7 +325,7 @@ class ScaleDiscrepancyCalibration:
         .. [1] NIST TN 1297, "Guidelines for Evaluating and Expressing the Uncertainty
                of NIST Measurement Results", 1994.
                https://www.nist.gov/pml/nist-technical-note-1297
-        .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+        .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
                https://ntrs.nasa.gov/citations/20140002378
         .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
                Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
@@ -553,7 +553,7 @@ def calibrate_scale_discrepancy(
            https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/consmean.htm
     .. [4] NIST-WEIGHTED-MEAN. NIST Dataplot, "Weighted Mean", equation 2-20,
            normalized weighted mean.
-    .. [5] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [5] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     """
 
@@ -664,7 +664,7 @@ class LayeredCalibrationPlan:
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
            Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
@@ -812,7 +812,7 @@ def build_layered_calibration_plan(
     ----------
     .. [1] NASA-STD-7009B, "Standard for Models and Simulations".
            https://standards.nasa.gov/standard/NASA/NASA-STD-7009
-    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations".
+    .. [2] NASA-HDBK-7009, "NASA Handbook for Models and Simulations", 2013 (superseded by NASA-HDBK-7009B).
            https://ntrs.nasa.gov/citations/20140002378
     .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
            Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159

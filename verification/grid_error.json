@@ -143,13 +143,13 @@
   "quantities": {
    "minimum_interaction_index": {
     "values": 257,
-    "median_error": 0.000995,
-    "error_95_percent": 0.00446,
-    "largest_error": 0.00682,
-    "median_stated_error": 0.00171,
+    "median_error": 0.000719,
+    "error_95_percent": 0.0027,
+    "largest_error": 0.00595,
+    "median_stated_error": 0.00151,
     "held_by_stated_error": 0.9572,
-    "factor": 1.0,
-    "factor_for_95_percent": 0.836
+    "factor": 1.25,
+    "factor_for_95_percent": 1.21
    },
    "frequency": {
     "values": 890,
@@ -159,17 +159,17 @@
     "median_stated_error": 0.0001,
     "held_by_stated_error": 0.9798,
     "factor": 1.0,
-    "factor_for_95_percent": 0.735
+    "factor_for_95_percent": 0.734
    },
    "growth_rate_over_angular_frequency": {
     "values": 890,
-    "median_error": 1.8e-05,
-    "error_95_percent": 0.000301,
-    "largest_error": 0.00139,
-    "median_stated_error": 4.71e-05,
+    "median_error": 1.72e-05,
+    "error_95_percent": 0.000322,
+    "largest_error": 0.0014,
+    "median_stated_error": 4.38e-05,
     "held_by_stated_error": 0.9742,
     "factor": 1.0,
-    "factor_for_95_percent": 0.746
+    "factor_for_95_percent": 0.773
    }
   }
  },

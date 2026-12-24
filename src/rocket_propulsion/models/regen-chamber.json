@@ -25,6 +25,11 @@
  ],
  "equations": [
   {
+   "statement": "h_g of Bartz as in nozzle-thermal, with sigma from the wall temperature of each station",
+   "source": "NASA-SP125-BARTZ-PAGES",
+   "locator": null
+  },
+  {
    "statement": "q_g(T_wg) = (T_wg - T_b)/(t/k + W/(h_c (w + 2 eta h))) at each station",
    "source": "NASA-TM-1998-206313-WADEL",
    "locator": null
@@ -174,6 +179,11 @@
    "name": "coolant_inlet_temperature_k",
    "unit": "K",
    "meaning": "Bulk inlet temperature, K"
+  },
+  {
+   "name": "coolant_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Coolant flow; empty: the fuel flow"
   },
   {
    "name": "derivatives",
@@ -431,6 +441,10 @@
   {
    "key": "BACK-MASSIER-GIER-1965",
    "role": "measurements"
+  },
+  {
+   "key": "NASA-SP125-BARTZ-PAGES",
+   "role": "equations"
   }
  ],
  "uncertainty": {

@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import mpmath as mp
+import pytest
 
 from rocket_propulsion.acoustics.absorbers import (
     AbsorberRing,
@@ -27,6 +28,7 @@ OMEGA = 2j * math.pi
 
 
 class BesselRatio(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.wall_absorbers#tube_losses", oracle={"kind": "symbolic_or_high_precision", "revision": "mpmath"})
     def test_against_mpmath(self) -> None:
         for size in (1e-6, 0.3, 2.0, 9.0, 25.0, 59.9, 60.1, 400.0, 1e5):
             for angle in (0.0, 0.25 * math.pi, 0.45 * math.pi, -0.25 * math.pi):
@@ -47,6 +49,7 @@ class TubeLosses(unittest.TestCase):
         length = 0.01
         return HelmholtzResonator(diameter, length, 1e9, 0.0, 0.0, gas).impedance(OMEGA * frequency) / length
 
+    @pytest.mark.ykn_claim("rpl.wall_absorbers#tube_losses", oracle={"kind": "exact_solution", "revision": "laminar pipe flow"})
     def test_poiseuille_resistance_at_low_frequency(self) -> None:
         """``R = 8 mu/a^2`` and the inertia of the parabolic profile, ``4/3 rho``."""
         z = self.duct(1e-4, 5.0)
@@ -62,6 +65,7 @@ class TubeLosses(unittest.TestCase):
         self.assertAlmostEqual(excess.real / layer, 1.0, delta=0.02)
         self.assertAlmostEqual(excess.imag / layer, 1.0, delta=0.02)
 
+    @pytest.mark.ykn_claim("rpl.wall_absorbers#tube_losses", oracle={"kind": "exact_solution", "revision": "Kirchhoff's constant"})
     def test_wide_tube_attenuation(self) -> None:
         """Kirchhoff's constant ``omega/c [1 + (gamma - 1)/sqrt(Pr)]/(sqrt 2 a sqrt(omega rho/mu))``.
 

@@ -4025,6 +4025,22 @@
       "status": "not_read",
       "basis": "cited for the origin of the method"
      }
+    },
+    {
+     "key": "ARB-JOHANSSON-2017",
+     "text": "F. Johansson, *Arb: Efficient Arbitrary-Precision Midpoint-Radius Interval Arithmetic*, IEEE Transactions on Computers 66(8), 1281-1292, 2017. The library behind `python-flint`. <https://doi.org/10.1109/TC.2017.2690633>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for the software that is used; its results are checked against functions with known zeros"
+     }
+    },
+    {
+     "key": "JOHNSON-TUCKER-2009",
+     "text": "T. Johnson and W. Tucker, *Enclosing all zeros of an analytic function - A rigorous approach*, Journal of Computational and Applied Mathematics 228, 418-423, 2009. The argument principle with enclosures of the integral on a rectangle. <https://doi.org/10.1016/j.cam.2008.10.014>",
+     "reading": {
+      "status": "read",
+      "basis": "Sects. 2 and 3 and Table 1 in a text extraction"
+     }
     }
    ]
   }

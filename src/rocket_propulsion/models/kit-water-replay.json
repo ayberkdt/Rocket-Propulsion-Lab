@@ -107,9 +107,19 @@
    "meaning": "T_i and T_inf, K"
   },
   {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Exchange of heat around the annulus over that through the film, per square of the angular order"
+  },
+  {
    "name": "angular_mixing_model",
    "unit": "1",
    "meaning": "angular mixing model"
+  },
+  {
+   "name": "axial_cells",
+   "unit": "1",
+   "meaning": "axial cells"
   },
   {
    "name": "axial_dispersion_model",
@@ -122,9 +132,19 @@
    "meaning": "axial thermal diffusivity m2"
   },
   {
+   "name": "duration_s",
+   "unit": "s",
+   "meaning": "Positive final time after ignition, s"
+  },
+  {
    "name": "film_flow_time_constant_s",
    "unit": "s",
    "meaning": "film flow time constant"
+  },
+  {
+   "name": "harmonics",
+   "unit": "1",
+   "meaning": "harmonics"
   },
   {
    "name": "heater_aluminum_conductivity_w_m_k",
@@ -147,9 +167,44 @@
    "meaning": "heater axial conductance w"
   },
   {
+   "name": "heater_capacity_per_sector_j_k",
+   "unit": "J/K",
+   "meaning": "Heat capacity of the heater per sector; empty: from its drawing"
+  },
+  {
+   "name": "heater_contact_resistance_m2_k_w",
+   "unit": "m^2*K/W",
+   "meaning": "Contact resistance between heater and tube"
+  },
+  {
+   "name": "heater_contact_resistances_by_sector_m2_k_w",
+   "unit": "W",
+   "meaning": "heater contact resistances by sector m2 k"
+  },
+  {
    "name": "heater_radial_model",
    "unit": "1",
    "meaning": "heater radial model"
+  },
+  {
+   "name": "heater_separator_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater separator conductance w"
+  },
+  {
+   "name": "heater_separator_heat_capacity_j_k",
+   "unit": "K",
+   "meaning": "heater separator heat capacity j"
+  },
+  {
+   "name": "include_diagnostics",
+   "unit": "1",
+   "meaning": "include diagnostics"
+  },
+  {
+   "name": "initial_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the rig at the start; empty: from the record"
   },
   {
    "name": "inlet_pressure_pa",
@@ -162,6 +217,16 @@
    "meaning": "mass flow interpolation"
   },
   {
+   "name": "maximum_calorimetry_gap_s",
+   "unit": "s",
+   "meaning": "maximum calorimetry gap"
+  },
+  {
+   "name": "maximum_input_hold_s",
+   "unit": "s",
+   "meaning": "Longest time for which the last value of a recorded input is held"
+  },
+  {
    "name": "nickel_absolute_roughness_m",
    "unit": "m",
    "meaning": "nickel absolute roughness"
@@ -170,6 +235,11 @@
    "name": "nickel_wall_profile",
    "unit": "1",
    "meaning": "nickel wall profile"
+  },
+  {
+   "name": "outlet_hold_up_volume_m3",
+   "unit": "m^3",
+   "meaning": "Water volume between the outlet of the tube and the outlet sensor"
   },
   {
    "name": "outlet_temperature_model",
@@ -192,64 +262,14 @@
    "meaning": "pressure observation model"
   },
   {
-   "name": "source",
-   "unit": "1",
-   "meaning": "Source key and locator"
-  },
-  {
-   "name": "time_origin_s",
-   "unit": "s",
-   "meaning": "time origin"
-  },
-  {
-   "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
-   "unit": "W/(m^2*K)",
-   "meaning": "unheated ambient heat transfer coefficients"
-  },
-  {
-   "name": "axial_cells",
-   "unit": "1",
-   "meaning": "axial cells"
-  },
-  {
-   "name": "duration_s",
-   "unit": "s",
-   "meaning": "Positive final time after ignition, s"
-  },
-  {
-   "name": "harmonics",
-   "unit": "1",
-   "meaning": "harmonics"
-  },
-  {
-   "name": "heater_contact_resistances_by_sector_m2_k_w",
-   "unit": "W",
-   "meaning": "heater contact resistances by sector m2 k"
-  },
-  {
-   "name": "heater_separator_conductance_w_k",
-   "unit": "K",
-   "meaning": "heater separator conductance w"
-  },
-  {
-   "name": "heater_separator_heat_capacity_j_k",
-   "unit": "K",
-   "meaning": "heater separator heat capacity j"
-  },
-  {
-   "name": "include_diagnostics",
-   "unit": "1",
-   "meaning": "include diagnostics"
-  },
-  {
-   "name": "maximum_calorimetry_gap_s",
-   "unit": "s",
-   "meaning": "maximum calorimetry gap"
-  },
-  {
    "name": "radial_cells",
    "unit": "1",
    "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "source",
+   "unit": "1",
+   "meaning": "Source key and locator"
   },
   {
    "name": "telemetry_csv",
@@ -257,9 +277,19 @@
    "meaning": "telemetry csv"
   },
   {
+   "name": "time_origin_s",
+   "unit": "s",
+   "meaning": "time origin"
+  },
+  {
    "name": "time_step_s",
    "unit": "s",
    "meaning": "Step size and theta"
+  },
+  {
+   "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "unheated ambient heat transfer coefficients"
   }
  ],
  "outputs": [
@@ -464,6 +494,13 @@
    "output": "*",
    "kind": "experiment",
    "statement": "comparison of each channel with the archive",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_replay.py"
+  },
+  {
+   "output": "heater_power",
+   "kind": "conservation",
+   "statement": "the recorded power is kept when it is distributed over the heater pieces; the outlet mixer delays by the displaced mass",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_kit_water_replay.py"
   }

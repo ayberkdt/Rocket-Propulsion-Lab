@@ -14,6 +14,8 @@ from rocket_propulsion.api.numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER
 from rocket_propulsion.api.routes import ROUTE_METADATA, ROUTES, dispatch_calculation
 from rocket_propulsion.core import model_registry as registry
 from rocket_propulsion.core.errors import DomainError, InputError, RocketPropulsionError
+from rocket_propulsion.core.graph import dimension
+from rocket_propulsion.core.model_registry import model, model_ids
 from scripts import build_reference_index, model_revisions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,10 +72,27 @@ class Descriptions(unittest.TestCase):
                 numbers = [entry["revision"] for entry in described.history]
                 self.assertEqual(numbers, list(range(numbers[0], described.revision + 1)))
 
+    def test_every_number_that_a_route_reads_is_described(self) -> None:
+        for name in model_ids():
+            described = {item["name"] for item in model(name).inputs}
+            for route in model(name).routes:
+                with self.subTest(route):
+                    self.assertLessEqual(set(NUMBER_FIELDS.get(route, ())) | set(EXACT_INTEGER_FIELDS.get(route, ())), described)
+
+    def test_the_unit_of_an_input_agrees_with_the_end_of_its_name(self) -> None:
+        """Names end in their unit, as in ``chamber_pressure_pa``; the graph of models compares these units."""
+        ends = {"_pa": "Pa", "_kg_s": "kg/s", "_kg_m3": "kg/m^3", "_m_s": "m/s", "_n_m": "N/m", "_pa_s": "Pa*s", "_hz": "Hz"}
+        for name in model_ids():
+            for item in model(name).inputs:
+                expected = next((unit for end, unit in ends.items() if item["name"].endswith(end)), None)
+                if expected:
+                    with self.subTest(name, field=item["name"]):
+                        self.assertEqual(dimension(item["unit"]), dimension(expected))
+
     def test_every_capability_with_code_has_a_model(self) -> None:
         described = {registry.model(name).capability for name in registry.model_ids()}
         # not models, part of a described one, or work of another package
-        platform = {"C-04", "C-20", "C-59", "C-60", "C-66", "C-67", "C-68", "C-70", "C-73"}
+        platform = {"C-04", "C-20", "C-59", "C-60", "C-66", "C-67", "C-68", "C-70", "C-73", "C-74"}
         open_items = {item["id"] for item in json.loads(
             (ROOT / "verification" / "capabilities.json").read_text("utf-8"))["capabilities"]
             if item["class"] in (1, 2, 3, 4)} - described - platform

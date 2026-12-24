@@ -131,7 +131,7 @@
   {
    "name": "maximum_frequency_hz",
    "unit": "Hz",
-   "meaning": "Maximum frequency available to close the contour"
+   "meaning": "Highest frequency of the curve"
   },
   {
    "name": "radial_index",

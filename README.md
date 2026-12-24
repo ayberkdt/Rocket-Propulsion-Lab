@@ -107,17 +107,17 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->73<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->74<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 41 |
+| 1 | implemented and independently verified | 43 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 19 |
-| 4 | partially implemented | 5 |
+| 3 | implemented with only internal consistency checks | 20 |
+| 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |
 | 7 | outside the intended scope | 1 |
@@ -138,12 +138,12 @@ length of a flame before a firing, is varied over a range, and the range of the 
 <!-- evidence:validation-summary -->
 | Measured quantity | Values | Varied because nobody knows it | Computed against measured, %, median (range) | Error of the source stated | Outcome |
 |---|---|---|---|---|---|
-| First tangential mode of a combustor with LOX and hydrogen, three firings [↗](validation/bkd/REPORT.md) | 3 | length of the flame | +2.9 (-4.4 … +8.4) | no | not decidable |
+| First tangential mode of a combustor with LOX and hydrogen, three firings [↗](validation/bkd/REPORT.md) | 3 | length of the flame | +2.9 (-4.4 … +8.5) | no | not decidable |
 | The same with natural gas, two firings [↗](validation/bkd/REPORT.md) | 2 | length of the flame | +11 (+0.3 … +29) | no | not decidable |
 | The same five firings, length of the flame from one other firing [↗](validation/bkd/REPORT.md) | 5 | – | +0.0 (-3.3 … +2.8) | no | not decidable |
 | Ratios of its higher tangential modes [↗](validation/bkd/REPORT.md) | 3 | length of the flame | -4.2 (-5.7 … -2.4) | no | not decidable |
-| Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.4 (-3.8 … +5.0) | no | not decidable |
-| Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -5.8 (-74 … +57) | no | not decidable |
+| Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.5 (-4.0 … +5.2) | no | not decidable |
+| Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -7.1 (-75 … +56) | no | not decidable |
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |

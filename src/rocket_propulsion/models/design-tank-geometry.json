@@ -99,6 +99,16 @@
    "meaning": "k = h / R in (0, 1]; 1 for hemispherical domes"
   },
   {
+   "name": "envelope_diameter_m",
+   "unit": "m",
+   "meaning": "Largest diameter that is allowed"
+  },
+  {
+   "name": "envelope_length_m",
+   "unit": "m",
+   "meaning": "Largest length that is allowed"
+  },
+  {
    "name": "liquid_mass_kg",
    "unit": "kg",
    "meaning": "The inputs"
@@ -109,9 +119,19 @@
    "meaning": "Tank shape"
   },
   {
+   "name": "total_length_m",
+   "unit": "m",
+   "meaning": "Length of a cylindrical tank over its domes; exclusive with diameter_m"
+  },
+  {
    "name": "ullage_fraction",
    "unit": "1",
    "meaning": "V_ullage / V_tank and V_liquid / V_tank"
+  },
+  {
+   "name": "ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Gas volume above the liquid; exclusive with ullage_fraction"
   }
  ],
  "outputs": [

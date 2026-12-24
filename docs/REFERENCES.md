@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 29 |
+| read | read, or the passages that are used were read | 30 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 4 |
-| not read | cited for its origin; the text was not read | 62 |
+| not read | cited for its origin; the text was not read | 63 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -631,3 +631,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **GRIEWANK-WALTHER-2008**: A. Griewank and A. Walther, *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*, 2nd ed., SIAM, 2008. Derivatives of the solution of an equation from the derivatives of the equation. <https://doi.org/10.1137/1.9780898717761> [not read]
 - **OWEN-PRIEUR-2017**: A. B. Owen and C. Prieur, On Shapley Value for Measuring Importance of Dependent Inputs, SIAM/ASA J. Uncertainty Quantification 5(1), 986-1002, 2017. <https://doi.org/10.1137/16M1097717> [not read]
 - **IOOSS-PRIEUR-2019**: B. Iooss and C. Prieur, Shapley effects for sensitivity analysis with correlated inputs, Int. J. Uncertainty Quantification 9(5), 493-514, 2019. <https://arxiv.org/abs/1707.01334> [not read]
+- **ARB-JOHANSSON-2017**: F. Johansson, *Arb: Efficient Arbitrary-Precision Midpoint-Radius Interval Arithmetic*, IEEE Transactions on Computers 66(8), 1281-1292, 2017. The library behind `python-flint`. <https://doi.org/10.1109/TC.2017.2690633> [not read]
+- **JOHNSON-TUCKER-2009**: T. Johnson and W. Tucker, *Enclosing all zeros of an analytic function - A rigorous approach*, Journal of Computational and Applied Mathematics 228, 418-423, 2009. The argument principle with enclosures of the integral on a rectangle. <https://doi.org/10.1016/j.cam.2008.10.014> [read]

@@ -11,13 +11,33 @@ result say what it is, what it rests on and how large its known errors are.
 |---|---|---|---|
 | First tangential mode of the BKD with layered gas, LP1 / LP4 / 77.6 bar | 10798 / 10517 / 10687 Hz | 10861 / 10555 / 10735 Hz | The burned gas started from the propellants in the tank, the unburned fuel from its state at the injector. Both now start from the injector. |
 | The same, natural gas, test C / test A | 5155 / 5497 Hz | 5228 / 5552 Hz | the same |
-| Decay rate of the first tangential mode at LP1 | 1816 1/s | 1830 1/s | the same |
+| Decay rate of the first tangential mode at LP1 | 1816 1/s | 1990 1/s | the same, and an error in the balance of two gases that differ in `rho c^2` (below) |
+| Growth rates with absorbers in a flow | – | up to 2 % different in the default chamber, up to a third of the damping in random ones | The flow over the slot was taken at its centre only and left out of its near field (below). |
 | Exit Mach number of a nozzle contour on the axis | one value | `exit_samples` at 10, 50 and 90 % of the radius and `mean_exit_mach`, each with its grid error | The value of the innermost cell did not converge where an internal shock meets the axis. `exit_mach_axis` stays for one release and is listed in `deprecated_fields`. |
 | Stations of the finite-rate nozzle | wherever the integrator stopped | 41 fixed area ratios | The positions moved by up to 7e-4 between Python versions. |
 
 The first change moves all five frequencies away from the measured values. It is a correction, not
-an improvement of the fit. `propellant_enthalpy="storage"` returns the old numbers, and requests
+an improvement of the fit. `propellant_enthalpy="storage"` returns to the old starting point, and requests
 with uniform gas use it by default.
+
+**Two errors of the chamber acoustics, found by a second program.** The folder [`verification/euler_modes`](../verification/euler_modes/REPORT.md) solves the complete linearised
+Euler equations from the injector face to the throat, with no code of the library. In layered gas one term of the balance at a combustion plane was wrong, and at an absorber slot
+the flow over the slot was not averaged. Growth rates were off by up to 17 % and 31 % of the damping, frequencies hardly at all. After the correction both programs find the same number of
+modes in 50 random chambers, and the energy budget closes to rounding with absorbers too. What still differs is stated: gas that is more than seven times as dense as the
+burned gas, and terms with the squared Mach number.
+
+**Lists of modes that are proven.** `certify_modes` shows in ball arithmetic that a window holds exactly the listed modes, and encloses each one in a disc. It needs the optional
+package `python-flint` (extra `certificates`). [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
+
+**One chain for the workbench and Python.** What **Carry on with** hands from one calculator to the next is declared once, in `api/chain.py`. The browser evaluates a copy, and `run_chain` runs an engine
+from a thrust to its limit cycle in one call. Units are checked, unknown values are asked for by name, and assumptions that do not fit together are reported. On 51 recorded inputs
+the old and the new hand-over fill the same fields. One case is corrected: a passage for kerosene kept the oxygen of the engine before it.
+[DESIGN_CHAIN.md](DESIGN_CHAIN.md#the-same-chain-from-python)
+
+**Repeat a result.** `python -m scripts.replay` takes the record of an earlier answer, finds the commit with the same source files, and calculates again. [RESULT_RECORDS.md](RESULT_RECORDS.md#repeating-a-calculation)
+
+**Tests that say what they prove.** <!-- evidence:claim-count -->36<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
+it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
 
 **Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
 error. A complete search now takes over where the secant method fails.

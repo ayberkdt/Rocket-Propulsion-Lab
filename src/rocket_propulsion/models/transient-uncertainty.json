@@ -126,6 +126,11 @@
    "meaning": "Initial upper bound on the expelled-mass step, kg"
   },
   {
+   "name": "maximum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper end of the range of the pressure law; empty: the reference pressure"
+  },
+  {
    "name": "method",
    "unit": "1",
    "meaning": "Method"

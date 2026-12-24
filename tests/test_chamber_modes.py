@@ -17,8 +17,10 @@ import math
 import unittest
 from dataclasses import replace
 from itertools import pairwise
+from unittest.mock import patch
 
 import numpy as np
+import pytest
 import scipy.sparse
 import scipy.sparse.linalg
 
@@ -82,6 +84,8 @@ def with_admittance(chamber: AcousticChamber, mach: float, admittance: complex) 
 
 
 class RigidChamber(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#closed_cylinder",
+                           oracle={"kind": "exact_solution", "revision": "zeros of the derivatives of Bessel functions"})
     def test_every_mode_of_the_closed_cylinder(self) -> None:
         """Frequencies are exact, none is missing and none is invented."""
         chamber = engine(nozzle=None, combustion=())
@@ -123,6 +127,8 @@ class RigidChamber(unittest.TestCase):
 
 
 class ClosedForm(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#constant_admittance",
+                           oracle={"kind": "exact_solution", "revision": "two plane waves"})
     def test_longitudinal_modes_with_constant_admittance(self) -> None:
         """Two waves, face combustion: ``s = (c/L) (ln(f_1 e_2/(f_2 e_1)) + 2 pi i j)/(l_1 - l_2)``."""
         for mach, y, response in ((0.1, 0.02 + 0j, 0.9 + 0.3j), (0.25, 0.1 - 0.2j, 1.4 + 0j),
@@ -167,6 +173,8 @@ class ClosedForm(unittest.TestCase):
         expected = 0.5 * C / L * mach * (GAMMA * response.real - 0.5 * (GAMMA - 1.0) - 2.0)
         self.assertAlmostEqual(mode.growth_rate_s / expected, 1.0, delta=2e-3)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points",
+                           oracle={"kind": "exact_solution", "revision": "Crocco's limit for a vanishing Mach number"})
     def test_crocco_minimum_interaction_index(self) -> None:
         """``n_min -> (gamma + 1)/(4 gamma)`` at ``omega tau = pi`` for 1L with a short nozzle, ``M -> 0``."""
         mach = 0.0125
@@ -244,6 +252,8 @@ class DistributedCombustion(unittest.TestCase):
         face = None if coupled is None else (lambda s, z: coupled.at_stations(s, (z,))[0])
         return s, spectral_euler(T1 if eigenvalue_order else 0.0, mach, admittance, response, s, face_response=face)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "Chebyshev collocation of the linearised Euler equations", "shared_dependencies": []})
     def test_planes_approach_the_euler_equations(self) -> None:
         """The error of the potential between the planes is of second order in the Mach number."""
         for order, longitudinal, admittance, response in (
@@ -256,6 +266,8 @@ class DistributedCombustion(unittest.TestCase):
             with self.subTest(order=order, longitudinal=longitudinal):
                 self.assertLess(errors[1], 0.35 * errors[0])
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#linear_euler_uniform_gas", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "Chebyshev collocation of the linearised Euler equations", "shared_dependencies": []})
     def test_injection_follows_the_pressure_at_the_face(self) -> None:
         """Spread combustion driven from the face, with and without travel to the flame, against Euler."""
         for order, longitudinal, admittance in ((0, 1, 0.2 + 0j), (1, 0, 0.2 + 0.5j), (1, 1, 0.3 + 0j)):
@@ -331,6 +343,8 @@ def slotted_cavity(order: int, position: float, width: float, wall: object, gues
 
 
 class Absorbers(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "finite volumes in (r, z)", "shared_dependencies": []})
     def test_slot_against_finite_volumes(self) -> None:
         rigid = T1 * C / (2.0 * math.pi * R)
         absorber, count, width = tuned_resonator(rigid), 24, 0.010
@@ -449,6 +463,8 @@ class Passivity(unittest.TestCase):
                             # The absorbers add at most one mode to those of the chamber.
                             self.assertLessEqual(len(modes), len(plain) + 1)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#passive_chamber",
+                           oracle={"kind": "hand_derivation", "revision": "energy leaves such a chamber and none enters"})
     def test_no_mode_grows_in_a_bare_chamber(self) -> None:
         for mach_contraction in (1.6, 8.0):
             for planes in (FACE, (CombustionPlane(0.05, 0.5), CombustionPlane(0.2, 0.5))):
@@ -461,6 +477,8 @@ class Passivity(unittest.TestCase):
 
 
 class EnergyBudget(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget",
+                           oracle={"kind": "hand_derivation", "revision": "balance of Cantrell and Hart"})
     def test_budget_closes(self) -> None:
         """The mode shape's energy fluxes reproduce the growth rate found from the frequency equation."""
         spread = (CombustionPlane(0.0, 0.4), CombustionPlane(0.05, 0.35), CombustionPlane(0.12, 0.25))
@@ -483,6 +501,8 @@ class EnergyBudget(unittest.TestCase):
                         if response is None:
                             self.assertEqual(b.combustion_response, 0.0)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#energy_budget",
+                           oracle={"kind": "hand_derivation", "revision": "balance of Cantrell and Hart with a slot"})
     def test_budget_with_absorbers(self) -> None:
         ring = AbsorberRing(tuned_resonator(3520.0, 0.003, 1.5), 24, 0.005, 0.010)
         spread = (CombustionPlane(0.012, 0.4), CombustionPlane(0.05, 0.35), CombustionPlane(0.12, 0.25))
@@ -495,11 +515,69 @@ class EnergyBudget(unittest.TestCase):
                     with self.subTest(amplitude=amplitude, mode=mode.name, driven=response is not None):
                         b = mode.budget
                         size = max(abs(b.combustion_response), abs(b.gas_generation), abs(b.absorbers))
-                        self.assertLess(abs(b.closure), 0.01 * size)
+                        self.assertLess(abs(b.closure), 1e-9 * size)
                         self.assertLess(b.absorbers, 0.0)
 
 
+class SlotInAFlow(unittest.TestCase):
+    """An absorber slot feels the mean pressure over its width, ``-rho (s phi + U phi')``."""
+
+    s, kappa, width = -300.0 + 21000.0j, 53.0, 0.024
+
+    def setUp(self) -> None:
+        self.gas = solver._Gas(density=5.0, speed=1200.0, velocity=240.0, mach=0.2)
+        wave, mach = self.s / 1200.0, 0.2
+        beta = 1.0 - mach * mach
+        root, drift = cmath.sqrt(wave * wave + beta * self.kappa ** 2) / beta, wave * mach / beta
+        self.rates, self.drift = (drift + root, drift - root), drift
+        self.parts = ((0.6 - 0.1j, 0.5 + 0.2j), (0.05j, 1.0 + 0j))  # amplitudes of the two waves on either side
+        left, right = ((a + b, a * self.rates[0] + b * self.rates[1]) for a, b in self.parts)
+        self.span = solver._Span(left, right, self.gas, self.s, self.kappa, self.width)
+
+    def wave(self, side: int, z: float) -> tuple[complex, complex]:
+        waves = [a * cmath.exp(rate * z) for a, rate in zip(self.parts[side], self.rates)]
+        return sum(waves), sum(rate * wave for rate, wave in zip(self.rates, waves))
+
+    def test_means_of_one_solution(self) -> None:
+        for side in (0, 1):
+            points = [((k + 0.5) / 400 - 0.5) * self.width for k in range(400)]
+            answer = sum(self.s * phi + 240.0 * slope for phi, slope in (self.wave(side, z) for z in points)) / 400
+            self.assertLess(abs(self.span.mean(side, self.s, 240.0) / answer - 1.0), 1e-5)
+            source = sum(self.wave(side, z)[0] * cmath.exp(-2.0 * self.drift * z) for z in points) / 400
+            self.assertLess(abs(self.span.source(side) / source - 1.0), 1e-5)
+
+    def test_mean_for_a_source_in_the_same_slot(self) -> None:
+        """Quadrature of Green's function; the source stands where the Wronskian has grown by ``exp(2 drift z)``."""
+        count, total = 300, 0j
+        points = [((k + 0.5) / count - 0.5) * self.width for k in range(count)]
+        seen = [[self.s * phi + 240.0 * slope for phi, slope in (self.wave(side, z) for z in points)] for side in (0, 1)]
+        sent = [[self.wave(side, z)[0] * cmath.exp(-2.0 * self.drift * z) for z in points] for side in (0, 1)]
+        for i in range(count):
+            for j in range(count):
+                if i == j:
+                    total += 0.5 * (seen[1][i] * sent[0][j] + seen[0][i] * sent[1][j])
+                else:
+                    total += seen[1][i] * sent[0][j] if i > j else seen[0][i] * sent[1][j]
+        self.assertLess(abs(self.span.double(self.s, 240.0) * count * count / total - 1.0), 1e-4)
+
+    def test_the_closed_near_field_agrees_with_solving_more_orders(self) -> None:
+        """A wide slot at the injector face, where the flow sheds the vorticity of its near field."""
+        ring = AbsorberRing(tuned_resonator(3520.0, 0.006, 1.5), 24, 0.010, 0.020)
+        for injection in ("normal", "irrotational"):
+            chamber = engine(absorbers=(ring,), gas_injection=injection)
+            found = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=5200.0)
+            with patch.object(solver, "_COUPLED_RADIAL_ORDERS", 12):
+                solved = {mode.name: mode for mode in chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=5200.0)}
+            for mode in found:
+                with self.subTest(injection, mode=mode.name):
+                    other = solved[mode.name]
+                    self.assertLess(abs(mode.frequency_hz / other.frequency_hz - 1.0), 1e-4)
+                    self.assertLess(abs(mode.growth_rate_s - other.growth_rate_s), 0.01 * abs(other.growth_rate_s))
+
+
 class NeutralStability(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_neutral_curve#neutral_points",
+                           oracle={"kind": "hand_derivation", "revision": "the point inserted into the dispersion relation"})
     def test_neutral_points_are_neutral(self) -> None:
         """Inserting the ``n`` and ``tau`` of a neutral point gives a mode with ``alpha = 0``."""
         chamber = engine()

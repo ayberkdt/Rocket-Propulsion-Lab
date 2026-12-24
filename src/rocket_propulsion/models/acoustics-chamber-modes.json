@@ -1,6 +1,6 @@
 {
  "id": "acoustics-chamber-modes",
- "revision": 4,
+ "revision": 5,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-40",
@@ -66,7 +66,7 @@
   }
  ],
  "boundary_conditions": [
-  "no axial velocity at the injector face; stated impedance of the absorbers at the slot; nozzle admittance at the end"
+  "absorber slot: one radial velocity over the slot, driven by the mean of -rho (s phi + U dphi/dz) there"
  ],
  "initial_conditions": [],
  "constitutive_relations": [
@@ -196,12 +196,12 @@
   {
    "name": "absorber_end_correction_m",
    "unit": "m",
-   "meaning": "absorber end correction"
+   "meaning": "Length added to the orifice of an absorber for the gas that moves with it outside"
   },
   {
    "name": "absorber_loss_coefficient",
    "unit": "1",
-   "meaning": "absorber loss coefficient"
+   "meaning": "Velocity heads lost in the orifice of an absorber"
   },
   {
    "name": "absorber_orifice_length_m",
@@ -216,7 +216,7 @@
   {
    "name": "absorber_prandtl_number",
    "unit": "1",
-   "meaning": "absorber prandtl number"
+   "meaning": "Prandtl number of the gas in the absorbers"
   },
   {
    "name": "absorber_slot_width_m",
@@ -226,7 +226,7 @@
   {
    "name": "absorber_sound_speed_m_s",
    "unit": "m/s",
-   "meaning": "absorber sound speed"
+   "meaning": "Sound speed of the gas in the absorbers"
   },
   {
    "name": "absorber_tuning_frequency_hz",
@@ -241,7 +241,7 @@
   {
    "name": "absorber_viscosity_pa_s",
    "unit": "Pa*s",
-   "meaning": "absorber viscosity"
+   "meaning": "Viscosity of the gas in the absorbers"
   },
   {
    "name": "chamber_length_m",
@@ -271,7 +271,7 @@
   {
    "name": "combustion_planes",
    "unit": "1",
-   "meaning": "combustion planes"
+   "meaning": "Number of planes that stand for a spread flame"
   },
   {
    "name": "contraction_ratio",
@@ -294,6 +294,11 @@
    "meaning": "Adds the derivatives of one mode with respect to the numerical inputs"
   },
   {
+   "name": "element_count",
+   "unit": "1",
+   "meaning": "Number of liquid passages (response \"injection\")"
+  },
+  {
    "name": "entrance_curvature_ratio",
    "unit": "1",
    "meaning": "Radius of curvature of the arc at the chamber end over r_t; 0 for a sharp corner"
@@ -302,6 +307,11 @@
    "name": "flame_temperature",
    "unit": "1",
    "meaning": "Temperature of new combustion gas"
+  },
+  {
+   "name": "flow_interaction_index",
+   "unit": "1",
+   "meaning": "Relative change of the heat release per relative change of the post flow"
   },
   {
    "name": "fuel_density_kg_m3",
@@ -329,9 +339,34 @@
    "meaning": "Gas"
   },
   {
+   "name": "gas_table",
+   "unit": "1",
+   "meaning": "Rows of position (m), burned fraction, density, sound speed and velocity (gas profile \"table\")"
+  },
+  {
    "name": "generalized_length_m",
    "unit": "m",
    "meaning": "Generalized length Lgen"
+  },
+  {
+   "name": "heat_storage_ratio",
+   "unit": "1",
+   "meaning": "Heat that warms a drop over the heat that evaporates it"
+  },
+  {
+   "name": "injection_axial_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity of the propellant from the face to where it burns; empty: one lag for all planes"
+  },
+  {
+   "name": "injection_time_lag_s",
+   "unit": "s",
+   "meaning": "Time from the injection to the combustion"
+  },
+  {
+   "name": "interaction_index",
+   "unit": "1",
+   "meaning": "Interaction index n (response \"time_lag\")"
   },
   {
    "name": "mass_flow_kg_s",
@@ -341,7 +376,7 @@
   {
    "name": "maximum_frequency_hz",
    "unit": "Hz",
-   "meaning": "Maximum frequency available to close the contour"
+   "meaning": "Highest frequency of the search; empty: 1.3 times the highest first transverse mode"
   },
   {
    "name": "maximum_tangential_order",
@@ -374,6 +409,76 @@
    "meaning": "Oxidizer temperature"
   },
   {
+   "name": "passage_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density of the liquid in the passages"
+  },
+  {
+   "name": "passage_diameter_m",
+   "unit": "m",
+   "meaning": "Diameter of a liquid passage"
+  },
+  {
+   "name": "passage_drop_fraction",
+   "unit": "1",
+   "meaning": "Pressure drop at the inlet of a passage over the chamber pressure"
+  },
+  {
+   "name": "passage_end_correction_m",
+   "unit": "m",
+   "meaning": "Length added to a liquid passage at its exit"
+  },
+  {
+   "name": "passage_exit_drop_fraction",
+   "unit": "1",
+   "meaning": "Pressure drop at the exit of a passage over the chamber pressure"
+  },
+  {
+   "name": "passage_flow_share",
+   "unit": "1",
+   "meaning": "Share of the propellant flow that runs through the passages"
+  },
+  {
+   "name": "passage_length_m",
+   "unit": "m",
+   "meaning": "Length of a liquid passage"
+  },
+  {
+   "name": "passage_sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed of the liquid in the passages"
+  },
+  {
+   "name": "post_count",
+   "unit": "1",
+   "meaning": "Number of gas posts (response \"gas_post\")"
+  },
+  {
+   "name": "post_diameter_m",
+   "unit": "m",
+   "meaning": "Bore of a gas post"
+  },
+  {
+   "name": "post_inlet",
+   "unit": "1",
+   "meaning": "Upper end of a gas post: choked or plenum"
+  },
+  {
+   "name": "post_inlet_loss",
+   "unit": "1",
+   "meaning": "Velocity heads lost at a plenum inlet"
+  },
+  {
+   "name": "post_length_m",
+   "unit": "m",
+   "meaning": "Length of a gas post"
+  },
+  {
+   "name": "post_propellant",
+   "unit": "1",
+   "meaning": "Propellant that enters through the gas posts: oxidizer or fuel"
+  },
+  {
    "name": "propellant_enthalpy",
    "unit": "1",
    "meaning": "Enthalpy the burned gas starts with"
@@ -389,9 +494,29 @@
    "meaning": "Burning-rate response"
   },
   {
+   "name": "response_pressure",
+   "unit": "1",
+   "meaning": "Where the pressure of the flame table was taken: flame or face"
+  },
+  {
+   "name": "response_table",
+   "unit": "1",
+   "meaning": "Rows of frequency (Hz), gain and phase (deg) of a measured flame"
+  },
+  {
+   "name": "sensitive_time_lag_s",
+   "unit": "s",
+   "meaning": "Sensitive time lag (response \"time_lag\")"
+  },
+  {
    "name": "sound_speed_factor",
    "unit": "1",
    "meaning": "Effective / equilibrium sound speed"
+  },
+  {
+   "name": "table_accepted_error",
+   "unit": "1",
+   "meaning": "Accepted error of the function fitted to the flame table, over its largest gain"
   },
   {
    "name": "table_common_delay_error_s",
@@ -417,6 +542,16 @@
    "name": "throat_curvature_ratio",
    "unit": "1",
    "meaning": "Upstream wall radius of curvature at the throat over r_t"
+  },
+  {
+   "name": "vapor_pressure_ratio",
+   "unit": "1",
+   "meaning": "Vapour pressure at the surface of a drop over the chamber pressure"
+  },
+  {
+   "name": "vaporization_half_life_s",
+   "unit": "s",
+   "meaning": "Time in which half of the spray evaporates (response \"vaporization\")"
   }
  ],
  "outputs": [
@@ -581,6 +716,27 @@
    "statement": "derivatives with respect to twelve inputs of random chambers equal differences of complete solutions within 1e-6",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_sensitivity.py"
+  },
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "50 random chambers with layered gas, absorbers and answering flames against a separate program for the complete linearised Euler equations: the same number of modes; at Mach numbers of 0.03 to 0.06 frequencies within 0.08 % and growth rates within 1.3 % of the damping of the mode, one chamber excepted",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/euler_modes/REPORT.md"
+  },
+  {
+   "output": "growth_rate_s",
+   "kind": "independent_code",
+   "statement": "the exception: with unburned gas 7.6 times as dense as the burned gas the growth rate of a mode is 14 % off at a Mach number of 0.16 and 3 % at 0.04",
+   "outcome": "outside_declared_limit",
+   "artifact": "verification/euler_modes/REPORT.md"
+  },
+  {
+   "output": "modes",
+   "kind": "independent_code",
+   "statement": "lists of 196 of 200 random chambers with layered gas and of five firings proven complete in ball arithmetic; none contradicted, four undecided",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/certified_modes.json"
   }
  ],
  "references": [
@@ -675,6 +831,11 @@
    "revision": 4,
    "release": "0.11.0",
    "change": "burned and unburned gas start from one enthalpy"
+  },
+  {
+   "revision": 5,
+   "release": "0.11.0",
+   "change": "Two errors found by an independent solver of the linearised Euler equations: in layered gas the volume source at a combustion plane held the change of compressibility once too often (growth rates up to 17 % of the damping off where the gases differ in rho c^2), and at an absorber slot in a flow the part U dphi/dz of the pressure was not averaged over the slot and missing in its near field (up to 31 %)."
   }
  ]
 }

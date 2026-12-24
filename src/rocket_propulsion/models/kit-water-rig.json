@@ -84,6 +84,11 @@
    "meaning": "Ambient temperature"
   },
   {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Circumferential mixing coefficient β"
+  },
+  {
    "name": "angular_mixing_model",
    "unit": "1",
    "meaning": "Circumferential heat convection"
@@ -102,6 +107,11 @@
    "name": "heater_flux_w_m2",
    "unit": "W/m^2",
    "meaning": "Effective sector flux"
+  },
+  {
+   "name": "heater_input_gain",
+   "unit": "1",
+   "meaning": "Predetermined power multiplier"
   },
   {
    "name": "heater_layout",
@@ -129,6 +139,11 @@
    "meaning": "Nickel roughness"
   },
   {
+   "name": "outlet_calorimetry_temperature_k",
+   "unit": "K",
+   "meaning": "Measured nickel exit temperature"
+  },
+  {
    "name": "pressure_friction_model",
    "unit": "1",
    "meaning": "Friction correlation"
@@ -139,19 +154,9 @@
    "meaning": "unheated ambient heat transfer coefficients"
   },
   {
-   "name": "angular_fluid_mixing_ratio",
-   "unit": "1",
-   "meaning": "Circumferential mixing coefficient β"
-  },
-  {
-   "name": "outlet_calorimetry_temperature_k",
-   "unit": "K",
-   "meaning": "Measured nickel exit temperature"
-  },
-  {
-   "name": "heater_input_gain",
-   "unit": "1",
-   "meaning": "Predetermined power multiplier"
+   "name": "wall_conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Conductivity of the tube wall; empty: that of its material"
   }
  ],
  "outputs": [
@@ -315,6 +320,13 @@
    "statement": "unheated wall colder than the water in 72 of 84 cases, contrary to the measurement",
    "outcome": "outside_declared_limit",
    "artifact": "verification/kit_water_angular_film/summary.md"
+  },
+  {
+   "output": "wall_temperature",
+   "kind": "exact_solution",
+   "statement": "uniform annulus against its exact radial resistance; contact gaps keep the power of each sector",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_rig.py"
   }
  ],
  "references": [

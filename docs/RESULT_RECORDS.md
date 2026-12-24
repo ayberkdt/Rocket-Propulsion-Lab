@@ -51,6 +51,26 @@ spaces, the shortest text for each number. `7000000` and `7e6` are the same numb
 another language can check a key with any implementation of that standard. Source files are read with
 line ends counted as one character, so a checkout on Windows has the same digest.
 
+## Repeating a calculation
+
+```
+python -m scripts.replay answer.json
+```
+
+takes an answer, a record alone or a workspace. If the source files behind the model are still those of the record, the script
+calculates here. Otherwise it looks for the commit of the repository that has them and calculates with the library of that commit
+in a temporary worktree. It needs a clone with its history.
+
+| Outcome | Meaning |
+|---|---|
+| `bitwise` | the same key and the same bits |
+| `rounding` | the same key; the numbers differ by at most 1e-12, as between machines or Python versions |
+| `different` | the same key and other numbers; `largest_difference` says by how much |
+| `digest_differs` | the same key and another digest; the file holds no numbers to compare |
+| `other_calculation` | the inputs or data sets are not those of the key |
+| `changed_record` | the key does not belong to the content of the record |
+| `no_source` | no commit has the source files; the result came from a changed copy of the library |
+
 ## Workspaces
 
 A workspace file (schema version 3) keeps the record of every case. When a file is opened, `case_states` tells for each

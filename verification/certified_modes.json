@@ -1,0 +1,2036 @@
+{
+ "seed": 20261225,
+ "firings": [
+  {
+   "firing": "LP1",
+   "outcome": "proven",
+   "modes": 2,
+   "pieces": 32,
+   "radius": 4.1943039999999994e-10,
+   "nozzle_margin": 6.248523383369719e-07,
+   "seconds": 1.71
+  },
+  {
+   "firing": "LP4",
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 37,
+   "radius": 4.1943039999999994e-10,
+   "nozzle_margin": 5.762122182004309e-07,
+   "seconds": 2.8
+  },
+  {
+   "firing": "77.6 bar",
+   "outcome": "proven",
+   "modes": 2,
+   "pieces": 32,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 3.3750802841017834e-08,
+   "seconds": 2.08
+  },
+  {
+   "firing": "C",
+   "outcome": "proven",
+   "modes": 10,
+   "pieces": 505,
+   "radius": 6.871947673600001e-06,
+   "nozzle_margin": 8.004478988964625e-08,
+   "seconds": 23.51
+  },
+  {
+   "firing": "A",
+   "outcome": "proven",
+   "modes": 10,
+   "pieces": 488,
+   "radius": 6.8719476736e-06,
+   "nozzle_margin": 3.312482682632894e-08,
+   "seconds": 19.38
+  }
+ ],
+ "chambers": [
+  {
+   "number": 0,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 183,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 1.4602505682752723e-05,
+   "seconds": 12.23
+  },
+  {
+   "number": 1,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 216,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 9.475502343834773e-07,
+   "seconds": 12.6
+  },
+  {
+   "number": 2,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 258,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 5.589429539369824e-08,
+   "seconds": 13.0
+  },
+  {
+   "number": 3,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 191,
+   "radius": 2.6843545600000003e-08,
+   "nozzle_margin": 3.506706513322898e-08,
+   "seconds": 11.86
+  },
+  {
+   "number": 4,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 168,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.246032520992169e-06,
+   "seconds": 10.5
+  },
+  {
+   "number": 5,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 219,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 1.1037850507540963e-07,
+   "seconds": 13.52
+  },
+  {
+   "number": 6,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 209,
+   "radius": 2.0971520000000005e-10,
+   "nozzle_margin": 1.7084542443632302e-07,
+   "seconds": 10.55
+  },
+  {
+   "number": 7,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 8,
+   "pieces": 787,
+   "radius": 5.3687091200000005e-08,
+   "nozzle_margin": 7.048235133866892e-08,
+   "seconds": 42.23
+  },
+  {
+   "number": 8,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 122,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 9.831687156460658e-08,
+   "seconds": 7.11
+  },
+  {
+   "number": 9,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 337,
+   "radius": 2.1474836480000002e-07,
+   "nozzle_margin": 2.170076489956707e-08,
+   "seconds": 16.21
+  },
+  {
+   "number": 10,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 263,
+   "radius": 2.6843545600000003e-08,
+   "nozzle_margin": 3.1487058872748816e-08,
+   "seconds": 14.08
+  },
+  {
+   "number": 11,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 260,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 1.445923236253682e-07,
+   "seconds": 12.98
+  },
+  {
+   "number": 12,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 7,
+   "pieces": 538,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 2.4585719036052305e-08,
+   "seconds": 23.57
+  },
+  {
+   "number": 13,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 282,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.718349369726408e-07,
+   "seconds": 14.37
+  },
+  {
+   "number": 14,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 168,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 7.586285634938636e-07,
+   "seconds": 9.76
+  },
+  {
+   "number": 15,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 507,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.9106254068426394e-07,
+   "seconds": 26.45
+  },
+  {
+   "number": 16,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 262,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 1.8309165212730123e-07,
+   "seconds": 13.06
+  },
+  {
+   "number": 17,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 304,
+   "radius": 1.34217728e-08,
+   "nozzle_margin": 6.845201148319956e-08,
+   "seconds": 17.05
+  },
+  {
+   "number": 18,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 321,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 7.604613987588237e-07,
+   "seconds": 15.9
+  },
+  {
+   "number": 19,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 120,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 4.1462408163697277e-07,
+   "seconds": 5.5
+  },
+  {
+   "number": 20,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 297,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 3.315396094025477e-08,
+   "seconds": 17.87
+  },
+  {
+   "number": 21,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 560,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 1.0524446333968251e-07,
+   "seconds": 27.03
+  },
+  {
+   "number": 22,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 231,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 5.510326209607666e-07,
+   "seconds": 13.32
+  },
+  {
+   "number": 23,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 191,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 7.996312953059457e-07,
+   "seconds": 12.44
+  },
+  {
+   "number": 24,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 275,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 5.247840319020869e-08,
+   "seconds": 12.48
+  },
+  {
+   "number": 25,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 232,
+   "radius": 8.388608000000002e-10,
+   "nozzle_margin": 1.412616938446511e-08,
+   "seconds": 12.45
+  },
+  {
+   "number": 26,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 333,
+   "radius": 1.3421772800000001e-08,
+   "nozzle_margin": 1.3549750371536509e-08,
+   "seconds": 17.56
+  },
+  {
+   "number": 27,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 236,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 5.645463010028281e-07,
+   "seconds": 15.43
+  },
+  {
+   "number": 28,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 168,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 4.561550018026398e-06,
+   "seconds": 12.06
+  },
+  {
+   "number": 29,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 571,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 1.9122445114727024e-07,
+   "seconds": 34.25
+  },
+  {
+   "number": 30,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 160,
+   "radius": 8.388608000000002e-10,
+   "nozzle_margin": 7.2515102248704566e-06,
+   "seconds": 10.56
+  },
+  {
+   "number": 31,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 163,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 9.427523253113112e-08,
+   "seconds": 9.67
+  },
+  {
+   "number": 32,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 239,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 7.084584492159854e-07,
+   "seconds": 15.49
+  },
+  {
+   "number": 33,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 287,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 1.0063859222151383e-07,
+   "seconds": 21.97
+  },
+  {
+   "number": 34,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 183,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 2.0657554085042855e-06,
+   "seconds": 12.38
+  },
+  {
+   "number": 35,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 202,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 1.8523978449064023e-07,
+   "seconds": 11.71
+  },
+  {
+   "number": 36,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 186,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 2.5609962336512597e-07,
+   "seconds": 12.59
+  },
+  {
+   "number": 37,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 590,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 5.831878869685806e-09,
+   "seconds": 30.41
+  },
+  {
+   "number": 38,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 558,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 6.589908375752403e-08,
+   "seconds": 28.4
+  },
+  {
+   "number": 39,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 110,
+   "radius": 2.6843545600000003e-08,
+   "nozzle_margin": 2.610698085887507e-08,
+   "seconds": 7.25
+  },
+  {
+   "number": 40,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 391,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 1.3392499168501656e-07,
+   "seconds": 20.18
+  },
+  {
+   "number": 41,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 92,
+   "radius": 5.2428800000000005e-11,
+   "nozzle_margin": 9.529801839007801e-07,
+   "seconds": 6.53
+  },
+  {
+   "number": 42,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 203,
+   "radius": 4.194304000000001e-10,
+   "nozzle_margin": 2.798201123110089e-07,
+   "seconds": 15.77
+  },
+  {
+   "number": 43,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 214,
+   "radius": 1.048576e-10,
+   "nozzle_margin": 5.978832325275911e-07,
+   "seconds": 15.72
+  },
+  {
+   "number": 44,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 171,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 1.1865152322324308e-07,
+   "seconds": 10.31
+  },
+  {
+   "number": 45,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 439,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.36064374219313e-06,
+   "seconds": 23.92
+  },
+  {
+   "number": 46,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 352,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 4.165770680987536e-08,
+   "seconds": 19.9
+  },
+  {
+   "number": 47,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 258,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 6.810178874885156e-07,
+   "seconds": 13.9
+  },
+  {
+   "number": 48,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 400,
+   "radius": 8.589934592000001e-07,
+   "nozzle_margin": 2.3275182588007668e-08,
+   "seconds": 22.48
+  },
+  {
+   "number": 49,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 58,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 0.0001528076949671499,
+   "seconds": 3.1
+  },
+  {
+   "number": 50,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 194,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 6.9284283375203275e-06,
+   "seconds": 10.15
+  },
+  {
+   "number": 51,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 7,
+   "pieces": 686,
+   "radius": 1.34217728e-08,
+   "nozzle_margin": 2.546171898193443e-08,
+   "seconds": 34.91
+  },
+  {
+   "number": 52,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 391,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 4.334395547128369e-08,
+   "seconds": 16.9
+  },
+  {
+   "number": 53,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 95,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 7.283317646077109e-06,
+   "seconds": 5.2
+  },
+  {
+   "number": 54,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 224,
+   "radius": 2.6843545600000003e-08,
+   "nozzle_margin": 6.470195481137201e-08,
+   "seconds": 11.99
+  },
+  {
+   "number": 55,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 79,
+   "radius": 5.2428800000000005e-11,
+   "nozzle_margin": 2.2179833843579947e-06,
+   "seconds": 7.33
+  },
+  {
+   "number": 56,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 312,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 2.59866960680053e-08,
+   "seconds": 13.86
+  },
+  {
+   "number": 57,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 82,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 1.5443059839235735e-07,
+   "seconds": 6.71
+  },
+  {
+   "number": 58,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 171,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 2.037356955328731e-06,
+   "seconds": 12.49
+  },
+  {
+   "number": 59,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 124,
+   "radius": 1.073741824e-07,
+   "nozzle_margin": 5.828110007962182e-08,
+   "seconds": 7.72
+  },
+  {
+   "number": 60,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 170,
+   "radius": 8.589934592000002e-07,
+   "nozzle_margin": 5.248129220753542e-08,
+   "seconds": 9.64
+  },
+  {
+   "number": 61,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 158,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 4.994166155428684e-05,
+   "seconds": 10.16
+  },
+  {
+   "number": 62,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 421,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 1.367613159475493e-07,
+   "seconds": 18.5
+  },
+  {
+   "number": 63,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 387,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 1.920027817119383e-08,
+   "seconds": 19.46
+  },
+  {
+   "number": 64,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 503,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 7.26924062795042e-08,
+   "seconds": 23.28
+  },
+  {
+   "number": 65,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 7,
+   "pieces": 859,
+   "radius": 1.3421772800000001e-08,
+   "nozzle_margin": 2.1226042617801721e-07,
+   "seconds": 37.69
+  },
+  {
+   "number": 66,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 7,
+   "pieces": 418,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 5.410592240975897e-07,
+   "seconds": 22.72
+  },
+  {
+   "number": 67,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 213,
+   "radius": 2.68435456e-08,
+   "nozzle_margin": 8.179900745071552e-08,
+   "seconds": 13.65
+  },
+  {
+   "number": 68,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 264,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 5.08637980332515e-07,
+   "seconds": 14.69
+  },
+  {
+   "number": 69,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 209,
+   "radius": 8.388607999999999e-10,
+   "nozzle_margin": 3.700683384624067e-06,
+   "seconds": 9.97
+  },
+  {
+   "number": 70,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 176,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 6.158971897235228e-07,
+   "seconds": 8.71
+  },
+  {
+   "number": 71,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 281,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 3.249612715606679e-08,
+   "seconds": 13.02
+  },
+  {
+   "number": 72,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 686,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 4.640731566534361e-10,
+   "seconds": 26.6
+  },
+  {
+   "number": 73,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 7,
+   "pieces": 294,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 2.2935382552785384e-07,
+   "seconds": 20.13
+  },
+  {
+   "number": 74,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 102,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 3.799679145847159e-07,
+   "seconds": 7.8
+  },
+  {
+   "number": 75,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 193,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 6.1190682190107e-06,
+   "seconds": 15.86
+  },
+  {
+   "number": 76,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 250,
+   "radius": 1.6777215999999998e-09,
+   "nozzle_margin": 1.1117451129152117e-07,
+   "seconds": 13.26
+  },
+  {
+   "number": 77,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 274,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 1.295369612961466e-06,
+   "seconds": 14.77
+  },
+  {
+   "number": 78,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 167,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 4.264294059832453e-07,
+   "seconds": 9.54
+  },
+  {
+   "number": 79,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 290,
+   "radius": 8.388608000000002e-10,
+   "nozzle_margin": 4.193369911442993e-07,
+   "seconds": 18.43
+  },
+  {
+   "number": 80,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 284,
+   "radius": 1.0737418240000001e-07,
+   "nozzle_margin": 3.2666175462957956e-08,
+   "seconds": 17.31
+  },
+  {
+   "number": 81,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 334,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 1.5423123311107768e-07,
+   "seconds": 21.26
+  },
+  {
+   "number": 82,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 83,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 9.096738453167559e-08,
+   "seconds": 6.43
+  },
+  {
+   "number": 83,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 224,
+   "radius": 8.388608000000002e-10,
+   "nozzle_margin": 7.585760152859513e-08,
+   "seconds": 15.9
+  },
+  {
+   "number": 84,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 187,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 2.1804430502547214e-06,
+   "seconds": 14.13
+  },
+  {
+   "number": 85,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 160,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 2.1047613101725063e-05,
+   "seconds": 13.18
+  },
+  {
+   "number": 86,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 690,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 6.980663418268075e-07,
+   "seconds": 35.56
+  },
+  {
+   "number": 87,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 374,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 1.1255740575484148e-07,
+   "seconds": 22.44
+  },
+  {
+   "number": 88,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 227,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 1.9879902140852786e-07,
+   "seconds": 14.89
+  },
+  {
+   "number": 89,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 230,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 1.2139573761486593e-06,
+   "seconds": 14.53
+  },
+  {
+   "number": 90,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 233,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 6.318010765144333e-07,
+   "seconds": 11.03
+  },
+  {
+   "number": 91,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 90,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 1.4828602373909503e-08,
+   "seconds": 4.02
+  },
+  {
+   "number": 92,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 258,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 2.3597123644441164e-07,
+   "seconds": 13.73
+  },
+  {
+   "number": 93,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 187,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.1186542204080485e-06,
+   "seconds": 12.29
+  },
+  {
+   "number": 94,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 177,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 9.037900111186005e-06,
+   "seconds": 9.33
+  },
+  {
+   "number": 95,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 8,
+   "pieces": 863,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 1.5016722636269076e-08,
+   "seconds": 43.12
+  },
+  {
+   "number": 96,
+   "order": 2,
+   "outcome": "undecided",
+   "seconds": 12.43
+  },
+  {
+   "number": 97,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 361,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 1.7227244669908385e-07,
+   "seconds": 17.92
+  },
+  {
+   "number": 98,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 421,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 4.7253922050543996e-07,
+   "seconds": 25.84
+  },
+  {
+   "number": 99,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 953,
+   "radius": 3.4359738368e-06,
+   "nozzle_margin": 1.738844848251478e-08,
+   "seconds": 58.28
+  },
+  {
+   "number": 100,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 266,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 6.938938864579971e-07,
+   "seconds": 13.14
+  },
+  {
+   "number": 101,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 402,
+   "radius": 5.36870912e-08,
+   "nozzle_margin": 5.838434609491803e-09,
+   "seconds": 24.65
+  },
+  {
+   "number": 102,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 208,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 1.2503396184826599e-07,
+   "seconds": 11.46
+  },
+  {
+   "number": 103,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 203,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.5878083743633993e-07,
+   "seconds": 10.08
+  },
+  {
+   "number": 104,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 252,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 2.0439865467763021e-07,
+   "seconds": 13.6
+  },
+  {
+   "number": 105,
+   "order": 1,
+   "outcome": "undecided",
+   "seconds": 8.06
+  },
+  {
+   "number": 106,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 235,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.7521216374550578e-07,
+   "seconds": 12.88
+  },
+  {
+   "number": 107,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 60,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 5.0383902847334595e-05,
+   "seconds": 4.25
+  },
+  {
+   "number": 108,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 207,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 1.1199641261769963e-07,
+   "seconds": 11.54
+  },
+  {
+   "number": 109,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 261,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 4.929925062584093e-07,
+   "seconds": 16.42
+  },
+  {
+   "number": 110,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 171,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 6.486588152220281e-06,
+   "seconds": 10.82
+  },
+  {
+   "number": 111,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 223,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 6.726541176081083e-07,
+   "seconds": 11.59
+  },
+  {
+   "number": 112,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 211,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 1.0987407544081996e-06,
+   "seconds": 12.91
+  },
+  {
+   "number": 113,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 234,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 2.0810742489093843e-07,
+   "seconds": 12.64
+  },
+  {
+   "number": 114,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 110,
+   "radius": 8.388608000000002e-10,
+   "nozzle_margin": 2.384284019081684e-07,
+   "seconds": 8.55
+  },
+  {
+   "number": 115,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 196,
+   "radius": 1.048576e-10,
+   "nozzle_margin": 6.361860977122443e-08,
+   "seconds": 15.46
+  },
+  {
+   "number": 116,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 241,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 3.7334007236810414e-07,
+   "seconds": 12.83
+  },
+  {
+   "number": 117,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 196,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 6.865088361665128e-07,
+   "seconds": 11.75
+  },
+  {
+   "number": 118,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 733,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 5.163103034276777e-09,
+   "seconds": 46.69
+  },
+  {
+   "number": 119,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 502,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 9.448288213209906e-08,
+   "seconds": 33.09
+  },
+  {
+   "number": 120,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 531,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 1.2039685003063062e-07,
+   "seconds": 33.78
+  },
+  {
+   "number": 121,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 490,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 1.5961418735822164e-09,
+   "seconds": 35.94
+  },
+  {
+   "number": 122,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 230,
+   "radius": 1.3421772800000001e-08,
+   "nozzle_margin": 2.4609836586206393e-07,
+   "seconds": 9.83
+  },
+  {
+   "number": 123,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 289,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 2.069073522387996e-07,
+   "seconds": 16.81
+  },
+  {
+   "number": 124,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 197,
+   "radius": 1.048576e-10,
+   "nozzle_margin": 1.2418750690111616e-06,
+   "seconds": 13.29
+  },
+  {
+   "number": 125,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 247,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 9.142202224368359e-07,
+   "seconds": 19.57
+  },
+  {
+   "number": 126,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 230,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 1.2903366656099002e-07,
+   "seconds": 17.26
+  },
+  {
+   "number": 127,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 256,
+   "radius": 5.3687091200000005e-08,
+   "nozzle_margin": 6.787522984310654e-08,
+   "seconds": 15.94
+  },
+  {
+   "number": 128,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 277,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 6.455785259796145e-09,
+   "seconds": 13.75
+  },
+  {
+   "number": 129,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 429,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 5.164451407541698e-08,
+   "seconds": 24.22
+  },
+  {
+   "number": 130,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 215,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 1.0559772136481093e-06,
+   "seconds": 14.05
+  },
+  {
+   "number": 131,
+   "order": 1,
+   "outcome": "undecided",
+   "seconds": 69.79
+  },
+  {
+   "number": 132,
+   "order": 0,
+   "outcome": "undecided",
+   "seconds": 56.76
+  },
+  {
+   "number": 133,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 197,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 2.7158410867847137e-08,
+   "seconds": 13.46
+  },
+  {
+   "number": 134,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 209,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 3.245769256751863e-07,
+   "seconds": 14.43
+  },
+  {
+   "number": 135,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 372,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 3.2710416472830273e-06,
+   "seconds": 24.75
+  },
+  {
+   "number": 136,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 390,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 1.93641498766597e-09,
+   "seconds": 24.7
+  },
+  {
+   "number": 137,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 167,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 3.5422588062152556e-05,
+   "seconds": 11.07
+  },
+  {
+   "number": 138,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 338,
+   "radius": 1.3421772800000001e-08,
+   "nozzle_margin": 4.717365407656351e-08,
+   "seconds": 18.93
+  },
+  {
+   "number": 139,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 385,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 2.2840120717356715e-07,
+   "seconds": 28.62
+  },
+  {
+   "number": 140,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 211,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 1.9397207236807855e-06,
+   "seconds": 13.2
+  },
+  {
+   "number": 141,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 260,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 3.4437317436447316e-08,
+   "seconds": 16.96
+  },
+  {
+   "number": 142,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 303,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 1.4374291060869557e-06,
+   "seconds": 22.59
+  },
+  {
+   "number": 143,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 260,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 1.4005754585244354e-07,
+   "seconds": 17.32
+  },
+  {
+   "number": 144,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 243,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 3.934814300579482e-06,
+   "seconds": 14.51
+  },
+  {
+   "number": 145,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 218,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 6.072927070993803e-08,
+   "seconds": 14.96
+  },
+  {
+   "number": 146,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 211,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 4.088130850293629e-07,
+   "seconds": 13.17
+  },
+  {
+   "number": 147,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 315,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 3.740151926225957e-08,
+   "seconds": 22.09
+  },
+  {
+   "number": 148,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 956,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.0654212738615997e-07,
+   "seconds": 55.85
+  },
+  {
+   "number": 149,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 180,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 3.4541562408745614e-07,
+   "seconds": 13.63
+  },
+  {
+   "number": 150,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 199,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 2.558409055071148e-07,
+   "seconds": 14.52
+  },
+  {
+   "number": 151,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 238,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 2.077221368263469e-08,
+   "seconds": 14.71
+  },
+  {
+   "number": 152,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 482,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 2.7724135710531994e-08,
+   "seconds": 30.55
+  },
+  {
+   "number": 153,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 249,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 4.9385065638298426e-08,
+   "seconds": 16.64
+  },
+  {
+   "number": 154,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 237,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 4.0557202728587033e-07,
+   "seconds": 12.26
+  },
+  {
+   "number": 155,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 1045,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 1.0076043886849605e-07,
+   "seconds": 54.76
+  },
+  {
+   "number": 156,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 426,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.636922097121082e-07,
+   "seconds": 25.94
+  },
+  {
+   "number": 157,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 122,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 1.4949818939023986e-07,
+   "seconds": 8.01
+  },
+  {
+   "number": 158,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 801,
+   "radius": 3.3554432000000008e-09,
+   "nozzle_margin": 1.2048778646144675e-07,
+   "seconds": 38.55
+  },
+  {
+   "number": 159,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 318,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 3.939628808422697e-07,
+   "seconds": 18.29
+  },
+  {
+   "number": 160,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 194,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 6.831311660275331e-06,
+   "seconds": 9.6
+  },
+  {
+   "number": 161,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 425,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 6.220920680496111e-07,
+   "seconds": 20.64
+  },
+  {
+   "number": 162,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 394,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 4.778001844226429e-07,
+   "seconds": 18.37
+  },
+  {
+   "number": 163,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 427,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 2.195518083992463e-07,
+   "seconds": 22.44
+  },
+  {
+   "number": 164,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 273,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 5.385367389040308e-08,
+   "seconds": 11.98
+  },
+  {
+   "number": 165,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 106,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 4.109969246589537e-07,
+   "seconds": 5.27
+  },
+  {
+   "number": 166,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 186,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 8.089379214842081e-08,
+   "seconds": 8.68
+  },
+  {
+   "number": 167,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 442,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 8.160161305083844e-07,
+   "seconds": 23.41
+  },
+  {
+   "number": 168,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 1056,
+   "radius": 1.7179869184e-06,
+   "nozzle_margin": 1.5823676435966494e-08,
+   "seconds": 50.0
+  },
+  {
+   "number": 169,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 215,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.3671710094424267e-07,
+   "seconds": 10.05
+  },
+  {
+   "number": 170,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 182,
+   "radius": 4.194304000000001e-10,
+   "nozzle_margin": 2.8632471527594327e-05,
+   "seconds": 9.83
+  },
+  {
+   "number": 171,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 200,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 7.556266428355307e-07,
+   "seconds": 13.59
+  },
+  {
+   "number": 172,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 244,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 2.2489585500345995e-07,
+   "seconds": 11.73
+  },
+  {
+   "number": 173,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 211,
+   "radius": 1.0485760000000001e-10,
+   "nozzle_margin": 1.1639300452926734e-08,
+   "seconds": 11.05
+  },
+  {
+   "number": 174,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 252,
+   "radius": 2.6843545600000003e-08,
+   "nozzle_margin": 5.364402327978173e-08,
+   "seconds": 13.36
+  },
+  {
+   "number": 175,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 220,
+   "radius": 4.194304e-10,
+   "nozzle_margin": 1.286246879440798e-07,
+   "seconds": 12.94
+  },
+  {
+   "number": 176,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 249,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 9.49415997576942e-07,
+   "seconds": 12.64
+  },
+  {
+   "number": 177,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 212,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 3.1246857188149427e-07,
+   "seconds": 10.61
+  },
+  {
+   "number": 178,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 176,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 4.8808533306629134e-06,
+   "seconds": 8.11
+  },
+  {
+   "number": 179,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 222,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 1.1575843097161677e-07,
+   "seconds": 10.64
+  },
+  {
+   "number": 180,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 257,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 9.715161354746997e-08,
+   "seconds": 12.25
+  },
+  {
+   "number": 181,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 407,
+   "radius": 2.0971520000000005e-10,
+   "nozzle_margin": 3.7889824276143785e-07,
+   "seconds": 19.47
+  },
+  {
+   "number": 182,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 438,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 6.447053143594611e-08,
+   "seconds": 26.02
+  },
+  {
+   "number": 183,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 429,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 5.603296951048815e-08,
+   "seconds": 19.33
+  },
+  {
+   "number": 184,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 349,
+   "radius": 8.388608000000001e-10,
+   "nozzle_margin": 6.34519264625975e-08,
+   "seconds": 17.71
+  },
+  {
+   "number": 185,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 340,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.2345248984446972e-05,
+   "seconds": 16.38
+  },
+  {
+   "number": 186,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 240,
+   "radius": 8.388608e-10,
+   "nozzle_margin": 8.039165225081769e-07,
+   "seconds": 11.63
+  },
+  {
+   "number": 187,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 569,
+   "radius": 1.34217728e-08,
+   "nozzle_margin": 8.56870074387779e-09,
+   "seconds": 26.07
+  },
+  {
+   "number": 188,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 318,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 5.12254113918142e-08,
+   "seconds": 14.52
+  },
+  {
+   "number": 189,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 3,
+   "pieces": 177,
+   "radius": 4.1943040000000004e-10,
+   "nozzle_margin": 2.4806322156843187e-05,
+   "seconds": 8.93
+  },
+  {
+   "number": 190,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 509,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 1.2860698257138764e-07,
+   "seconds": 21.34
+  },
+  {
+   "number": 191,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 520,
+   "radius": 3.3554432e-09,
+   "nozzle_margin": 2.1085144870362082e-07,
+   "seconds": 25.22
+  },
+  {
+   "number": 192,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 180,
+   "radius": 1.6777216000000002e-09,
+   "nozzle_margin": 2.72503998340941e-06,
+   "seconds": 8.55
+  },
+  {
+   "number": 193,
+   "order": 0,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 167,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 1.1474185680574517e-05,
+   "seconds": 8.32
+  },
+  {
+   "number": 194,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 240,
+   "radius": 2.097152e-10,
+   "nozzle_margin": 1.8299981287096075e-07,
+   "seconds": 10.87
+  },
+  {
+   "number": 195,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 219,
+   "radius": 6.710886400000001e-09,
+   "nozzle_margin": 2.993160328304858e-08,
+   "seconds": 10.41
+  },
+  {
+   "number": 196,
+   "order": 2,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 217,
+   "radius": 6.7108864e-09,
+   "nozzle_margin": 4.716434166180543e-08,
+   "seconds": 9.22
+  },
+  {
+   "number": 197,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 5,
+   "pieces": 248,
+   "radius": 1.6777216e-09,
+   "nozzle_margin": 1.2950406116477136e-08,
+   "seconds": 12.29
+  },
+  {
+   "number": 198,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 4,
+   "pieces": 88,
+   "radius": 2.0971520000000002e-10,
+   "nozzle_margin": 2.0982970579130466e-06,
+   "seconds": 4.21
+  },
+  {
+   "number": 199,
+   "order": 1,
+   "outcome": "proven",
+   "modes": 6,
+   "pieces": 516,
+   "radius": 3.3554432000000003e-09,
+   "nozzle_margin": 2.3715855241358113e-10,
+   "seconds": 22.95
+  }
+ ]
+}

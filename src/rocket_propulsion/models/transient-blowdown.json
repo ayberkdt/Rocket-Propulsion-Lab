@@ -139,6 +139,11 @@
    "meaning": "Maximum number of sampling refinements per cluster profile"
   },
   {
+   "name": "maximum_supply_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper end of the range of the pressure law; empty: the reference pressure"
+  },
+  {
    "name": "minimum_supply_pressure_pa",
    "unit": "Pa",
    "meaning": "Cutoff pressure"

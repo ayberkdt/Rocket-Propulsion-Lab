@@ -33,7 +33,7 @@ follows no power; it is compared with 40 planes instead.
 | Contour flow | the change (efficiency), half of it (mean Mach number), 2.5 times and at least 0.5 % (local Mach number), twice and at least 0.5 % (wall pressure) |
 | Channel wall | 0.7 times the change |
 | Cooling march | the change; at least 0.5 % for the highest wall temperature |
-| Modes and neutral curve | the change; at least 1e-4 of the frequency or the index, and 3e-5 of the angular frequency for a growth rate |
+| Modes and neutral curve | the change, 1.25 times for the interaction index; at least 1e-4 of the frequency or the index, and 3e-5 of the angular frequency for a growth rate |
 | Finite-rate nozzle | half the change, at least 1e-8 |
 | Transient conduction | the change |
 
@@ -63,8 +63,8 @@ the cooling march is the least strict.
 | – | coolant outlet temperature | 0.61 % | 1.1 % | 1.2 % | 98.5 % |
 | – | coolant pressure drop | 0.73 % | 1.6 % | 2.9 % | 98.5 % |
 | Chamber modes, 20 planes of heat release | frequency | 0.0033 % | 0.035 % | 0.17 % | 98.0 % |
-| – | growth rate over angular frequency | 0.0018 % | 0.03 % | 0.14 % | 97.4 % |
-| – | smallest interaction index | 0.1 % | 0.45 % | 0.68 % | 95.7 % |
+| – | growth rate over angular frequency | 0.0017 % | 0.032 % | 0.14 % | 97.4 % |
+| – | smallest interaction index | 0.072 % | 0.27 % | 0.6 % | 95.7 % |
 | Finite-rate nozzle | vacuum impulse | 5e-10 | 9e-09 | 2e-08 | 99.5 % |
 | – | exit temperature | 2e-09 | 5e-08 | 2e-07 | 99.0 % |
 | – | largest error of a mole fraction | 2e-09 | 2e-07 | 3e-07 | 100.0 % |

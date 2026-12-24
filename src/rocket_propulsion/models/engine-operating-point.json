@@ -88,14 +88,54 @@
    "meaning": "Ambient pressure, Pa"
   },
   {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Specific impulse of the chamber alone, to compare"
+  },
+  {
    "name": "commanded_throttle",
    "unit": "1",
    "meaning": "Throttle fractions in (0, 1]"
   },
   {
+   "name": "delivered_thrust_n",
+   "unit": "N",
+   "meaning": "Delivered thrust"
+  },
+  {
+   "name": "dump_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow that leaves the engine without passing the chamber"
+  },
+  {
+   "name": "family",
+   "unit": "1",
+   "meaning": "Series"
+  },
+  {
+   "name": "ideal_thrust_n",
+   "unit": "N",
+   "meaning": "Ideal thrust"
+  },
+  {
    "name": "name",
    "unit": "1",
    "meaning": "Display name"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F of a bipropellant"
+  },
+  {
+   "name": "propellant_key",
+   "unit": "1",
+   "meaning": "Non-empty propellant identifier"
   },
   {
    "name": "realized_throttle",
@@ -108,39 +148,14 @@
    "meaning": "Validated inputs"
   },
   {
-   "name": "tank_id",
-   "unit": "1",
-   "meaning": "Source tank"
-  },
-  {
-   "name": "chamber_pressure_pa",
-   "unit": "Pa",
-   "meaning": "Chamber pressure"
-  },
-  {
-   "name": "delivered_thrust_n",
-   "unit": "N",
-   "meaning": "Delivered thrust"
-  },
-  {
-   "name": "family",
-   "unit": "1",
-   "meaning": "Series"
-  },
-  {
-   "name": "propellant_key",
-   "unit": "1",
-   "meaning": "Non-empty propellant identifier"
-  },
-  {
    "name": "system_specific_impulse_s",
    "unit": "s",
    "meaning": "System Isp"
   },
   {
-   "name": "ideal_thrust_n",
-   "unit": "N",
-   "meaning": "Ideal thrust"
+   "name": "tank_id",
+   "unit": "1",
+   "meaning": "Source tank"
   }
  ],
  "outputs": [

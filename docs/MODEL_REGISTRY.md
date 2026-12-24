@@ -53,9 +53,9 @@ stored in [`revisions.json`](../verification/revisions.json).
 <!-- evidence:models -->
 | Model | What it is | Resolves | Revision | Capability |
 |---|---|---|---|---|
-| [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 4 | C-40 |
+| [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 5 | C-40 |
 | [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-45 |
-| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 5 | C-41 |
+| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 6 | C-41 |
 | [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 1 | C-39 |
 | [`airfoil`](../src/rocket_propulsion/models/airfoil.json) | [thin airfoil theory and lifting panel method](AERODYNAMICS_SUBSONIC.md) | reduced order | 1 | C-61 |
 | [`burn-export-sidera`](../src/rocket_propulsion/models/burn-export-sidera.json) | [exact or explicitly reduced constant-burn Sidera adapter](SIDERA_PROPULSION_PROVIDER.md) | service | 2 | C-48 |

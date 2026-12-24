@@ -14,6 +14,8 @@ from functools import cache
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
 from rocket_propulsion.thermochemistry.cea_library import (
     cea_library_info,
@@ -51,6 +53,8 @@ class NinePointGateTests(unittest.TestCase):
                          {"chamber_temperature_k", "characteristic_velocity_m_s",
                           "vacuum_specific_impulse_s"})
 
+    @pytest.mark.ykn_claim("rpl.equilibrium#cea_nine_points", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4, stored", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_local_solver_matches_cea_within_declared_tolerance(self) -> None:
         pressure = GATE["conditions"]["chamber_pressure_pa"]
         area = GATE["conditions"]["area_ratio"]
@@ -68,6 +72,8 @@ class NinePointGateTests(unittest.TestCase):
                     # Same NASA data and the same problem: agreement is far tighter.
                     self.assertLessEqual(abs(measured[name] / expected - 1.0), 2.0e-5)
 
+    @pytest.mark.ykn_claim("rpl.equilibrium#cea_nine_points", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "RP-1311 part 2, example 8", "shared_dependencies": ["species data of CEA thermo.inp"]})
     def test_rp1311_example_8_is_reproduced_at_its_published_station(self) -> None:
         case = next(item for item in MATRIX["cases"] if item["id"] == "cea-rp1311-example-8-lox-lh2")
         conditions = case["conditions"]

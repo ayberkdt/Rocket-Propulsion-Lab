@@ -6,6 +6,8 @@ import json
 import math
 import unittest
 
+import pytest
+
 from rocket_propulsion.api import acoustics_routes
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -59,6 +61,8 @@ class Estimates(unittest.TestCase):
 
 
 class Calibration(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.regen_chamber#numerical_error",
+                           oracle={"kind": "manufactured_universe", "revision": "the same chambers with 161 stations"})
     def test_all_six_kinds_hold_their_error_in_95_percent_of_200_cases(self) -> None:
         self.assertEqual(set(STORED), set(calibration.CHECKS))
         for name, found in STORED.items():

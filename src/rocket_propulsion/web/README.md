@@ -27,8 +27,10 @@ keystroke; `tests/test_web_scenes.py` checks it against `/api/v1/nozzle`.
   chamber-acoustics views. Fields with `data-when="name=value"` (or `!=`, several
   values as `a|b`) show only for that choice of another field; fields hidden this way
   are disabled and not sent. A `textarea` holds a table, one row per line.
-- `handover.js` carries results from one calculator to the next. `STEPS` lists what
-  each step hands on. A linked field shows the mark ↳ and names its source, follows
+- `handover.js` carries results from one calculator to the next. `chain.js` lists what
+  each step hands on; `scripts/build_handover.py` writes it from
+  `rocket_propulsion/api/chain.py`, which runs the same chain in Python. A linked field
+  shows the mark ↳ and names its source, follows
   it when the source is solved again, and is released when it is edited. A value that
   the source cannot give empties the field instead of leaving a stale number.
 - `shell.mjs` routes `#view` hashes, builds labeled keyboard-accessible tabs

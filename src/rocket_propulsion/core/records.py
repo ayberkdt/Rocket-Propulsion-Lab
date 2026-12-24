@@ -28,7 +28,7 @@ from typing import Any
 from .errors import InputError
 
 __all__ = ["RECORD_SCHEMA", "UNCERTAINTY_SOURCES", "canonical_json", "contribution", "digest",
-           "environment", "result_record", "uncertainty_statement"]
+           "environment", "result_record", "uncertainty_statement", "with_upstream"]
 
 RECORD_SCHEMA = "rpl-result-record/1"
 
@@ -205,6 +205,29 @@ def uncertainty_statement(known: Mapping[str, Mapping[str, Any]] | None = None) 
                               else "no statement exists") for source in UNCERTAINTY_SOURCES]
 
 
+def _record_key(model: Mapping[str, Any], input_digest: str, data: Sequence[Mapping[str, str]], upstream: Sequence[str]) -> str:
+    return digest({"schema": RECORD_SCHEMA, "model": {name: model[name] for name in ("id", "revision", "source_digest")},
+                   "input_digest": input_digest, "data": [dict(item) for item in data], "upstream": list(upstream)})
+
+
+def with_upstream(record: Mapping[str, Any], upstream: Sequence[str]) -> dict[str, Any]:
+    """The same calculation behind other results: its record with their keys, and the record key that follows.
+
+    Parameters
+    ----------
+    record : mapping
+        From :func:`result_record`.
+    upstream : sequence of str
+        Record keys of the results from which inputs were taken.
+
+    Returns
+    -------
+    dict
+    """
+    return {**record, "upstream": list(upstream),
+            "record_key": _record_key(record["model"], record["input_digest"], record["data"], upstream)}
+
+
 def result_record(*, model: Mapping[str, Any], inputs: Mapping[str, Any], defaults: Mapping[str, Any],
                   data: Sequence[Mapping[str, str]], outputs: Any,
                   uncertainty: Mapping[str, Sequence[Mapping[str, Any]]],
@@ -236,13 +259,11 @@ def result_record(*, model: Mapping[str, Any], inputs: Mapping[str, Any], defaul
     """
     effective = {**defaults, **{key: value for key, value in inputs.items()
                                 if not (value in (None, "") and key in defaults)}}
-    input_digest = digest(effective)
-    identity = {"schema": RECORD_SCHEMA, "model": {name: model[name] for name in ("id", "revision", "source_digest")},
-                "input_digest": input_digest, "data": [dict(item) for item in data], "upstream": list(upstream)}
+    input_digest, sources = digest(effective), [dict(item) for item in data]
     return {
-        "schema": RECORD_SCHEMA, "record_key": digest(identity), "model": dict(model), "inputs": dict(inputs),
-        "defaults": dict(defaults), "unread_inputs": list(unread_inputs), "input_digest": input_digest,
-        "data": identity["data"], "upstream": identity["upstream"], "output_digest": digest(outputs),
+        "schema": RECORD_SCHEMA, "record_key": _record_key(model, input_digest, sources, upstream), "model": dict(model),
+        "inputs": dict(inputs), "defaults": dict(defaults), "unread_inputs": list(unread_inputs), "input_digest": input_digest,
+        "data": sources, "upstream": list(upstream), "output_digest": digest(outputs),
         "uncertainty": {name: [dict(item) for item in items] for name, items in uncertainty.items()},
         "warnings": [dict(item) for item in warnings], "assumptions": dict(assumptions or {}),
         "environment": environment(optional_packages),

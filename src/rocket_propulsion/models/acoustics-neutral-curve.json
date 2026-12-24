@@ -1,6 +1,6 @@
 {
  "id": "acoustics-neutral-curve",
- "revision": 5,
+ "revision": 6,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-41",
@@ -43,7 +43,8 @@
   }
  ],
  "boundary_conditions": [
-  "as for the chamber modes"
+  "as for the chamber modes",
+  "absorber slot: one radial velocity over the slot, driven by the mean of -rho (s phi + U dphi/dz) there"
  ],
  "initial_conditions": [],
  "constitutive_relations": [
@@ -169,12 +170,12 @@
   {
    "name": "absorber_end_correction_m",
    "unit": "m",
-   "meaning": "absorber end correction"
+   "meaning": "Length added to the orifice of an absorber for the gas that moves with it outside"
   },
   {
    "name": "absorber_loss_coefficient",
    "unit": "1",
-   "meaning": "absorber loss coefficient"
+   "meaning": "Velocity heads lost in the orifice of an absorber"
   },
   {
    "name": "absorber_orifice_length_m",
@@ -189,7 +190,7 @@
   {
    "name": "absorber_prandtl_number",
    "unit": "1",
-   "meaning": "absorber prandtl number"
+   "meaning": "Prandtl number of the gas in the absorbers"
   },
   {
    "name": "absorber_slot_width_m",
@@ -199,7 +200,7 @@
   {
    "name": "absorber_sound_speed_m_s",
    "unit": "m/s",
-   "meaning": "absorber sound speed"
+   "meaning": "Sound speed of the gas in the absorbers"
   },
   {
    "name": "absorber_tuning_frequency_hz",
@@ -214,7 +215,7 @@
   {
    "name": "absorber_viscosity_pa_s",
    "unit": "Pa*s",
-   "meaning": "absorber viscosity"
+   "meaning": "Viscosity of the gas in the absorbers"
   },
   {
    "name": "chamber_length_m",
@@ -244,7 +245,7 @@
   {
    "name": "combustion_planes",
    "unit": "1",
-   "meaning": "combustion planes"
+   "meaning": "Number of planes that stand for a spread flame"
   },
   {
    "name": "contraction_ratio",
@@ -482,7 +483,7 @@
   "*": {
    "numerical": {
     "status": "quantified",
-    "basis": "first curve; change from half the planes of heat release",
+    "basis": "first curve; 1.25 times the change from half the planes of heat release",
     "form": "difference",
     "from": "curves/0/minimum_interaction_index_numerical_error"
    },
@@ -515,6 +516,11 @@
    "revision": 5,
    "release": "0.11.0",
    "change": "The smallest interaction index is sought between the points of the curve and no longer among them; it falls by up to about 0.3 % and does not depend on the number of points."
+  },
+  {
+   "revision": 6,
+   "release": "0.11.0",
+   "change": "The corrections of acoustics-chamber-modes in layered gas and at absorber slots in a flow. The stated numerical error is 1.25 times as wide."
   }
  ]
 }

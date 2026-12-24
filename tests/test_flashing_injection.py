@@ -7,6 +7,8 @@ import math
 import unittest
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError, RocketPropulsionError
 from rocket_propulsion.injection.flashing import FlashingInjector
 from rocket_propulsion.injection.nitrous_oxide import nitrous_oxide, nitrous_oxide_model
@@ -77,6 +79,7 @@ def nitrous(pressure: float = 45e5, temperature: float | None = None, coefficien
 
 
 class Expansion(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.injection_flashing#choking", oracle={"kind": "hand_derivation", "revision": "sound speed of the mixture"})
     def test_choking_condition(self) -> None:
         """At the largest flux the velocity equals the equilibrium sound speed of the mixture."""
         injector = nitrous()
@@ -191,6 +194,7 @@ class Experiment(unittest.TestCase):
             area_m2=0.25 * math.pi * self.case["orifice_diameter_m"] ** 2,
             discharge_coefficient=self.case["water_discharge_coefficient"])
 
+    @pytest.mark.ykn_claim("rpl.injection_flashing#choking", oracle={"kind": "experimental", "revision": "one test with nitrous oxide"})
     def test_critical_flow_within_the_measured_uncertainty(self) -> None:
         flow = self.injector.flow(10e5).equilibrium_flow_kg_s
         self.assertLess(abs(flow - self.case["critical_mass_flow_kg_s"]),

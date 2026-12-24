@@ -85,14 +85,19 @@
    "meaning": "Name of the supplied property: mach, mach_angle_deg, prandtl_meyer_deg, pressure_total_ratio, density_total_ratio, temperature_total_ratio, "
   },
   {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach number, M"
+  },
+  {
    "name": "model",
    "unit": "1",
    "meaning": "Flow model"
   },
   {
-   "name": "mach",
+   "name": "value",
    "unit": "1",
-   "meaning": "Mach number, M"
+   "meaning": "Value of the quantity that input_type names"
   }
  ],
  "outputs": [

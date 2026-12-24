@@ -42,6 +42,26 @@ Every dense elimination of the package goes through `core.linalg`. Three systems
 banded matrix of the wall section, the block recursion of the nozzle admittance and the complex three-by-three slot matrix of the
 chamber modes.
 
+## Models in a chain
+
+`core.graph` runs models one after the other. Each keeps its own inputs and results; what is handed on is declared as data:
+
+- An *expression* says where a value comes from: an input or a result of the source, a constant, half of a value, the smaller of
+  two, a sum, a ratio, a choice by a word, or a conversion with a name.
+- A *step* fills inputs of one model from another one, under stated conditions.
+- A *graph* orders the models and checks the declaration. It refuses a cycle with the names of the models, a value with another
+  unit than its target, an unknown name, and two sources that disagree.
+
+A run calculates only what has changed. A result is kept under the digest of model, revision and inputs, so a new revision
+that gives the same numbers does not make the models behind it run again. Emptying the store changes the time and nothing else.
+
+A graph is one-way transfer. Two models that need each other are declared as a `Coupled` block with start values, a tolerance and
+a limit on the rounds; its result reports the residual, and an iteration that does not settle is an error. The cooling of a wall
+and the feed-coupled stability stay single models that solve their coupling inside.
+
+`api/chain.py` is the only chain of rocket models so far ([steady design chain](DESIGN_CHAIN.md#the-same-chain-from-python)).
+`tests/test_graph.py` tests the mechanism on heat conduction and radiation with known answers.
+
 ## Design rules
 
 1. Keep equations pure and deterministic.

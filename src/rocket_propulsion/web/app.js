@@ -1220,8 +1220,8 @@ async function runCalculation(form, progress, request, render) {
     state.incomplete = false;
     state.hasResult = true;
     setCalculationState(state, "current", outcome.message ?? "Solved.", outcome.tone ?? "success");
-    announceResult(form, payload.data);
     if (payload.record) solvedCalculations.set(form.id, payload);
+    announceResult(form, payload.data);
     renderSources(form, payload.meta, currentCalculation(form), payload.record).catch(() => {
       if (isLatest()) state.message.textContent += " Model notes are unavailable.";
     });

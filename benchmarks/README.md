@@ -43,13 +43,13 @@ milliseconds for a case, the solver of this library two to three hundred.
 | equilibrium of three mixtures | 33,541 | 0.10 |
 | rocket performance | 165,453 | 0.54 |
 | combustion losses | 1,269,549 | 2.65 |
-| cooling march | 338,483 | 0.85 |
-| cooling march, two-dimensional wall | 630,499 | 4.27 |
+| cooling march | 343,579 | 0.85 |
+| cooling march, two-dimensional wall | 635,593 | 4.27 |
 | contour with marched flow | 14,947 | 0.15 |
-| chamber modes, uniform gas | 30,263 | 0.20 |
-| chamber modes, layered gas | 201,628 | 0.33 |
-| chamber modes with absorbers | 2,401,207 | 2.36 |
-| neutral curve | 29,777 | 0.13 |
+| chamber modes, uniform gas | 30,268 | 0.20 |
+| chamber modes, layered gas | 174,726 | 0.33 |
+| chamber modes with absorbers | 2,240,999 | 2.36 |
+| neutral curve | 29,783 | 0.13 |
 | vaporising spray | 395,464 | 1.27 |
 
 Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches.

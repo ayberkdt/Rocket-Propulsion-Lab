@@ -26,14 +26,15 @@ obeys the convected wave equation, so each transverse mode
   ``gas_injection="normal"`` the new gas carries no acoustic velocity and must
   be accelerated, which damps every mode; ``"irrotational"`` omits that and
   gives the classical homentropic irrotational theory. Where the gas differs on
-  the two sides, the plane also carries the change of density, of
-  compressibility and of mean momentum;
+  the two sides, the plane also carries the change of density and of mean
+  momentum;
 * at the nozzle entrance: the potential of
   :class:`~rocket_propulsion.acoustics.nozzle_admittance.SupercriticalNozzle`;
-* at an absorber slot: the radial velocity of the absorbers. The slot couples
-  all radial orders of one azimuthal order. The first orders are solved
-  exactly and the sum over the remaining ones, the near field of the slot, is
-  added in closed form.
+* at an absorber slot: the radial velocity of the absorbers, one over the width
+  of the slot, driven by the mean pressure there. The slot couples all radial
+  orders of one azimuthal order. The first orders are solved exactly and the
+  sum over the remaining ones, the near field of the slot, is added in closed
+  form, with the vorticity that it sheds at the injector face.
 
 The dispersion function is analytic, so all modes in a frequency window are
 counted before they are located (:mod:`.contour_roots`); a list of modes is
@@ -47,7 +48,9 @@ linearised Euler equations with distributed combustion, driven locally and
 from the face, difference proportional to ``M^2``, in uniform gas and with a
 density that falls to a quarter along the flame; a finite-volume solution of
 the slotted chamber, 2e-4, and 4e-4 in layered gas; no growing mode without a
-response; the energy balance of every mode.
+response; the energy balance of every mode. A separate program for the complete
+linearised Euler equations from the injector face to the throat finds the same
+modes in 50 random chambers (``verification/euler_modes/REPORT.md``).
 
 Limits: linear oscillations (amplitude enters only through the absorber jet
 loss); layers are means over the section, without a radial profile; terms of
@@ -395,10 +398,10 @@ class GrowthBudget:
         Energy leaving through the nozzle entrance, convection included.
     absorbers : float
         Energy lost in the absorbers and, where the slot lies in a mean flow,
-        convected with the gas that enters them.
+        convected with the gas that enters them and with the vorticity that the
+        near field of the slot sheds at the injector face.
     closure : float
-        Growth rate minus the sum of the entries: zero to rounding without
-        absorbers and a small residue of the slot model with them. It is an
+        Growth rate minus the sum of the entries, zero to rounding. It is an
         independent check of the computed mode.
 
     References
@@ -477,11 +480,6 @@ class _Gas(NamedTuple):
     speed: float
     velocity: float
     mach: float
-
-    @property
-    def compressibility(self) -> float:
-        """``1/(rho c^2)``."""
-        return 1.0 / (self.density * self.speed ** 2)
 
 
 class _Plane(NamedTuple):
@@ -587,9 +585,10 @@ class _Family:
         self.marched: tuple[complex, _Drive] = 0j, self.quiet
         self.states: dict[tuple[bool, float], list[_State]] = {}
         self.rows: dict[tuple[float, int], tuple[_Rows, _Rows]] = {}
+        #: Added mass of the slots, and what their near field loses per unit of the mean velocity.
         self.near_field = [
             _near_field(tangential_order, len(radial_indices), chamber.radius_m, ring.slot_width_m,
-                        ring.axial_position_m - 0.5 * ring.slot_width_m)
+                        ring.axial_position_m - 0.5 * ring.slot_width_m, chamber.gas_injection == "normal")
             for ring in chamber.absorbers]
         #: Aperture area of a slot over the chamber perimeter and wave number unit.
         self.couplings = [ring.count * ring.absorber.aperture_area_m2 / (2.0 * pi * chamber.radius_m)
@@ -697,8 +696,11 @@ class _Family:
         """``(B_2, B_1)`` of ``B_2 (phi, phi')_2 = B_1 (phi, phi')_1`` at a combustion plane.
 
         First row: volume flux ``u' + U p'/(rho c^2)``, which in uniform gas is
-        mass over density; second row: axial momentum over ``-rho_2``, or
-        continuity of the potential when the flow is taken as irrotational.
+        mass over density. A pressure rise compresses the burned gas that appears
+        and the unburned gas that vanishes, each by its own amount, and
+        ``U/(rho c^2)`` rises by just the difference: only the response makes this
+        flux jump. Second row: axial momentum over ``-rho_2``, or continuity of the
+        potential when the flow is taken as irrotational.
         With normal injection the transverse momentum balance sheds a vorticity
         wave of axial velocity ``(kappa^2/s)(U_2 phi_2 - a phi_1)``, which enters both
         rows. It must be kept in the second although it is ``O(M^2)`` for a
@@ -732,8 +734,7 @@ class _Family:
             after[0] += gain * s
             after[1] += gain * u2
         else:
-            gain = (self._gain(index, drive.local) / self.pressure
-                    + 0.5 * (u1 + u2) * (two.compressibility - one.compressibility)) * one.density
+            gain = self._gain(index, drive.local) / self.pressure * one.density
             before[0] -= gain * s
             before[1] -= gain * u1
         if normal:
@@ -876,6 +877,20 @@ class _Family:
         """Slot equations ``sum_j A_ij u_j = 0`` and the product that clears their poles."""
         rings = self.chamber.absorbers
         count = len(rings)
+        total, product = self._slot_answers(s, drive)
+        matrix = []
+        for i, ring in enumerate(rings):
+            (mass, loss), gas = self.near_field[i], self.slot_gas[i]
+            total[i][i] -= s * mass + gas.velocity * loss
+            numerator, denominator = ring.absorber.impedance_quotient(s, self.velocities[i])
+            density = gas.density
+            matrix.append([(numerator if i == j else 0j) - denominator * total[i][j] * density * self.couplings[j]
+                           for j in range(count)])
+        return matrix, product
+
+    def _slot_answers(self, s: complex, drive: _Drive) -> tuple[list[list[complex]], complex]:
+        """Mean of ``s phi + U phi'`` over slot ``i`` per unit source at slot ``j``, all solved orders, and their clearing factor."""
+        count = len(self.chamber.absorbers)
         total = [[0j] * count for _ in range(count)]
         product = 1.0 + 0j
         for eigenvalue, kappa, weight in self.modes:
@@ -885,14 +900,7 @@ class _Family:
             for i in range(count):
                 for j in range(count):
                     total[i][j] += weight * greens[i][j]
-        matrix = []
-        for i, ring in enumerate(rings):
-            total[i][i] -= s * self.near_field[i]
-            numerator, denominator = ring.absorber.impedance_quotient(s, self.velocities[i])
-            density = self.slot_gas[i].density
-            matrix.append([(numerator if i == j else 0j) - denominator * total[i][j] * density * self.couplings[j]
-                           for j in range(count)])
-        return matrix, product
+        return total, product
 
     # -- mode shape and energy --------------------------------------------------
 
@@ -1012,6 +1020,7 @@ class _Family:
                 driven = share * two.density * ((-s * after[0]).conjugate() * source).real
                 work += driven
                 generation += share * (self.flux(after, two, s) - self.flux(before, one, s)) - driven
+        answers = self._slot_answers(s, drive)[0] if velocities else []
         for index, (ring, velocity) in enumerate(zip(chamber.absorbers, velocities)):
             # Re Z(alpha + i omega) - Re Z(i omega) is alpha times the energy stored in the
             # absorber; only the second term is lost.
@@ -1021,13 +1030,15 @@ class _Family:
             stored = (ring.absorber.impedance(growth + 1j * s.imag, amplitude).real - steady) / growth
             flow = self.couplings[index] * abs(velocity) ** 2
             absorbed -= flow * steady
-            # The fluid that leaves takes its mean-flow enthalpy with it.
-            z = ring.axial_position_m
-            slope = complex_sum(0.5 * (self.potential(z, s, drive, order, sources, upstream=True)[1]
-                                       + self.potential(z, s, drive, order, sources)[1])
-                                for order, sources in zip(self.modes, shapes))
-            absorbed -= self.couplings[index] * gas.density * gas.velocity * (slope.conjugate() * velocity).real
-            energy += 0.5 * flow * (stored + gas.density * self.couplings[index] * self._slot_mass(index, s, drive))
+            # The mode shape loses rho s phi u at the centre of the slot. The absorber feels the mean of
+            # rho (s phi + U phi'), and the fluid that leaves takes its mean-flow enthalpy with it.
+            z, coupling, (_, loss) = ring.axial_position_m, self.couplings[index], self.near_field[index]
+            centre = s * complex_sum(self.potential(z, s, drive, order, sources)[0] for order, sources in zip(self.modes, shapes))
+            mean = -complex_sum(answer * other * u for answer, other, u in zip(answers[index], self.couplings, velocities))
+            mass = gas.density * coupling * self._slot_mass(index, s, drive)
+            absorbed -= coupling * gas.density * (((mean - centre).conjugate() * velocity).real + coupling * gas.velocity * loss * abs(velocity) ** 2)
+            absorbed += flow * s.real * (mass - gas.density * coupling * self.near_field[index][0])  # counted as energy below
+            energy += 0.5 * flow * (stored + mass)
         scale = 1.0 / (2.0 * energy)
         work, generation, nozzle, absorbed = work * scale, generation * scale, nozzle * scale, absorbed * scale
         return GrowthBudget(work, generation, nozzle, absorbed,
@@ -1035,13 +1046,11 @@ class _Family:
 
     def _slot_mass(self, index: int, s: complex, drive: _Drive) -> float:
         """Added mass of slot ``index`` that the line-source mode shape leaves out."""
-        ring, gas = self.chamber.absorbers[index], self.slot_gas[index]
-        total = self.near_field[index]
+        total = self.near_field[index][0]
         for eigenvalue, kappa, weight in self.modes:
             order = _Order(self, s, eigenvalue, kappa, drive)
-            left, right = order.lefts[index], order.rights[index]
-            mean = _slot_average(left, right, gas.mach, s / gas.speed, kappa, ring.slot_width_m)
-            total -= weight * ((mean - left[0] * right[0]) / order.wronskians[index]).real
+            mean = order.spans[index].double(1.0, 0.0)
+            total -= weight * ((mean - order.lefts[index][0] * order.rights[index][0]) / order.wronskians[index]).real
         return total
 
 
@@ -1064,6 +1073,8 @@ class _Order:
         self.rights = [family.right(z, s, kappa, eigenvalue, local) for z in self.slots]
         self.wronskians = [(1.0 - gas.mach * gas.mach) * (a[0] * b[1] - a[1] * b[0])
                            for a, b, gas in zip(self.lefts, self.rights, family.slot_gas)]
+        self.spans = [_Span(a, b, gas, s, kappa, ring.slot_width_m)
+                      for a, b, gas, ring in zip(self.lefts, self.rights, family.slot_gas, rings)]
         if any(value == 0 for value in self.wronskians):
             raise ConvergenceError("The slot equations are evaluated at an uncoupled mode.",
                                    code="zero_on_contour")
@@ -1089,7 +1100,7 @@ class _Order:
 
     def _face(self, slot: int) -> complex:
         """``p'/p`` at the injector face per unit source at a slot."""
-        return self.front * self.rights[slot][0] / self.wronskians[slot] * exp(
+        return self.front * self.spans[slot].source(1) / self.wronskians[slot] * exp(
             -self.kappa * self.slots[slot]) / self.loop
 
     def clearing(self) -> complex:
@@ -1105,28 +1116,24 @@ class _Order:
         return factor
 
     def greens(self) -> list[list[complex]]:
-        """``s phi + U phi'`` at slot ``i`` per unit source at slot ``j``."""
-        family, s, kappa = self.family, self.s, self.kappa
-        rings = family.chamber.absorbers
-        count = len(rings)
+        """Mean of ``s phi + U phi'`` over slot ``i`` per unit source spread over slot ``j``."""
+        family, s, kappa, spans = self.family, self.s, self.kappa, self.spans
+        count = len(spans)
         greens = [[0j] * count for _ in range(count)]
-        for i, ring in enumerate(rings):
-            gas = family.slot_gas[i]
-            u = gas.velocity
+        for i, span in enumerate(spans):
+            u = family.slot_gas[i].velocity
             for j in range(count):
                 if i == j:
-                    left, right = self.lefts[i], self.rights[i]
-                    mean = _slot_average(left, right, gas.mach, s / gas.speed, kappa, ring.slot_width_m)
-                    value = s * mean + 0.5 * u * (left[1] * right[0] + left[0] * right[1])
-                else:
-                    here, there = (self.lefts[i], self.rights[j]) if i < j else (self.rights[i], self.lefts[j])
-                    value = (s * here[0] + u * here[1]) * there[0] * exp(-kappa * abs(self.slots[i] - self.slots[j]))
+                    value = span.double(s, u)
+                else:  # the solution on the side of slot i, and the other one as the source meets it
+                    side = 0 if i < j else 1
+                    value = span.mean(side, s, u) * spans[j].source(1 - side) * exp(-kappa * abs(self.slots[i] - self.slots[j]))
                 greens[i][j] = value / self.wronskians[j]
             if self.flames:
                 answer = 0j
                 for z, gain, to_left, to_right in self.flames:
-                    factor, state = (to_left, self.lefts[i]) if self.slots[i] < z else (to_right, self.rights[i])
-                    answer += gain * factor * (s * state[0] + u * state[1]) * exp(-kappa * abs(self.slots[i] - z))
+                    factor, side = (to_left, 0) if self.slots[i] < z else (to_right, 1)
+                    answer += gain * factor * span.mean(side, s, u) * exp(-kappa * abs(self.slots[i] - z))
                 for j in range(count):
                     greens[i][j] += answer * self._face(j)
         return greens
@@ -1168,36 +1175,70 @@ def _exponential_difference(x: complex, y: complex) -> complex:
                        for node, weight in _GAUSS_8)
 
 
-def _slot_average(left: _State, right: _State, mach: float, wave: complex, kappa: float,
-                  width: float) -> complex:
-    """``(2/w^2) int phi_R(z) int^z phi_L`` over the slot, from the states at its centre."""
-    beta = 1.0 - mach * mach
-    q = cmath.sqrt(wave * wave + beta * kappa * kappa) / beta
-    drift = wave * mach / beta
-    if abs(q) * width < 1e-6:
-        return left[0] * right[0]
-    rates = (drift + q, drift - q)
-    parts = []
-    for phi, slope in (left, right):
-        second = (slope - rates[0] * phi) / (rates[1] - rates[0])
-        parts.append((phi - second, second))
-    total = 0j
-    for a, rate_a in zip(parts[0], rates):
-        for b, rate_b in zip(parts[1], rates):
-            x, y = rate_a * width, rate_b * width
-            total += a * b * cmath.exp(-0.5 * (x + y)) * _exponential_difference(x, y)
-    return 2.0 * total
+def _mean_over_slot(x: complex) -> complex:
+    """Mean of ``exp(x t)`` for ``t`` from -1/2 to 1/2."""
+    return cmath.exp(-0.5 * x) * _mean_exponential(x)
 
 
-def _near_field(order: int, solved: int, radius: float, width: float, start: float) -> float:
-    """Added mass of the slot from the radial orders above ``solved``, per unit coupling.
+class _Span:
+    """The two solutions of a transverse order over the width of one slot.
+
+    ``left`` (side 0) and ``right`` (side 1) are given at the centre. Each is a sum of two waves
+    ``exp(rate z)``. The Wronskian grows as ``exp(2 drift z)``, so a source that is spread over the
+    slot meets a solution with the rates ``rate - 2 drift``.
+    """
+
+    __slots__ = ("amplitudes", "even", "rates", "shifted", "width")
+
+    def __init__(self, left: _State, right: _State, gas: _Gas, s: complex, kappa: float, width: float) -> None:
+        beta, wave = 1.0 - gas.mach * gas.mach, s / gas.speed
+        q, drift = cmath.sqrt(wave * wave + beta * kappa * kappa) / beta, wave * gas.mach / beta
+        self.width, self.even = width, abs(q) * width < 1e-6
+        self.rates, self.shifted = (drift + q, drift - q), (q - drift, -q - drift)
+        if self.even:  # a slope over the slot does not count
+            self.amplitudes = [(left[0], 0j), (right[0], 0j)]
+            return
+        self.amplitudes = []
+        for phi, slope in (left, right):
+            second = (slope - self.rates[0] * phi) / (self.rates[1] - self.rates[0])
+            self.amplitudes.append((phi - second, second))
+
+    def mean(self, side: int, s: complex, velocity: float) -> complex:
+        """Mean of ``s phi + U phi'`` of one solution."""
+        return complex_sum(a * (s + velocity * rate) * _mean_over_slot(rate * self.width)
+                           for a, rate in zip(self.amplitudes[side], self.rates))
+
+    def source(self, side: int) -> complex:
+        """Mean of one solution as a spread source meets it."""
+        return complex_sum(a * _mean_over_slot(rate * self.width) for a, rate in zip(self.amplitudes[side], self.shifted))
+
+    def double(self, s: complex, velocity: float) -> complex:
+        """Mean of ``s phi + U phi'`` over the slot for a source spread over the same slot, times the Wronskian."""
+        total, width = 0j, self.width
+        for a, rate_a, shifted_a in zip(self.amplitudes[0], self.rates, self.shifted):
+            for b, rate_b, shifted_b in zip(self.amplitudes[1], self.rates, self.shifted):
+                if a == 0j or b == 0j:
+                    continue
+                behind = (s + velocity * rate_b) * _exponential_difference(shifted_a * width, rate_b * width)
+                in_front = (s + velocity * rate_a) * _exponential_difference(rate_a * width, shifted_b * width)
+                total += a * b * cmath.exp(-0.5 * (shifted_a + rate_b) * width) * (behind + in_front)
+        return total
+
+
+def _near_field(order: int, solved: int, radius: float, width: float, start: float, normal: bool) -> tuple[float, float]:
+    """Added mass of the slot from the radial orders above ``solved``, and its loss per unit of the mean velocity.
 
     For an evanescent order ``q = s_nu,eta/R`` the mean of ``exp(-q |z - z'|)/(2 q)``
     over the slot, plus its image in the injector face, does not depend on
     frequency. Eigenvalues beyond the first four are McMahon's expansion; the
     remainder of the sum is its integral.
+
+    In a flow the pressure is ``-rho (s phi + U phi')``. Over the slot ``phi'`` has a mean only
+    from the image. Gas that enters with no transverse velocity sheds vorticity at the face, which
+    makes the image ``(s + q U)/(s - q U)`` times as strong. Together the image counts with
+    ``(s + q U)/(2 q)``, or ``(s - q U)/(2 q)`` in irrotational flow, instead of ``s/(2 q)``.
     """
-    total = 0.0
+    total = loss = 0.0
     for index in range(solved + 1, _NEAR_FIELD_TERMS + 1):
         if index <= solved + 4:
             value = transverse_eigenvalue(order, index)
@@ -1208,9 +1249,11 @@ def _near_field(order: int, solved: int, radius: float, width: float, start: flo
         x = q * width
         fraction = (1.0 - exp(-x)) / x
         weight = 2.0 / (radius * (1.0 - (order / value) ** 2))
-        total += weight / (2.0 * q) * (2.0 / x * (1.0 - fraction)
-                                       + fraction * fraction * exp(-2.0 * q * max(start, 0.0)))
-    return total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25)
+        image = fraction * fraction * exp(-2.0 * q * max(start, 0.0))
+        total += weight / (2.0 * q) * (2.0 / x * (1.0 - fraction) + image)
+        loss += 0.5 * weight * image
+    return (total + 2.0 * radius / (pi * pi * width) / (_NEAR_FIELD_TERMS + 0.5 * order - 0.25),
+            loss if normal else -loss)
 
 
 def _determinant(matrix: list[list[complex]]) -> complex:

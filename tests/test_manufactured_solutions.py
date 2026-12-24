@@ -11,6 +11,8 @@ from math import log2
 from pathlib import Path
 from types import ModuleType
 
+import pytest
+
 from rocket_propulsion.acoustics import gas_profile
 from rocket_propulsion.core.errors import RocketPropulsionError
 from rocket_propulsion.geometry import contour_flow
@@ -39,6 +41,10 @@ def broken(module: ModuleType, old: str, new: str) -> Iterator[ModuleType]:
 
 
 class Stored(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order",
+                           oracle={"kind": "manufactured_solution", "revision": "trapped mode of a chosen profile"})
+    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order",
+                           oracle={"kind": "manufactured_solution", "revision": "chosen wall flux with an elementary integral"})
     def test_every_quantity_reaches_the_order_of_its_scheme(self) -> None:
         self.assertEqual(set(STORED), set(studies.STUDIES))
         for name, study in STORED.items():
@@ -47,6 +53,10 @@ class Stored(unittest.TestCase):
                     self.assertTrue(found["reached"])
                     self.assertGreaterEqual(found["orders"][-1], study["design_order"] - studies.MARGIN)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#planes_second_order",
+                           oracle={"kind": "manufactured_solution", "revision": "trapped mode of a chosen profile"})
+    @pytest.mark.ykn_claim("rpl.regen_chamber#heat_load_first_order",
+                           oracle={"kind": "manufactured_solution", "revision": "chosen wall flux with an elementary integral"})
     def test_the_stored_errors_come_from_this_code(self) -> None:
         self.assertAlmostEqual(studies._reference_pressure(25), REFERENCE["reference"], delta=250.0)
         for name, study in studies.STUDIES.items():

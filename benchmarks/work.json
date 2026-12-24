@@ -34,7 +34,7 @@
    }
   },
   "cooling march": {
-   "calls": 338483,
+   "calls": 343579,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
     "core/validation:real": 47482,
@@ -44,7 +44,7 @@
    }
   },
   "cooling march, two-dimensional wall": {
-   "calls": 630499,
+   "calls": 635593,
    "most_called": {
     "heat_transfer/channel_wall:solve_channel_wall_section.<locals>.couple": 265052,
     "core/validation:real": 58496,
@@ -64,7 +64,7 @@
    }
   },
   "chamber modes, uniform gas": {
-   "calls": 30263,
+   "calls": 30268,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,
@@ -74,27 +74,27 @@
    }
   },
   "chamber modes, layered gas": {
-   "calls": 201628,
+   "calls": 174726,
    "most_called": {
     "acoustics/chamber_modes:_Family._gain": 27240,
-    "acoustics/chamber_modes:_Gas.compressibility": 26880,
     "acoustics/chamber_modes:_Family._recall": 16064,
-    "acoustics/chamber_modes:_Family.advance": 15852,
-    "acoustics/chamber_modes:_hyperbolic": 15852
+    "acoustics/chamber_modes:_Family.advance": 15838,
+    "acoustics/chamber_modes:_hyperbolic": 15838,
+    "acoustics/chamber_modes:_Family.cross": 13560
    }
   },
   "chamber modes with absorbers": {
-   "calls": 2401207,
+   "calls": 2240999,
    "most_called": {
-    "acoustics/chamber_modes:_Family._gain": 428595,
-    "acoustics/chamber_modes:_Family._recall": 308238,
-    "acoustics/chamber_modes:_Gas.compressibility": 293154,
-    "acoustics/chamber_modes:_Family.plane_rows": 279834,
-    "acoustics/chamber_modes:_Family.advance": 174853
+    "acoustics/chamber_modes:_Family._gain": 429567,
+    "acoustics/chamber_modes:_Family._recall": 309102,
+    "acoustics/chamber_modes:_Family.plane_rows": 280644,
+    "acoustics/chamber_modes:_Family.advance": 175055,
+    "acoustics/chamber_modes:_hyperbolic": 175055
    }
   },
   "neutral curve": {
-   "calls": 29777,
+   "calls": 29783,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,

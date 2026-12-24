@@ -84,8 +84,8 @@ class FitsOfTheCombustors(unittest.TestCase):
     def test_two_parameters_of_the_bkd_repair_the_ratios(self) -> None:
         stored = result("bkd")
         found = stored["extra"]["calibrations"]["flame and sound speed from LP1"]
-        self.assertAlmostEqual(found["parameters"]["flame_length_over_chamber_length"], 0.14, delta=0.005)
-        self.assertAlmostEqual(found["parameters"]["sound_speed_factor"], 0.878, delta=0.002)
+        self.assertAlmostEqual(found["parameters"]["flame_length_over_chamber_length"], 0.134, delta=0.003)
+        self.assertAlmostEqual(found["parameters"]["sound_speed_factor"], 0.877, delta=0.002)
         self.assertAlmostEqual(found["relative_error_for_unit_residuals"]["flame_length_over_chamber_length"], 0.27, delta=0.01)
         for row in stored["rows"]:
             if row["split"] == "flame and sound speed from LP1" and row["quantity"] == "frequency ratio":
@@ -96,7 +96,7 @@ class FitsOfTheCombustors(unittest.TestCase):
         self.assertEqual([split for split, item in found.items() if not item["identified"]], ["fitted to 95.3, 101.6 mm"])
         kept = [item["parameters"] for item in found.values() if item["identified"]]
         self.assertEqual(len(kept), 10)
-        for name, low, high in (("interaction_index", 2.05, 2.35), ("lag_s", 0.255e-3, 0.285e-3), ("temperature_k", 2045.0, 2235.0)):
+        for name, low, high in (("interaction_index", 2.05, 2.35), ("lag_s", 0.25e-3, 0.285e-3), ("temperature_k", 2035.0, 2225.0)):
             self.assertTrue(all(low < item[name] < high for item in kept), name)
 
     def test_no_fit_of_the_cvrc_gives_both_short_posts(self) -> None:
@@ -112,7 +112,7 @@ class FitsOfTheCombustors(unittest.TestCase):
     def test_growth_where_none_was_seen(self) -> None:
         found = [item["growth_rate_where_none_was_seen_1_s"] for item in result("cvrc")["extra"]["calibrations"].values()
                  if item["identified"]]
-        self.assertTrue(-10.0 < min(found) < 0.0 < max(found) < 45.0)
+        self.assertTrue(-15.0 < min(found) < 0.0 < max(found) < 40.0)
 
 
 if __name__ == "__main__":

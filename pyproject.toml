@@ -37,6 +37,7 @@ wall-layers = ["scipy>=1.14,<2"]
 cavity-cfd = ["numpy>=2,<3", "scipy>=1.14,<2"]
 cavity-cad = ["cadquery-ocp-novtk>=7.9.3.1.1,<7.10"]
 water-equilibrium = ["CoolProp>=8,<9"]
+certificates = ["python-flint>=0.9,<1"]
 dev = [
     "pytest>=8",
     "pytest-cov>=7",
@@ -44,6 +45,7 @@ dev = [
     "ruff==0.17.2",
     "mypy==2.1.0",
     "mpmath==1.3.0",
+    "python-flint==0.9.0",
     "numpy==2.2.6; python_version < '3.14'",
     "numpy==2.5.5; python_version >= '3.14'",
     "scipy==1.14.1; python_version < '3.14'",
@@ -69,6 +71,13 @@ rocket_propulsion = [
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = ["ykn_claim(claim, kind, oracle): the test shows a claim of verification/claims.json (docs/TRACEABILITY.md)"]
+
+[tool.ykn]
+# Evidence of the marked tests; scripts/knowledge.py writes the two kinds of files and runs the audit.
+roots = ["src"]
+sidecars = [".science/methods/*.method.json"]
+claims = [".science/claims/*.claims.json"]
 
 [tool.coverage.run]
 source = ["rocket_propulsion"]

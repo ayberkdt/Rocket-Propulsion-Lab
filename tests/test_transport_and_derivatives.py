@@ -34,6 +34,8 @@ import unittest
 from math import sqrt
 from pathlib import Path
 
+import pytest
+
 from rocket_propulsion.core.constants import (
     USSA1976_SEA_LEVEL_TEMPERATURE,
 )
@@ -171,6 +173,8 @@ class MixtureRuleTests(unittest.TestCase):
         self.assertEqual(frozen.reaction_thermal_conductivity_w_m_k, 0.0)
         self.assertEqual(frozen.equilibrium_prandtl, frozen.frozen_prandtl)
 
+    @pytest.mark.ykn_claim("rpl.equilibrium_transport#cea_mixtures", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "NASA CEA 3.3.4, stored", "shared_dependencies": ["transport data of CEA trans.inp"]})
     def test_rocket_chamber_and_throat_states_match_cea(self) -> None:
         for record in POINTS["rocket"]:
             with self.subTest(record["id"]):

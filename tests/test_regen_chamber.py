@@ -5,6 +5,8 @@ from __future__ import annotations
 import unittest
 from functools import cache
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer.regen_chamber import (
@@ -65,10 +67,13 @@ class GasSideConsistencyTests(unittest.TestCase):
 
 
 class ConservationTests(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance", oracle={"kind": "hand_derivation", "revision": "first law"})
     def test_coolant_enthalpy_rise_equals_absorbed_heat(self) -> None:
         result = _solve()
         self.assertLess(abs(result.energy_balance_residual_w), 1.0e-9 * result.total_heat_load_w)
 
+    @pytest.mark.ykn_claim("rpl.regen_chamber#energy_balance",
+                           oracle={"kind": "hand_derivation", "revision": "thermal resistances in series"})
     def test_every_station_satisfies_its_series_resistance_network(self) -> None:
         result = _solve()
         conductivity = get_wall_material("grcop-84").thermal_conductivity.value

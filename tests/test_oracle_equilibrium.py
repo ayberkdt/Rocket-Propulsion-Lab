@@ -27,6 +27,7 @@ import math
 import unittest
 
 import numpy as np
+import pytest
 from scipy import optimize
 
 from rocket_propulsion.thermochemistry import EquilibriumProblem, LocalEquilibriumProvider
@@ -70,6 +71,8 @@ def random_hco_problem() -> tuple[dict[str, float], float, float]:
 
 
 class OptimalityCertificate(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.equilibrium#smallest_gibbs_energy",
+                           oracle={"kind": "hand_derivation", "revision": "conditions of a minimum"})
     def test_element_potentials_fit_every_present_species(self) -> None:
         worst = 0.0
         for _ in range(40):
@@ -89,6 +92,8 @@ class OptimalityCertificate(unittest.TestCase):
                 self.assertLess(float(residual.max()), 1e-6)
         self.assertLess(worst, 1e-6)
 
+    @pytest.mark.ykn_claim("rpl.equilibrium#smallest_gibbs_energy",
+                           oracle={"kind": "independent_implementation", "revision": "SciPy's constrained minimisation"})
     def test_scipy_never_finds_lower_gibbs_energy(self) -> None:
         for reactants, t, p in (({"H2": 2.0, "O2": 1.0}, 3200.0, 2e6), ({"CH4": 1.0, "O2": 2.0}, 3400.0, 7e6),
                                 ({"H2": 1.0, "O2": 1.0}, 2500.0, 1e5)):

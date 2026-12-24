@@ -314,8 +314,8 @@ def third_combustor() -> dict[str, Any]:
         request = {"propellant_pair": "LOX_CH4", "fuel_state": "vapor", "chamber_pressure_pa": pressure, "oxidizer_fuel_ratio": ratio,
                    "chamber_radius_m": radius, "chamber_length_m": distance * inch, "contraction_ratio": contraction, "combustion_planes": 24,
                    "maximum_tangential_order": 1, "maximum_frequency_hz": 7500.0}
-        for name in found:
-            gas = {} if name == "uniform gas" else {"gas_profile": "layered", "combustion_length_m": ways[name](distance * inch)}
+        layered = {name: {"gas_profile": "layered", "combustion_length_m": way(distance * inch)} for name, way in ways.items()}
+        for name, gas in ({"uniform gas": {}} | layered).items():
             modes = dispatch_calculation("/api/v1/acoustics/chamber-modes", {**request, **gas})["modes"]
             found[name].append(next(mode["frequency_hz"] for mode in modes if mode["name"] == "1T"))
     return {"flame_of_test_c": {"share_of_the_length": share, "millimetres": 1e3 * share * length, "chamber_radii": share * length / (0.5 * bore)},

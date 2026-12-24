@@ -42,7 +42,18 @@
   "pressure": "Pa",
   "viscosity": "Pa s"
  },
- "inputs": [],
+ "inputs": [
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure of the gas"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the gas"
+  }
+ ],
  "outputs": [],
  "evidence": [
   {

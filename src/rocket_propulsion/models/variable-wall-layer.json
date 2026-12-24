@@ -88,6 +88,11 @@
    "meaning": "Samples at every accepted step, ending at the termination event"
   },
   {
+   "name": "similarity_extent",
+   "unit": "1",
+   "meaning": "Outer end of the similarity coordinate, 6 to 200; empty: chosen by the solver"
+  },
+  {
    "name": "tolerance",
    "unit": "1",
    "meaning": "Stop when |A_n| exp(-lambda_n^2 Fo) falls below this"

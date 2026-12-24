@@ -79,6 +79,11 @@
  },
  "inputs": [
   {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure (problems at stated pressure)"
+  },
+  {
    "name": "problem_type",
    "unit": "1",
    "meaning": "Assigned temperature, enthalpy or entropy, each with pressure, as in RP-1311 Part I eqs"
@@ -89,9 +94,29 @@
    "meaning": "Equilibrium provider used"
   },
   {
+   "name": "reactant_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature at which the reactants enter"
+  },
+  {
    "name": "reactants",
    "unit": "1",
    "meaning": "Reactant keys and amounts in mol"
+  },
+  {
+   "name": "target_enthalpy_j",
+   "unit": "J",
+   "meaning": "Enthalpy of the mixture; empty: that of the reactants"
+  },
+  {
+   "name": "target_entropy_j_k",
+   "unit": "J/K",
+   "meaning": "Entropy of the mixture (problems at stated entropy)"
+  },
+  {
+   "name": "target_internal_energy_j",
+   "unit": "J",
+   "meaning": "Internal energy of the mixture; empty: that of the reactants"
   },
   {
    "name": "temperature_k",

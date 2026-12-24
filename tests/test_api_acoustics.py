@@ -7,10 +7,12 @@ import json
 import math
 import random
 import unittest
+from pathlib import Path
 
 from rocket_propulsion.api.routes import ROUTE_METADATA, dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, RocketPropulsionError
 
+ROOT = Path(__file__).resolve().parents[1]
 MODES = "/api/v1/acoustics/chamber-modes"
 NEUTRAL = "/api/v1/acoustics/neutral-curve"
 NOZZLE = "/api/v1/acoustics/nozzle-admittance"
@@ -401,6 +403,14 @@ class NeutralCurve(unittest.TestCase):
         uniform = dispatch_calculation(NEUTRAL, {})["curves"][0]["minimum_interaction_index"]
         layered = dispatch_calculation(NEUTRAL, {"gas_profile": "layered"})["curves"][0]["minimum_interaction_index"]
         self.assertLess(layered, 0.95 * uniform)
+
+    def test_the_guide_quotes_these_indices(self) -> None:
+        guide = " ".join((ROOT / "docs" / "ACOUSTIC_STABILITY.md").read_text("utf-8").split())
+        for text, request in (("`n > {:.3f}` in uniform hot gas", {}), ("`n > {:.3f}` with cold methane", {"gas_profile": "layered"}),
+                              ("uniform chamber needs `n > {:.3f}`", {"absorber_type": "helmholtz"})):
+            with self.subTest(request=request):
+                curves = dispatch_calculation("/api/v1/acoustics/neutral-curve", request)["curves"]
+                self.assertIn(text.format(curves[-1]["minimum_interaction_index"]), guide)
 
     def test_neutral_point_is_neutral_in_the_mode_route(self) -> None:
         curve = dispatch_calculation(NEUTRAL, {})["curves"][0]

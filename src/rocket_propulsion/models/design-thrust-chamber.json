@@ -134,6 +134,11 @@
    "meaning": "Fuel at the injector"
   },
   {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant flow of the chamber; exclusive with vacuum_thrust_n"
+  },
+  {
    "name": "oxidizer_fuel_ratio",
    "unit": "1",
    "meaning": "Mixture ratio O/F"

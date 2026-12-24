@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 import unittest
 
+import pytest
+
 from rocket_propulsion.acoustics.limit_cycle import longitudinal_limit_cycle, wave_steepening_rate
 from rocket_propulsion.core.errors import ConvergenceError, RocketPropulsionError
 
@@ -12,6 +14,7 @@ GAMMA, F1 = 1.2, 1000.0
 
 
 class ClosedForms(unittest.TestCase):
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "two modes"})
     def test_two_modes(self) -> None:
         """``|z_1| = sqrt(-a_1 a_2)/beta``, ``|z_2| = a_1/beta``, second mode a quarter turn behind."""
         beta = wave_steepening_rate(GAMMA, F1)
@@ -34,6 +37,7 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(cycle.amplitudes[0] * beta / math.sqrt(15000.0) / factor, 1.0, places=6)
         self.assertAlmostEqual(cycle.amplitudes[1] * beta / 50.0 / factor, 1.0, places=6)
 
+    @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "sawtooth"})
     def test_sawtooth_of_equal_growth(self) -> None:
         """Equal growth ``a`` of every mode and weak diffusion: ``f_t + k f f_x = a f + nu f_xx``.
 
