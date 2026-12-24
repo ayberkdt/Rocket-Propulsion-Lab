@@ -87,6 +87,7 @@ from .rocket_equilibrium import (
     generate_oxidizer_fuel_sweep,
     get_propellant_pair,
     reactants_for_mass_ratio,
+    warmed_reactant_enthalpy,
 )
 from .rocket_performance import (
     RocketExit,
@@ -186,4 +187,5 @@ __all__ = [
     "solve_rocket_performance",
     "species_catalog",
     "species_transport_catalog",
+    "warmed_reactant_enthalpy",
 ]

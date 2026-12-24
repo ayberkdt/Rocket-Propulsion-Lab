@@ -36,6 +36,7 @@ from rocket_propulsion.thermochemistry import (
     get_propellant_pair,
     reactants_for_mass_ratio,
     vaporization,
+    warmed_reactant_enthalpy,
 )
 from rocket_propulsion.thermochemistry import combustion_instability as instability
 from rocket_propulsion.thermochemistry import feed_coupled_instability as feed
@@ -89,10 +90,13 @@ def transpiration_route(payload: dict[str, Any]) -> dict[str, Any]:
     return _clean({"required": target, "sweep": sweep, "warnings": list(target.warnings)})
 
 
-def _chamber_state(pair_key: str, pressure: float, ratio: float) -> dict[str, float]:
-    pair = get_propellant_pair(pair_key)
-    chamber = LocalEquilibriumProvider().solve(
-        EquilibriumProblem.hp(reactants_for_mass_ratio(pair, ratio), pressure_pa=pressure))
+def _chamber_state(pair_key: str, pressure: float, ratio: float,
+                   enthalpy_rise_j_kg: float = 0.0) -> dict[str, float]:
+    """Burned gas; ``enthalpy_rise_j_kg`` is that of all propellant above the stored liquids."""
+    amounts = reactants_for_mass_ratio(get_propellant_pair(pair_key), ratio)
+    chamber = LocalEquilibriumProvider().solve(EquilibriumProblem.hp(
+        amounts, pressure_pa=pressure,
+        target_enthalpy_j=warmed_reactant_enthalpy(amounts, enthalpy_rise_j_kg) if enthalpy_rise_j_kg else None))
     gas_constant = chamber.gas_constant_j_kg_k
     return {"temperature_k": chamber.temperature_k, "gamma": chamber.gamma,
             "sound_speed_m_s": sqrt(chamber.gamma * gas_constant * chamber.temperature_k),

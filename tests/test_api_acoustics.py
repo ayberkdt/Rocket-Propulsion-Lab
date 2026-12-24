@@ -157,7 +157,7 @@ class LayeredGas(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.uniform = dispatch_calculation(MODES, {"combustion_distribution": "uniform"})
+        cls.uniform = dispatch_calculation(MODES, {"combustion_distribution": "uniform", "propellant_enthalpy": "injected"})
         cls.layered = dispatch_calculation(MODES, {"gas_profile": "layered"})
 
     def test_the_cold_layer_lowers_the_transverse_modes(self) -> None:
@@ -203,12 +203,35 @@ class LayeredGas(unittest.TestCase):
         self.assertEqual(table["gas_profile"][-1]["density_kg_m3"], table["chamber"]["density_kg_m3"])
 
     def test_a_stated_gas_equals_its_equation_of_state(self) -> None:
+        """Apart from its enthalpy, which density and sound speed do not give."""
         first = self.layered["gas_profile"][0]
         stated = dispatch_calculation(MODES, {
             "gas_profile": "layered", "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
             "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
-        for a, b in zip(self.layered["modes"], stated["modes"], strict=True):
+        stored = dispatch_calculation(MODES, {"gas_profile": "layered", "propellant_enthalpy": "storage"})
+        for a, b in zip(stored["modes"], stated["modes"], strict=True):
             self.assertAlmostEqual(b["frequency_hz"] / a["frequency_hz"], 1.0, places=9)
+        self.assertIn("stated_gas_enthalpy", codes(stated))
+        self.assertNotIn("stated_gas_enthalpy", codes(stored))
+
+    def test_burned_and_unburned_gas_start_from_one_state(self) -> None:
+        """Finding D-16 of the 2026-12 audit: the burned gas used the stored liquids, the cold gas its own temperature."""
+        for pair, temperature, warmer in (("LOX_LH2", 95.0, (15.0, 45.0)), ("LOX_CH4", 250.0, (18.0, 26.0))):
+            fields = {"gas_profile": "layered", "propellant_pair": pair, "fuel_temperature_k": temperature}
+            injected, stored = (dispatch_calculation(MODES, {**fields, "propellant_enthalpy": basis})["chamber"]
+                                for basis in ("injected", "storage"))
+            with self.subTest(pair=pair):
+                self.assertEqual(dispatch_calculation(MODES, fields)["chamber"], injected)
+                self.assertEqual(stored["propellant_enthalpy_rise_j_kg"], 0.0)
+                self.assertGreater(injected["propellant_enthalpy_rise_j_kg"], 1e5)
+                self.assertTrue(warmer[0] < injected["temperature_k"] - stored["temperature_k"] < warmer[1])
+                self.assertTrue(1.003 < injected["sound_speed_m_s"] / stored["sound_speed_m_s"] < 1.011)
+        # Requests for uniform gas keep the numbers of earlier versions.
+        plain = dispatch_calculation(MODES, {})
+        self.assertEqual(plain["chamber"], dispatch_calculation(MODES, {"propellant_enthalpy": "storage"})["chamber"])
+        # A liquid fuel counts as stored.
+        self.assertEqual(dispatch_calculation(MODES, {"gas_profile": "layered", "propellant_pair": "LOX_RP1"})[
+            "chamber"]["propellant_enthalpy_rise_j_kg"], 0.0)
 
     def test_a_liquid_fuel_that_boils_fills_the_chamber_with_its_vapor(self) -> None:
         fields = {"gas_profile": "layered", "maximum_tangential_order": 1}
@@ -216,7 +239,8 @@ class LayeredGas(unittest.TestCase):
         first = vapor["gas_profile"][0]
         gas = dispatch_calculation(MODES, {**fields, "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
                                            "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
-        self.assertEqual(vapor["modes"], gas["modes"])
+        stored = dispatch_calculation(MODES, {**fields, "fuel_state": "vapor", "propellant_enthalpy": "storage"})
+        self.assertEqual(stored["modes"], gas["modes"])
         liquid = dispatch_calculation(MODES, {**fields, "fuel_state": "liquid"})
         lowest = [min(mode["frequency_hz"] for mode in result["modes"] if mode["name"] == "1T") for result in (vapor, liquid)]
         self.assertLess(lowest[0], 0.9 * lowest[1])

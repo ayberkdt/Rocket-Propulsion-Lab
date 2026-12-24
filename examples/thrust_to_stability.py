@@ -24,20 +24,23 @@ from rocket_propulsion.acoustics.chamber_modes import (
 from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flame
 from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
 from rocket_propulsion.design import size_thrust_chamber
-from rocket_propulsion.injection.injected_state import injected_state
+from rocket_propulsion.injection.injected_state import enthalpy_above_storage, injected_state
 from rocket_propulsion.thermochemistry import (
     EquilibriumProblem,
     LocalEquilibriumProvider,
     get_propellant_pair,
+    get_reactant,
     reactants_for_mass_ratio,
     solve_rocket_performance,
+    warmed_reactant_enthalpy,
 )
 
 THRUST, PRESSURE, RATIO, AREA_RATIO = 1.0e5, 7.0e6, 3.4, 40.0
 CONTRACTION, METHANE_TEMPERATURE = 3.0, 250.0
 
 # Flows and chamber.
-reactants = reactants_for_mass_ratio(get_propellant_pair("LOX_CH4"), RATIO)
+pair = get_propellant_pair("LOX_CH4")
+reactants = reactants_for_mass_ratio(pair, RATIO)
 ideal = solve_rocket_performance(reactants=reactants, chamber_pressure_pa=PRESSURE, area_ratios=(AREA_RATIO,))
 engine = size_thrust_chamber(
     chamber_pressure_pa=PRESSURE, oxidizer_fuel_ratio=RATIO, vacuum_thrust_n=THRUST,
@@ -47,19 +50,20 @@ engine = size_thrust_chamber(
     characteristic_length_m=1.0, convergent_half_angle_deg=30.0)
 radius, length = engine.geometry.chamber_radius_m, engine.geometry.cylinder_length_m
 
-# Burned gas, and the chamber full of it.
-gas = LocalEquilibriumProvider().solve(EquilibriumProblem.hp(reactants, pressure_pa=PRESSURE))
+# The methane as it enters, and the burned gas, which starts from the enthalpy of this methane.
+methane = injected_state("methane", temperature_k=METHANE_TEMPERATURE, pressure_pa=PRESSURE)
+share = engine.fuel_flow_kg_s / engine.mass_flow_kg_s
+rise = enthalpy_above_storage(methane, storage_temperature_k=get_reactant(pair.fuel_reactant).temperature_k)
+gas = LocalEquilibriumProvider().solve(EquilibriumProblem.hp(
+    reactants, pressure_pa=PRESSURE, target_enthalpy_j=warmed_reactant_enthalpy(reactants, share * rise)))
 sound = math.sqrt(gas.gamma * gas.gas_constant_j_kg_k * gas.temperature_k)
 density = gas.gamma * PRESSURE / sound ** 2
 nozzle = conical_convergent(throat_radius_m=engine.geometry.throat_radius_m, contraction_ratio=CONTRACTION,
                             half_angle_deg=30.0, throat_curvature_ratio=1.0, entrance_curvature_ratio=0.8)
 uniform = AcousticChamber(radius, length, sound, density, gas.gamma, nozzle, (CombustionPlane(0.0, 1.0),))
 
+
 # The same chamber with the methane that has not burned yet.
-methane = injected_state("methane", temperature_k=METHANE_TEMPERATURE, pressure_pa=PRESSURE)
-share = engine.fuel_flow_kg_s / engine.mass_flow_kg_s
-
-
 def layered(flame_length_m: float) -> AcousticChamber:
     """Chamber whose propellant burns evenly over the stated length, behind the absorber slot."""
     flame = stratified_flame(

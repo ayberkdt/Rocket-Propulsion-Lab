@@ -18,42 +18,55 @@ class FiredCombustors(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rows = firing.comparisons()
+        cls.computed = firing.computed_references()
         cls.by_name = {row.quantity: row for row in cls.rows}
 
     def off(self, quantity: str, model: str) -> float:
         row = self.by_name[quantity]
         return getattr(row, model) / row.mean - 1.0
 
+    def band(self, quantity: str) -> tuple[float, float]:
+        row = self.by_name[quantity]
+        return row.band[0] / row.mean - 1.0, row.band[1] / row.mean - 1.0
+
     def test_hydrogen_first_tangential_mode(self) -> None:
         for point in ("LP1", "LP4", "77.6 bar"):
             with self.subTest(point=point):
-                self.assertLess(abs(self.off(f"1T at {point}", "layered")), 0.03)
+                low, high = self.band(f"1T at {point}")
+                self.assertTrue(-0.05 < low < 0.0 < self.off(f"1T at {point}", "layered") < high < 0.09)
                 self.assertGreater(self.off(f"1T at {point}", "uniform"), 0.12)
-                self.assertLess(abs(self.off(f"1T at {point}", "calibrated")), 0.015)
+                self.assertLess(abs(self.off(f"1T at {point}", "calibrated")), 0.02)
 
     def test_hydrogen_frequency_ratios_lie_between_the_two_models(self) -> None:
-        """The default layers are too strong near the injector: a miss of 3 to 5 %, larger than that of uniform gas."""
+        """The layers are too strong near the injector: a miss of 2 to 6 % for every flame, larger than of uniform gas."""
         for order in (1, 2, 3):
             name = f"frequency ratio {order + 1}T/{order}T"
             row = self.by_name[name]
             with self.subTest(ratio=name):
-                self.assertLess(row.layered, row.mean)
+                self.assertLess(row.band[1], 0.98 * row.mean)
                 self.assertLess(row.mean, row.uniform)
-                self.assertGreater(self.off(name, "layered"), -0.055)
+                self.assertGreater(self.band(name)[0], -0.06)
                 self.assertLess(abs(self.off(name, "calibrated")), 0.02)
 
     def test_hydrogen_decay_rate(self) -> None:
-        row = self.by_name["growth rate of 1T near LP1"]
-        self.assertGreater(row.uniform, 0.55 * row.mean)
-        for model in (row.layered, row.calibrated):
-            self.assertGreater(model, row.mean)
-            self.assertLess(model, 0.8 * row.mean)
+        """Two measured values contradict each other; the model can agree with one of them only."""
+        near, itself = self.by_name["growth rate of 1T near LP1"], self.by_name["growth rate of 1T at LP1, not isolated"]
+        self.assertGreater(near.uniform, 0.55 * near.mean)
+        for model in (near.layered, near.calibrated):
+            self.assertGreater(model, near.mean)
+            self.assertLess(model, 0.8 * near.mean)
+        self.assertLess(near.band[0], near.mean)
+        self.assertGreater(near.band[1], near.mean)
+        self.assertEqual(near.band, itself.band)
+        self.assertGreater(itself.band[1] / itself.mean, 6.0)
 
     def test_methane_first_tangential_mode(self) -> None:
         for test in ("A", "C"):
             with self.subTest(test=test):
                 self.assertGreater(self.off(f"1T in test {test}", "uniform"), 0.8)
-                self.assertLess(self.off(f"1T in test {test}", "layered"), 0.11)
+                low, high = self.band(f"1T in test {test}")
+                self.assertTrue(0.0 < low < 0.01 and 0.25 < high < 0.30)
+                self.assertLess(self.off(f"1T in test {test}", "layered"), 0.12)
         self.assertLess(abs(self.off("1T in test A", "calibrated")), 0.02)
 
     def test_post_length_decides_the_growth(self) -> None:
@@ -75,6 +88,7 @@ class FiredCombustors(unittest.TestCase):
     def test_the_documents_show_these_tables(self) -> None:
         number = re.compile(r"[+-]?\d+(?:\.\d+)?")
         for name, printed in (("docs/ACOUSTIC_STABILITY.md", firing.markdown(self.rows)),
+                              ("docs/ACOUSTIC_STABILITY.md", firing.markdown(self.computed, "Published result")),
                               ("README.md", firing.summary(self.rows))):
             lines = printed.splitlines()
             shown = (ROOT / name).read_text("utf-8").splitlines()

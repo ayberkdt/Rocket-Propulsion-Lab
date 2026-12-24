@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import replace
-from math import pi, sqrt
+from math import fsum, pi, sqrt
 from typing import Any, NamedTuple
 
 from rocket_propulsion.acoustics import (
@@ -37,7 +37,12 @@ from rocket_propulsion.core.errors import ConvergenceError, InputError, RocketPr
 from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import element_dynamics, gas_post, injected_state, spray
-from rocket_propulsion.thermochemistry import get_propellant_pair
+from rocket_propulsion.thermochemistry import (
+    CondensedReactant,
+    PropellantPair,
+    get_propellant_pair,
+    get_reactant,
+)
 from rocket_propulsion.thermochemistry.combustion_instability import transverse_eigenvalue
 
 #: Work limit of one request; a chamber that needs more is refused with ``contour_budget``.
@@ -54,6 +59,8 @@ class _InjectedGas(NamedTuple):
     sound_speed_m_s: float
     #: None for a stated gas, which is taken as ideal.
     gruneisen: float | None = None
+    #: Enthalpy above the stored liquid; None for a stated gas, whose temperature is unknown.
+    enthalpy_rise_j_kg: float | None = None
 
 
 class _Flame(NamedTuple):
@@ -78,27 +85,36 @@ class _Response(NamedTuple):
     placed: Callable[[transfer_function.TransferFunctionResponse], Any] | None = None
 
 
-def _gas_state(payload: dict[str, Any]) -> dict[str, float]:
-    """Combustion gas from the equilibrium state and a sound-speed factor."""
-    pair_key = _text(payload, "propellant_pair", "LOX_CH4")
-    pair = get_propellant_pair(pair_key)
-    ratio = _positive(payload, "oxidizer_fuel_ratio", pair.reference_oxidizer_fuel_ratio)
-    pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
+def _enthalpy_basis(payload: dict[str, Any]) -> str:
+    """Whether the burned gas starts from the propellants as injected or as stored."""
+    basis = _text(payload, "propellant_enthalpy",
+                  "storage" if _text(payload, "gas_profile", "uniform") == "uniform" else "injected")
+    if basis not in ("storage", "injected"):
+        raise InputError("propellant_enthalpy must be storage or injected.", field="propellant_enthalpy")
+    return basis
+
+
+def _gas_state(payload: dict[str, Any], pair: PropellantPair, pressure: float, ratio: float,
+               injected: dict[str, _InjectedGas]) -> dict[str, float]:
+    """Combustion gas from the equilibrium state, the enthalpy it starts with and a sound-speed factor."""
     factor = _positive(payload, "sound_speed_factor", 1.0)
     if not 0.3 <= factor <= 1.2:
         raise InputError("sound_speed_factor must be from 0.3 to 1.2.", field="sound_speed_factor")
-    state = _chamber_state(pair_key, pressure, ratio)
+    rise = 0.0 if _enthalpy_basis(payload) == "storage" else fsum(
+        item.share * (item.enthalpy_rise_j_kg or 0.0) for item in injected.values())
+    state = _chamber_state(pair.key, pressure, ratio, rise)
     speed = factor * state["sound_speed_m_s"]
     return {"temperature_k": state["temperature_k"], "gamma": state["gamma"], "pressure_pa": pressure,
             "sound_speed_m_s": speed, "density_kg_m3": state["gamma"] * pressure / speed ** 2,
-            "equilibrium_sound_speed_m_s": state["sound_speed_m_s"], "oxidizer_fuel_ratio": ratio}
+            "equilibrium_sound_speed_m_s": state["sound_speed_m_s"], "oxidizer_fuel_ratio": ratio,
+            "propellant_enthalpy_rise_j_kg": rise}
 
 
-def _injected_gases(payload: dict[str, Any], gas: dict[str, float]) -> dict[str, _InjectedGas]:
+def _injected_gases(payload: dict[str, Any], pair: PropellantPair, pressure: float,
+                    ratio: float) -> dict[str, _InjectedGas]:
     """Propellants that enter as gas, at the chamber pressure."""
-    pressure, ratio = gas["pressure_pa"], gas["oxidizer_fuel_ratio"]
-    oxidizer, fuel = injected_state.PROPELLANT_FLUIDS.get(
-        get_propellant_pair(_text(payload, "propellant_pair", "LOX_CH4")).key, (None, None))
+    oxidizer, fuel = injected_state.PROPELLANT_FLUIDS.get(pair.key, (None, None))
+    storage = {"fuel": pair.fuel_reactant, "oxidizer": pair.oxidizer_reactant}
     stated = (
         ("fuel", fuel, _text(payload, "fuel_state", "gas" if fuel else "liquid"),
          _positive(payload, "fuel_temperature_k", _GAS_TEMPERATURE.get(fuel or "", 300.0)),
@@ -127,7 +143,10 @@ def _injected_gases(payload: dict[str, Any], gas: dict[str, float]) -> dict[str,
         if injected.phase == "liquid":
             raise InputError(f"The {name} is liquid at this temperature and pressure; choose liquid or vapor.",
                              field=f"{name}_temperature_k", details={"density_kg_m3": injected.density_kg_m3})
-        found[name] = _InjectedGas(share, injected.density_kg_m3, injected.sound_speed_m_s, injected.gruneisen)
+        reactant = get_reactant(storage[name])
+        rise = injected_state.enthalpy_above_storage(
+            injected, storage_temperature_k=reactant.temperature_k) if isinstance(reactant, CondensedReactant) else None
+        found[name] = _InjectedGas(share, injected.density_kg_m3, injected.sound_speed_m_s, injected.gruneisen, rise)
     return found
 
 
@@ -150,7 +169,8 @@ def _table(payload: dict[str, Any], field: str, columns: tuple[str, ...]) -> lis
     return [_rates([row[k] for row in rows], field) for k in range(len(columns))]
 
 
-def _flame_planes(payload: dict[str, Any], length: float, gas: dict[str, float]) -> _Flame:
+def _flame_planes(payload: dict[str, Any], length: float, gas: dict[str, float],
+                  injected: dict[str, _InjectedGas]) -> _Flame:
     """Combustion planes and, unless the gas is uniform, the gas between them and its profile."""
     profile = _text(payload, "gas_profile", "uniform")
     layered = profile != "uniform"
@@ -158,7 +178,6 @@ def _flame_planes(payload: dict[str, Any], length: float, gas: dict[str, float])
     count = _integer(payload, "combustion_planes", 20 if layered else 8, 4 if layered else 1, 40)
     extent = _number(payload, "combustion_length_m", 0.5 * length)
     generalized = _number(payload, "generalized_length_m", 0.3)
-    injected = _injected_gases(payload, gas)
     if profile not in ("uniform", "layered", "table"):
         raise InputError("gas_profile must be uniform, layered or table.", field="gas_profile")
     if profile == "table":
@@ -204,7 +223,11 @@ def _flame_planes(payload: dict[str, Any], length: float, gas: dict[str, float])
 
 def _bare_chamber(payload: dict[str, Any]) -> tuple[chamber_modes.AcousticChamber, dict[str, float], _Flame]:
     """Chamber without absorbers, its combustion gas and its flame."""
-    gas = _gas_state(payload)
+    pair = get_propellant_pair(_text(payload, "propellant_pair", "LOX_CH4"))
+    ratio = _positive(payload, "oxidizer_fuel_ratio", pair.reference_oxidizer_fuel_ratio)
+    pressure = _positive(payload, "chamber_pressure_pa", 7.0e6)
+    injected = _injected_gases(payload, pair, pressure, ratio)
+    gas = _gas_state(payload, pair, pressure, ratio, injected)
     radius = _positive(payload, "chamber_radius_m", 0.10)
     length = _positive(payload, "chamber_length_m", 0.30)
     if not 0.05 <= length / radius <= 30.0:
@@ -215,7 +238,7 @@ def _bare_chamber(payload: dict[str, Any]) -> tuple[chamber_modes.AcousticChambe
         half_angle_deg=_number(payload, "convergent_half_angle_deg", 30.0),
         throat_curvature_ratio=_number(payload, "throat_curvature_ratio", 1.0),
         entrance_curvature_ratio=_number(payload, "entrance_curvature_ratio", 0.8))
-    flame = _flame_planes(payload, length, gas)
+    flame = _flame_planes(payload, length, gas, injected)
     chamber = chamber_modes.AcousticChamber(
         radius_m=radius, length_m=length, sound_speed_m_s=gas["sound_speed_m_s"], density_kg_m3=gas["density_kg_m3"],
         gamma=gas["gamma"], nozzle=contour, combustion=flame.planes, layers=flame.layers)
@@ -452,6 +475,15 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         oxidizer_fuel_ratio, chamber_pressure_pa : float, defaults of the pair, 7e6
         sound_speed_factor : float, default 1
             Effective over equilibrium sound speed of the combustion gas.
+        propellant_enthalpy : {"injected", "storage"}
+            Enthalpy that the burned gas starts with. "injected", the default in
+            layered or tabulated gas, is that of the propellants as they enter,
+            so that burned and unburned gas belong to one state. It holds where
+            the heat of the propellant comes from outside. "storage", the
+            default in uniform gas, is that of the liquids in the tank: the mean
+            over an engine that warms its propellant with the heat of its own
+            chamber wall. A propellant that enters as liquid or as a stated gas
+            counts as stored.
         gas_profile : {"uniform", "layered", "table"}, default "uniform"
             "layered" follows density, sound speed and velocity along the
             chamber as the propellant burns. Transverse modes need it.
@@ -530,7 +562,9 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         ``gas_profile`` (or null), the least stable mode, ``passage`` or
         ``gas_post`` with the resonances of the injector element, and warnings.
         ``growth_rate_error_s`` is the standard error that the scatter of the
-        flame table leaves, null for other responses.
+        flame table leaves, null for other responses. An error common to all
+        rows and the error of the model are not in it; ``growth_rate_error_basis``
+        says so in one phrase.
         ``rigid_frequency_hz`` of a mode is that of the closed chamber with its
         own gas, ``uniform_gas_frequency_hz`` that of one filled with
         combustion gas.
@@ -590,6 +624,9 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         warnings.append({"code": "table_fit", "severity": "warning" if table.maximum_error > 0.1 else "info", "message": (
             f"The fitted response misses the table by {100.0 * table.rms_error:.2g} % of its largest gain on average and "
             f"by {100.0 * table.maximum_error:.2g} % at the worst row.")})
+        warnings.append({"code": "growth_error_is_scatter", "severity": "info", "message": (
+            "The error of a growth rate is the scatter of the table only. An error common to all rows, such as a "
+            "wrong calibration of the pressure sensors, and the error of the model are not in it.")})
         warnings.append({"code": "fast_decay_not_sought", "severity": "info", "message": (
             f"Modes that decay faster than {-table.minimum_growth_rate_s:.0f} 1/s are not sought: there the table no "
             "longer gives the response within the accepted error.")})
@@ -618,6 +655,11 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
     elif not bare.layers:
         warnings.append({"code": "uniform_gas", "severity": "info", "message": (
             "The chamber is filled with uniform combustion gas. Vapor that burns late would lower the frequencies.")})
+    unknown = [name for name, item in flame.injected.items() if item.enthalpy_rise_j_kg is None]
+    if unknown and _enthalpy_basis(payload) == "injected":
+        warnings.append({"code": "stated_gas_enthalpy", "severity": "info", "message": (
+            "Density and sound speed of a stated gas do not give its enthalpy. The burned gas starts from the "
+            f"{' and '.join(unknown)} as stored, which lowers its sound speed by up to about 1 %.")})
     if answer.propellant is None:
         warnings.append({"code": "constant_burning_rate", "severity": "info", "message": (
             "The burning rate does not respond to the pressure: the growth rates are pure damping.")})
@@ -629,9 +671,11 @@ def chamber_modes_route(payload: dict[str, Any]) -> dict[str, Any]:
         warnings.append({"code": "combustion_moved_out_of_slot", "severity": "info", "message": (
             "Combustion inside the absorber slot was moved to the nearer edge of the slot.")})
     return _clean({
-        "chamber": {**gas, "mean_mach_number": bare.mean_mach_number, "mass_flow_kg_s": mass_flow,
+        "chamber": {**gas, "propellant_enthalpy": _enthalpy_basis(payload),
+                    "mean_mach_number": bare.mean_mach_number, "mass_flow_kg_s": mass_flow,
                     "nozzle_length_m": bare.nozzle.length_m if bare.nozzle is not None else 0.0},
         "modes": _mode_rows(modes, bare, errors),
+        "growth_rate_error_basis": None if errors is None else "scatter of the table only",
         "modes_without_absorbers": None if damped is None else _mode_rows(plain, bare, plain_errors),
         "gas_profile": list(flame.stations) or None,
         "absorber": None if damped is None else damped.absorbers[0],
@@ -660,7 +704,8 @@ def neutral_curve_route(payload: dict[str, Any]) -> dict[str, Any]:
     dict
         ``curves``: one record per mode with its smallest interaction index and
         the points ``(time_lag_s, interaction_index, frequency_hz)``; with
-        absorbers also those of the bare chamber.
+        absorbers also those of the bare chamber. A curve ends where the
+        response that the mode needs grows without limit.
 
     References
     ----------
@@ -689,7 +734,8 @@ def neutral_curve_route(payload: dict[str, Any]) -> dict[str, Any]:
                 "points": [{"frequency_hz": point.frequency_hz, "time_lag_s": point.time_lag.time_lag_s,
                             "interaction_index": point.time_lag.interaction_index}
                            for point in curve.points if point.time_lag is not None]})
-    return _clean({"chamber": {**gas, "mean_mach_number": bare.mean_mach_number}, "curves": curves})
+    return _clean({"chamber": {**gas, "propellant_enthalpy": _enthalpy_basis(payload),
+                               "mean_mach_number": bare.mean_mach_number}, "curves": curves})
 
 
 @numeric_range_guard("throat_radius_m")

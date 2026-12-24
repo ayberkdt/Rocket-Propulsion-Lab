@@ -117,23 +117,28 @@ oscillated: the BKD of DLR Lampoldshausen and the CVRC of Purdue University. For
 setting is the default of the workbench. For the CVRC three numbers were set on two post
 lengths, and the other three lengths are predicted.
 
-| Fired combustor | Quantity | Measured | Computed | Difference |
-|---|---|---|---|---|
-| BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.80, 10.52, 10.69 kHz | +0, +3, +3 % |
-| BKD, LOX/natural gas | first tangential mode, two tests | 4.70, 5.00 kHz | 5.15, 5.50 kHz | +10, +10 % |
-| BKD, LOX/H₂ | frequency ratios 2T/1T, 3T/2T, 4T/3T | 1.618, 1.362, 1.249 | 1.535, 1.305, 1.217 | -5, -4, -3 % |
-| BKD, LOX/H₂ | decay rate of the first tangential mode | 2124–2287 1/s | 1816 1/s | -18 % |
-| CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s |
-| CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s |
-| CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s |
+| Fired combustor | Quantity | Measured | Computed | Difference | With flames of 0.3 to 0.7 chamber lengths |
+|---|---|---|---|---|---|
+| BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.86, 10.55, 10.73 kHz | +1, +3, +3 % | -4 to +8 % |
+| BKD, LOX/natural gas | first tangential mode, two tests | 4.70, 5.00 kHz | 5.23, 5.55 kHz | +11, +11 % | +0 to +29 % |
+| BKD, LOX/H₂ | frequency ratios 2T/1T, 3T/2T, 4T/3T | 1.618, 1.362, 1.249 | 1.534, 1.304, 1.216 | -5, -4, -3 % | -6 to -2 % |
+| BKD, LOX/H₂ | decay rate of the first tangential mode, load point like LP1 | 2124–2287 1/s | 1830 1/s | -17 % | -40 to +16 % |
+| BKD, LOX/H₂ | the same at LP1, where the mode is not isolated | 200 1/s | 1830 1/s | +815 % | +567 to +1178 % |
+| CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s | – |
+| CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s | – |
+| CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s | – |
 
-With uniform hot gas instead of cold fuel near the injector, the first row is 13 to 16 % too
-high and the second 84 to 87 %. Not everything agrees: the higher tangential modes lie too close
-together, and the growth rate at 101.6 mm is half the measured one.
+*Computed* holds for a flame of half the chamber length, the default. The length of a flame is not
+known before a firing, so the last column is what the model predicts. With uniform hot gas instead
+of cold fuel near the injector, the first row is 13 to 16 % too high and the second 84 to 87 %.
+
+Not everything agrees. The higher tangential modes lie too close together, the growth rate at
+101.6 mm is half the measured one, and the two measured decay rates of the first tangential mode
+contradict each other, so they do not confirm the computed damping.
 [Full table, sources and limits](docs/ACOUSTIC_STABILITY.md#combustors-that-were-fired)
 
 <p align="center">
-  <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas lies 0 to 3 percent above the measured frequency with LOX and hydrogen and 10 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">
+  <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas with flames of 0.3 to 0.7 chamber lengths lies between 4 percent below and 8 percent above the measured frequency with LOX and hydrogen and 0 to 29 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">
 </p>
 
 The intended use is preliminary engineering analysis. Model confidence is

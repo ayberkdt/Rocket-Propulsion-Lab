@@ -2,17 +2,20 @@
 
     PYTHONPATH=src python -m scripts.firing_comparison
     PYTHONPATH=src python -m scripts.firing_comparison --summary
+    PYTHONPATH=src python -m scripts.firing_comparison --computed
     PYTHONPATH=src python -m scripts.firing_comparison --calibrate
 
-The first form prints the table of ``docs/ACOUSTIC_STABILITY.md``, the second the
-short one of ``README.md``; the third repeats the three calibrations. Measured values and their sources are in
-``tests/reference_data/injector_chamber_acoustics.json``.
+The first form prints the table of firings in ``docs/ACOUSTIC_STABILITY.md``, the
+second the short one of ``README.md``, the third the comparison with published
+computations; the last repeats the three calibrations. The values and their
+sources are in ``tests/reference_data/injector_chamber_acoustics.json``.
 
-Three columns are computed. *Uniform* is a chamber full of hot gas. *Layered* is
-the workbench with its own defaults: cold fuel next to burned gas, a flame half
-as long as the chamber. Nothing in it was chosen with the measurement in view.
-*Calibrated* sets a few numbers from a few measured values, printed in italics,
-and predicts the others.
+*Uniform* is a chamber full of hot gas. *Layered* is the workbench with its own
+defaults: cold fuel next to burned gas, a flame half as long as the chamber.
+Nothing in it was chosen with the measurement in view. The length of the flame is
+not known before a firing, so the next column gives the range for flames of 0.3
+to 0.7 chamber lengths. *Calibrated* sets a few numbers from a few measured
+values, printed in italics, and predicts the others.
 """
 
 from __future__ import annotations
@@ -42,19 +45,23 @@ DATA = json.loads((Path(__file__).resolve().parents[1] / "tests" / "reference_da
 MOLAR_GAS_CONSTANT = 8.314462618
 
 # Results of the calibrations below, kept so that the table needs no fit.
-BKD_CALIBRATION = {"combustion_length_m": 0.0270, "sound_speed_factor": 0.8843}
-METHANE_CALIBRATION = {"combustion_length_m": 0.2746}
+BKD_CALIBRATION = {"combustion_length_m": 0.02703, "sound_speed_factor": 0.8782}
+METHANE_CALIBRATION = {"combustion_length_m": 0.2874}
 CVRC_CALIBRATION = {"index": 2.268, "lag_s": 0.2556e-3, "temperature_k": 2088.3}
 CVRC_CALIBRATED_LENGTHS_M = (0.1651, 0.1397)
+
+#: Flame lengths over the chamber length; the ends are a judgement, not a measurement.
+FLAME_FRACTIONS = (0.3, 0.4, 0.5, 0.6, 0.7)
 
 
 @dataclass(frozen=True)
 class Comparison:
     """One quantity, its measured values and what the models say about it.
 
-    ``uniform`` and ``layered`` are None for the CVRC, whose response has to be
-    calibrated first. ``used`` tells that the calibration used the measured
-    value.
+    ``uniform``, ``layered`` and ``band`` are None for the CVRC, whose response
+    has to be calibrated first. ``band`` holds the smallest and the largest value
+    of the layered model over ``FLAME_FRACTIONS``. ``used`` tells that the
+    calibration used the measured value.
     """
 
     chamber: str
@@ -63,7 +70,8 @@ class Comparison:
     measured: tuple[float, ...]
     uniform: float | None
     layered: float | None
-    calibrated: float
+    band: tuple[float, float] | None
+    calibrated: float | None
     used: bool = False
 
     @property
@@ -103,14 +111,21 @@ LAYERED: dict[str, object] = {"gas_profile": "layered"}
 
 
 @cache
-def _bkd(point: str, model: str, orders: int) -> dict[str, dict]:
-    calibration = METHANE_CALIBRATION if point in DATA["bkd_methane_2021"]["points"] else BKD_CALIBRATION
+def _bkd(point: str, model: str | float, orders: int) -> dict[str, dict]:
+    methane = point in DATA["bkd_methane_2021"]["points"]
+    if isinstance(model, float):
+        length = DATA["bkd_methane_2021" if methane else "bkd_2021"]["chamber_length_m"]
+        return bkd_modes(point, orders=orders, **LAYERED, combustion_length_m=model * length)
+    calibration = METHANE_CALIBRATION if methane else BKD_CALIBRATION
     choices = {"uniform": {}, "layered": LAYERED, "calibrated": {**LAYERED, **calibration}}[model]
     return bkd_modes(point, orders=orders, **choices)
 
 
-def _models(point: str, orders: int, value: Callable[[dict[str, dict]], float]) -> list[float]:
-    return [value(_bkd(point, model, orders)) for model in ("uniform", "layered", "calibrated")]
+def _models(point: str, orders: int, value: Callable[[dict[str, dict]], float],
+            ) -> tuple[float, float, tuple[float, float], float]:
+    band = [value(_bkd(point, fraction, orders)) for fraction in FLAME_FRACTIONS]
+    return (value(_bkd(point, "uniform", orders)), value(_bkd(point, "layered", orders)), (min(band), max(band)),
+            value(_bkd(point, "calibrated", orders)))
 
 
 def _ratio(modes: dict[str, dict], order: int) -> float:
@@ -267,18 +282,63 @@ def comparisons() -> list[Comparison]:
     rows.append(Comparison("BKD, LOX/H2", "growth rate of 1T near LP1", "1/s",
                            tuple(DATA["bkd_growth_rates_2017"]["measured_near_LP1_s"].values()),
                            *_models("LP1", 1, lambda modes: modes["1T"]["growth_rate_s"])))
+    rows.append(Comparison("BKD, LOX/H2", "growth rate of 1T at LP1, not isolated", "1/s",
+                           (DATA["bkd_growth_rates_2017"]["measured_LP1_fokker_planck_s"],),
+                           *_models("LP1", 1, lambda modes: modes["1T"]["growth_rate_s"])))
     rows += [Comparison("BKD, LOX/LNG", f"1T in test {point}", "Hz", (firing["measured_1T_hz"],),
                         *_models(point, 1, lambda modes: modes["1T"]["frequency_hz"]), used=point == "C")
              for point, firing in DATA["bkd_methane_2021"]["points"].items()]
     for length, (frequencies, rates) in cvrc_measured().items():
         mode, used = cvrc_mode(length, **CVRC_CALIBRATION), length in CVRC_CALIBRATED_LENGTHS_M
         place = f"{1e3 * length:.1f} mm post"
-        rows += [Comparison("CVRC, H2O2/CH4", f"1L, {place}", "Hz", frequencies, None, None, mode.frequency_hz, used),
-                 Comparison("CVRC, H2O2/CH4", f"growth rate, {place}", "1/s", rates, None, None, mode.growth_rate_s, used)]
+        rows += [Comparison("CVRC, H2O2/CH4", f"1L, {place}", "Hz", frequencies, None, None, None, mode.frequency_hz, used),
+                 Comparison("CVRC, H2O2/CH4", f"growth rate, {place}", "1/s", rates, None, None, None, mode.growth_rate_s,
+                            used)]
     return rows
 
 
-def markdown(rows: Sequence[Comparison]) -> str:
+def computed_references() -> list[Comparison]:
+    """Chambers for which another computation was published; ``measured`` holds its result."""
+    def rows(chamber: str, reference: dict[str, tuple[float, str, str]], length_m: float,
+             fields: dict[str, object]) -> list[Comparison]:
+        def solve(**choices: object) -> dict[str, dict]:
+            result = dispatch_calculation("/api/v1/acoustics/chamber-modes", {
+                **fields, "chamber_length_m": length_m, "combustion_planes": 24, "maximum_tangential_order": 1,
+                "maximum_frequency_hz": 14000.0, **choices})
+            return {mode["name"]: mode for mode in result["modes"]}
+
+        uniform, layered = solve(propellant_enthalpy="injected"), solve(**LAYERED)
+        spread = [solve(**LAYERED, combustion_length_m=fraction * length_m) for fraction in FLAME_FRACTIONS]
+        found = []
+        for quantity, (value, mode, key) in reference.items():
+            band = [case[mode][key] for case in spread]
+            found.append(Comparison(chamber, quantity, "1/s" if key == "growth_rate_s" else "Hz", (value,),
+                                    uniform[mode][key], layered[mode][key], (min(band), max(band)), None))
+        return found
+
+    bkd, euler, simulated = DATA["bkd_2021"], DATA["bkd_growth_rates_2017"], DATA["methane_les_2023"]
+    table = []
+    for temperature, point in ((113.0, "LP4"), (80.0, "LP3")):
+        table += rows("BKD, linearised Euler equations",
+                      {f"growth rate of 1T, {temperature:.0f} K hydrogen": (
+                          euler["linearized_euler_without_flame_s"][point], "1T", "growth_rate_s")},
+                      bkd["chamber_length_m"],
+                      {"propellant_pair": "LOX_LH2", "fuel_temperature_k": temperature, "chamber_pressure_pa": 8.02e6,
+                       "oxidizer_fuel_ratio": 6.0, "chamber_radius_m": 0.5 * bkd["chamber_diameter_m"],
+                       "contraction_ratio": bkd["contraction_ratio"]})
+    table += rows("Seven elements, LOX/methane, large-eddy simulation",
+                  {"1T": (simulated["simulated_1T_hz"], "1T", "frequency_hz"),
+                   "1L": (simulated["simulated_1L_hz"], "1L", "frequency_hz")},
+                  simulated["chamber_length_m"],
+                  {"propellant_pair": "LOX_CH4", "fuel_temperature_k": simulated["fuel_temperature_k"],
+                   "chamber_pressure_pa": simulated["chamber_pressure_pa"],
+                   "oxidizer_fuel_ratio": simulated["mixture_ratio"],
+                   "chamber_radius_m": 0.5 * simulated["chamber_diameter_m"],
+                   "contraction_ratio": simulated["contraction_ratio"]})
+    return table
+
+
+def markdown(rows: Sequence[Comparison], reference: str = "Measured") -> str:
     """The rows as a Markdown table.
 
     The difference to the mean of the measured values stands in parentheses, for a
@@ -287,34 +347,47 @@ def markdown(rows: Sequence[Comparison]) -> str:
     def number(row: Comparison, value: float) -> str:
         return f"{value:.3f}" if not row.unit else f"{value:+.0f}" if row.unit == "1/s" else f"{value:.0f}"
 
+    def difference(row: Comparison, value: float) -> str:
+        return f"{value - row.mean:+.0f}" if row.unit == "1/s" else (
+            f"{round(100.0 * (value / row.mean - 1.0), 1) + 0.0:+.1f} %")
+
     def cell(row: Comparison, value: float | None, used: bool = False) -> str:
         if value is None:
             return "–"
-        apart = f"{value - row.mean:+.0f}" if row.unit == "1/s" else (
-            f"{round(100.0 * (value / row.mean - 1.0), 1) + 0.0:+.1f} %")
-        text = f"{number(row, value)} ({apart})"
+        text = f"{number(row, value)} ({difference(row, value)})"
         return f"*{text}*" if used else text
 
-    lines = ["| Combustor | Quantity | Measured | Uniform hot gas | Layered, defaults | Calibrated |",
-             "|---|---|---|---|---|---|"]
+    def span(row: Comparison) -> str:
+        if row.band is None:
+            return "–"
+        return " to ".join(number(row, value) for value in row.band) + (
+            f" ({' to '.join(difference(row, value) for value in row.band)})")
+
+    calibrated = any(row.calibrated is not None for row in rows)
+    head = ["Combustor", "Quantity", reference, "Uniform hot gas", "Layered, flame of 0.5 chamber lengths",
+            "Layered, 0.3 to 0.7", *(["Calibrated"] if calibrated else [])]
+    lines = [f"| {' | '.join(head)} |", "|---" * len(head) + "|"]
     for row in rows:
         measured = "no growth" if row.measured == (0.0,) else (
             ", ".join(number(row, value) for value in row.measured) + (f" {row.unit}" if row.unit else ""))
         lines.append(f"| {row.chamber} | {row.quantity} | {measured} | {cell(row, row.uniform)} | "
-                     f"{cell(row, row.layered)} | {cell(row, row.calibrated, row.used)} |")
+                     f"{cell(row, row.layered)} | {span(row)} |"
+                     + (f" {cell(row, row.calibrated, row.used)} |" if calibrated else ""))
     return "\n".join(lines)
 
 
 def summary(rows: Sequence[Comparison]) -> str:
     """The short table of the README: default settings where they exist, otherwise the predicted values."""
-    lines = ["| Fired combustor | Quantity | Measured | Computed | Difference |", "|---|---|---|---|---|"]
+    lines = ["| Fired combustor | Quantity | Measured | Computed | Difference | With flames of 0.3 to 0.7 chamber lengths |",
+             "|---|---|---|---|---|---|"]
 
     def line(combustor: str, quantity: str, chosen: Sequence[Comparison], text: Callable[[float], str], unit: str) -> None:
         computed = [row.calibrated if row.layered is None else row.layered for row in chosen]
         apart = [f"{round(100.0 * (value / row.mean - 1.0)):+d}" for value, row in zip(computed, chosen)]
         measured = ", ".join("–".join(text(value) for value in sorted(row.measured, key=abs)) for row in chosen)
+        spread = [100.0 * (value / row.mean - 1.0) for row in chosen if row.band for value in row.band]
         lines.append(f"| {combustor} | {quantity} | {measured}{unit} | {', '.join(map(text, computed))}{unit} | "
-                     f"{', '.join(apart)} % |")
+                     f"{', '.join(apart)} % | {round(min(spread)):+d} to {round(max(spread)):+d} % |")
 
     def of(combustor: str, *starts: str) -> list[Comparison]:
         return [row for row in rows if row.chamber == combustor and row.quantity.startswith(starts)]
@@ -326,14 +399,16 @@ def summary(rows: Sequence[Comparison]) -> str:
     line("BKD, LOX/natural gas", "first tangential mode, two tests", of("BKD, LOX/LNG", "1T"), kilohertz, " kHz")
     line("BKD, LOX/H₂", "frequency ratios 2T/1T, 3T/2T, 4T/3T", of("BKD, LOX/H2", "frequency ratio"),
          lambda value: f"{value:.3f}", "")
-    line("BKD, LOX/H₂", "decay rate of the first tangential mode", of("BKD, LOX/H2", "growth rate"),
+    line("BKD, LOX/H₂", "decay rate of the first tangential mode, load point like LP1", of("BKD, LOX/H2", "growth rate of 1T near"),
+         lambda value: f"{abs(value):.0f}", " 1/s")
+    line("BKD, LOX/H₂", "the same at LP1, where the mode is not isolated", of("BKD, LOX/H2", "growth rate of 1T at"),
          lambda value: f"{abs(value):.0f}", " 1/s")
     for row in of("CVRC, H2O2/CH4", "growth rate"):
         if not row.used:
             measured = "none seen" if row.measured == (0.0,) else (
                 "–".join(f"{value:.0f}" for value in sorted(row.measured)) + " 1/s")
             lines.append(f"| CVRC, H₂O₂/CH₄ | {row.quantity} (predicted) | {measured} | {row.calibrated:.0f} 1/s | "
-                         f"{row.calibrated - row.mean:+.0f} 1/s |")
+                         f"{row.calibrated - row.mean:+.0f} 1/s | – |")
     return "\n".join(lines)
 
 
@@ -342,11 +417,14 @@ def main() -> None:
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--calibrate", action="store_true", help="repeat the calibrations and print their results")
     choice.add_argument("--summary", action="store_true", help="print the short table of the README")
+    choice.add_argument("--computed", action="store_true", help="print the comparison with published computations")
     arguments = parser.parse_args()
     # A redirected Windows console has a code page without subscripts.
     sys.stdout.reconfigure(encoding="utf-8")
     if arguments.summary:
         print(summary(comparisons()))
+    elif arguments.computed:
+        print(markdown(computed_references(), "Published result"))
     elif arguments.calibrate:
         for name, calibrate in (("BKD, hydrogen", calibrate_bkd), ("BKD, methane", calibrate_methane),
                                 ("CVRC", calibrate_cvrc)):

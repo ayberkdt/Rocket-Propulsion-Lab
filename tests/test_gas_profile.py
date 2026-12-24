@@ -18,6 +18,8 @@ from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flam
 from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
 from rocket_propulsion.api.acoustics_routes import _chamber_state
 from rocket_propulsion.core.errors import RocketPropulsionError
+from rocket_propulsion.injection.injected_state import enthalpy_above_storage, injected_state
+from rocket_propulsion.thermochemistry import get_propellant_pair, get_reactant
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
 DATA = json.loads((Path(__file__).parent / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))
@@ -120,7 +122,10 @@ class Table(unittest.TestCase):
 
 def chamber(case: dict, pair: str, fluid: str, flame_m: float | None, planes: int = 24) -> AcousticChamber:
     pressure, ratio, radius = case["chamber_pressure_pa"], case["mixture_ratio"], 0.5 * case["chamber_diameter_m"]
-    state = _chamber_state(pair, pressure, ratio)
+    injected = injected_state(fluid, temperature_k=case["fuel_temperature_k"], pressure_pa=pressure)
+    stored = get_reactant(get_propellant_pair(pair).fuel_reactant).temperature_k
+    rise = enthalpy_above_storage(injected, storage_temperature_k=stored) / (1.0 + ratio)
+    state = _chamber_state(pair, pressure, ratio, rise)
     speed, gamma = state["sound_speed_m_s"], state["gamma"]
     density, contraction = gamma * pressure / speed ** 2, case["contraction_ratio"]
     nozzle = conical_convergent(throat_radius_m=radius / math.sqrt(contraction), contraction_ratio=contraction,

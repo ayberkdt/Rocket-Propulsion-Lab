@@ -338,6 +338,50 @@ def reactants_for_mass_ratio(pair: PropellantPair, ratio: float) -> dict[str, fl
     return {fuel.key: 1.0, oxidizer.key: oxidizer_moles}
 
 
+def warmed_reactant_enthalpy(reactants: Mapping[str, float], rise_j_kg: float) -> float:
+    """Return the enthalpy of stored liquids after every kilogram took up ``rise_j_kg``.
+
+    A propellant that is warmed or evaporated before it is injected brings
+    this enthalpy into the chamber. As the target of
+    :meth:`EquilibriumProblem.hp` it replaces the assigned enthalpy of the
+    storage state [1]_.
+
+    Parameters
+    ----------
+    reactants : mapping of str to float
+        Amounts in mol, all of them condensed reactants such as ``"CH4(L)"``.
+    rise_j_kg : float
+        Mean enthalpy rise per kilogram of all reactants together, J/kg.
+
+    Returns
+    -------
+    float
+        Enthalpy of the stated amounts on the NASA scale, J.
+
+    Raises
+    ------
+    InputError
+        If a reactant has no storage state.
+    DomainError
+        If ``rise_j_kg`` is not finite.
+
+    References
+    ----------
+    .. [1] NASA-CEA-THERMO. NASA Glenn Research Center, CEA thermodynamic
+           database ``data/thermo.inp``. https://github.com/nasa/cea
+    """
+
+    if not isfinite(rise_j_kg):
+        raise DomainError("The enthalpy rise must be finite.", field="rise_j_kg")
+    total = 0.0
+    for key, moles in reactants.items():
+        reactant = get_reactant(key)
+        if not isinstance(reactant, CondensedReactant):
+            raise InputError(f"{key} is not a stored liquid.", field="reactants")
+        total += moles * (reactant.enthalpy_j_mol + rise_j_kg * reactant.molecular_mass_kg_mol)
+    return total
+
+
 def _isentropic_equilibrium_exit(
     *,
     chamber: EquilibriumResult,

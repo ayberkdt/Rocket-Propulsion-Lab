@@ -1,5 +1,36 @@
 # Release notes
 
+## 0.11.0 — engineering preview
+
+This version adds no physical model. It repairs outputs that could mislead and makes every
+result say what it is, what it rests on and how large its known errors are.
+
+**Changed results.**
+
+| Output | 0.10.0 | Now | Reason |
+|---|---|---|---|
+| First tangential mode of the BKD with layered gas, LP1 / LP4 / 77.6 bar | 10798 / 10517 / 10687 Hz | 10861 / 10555 / 10735 Hz | The burned gas started from the propellants in the tank, the unburned fuel from its state at the injector. Both now start from the injector. |
+| The same, natural gas, test C / test A | 5155 / 5497 Hz | 5228 / 5552 Hz | the same |
+| Decay rate of the first tangential mode at LP1 | 1816 1/s | 1830 1/s | the same |
+| Exit Mach number of a nozzle contour on the axis | one value | `exit_samples` at 10, 50 and 90 % of the radius and `mean_exit_mach`, each with its grid error | The value of the innermost cell did not converge where an internal shock meets the axis. `exit_mach_axis` stays for one release and is listed in `deprecated_fields`. |
+| Stations of the finite-rate nozzle | wherever the integrator stopped | 41 fixed area ratios | The positions moved by up to 7e-4 between Python versions. |
+
+The first change moves all five frequencies away from the measured values. It is a correction, not
+an improvement of the fit. `propellant_enthalpy="storage"` returns the old numbers, and requests
+with uniform gas use it by default.
+
+**The BKD comparison is a range.** The length of a flame is not known before a firing. The tables
+now show the layered model for flames of 0.3 to 0.7 chamber lengths: 4 % below to 8 % above the
+measured first tangential frequency with hydrogen, 0 to 29 % above with natural gas. Both measured
+decay rates are shown; they contradict each other. See
+[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
+
+**Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
+error. A complete search now takes over where the secant method fails.
+
+**Error labels.** `growth_rate_error_s` contains the scatter of a flame table and nothing else; the
+answer and the workbench say so.
+
 ## 0.10.0 — engineering preview
 
 **Transverse modes were too fast and looked too stable.** The chamber acoustics filled the

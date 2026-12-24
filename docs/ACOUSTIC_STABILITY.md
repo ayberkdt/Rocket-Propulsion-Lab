@@ -127,8 +127,10 @@ nothing travels upstream through the throat. The other solution behaves like
 (`nozzle_decay_limit`).
 
 The integration runs from the throat to the entrance with three-stage Gauss
-collocation (order six), whose nodes never fall on the throat. Steps are graded
-where a long cone follows a short throat arc.
+collocation, whose nodes never fall on the throat. Steps are graded where a long
+cone follows a short throat arc. The method has order six for a smooth
+coefficient. Here the singular throat and the joints of the contour lower it: the
+observed order is 3.6 to 4.6, with an error of 1e-7 at the default steps.
 
 Two limits help to read `y`. A nozzle that is short against the wavelength has
 `y = M (gamma - 1)/2`. And the acoustic energy that leaves is proportional to
@@ -196,6 +198,15 @@ compressibility  K = [b v_b^2/c_b^2 + (1 - b) sum Y_i v_i^2/c_i^2]/V
 density m/V,   velocity ratio V/v_b,   sound speed (V/(m K))^(1/2)
 ```
 
+The burned gas and the unburned propellant start from the same state. A propellant that
+was warmed or evaporated on its way from the tank brings that enthalpy with it, and the
+flame temperature rises: by 22 to 32 K for methane at 250 to 350 K, by 19 to 49 K for
+hydrogen at 95 to 200 K. `injected_state.enthalpy_above_storage` gives the enthalpy,
+`warmed_reactant_enthalpy` the target of the equilibrium calculation. The HTTP route does this
+unless `propellant_enthalpy` is `storage`. Where the heat came from the wall of the same
+chamber, the gas near the wall has lost it, and the mean over the section lies between the
+two choices.
+
 Liquid that has not burned is left out. A drop or a dense jet hardly follows a wave of
 some kilohertz and takes little room. A chamber fed with liquids only is therefore
 uniform in this model. A liquid that boils before it burns is not: liquid methane fills
@@ -237,7 +248,8 @@ like a response of `-(gamma - 1)/gamma`, about -0.16, and damps every mode.
 `FixedFlameTemperature` adds it. The default leaves it out, which is the cautious choice.
 
 The planes are placed so that burned share and specific volume advance in even steps. The
-error of a mode falls with the square of their number; 24 planes give a frequency to 0.05 %.
+observed order of a frequency is between 1.2 and 2.0. With 24 planes the error was at most
+0.08 % of the frequency and 0.4 % of the interaction index that sustains a mode.
 
 ## How the burning rate follows the pressure
 
@@ -392,7 +404,11 @@ the tests.
 
 At a real frequency the dispersion relation is linear or polynomial in `R` and
 can be solved for it. `neutral_curve` does this around a mode and writes the
-result as the `n` and `tau` that just sustain the oscillation. SP-194
+result as the `n` and `tau` that just sustain the oscillation. It starts with the
+secant method from the first-order estimate. Where that fails, which happens near an
+absorber, it finds every root of the polynomial inside a square with the argument
+principle and takes the smallest. A mode whose pressure node lies in the flame needs a
+response without limit; there the curve ends. SP-194
 Eq. (4.2.2-23) gives the same curve once a damping factor is supplied; here the
 chamber supplies it. For a LOX/CH4 chamber (the defaults of the HTTP route) 1T
 needs `n > 0.431` in uniform hot gas and `n > 0.375` with cold methane near the
@@ -481,51 +497,62 @@ length stated by Oschwald et al.*
 42 coaxial elements and a bore of 80 mm. The CVRC of Purdue University has one element and
 an oxidizer post of variable length.
 
-- *Uniform hot gas*: the chamber full of burned gas.
-- *Layered, defaults*: the route with `gas_profile="layered"` and nothing else, so with a
-  flame half as long as the chamber. No number was chosen with a measurement in view.
+- *Uniform hot gas*: the chamber full of gas burned from the stored propellants.
+- *Layered, flame of 0.5 chamber lengths*: the route with `gas_profile="layered"` and nothing
+  else. No number was chosen with a measurement in view.
+- *Layered, 0.3 to 0.7*: smallest and largest value of the same model for flames of 0.3 to 0.7
+  chamber lengths. Nobody knows the length of the flame before the first firing, so this range
+  is what the model predicts. Its ends are a judgement.
 - *Calibrated*: a few numbers set to the measured values in italics; the other values of
   the column are predictions.
 
-| Combustor | Quantity | Measured | Uniform hot gas | Layered, defaults | Calibrated |
-|---|---|---|---|---|---|
-| BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10798 (+0.0 %) | *10800 (+0.0 %)* |
-| BKD, LOX/H2 | 1T at LP4 | 10260 Hz | 11612 (+13.2 %) | 10517 (+2.5 %) | 10125 (-1.3 %) |
-| BKD, LOX/H2 | 1T at 77.6 bar | 10400 Hz | 11928 (+14.7 %) | 10687 (+2.8 %) | 10383 (-0.2 %) |
-| BKD, LOX/H2 | frequency ratio 2T/1T | 1.618 | 1.650 (+1.9 %) | 1.535 (-5.1 %) | *1.618 (+0.0 %)* |
-| BKD, LOX/H2 | frequency ratio 3T/2T | 1.362 | 1.371 (+0.6 %) | 1.305 (-4.2 %) | 1.341 (-1.5 %) |
-| BKD, LOX/H2 | frequency ratio 4T/3T | 1.249 | 1.263 (+1.1 %) | 1.217 (-2.6 %) | 1.237 (-1.0 %) |
-| BKD, LOX/H2 | growth rate of 1T near LP1 | -2124, -2287 1/s | -1100 (+1106) | -1816 (+389) | -1908 (+298) |
-| BKD, LOX/LNG | 1T in test C | 4700 Hz | 8778 (+86.8 %) | 5155 (+9.7 %) | *4700 (+0.0 %)* |
-| BKD, LOX/LNG | 1T in test A | 5000 Hz | 9196 (+83.9 %) | 5497 (+9.9 %) | 4997 (-0.1 %) |
-| CVRC, H2O2/CH4 | 1L, 190.5 mm post | 1280 Hz | – | – | 1254 (-2.0 %) |
-| CVRC, H2O2/CH4 | growth rate, 190.5 mm post | no growth | – | – | +36 (+36) |
-| CVRC, H2O2/CH4 | 1L, 165.1 mm post | 1260, 1290 Hz | – | – | *1278 (+0.2 %)* |
-| CVRC, H2O2/CH4 | growth rate, 165.1 mm post | +165, +148 1/s | – | – | *+158 (+2)* |
-| CVRC, H2O2/CH4 | 1L, 139.7 mm post | 1300, 1330 Hz | – | – | *1313 (-0.2 %)* |
-| CVRC, H2O2/CH4 | growth rate, 139.7 mm post | +270, +247 1/s | – | – | *+257 (-1)* |
-| CVRC, H2O2/CH4 | 1L, 101.6 mm post | 1370, 1410 Hz | – | – | 1408 (+1.3 %) |
-| CVRC, H2O2/CH4 | growth rate, 101.6 mm post | +318, +179 1/s | – | – | +133 (-115) |
-| CVRC, H2O2/CH4 | 1L, 95.3 mm post | 1360 Hz | – | – | 1428 (+5.0 %) |
-| CVRC, H2O2/CH4 | growth rate, 95.3 mm post | +37 1/s | – | – | +23 (-14) |
+| Combustor | Quantity | Measured | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 | Calibrated |
+|---|---|---|---|---|---|---|
+| BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10861 (+0.6 %) | 10323 to 11572 (-4.4 % to +7.1 %) | *10800 (+0.0 %)* |
+| BKD, LOX/H2 | 1T at LP4 | 10260 Hz | 11612 (+13.2 %) | 10555 (+2.9 %) | 10156 to 11042 (-1.0 % to +7.6 %) | 10098 (-1.6 %) |
+| BKD, LOX/H2 | 1T at 77.6 bar | 10400 Hz | 11928 (+14.7 %) | 10735 (+3.2 %) | 10300 to 11279 (-1.0 % to +8.4 %) | 10366 (-0.3 %) |
+| BKD, LOX/H2 | frequency ratio 2T/1T | 1.618 | 1.650 (+1.9 %) | 1.534 (-5.2 %) | 1.526 to 1.558 (-5.7 % to -3.7 %) | *1.618 (+0.0 %)* |
+| BKD, LOX/H2 | frequency ratio 3T/2T | 1.362 | 1.371 (+0.6 %) | 1.304 (-4.2 %) | 1.304 to 1.311 (-4.3 % to -3.7 %) | 1.341 (-1.5 %) |
+| BKD, LOX/H2 | frequency ratio 4T/3T | 1.249 | 1.263 (+1.1 %) | 1.216 (-2.6 %) | 1.216 to 1.218 (-2.6 % to -2.4 %) | 1.237 (-1.0 %) |
+| BKD, LOX/H2 | growth rate of 1T near LP1 | -2124, -2287 1/s | -1100 (+1106) | -1830 (+375) | -2557 to -1333 (-351 to +872) | -1909 (+296) |
+| BKD, LOX/H2 | growth rate of 1T at LP1, not isolated | -200 1/s | -1100 (-900) | -1830 (-1630) | -2557 to -1333 (-2357 to -1133) | -1909 (-1709) |
+| BKD, LOX/LNG | 1T in test C | 4700 Hz | 8778 (+86.8 %) | 5228 (+11.2 %) | 4736 to 6078 (+0.8 % to +29.3 %) | *4700 (+0.0 %)* |
+| BKD, LOX/LNG | 1T in test A | 5000 Hz | 9196 (+83.9 %) | 5552 (+11.0 %) | 5015 to 6458 (+0.3 % to +29.2 %) | 4975 (-0.5 %) |
+| CVRC, H2O2/CH4 | 1L, 190.5 mm post | 1280 Hz | – | – | – | 1254 (-2.0 %) |
+| CVRC, H2O2/CH4 | growth rate, 190.5 mm post | no growth | – | – | – | +36 (+36) |
+| CVRC, H2O2/CH4 | 1L, 165.1 mm post | 1260, 1290 Hz | – | – | – | *1278 (+0.2 %)* |
+| CVRC, H2O2/CH4 | growth rate, 165.1 mm post | +165, +148 1/s | – | – | – | *+158 (+2)* |
+| CVRC, H2O2/CH4 | 1L, 139.7 mm post | 1300, 1330 Hz | – | – | – | *1313 (-0.2 %)* |
+| CVRC, H2O2/CH4 | growth rate, 139.7 mm post | +270, +247 1/s | – | – | – | *+257 (-1)* |
+| CVRC, H2O2/CH4 | 1L, 101.6 mm post | 1370, 1410 Hz | – | – | – | 1408 (+1.3 %) |
+| CVRC, H2O2/CH4 | growth rate, 101.6 mm post | +318, +179 1/s | – | – | – | +133 (-115) |
+| CVRC, H2O2/CH4 | 1L, 95.3 mm post | 1360 Hz | – | – | – | 1428 (+5.0 %) |
+| CVRC, H2O2/CH4 | growth rate, 95.3 mm post | +37 1/s | – | – | – | +23 (-14) |
 
-![Dot chart of the first tangential mode in five firings. LOX and hydrogen at 70, 77.6 and 80 bar: measured 10.8, 10.4 and 10.3 kHz; layered gas 0, 3 and 3 percent above; uniform hot gas 16, 15 and 13 percent above. LOX and natural gas at 60 and 50 bar: measured 5.0 and 4.7 kHz; layered gas 10 percent above in both; uniform hot gas 84 and 87 percent above](media/validation-first-tangential.png)
+![Dot chart of the first tangential mode in five firings. LOX and hydrogen at 70, 77.6 and 80 bar: measured 10.8, 10.4 and 10.3 kHz; layered gas with flames of 0.3 to 0.7 chamber lengths from 4 percent below to 8 percent above; uniform hot gas 16, 15 and 13 percent above. LOX and natural gas at 60 and 50 bar: measured 5.0 and 4.7 kHz; layered gas 0 to 29 percent above; uniform hot gas 84 and 87 percent above](media/validation-first-tangential.png)
 
 *Computed with `python -m scripts.plot_acoustics_evidence`.*
 
 **What agrees.** The cold fuel explains the frequency of 1T. With uniform gas it comes out
-13 to 16 % too high with hydrogen and 84 to 87 % with natural gas; the layered model with its
-defaults is within 3 % and 10 %. It also gives more damping: -1816 instead of -1100 1/s, where
-the firing showed about -2200.
+13 to 16 % too high with hydrogen and 84 to 87 % with natural gas. The range of the layered
+model contains the measured value in the three firings with hydrogen and begins 0.3 and 0.8 %
+above it in the two with natural gas. The good agreement of the default with hydrogen (1 to 3 %) owes something to
+chance: a flame of 0.3 or of 0.7 chamber lengths moves the frequency by 4 to 7 %.
 
-**What does not.** The ratios of the higher tangential modes are 3 to 5 % too low with the
-default flame, worse than with uniform gas. The model collects them too strongly at the
+**The damping** of the layered model is 1830 1/s, with a range of 1330 to 2560 1/s, against
+1100 1/s in uniform gas. Two measured values exist, and they contradict each other: 2124 and
+2287 1/s for a load point like LP1, and 200 1/s for LP1 itself. The model agrees with the first
+and is wrong by a factor of nine for the second. The report leaves the difference open, so this
+comparison does not confirm the damping.
+
+**What does not.** The ratios of the higher tangential modes are 2 to 6 % too low for every
+flame length, worse than with uniform gas. The model collects them too strongly at the
 injector. Two numbers repair this: a flame of 27 mm and a sound speed of the burned gas
 lowered to 88 %. Set on one load point and one ratio, they predict the two other load points
-within 1.5 %, the two other ratios within 1.5 % and a decay of -1908 1/s. They are effective
+within 1.6 %, the two other ratios within 1.5 % and a decay of -1909 1/s. They are effective
 numbers, not properties of the flame. In a large-eddy simulation of the same chamber (Urbano
 et al. 2016) the gas still heats up 100 mm behind the injector, and it leaves the chamber at
-91 to 97 % of the equilibrium temperature, not at the 78 % that such a sound speed would mean.
+91 to 97 % of the equilibrium temperature, not at the 77 % that such a sound speed would mean.
 
 **The growth rates of the CVRC** come from linear fits to the first cycles of the
 instability. Three numbers were set on two post lengths: a flame that answers the oxidizer
@@ -540,11 +567,13 @@ measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/
 
 **What the comparison rests on.**
 
-- The measured decay rate belongs to a load point *like* LP1 (Chemnitz et al. 2017). For LP1
-  itself, whose mode is not isolated in the spectrum, the same report gives a rate ten times
-  smaller and leaves the difference open. Armbruster et al. (2020) find that at LP1 the flame
-  takes about as much energy out of 1T as it feeds in, which is why the rate can be compared
-  with a passive model.
+- Both measured decay rates come from Chemnitz et al. (2017). The mode of LP1 itself is not
+  isolated in the spectrum. Armbruster et al. (2020) find that at LP1 the flame takes about as
+  much energy out of 1T as it feeds in, which is why a rate can be compared with a passive
+  model at all.
+- Version 0.10.0 computed the burned gas from the stored propellants and the unburned fuel from
+  its temperature at the injector. With one state for both, the first tangential mode rose by
+  0.4 to 0.6 % with hydrogen and by 1.0 to 1.4 % with natural gas, away from all five measured values.
 - The ratios of the tangential modes are means over 92 load points from 50 to 80 bar.
 - The bore of the CVRC, its throat and its post come from a later paper about the same rig
   (Xu and Duraisamy 2018), and flows and temperatures from Garby et al. (2013);
@@ -552,13 +581,20 @@ measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/
   50 to 150 mm change the predicted rates to 123 … 180 1/s at 101.6 mm, 9 … 92 1/s at 95.3 mm
   and 34 … 36 1/s at 190.5 mm.
 
-**Computed references.** For a load point with 113 K hydrogen, linearised Euler equations
-without a flame response give a decay of about 1480 1/s; with 80 K hydrogen they give 1995 1/s
-(Chemnitz et al. 2017). The layered model gives 1625 and 1596 1/s. The size agrees, the
-influence of the hydrogen temperature does not appear. In a large-eddy simulation of a
-seven-element LOX/methane chamber 1T lies at 8 kHz and 1L near 4 kHz. Uniform gas gives
-12.5 kHz for 1T; layered gas gives 9.1 to 8.4 kHz and 3.8 to 3.7 kHz for flames of 100 to
-135 mm in a chamber of 138 mm.
+**Published computations.** `python -m scripts.firing_comparison --computed` prints this table.
+These are other models, not measurements.
+
+| Combustor | Quantity | Published result | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 |
+|---|---|---|---|---|---|
+| BKD, linearised Euler equations | growth rate of 1T, 113 K hydrogen | -1480 1/s | -1027 (+453) | -1698 (-218) | -2196 to -1267 (-716 to +213) |
+| BKD, linearised Euler equations | growth rate of 1T, 80 K hydrogen | -1995 1/s | -1026 (+969) | -1671 (+324) | -2232 to -1219 (-237 to +776) |
+| Seven elements, LOX/methane, large-eddy simulation | 1T | 8000 Hz | 12550 (+56.9 %) | 9943 (+24.3 %) | 9189 to 10985 (+14.9 % to +37.3 %) |
+| Seven elements, LOX/methane, large-eddy simulation | 1L | 4000 Hz | 4073 (+1.8 %) | 3993 (-0.2 %) | 3879 to 4060 (-3.0 % to +1.5 %) |
+
+The linearised Euler equations contain no flame response (Chemnitz et al. 2017). The size of the
+damping agrees; the influence of the hydrogen temperature does not appear in this model. In the
+large-eddy simulation 1T is slower than in any flame of the range. Flames of 100 and 135 mm in
+this chamber of 138 mm give 9.1 and 8.4 kHz.
 
 ## Using the results
 
@@ -569,9 +605,9 @@ seven-element LOX/methane chamber 1T lies at 8 kHz and 1L near 4 kHz. Uniform ga
   damping more than without.
 - An absorber is tuned to the frequency of the layered chamber, and tested over the range that
   the unknown flame length leaves open. In `examples/thrust_to_stability.py` 1T lies between
-  3170 and 3640 Hz, depending on the flame, and at 4420 Hz with uniform gas. Tubes for 3400 Hz
+  3180 and 3650 Hz, depending on the flame, and at 4450 Hz with uniform gas. Tubes for 3400 Hz
   do not help with the shortest flame. Tubes for 3900 Hz raise the needed interaction index in
-  the worst case from 0.49 to 0.68.
+  the worst case from 0.49 to 0.66.
 - `R(s)` is the weakest link. Without measured or simulated data a design is judged by
   scanning the lag, or by the neutral curve: a larger minimum index is a larger margin.
 - Combustion spread over the chamber lowers the driving of longitudinal modes

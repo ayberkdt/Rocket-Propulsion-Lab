@@ -548,7 +548,7 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
 | `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure) and totals with the energy-balance residual |
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
-| `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O along A/A*) and the ODE → delivered Isp chain |
+| `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O at 41 fixed A/A*) and the ODE → delivered Isp chain |
 
 KIT replay accepts an optional `outlet_mixer` object with metal heat
 capacity and water-side conductance. Use it with `outlet_hold_up_volume_m3`
@@ -747,7 +747,7 @@ unresolved mode counts are refused with a code.
 | `/api/v1/injection/impinging` | `jet_diameter_m`, `jet_velocity_m_s`, `half_angle_deg`, liquid and gas properties; `second_jet_*` for an unlike doublet | Sheet, breakup, drop sizes; resultant and Rupe number |
 | `/api/v1/injection/passage` | `fluid` (stated values), `passage_length_m` (0.068), `passage_diameter_m` (3.6e-3), `element_count` (42), flows, `inlet_pressure_drop_pa` (1e6) | Resonances, admittance over frequency, drop that removes the resonance |
 | `/api/v1/injection/gas-post` | `fluid` (oxygen, or `stated`), `fluid_temperature_k` (700), `post_count` (19), `post_length_m` (0.10), `post_diameter_m` (0.012), `post_inlet` (`choked`, `plenum`), flows (8 of 10 kg/s), `chamber_radius_m` (0.10) | Mach number, resonances, admittance over frequency |
-| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
+| `/api/v1/acoustics/chamber-modes` | chamber as in `combustion-stability`; `gas_profile` (`uniform`, `layered`, `table`), `fuel_state` and `oxidizer_state` (`liquid`, `vapor`, `gas`, `stated`), `propellant_enthalpy` (`injected`, or `storage` with uniform gas), `sound_speed_factor` (1), `combustion_distribution` (`face`, `uniform`, `vaporization`), `combustion_length_m` (half the chamber), `response_model` (`constant`, `time_lag`, `vaporization`, `table`, `injection`, `gas_post`), `flame_temperature` (`follows_pressure`, `fixed`), `absorber_type` (`none`, `helmholtz`, `quarter_wave`), `maximum_tangential_order` (1) | Every mode with frequency, growth rate and energy budget; the same without absorbers; the gas along the chamber; least stable mode |
 | `/api/v1/acoustics/neutral-curve` | the chamber and absorber fields above, `tangential_order` (1), `relative_span` (0.06), `points` (41) | Smallest interaction index, its lag, and the neutral curve |
 | `/api/v1/acoustics/nozzle-admittance` | `throat_radius_m` (0.05), `contraction_ratio` (3), wall angles and curvatures, `gamma`, `sound_speed_m_s`, `tangential_order`, `radial_index` | `rho c u'/p'` and the energy flux over frequency |
 | `/api/v1/acoustics/limit-cycle` | `growth_rates_s` of 1L, 2L, … (2 to 40 values), `frequency_offsets_hz`, `fundamental_frequency_hz` (1600), `gamma` (1.2) | Amplitudes over the mean pressure, one period of the waveform |
@@ -764,8 +764,14 @@ modes come out too high in frequency and too stable. Two inputs are tables:
   from the injector face to the end of combustion. Only ratios to the last row count.
 - `response_table`: rows `[frequency_hz, gain, phase_deg]` of a flame transfer function; a delay
   has a negative phase. Every mode then carries `growth_rate_error_s`, the standard error that the
-  scatter of the rows leaves. `table_accepted_error` (0.1) is the error of the fitted response that
+  scatter of the rows leaves. An error that all rows share, such as a wrong gain or delay of the
+  instrument, is not in it (`growth_rate_error_basis`). `table_accepted_error` (0.1) is the error of the fitted response that
   is accepted, over the largest gain; modes that decay so fast that it would be larger are not sought.
+
+`propellant_enthalpy="injected"` computes the burned gas from the propellants as they enter,
+`"storage"` from the liquids in the tank. The answer names the choice and the enthalpy
+(`propellant_enthalpy_rise_j_kg`). A gas with stated density and sound speed has no known enthalpy
+and counts as stored.
 
 ```powershell
 $body = @{ gas_profile = "layered"; absorber_type = "helmholtz" } | ConvertTo-Json
@@ -836,8 +842,11 @@ MOC nozzle generator; its construction findings remain open. See the
 
 `POST /api/v1/nozzle-contour` returns `exit_flow`, the inviscid axisymmetric flow
 through the contour: its vacuum specific impulse over that of one-dimensional flow
-(`divergence_efficiency`), the exit Mach number on the axis and at the wall, the mean
-exit angle, the exit profile and the total pressure lost in shocks.
+(`divergence_efficiency`), the mass-averaged exit Mach number (`mean_exit_mach`), the
+values at 10, 50 and 90 % of the exit radius (`exit_samples`), the exit Mach number at the
+wall, the mean exit angle, the exit profile and the total pressure lost in shocks. The fields
+that end in `_error` bound the error of the grid and nothing else. `exit_mach_axis` is not
+converged and will be removed after version 0.11; `deprecated_fields` says so in the answer.
 `estimated_divergence_efficiency` repeats the efficiency. If the flow behind an internal
 shock becomes subsonic, both are null and `exit_flow_note` says why. With
 `contour="rao"` and `optimize_angles="true"` the two wall angles are those with the

@@ -1032,8 +1032,8 @@
           </div>
           <div class="table-wrap">
             <table class="sci-table sci-table--data comparison-table">
-              <caption>Contour comparison on a shared input</caption>
-              <thead><tr><th>Model</th><th>L<sub>div</sub> (m)</th><th>Area (m²)</th><th>η<sub>div</sub></th><th>Mean exit angle (°)</th><th>Exit Mach, axis / wall</th><th>Lowest p₀ at exit / p₀</th></tr></thead>
+              <caption>Contour comparison on a shared input. ± is the error of the grid only</caption>
+              <thead><tr><th>Model</th><th>L<sub>div</sub> (m)</th><th>Area (m²)</th><th>η<sub>div</sub></th><th>Mean exit angle (°)</th><th>Mean exit Mach</th><th>Exit Mach at 10 / 50 / 90 % of the radius</th><th>Lowest p₀ at exit / p₀</th></tr></thead>
               <tbody id="geometry-comparison-body"></tbody>
             </table>
           </div>
@@ -3065,6 +3065,7 @@
                       <label data-when="oxidizer_state!=stated"><span>Oxidizer temperature (K)</span><input name="oxidizer_temperature_k" type="number" value="700" min="0" step="any" required /></label>
                       <div class="field-row two-columns" data-when="oxidizer_state=stated"><label><span>Oxidizer density (kg/m³)</span><input name="oxidizer_density_kg_m3" type="number" value="40" min="0" step="any" required /></label><label><span>Oxidizer sound speed (m/s)</span><input name="oxidizer_sound_speed_m_s" type="number" value="500" min="0" step="any" required /></label></div>
                     </div>
+                    <label><span>Enthalpy the burned gas starts with</span><select name="propellant_enthalpy"><option value="" selected>Usual: as injected; in uniform gas as stored</option><option value="injected">Propellants as injected, warmed from outside</option><option value="storage">Propellants as stored, warmed by the chamber wall</option></select></label>
                   </fieldset></details>
                   <details open><summary>Combustion response</summary><fieldset class="field-group" aria-label="Combustion response">
                     <label><span>Burning-rate response</span><select name="response_model"><option value="constant" selected>None: pure damping</option><option value="time_lag">Sensitive time lag n, τ</option><option value="vaporization">Evaporating spray</option><option value="table">Table of a flame transfer function</option><option value="injection">Injection through liquid passages</option><option value="gas_post">Injection through gas posts</option></select></label>
@@ -3138,7 +3139,7 @@
                 <figure class="chart-figure"><figcaption>Gas along the chamber</figcaption><div class="chart-legend"><span class="legend-1">sound speed</span><span class="legend-2">velocity</span><span class="legend-3">burned share</span></div><svg class="sci-chart engineering-chart" id="chamber-gas-chart" role="img" aria-label="Sound speed, velocity and burned share along the chamber, relative to the burned gas"></svg></figure>
                 <figure class="chart-figure"><figcaption>Neutral curve of 1T</figcaption><div class="chart-legend"><span class="legend-1">without absorbers</span><span class="legend-2" data-needs-absorbers>with absorbers</span></div><svg class="sci-chart engineering-chart" id="chamber-neutral-chart" role="img" aria-label="Interaction index versus sensitive time lag at neutral stability"></svg></figure>
               </div>
-              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Closed chamber f (Hz)</th><th>Same in uniform hot gas (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
+              <div class="table-wrap"><table class="sci-table sci-table--data comparison-table"><caption>Chamber modes. ± is the scatter of a flame table only</caption><thead><tr><th>Mode</th><th>f (Hz)</th><th>α (1/s)</th><th>Decrement per cycle</th><th>Closed chamber f (Hz)</th><th>Same in uniform hot gas (Hz)</th></tr></thead><tbody id="chamber-modes-body"></tbody></table></div>
             </div>
             <div class="pane submodule" data-module="nozzle-admittance" data-pane="Nozzle admittance">
               <div class="workbench">

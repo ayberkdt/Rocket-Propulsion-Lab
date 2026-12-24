@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "docs" / "media"
 DATA = json.loads((ROOT / "tests" / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))
 
-ORANGE, BLUE, GREEN = "#d55e00", "#0072b2", "#009e73"
+ORANGE, BLUE, GREEN, BAND = "#d55e00", "#0072b2", "#009e73", "#a9cfe5"
 INK, SECOND, GRID = "#24262b", "#5b5e66", "#e6e7ea"
 AIR = CavityGas(1.2, 343.0, 1.4, 1.81e-5, 0.71)
 
@@ -122,36 +122,40 @@ def nitrous_oxide_flow() -> None:
 
 
 def first_tangential() -> None:
-    """Frequency of 1T in five firings of the BKD: measured, uniform hot gas, layered gas with default settings."""
+    """Frequency of 1T in five firings of the BKD: measured, uniform hot gas, layered gas over the flame length."""
     rows = {row.quantity: row for row in firing.comparisons() if row.quantity.startswith("1T")}
     labels = (("1T at LP1", "LOX/H₂, 70 bar, O/F 4.0"), ("1T at 77.6 bar", "LOX/H₂, 77.6 bar, O/F 5.3"),
               ("1T at LP4", "LOX/H₂, 80 bar, O/F 6.0"), ("1T in test A", "LOX/LNG, 60 bar, O/F 2.0"),
               ("1T in test C", "LOX/LNG, 50 bar, O/F 1.7"))
-    figure, axis = plt.subplots(figsize=(8.2, 4.3))
+    figure, axis = plt.subplots(figsize=(8.2, 4.6))
     axis.grid(axis="x")
     axis.grid(axis="y", visible=False)
     for place, (name, _) in enumerate(reversed(labels)):
         row = rows[name]
         measured, uniform, layered = (1e-3 * value for value in (row.mean, row.uniform, row.layered))
-        axis.plot([min(measured, layered), uniform], [place, place], color=GRID, linewidth=2.0, zorder=1)
+        axis.plot([1e-3 * value for value in row.band], [place, place], color=BAND, linewidth=9.0, zorder=2,
+                  solid_capstyle="butt")
         axis.plot(uniform, place, "o", color=ORANGE, markersize=10, zorder=3)
         axis.plot(layered, place, "o", color=BLUE, markersize=10, zorder=3)
         axis.plot([measured, measured], [place - 0.30, place + 0.30], color=INK, linewidth=2.5, zorder=4)
         axis.annotate(f"{100.0 * (uniform / measured - 1.0):+.0f} %", (uniform, place), (10, 0), textcoords="offset points",
                       va="center", color=SECOND)
-        # The two marks nearly touch: the number of the layered model goes above its dot.
-        apart = round(100.0 * (layered / measured - 1.0))
-        axis.annotate(f"{apart:+d} %" if apart else "0 %", (layered, place), (4, 11), textcoords="offset points",
-                      color=SECOND)
+        # The marks nearly touch: the range of the layered model goes above its bar.
+        low, high = (round(100.0 * (value / row.mean - 1.0)) for value in row.band)
+        axis.annotate(f"{f'{low:+d}' if low else '0'} to {high:+d} %", (measured, place), (7, 11),
+                      textcoords="offset points", color=SECOND)
     axis.set_yticks(range(len(labels)), [label for _, label in reversed(labels)])
     axis.set_ylim(-0.6, len(labels) - 0.1)
     axis.set_xlim(4.0, 13.6)
-    axis.set_title("Frequency of the first tangential mode (kHz)", loc="left", fontsize=13, pad=34)
-    for x, color, marker, text in ((4.12, INK, "|", "measured"), (6.12, BLUE, "o", "layered gas, default settings"),
-                                   (10.3, ORANGE, "o", "uniform hot gas")):
-        axis.plot(x, 1.055, marker, color=color, markersize=15 if marker == "|" else 10,
+    axis.set_title("Frequency of the first tangential mode (kHz)", loc="left", fontsize=13, pad=58)
+    axis.plot([4.0, 4.5], [1.055, 1.055], color=BAND, linewidth=9.0, solid_capstyle="butt",
+              transform=axis.get_xaxis_transform(), clip_on=False)
+    for x, y, color, marker, text in (
+            (4.25, 1.155, INK, "|", "measured"), (6.7, 1.155, ORANGE, "o", "uniform hot gas"),
+            (4.25, 1.055, BLUE, "o", "layered gas, with a flame of 0.5 (dot) and of 0.3 to 0.7 chamber lengths (bar)")):
+        axis.plot(x, y, marker, color=color, markersize=15 if marker == "|" else 10,
                   markeredgewidth=2.5 if marker == "|" else 1, transform=axis.get_xaxis_transform(), clip_on=False)
-        axis.text(x + 0.18, 1.055, text, transform=axis.get_xaxis_transform(), va="center")
+        axis.text(x + 0.36, y, text, transform=axis.get_xaxis_transform(), va="center")
     figure.tight_layout()
     figure.savefig(MEDIA / "validation-first-tangential.png", dpi=200)
     plt.close(figure)
