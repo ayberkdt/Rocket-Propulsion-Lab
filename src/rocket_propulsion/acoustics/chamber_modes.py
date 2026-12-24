@@ -107,7 +107,7 @@ __all__ = [
 ]
 
 CHAMBER_MODES_METADATA = ModelMetadata(
-    model="linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers", version="1.1",
+    model="linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers", version="1.2",
     assumptions=(
         "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
         "Mean velocity rises in steps at the combustion planes; accurate to first order in the Mach number",
@@ -127,6 +127,11 @@ _COUPLED_RADIAL_ORDERS = 3
 _NEAR_FIELD_TERMS = 1500
 #: Change of the jet resistance within one counting band, over the smallest impedance there.
 _BAND_LOSS_CHANGE = 0.3
+#: Half-widths of the squares searched for a neutral response, and the evaluations spent on each.
+_RESPONSE_WINDOWS = (1.0, 2.1, 4.3, 8.9, 20.0)
+_RESPONSE_EVALUATIONS = 20000
+#: Beyond this magnitude no flame answers, and the curve is followed without a search.
+_RESPONSE_LIMIT = 20.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -1676,11 +1681,19 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     relative_span : float, optional
         Half-width of the frequency range over the mode frequency, up to 0.3.
     points : int, optional
-        Number of frequencies, 5 to 2001.
+        Number of frequencies, 5 to 2001. Fewer are returned when the needed
+        response grows without limit, as near a pressure node at the flame: the
+        curve ends there.
 
     Returns
     -------
     NeutralCurve
+
+    Raises
+    ------
+    ConvergenceError
+        ``neutral_response_not_found`` when no response sustains the mode at its
+        own frequency.
 
     References
     ----------
@@ -1704,9 +1717,14 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
             frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))
             _freeze_velocities(family, frequency)
             guess = _required_response(family, 2j * pi * frequency, guess)
+            if guess is None:
+                break
             found[index] = guess
+    if not found:
+        raise ConvergenceError("No response of the flame sustains this mode.", code="neutral_response_not_found",
+                               field="mode", details={"name": mode.name, "frequency_hz": mode.frequency_hz})
     results = []
-    for index in range(number):
+    for index in sorted(found):
         frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))
         results.append(NeutralPoint(frequency, found[index], time_lag_parameters(found[index], frequency)))
     lags = [point.time_lag for point in results if point.time_lag is not None]
@@ -1773,22 +1791,55 @@ def follow_mode(chamber: AcousticChamber, mode: ChamberMode, *,
     return found
 
 
-def _required_response(family: _Family, s: complex, guess: complex | None) -> complex:
-    """Root ``R`` of the dispersion function at fixed ``s`` (secant method)."""
+def _required_response(family: _Family, s: complex, guess: complex | None) -> complex | None:
+    """Root ``R`` of the dispersion function at fixed ``s``; None when none lies near the starting point.
+
+    The secant method follows the root from the neighbouring frequency. The
+    function is a polynomial in ``R`` whose degree grows with the number of
+    combustion planes and transverse patterns, so the iteration can settle at a
+    minimum of its magnitude, far from any physical value. In that case all
+    roots of a square around the starting point are found and the nearest one
+    is taken: the smallest response at the first frequency, the continuation of
+    the curve at the others. A root far from the starting point is kept only if
+    no other lies between.
+    """
     def function(value: complex) -> complex:
         return family.dispersion(s, family.quiet._replace(local=value))
 
-    first, second = (0j, 1.0 + 0j) if guess is None else (guess, guess + 0.01)
+    centre = 0j if guess is None else guess
+    found = _secant(function, centre, 1.0 if guess is None else 0.01)
+    windows: tuple[float, ...] = _RESPONSE_WINDOWS
+    if abs(centre) > _RESPONSE_LIMIT:
+        return found
+    if found is not None:
+        nearer = [width for width in _RESPONSE_WINDOWS if width < abs(found - centre)]
+        if len(nearer) < 3:
+            return found
+        windows = (nearer[-1],)
+    for half_width in windows:
+        square = Rectangle(centre.real - half_width, centre.real + half_width,
+                           centre.imag - half_width, centre.imag + half_width)
+        try:
+            zeros = zeros_in_rectangle(function, square, maximum_evaluations=_RESPONSE_EVALUATIONS)
+        except ConvergenceError:
+            continue  # a root on the edge of this square, or more of them than the budget separates
+        if zeros:
+            return min((zero.value for zero in zeros), key=lambda value: abs(value - centre))
+    return found
+
+
+def _secant(function: Callable[[complex], complex], start: complex, step: float) -> complex | None:
+    """Root that the secant method reaches from ``start``; None when it does not settle."""
+    first, second = start, start + step
     value_1, value_2 = function(first), function(second)
     for _ in range(60):
         if value_2 == 0:
             return second
         if value_2 == value_1:
-            break
+            return None
         following = second - value_2 * (second - first) / (value_2 - value_1)
         first, value_1 = second, value_2
         second, value_2 = following, function(following)
         if abs(second - first) < 1e-11 * (1.0 + abs(second)):
             return second
-    raise ConvergenceError("The neutral response did not converge.", field="relative_span")
-
+    return None

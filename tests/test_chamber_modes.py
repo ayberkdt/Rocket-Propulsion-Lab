@@ -23,7 +23,12 @@ import scipy.sparse
 import scipy.sparse.linalg
 
 from rocket_propulsion.acoustics import chamber_modes as solver
-from rocket_propulsion.acoustics.absorbers import AbsorberRing, CavityGas, HelmholtzResonator
+from rocket_propulsion.acoustics.absorbers import (
+    AbsorberRing,
+    CavityGas,
+    HelmholtzResonator,
+    QuarterWaveTube,
+)
 from rocket_propulsion.acoustics.chamber_modes import (
     AcousticChamber,
     CombustionPlane,
@@ -37,6 +42,7 @@ from rocket_propulsion.acoustics.combustion_response import (
     InjectionStream,
     SensitiveTimeLag,
 )
+from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flame
 from rocket_propulsion.acoustics.nozzle_admittance import ConvergentContour, conical_convergent
 from rocket_propulsion.core.errors import ConvergenceError, RocketPropulsionError
 
@@ -526,6 +532,38 @@ class NeutralStability(unittest.TestCase):
                 nearest = min(found, key=lambda item: abs(item.frequency_hz - point.frequency_hz))
                 self.assertAlmostEqual(nearest.frequency_hz / point.frequency_hz, 1.0, places=9)
                 self.assertAlmostEqual(nearest.growth_rate_s, 0.0, places=4)
+
+    def test_a_curve_that_the_secant_loses_is_found_by_the_complete_search(self) -> None:
+        """Layered gas with absorbers: up to 0.10.0 the first-order guess led to a refusal here.
+
+        The parameters are rounded values of a random engine of the audit script
+        ``neutral_failures.py`` (stream density 14 kg/m3, resonators tuned 28 % too high).
+        """
+        radius = 0.057463
+        nozzle = conical_convergent(throat_radius_m=radius / math.sqrt(3.37), contraction_ratio=3.37,
+                                    half_angle_deg=30.0, throat_curvature_ratio=1.0, entrance_curvature_ratio=0.8)
+        flame = stratified_flame(planes=24, burned_density_kg_m3=2.8412, burned_sound_speed_m_s=1627.7,
+                                 position_of=lambda burned: 0.0081597 + 0.0266623 * burned,
+                                 unburned=[UnburnedGas(0.15136, 13.746, 859.24)])
+        gas = CavityGas(1.1984 * 6.2812e6 / 1139.4 ** 2, 1139.4, 1.1984, 8.0e-5, 0.7)
+        tube = QuarterWaveTube(diameter_m=0.002718, length_m=0.027266, end_correction_m=0.4 * 0.002718,
+                               loss_coefficient=1.5, gas=gas)
+        chamber = AcousticChamber(radius, 0.35031, 1627.7, 2.8412, 1.1984, nozzle, flame.combustion,
+                                  layers=flame.layers, absorbers=(AbsorberRing(tube, 36, 0.00408, 0.0081597),),
+                                  absorber_pressure_amplitude_pa=62812.0)
+        modes = chamber_modes(chamber, tangential_order=1, minimum_frequency_hz=9000.0, maximum_frequency_hz=10200.0)
+        mode = next(item for item in modes if abs(item.frequency_hz - 9687.5) < 5.0)
+        curve = neutral_curve(chamber, mode, relative_span=0.06, points=31)
+        self.assertGreater(len(curve.points), 25)
+        point = min((item for item in curve.points if item.time_lag),
+                    key=lambda item: item.time_lag.interaction_index)
+        lag = point.time_lag
+        found = chamber_modes(chamber, tangential_order=1, minimum_frequency_hz=0.98 * point.frequency_hz,
+                              maximum_frequency_hz=1.02 * point.frequency_hz,
+                              response=SensitiveTimeLag(lag.interaction_index, lag.time_lag_s))
+        nearest = min(found, key=lambda item: abs(item.frequency_hz - point.frequency_hz) + abs(item.growth_rate_s))
+        self.assertAlmostEqual(nearest.frequency_hz / point.frequency_hz, 1.0, places=8)
+        self.assertAlmostEqual(nearest.growth_rate_s, 0.0, places=3)
 
     def test_absorbers_raise_the_minimum_interaction_index(self) -> None:
         chamber = engine()
