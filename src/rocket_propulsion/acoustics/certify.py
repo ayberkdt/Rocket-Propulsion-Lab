@@ -41,7 +41,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib import import_module
 from itertools import zip_longest
-from math import ceil, exp, inf, isfinite, log, pi, sqrt
+from math import ceil, exp, fsum, inf, isfinite, log, pi, sqrt
 from operator import mul
 from typing import Any
 
@@ -784,7 +784,7 @@ class _Frames:
         self.states = [(a, b, c, d) for (a, c), (b, d) in zip(one, two, strict=True)]
         self.sizes = [tuple(map(_above, state)) for state in self.states]
         self.least = [_below(a * d - b * c) for a, b, c, d in self.states]
-        self.sound = all(least > 0.0 and isfinite(sum(size)) for least, size in zip(self.least, self.sizes, strict=True))
+        self.sound = all(least > 0.0 and all(map(isfinite, size)) for least, size in zip(self.least, self.sizes, strict=True))
 
     def into(self, number: int, one: float, two: float) -> tuple[float, float]:
         """Bounds of the coordinates of a state whose elements are below ``one`` and ``two``."""
@@ -841,8 +841,8 @@ class _Crossing:
 
     def __call__(self, shares: Sequence[float], u: float, v: float) -> tuple[float, float] | None:
         """As for a stretch. ``shares`` holds the radius, and its square times the curvature of each function that is not linear."""
-        a, b, c, d = (sum(map(mul, item, shares)) for item in self.change)
-        found = _settled([sum(map(mul, item, shares)) for item in self.again], (a * u + b * v, c * u + d * v))
+        a, b, c, d = (fsum(map(mul, item, shares)) for item in self.change)
+        found = _settled([fsum(map(mul, item, shares)) for item in self.again], (a * u + b * v, c * u + d * v))
         return None if found is None else (u + found[0], v + found[1])
 
 
@@ -858,8 +858,8 @@ class _Passage:
 
     def __call__(self, powers: Sequence[float], u: float, v: float) -> tuple[float, float] | None:
         """As for a stretch, for the powers of the radius from the first on."""
-        a, b, c, d = (sum(map(mul, item, powers)) for item in self.above)
-        size = 1.0 - sum(map(mul, self.below, powers))
+        a, b, c, d = (fsum(map(mul, item, powers)) for item in self.above)
+        size = 1.0 - fsum(map(mul, self.below, powers))
         return (u + (a * u + b * v) / size, v + (c * u + d * v) / size) if size > 0.1 else None
 
 
@@ -960,7 +960,7 @@ class _Discs:
         nearest = _below(self.s)
         if not nearest - radius > 0.05 * self.unit or any(radius * lag > 500.0 for _, lag in self.delays):
             return None  # the disc comes close to zero, where the conditions have a pole, or a delay is too long for it
-        bend = 0.5 * sum(weight * lag * lag * exp(radius * lag) for weight, lag in self.delays)
+        bend = 0.5 * fsum(weight * lag * lag * exp(radius * lag) for weight, lag in self.delays)
         curved = (1.0 / (nearest * nearest * (nearest - radius)), bend, _above(self.slopes[3]) + (self.unit + radius) * bend)
         return [radius, *(radius * radius * item for item in curved[:len(self.bent)])]
 
@@ -969,7 +969,7 @@ class _Discs:
         shares = self.shares(radius)
         if shares is None:
             return None
-        u, v = (start + sum(map(mul, item, shares)) for start, item in zip(self.chamber_frames.start, self.face, strict=True))
+        u, v = (start + fsum(map(mul, item, shares)) for start, item in zip(self.chamber_frames.start, self.face, strict=True))
         return _through(self.chamber_steps, shares, u, v)
 
     # The nozzle.
@@ -1025,7 +1025,7 @@ class _Discs:
 
     def joined(self, found: tuple[float, float], other: tuple[float, float]) -> tuple[float, float]:
         """Bounds of the function and of its parts from those of the coordinates on both sides."""
-        whole = sum(size * found[k // 2] * other[k % 2] for k, size in enumerate(self.pairs))
+        whole = fsum(size * found[k // 2] * other[k % 2] for k, size in enumerate(self.pairs))
         phi, slope = self.chamber_frames.out(-1, *found)
         parts = slope
         if self.nozzle is not None:
@@ -1038,9 +1038,12 @@ class _Discs:
         """Upper bounds of the sizes of the function and of its parts on the disc, None if there are none."""
         if not self.sound:
             return None
-        found = self.along_chamber(radius)
-        other = (1.0, 0.0) if self.nozzle is None else self.along_nozzle(radius)
-        return None if found is None or other is None else self.joined(found, other)
+        try:
+            found = self.along_chamber(radius)
+            other = (1.0, 0.0) if self.nozzle is None else self.along_nozzle(radius)
+            return None if found is None or other is None else self.joined(found, other)
+        except OverflowError:  # a bound beyond the largest floating-point number
+            return None
 
 
 def _parts(response: CombustionResponse | None) -> tuple[CombustionResponse, ...]:

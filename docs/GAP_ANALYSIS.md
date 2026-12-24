@@ -43,7 +43,9 @@ These limits follow from the models. More code of the same kind does not remove 
 2. A response model for coaxial flames, checked against measured flame transfer functions. It is the
    weakest link of the stability analysis.
 3. Damping measured on a chamber with a flame. The two published decay rates of one load point differ
-   by a factor of ten.
+   by a factor of ten. Two studies could not go on without more: the scatter of repeated firings, to about
+   20 1/s ([R-1](../research/r1_transfer/REPORT.md)), and the line widths of 1T to 4T at one load point
+   ([R-2](../research/r2_common_motion/NOTE.md)).
 4. Sourced thermochemistry of HTPB and paraffin for hybrid motors.
 5. Line priming, once a primary source for a model is available.
 6. A test of the package on a machine where nothing else is installed, for the 1.0 tag.
