@@ -21,6 +21,7 @@ from fractions import Fraction
 from math import isfinite, nextafter
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
 from .integration import _mass_log, _target_duration
@@ -37,7 +38,6 @@ from .models import (
     PropulsionState,
     ThrottleSchedule,
 )
-from .numeric_outputs import _finite_rational, _fraction
 from .profiles import _inverse_exposure, _schedule_integrals, _schedule_slices, _schedule_totals
 from .serialization import burn_input_hash, burn_result_hash
 
@@ -62,7 +62,7 @@ def _tank_rates(operating_point):
     rates: dict[str, Fraction] = {}
     for stream in operating_point.streams:
         if stream.tank_depleting:
-            rates[stream.tank_id] = rates.get(stream.tank_id, Fraction(0)) + _fraction(
+            rates[stream.tank_id] = rates.get(stream.tank_id, Fraction(0)) + exact_fraction(
                 stream.mass_flow_kg_s
             )
     return rates
@@ -71,12 +71,12 @@ def _tank_rates(operating_point):
 def _tank_masses_at_exposure(definition, operating_point, exposure_s):
     """Return ``(tank_id, loaded - rate * exposure)`` for every tank, rounded once."""
     rates = _tank_rates(operating_point)
-    exposure = _fraction(exposure_s)
+    exposure = exact_fraction(exposure_s)
     return tuple(
         (
             tank.tank_id,
-            _finite_rational(
-                _fraction(tank.loaded_mass_kg) - rates.get(tank.tank_id, Fraction(0)) * exposure,
+            finite_rational(
+                exact_fraction(tank.loaded_mass_kg) - rates.get(tank.tank_id, Fraction(0)) * exposure,
                 f"Tank {tank.tank_id!r} mass",
             ),
         )
@@ -109,7 +109,7 @@ def _residual_upper(value, label):
         raise DomainError("Residual bound exceeds finite output range.", field=label) from error
     if not isfinite(result):
         raise DomainError("Residual bound exceeds finite output range.", field=label)
-    if _fraction(result) < value:
+    if exact_fraction(result) < value:
         result = nextafter(result, float("inf"))
     if not isfinite(result):
         raise DomainError("Residual bound exceeds finite output range.", field=label)
@@ -128,34 +128,34 @@ def _point(*, time_s, throttle, phase, exposure_s, definition, operating_point):
     .. [1] NASA Glenn Research Center, "Specific Impulse".
            https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/
     """
-    throttle, exposure = _fraction(throttle), _fraction(exposure_s)
-    force = _fraction(operating_point.delivered_thrust_n)
+    throttle, exposure = exact_fraction(throttle), exact_fraction(exposure_s)
+    force = exact_fraction(operating_point.delivered_thrust_n)
     return ProfiledBurnPoint(
-        time_s=_finite_rational(_fraction(time_s), "Profile point time"),
-        commanded_throttle=_finite_rational(throttle, "Profile command"),
-        realized_throttle=_finite_rational(throttle, "Profile throttle"),
-        delivered_thrust_n=_finite_rational(force * throttle, "Profile thrust"),
-        axial_thrust_n=_finite_rational(
-            force * _fraction(definition.cant_efficiency) * throttle, "Profile axial thrust"
+        time_s=finite_rational(exact_fraction(time_s), "Profile point time"),
+        commanded_throttle=finite_rational(throttle, "Profile command"),
+        realized_throttle=finite_rational(throttle, "Profile throttle"),
+        delivered_thrust_n=finite_rational(force * throttle, "Profile thrust"),
+        axial_thrust_n=finite_rational(
+            force * exact_fraction(definition.cant_efficiency) * throttle, "Profile axial thrust"
         ),
         system_specific_impulse_s=operating_point.system_specific_impulse_s,
-        total_mass_flow_kg_s=_finite_rational(
-            _fraction(operating_point.total_tank_flow_kg_s) * throttle, "Profile mass flow"
+        total_mass_flow_kg_s=finite_rational(
+            exact_fraction(operating_point.total_tank_flow_kg_s) * throttle, "Profile mass flow"
         ),
-        oxidizer_mass_flow_kg_s=_finite_rational(
-            _fraction(operating_point.oxidizer_mass_flow_kg_s) * throttle, "Profile oxidizer flow"
+        oxidizer_mass_flow_kg_s=finite_rational(
+            exact_fraction(operating_point.oxidizer_mass_flow_kg_s) * throttle, "Profile oxidizer flow"
         ),
-        fuel_mass_flow_kg_s=_finite_rational(
-            _fraction(operating_point.fuel_mass_flow_kg_s) * throttle, "Profile fuel flow"
+        fuel_mass_flow_kg_s=finite_rational(
+            exact_fraction(operating_point.fuel_mass_flow_kg_s) * throttle, "Profile fuel flow"
         ),
-        vehicle_mass_kg=_finite_rational(
-            _fraction(definition.initial_mass_kg)
-            - _fraction(operating_point.total_tank_flow_kg_s) * exposure,
+        vehicle_mass_kg=finite_rational(
+            exact_fraction(definition.initial_mass_kg)
+            - exact_fraction(operating_point.total_tank_flow_kg_s) * exposure,
             "Profile vehicle mass",
         ),
         tank_masses_kg=_tank_masses_at_exposure(definition, operating_point, exposure),
-        chamber_pressure_pa=_finite_rational(
-            _fraction(operating_point.chamber_pressure_pa) * throttle, "Profile chamber pressure"
+        chamber_pressure_pa=finite_rational(
+            exact_fraction(operating_point.chamber_pressure_pa) * throttle, "Profile chamber pressure"
         ),
         phase=phase,
     )
@@ -175,7 +175,7 @@ def _build_profile(
         return (
             _point(
                 time_s=Fraction(0),
-                throttle=_fraction(schedule.segments[0].start_throttle),
+                throttle=exact_fraction(schedule.segments[0].start_throttle),
                 phase=f"{schedule.segments[0].phase}:cutoff",
                 exposure_s=Fraction(0),
                 definition=definition,
@@ -235,7 +235,7 @@ def _profile_cutoff(definition, operating_point, schedule, rates):
     requested = _required_exposure(definition, operating_point)
     times: list[tuple[Fraction, int, CutoffReason, str | None]] = [
         (
-            _fraction(definition.maximum_duration_s),
+            exact_fraction(definition.maximum_duration_s),
             3,
             CutoffReason.MAXIMUM_DURATION,
             "maximum_duration_s",
@@ -243,7 +243,7 @@ def _profile_cutoff(definition, operating_point, schedule, rates):
         (total_time, 4, CutoffReason.SCHEDULE_END, "throttle_schedule"),
     ]
     if requested is None:
-        times.append((_fraction(definition.target.value), 0, CutoffReason.TARGET_REACHED, None))
+        times.append((exact_fraction(definition.target.value), 0, CutoffReason.TARGET_REACHED, None))
     cap, time_rank, time_reason, time_binding = min(times, key=lambda row: (row[0], row[1]))
     cap_exposure = _schedule_integrals(schedule, cap)[0]
     exposures: list[tuple[Fraction, int, CutoffReason, str | None]] = []
@@ -254,18 +254,18 @@ def _profile_cutoff(definition, operating_point, schedule, rates):
         if rate > 0:
             exposures.append(
                 (
-                    (_fraction(tank.loaded_mass_kg) - _fraction(tank.reserve_mass_kg)) / rate,
+                    (exact_fraction(tank.loaded_mass_kg) - exact_fraction(tank.reserve_mass_kg)) / rate,
                     1,
                     CutoffReason.TANK_RESERVE,
                     tank.tank_id,
                 )
             )
-    dry = _fraction(definition.initial_mass_kg) - _fraction(definition.protected_dry_mass_kg)
+    dry = exact_fraction(definition.initial_mass_kg) - exact_fraction(definition.protected_dry_mass_kg)
     if dry < 0:
         raise DomainError("Protected dry mass exceeds initial mass.", field="Protected dry mass")
     exposures.append(
         (
-            dry / _fraction(operating_point.total_tank_flow_kg_s),
+            dry / exact_fraction(operating_point.total_tank_flow_kg_s),
             2,
             CutoffReason.DRY_MASS_FLOOR,
             "protected_dry_mass_kg",
@@ -331,40 +331,40 @@ def simulate_profiled_burn(
     time, exposure, cutoff_reason, binding_constraint = _profile_cutoff(
         definition, operating_point, schedule, rates
     )
-    duration = _finite_rational(time, "Burn duration")
-    flow = _fraction(operating_point.total_tank_flow_kg_s)
-    force = _fraction(operating_point.delivered_thrust_n)
-    cant = _fraction(definition.cant_efficiency)
+    duration = finite_rational(time, "Burn duration")
+    flow = exact_fraction(operating_point.total_tank_flow_kg_s)
+    force = exact_fraction(operating_point.delivered_thrust_n)
+    cant = exact_fraction(definition.cant_efficiency)
     consumed_exact = flow * exposure
-    consumed = _finite_rational(consumed_exact, "Consumed propellant")
-    remaining = _fraction(definition.initial_mass_kg) - consumed_exact
+    consumed = finite_rational(consumed_exact, "Consumed propellant")
+    remaining = exact_fraction(definition.initial_mass_kg) - consumed_exact
     if remaining <= 0:
         raise DomainError(
             "Burn profile would produce a non-positive vehicle mass.", field="Final vehicle mass"
         )
-    final_mass = _finite_rational(remaining, "Final vehicle mass")
+    final_mass = finite_rational(remaining, "Final vehicle mass")
     initial_tanks = tuple((tank.tank_id, tank.loaded_mass_kg) for tank in definition.tanks)
     final_tanks = _tank_masses_at_exposure(definition, operating_point, exposure)
     tank_consumption = tuple(
         (tank.tank_id, rates.get(tank.tank_id, Fraction(0)) * exposure) for tank in definition.tanks
     )
     consumed_by_tank = tuple(
-        (name, _finite_rational(amount, f"Tank {name!r} consumption"))
+        (name, finite_rational(amount, f"Tank {name!r} consumption"))
         for name, amount in tank_consumption
     )
     impulse = force * exposure
-    delivered_impulse = _finite_rational(impulse, "Delivered impulse")
-    axial_impulse = _finite_rational(impulse * cant, "Axial impulse")
-    mass_log = _mass_log(_fraction(definition.initial_mass_kg), remaining)
+    delivered_impulse = finite_rational(impulse, "Delivered impulse")
+    axial_impulse = finite_rational(impulse * cant, "Axial impulse")
+    mass_log = _mass_log(exact_fraction(definition.initial_mass_kg), remaining)
     velocity = force * cant / flow * mass_log
-    ideal_delta_v = _finite_rational(velocity, "Ideal delta-v")
+    ideal_delta_v = finite_rational(velocity, "Ideal delta-v")
     actual_exposure, first_moment = _schedule_integrals(schedule, time)
-    displayed_exposure = _schedule_integrals(schedule, _fraction(duration))[0]
+    displayed_exposure = _schedule_integrals(schedule, exact_fraction(duration))[0]
     slices = _schedule_slices(schedule, time)
     profile = _build_profile(definition, operating_point, schedule, time, cutoff_reason, exposure)
     throttles = tuple(value for s in slices for value in (s.a, s.b))
     exact_constant_export = bool(throttles) and min(throttles) == max(throttles)
-    gravity = _fraction(STANDARD_GRAVITY_M_S2)
+    gravity = exact_fraction(STANDARD_GRAVITY_M_S2)
     summary = BurnSummary(
         requested_target_kind=definition.target.kind,
         requested_target_value=definition.target.value,
@@ -378,17 +378,17 @@ def simulate_profiled_burn(
         consumed_by_tank_kg=consumed_by_tank,
         delivered_total_impulse_n_s=delivered_impulse,
         axial_total_impulse_n_s=axial_impulse,
-        average_delivered_thrust_n=_finite_rational(
+        average_delivered_thrust_n=finite_rational(
             impulse / time if time else Fraction(0), "Average thrust"
         ),
-        system_equivalent_specific_impulse_s=_finite_rational(
+        system_equivalent_specific_impulse_s=finite_rational(
             force / (gravity * flow), "System equivalent specific impulse"
         ),
         ideal_delta_v_m_s=ideal_delta_v,
-        rocket_equivalent_specific_impulse_s=_finite_rational(
+        rocket_equivalent_specific_impulse_s=finite_rational(
             force * cant / (gravity * flow), "Rocket equivalent specific impulse"
         ),
-        thrust_centroid_time_s=_finite_rational(
+        thrust_centroid_time_s=finite_rational(
             first_moment / exposure if exposure else Fraction(0), "Thrust centroid time"
         ),
         mass_closure_error_kg=_residual_upper(
@@ -404,7 +404,7 @@ def simulate_profiled_burn(
         ),
         delta_v_closure_error_m_s=_residual_upper(
             velocity
-            - _fraction(operating_point.system_specific_impulse_s) * gravity * cant * mass_log,
+            - exact_fraction(operating_point.system_specific_impulse_s) * gravity * cant * mass_log,
             "Delta-v closure bound",
         ),
         exact_constant_sidera_export_available=exact_constant_export,

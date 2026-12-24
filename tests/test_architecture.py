@@ -9,7 +9,11 @@ Rules under test:
   the CEA adapter modules and their ``Cea*``/``*cea*`` names are imported only
   inside ``thermochemistry`` (its ``__init__`` and the ``cea*`` modules) and by
   the ``api`` composition root, and ``CeaEquilibriumProvider`` provides every
-  member of ``EquilibriumProvider``.
+  member of ``EquilibriumProvider``;
+* a name with a leading underscore is imported inside its own package only;
+* the packages form the order ``PACKAGE_ORDER``: each imports only those in
+  front of it. ``REMAINING_EDGES`` names what still breaks the order;
+* no object that a package exports hides a submodule of the same name.
 
 A checker that finds nothing would pass every rule, so each checker is first
 run on synthetic source that breaks the rule and must flag it (positive
@@ -19,10 +23,12 @@ controls), and on the real tree it must see a known import it allows.
 from __future__ import annotations
 
 import ast
+import importlib
 import unittest
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_DIR = ROOT / "src" / "rocket_propulsion"
@@ -32,15 +38,14 @@ THERMO = f"{PACKAGE}.thermochemistry"
 CEA_ADAPTER_MODULES = (f"{THERMO}.cea", f"{THERMO}.cea_inputs", f"{THERMO}.cea_library")
 EXTERNAL_CEA = "cea"
 
-# Known violation kept visible instead of silenced. The CLI is an outer-layer
-# entry point that lives under ``propulsion/burns``; moving it means changing
-# the console-script entry in ``pyproject.toml``, which is outside this change.
-# The test fails as soon as the file stops violating, so the entry cannot
-# outlive the problem it names.
-LAYER_EXCEPTIONS: dict[str, str] = {
-    f"{PACKAGE}.propulsion.burns.cli": (
-        "imports rocket_propulsion.api.routes; move the CLI to an outer layer"
-    ),
+#: Lowest package first. ``core`` knows nobody, and nobody but ``web`` knows the API.
+PACKAGE_ORDER = ("core", "flow_benchmarks", "compressible", "geometry", "propulsion", "thermochemistry", "thermodynamics",
+                 "heat_transfer", "acoustics", "injection", "design", "aerodynamics", "studies", "integrations", "api")
+#: Imports against the order: module and package. An entry fails the test as soon as it is no longer needed.
+REMAINING_EDGES = {
+    # The nozzle with variable heat capacity takes a mixture of the thermochemistry, whose own nozzle chain uses the
+    # ideal nozzle. The module belongs into thermochemistry; its public address keeps it here.
+    ("compressible.thermally_perfect_nozzle", "thermochemistry"),
 }
 
 
@@ -131,6 +136,29 @@ def layer_violations(module: str, is_package: bool, source: str) -> list[str]:
         for item in imported_names(module, is_package, source)
         if any(_within(item.target, layer) for layer in OUTER_LAYERS)
     ]
+
+
+def private_imports(module: str, is_package: bool, source: str) -> list[str]:
+    """Names with a leading underscore that come from another package."""
+    found = []
+    for item in imported_names(module, is_package, source):
+        parts = item.target.split(".")
+        if parts[0] == PACKAGE and _top_layer(item.target) != _top_layer(module) and any(
+                part.startswith("_") and not part.startswith("__") for part in parts):
+            found.append(f"{module}:{item.line} imports {item.target}")
+    return found
+
+
+def edges_against_the_order(module: str, is_package: bool, source: str) -> set[tuple[str, str]]:
+    """Module and imported package wherever an import goes against ``PACKAGE_ORDER``."""
+    rank = {name: place for place, name in enumerate(PACKAGE_ORDER)}
+    short = module.removeprefix(f"{PACKAGE}.")
+    own = short.split(".")[0]
+    if own not in rank:
+        return set()
+    targets = {item.target.removeprefix(f"{PACKAGE}.").split(".")[0]
+               for item in imported_names(module, is_package, source) if item.target.startswith(f"{PACKAGE}.")}
+    return {(short, other) for other in targets if rank.get(other, -1) > rank[own]}
 
 
 def _is_cea_name(target: str) -> bool:
@@ -251,6 +279,15 @@ class SyntheticPositiveControlTests(unittest.TestCase):
         self.assertIn(f"{self.module}:6 imports rocket_propulsion.api", found)
         self.assertNotIn("rocket_propulsion.propulsion.burns.api_helpers", targets)
 
+    def test_private_names_and_edges_are_flagged(self) -> None:
+        source = ("from rocket_propulsion.core.validation import _scalar_kind, real\nfrom ..thermochemistry import Mixture\n"
+                  "from .isentropic import _helper\nfrom rocket_propulsion._hidden import name\n")
+        module = f"{PACKAGE}.compressible.synthetic"
+        self.assertEqual([f"{module}:1 imports {PACKAGE}.core.validation._scalar_kind",
+                          f"{module}:4 imports {PACKAGE}._hidden", f"{module}:4 imports {PACKAGE}._hidden.name"],
+                         private_imports(module, False, source))
+        self.assertEqual({("compressible.synthetic", "thermochemistry")}, edges_against_the_order(module, False, source))
+
     def test_cea_checker_flags_external_and_adapter_imports(self) -> None:
         found = cea_violations(self.module, False, SYNTHETIC_DOMAIN_MODULE)
         self.assertIn(f"{self.module}:13 imports external cea", found)
@@ -323,16 +360,30 @@ class SourceTreeArchitectureTests(unittest.TestCase):
             problems = layer_violations(name, is_package, source)
             if problems:
                 found[name] = problems
-        for name, reason in LAYER_EXCEPTIONS.items():
-            with self.subTest(exception=name):
-                self.assertIn(
-                    name,
-                    found,
-                    f"{name} no longer imports the outer layers; delete its LAYER_EXCEPTIONS "
-                    f"entry ({reason}).",
-                )
-        unexpected = {name: problems for name, problems in found.items() if name not in LAYER_EXCEPTIONS}
-        self.assertEqual({}, unexpected)
+        self.assertEqual({}, found)
+
+    def test_private_names_stay_in_their_package(self) -> None:
+        found = [line for name, is_package, _, source in self.modules
+                 for line in private_imports(name, is_package, source)]
+        self.assertEqual([], found)
+
+    def test_the_packages_form_an_order(self) -> None:
+        found = {edge for name, is_package, _, source in self.modules
+                 for edge in edges_against_the_order(name, is_package, source)}
+        self.assertEqual(REMAINING_EDGES, found)
+
+    def test_every_package_has_a_place_in_the_order(self) -> None:
+        packages = {path.name for path in PACKAGE_DIR.iterdir() if (path / "__init__.py").exists()}
+        self.assertEqual(packages - {"web"}, set(PACKAGE_ORDER))
+
+    def test_no_exported_object_hides_a_module(self) -> None:
+        hidden = []
+        for name, is_package, path, _ in self.modules:
+            if is_package:
+                package = importlib.import_module(name)
+                hidden += [f"{name}.{item.stem}" for item in path.parent.glob("*.py") if item.stem != "__init__"
+                           and not isinstance(getattr(package, item.stem, importlib), ModuleType)]
+        self.assertEqual([], hidden)
 
     def test_cea_stays_behind_the_provider_boundary(self) -> None:
         problems = [

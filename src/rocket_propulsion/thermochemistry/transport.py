@@ -46,6 +46,7 @@ from math import exp, fsum, isfinite, log, sqrt
 from pathlib import Path
 from typing import TypedDict, Unpack
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 
@@ -543,30 +544,13 @@ class MixtureTransportProperties:
 
 
 def _solve(matrix: list[list[float]], vector: list[float]) -> list[float]:
-    """Gaussian elimination with partial pivoting; raises on a singular matrix."""
-    size = len(vector)
-    rows = [row[:] + [value] for row, value in zip(matrix, vector, strict=True)]
-    scale = max((abs(value) for row in matrix for value in row), default=0.0)
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda index: abs(rows[index][column]))
-        if abs(rows[pivot][column]) <= 1.0e-13 * max(scale, 1.0e-300):
-            raise DomainError(
-                "Singular reaction matrix in the transport calculation.",
-                code="transport_singular_matrix",
-            )
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        for index in range(column + 1, size):
-            factor = rows[index][column] / rows[column][column]
-            if factor:
-                for k in range(column, size + 1):
-                    rows[index][k] -= factor * rows[column][k]
-    solution = [0.0] * size
-    for index in range(size - 1, -1, -1):
-        total = rows[index][size] - fsum(
-            rows[index][k] * solution[k] for k in range(index + 1, size)
-        )
-        solution[index] = total / rows[index][index]
-    return solution
+    """Solution of a reaction system; an empty one has an empty solution."""
+    if not vector:
+        return []
+    factors = linalg.factor(matrix, singular=1.0e-13)
+    if factors is None:
+        raise DomainError("Singular reaction matrix in the transport calculation.", code="transport_singular_matrix")
+    return factors.solve(vector)
 
 
 def independent_reactions(

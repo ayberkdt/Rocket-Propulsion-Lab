@@ -74,6 +74,7 @@ from types import MappingProxyType
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     DOCUMENT_ERRORS,
     real,
@@ -90,9 +91,8 @@ from .calibration import (
     calibrate_hot_fire_scale,
 )
 from .discrepancy import qualified_scale_component_name
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .interpolation import _MULTILINEAR_POLICY, _multilinear_terms
-from .numeric_outputs import _finite_rational, _fraction
 from .performance_surface import (
     PerformanceAxis,
     PerformanceGridLineSurface,
@@ -282,9 +282,9 @@ def _cell_brackets(
             boundary_axes.append(axis.name)
         upper = min(bisect_right(axis.values, value), len(axis.values) - 1)
         lower = max(0, upper - 1)
-        width = _fraction(axis.values[upper]) - _fraction(axis.values[lower])
+        width = exact_fraction(axis.values[upper]) - exact_fraction(axis.values[lower])
         brackets.append(
-            (lower, upper, (_fraction(value) - _fraction(axis.values[lower])) / width, width)
+            (lower, upper, (exact_fraction(value) - exact_fraction(axis.values[lower])) / width, width)
         )
     return normalized, brackets, boundary_axes
 
@@ -610,38 +610,38 @@ class HotFireCalibrationField:
                 for index, axis in enumerate(self.axes)
             )
             calibration = self._node_index[coordinate]
-            mu = _fraction(calibration.consensus_scale)
-            u = _fraction(calibration.consensus_standard_uncertainty)
+            mu = exact_fraction(calibration.consensus_scale)
+            u = exact_fraction(calibration.consensus_standard_uncertainty)
             consensus += weight * mu
             envelope += weight * u
             independent_variance += weight * weight * u * u
-            within += weight * _fraction(calibration.within_engine_process_variance)
-            between += weight * _fraction(calibration.between_engine_process_variance)
+            within += weight * exact_fraction(calibration.within_engine_process_variance)
+            between += weight * exact_fraction(calibration.between_engine_process_variance)
             for axis_index, derivative in enumerate(derivative_weights):
                 gradient[axis_index] += derivative * mu
             if weight != 0:
-                weights.append((coordinate, _finite_rational(weight, "Calibration-field weight")))
+                weights.append((coordinate, finite_rational(weight, "Calibration-field weight")))
         return CalibrationFieldEvaluation(
             parameter_name=self.parameter_name,
             conditions=tuple((axis.name, normalized[axis.name]) for axis in self.axes),
-            consensus_scale=_finite_rational(consensus, "Calibration-field consensus scale"),
-            consensus_standard_uncertainty=_finite_rational(
+            consensus_scale=finite_rational(consensus, "Calibration-field consensus scale"),
+            consensus_standard_uncertainty=finite_rational(
                 envelope, "Calibration-field consensus standard uncertainty"
             ),
             independent_nodes_standard_uncertainty=sqrt(
-                _finite_rational(independent_variance, "Calibration-field independent variance")
+                finite_rational(independent_variance, "Calibration-field independent variance")
             ),
-            within_engine_process_variance=_finite_rational(
+            within_engine_process_variance=finite_rational(
                 within, "Calibration-field within-engine variance"
             ),
-            between_engine_process_variance=_finite_rational(
+            between_engine_process_variance=finite_rational(
                 between, "Calibration-field between-engine variance"
             ),
-            population_process_variance=_finite_rational(
+            population_process_variance=finite_rational(
                 within + between, "Calibration-field population variance"
             ),
             consensus_scale_gradient=tuple(
-                (axis.name, _finite_rational(value, f"Calibration-field gradient: {axis.name}"))
+                (axis.name, finite_rational(value, f"Calibration-field gradient: {axis.name}"))
                 for axis, value in zip(self.axes, gradient, strict=True)
             ),
             cell_lower_coordinates=tuple(
@@ -1037,7 +1037,7 @@ class HotFireCalibrationField:
                Interchange Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(text, "Calibration-field artifact", cls.from_dict)
+        return read_document(text, "Calibration-field artifact", cls.from_dict)
 
 
 def _coverage(coverage_factor: float) -> float:
@@ -1438,23 +1438,23 @@ def apply_calibration_fields(
         thrust = (
             Fraction(1)
             if thrust_field is None
-            else _fraction(thrust_field.node_calibration(point.coordinates).consensus_scale)
+            else exact_fraction(thrust_field.node_calibration(point.coordinates).consensus_scale)
         )
         isp = (
             Fraction(1)
             if specific_impulse_field is None
-            else _fraction(
+            else exact_fraction(
                 specific_impulse_field.node_calibration(point.coordinates).consensus_scale
             )
         )
         points.append(
             PerformanceScalePoint(
                 coordinates=point.coordinates,
-                force_scale=_finite_rational(
-                    _fraction(point.force_scale) * thrust, "Calibrated force scale"
+                force_scale=finite_rational(
+                    exact_fraction(point.force_scale) * thrust, "Calibrated force scale"
                 ),
-                mass_flow_scale=_finite_rational(
-                    _fraction(point.mass_flow_scale) * thrust / isp, "Calibrated mass-flow scale"
+                mass_flow_scale=finite_rational(
+                    exact_fraction(point.mass_flow_scale) * thrust / isp, "Calibrated mass-flow scale"
                 ),
             )
         )

@@ -38,7 +38,7 @@ FEED_REVIEW = {
                        "_finite_columns", "_finite_pairs",
                        "BipropellantCoupledPartials.__post_init__",
                        "BipropellantDynamicFeedEvaluation.__post_init__"},
-    "numeric_outputs.py": {"_fraction", "_finite_rational"},
+    "exact.py": {"exact_fraction", "finite_rational"},
 }
 BRIDGE_FLOW_REVIEW = {"_mass_profile", "_mass_profile.channel",
                      "PropagatorPropulsionBridge._evaluate",
@@ -55,7 +55,7 @@ API_REVIEW = {
 DIRECTION_REVIEW = {
     "propagator.py": {"PropagatorPropulsionBridge._evaluate"},
     "direction.py": {"_DirectionGeometry", "_DirectionGeometry.project", "_DirectionGeometry.jacobian",
-                     "_direction_geometry"},
+                     "direction_geometry"},
     "throttleable.py": {"ThrottleableEngineModel.evaluate"},
     "electric.py": {"PowerLimitedPropulsionModel.evaluate"},
 }
@@ -68,7 +68,7 @@ NUMERICAL_POLICY_REVIEW = {
     "throttleable.py": {"ThrottleableEngineModel.from_dict"},
 }
 CUBIC_REVIEW = {
-    "numeric_outputs.py": {"_finite_ratio"},
+    "exact.py": {"finite_ratio"},
     "interpolation.py": {"pchip_slopes", "_pchip_rational_slopes",
                          "_pchip_rational_slopes.end_slope", "_hermite_coefficients", "_hermite_segment"},
     "throttleable.py": {"MonotoneCubicCurve.__post_init__", "MonotoneCubicCurve.evaluate",
@@ -119,7 +119,7 @@ ADAPTER_DIRECTION_REVIEW = {
                                        "SideraEnsembleHandoff.to_dict", "SideraEnsembleHandoff.from_dict",
                                        "export_sidera_ensemble_handoff"},
     "integrations/lunaris.py": {"lunaris_impulsive_equivalents", "LunarisImpulsiveEquivalent.to_lunaris"},
-    "propulsion/burns/direction.py": {"_direction_geometry", "_DirectionGeometry.project"},
+    "propulsion/burns/direction.py": {"direction_geometry", "_DirectionGeometry.project"},
 }
 
 
@@ -246,7 +246,8 @@ CYCLE_COMPONENT_REVIEW = {
     'propulsion/cycles.py': {'EngineCycleInputs','EngineCycleInputs.__post_init__',
         'EngineCycleResult','EngineCycleResult.__post_init__','_cycle_warnings',
         '_cycle_values','calculate_engine_cycle'},
-    'propulsion/cycle_numerics.py': {'_integer_root','_exact_turbine_work','_work_bounds',
+    'core/exact.py': {'integer_root'},
+    'propulsion/cycle_numerics.py': {'_exact_turbine_work','_work_bounds',
         '_work_relation','_power_feasible','_fraction_outputs','_dependent_bounds',
         'component_power_outputs','component_power_outputs.<lambda@126:41>',
         'component_power_outputs.bounds','component_power_outputs.<lambda@138:53>'},
@@ -256,7 +257,8 @@ PERFORMANCE_REVIEW = {
     'propulsion/performance.py': {'RocketEquationResult', 'RocketEquationResult.__post_init__',
         'ThrustResult', 'ThrustResult.__post_init__', '_positive', '_performance_values',
         '_rocket_values', 'calculate_rocket_equation', '_thrust_values', 'calculate_thrust'},
-    'propulsion/performance_numerics.py': {'_positive_enclosed_output', '_scaled_log',
+    'core/exact.py': {'positive_enclosed_output'},
+    'propulsion/performance_numerics.py': {'_scaled_log',
         '_scaled_log.evaluate', '_exp_interval', '_scaled_exp', '_scaled_exp.evaluate',
         '_scaled_exp_complement', '_scaled_exp_complement.evaluate', '_inverse_mass_outputs'},
     'api/routes.py': {'calculate_rocket_equation_route', 'calculate_thrust_route'},
@@ -275,9 +277,9 @@ STUDY_SAMPLING_REVIEW = {
         '_validate_uncertainty_physical_ranges', 'calculate_uncertainty_route'},
 }
 SAMPLE_SUMMARY_REVIEW = {
-    'propulsion/burns/sample_statistics.py': {'_SampleLedger', '_sample_ledger',
-        '_linear_quantile', '_affine_sqrt_output', '_affine_sqrt_output.compare',
-        '_pearson', '_relative_exact', '_deviation_relative_change'},
+    'propulsion/burns/sample_statistics.py': {'_SampleLedger', 'sample_ledger',
+        'linear_quantile', '_affine_sqrt_output', '_affine_sqrt_output.compare',
+        'pearson', '_relative_exact', '_deviation_relative_change'},
     'propulsion/burns/uncertainty.py': {'PropulsionMetricStatistics.__post_init__',
         'PropulsionSensitivity.__post_init__', 'SamplingConvergenceEvidence.__post_init__',
         'BlowdownUncertaintySample.__post_init__', 'BlowdownUncertaintyResult.__post_init__',
@@ -286,10 +288,10 @@ SAMPLE_SUMMARY_REVIEW = {
         'simulate_blowdown_uncertainty'},
 }
 MARGINAL_SAMPLER_REVIEW = {
+    'core/exact.py': {'Intervals', 'Intervals.__init__', 'Intervals.rational', 'Intervals.add', 'Intervals.sub',
+        'Intervals.mul', 'Intervals.div', 'log_interval'},
     'propulsion/burns/marginal_numerics.py': {'_sign', '_key', '_from_key',
-        '_checked_inverse_result', '_inverse_grid', '_Intervals', '_Intervals.__init__',
-        '_Intervals.rational', '_Intervals.add', '_Intervals.sub', '_Intervals.mul',
-        '_Intervals.div', '_log_interval', '_certified_sign', '_gaussian_series_point',
+        '_checked_inverse_result', '_inverse_grid', '_certified_sign', '_gaussian_series_point',
         '_gaussian_limit', '_gaussian_primitive', '_GaussianProbability',
         '_GaussianProbability.__init__', '_GaussianProbability.interval',
         '_target_interval', '_compare_rational_probability', '_normal_quantile',
@@ -307,7 +309,8 @@ MARGINAL_SAMPLER_REVIEW = {
     'propulsion/burns/ensemble_documents.py': {'_ensemble_document'},
 }
 PROBABILITY_NUMERICS_REVIEW = {
-    'propulsion/burns/probability_numerics.py': {'_sqrt_output', '_WeightedLedger',
+    'core/exact.py': {'sqrt_output'},
+    'propulsion/burns/probability_numerics.py': {'_WeightedLedger',
         '_WeightedLedger.quantile', '_weight_ledger', '_quantiles', '_sample_moments',
         '_relative_change', '_joint_weight'},
     'propulsion/burns/ensemble.py': {'ConditionalPropulsionRealization.__post_init__',
@@ -322,7 +325,7 @@ PROBABILITY_NUMERICS_REVIEW = {
 }
 ENSEMBLE_DOCUMENT_REVIEW = {
     'propulsion/burns/ensemble_documents.py': {'_integer', '_record', '_definition',
-        '_ensemble_document', '_handoff_document'},
+        '_ensemble_document', 'handoff_document'},
     'propulsion/burns/ensemble_serialization.py': {'_parameter_from_dict', '_correlation_from_dict',
         '_definition_from_dict', '_validate_semantics', 'hierarchical_ensemble_from_dict',
         'hierarchical_ensemble_from_json', 'hierarchical_ensemble_to_dict',
@@ -383,7 +386,7 @@ EXCHANGE_DOCUMENT_REVIEW = {
         'RectilinearStreamPerformanceSurface.to_dict'},
 }
 CORE_NORMALIZATION_REVIEW = {
-    'core/validation.py': {'real', 'integer', '_text_value', 'text', '_ordered_items',
+    'core/validation.py': {'real', 'integer', '_text_value', 'text', 'ordered_items',
         'vector3', 'real_tuple', 'real_mapping', 'records', 'strings', 'name_value_pairs',
         'real_matrix', '_scalar_kind', 'coerce_fields', 'json_text', 'finite_float_text'},
     'propulsion/burns/tabulated_documents.py': {'_utf8'},
@@ -413,14 +416,14 @@ NATIVE_RESERVE_REVIEW = {
         'LunarisFiniteBurnDynamics.__init__', 'LunarisFiniteBurnDynamics.predicted_mass_kg',
         'LunarisFiniteBurnDynamics._predicted_mass', 'LunarisFiniteBurnDynamics._stopped',
         'LunarisFiniteBurnDynamics._wrap', 'LunarisFiniteBurnDynamics._wrap.rhs'},
-    'propulsion/burns/time_coordinates.py': {'_profile_boundaries', '_clock_table', '_epoch_profile_time'},
+    'propulsion/burns/time_coordinates.py': {'profile_boundaries', 'clock_table', 'epoch_profile_time'},
     'propulsion/burns/timeline.py': {'PropulsionTimeline._evaluate'},
     'propulsion/burns/propagator.py': {'PropagatorPropulsionBridge._evaluate',
                                     'PropagatorPropulsionBridge.manifest'},
 }
 TIME_COORDINATE_REVIEW = {
-    'propulsion/burns/time_coordinates.py': {'_epoch_table','_epoch_profile_time',
-                                          '_profile_boundaries','_clock_table'},
+    'propulsion/burns/time_coordinates.py': {'_epoch_table','epoch_profile_time',
+                                          'profile_boundaries','clock_table'},
     'propulsion/burns/tabulated.py': {'TabulatedBurnArtifact.__post_init__',
         'TabulatedBurnArtifact.boundary_tolerance_s','TabulatedBurnArtifact.segment_index_at',
         'TabulatedBurnArtifact._segment_index_at','TabulatedBurnArtifact._snap_to_boundary',

@@ -29,12 +29,7 @@ from math import isfinite, pi
 from sys import float_info
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.propulsion.burns.marginal_numerics import (
-    _PRECISIONS,
-    _Intervals,
-    _log_interval,
-)
-from rocket_propulsion.propulsion.cycle_numerics import _integer_root
+from rocket_propulsion.core.exact import PRECISIONS, Intervals, integer_root, log_interval
 
 _ZERO=(Decimal(0),Decimal(0))
 _OVERFLOW=Fraction(float_info.max)+2**970
@@ -61,11 +56,11 @@ def _power(value, exponent, precision):
            https://docs.python.org/3.12/library/fractions.html
     """
     if value == 1 or exponent == 0:return Decimal(1),Decimal(1)
-    math=_Intervals(precision)
-    n,d=_integer_root(value.numerator,exponent.denominator),_integer_root(value.denominator,exponent.denominator)
+    math=Intervals(precision)
+    n,d=integer_root(value.numerator,exponent.denominator),integer_root(value.denominator,exponent.denominator)
     if n is not None and d is not None:
         return math.rational(Fraction(n,d)**exponent.numerator)
-    logarithm=math.mul(math.rational(exponent),_log_interval(value,precision))
+    logarithm=math.mul(math.rational(exponent),log_interval(value,precision))
     return (max(Decimal(0),math.near.next_minus(math.near.exp(logarithm[0]))),
             math.near.next_plus(math.near.exp(logarithm[1])))
 
@@ -79,7 +74,7 @@ def _signed_output(evaluate,label):
     range raise :class:`DomainError`; an invalid enclosure or a value still
     unresolved at the largest precision raises :class:`ConvergenceError`.
     """
-    for precision in _PRECISIONS:
+    for precision in PRECISIONS:
         lower,upper=evaluate(precision)
         if not lower.is_finite() or not upper.is_finite() or lower>upper:
             raise ConvergenceError('Invalid signed thermal enclosure.',field=label)
@@ -116,7 +111,7 @@ def _profile(inputs,precision):
            equations 1, 2 and 4,
            https://ntrs.nasa.gov/api/citations/20120004103/downloads/20120004103.pdf
     """
-    math=_Intervals(precision);f=Fraction
+    math=Intervals(precision);f=Fraction
     tc,tw=f(inputs.chamber_temperature_k),f(inputs.wall_temperature_k)
     pr=f(inputs.prandtl_number);diameter=2*f(inputs.contour.throat_radius_m)
     # Exact rational coefficients specify the printed correlation exponents.
@@ -126,7 +121,7 @@ def _profile(inputs,precision):
             (diameter/f(inputs.throat_radius_of_curvature_m),f(1,10))):
         base=math.mul(base,_power(value,exponent,precision))
     root=_power(pr,f(1,3),precision)
-    rn,rd=_integer_root(pr.numerator,3),_integer_root(pr.denominator,3)
+    rn,rd=integer_root(pr.numerator,3),integer_root(pr.denominator,3)
     exact_root=None if rn is None or rd is None else f(rn,rd)
     records:list[dict[str,tuple[Decimal,Decimal]]]=[];cumulative=_ZERO
     for index,station in enumerate(inputs.contour.stations):
@@ -171,8 +166,8 @@ def _peak_index(inputs):
     for index in range(1,len(inputs.contour.stations)):
         a,b=inputs.contour.stations[index],inputs.contour.stations[peak]
         if (a.mach,a.area_ratio)==(b.mach,b.area_ratio):continue
-        for precision in _PRECISIONS:
-            math=_Intervals(precision);profile=_profile(inputs,precision)
+        for precision in PRECISIONS:
+            math=Intervals(precision);profile=_profile(inputs,precision)
             x,y=profile[index]['heat_flux_w_m2'],profile[peak]['heat_flux_w_m2']
             if x==y==_ZERO:break
             lo,hi=math.sub(x,y)

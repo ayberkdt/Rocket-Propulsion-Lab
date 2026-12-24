@@ -27,7 +27,7 @@ References
        exact float conversion.
 """
 
-from decimal import ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_EVEN, Context, Decimal
+from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
 from math import inf, isfinite, isqrt, nextafter
@@ -35,11 +35,15 @@ from statistics import NormalDist
 from struct import pack, unpack
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-
-from .numeric_outputs import _finite_rational, _fraction
+from rocket_propulsion.core.exact import (
+    PRECISIONS,
+    Intervals,
+    exact_fraction,
+    finite_rational,
+    log_interval,
+)
 
 _SAMPLING_POLICY = "open_binary_strata_latent_gaussian_and_certified_bounded_quantiles_v1"
-_PRECISIONS = (48, 96, 192, 384, 768, 1536, 3072)
 _SIGN = 1 << 63
 _MASK = (1 << 64)-1
 
@@ -109,8 +113,8 @@ def _inverse_grid(lower, upper, compare, hint=None):
         # falling back to the full grid; no accuracy bound on the hint is assumed.
         for _ in range(4):
             before, after = nextafter(hint, -inf), nextafter(hint, inf)
-            left = -1 if not isfinite(before) else compare((_fraction(before)+_fraction(hint))/2)
-            right = 1 if not isfinite(after) else compare((_fraction(hint)+_fraction(after))/2)
+            left = -1 if not isfinite(before) else compare((exact_fraction(before)+exact_fraction(hint))/2)
+            right = 1 if not isfinite(after) else compare((exact_fraction(hint)+exact_fraction(after))/2)
             if left <= 0 <= right:
                 even = unpack('>Q', pack('>d', hint))[0] % 2 == 0
                 chosen = before if left == 0 and not even else after if right == 0 and not even else hint
@@ -122,7 +126,7 @@ def _inverse_grid(lower, upper, compare, hint=None):
     while b-a > 1:
         middle = (a+b)//2
         point = _from_key(middle)
-        decision = compare(_fraction(point))
+        decision = compare(exact_fraction(point))
         if decision == 0:
             return point
         if decision < 0:
@@ -130,81 +134,16 @@ def _inverse_grid(lower, upper, compare, hint=None):
         else:
             b = middle
     lo, hi = _from_key(a), _from_key(b)
-    decision = compare((_fraction(lo)+_fraction(hi))/2)
+    decision = compare((exact_fraction(lo)+exact_fraction(hi))/2)
     chosen = hi if decision < 0 else lo if decision > 0 else lo if unpack('>Q',pack('>d',lo))[0] % 2 == 0 else hi
     return _checked_inverse_result(chosen, compare)
-
-
-class _Intervals:
-    """Decimal interval arithmetic with outward (floor/ceiling) rounding.
-
-    Intervals are ``(low, high)`` pairs of ``Decimal``. Lower endpoints are
-    computed in a ``ROUND_FLOOR`` context and upper endpoints in a
-    ``ROUND_CEILING`` context of the requested precision [1]_, so every result
-    encloses the exact value.
-
-    References
-    ----------
-    .. [1] PYTHON-3.12-DECIMAL. Python 3.12, ``decimal``: precision contexts and
-           exact float conversion.
-           https://docs.python.org/3.12/library/decimal.html
-    """
-
-    def __init__(self, precision):
-        kwargs = {"prec": precision, "Emin": -999999999, "Emax": 999999999}
-        self.down = Context(rounding=ROUND_FLOOR, **kwargs)
-        self.up = Context(rounding=ROUND_CEILING, **kwargs)
-        self.near = Context(rounding=ROUND_HALF_EVEN, **kwargs)
-
-    def rational(self, value):
-        """Return a decimal interval enclosing the exact rational ``value``."""
-        value = _fraction(value)
-        n, d = Decimal(value.numerator), Decimal(value.denominator)
-        return self.down.divide(n,d), self.up.divide(n,d)
-
-    def add(self, a, b):
-        """Return an enclosure of ``a + b``."""
-        return self.down.add(a[0],b[0]), self.up.add(a[1],b[1])
-
-    def sub(self, a, b):
-        """Return an enclosure of ``a - b``."""
-        return self.down.subtract(a[0],b[1]), self.up.subtract(a[1],b[0])
-
-    def mul(self, a, b):
-        """Return an enclosure of ``a * b`` for intervals of any sign."""
-        if a[0] >= 0 and b[0] >= 0:
-            return self.down.multiply(a[0],b[0]), self.up.multiply(a[1],b[1])
-        return (min(self.down.multiply(x,y) for x in a for y in b),
-                max(self.up.multiply(x,y) for x in a for y in b))
-
-    def div(self, a, b):
-        """Return an enclosure of ``a / b`` for a strictly positive divisor.
-
-        Raises
-        ------
-        ConvergenceError
-            If the divisor interval is not strictly positive at this precision.
-        """
-        if b[0] <= 0:
-            raise ConvergenceError("Positive interval denominator is unresolved.", field="Marginal enclosure")
-        return self.mul(a, (self.down.divide(Decimal(1),b[1]), self.up.divide(Decimal(1),b[0])))
-
-
-@lru_cache(maxsize=2048)
-def _log_interval(value, precision):
-    """Return a decimal interval enclosing ``ln(value)`` for a positive rational."""
-    if value == 1:
-        return Decimal(0), Decimal(0)
-    math = _Intervals(precision)
-    lo, hi = math.rational(value)
-    return math.near.next_minus(math.near.ln(lo)), math.near.next_plus(math.near.ln(hi))
 
 
 def _certified_sign(evaluate):
     """Return the certified sign of an interval-valued expression.
 
     ``evaluate(precision)`` returns an enclosure of the expression. Precision is
-    increased through ``_PRECISIONS`` until the enclosure excludes zero or
+    increased through ``PRECISIONS`` until the enclosure excludes zero or
     collapses to exactly zero.
 
     Raises
@@ -212,7 +151,7 @@ def _certified_sign(evaluate):
     ConvergenceError
         If the sign is still unresolved at the largest precision.
     """
-    for precision in _PRECISIONS:
+    for precision in PRECISIONS:
         lower, upper = evaluate(precision)
         if lower > 0:return 1
         if upper < 0:return -1
@@ -251,7 +190,7 @@ def _gaussian_series_point(x, precision):
            equation 7.6.2.
     """
     if x == 0:return Decimal(0), Decimal(0)
-    math = _Intervals(precision+32)
+    math = Intervals(precision+32)
     square = math.mul((x,x),(x,x))
     term = x,x
     total = term
@@ -289,7 +228,7 @@ def _gaussian_limit(precision):
     # Mills: tail(R) <= exp(-R^2/2)/R < 10^(-precision-12).
     radius = isqrt(6*(precision+14))+1
     low, high = _gaussian_series_point(Decimal(radius),precision)
-    upper = _Intervals(precision+40).up.add(high,Decimal((0,(1,),-precision-12)))
+    upper = Intervals(precision+40).up.add(high,Decimal((0,(1,),-precision-12)))
     return low,upper
 
 
@@ -305,7 +244,7 @@ def _gaussian_primitive(value, precision):
     radius = isqrt(6*(precision+14))+1
     if value > radius:return _gaussian_limit(precision)
     # Evaluate the monotone primitive at two exact decimal bounding points.
-    math = _Intervals(precision+32)
+    math = Intervals(precision+32)
     lo,hi = math.rational(value)
     low = _gaussian_series_point(lo,precision)[0]
     high = _gaussian_series_point(hi,precision)[1]
@@ -328,12 +267,12 @@ class _GaussianProbability:
     """
 
     def __init__(self, value):
-        self.z = _fraction(value)
+        self.z = exact_fraction(value)
 
     def interval(self, precision):
         """Return a decimal enclosure of ``Phi(z)`` clipped to ``[0, 1]``."""
         if self.z == 0:return Decimal('.5'),Decimal('.5')
-        math = _Intervals(precision)
+        math = Intervals(precision)
         center = (Decimal('.5'),)*2
         primitive = _gaussian_primitive(abs(self.z),precision)
         denominator = math.mul((Decimal(2),)*2,_gaussian_limit(precision))
@@ -344,14 +283,14 @@ class _GaussianProbability:
 
 def _target_interval(target, precision):
     """Enclose a target probability given as a ``Fraction`` or Gaussian probability."""
-    return target.interval(precision) if isinstance(target,_GaussianProbability) else _Intervals(precision).rational(target)
+    return target.interval(precision) if isinstance(target,_GaussianProbability) else Intervals(precision).rational(target)
 
 
 def _compare_rational_probability(value, target):
     """Return the certified sign of ``value - target`` for a rational CDF value."""
     if isinstance(target,Fraction):return _sign(value-target)
-    return _certified_sign(lambda precision:_Intervals(precision).sub(
-        _Intervals(precision).rational(value),_target_interval(target,precision)))
+    return _certified_sign(lambda precision:Intervals(precision).sub(
+        Intervals(precision).rational(value),_target_interval(target,precision)))
 
 
 def _normal_quantile(probability):
@@ -383,12 +322,12 @@ def _normal_quantile(probability):
     ----------
     .. [1] NIST-DLMF-7.8. NIST DLMF, error-function and Mills ratio bounds.
     """
-    target = _fraction(probability)
+    target = exact_fraction(probability)
     if not 0 < target < 1:
         raise DomainError("Normal sampling probability must be in (0, 1).",field="Sampling probability")
     def compare(point):
-        return _certified_sign(lambda precision:_Intervals(precision).sub(
-            _GaussianProbability(point).interval(precision),_Intervals(precision).rational(target)))
+        return _certified_sign(lambda precision:Intervals(precision).sub(
+            _GaussianProbability(point).interval(precision),Intervals(precision).rational(target)))
     hint = NormalDist().inv_cdf(float(target))
     return _inverse_grid(-64.,64.,compare,hint)
 
@@ -409,14 +348,14 @@ def _normal_compare(item, target, point):
     ``F(x) = (G(alpha) + sign(z) G(|z|)) / (G(alpha) + G(beta))``, where ``G``
     is the Gaussian integral from zero.
     """
-    lower,upper,mean,sigma=map(_fraction,(item.lower,item.upper,item.nominal,item.standard_deviation))
+    lower,upper,mean,sigma=map(exact_fraction,(item.lower,item.upper,item.nominal,item.standard_deviation))
     if point <= lower:return -1
     if point >= upper:return 1
     alpha=(mean-lower)/sigma;beta=(upper-mean)/sigma;z=(point-mean)/sigma
     if isinstance(target,_GaussianProbability) and z == target.z and alpha == beta:
         return _sign(z)
     def difference(precision):
-        math=_Intervals(precision)
+        math=Intervals(precision)
         left=_gaussian_primitive(alpha,precision);right=_gaussian_primitive(beta,precision)
         extent=_gaussian_primitive(abs(z),precision)
         mass=math.add(left,extent) if z >= 0 else math.sub(left,extent)
@@ -441,9 +380,9 @@ def _log_compare(lower, upper, point, target):
         a,b=target.numerator,target.denominator
         return _sign(point**b-lower**(b-a)*upper**a)
     def difference(precision):
-        math=_Intervals(precision)
-        low=_log_interval(lower,precision);high=_log_interval(upper,precision)
-        value=_log_interval(point,precision)
+        math=Intervals(precision)
+        low=log_interval(lower,precision);high=log_interval(upper,precision)
+        value=log_interval(point,precision)
         return math.sub(math.sub(value,low),math.mul(_target_interval(target,precision),math.sub(high,low)))
     return _certified_sign(difference)
 
@@ -501,15 +440,15 @@ def marginal_value(item, probability):
            equation 7.6.2.
     .. [4] NIST-DLMF-7.8. NIST DLMF, error-function and Mills ratio bounds.
     """
-    lower,upper,mode=map(_fraction,(item.lower,item.upper,item.nominal))
-    target=probability if isinstance(probability,_GaussianProbability) else _fraction(probability)
+    lower,upper,mode=map(exact_fraction,(item.lower,item.upper,item.nominal))
+    target=probability if isinstance(probability,_GaussianProbability) else exact_fraction(probability)
     if isinstance(target,_GaussianProbability) and target.z == 0:target=Fraction(1,2)
     kind=item.distribution.value
     if kind=='uniform' and isinstance(target,Fraction):
-        return _finite_rational((1-target)*lower+target*upper,'Marginal value')
+        return finite_rational((1-target)*lower+target*upper,'Marginal value')
     width=upper-lower
     approximate_p=NormalDist().cdf(float(target.z)) if isinstance(target,_GaussianProbability) else float(target)
-    hint=_hint_float(lower+_fraction(approximate_p)*width,item.lower,item.upper)
+    hint=_hint_float(lower+exact_fraction(approximate_p)*width,item.lower,item.upper)
     if kind=='uniform':
         compare=lambda point: -1 if point <= lower else 1 if point >= upper else _compare_rational_probability((point-lower)/width,target)
     elif kind=='triangular':
@@ -527,9 +466,9 @@ def marginal_value(item, probability):
                 cdf=(point-lower)**2/(width*(mode-lower)) if point <= mode else 1-(upper-point)**2/(width*(upper-mode))
                 return _compare_rational_probability(cdf,target)
     elif kind=='log-uniform':
-        math=_Intervals(80)
-        lo=_log_interval(lower,80);hi=_log_interval(upper,80)
-        logvalue=math.add(lo,math.mul(math.rational(_fraction(approximate_p)),math.sub(hi,lo)))
+        math=Intervals(80)
+        lo=log_interval(lower,80);hi=log_interval(upper,80)
+        logvalue=math.add(lo,math.mul(math.rational(exact_fraction(approximate_p)),math.sub(hi,lo)))
         hint=_hint_float(math.near.exp(logvalue[0]),item.lower,item.upper)
         compare=lambda point:_log_compare(lower,upper,point,target)
     elif kind=='truncated-normal':
@@ -538,13 +477,13 @@ def marginal_value(item, probability):
         # NormalDist supplies a search hint only; its rounded CDF is not the target.
         if isinstance(target,_GaussianProbability):z=float(target.z)
         else:
-            sigma=_fraction(item.standard_deviation)
+            sigma=exact_fraction(item.standard_deviation)
             try:alpha=float((lower-mode)/sigma);beta=float((upper-mode)/sigma)
             except OverflowError:alpha=-inf;beta=inf
             normal=NormalDist();a=normal.cdf(alpha);b=normal.cdf(beta)
             u=a+float(target)*(b-a)
             z=normal.inv_cdf(u) if 0 < u < 1 else 0.
-        hint=_hint_float(mode+_fraction(item.standard_deviation)*_fraction(z),item.lower,item.upper)
+        hint=_hint_float(mode+exact_fraction(item.standard_deviation)*exact_fraction(z),item.lower,item.upper)
     else:
         raise DomainError('Unsupported marginal distribution.')
     return _inverse_grid(item.lower,item.upper,compare,hint)

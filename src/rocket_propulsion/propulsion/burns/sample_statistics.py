@@ -21,13 +21,12 @@ from fractions import Fraction
 from sys import float_info
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational, sqrt_output
 from rocket_propulsion.core.validation import real_tuple
 
 from .marginal_numerics import _inverse_grid
-from .numeric_outputs import _finite_rational, _fraction
-from .probability_numerics import _sqrt_output
 
-_SUMMARY_POLICY = 'exact_binary_sample_moments_linear_rational_quantiles_and_pearson_v1'
+SUMMARY_POLICY = 'exact_binary_sample_moments_linear_rational_quantiles_and_pearson_v1'
 _INTERVAL_KIND = 'iid_normal_formula_proxy_unqualified_coverage'
 # Two-sided 95 % normal multiplier, used only in an IID-normal formula proxy.
 _NORMAL_PROXY_MULTIPLIER = Fraction(49,25)
@@ -42,7 +41,7 @@ class _SampleLedger:
     variance: Fraction
 
 
-def _sample_ledger(values):
+def sample_ledger(values):
     """Return the exact mean and ``n - 1`` sample variance of finite values.
 
     Parameters
@@ -75,7 +74,7 @@ def _sample_ledger(values):
     return _SampleLedger(rows,mean,variance)
 
 
-def _linear_quantile(values,probability):
+def linear_quantile(values,probability):
     """Return the linear-interpolation sample quantile, rounded once.
 
     With sorted values ``x_0 <= ... <= x_(n-1)``, position ``h = p (n - 1)``,
@@ -105,14 +104,14 @@ def _linear_quantile(values,probability):
            (Hyndman-Fan type 7) sample quantile definition.
     """
     rows=tuple(sorted(Fraction(x) for x in real_tuple(values,'Percentile values')))
-    p=_fraction(probability,'Percentile probability')
+    p=exact_fraction(probability,'Percentile probability')
     if not rows or not 0<=p<=1:
         raise DomainError('Percentiles need nonempty values and a probability in [0,1].',field='Percentile probability')
     position=p*(len(rows)-1)
     low=position.numerator//position.denominator
     high=min(low+1,len(rows)-1)
     fraction=position-low
-    return _finite_rational((1-fraction)*rows[low]+fraction*rows[high],'Sample quantile')
+    return finite_rational((1-fraction)*rows[low]+fraction*rows[high],'Sample quantile')
 
 
 def _affine_sqrt_output(mean,radicand,direction,label):
@@ -146,11 +145,11 @@ def _affine_sqrt_output(mean,radicand,direction,label):
         If the radicand is negative, ``direction`` is not ``-1`` or ``1``, or
         the result is outside the nonzero finite binary64 range.
     """
-    mean,radicand=_fraction(mean),_fraction(radicand)
+    mean,radicand=exact_fraction(mean),exact_fraction(radicand)
     if radicand<0 or direction not in (-1,1):
         raise DomainError('Invalid affine square-root expression.',field=label)
     if not radicand:
-        return _finite_rational(mean,label)
+        return finite_rational(mean,label)
     def compare(point):
         difference=point-mean
         if direction>0:
@@ -174,7 +173,7 @@ def _affine_sqrt_output(mean,radicand,direction,label):
         raise DomainError(f'{label} is outside the nonzero finite output range.',field=label) from error
 
 
-def _pearson(left,right):
+def pearson(left,right):
     """Return the exact-input Pearson correlation, or ``None`` when undefined.
 
     ``r = sum((x_i - mx)(y_i - my)) / sqrt(sum((x_i - mx)**2) sum((y_i - my)**2))``
@@ -203,7 +202,7 @@ def _pearson(left,right):
     .. [2] SCIPY-1.14.1-PEARSON. SciPy, ``scipy.stats.pearsonr``, Pearson
            coefficient and undefined constant-input behavior.
     """
-    a,b=_sample_ledger(left),_sample_ledger(right)
+    a,b=sample_ledger(left),sample_ledger(right)
     if len(a.values)!=len(b.values):
         raise DomainError('Pearson vectors require equal lengths.',field='Pearson values')
     xx=sum(((x-a.mean)**2 for x in a.values),Fraction(0))
@@ -211,7 +210,7 @@ def _pearson(left,right):
     if not xx or not yy:return None
     covariance=sum(((x-a.mean)*(y-b.mean) for x,y in zip(a.values,b.values,strict=True)),Fraction(0))
     if not covariance:return 0.
-    magnitude=_sqrt_output(covariance*covariance/(xx*yy),'Pearson correlation')
+    magnitude=sqrt_output(covariance*covariance/(xx*yy),'Pearson correlation')
     return magnitude if covariance>0 else -magnitude
 
 
@@ -228,9 +227,9 @@ def _relative_exact(left,right):
     float
         Relative difference in ``[0, 2]``, rounded once to binary64.
     """
-    left,right=_fraction(left),_fraction(right)
+    left,right=exact_fraction(left),exact_fraction(right)
     scale=max(abs(left),abs(right))
-    return _finite_rational(abs(left-right)/scale if scale else Fraction(0),'Relative sample difference')
+    return finite_rational(abs(left-right)/scale if scale else Fraction(0),'Relative sample difference')
 
 
 def _deviation_relative_change(left_variance,right_variance):

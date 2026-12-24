@@ -22,18 +22,17 @@ from fractions import Fraction
 from itertools import islice
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 from rocket_propulsion.core.metadata import WarningMessage, is_warning_severity
 from rocket_propulsion.core.validation import (
-    _ordered_items,
     coerce_fields,
+    ordered_items,
     real,
     records,
     strings,
     text,
 )
 
-from .burns.numeric_outputs import _finite_rational
-from .burns.probability_numerics import _sqrt_output
 from .burns.sample_statistics import _affine_sqrt_output
 
 _VELOCITY = 'exit-velocity-ratio'
@@ -269,7 +268,7 @@ class TwoPhasePerformanceBand:
         if not isinstance(self.contains_nonpositive_thrust, bool):
             raise DomainError('Conditional thrust flag must be boolean.', field='contains_nonpositive_thrust')
         for name in _PAIRS:
-            pair = tuple(real(v, name) for v in _ordered_items(getattr(self, name), name, size=2))
+            pair = tuple(real(v, name) for v in ordered_items(getattr(self, name), name, size=2))
             object.__setattr__(self, name, pair)
         object.__setattr__(self, 'warnings', _two_phase_warnings(self.warnings))
         object.__setattr__(self, 'assumptions', strings(self.assumptions, 'Two-phase assumptions'))
@@ -335,17 +334,17 @@ def _endpoint(source, coupling):
         speed = k
         mixture = 1-chi+chi*speed
         thrust = momentum*mixture+pressure
-        return {'velocity': _finite_rational(speed, 'Particle velocity ratio'),
-            'mixture': _finite_rational(mixture, 'Momentum multiplier'),
-            'thrust': _finite_rational(thrust, 'Conditional thrust'),
-            'ratio': _finite_rational(thrust/force, 'Conditional thrust ratio'),
-            'isp': _finite_rational(isp*thrust/force, 'Conditional Isp'), 'nonpositive': thrust <= 0}
+        return {'velocity': finite_rational(speed, 'Particle velocity ratio'),
+            'mixture': finite_rational(mixture, 'Momentum multiplier'),
+            'thrust': finite_rational(thrust, 'Conditional thrust'),
+            'ratio': finite_rational(thrust/force, 'Conditional thrust ratio'),
+            'isp': finite_rational(isp*thrust/force, 'Conditional Isp'), 'nonpositive': thrust <= 0}
     # Convert specific kinetic energy ratio to velocity without exporting the
     # root into dependent outputs. Each final affine square root rounds alone.
     scaled_particle = momentum*chi
     mean = force-scaled_particle
     radicand = scaled_particle*scaled_particle*k
-    return {'velocity': _sqrt_output(k, 'Particle velocity ratio'),
+    return {'velocity': sqrt_output(k, 'Particle velocity ratio'),
         'mixture': _affine_sqrt_output(1-chi, chi*chi*k, 1, 'Momentum multiplier'),
         'thrust': _affine_sqrt_output(mean, radicand, 1, 'Conditional thrust'),
         'ratio': _affine_sqrt_output(mean/force, radicand/(force*force), 1, 'Conditional thrust ratio'),

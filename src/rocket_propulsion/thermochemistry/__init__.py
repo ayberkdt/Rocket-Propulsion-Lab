@@ -60,6 +60,7 @@ from .combustion import (
     CombustionStream,
     solve_combustion,
 )
+from .composition_derivatives import EquilibriumDerivatives, equilibrium_derivatives
 from .equilibrium import (
     EquilibriumConvergence,
     EquilibriumOptimality,
@@ -72,7 +73,6 @@ from .equilibrium import (
     LocalEquilibriumProvider,
     ReactantAmount,
 )
-from .equilibrium_derivatives import EquilibriumDerivatives, equilibrium_derivatives
 from .finite_rate import (
     FiniteRateReactorResult,
     ReactorResiduals,

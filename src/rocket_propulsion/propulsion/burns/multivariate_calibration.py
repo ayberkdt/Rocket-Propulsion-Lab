@@ -42,7 +42,7 @@ from .calibration import (
     HotFireScaleMeasurement,
     calibrate_hot_fire_scale,
 )
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .serialization import canonical_json_bytes
 from .uncertainty import CorrelationModel, UncertainParameter
 
@@ -645,7 +645,7 @@ class HotFireMultivariateCalibration:
                duplicate-member and nonstandard numeric token behavior.
         """
 
-        return _read_document(text, "Hot-fire multivariate calibration", cls.from_dict)
+        return read_document(text, "Hot-fire multivariate calibration", cls.from_dict)
 
 
 def _group_vectors(

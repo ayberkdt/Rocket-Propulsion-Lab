@@ -6,7 +6,7 @@ Two modules extend the local thermochemistry:
   reacting thermal conductivity, transport specific heats and Prandtl numbers
   in the formulation of NASA CEA (RP-1311 Part I, chapter 5), plus Sutherland
   and Chapman–Enskog fallbacks.
-- `rocket_propulsion.thermochemistry.equilibrium_derivatives` — frozen and
+- `rocket_propulsion.thermochemistry.composition_derivatives` — frozen and
   shifting-equilibrium `cp`, `cv`, `gamma`, `gamma_s = (dln p/dln rho)_s`,
   `(dln V/dln T)_p`, `(dln V/dln p)_T` and sound speed for an
   `EquilibriumResult` (RP-1311 Part I, sections 2.5–2.6), and a

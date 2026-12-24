@@ -44,8 +44,8 @@ from math import exp, isfinite, log, sqrt
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 
+from .composition_derivatives import equilibrium_derivatives
 from .equilibrium import EquilibriumProblem, EquilibriumProvider, LocalEquilibriumProvider
-from .equilibrium_derivatives import equilibrium_derivatives
 from .rocket_performance import (
     RocketExit,
     RocketStation,

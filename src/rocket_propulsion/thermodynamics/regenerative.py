@@ -50,7 +50,7 @@ from itertools import islice
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage, is_warning_severity
-from rocket_propulsion.core.validation import _ordered_items, integer, real, strings, text
+from rocket_propulsion.core.validation import integer, ordered_items, real, strings, text
 
 from .heat_transfer import _owned
 from .materials import get_coolant
@@ -439,7 +439,7 @@ class RegenerativeCoolingResult:
         for name in ('flow_regime','friction_model','residual_kind','numerical_policy','model_version','model_fidelity'):
             object.__setattr__(self,name,text(getattr(self,name),name))
         object.__setattr__(self,'warnings',_warnings(self.warnings))
-        object.__setattr__(self,'assumptions',tuple(text(x,'Coolant assumption') for x in _ordered_items(self.assumptions,'Coolant assumptions',size=len(_ASSUMPTIONS))))
+        object.__setattr__(self,'assumptions',tuple(text(x,'Coolant assumption') for x in ordered_items(self.assumptions,'Coolant assumptions',size=len(_ASSUMPTIONS))))
         if any(getattr(self,name)!=value for name,value in _solve(source).items()):
             raise DomainError('Coolant result does not replay from owned inputs.',field='Regenerative result')
         selection=self.coolant_selection

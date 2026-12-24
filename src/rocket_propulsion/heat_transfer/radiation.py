@@ -59,6 +59,7 @@ from dataclasses import dataclass
 from math import asin, atan, exp, expm1, factorial, fsum, inf, log, pi, sin, sqrt
 from types import MappingProxyType
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import (
     BOLTZMANN_CONSTANT_J_K,
     PLANCK_CONSTANT_J_S,
@@ -1061,24 +1062,11 @@ class EnclosureSolution:
 
 
 def _solve_linear(matrix: list[list[float]], rhs: list[float]) -> list[float]:
-    n = len(rhs)
-    a = [row[:] + [rhs[i]] for i, row in enumerate(matrix)]
-    scale = max(abs(v) for row in matrix for v in row)
-    for col in range(n):
-        pivot = max(range(col, n), key=lambda r: abs(a[r][col]))
-        if abs(a[pivot][col]) <= 1e-13 * scale:
-            raise DomainError("The enclosure equations are singular; prescribe at least one temperature "
-                              "and check the view factors.", field="surfaces")
-        a[col], a[pivot] = a[pivot], a[col]
-        for row in range(col + 1, n):
-            factor = a[row][col] / a[col][col]
-            if factor:
-                for k in range(col, n + 1):
-                    a[row][k] -= factor * a[col][k]
-    x = [0.0] * n
-    for row in range(n - 1, -1, -1):
-        x[row] = (a[row][n] - fsum(a[row][k] * x[k] for k in range(row + 1, n))) / a[row][row]
-    return x
+    factors = linalg.factor(matrix, singular=1e-13)
+    if factors is None:
+        raise DomainError("The enclosure equations are singular; prescribe at least one temperature "
+                          "and check the view factors.", field="surfaces")
+    return factors.solve(rhs)
 
 
 def solve_gray_enclosure(surfaces: Sequence[GraySurface], view_factors: Sequence[Sequence[float]], *,

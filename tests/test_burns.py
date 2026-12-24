@@ -8,6 +8,7 @@ from math import exp, log
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from rocket_propulsion.api.burn_cli import main as burn_cli_main
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.propulsion import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.propulsion.burns import (
@@ -27,7 +28,6 @@ from rocket_propulsion.propulsion.burns import (
     simulate_burn,
     simulate_constant_burn,
 )
-from rocket_propulsion.propulsion.burns.cli import main as burn_cli_main
 
 
 def example_operating_point() -> EngineOperatingPoint:

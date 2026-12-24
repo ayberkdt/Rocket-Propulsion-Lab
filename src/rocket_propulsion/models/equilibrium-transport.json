@@ -10,7 +10,7 @@
  "implementation": [
   "rocket_propulsion.thermochemistry.transport.equilibrium_transport_properties",
   "rocket_propulsion.thermochemistry.transport.mixture_transport_properties",
-  "rocket_propulsion.thermochemistry.equilibrium_derivatives.equilibrium_derivatives"
+  "rocket_propulsion.thermochemistry.composition_derivatives.equilibrium_derivatives"
  ],
  "equations": [
   {

@@ -19,42 +19,16 @@ from fractions import Fraction
 from functools import lru_cache
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-
-from .burns.marginal_numerics import _PRECISIONS, _Intervals, _log_interval
-from .burns.numeric_outputs import _finite_rational
-from .performance_numerics import _positive_enclosed_output
+from rocket_propulsion.core.exact import (
+    PRECISIONS,
+    Intervals,
+    finite_rational,
+    integer_root,
+    log_interval,
+    positive_enclosed_output,
+)
 
 _CYCLE_POLICY = 'exact_binary_pressure_ledgers_and_enclosed_component_cycle_v1'
-
-
-def _integer_root(value, degree):
-    """Return the exact integer ``degree``-th root of ``value``, or None.
-
-    Parameters
-    ----------
-    value : int
-        Positive integer.
-    degree : int
-        Positive root degree.
-
-    Returns
-    -------
-    int or None
-        ``r`` with ``r**degree == value``, or None if no integer root exists or the
-        degree exceeds the bit length of ``value``.
-    """
-    if value == 1 or degree == 1:
-        return value
-    if degree > value.bit_length():
-        return None
-    low, high = 1, 1 << ((value.bit_length()+degree-1)//degree)
-    while low <= high:
-        middle = (low+high)//2
-        power = middle**degree
-        if power == value:return middle
-        if power < value:low = middle+1
-        else:high = middle-1
-    return None
 
 
 def _exact_turbine_work(coefficient, exponent, ratio):
@@ -89,8 +63,8 @@ def _exact_turbine_work(coefficient, exponent, ratio):
            ideal gas turbine temperature/pressure and shaft-work relations.
     """
     degree = exponent.denominator
-    numerator = _integer_root(ratio.numerator, degree)
-    denominator = _integer_root(ratio.denominator, degree)
+    numerator = integer_root(ratio.numerator, degree)
+    denominator = integer_root(ratio.denominator, degree)
     if numerator is None or denominator is None:return None
     survival = Fraction(denominator, numerator)**exponent.numerator
     return coefficient*(1-survival)
@@ -119,8 +93,8 @@ def _work_bounds(coefficient, exponent, ratio, precision):
     .. [2] PYTHON-3.12-DECIMAL. Python 3.12 documentation, decimal module: precision
            contexts and exact conversion of binary floats.
     """
-    math = _Intervals(precision)
-    power = math.mul(math.rational(exponent), _log_interval(ratio, precision))
+    math = Intervals(precision)
+    power = math.mul(math.rational(exponent), log_interval(ratio, precision))
     negative = math.sub((Decimal(0), Decimal(0)), power)
     survival = (math.near.next_minus(math.near.exp(negative[0])),
                 min(Decimal(1), math.near.next_plus(math.near.exp(negative[1]))))
@@ -157,9 +131,9 @@ def _work_relation(specific, coefficient, exponent, ratio):
     .. [2] PYTHON-3.12-DECIMAL. Python 3.12 documentation, decimal module: precision
            contexts and exact conversion of binary floats.
     """
-    if not specific:return 1, _PRECISIONS[0]
-    for precision in _PRECISIONS:
-        math = _Intervals(precision)
+    if not specific:return 1, PRECISIONS[0]
+    for precision in PRECISIONS:
+        math = Intervals(precision)
         difference = math.sub(_work_bounds(coefficient, exponent, ratio, precision),
                               math.rational(specific))
         if difference[0] > 0:return 1, precision
@@ -280,7 +254,7 @@ def _dependent_bounds(cycle, policy, flow, specific, work, precision):
     .. [2] PYTHON-3.12-DECIMAL. Python 3.12 documentation, decimal module: precision
            contexts and exact conversion of binary floats.
     """
-    math = _Intervals(precision)
+    math = Intervals(precision)
     f, s = math.rational(flow), math.rational(specific)
     one = (Decimal(1), Decimal(1))
     if cycle == 'gas-generator' and policy == 'shared-pump':
@@ -362,14 +336,14 @@ def component_power_outputs(cycle, policy, flow, specific, coefficient, exponent
     if exact_work is not None:
         relation = (exact_work > specific)-(exact_work < specific)
         _power_feasible(cycle, policy, relation)
-        work = _finite_rational(exact_work, 'Turbine specific work')
-        values = {name:_finite_rational(value, name) for name,value in
+        work = finite_rational(exact_work, 'Turbine specific work')
+        values = {name:finite_rational(value, name) for name,value in
                   _fraction_outputs(cycle,policy,flow,specific,exact_work).items()}
         high_fraction = values['turbine_flow_fraction'] > .08
     else:
         relation, minimum_precision = _work_relation(specific,coefficient,exponent,ratio)
         _power_feasible(cycle,policy,relation)
-        work = _positive_enclosed_output(lambda p:_work_bounds(coefficient,exponent,ratio,p),
+        work = positive_enclosed_output(lambda p:_work_bounds(coefficient,exponent,ratio,p),
                                          'Turbine specific work')
         if not specific:
             values = {name:float(value) for name,value in _fraction_outputs(cycle,policy,flow,specific,Fraction(1)).items()}
@@ -381,7 +355,7 @@ def component_power_outputs(cycle, policy, flow, specific, coefficient, exponent
                     _work_bounds(coefficient,exponent,ratio,precision),precision)
             names = ('turbine_mass_flow_kg_s','total_propellant_flow_kg_s','pump_mass_flow_kg_s',
                      'turbine_flow_fraction','delivered_mass_fraction','pump_power_w')
-            values = {name:_positive_enclosed_output(lambda p, *, name=name:bounds(p)[name],name) for name in names}
+            values = {name:positive_enclosed_output(lambda p, *, name=name:bounds(p)[name],name) for name in names}
             # The warning is an explicitly heuristic display threshold. The
             # rounded coefficient does not enter any mass/power equation.
             high_fraction = values['turbine_flow_fraction'] > .08

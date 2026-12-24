@@ -38,14 +38,14 @@ from rocket_propulsion.core.constants import (
     USSA1976_SEA_LEVEL_TEMPERATURE,
 )
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.thermochemistry.equilibrium import (
-    EquilibriumProblem,
-    LocalEquilibriumProvider,
-)
-from rocket_propulsion.thermochemistry.equilibrium_derivatives import (
+from rocket_propulsion.thermochemistry.composition_derivatives import (
     derivatives_from_composition,
     equilibrium_derivatives,
     finite_difference_derivatives,
+)
+from rocket_propulsion.thermochemistry.equilibrium import (
+    EquilibriumProblem,
+    LocalEquilibriumProvider,
 )
 from rocket_propulsion.thermochemistry.rocket_equilibrium import (
     get_propellant_pair,
@@ -374,6 +374,33 @@ class DerivativeTests(unittest.TestCase):
             derivatives_from_composition({}, 3000.0, 1.0e6)
         with self.assertRaises(InputError):
             derivatives_from_composition({"H2O": 1.0}, 3000.0, -1.0)
+
+
+class ConditionOfTheDerivativeSystem(unittest.TestCase):
+    """The stated condition number bounds what an error of the composition does to the derivatives."""
+
+    def test_perturbed_compositions(self):
+        from rocket_propulsion.thermochemistry import (
+            EquilibriumProblem,
+            LocalEquilibriumProvider,
+            get_propellant_pair,
+            reactants_for_mass_ratio,
+        )
+
+        size = 1e-7
+        for pair, ratio in (("LOX_CH4", 3.4), ("LOX_LH2", 6.0)):
+            state = LocalEquilibriumProvider().solve(EquilibriumProblem.hp(
+                reactants_for_mass_ratio(get_propellant_pair(pair), ratio), pressure_pa=7e6))
+            moles = {item.species: item.moles for item in state.species}
+            base = derivatives_from_composition(moles, state.temperature_k, state.pressure_pa)
+            self.assertGreater(base.system_condition, 1.0)
+            self.assertLess(base.system_condition, 100.0)
+            for name, amount in moles.items():
+                moved = derivatives_from_composition({**moles, name: amount * (1.0 + size)}, state.temperature_k,
+                                                     state.pressure_pa)
+                for value in ("dlnv_dlnt_p", "dlnv_dlnp_t", "gamma_s"):
+                    change = abs(getattr(moved, value) / getattr(base, value) - 1.0)
+                    self.assertLess(change, base.system_condition * size, (pair, name, value))
 
 
 if __name__ == "__main__":

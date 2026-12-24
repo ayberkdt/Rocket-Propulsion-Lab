@@ -41,7 +41,7 @@ from rocket_propulsion.core.errors import DomainError, InputError
 
 from .calibration import CalibrationScope, MandelPauleEvidence, _mandel_paule
 from .ensemble import ScenarioConditionalUncertainty
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .multivariate_calibration import HotFireMultivariateCalibration
 from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, scale_tabulated_artifact
@@ -476,7 +476,7 @@ class ScaleDiscrepancyCalibration:
                duplicate-member and nonstandard numeric token behavior.
         """
 
-        return _read_document(text, "Discrepancy calibration", cls.from_dict)
+        return read_document(text, "Discrepancy calibration", cls.from_dict)
 
 
 def calibrate_scale_discrepancy(

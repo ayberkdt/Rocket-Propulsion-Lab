@@ -53,8 +53,8 @@ from math import acos, atan, cos, fsum, isfinite, log, pi, sqrt
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.special import bessel_jn
 from rocket_propulsion.core.validation import numeric_range_guard, real
-from rocket_propulsion.heat_transfer.conduction import bessel_jn
 
 __all__ = [
     "AcousticMode",

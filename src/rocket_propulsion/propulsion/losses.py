@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 from rocket_propulsion.core.metadata import WarningMessage, is_warning_severity
 from rocket_propulsion.core.validation import (
     coerce_fields,
@@ -49,8 +50,6 @@ from rocket_propulsion.core.validation import (
     text,
 )
 
-from .burns.numeric_outputs import _finite_rational
-from .burns.probability_numerics import _sqrt_output
 from .burns.sample_statistics import _affine_sqrt_output
 
 _LOSS_POLICY = 'exact_binary_factor_ledgers_and_algebraic_covariance_bands_v1'
@@ -479,8 +478,8 @@ def _term_values(source):
                  'lumped performance factor at fixed mass flow', 'lumped performance factor at fixed mass flow'))
     return [{'key': key, 'label': labels[i], 'enabled': getattr(source, _FLAGS[i]),
         'efficiency': getattr(source, _EFFS[i]),
-        'thrust_loss_n': _finite_rational(Fraction(source.ideal_thrust_n)*changes[i][0], 'Term thrust change'),
-        'specific_impulse_loss_s': _finite_rational(Fraction(source.ideal_specific_impulse_s)*changes[i][1], 'Term Isp change'),
+        'thrust_loss_n': finite_rational(Fraction(source.ideal_thrust_n)*changes[i][0], 'Term thrust change'),
+        'specific_impulse_loss_s': finite_rational(Fraction(source.ideal_specific_impulse_s)*changes[i][1], 'Term Isp change'),
         'source': meanings[i], 'inputs': source, 'numerical_policy': _LOSS_POLICY} for i, key in enumerate(_KEYS)]
 
 
@@ -569,18 +568,18 @@ def _budget_values(source):
         'first-order covariance propagation; no probability coverage qualification; ideal inputs treated fixed',
         ('fixed reference chamber-pressure times throat-area; intrinsic cstar and independent net Cf factors; no absolute state or coupled flow solution'
          if physical else 'fixed mass flow; all four inputs are effective performance multipliers'))
-    return {'ideal_thrust_n': source.ideal_thrust_n, 'delivered_thrust_n': _finite_rational(f, 'Delivered thrust'),
+    return {'ideal_thrust_n': source.ideal_thrust_n, 'delivered_thrust_n': finite_rational(f, 'Delivered thrust'),
         'ideal_specific_impulse_s': source.ideal_specific_impulse_s,
-        'delivered_specific_impulse_s': _finite_rational(isp, 'Delivered Isp'),
-        'total_efficiency': _finite_rational(force, 'Thrust ratio'),
-        'specific_impulse_ratio': _finite_rational(impulse, 'Isp ratio'), 'mass_flow_ratio': _finite_rational(flow, 'Mass-flow ratio'),
-        'total_thrust_loss_n': _finite_rational(f0-f, 'Total thrust change'),
-        'total_specific_impulse_loss_s': _finite_rational(i0-isp, 'Total Isp change'),
+        'delivered_specific_impulse_s': finite_rational(isp, 'Delivered Isp'),
+        'total_efficiency': finite_rational(force, 'Thrust ratio'),
+        'specific_impulse_ratio': finite_rational(impulse, 'Isp ratio'), 'mass_flow_ratio': finite_rational(flow, 'Mass-flow ratio'),
+        'total_thrust_loss_n': finite_rational(f0-f, 'Total thrust change'),
+        'total_specific_impulse_loss_s': finite_rational(i0-isp, 'Total Isp change'),
         'terms': tuple(LossTerm(**v) for v in _term_values(source)),
         'thrust_balance_residual_n': 0., 'specific_impulse_balance_residual_s': 0.,
-        'one_sigma_relative': _sqrt_output(vf, 'Relative thrust uncertainty'),
-        'specific_impulse_one_sigma_relative': _sqrt_output(vi, 'Relative Isp uncertainty'),
-        'mass_flow_one_sigma_relative': _sqrt_output(vm, 'Relative flow uncertainty'),
+        'one_sigma_relative': sqrt_output(vf, 'Relative thrust uncertainty'),
+        'specific_impulse_one_sigma_relative': sqrt_output(vi, 'Relative Isp uncertainty'),
+        'mass_flow_one_sigma_relative': sqrt_output(vm, 'Relative flow uncertainty'),
         'delivered_thrust_band_n': tuple(_affine_sqrt_output(f, f*f*vf, direction, 'Thrust proxy band') for direction in (-1, 1)),
         'delivered_specific_impulse_band_s': tuple(_affine_sqrt_output(isp, isp*isp*vi, direction, 'Isp proxy band') for direction in (-1, 1)),
         'inputs': source, 'operating_basis': source.operating_basis, 'numerical_policy': _LOSS_POLICY,

@@ -20,8 +20,7 @@ from functools import lru_cache
 from math import isfinite
 
 from rocket_propulsion.core.errors import DomainError
-
-from .numeric_outputs import _finite_rational
+from rocket_propulsion.core.exact import finite_rational
 
 _TIME_POLICY = 'exact_relative_clock_and_once_rounded_epoch_events_v1'
 
@@ -29,11 +28,11 @@ _TIME_POLICY = 'exact_relative_clock_and_once_rounded_epoch_events_v1'
 @lru_cache(maxsize=128)
 def _epoch_table(segments, ignition, bias):
     """Return the clock table of a complete profile (no cutoff horizon)."""
-    return _clock_table(_profile_boundaries(segments, None), ignition, bias)
+    return clock_table(profile_boundaries(segments, None), ignition, bias)
 
 
 @lru_cache(maxsize=256)
-def _profile_boundaries(segments, horizon):
+def profile_boundaries(segments, horizon):
     """Return the profile boundaries up to an optional exact cutoff ``horizon``.
 
     Raises
@@ -52,7 +51,7 @@ def _profile_boundaries(segments, horizon):
 
 
 @lru_cache(maxsize=128)
-def _clock_table(boundaries, ignition, bias):
+def clock_table(boundaries, ignition, bias):
     """Return canonical boundary dates and their unambiguous float aliases.
 
     Each canonical date is the exact sum ``ignition + bias + t_k`` rounded
@@ -82,7 +81,7 @@ def _clock_table(boundaries, ignition, bias):
            https://docs.python.org/3.12/library/fractions.html.
     """
     offset = Fraction(ignition) + Fraction(bias)
-    canonical = tuple(_finite_rational(offset + Fraction(t), 'Absolute profile boundary')
+    canonical = tuple(finite_rational(offset + Fraction(t), 'Absolute profile boundary')
                       for t in boundaries)
     if any(right <= left for left, right in itertools.pairwise(canonical)):
         raise DomainError('Absolute clock cannot distinguish successive profile boundaries.',
@@ -102,7 +101,7 @@ def _clock_table(boundaries, ignition, bias):
     return canonical, tuple(sorted(images.items()))
 
 
-def _epoch_profile_time(segments, time, ignition, bias, *, horizon=None, allow_aliases=True):
+def epoch_profile_time(segments, time, ignition, bias, *, horizon=None, allow_aliases=True):
     """Return the exact profile-relative time of an absolute clock reading.
 
     A reading equal to a canonical boundary date (or, with
@@ -116,8 +115,8 @@ def _epoch_profile_time(segments, time, ignition, bias, *, horizon=None, allow_a
            their exact binary value as a rational,
            https://docs.python.org/3.12/library/fractions.html.
     """
-    boundaries = _profile_boundaries(segments, horizon)
-    dates, images = _clock_table(boundaries, ignition, bias)
+    boundaries = profile_boundaries(segments, horizon)
+    dates, images = clock_table(boundaries, ignition, bias)
     if not allow_aliases:
         index = bisect_left(dates, time)
         if index < len(dates) and dates[index] == time:

@@ -279,7 +279,7 @@ class PerformanceAttacks(unittest.TestCase):
         for bounds in ((Decimal(1),Decimal(2)),(Decimal.from_float(MAX),Decimal(2**1024)),
                        (Decimal(0),Decimal.from_float(TINY))):
             with self.subTest(bounds=bounds):
-                try:numerics._positive_enclosed_output(lambda precision, *, bounds=bounds:bounds,'Probe output')
+                try:numerics.positive_enclosed_output(lambda precision, *, bounds=bounds:bounds,'Probe output')
                 except ConvergenceError:pass
                 except DomainError as error:self.fail(f'Unresolved bounds mislabelled as impossible: {error}')
                 else:self.fail('Unresolved bounds were accepted as a proven output.')
@@ -292,7 +292,7 @@ class PerformanceAttacks(unittest.TestCase):
             tiny_bounds=(Decimal(3)/Decimal(2**1076),Decimal(7)/Decimal(2**1077))
         for bounds,expected in ((maximum_bounds,MAX),(tiny_bounds,TINY)):
             with self.subTest(expected=expected):
-                actual=self.valid(numerics._positive_enclosed_output,evaluate=lambda precision, *, bounds=bounds:bounds,label='Probe output')
+                actual=self.valid(numerics.positive_enclosed_output,evaluate=lambda precision, *, bounds=bounds:bounds,label='Probe output')
                 self.assertEqual(actual,expected)
 
 

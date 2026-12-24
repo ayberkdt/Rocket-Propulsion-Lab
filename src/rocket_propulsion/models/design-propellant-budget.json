@@ -10,8 +10,8 @@
   "/api/v1/design/propellant-budget"
  ],
  "implementation": [
-  "rocket_propulsion.design.propellant_budget.ResidualStatement",
-  "rocket_propulsion.design.propellant_budget.propellant_budget",
+  "rocket_propulsion.design.propellant_masses.ResidualStatement",
+  "rocket_propulsion.design.propellant_masses.propellant_budget",
   "rocket_propulsion.design._checks.StatedTerm"
  ],
  "equations": [

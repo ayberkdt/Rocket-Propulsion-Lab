@@ -26,7 +26,7 @@ from .tabulated_documents import _validate_document as _tabulated_document
 _Model = TypeVar("_Model")
 
 
-def _read_document(
+def read_document(
     value: object, label: str, build: Callable[[dict[str, object]], _Model]
 ) -> _Model:
     """Typed front end of :func:`~rocket_propulsion.core.validation.read_json_document`.

@@ -27,6 +27,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from math import exp, fsum, isfinite, log, sqrt
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 
 from .equilibrium import EquilibriumProblem, EquilibriumProvider, EquilibriumResult
@@ -66,6 +67,9 @@ class EquilibriumDerivatives:
         Equation (2.75).
     species : tuple of str
         Species included.
+    system_condition : float
+        Condition number of the linear system behind the derivatives, after its rows and columns were scaled. A relative
+        error of the composition can grow by about this factor on its way into them.
 
     References
     ----------
@@ -91,31 +95,16 @@ class EquilibriumDerivatives:
     equilibrium_sound_speed_m_s: float
     dlnp_dlnt_s: float
     species: tuple[str, ...]
+    system_condition: float
 
 
-def _solve(matrix: list[list[float]], vector: list[float]) -> list[float]:
-    """Gaussian elimination with partial pivoting; raises on a singular matrix."""
-    size = len(vector)
-    rows = [row[:] + [value] for row, value in zip(matrix, vector, strict=True)]
-    scale = max(abs(value) for row in matrix for value in row)
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda index: abs(rows[index][column]))
-        if abs(rows[pivot][column]) <= 1.0e-14 * scale:
-            raise DomainError(
-                "Singular derivative matrix (linearly dependent element basis).",
-                code="derivative_singular_matrix",
-            )
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        for index in range(column + 1, size):
-            factor = rows[index][column] / rows[column][column]
-            if factor:
-                for k in range(column, size + 1):
-                    rows[index][k] -= factor * rows[column][k]
-    solution = [0.0] * size
-    for index in range(size - 1, -1, -1):
-        total = rows[index][size] - fsum(rows[index][k] * solution[k] for k in range(index + 1, size))
-        solution[index] = total / rows[index][index]
-    return solution
+def _factors(matrix: list[list[float]]) -> linalg.Factors:
+    """Factors of the derivative matrix; refuses a singular one."""
+    factors = linalg.factor(matrix, singular=1.0e-14)
+    if factors is None:
+        raise DomainError("Singular derivative matrix (linearly dependent element basis).",
+                          code="derivative_singular_matrix")
+    return factors
 
 
 def derivatives_from_composition(
@@ -205,8 +194,9 @@ def derivatives_from_composition(
     rhs_temperature.append(-fsum(n[j] * h[j] for j in range(len(n))))
     rhs_pressure = [fsum(a[k][j] * n[j] for j in range(len(n))) for k in range(count)]
     rhs_pressure.append(total_moles)
-    temperature_solution = _solve(matrix, rhs_temperature)
-    pressure_solution = _solve(matrix, rhs_pressure)
+    factors = _factors(matrix)
+    temperature_solution = factors.solve(rhs_temperature)
+    pressure_solution = factors.solve(rhs_pressure)
     dpi_dlnt = temperature_solution[:count]
     dlnn_dlnt = temperature_solution[count]
     dlnn_dlnp = pressure_solution[count]
@@ -253,6 +243,7 @@ def derivatives_from_composition(
         equilibrium_sound_speed_m_s=sqrt(gamma_s * gas_constant * temperature_k),
         dlnp_dlnt_s=equilibrium_cp / (gas_constant * dlnv_dlnt),
         species=names,
+        system_condition=linalg.scaled_condition(matrix),
     )
 
 

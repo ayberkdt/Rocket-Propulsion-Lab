@@ -47,6 +47,7 @@ from rocket_propulsion.core.errors import (
     FeatureUnavailableError,
     InputError,
 )
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.core.model_registry import check_declared_ranges, model_for_route
 from rocket_propulsion.geometry import (
@@ -87,7 +88,6 @@ from rocket_propulsion.propulsion import (
     simulate_profiled_burn,
 )
 from rocket_propulsion.propulsion.burns import burn_result_from_dict
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
 from rocket_propulsion.studies import (
     ParameterRange,
     build_report_bundle,
@@ -2164,7 +2164,7 @@ def _uncertainty_delta_v(sample):
     .. [2] BIPM-SI. BIPM, "The International System of Units (SI Brochure)",
            9th ed., 2019, https://www.bipm.org/en/publications/si-brochure
     """
-    return _finite_rational(Fraction(STANDARD_GRAVITY_M_S2)
+    return finite_rational(Fraction(STANDARD_GRAVITY_M_S2)
                             * Fraction(sample['specific_impulse_s'])
                             * Fraction(log(sample['mass_ratio'])), 'Uncertainty delta-v')
 

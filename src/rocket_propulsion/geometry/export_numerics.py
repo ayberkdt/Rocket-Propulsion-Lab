@@ -19,8 +19,7 @@ from fractions import Fraction
 from math import cos, inf, isfinite, nextafter, pi, sin
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
-from rocket_propulsion.propulsion.burns.probability_numerics import _sqrt_output
+from rocket_propulsion.core.exact import finite_rational, sqrt_output
 
 
 def _rounding_cell(value):
@@ -106,8 +105,8 @@ def _ring(station, count):
         else:
             angle = 2.0 * pi * index / count
             cosine, sine = cos(angle), sin(angle)
-        y = _finite_rational(Fraction(station.radius_m) * Fraction(cosine), 'STL y coordinate')
-        z = _finite_rational(Fraction(station.radius_m) * Fraction(sine), 'STL z coordinate')
+        y = finite_rational(Fraction(station.radius_m) * Fraction(cosine), 'STL y coordinate')
+        z = finite_rational(Fraction(station.radius_m) * Fraction(sine), 'STL z coordinate')
         points.append((station.x_m, y, z))
     return points
 
@@ -138,5 +137,5 @@ def _unit_normal(a, b, c):
     squared = sum((value * value for value in normal), Fraction(0))
     if squared == 0:
         raise DomainError('Serialized STL facet is degenerate.', field='STL facet')
-    return tuple((1 if value > 0 else -1) * _sqrt_output(value * value / squared, 'STL normal component')
+    return tuple((1 if value > 0 else -1) * sqrt_output(value * value / squared, 'STL normal component')
                  if value else 0.0 for value in normal)

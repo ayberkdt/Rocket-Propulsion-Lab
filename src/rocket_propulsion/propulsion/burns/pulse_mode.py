@@ -66,7 +66,7 @@ from rocket_propulsion.core.validation import (
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .serialization import _require_numerical_policies, canonical_sha256
 from .tabulated import InterpolationPolicy, TabulatedBurnArtifact, TabulatedBurnSegment
 from .throttleable import MonotoneCubicCurve
@@ -1101,7 +1101,7 @@ class PulseModeThruster:
                Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(text_value, "Pulse-mode document", cls.from_dict)
+        return read_document(text_value, "Pulse-mode document", cls.from_dict)
 
 
 def _policy(value: str) -> str:

@@ -30,17 +30,15 @@ from functools import lru_cache
 from itertools import islice
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.validation import _ordered_items, integer, real, text
+from rocket_propulsion.core.exact import Intervals, finite_rational, positive_enclosed_output
+from rocket_propulsion.core.validation import integer, ordered_items, real, text
 
-from .burns.numeric_outputs import _finite_rational
 from .staging_numerics import (
     _STAGING_POLICY,
     _allocate,
     _exports,
     _feasible,
     _grid_difference,
-    _Intervals,
-    _positive_enclosed_output,
     _state,
 )
 
@@ -209,7 +207,7 @@ def _units(value, size):
     DomainError
         If the sequence has the wrong length or a non-integer entry.
     """
-    return tuple(integer(x, 'Allocation units') for x in _ordered_items(value, 'Allocation units', size=size))
+    return tuple(integer(x, 'Allocation units') for x in ordered_items(value, 'Allocation units', size=size))
 
 
 def _literal_fields(value, names):
@@ -392,11 +390,11 @@ class StagingOptimizationResult:
         _literal_fields(self, ('optimization_scope', 'tie_break_policy', 'numerical_policy'))
         for name in ('allocation_units', 'refined_allocation_units'):
             object.__setattr__(self, name, _units(getattr(self, name), len(source.stages)))
-        constraints = tuple(text(x, 'Constraint') for x in _ordered_items(
+        constraints = tuple(text(x, 'Constraint') for x in ordered_items(
             self.active_constraints, 'Constraints', size=len(_solve(source)['active_constraints'])))
         object.__setattr__(self, 'active_constraints', constraints)
         records = []
-        for value in _ordered_items(self.stages, 'Stage solutions', size=len(source.stages)):
+        for value in ordered_items(self.stages, 'Stage solutions', size=len(source.stages)):
             if isinstance(value, Mapping):
                 try:
                     value = StageSolution(**dict(value))
@@ -456,7 +454,7 @@ def _solve(inputs):
     initial, fraction, numeric = _exports(inputs, allocations)
     step = Fraction(inputs.target_delta_v_m_s)/inputs.resolution
     stage_values = tuple(dict(value, name=stage.name,
-        delta_v_m_s=_finite_rational(step*count, 'Stage delta-v'),
+        delta_v_m_s=finite_rational(step*count, 'Stage delta-v'),
         active_constraint='zero delta-v allocation' if count == 0 else None)
         for stage, count, value in zip(inputs.stages, allocations, numeric))
     refined_resolution = min(800, inputs.resolution*2)
@@ -465,7 +463,7 @@ def _solve(inputs):
     refined_counts = _allocate(refined.stages, refined.target_delta_v_m_s, refined.resolution)
     return {'target_delta_v_m_s': inputs.target_delta_v_m_s, 'achieved_delta_v_m_s': inputs.target_delta_v_m_s,
         'payload_mass_kg': inputs.payload_mass_kg, 'initial_mass_kg': initial, 'payload_fraction': fraction,
-        'discretization_step_m_s': _finite_rational(step, 'Delta-v step'),
+        'discretization_step_m_s': finite_rational(step, 'Delta-v step'),
         'convergence_delta_initial_mass_relative': _grid_difference(inputs, allocations, refined, refined_counts) if performed else None,
         'active_constraints': tuple(f"{s['name']}: {s['active_constraint']}" for s in stage_values if s['active_constraint']),
         'feasible': True, 'allocation_units': allocations, 'refined_allocation_units': refined_counts,
@@ -508,10 +506,10 @@ def _mass_factor(stage, delta_v_m_s):
     if not _feasible(stage, Fraction(dv)):
         return float('inf')
     def evaluate(p):
-        math = _Intervals(p)
+        math = Intervals(p)
         denominator = _state(stage, Fraction(dv), p)[1]
         return math.div(math.rational(1-Fraction(stage.structural_fraction)), denominator)
-    return _positive_enclosed_output(evaluate, 'Stage mass factor')
+    return positive_enclosed_output(evaluate, 'Stage mass factor')
 
 
 def optimize_staging(*, stages, target_delta_v_m_s, payload_mass_kg, resolution=240):

@@ -39,7 +39,7 @@ from rocket_propulsion.propulsion.burns import (
     PropagatorPropulsionBridge,
     PropulsionDynamicsEvaluation,
 )
-from rocket_propulsion.propulsion.burns.exchange_documents import _read_document
+from rocket_propulsion.propulsion.burns.exchange_documents import read_document
 from rocket_propulsion.propulsion.burns.serialization import canonical_sha256
 
 from .contracts import SideraCapabilities
@@ -384,7 +384,7 @@ class SideraPropulsionProviderHandoff:
                https://docs.python.org/3.12/library/json.html
         """
 
-        return _read_document(document, "Sidera propulsion hand-off", cls.from_dict)
+        return read_document(document, "Sidera propulsion hand-off", cls.from_dict)
 
     def evaluate(
         self,

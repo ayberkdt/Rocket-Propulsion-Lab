@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 28 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 3 |
-| not read | cited for its origin; the text was not read | 51 |
+| not read | cited for its origin; the text was not read | 53 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -615,3 +615,8 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **JONES-WATSON-PARROTT-2005**: M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005. Used: ceramic liner CT57 (p. 6), scatter of the impedance (pp. 8-9), impedance without flow Table 9 p. 18. <https://ntrs.nasa.gov/citations/20050214753> [read]
 - **RONCEN-2020**: R. Roncen, E. Piot, F. Mery, F. Simon, M. G. Jones and D. M. Nark, Influence of Source Propagation Direction and Shear Flow Profile in Impedance Eduction of Acoustic Liners, NASA Technical Reports Server 20200002603. Used: tubes of the liner CT57 with a diameter of 0.635 mm and a length of 82.55 mm (p. 5). <https://ntrs.nasa.gov/citations/20200002603> [read]
 - **RICHTER-LINER-TIME-DOMAIN**: C. Richter, Liner Impedance Modeling in the Time Domain with Flow, dissertation, Technische Universität Berlin. Used: the impedance of the same measurements belongs to a cavity that is shorter than the printed one, 79.2 mm at 340 m/s without flow (Table 7.7, p. 125), and the proposed explanation by warmer air in the tubes (pp. 125-126). <https://scispace.com/pdf/liner-impedance-modeling-in-the-time-domain-with-flow-30db627g17.pdf> [read]
+
+## Numerical methods (added 2026-12-24)
+
+- **HIGHAM-2002**: N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002: elimination, iterative refinement, estimate of the condition number. <https://doi.org/10.1137/1.9780898718027> [not read]
+- **GOLUB-VAN-LOAN-2013**: G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed., Johns Hopkins University Press, 2013: one-sided Jacobi method for singular values. [not read]

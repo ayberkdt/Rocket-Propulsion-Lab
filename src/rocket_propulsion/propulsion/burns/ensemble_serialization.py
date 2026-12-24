@@ -32,6 +32,7 @@ from math import fsum, isclose, isfinite
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 
 from .ensemble import (
     ConditionalPropulsionRealization,
@@ -46,9 +47,8 @@ from .ensemble import (
     _weighted_statistics,
 )
 from .ensemble_documents import _ensemble_document
-from .exchange_documents import _read_document
+from .exchange_documents import read_document
 from .marginal_numerics import _SAMPLING_POLICY
-from .numeric_outputs import _finite_rational, _fraction
 from .probability_numerics import _PROBABILITY_POLICY, _weight_ledger
 from .serialization import _require_numerical_policies, canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact
@@ -408,14 +408,14 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
             ):
                 raise InputError("A joint realization probability does not reproduce.")
 
-    total_weight = sum((_fraction(item.joint_probability) for item in ensemble.realizations), Fraction(0))
-    if abs(total_weight-1) > _fraction(1e-12) or ensemble.joint_probability_sum != _finite_rational(total_weight, "Joint probability sum"):
+    total_weight = sum((exact_fraction(item.joint_probability) for item in ensemble.realizations), Fraction(0))
+    if abs(total_weight-1) > exact_fraction(1e-12) or ensemble.joint_probability_sum != finite_rational(total_weight, "Joint probability sum"):
         raise InputError("Hierarchical joint probability does not reproduce.")
-    expected_closure = _finite_rational(abs(total_weight-1), "Probability closure error")
+    expected_closure = finite_rational(abs(total_weight-1), "Probability closure error")
     if ensemble.joint_probability_closure_error != expected_closure:
         raise InputError("Hierarchical probability closure evidence does not reproduce.")
-    zero_probability = _finite_rational(sum((
-        _fraction(item.joint_probability)
+    zero_probability = finite_rational(sum((
+        exact_fraction(item.joint_probability)
         for item in ensemble.realizations
         if item.artifact.delivered_total_impulse_n_s == 0.0
     ), Fraction(0))/total_weight, "Zero-thrust probability")
@@ -493,12 +493,12 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
                 raise InputError("Hierarchical scenario contribution is missing.")
             group = _weight_ledger((getter(item.artifact), item.joint_probability) for item in selected)
             total = _weight_ledger((0.0, item.joint_probability) for item in ensemble.realizations).total
-            conditional_mean = _finite_rational(group.mean, "Conditional mean")
+            conditional_mean = finite_rational(group.mean, "Conditional mean")
             if not all(
                 (
                     actual.scenario_probability == scenario_probability,
                     actual.conditional_expected_value == conditional_mean,
-                    actual.joint_expected_value_contribution == _finite_rational(group.mean*group.total/total, "Scenario mean contribution"),
+                    actual.joint_expected_value_contribution == finite_rational(group.mean*group.total/total, "Scenario mean contribution"),
                 )
             ):
                 raise InputError("Hierarchical scenario contribution does not reproduce.")
@@ -709,5 +709,5 @@ def hierarchical_ensemble_from_json(text: str) -> HierarchicalPropulsionEnsemble
            duplicate-member and nonstandard numeric token behavior.
     """
 
-    return _read_document(text, "Hierarchical ensemble", hierarchical_ensemble_from_dict)
+    return read_document(text, "Hierarchical ensemble", hierarchical_ensemble_from_dict)
 

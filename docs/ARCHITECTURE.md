@@ -10,18 +10,43 @@ domain packages = compressible / thermochemistry / thermodynamics / geometry /
                   injection / acoustics / integrations
 ```
 
-The domain packages never import the API or web layers. `tests/test_architecture.py`
-checks this, and rule 9 below, on the source tree with `ast`; it lists
-`propulsion/burns/cli.py`, which imports `api.routes`, as the one named
-exception and fails once that import is gone so the exception cannot outlive it. They accept plain Python
+The domain packages never import the API or web layers. They accept plain Python
 values and return immutable dataclasses. This keeps calculations reusable from a
 notebook, test suite, command-line tool, or future desktop application.
+
+`tests/test_architecture.py` reads the source tree with `ast` and checks four rules, and rule 9 below:
+
+- No domain package imports `api` or `web`.
+- A name with a leading underscore is imported inside its own package only.
+- The packages stand in one order, and each imports only those in front of it: `core`, `flow_benchmarks`, `compressible`,
+  `geometry`, `propulsion`, `thermochemistry`, `thermodynamics`, `heat_transfer`, `acoustics`, `injection`, `design`,
+  `aerodynamics`, `studies`, `integrations`, `api`.
+- No object that a package exports hides a module of the same name.
+
+One import breaks the order and is named in the test: `compressible.thermally_perfect_nozzle` takes a mixture of
+`thermochemistry`, whose nozzle chain uses the ideal nozzle of `compressible`. The module belongs into `thermochemistry` and
+stays where it is because its address is public.
+
+## Shared numerics
+
+| Module of `core` | What it holds |
+|---|---|
+| `numerics` | bracketed root finding, sums without an order effect |
+| `linalg` | elimination of dense matrices with an estimate of the condition number, refinement with exact residuals, Cholesky and tridiagonal systems, singular values |
+| `exact` | rational intermediates, enclosed logarithms, outputs that are rounded once |
+| `special` | Bessel functions |
+| `equality` | the four [classes of equality](NUMERICAL_POLICY.md) |
+| `validation`, `errors` | reading of inputs and typed refusals |
+
+Every dense elimination of the package goes through `core.linalg`. Three systems keep a solver next to their equations: the
+banded matrix of the wall section, the block recursion of the nozzle admittance and the complex three-by-three slot matrix of the
+chamber modes.
 
 ## Design rules
 
 1. Keep equations pure and deterministic.
 2. Validate physical domains at module boundaries.
-3. Put inverse-relation root finding in `core.numerics`.
+3. Put root finding in `core.numerics` and linear algebra in `core.linalg`.
 4. Use SI units for dimensional inputs and explicit ratio names for dimensionless values.
 5. Add reference-value tests with every new relation.
 6. Keep the HTTP API versioned under `/api/v1`.

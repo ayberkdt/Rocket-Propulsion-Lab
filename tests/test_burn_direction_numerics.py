@@ -150,9 +150,9 @@ class DirectionNumericalAttacks(unittest.TestCase):
         self.assertEqual(value.partials.acceleration_wrt_direction, ((0.0, 0.0, 0.0),) * 3)
 
     def test_projection_can_recover_an_unrepresentable_unit_component(self):
-        from rocket_propulsion.propulsion.burns.direction import _direction_geometry
+        from rocket_propulsion.propulsion.burns.direction import direction_geometry
 
-        geometry = _direction_geometry((1e308, 1e-308, 0.0))
+        geometry = direction_geometry((1e308, 1e-308, 0.0))
         self.assertEqual(geometry.project(1e308, label="Force"), (1e308, 1e-308, 0.0))
         self.assertEqual(geometry.project(0.0, label="Exact zero"), (0.0, 0.0, 0.0))
 

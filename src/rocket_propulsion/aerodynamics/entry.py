@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from math import atan2, cos, degrees, exp, fsum, log, radians, sin, sqrt
 
 from rocket_propulsion.compressible.off_design_nozzle import (
-    _ATMOSPHERE_LAYERS,
+    ATMOSPHERE_LAYERS,
     standard_atmosphere_pressure_pa,
 )
 from rocket_propulsion.core.constants import (
@@ -155,8 +155,8 @@ def ussa1976_density(geometric_altitude_m: float) -> float:
         raise DomainError("The 1976 standard atmosphere is implemented only up to 86 km geometric altitude.",
                           field="geometric_altitude_m")
     h = min(ussa1976_geopotential_altitude(z), _GEOPOTENTIAL_CEILING_M)
-    base = _ATMOSPHERE_LAYERS[0]
-    for layer in _ATMOSPHERE_LAYERS:
+    base = ATMOSPHERE_LAYERS[0]
+    for layer in ATMOSPHERE_LAYERS:
         if layer[0] <= h:
             base = layer
         else:

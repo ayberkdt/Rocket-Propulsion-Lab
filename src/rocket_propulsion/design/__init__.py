@@ -8,7 +8,7 @@ The modules size one engine branch in steady state from stated inputs only:
   from ``L*``, contraction ratio and half-angle;
 * :mod:`.tank_geometry` - tank volume with ullage, sphere or cylinder with
   spheroidal domes, diameter- or length-fixed;
-* :mod:`.propellant_budget` - usable, reserve, residual and loaded mass;
+* :mod:`.propellant_masses` - usable, reserve, residual and loaded mass;
 * :mod:`.feed_network` - series feed-line drops closed against the injector
   pressure ledger without double counting.
 
@@ -44,7 +44,7 @@ from .injector_orifice import (
     split_by_hole_count,
     split_by_hole_diameter,
 )
-from .propellant_budget import (
+from .propellant_masses import (
     PROPELLANT_BUDGET_METADATA,
     PropellantBudget,
     ResidualStatement,

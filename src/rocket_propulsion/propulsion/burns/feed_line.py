@@ -28,10 +28,10 @@ from math import isfinite, sqrt
 from typing import TYPE_CHECKING
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import coerce_fields, real, real_tuple, strings, text
 
 from .feed_system import RegulatedFeedEvaluation, RegulatedFeedState, RegulatedFeedSystem
-from .numeric_outputs import _finite_rational
 from .serialization import canonical_sha256
 
 if TYPE_CHECKING:
@@ -631,26 +631,26 @@ class DynamicFeedLine:
         compliance = Fraction(config.compliance_kg_pa)
         resistance_flow = Fraction(config.resistance_pa_s2_kg2) * abs(flow)
         friction = resistance_flow * flow
-        friction_drop = _finite_rational(friction, "Feed-line friction pressure drop")
+        friction_drop = finite_rational(friction, "Feed-line friction pressure drop")
         # Keep the signed loss unrounded when it nearly balances the head.
         head = Fraction(upstream_pressure_pa) - Fraction(state.manifold_pressure_pa)
-        flow_rate = _finite_rational((head - friction) / inertance, "Feed-line flow derivative")
+        flow_rate = finite_rational((head - friction) / inertance, "Feed-line flow derivative")
         storage = flow - Fraction(engine_mass_flow_kg_s)
-        stored_mass_rate = _finite_rational(storage, "Feed-line storage mass derivative")
-        pressure_rate = _finite_rational(storage / compliance, "Feed-line pressure derivative")
+        stored_mass_rate = finite_rational(storage, "Feed-line storage mass derivative")
+        pressure_rate = finite_rational(storage / compliance, "Feed-line pressure derivative")
 
         inertance_root = sqrt(config.inertance_pa_s2_kg)
         compliance_root = sqrt(config.compliance_kg_pa)
         natural_frequency = (1.0 / inertance_root) / compliance_root
-        damping_ratio = _finite_rational(
+        damping_ratio = finite_rational(
             resistance_flow * Fraction(compliance_root) / Fraction(inertance_root),
             "Feed-line damping ratio",
         )
-        flow_derivative = _finite_rational(
+        flow_derivative = finite_rational(
             -2 * resistance_flow / inertance, "Feed-line flow Jacobian"
         )
-        inertance_gain = _finite_rational(1 / inertance, "Feed-line inertance gain")
-        compliance_gain = _finite_rational(1 / compliance, "Feed-line compliance gain")
+        inertance_gain = finite_rational(1 / inertance, "Feed-line inertance gain")
+        compliance_gain = finite_rational(1 / compliance, "Feed-line compliance gain")
         partials = DynamicFeedLinePartials(
             derivative_wrt_state=(
                 (

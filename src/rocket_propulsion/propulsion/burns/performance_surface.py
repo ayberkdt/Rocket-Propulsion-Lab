@@ -34,6 +34,7 @@ from types import MappingProxyType
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     real,
     real_tuple,
@@ -42,9 +43,8 @@ from rocket_propulsion.core.validation import (
     text,
 )
 
-from .exchange_documents import _read_document, _surface_document
+from .exchange_documents import _surface_document, read_document
 from .interpolation import _MULTILINEAR_POLICY, _multilinear_terms, _pchip_rational_slopes
-from .numeric_outputs import _finite_rational, _fraction
 from .serialization import _require_numerical_policies, canonical_sha256
 
 PERFORMANCE_SURFACE_SCHEMA = "rocket_propulsion_performance_surface_v1"
@@ -567,7 +567,7 @@ class RectilinearPerformanceSurface:
         for index in product(*(range(size) for size in shape)):
             coordinate = tuple(self.axes[a].values[i] for a, i in enumerate(index))
             point = self._point_index[coordinate]
-            base[index] = (_fraction(point.force_scale), _fraction(point.mass_flow_scale))
+            base[index] = (exact_fraction(point.force_scale), exact_fraction(point.mass_flow_scale))
         derivatives: dict[tuple[int, ...], Mapping[tuple[int, ...], tuple[Fraction, Fraction]]] = {
             (): MappingProxyType(base)
         }
@@ -808,7 +808,7 @@ class RectilinearPerformanceSurface:
                Interchange Format". https://www.rfc-editor.org/rfc/rfc8259
         """
 
-        return _read_document(text, "Performance-surface artifact", cls.from_dict)
+        return read_document(text, "Performance-surface artifact", cls.from_dict)
 
     def validity_surfaces(self) -> tuple[PerformanceValiditySurface, ...]:
         """Return stopping lower and upper validity events for every axis.
@@ -967,8 +967,8 @@ class RectilinearPerformanceSurface:
             lower = max(0, upper - 1)
             if upper == lower:
                 lower = max(0, upper - 1)
-            width = _fraction(axis.values[upper]) - _fraction(axis.values[lower])
-            fraction = (_fraction(value) - _fraction(axis.values[lower])) / width
+            width = exact_fraction(axis.values[upper]) - exact_fraction(axis.values[lower])
+            fraction = (exact_fraction(value) - exact_fraction(axis.values[lower])) / width
             brackets.append((lower, upper, fraction, width))
 
         if self.interpolation == "cubic_hermite":
@@ -997,7 +997,7 @@ class RectilinearPerformanceSurface:
                 for index, axis in enumerate(self.axes)
             )
             point = point_by_coordinate[coordinate]
-            force, flow = _fraction(point.force_scale), _fraction(point.mass_flow_scale)
+            force, flow = exact_fraction(point.force_scale), exact_fraction(point.mass_flow_scale)
             exact_force += weight * force
             exact_flow += weight * flow
             for derivative_axis, derivative_weight in enumerate(derivative_weights):
@@ -1006,11 +1006,11 @@ class RectilinearPerformanceSurface:
 
         return self._evaluation(
             normalized, brackets, boundary_axes,
-            _finite_rational(exact_force, "Multilinear force scale"),
-            _finite_rational(exact_flow, "Multilinear mass-flow scale"),
-            [_finite_rational(value, f"Multilinear force gradient: {axis.name}")
+            finite_rational(exact_force, "Multilinear force scale"),
+            finite_rational(exact_flow, "Multilinear mass-flow scale"),
+            [finite_rational(value, f"Multilinear force gradient: {axis.name}")
              for axis, value in zip(self.axes, exact_force_gradient, strict=True)],
-            [_finite_rational(value, f"Multilinear mass-flow gradient: {axis.name}")
+            [finite_rational(value, f"Multilinear mass-flow gradient: {axis.name}")
              for axis, value in zip(self.axes, exact_flow_gradient, strict=True)],
         )
 
@@ -1044,7 +1044,7 @@ class RectilinearPerformanceSurface:
         flow_gradient = [Fraction(0)] * dimension
         basis_cache = []
         for _, _, t, width in brackets:
-            t, width = _fraction(t), _fraction(width)
+            t, width = exact_fraction(t), exact_fraction(width)
             t2, t3 = t * t, t * t * t
             # (value basis, its d/dx) for [corner 0 value, corner 1 value,
             # corner 0 slope, corner 1 slope]
@@ -1075,11 +1075,11 @@ class RectilinearPerformanceSurface:
                     force_gradient[j] += partial * d_force
                     flow_gradient[j] += partial * d_flow
         return (
-            _finite_rational(force, "Cubic force scale"),
-            _finite_rational(flow, "Cubic mass-flow scale"),
-            [_finite_rational(value, f"Cubic force gradient: {axis.name}")
+            finite_rational(force, "Cubic force scale"),
+            finite_rational(flow, "Cubic mass-flow scale"),
+            [finite_rational(value, f"Cubic force gradient: {axis.name}")
              for axis, value in zip(self.axes, force_gradient, strict=True)],
-            [_finite_rational(value, f"Cubic mass-flow gradient: {axis.name}")
+            [finite_rational(value, f"Cubic mass-flow gradient: {axis.name}")
              for axis, value in zip(self.axes, flow_gradient, strict=True)],
         )
 

@@ -47,18 +47,18 @@ from itertools import pairwise
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import real, text, vector3
 from rocket_propulsion.propulsion.burns import (
     PropulsionTimeline,
     ScheduledBurn,
     free_space_burn_metrics,
 )
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational, _fraction
 from rocket_propulsion.propulsion.burns.propagator import INVENTORY_LIMIT_TOLERANCE
 from rocket_propulsion.propulsion.burns.time_coordinates import (
-    _clock_table,
-    _epoch_profile_time,
-    _profile_boundaries,
+    clock_table,
+    epoch_profile_time,
+    profile_boundaries,
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
@@ -456,8 +456,8 @@ def _consumed_by(bridge: Any, mass_flow_scale: float, relative_time_s: float) ->
     ``mass_flow_scale``; the integral is exact and rounded once.
     """
 
-    return _finite_rational(_consumption(bridge.artifact.segments, _scale(mass_flow_scale),
-                                         _fraction(relative_time_s)), 'Native consumed mass')
+    return finite_rational(_consumption(bridge.artifact.segments, _scale(mass_flow_scale),
+                                         exact_fraction(relative_time_s)), 'Native consumed mass')
 
 
 def _time_to_consume(bridge: Any, mass_flow_scale: float, amount_kg: float) -> float | None:
@@ -473,8 +473,8 @@ def _time_to_consume(bridge: Any, mass_flow_scale: float, amount_kg: float) -> f
     # The bridge's clamp treats a mass within INVENTORY_LIMIT_TOLERANCE of the
     # limit as reached; the cut uses the same margin, otherwise rounding can
     # carry it past a zero-flow plateau that already sits at the limit.
-    target = _fraction(amount_kg)-_fraction(INVENTORY_LIMIT_TOLERANCE)
-    cut = _cutoff(bridge.artifact.segments, _scale(mass_flow_scale), target, _fraction(0.))
+    target = exact_fraction(amount_kg)-exact_fraction(INVENTORY_LIMIT_TOLERANCE)
+    cut = _cutoff(bridge.artifact.segments, _scale(mass_flow_scale), target, exact_fraction(0.))
     return None if cut is None else cut.date
 
 
@@ -544,7 +544,7 @@ def lunaris_burn_windows(
         raise DomainError("Parameter overrides for unknown burns: " + ", ".join(sorted(unknown)))
     initial = None
     if initial_mass_kg is not None:
-        initial = _fraction(real(initial_mass_kg, "Initial mass"))
+        initial = exact_fraction(real(initial_mass_kg, "Initial mass"))
         if initial <= 0:
             raise DomainError("Initial mass must be greater than zero.")
     protected = any(burn.bridge.protected_dry_mass_kg is not None for burn in timeline.burns)
@@ -562,7 +562,7 @@ def lunaris_burn_windows(
         if initial is not None and (bridge.performance_surface is not None
                                     or bridge.stream_performance_surface is not None):
             raise DomainError("Native mass prediction needs time-only flow, without a performance surface.")
-        offset = _fraction(burn.ignition_time_s)+_fraction(drivers["ignition_time_bias_s"])
+        offset = exact_fraction(burn.ignition_time_s)+exact_fraction(drivers["ignition_time_bias_s"])
         resolved.append((offset, burn, drivers))
     resolved.sort(key=lambda row: row[0])
     # (offset, burn, drivers, horizon, ignition, dates, depletion, deficit)
@@ -571,9 +571,9 @@ def lunaris_burn_windows(
 
     def consumed_at(context, date):
         _offset, burn, drivers, horizon, _, _, _, _ = context
-        point = _epoch_profile_time(burn.bridge.artifact.segments, date, burn.ignition_time_s,
+        point = epoch_profile_time(burn.bridge.artifact.segments, date, burn.ignition_time_s,
             drivers["ignition_time_bias_s"], horizon=horizon, allow_aliases=False)
-        return _consumption(burn.bridge.artifact.segments, _fraction(drivers["mass_flow_scale"]),
+        return _consumption(burn.bridge.artifact.segments, exact_fraction(drivers["mass_flow_scale"]),
                             min(max(point, Fraction(0)), horizon))
 
     def mass_at(date, active):
@@ -583,31 +583,31 @@ def lunaris_burn_windows(
 
     for offset, burn, drivers in resolved:
         bridge = burn.bridge
-        ignition = _finite_rational(offset, "Native ignition time")
+        ignition = finite_rational(offset, "Native ignition time")
         if not timeline.allow_overlapping_burns and contexts and ignition < contexts[-1][5][-1]:
             raise DomainError("Biased native burns overlap on the represented clock.")
         mass = mass_at(ignition, contexts)
         if mass is not None and mass <= 0:
             raise DomainError("Native mass history reaches nonpositive vehicle mass.")
-        horizon = _fraction(bridge.artifact.duration_s)
+        horizon = exact_fraction(bridge.artifact.duration_s)
         depletion = None
         deficit = None
         if mass is not None and bridge.protected_dry_mass_kg is not None:
-            target = mass-_fraction(bridge.protected_dry_mass_kg)-_fraction(INVENTORY_LIMIT_TOLERANCE)
-            cut = _cutoff(bridge.artifact.segments, _fraction(drivers["mass_flow_scale"]), target, offset)
+            target = mass-exact_fraction(bridge.protected_dry_mass_kg)-exact_fraction(INVENTORY_LIMIT_TOLERANCE)
+            cut = _cutoff(bridge.artifact.segments, exact_fraction(drivers["mass_flow_scale"]), target, offset)
             reached = None if cut is None else cut.profile_time
             if reached is not None and reached < bridge.artifact.duration_s:
                 horizon = reached
                 depletion = cut.date
                 deficit = cut.shortfall
-        boundaries = _profile_boundaries(bridge.artifact.segments, horizon)
-        dates, _ = _clock_table(boundaries,burn.ignition_time_s,drivers["ignition_time_bias_s"])
+        boundaries = profile_boundaries(bridge.artifact.segments, horizon)
+        dates, _ = clock_table(boundaries,burn.ignition_time_s,drivers["ignition_time_bias_s"])
         if depletion is not None and dates[-1] != depletion:
             raise DomainError("Native cutoff and active prefix clock do not agree.")
         contexts.append((offset,burn,drivers,horizon,ignition,dates,depletion,deficit))
     if initial is not None:
         final = initial-sum((_consumption(row[1].bridge.artifact.segments,
-                            _fraction(row[2]["mass_flow_scale"]),row[3]) for row in contexts),Fraction(0))
+                            exact_fraction(row[2]["mass_flow_scale"]),row[3]) for row in contexts),Fraction(0))
         if final <= 0:
             raise DomainError("Native mass history reaches nonpositive vehicle mass.")
     windows=[]
@@ -616,11 +616,11 @@ def lunaris_burn_windows(
         after=mass_at(dates[-1],contexts)
         windows.append(LunarisBurnWindow(
             burn_id=burn.burn_id,ignition_time_s=ignition,cutoff_time_s=dates[-1],
-            mass_at_ignition_kg=None if before is None else _finite_rational(before,"Native ignition mass"),
+            mass_at_ignition_kg=None if before is None else finite_rational(before,"Native ignition mass"),
             depletion_time_s=depletion,time_events_s=dates,
             cutoff_numerics=_NATIVE_MASS_POLICY,
             cutoff_profile_time_ratio=(horizon.numerator,horizon.denominator),
-            mass_at_cutoff_kg=None if after is None else _finite_rational(after,"Native cutoff mass"),
+            mass_at_cutoff_kg=None if after is None else finite_rational(after,"Native cutoff mass"),
             depletion_mass_shortfall_bound_kg=None if deficit is None else _upper_bound(deficit)))
     return tuple(windows)
 
@@ -1024,7 +1024,7 @@ class LunarisFiniteBurnDynamics:
             is not representable.
         """
 
-        return _finite_rational(self._predicted_mass(time_s), 'Native predicted vehicle mass')
+        return finite_rational(self._predicted_mass(time_s), 'Native predicted vehicle mass')
 
     def _predicted_mass(self, time_s):
         """Return the predicted vehicle mass at ``time_s`` as an exact rational."""
@@ -1032,7 +1032,7 @@ class LunarisFiniteBurnDynamics:
         if self._initial_mass is None:
             raise DomainError("Predicted mass needs initial_mass_kg.")
         time_s = real(time_s, "Time")
-        mass = _fraction(self._initial_mass)
+        mass = exact_fraction(self._initial_mass)
         for window in self._windows:
             if time_s <= window.ignition_time_s:
                 break
@@ -1040,10 +1040,10 @@ class LunarisFiniteBurnDynamics:
             drivers = burn.bridge.resolved_parameters(
                 (self._overrides or {}).get(window.burn_id)
             )
-            relative_exact = _epoch_profile_time(burn.bridge.artifact.segments,
+            relative_exact = epoch_profile_time(burn.bridge.artifact.segments,
                 min(time_s, window.cutoff_time_s), burn.ignition_time_s,
                 drivers['ignition_time_bias_s'],horizon=self._horizons[window.burn_id],allow_aliases=False)
-            mass -= _consumption(burn.bridge.artifact.segments,_fraction(drivers["mass_flow_scale"]),
+            mass -= _consumption(burn.bridge.artifact.segments,exact_fraction(drivers["mass_flow_scale"]),
                                  min(max(relative_exact,Fraction(0)),self._horizons[window.burn_id]))
         return mass
 
@@ -1081,9 +1081,9 @@ class LunarisFiniteBurnDynamics:
                 raise DomainError('Native RHS vehicle mass must be positive.')
             if not first_time and self._initial_mass is not None:
                 exact_expected = self._predicted_mass(time_s)
-                expected = _finite_rational(exact_expected, 'Native predicted vehicle mass')
-                if abs(_fraction(mass_value)-exact_expected) > (
-                        _fraction(self._mass_tolerance)*_fraction(self._initial_mass)):
+                expected = finite_rational(exact_expected, 'Native predicted vehicle mass')
+                if abs(exact_fraction(mass_value)-exact_expected) > (
+                        exact_fraction(self._mass_tolerance)*exact_fraction(self._initial_mass)):
                     raise DomainError(
                         f"State mass {float(y[6])!r} kg at t={time_s!r} s differs from the "
                         f"timeline prediction {expected!r} kg; the dry-mass cut would be "

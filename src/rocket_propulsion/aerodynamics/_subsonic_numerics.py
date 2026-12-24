@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from functools import lru_cache
 from math import cos, fsum, isfinite, pi
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 
 
@@ -54,28 +55,14 @@ def solve_dense(matrix: Sequence[Sequence[float]], rhs: Sequence[float]) -> list
     size = len(rhs)
     if size == 0 or len(matrix) != size or any(len(row) != size for row in matrix):
         raise DomainError("Linear system must be square and non-empty.")
-    work = [[float(value) for value in row] + [float(rhs[index])] for index, row in enumerate(matrix)]
-    scale = max(abs(value) for row in work for value in row[:size])
-    if not all(isfinite(value) for row in work for value in row) or scale == 0.0:
+    work, right = [[float(value) for value in row] for row in matrix], [float(value) for value in rhs]
+    if not all(isfinite(value) for row in work for value in (*row, *right)) or not any(map(any, work)):
         raise DomainError("Linear system entries must be finite and not all zero.")
-    for column in range(size):
-        pivot_row = max(range(column, size), key=lambda row: abs(work[row][column]))
-        if abs(work[pivot_row][column]) <= 1.0e-14 * scale:
-            raise ConvergenceError("Linear system is singular to working precision.")
-        if pivot_row != column:
-            work[column], work[pivot_row] = work[pivot_row], work[column]
-        pivot = work[column]
-        pivot_tail = pivot[column:]
-        for row in range(column + 1, size):
-            factor = work[row][column] / pivot[column]
-            if factor != 0.0:
-                target = work[row]
-                target[column:] = [a - factor * b for a, b in zip(target[column:], pivot_tail, strict=True)]
-    solution = [0.0] * size
-    for row in range(size - 1, -1, -1):
-        total = work[row][size] - fsum(work[row][k] * solution[k] for k in range(row + 1, size))
-        solution[row] = total / work[row][row]
-    return solution
+    factors = linalg.factor(work, singular=1.0e-14)
+    if factors is None:
+        raise ConvergenceError("Linear system is singular to working precision.")
+    return factors.solve(right)
+
 
 
 @lru_cache(maxsize=8)

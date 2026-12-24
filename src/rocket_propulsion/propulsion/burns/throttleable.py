@@ -44,6 +44,7 @@ from itertools import pairwise
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     name_value_pairs,
     real,
@@ -54,11 +55,10 @@ from rocket_propulsion.core.validation import (
 )
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
-from .direction import _direction_geometry
-from .exchange_documents import _metadata, _read_document
+from .direction import direction_geometry
+from .exchange_documents import _metadata, read_document
 from .interpolation import _hermite_coefficients, _hermite_segment, _pchip_rational_slopes
 from .mass_closure import _MASS_CLOSURE_POLICY, _inventory_ledger
-from .numeric_outputs import _finite_rational, _fraction
 from .power_documents import _throttle_document
 from .propagator import (
     AdditionalStateConstraint,
@@ -396,8 +396,8 @@ class ThrottleableEngineModel:
             raise DomainError("Stream fractions must be non-negative.")
         if not fractions or len({name for name, _ in fractions}) != len(fractions):
             raise DomainError("Stream fractions need unique, non-empty state names.")
-        fraction_sum = sum((_fraction(value) for _, value in fractions), Fraction(0))
-        if abs(fraction_sum - 1) > _fraction(1e-12):
+        fraction_sum = sum((exact_fraction(value) for _, value in fractions), Fraction(0))
+        if abs(fraction_sum - 1) > exact_fraction(1e-12):
             raise DomainError("Stream fractions must sum to one.")
         object.__setattr__(self, "stream_fractions", tuple(fractions))
         for curve_name in ("thrust_curve", "flow_curve"):
@@ -622,7 +622,7 @@ class ThrottleableEngineModel:
         vehicle_mass_kg = real(vehicle_mass_kg, "Vehicle mass")
         if vehicle_mass_kg <= 0.0:
             raise DomainError("Vehicle mass must be greater than zero.")
-        geometry = _direction_geometry(direction)
+        geometry = direction_geometry(direction)
         states = real_mapping(additional_states, "Additional states")
         names = [name for name, _ in self.stream_fractions]
         missing = set(names) - set(states)
@@ -677,50 +677,50 @@ class ThrottleableEngineModel:
             raise DomainError("Ambient pressure is required while the engine is firing.")
         thrust_fraction, thrust_slope = self._fraction(self.thrust_curve, throttle)
         flow_fraction, flow_slope = self._fraction(self.flow_curve, throttle)
-        vacuum = _fraction(self.rated_thrust_n) * _fraction(thrust_fraction) * _fraction(thrust_scale)
+        vacuum = exact_fraction(self.rated_thrust_n) * exact_fraction(thrust_fraction) * exact_fraction(thrust_scale)
         pressure_loss = (
             0.0 if self.nozzle_exit_area_m2 is None
-            else _fraction(ambient_pressure_pa) * _fraction(self.nozzle_exit_area_m2)
+            else exact_fraction(ambient_pressure_pa) * exact_fraction(self.nozzle_exit_area_m2)
         )
-        exact_thrust = vacuum - _fraction(pressure_loss)
-        thrust = _finite_rational(exact_thrust, "Axial thrust")
-        base_flow = _fraction(self.rated_mass_flow_kg_s) * _fraction(flow_fraction)
+        exact_thrust = vacuum - exact_fraction(pressure_loss)
+        thrust = finite_rational(exact_thrust, "Axial thrust")
+        base_flow = exact_fraction(self.rated_mass_flow_kg_s) * exact_fraction(flow_fraction)
         if base_flow <= 0:
             raise DomainError("Active throttle flow fraction must be positive.",
                               field="Throttle flow fraction")
-        flow = base_flow * _fraction(flow_scale)
-        fraction_sum = sum((_fraction(value) for _, value in self.stream_fractions), Fraction(0))
-        tank_weights = tuple((name, _fraction(value) / fraction_sum)
+        flow = base_flow * exact_fraction(flow_scale)
+        fraction_sum = sum((exact_fraction(value) for _, value in self.stream_fractions), Fraction(0))
+        tank_weights = tuple((name, exact_fraction(value) / fraction_sum)
                              for name, value in self.stream_fractions)
         force = geometry.project(exact_thrust, label="Force")
         acceleration = geometry.project(exact_thrust, vehicle_mass_kg, label="Acceleration")
-        d_thrust_du = _fraction(self.rated_thrust_n) * _fraction(thrust_slope) * _fraction(thrust_scale)
-        d_flow_du = _fraction(self.rated_mass_flow_kg_s) * _fraction(flow_slope) * _fraction(flow_scale)
+        d_thrust_du = exact_fraction(self.rated_thrust_n) * exact_fraction(thrust_slope) * exact_fraction(thrust_scale)
+        d_flow_du = exact_fraction(self.rated_mass_flow_kg_s) * exact_fraction(flow_slope) * exact_fraction(flow_scale)
         return ThrottleableEvaluation(
             throttle=throttle,
             active=True,
             thrust_n=thrust,
             force_vector_n=force,
             acceleration_m_s2=acceleration,
-            mass_derivative_kg_s=_finite_rational(-flow, "Total mass flow"),
+            mass_derivative_kg_s=finite_rational(-flow, "Total mass flow"),
             additional_state_derivatives=tuple(
-                (name, _finite_rational(-flow * weight, f"Tank mass flow: {name}"))
+                (name, finite_rational(-flow * weight, f"Tank mass flow: {name}"))
                 for name, weight in tank_weights
             ),
-            vacuum_specific_impulse_s=_finite_rational(
-                vacuum / (_fraction(STANDARD_GRAVITY_M_S2) * _fraction(flow)), "Vacuum specific impulse"),
+            vacuum_specific_impulse_s=finite_rational(
+                vacuum / (exact_fraction(STANDARD_GRAVITY_M_S2) * exact_fraction(flow)), "Vacuum specific impulse"),
             net_thrust_margin_n=None if self.nozzle_exit_area_m2 is None else thrust,
             parameters=tuple(parameters.items()),
             inhibited_by=(),
             partials=ThrottleablePartials(
                 acceleration_wrt_mass=geometry.project(
-                    -exact_thrust, _fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
+                    -exact_thrust, exact_fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
                 acceleration_wrt_direction=geometry.jacobian(exact_thrust, vehicle_mass_kg),
                 acceleration_wrt_throttle=geometry.project(
                     d_thrust_du, vehicle_mass_kg, label="Throttle acceleration partial"),
-                mass_rate_wrt_throttle=_finite_rational(-d_flow_du, "Throttle mass-flow partial"),
+                mass_rate_wrt_throttle=finite_rational(-d_flow_du, "Throttle mass-flow partial"),
                 additional_state_rates_wrt_throttle=tuple(
-                    (name, _finite_rational(-d_flow_du * weight,
+                    (name, finite_rational(-d_flow_du * weight,
                                             f"Tank throttle mass-flow partial: {name}"))
                     for name, weight in tank_weights
                 ),
@@ -733,20 +733,20 @@ class ThrottleableEngineModel:
                 acceleration_wrt_parameters=(
                     (
                         "thrust_scale",
-                        geometry.project(_fraction(self.rated_thrust_n) * _fraction(thrust_fraction),
+                        geometry.project(exact_fraction(self.rated_thrust_n) * exact_fraction(thrust_fraction),
                                          vehicle_mass_kg, label="Thrust scale acceleration partial"),
                     ),
                     ("mass_flow_scale", _ZERO3),
                 ),
                 mass_rate_wrt_parameters=(
                     ("thrust_scale", 0.0),
-                    ("mass_flow_scale", _finite_rational(-base_flow, "Mass-flow scale partial"))),
+                    ("mass_flow_scale", finite_rational(-base_flow, "Mass-flow scale partial"))),
                 additional_state_rates_wrt_parameters=(
                     ("thrust_scale", tuple((name, 0.0) for name in names)),
                     (
                         "mass_flow_scale",
                         tuple(
-                            (name, _finite_rational(-base_flow * weight,
+                            (name, finite_rational(-base_flow * weight,
                                                     f"Tank mass-flow scale partial: {name}"))
                             for name, weight in tank_weights
                         ),
@@ -964,4 +964,4 @@ class ThrottleableEngineModel:
             If the text is not a valid model document.
         """
 
-        return _read_document(text_value, "Throttleable engine document", cls.from_dict)
+        return read_document(text_value, "Throttleable engine document", cls.from_dict)

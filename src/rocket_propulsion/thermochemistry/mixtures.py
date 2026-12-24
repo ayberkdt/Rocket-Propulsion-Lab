@@ -34,9 +34,9 @@ from typing import NamedTuple
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.numerics import solve_bisect_monotonic
 from rocket_propulsion.core.validation import (
-    _ordered_items,
     coerce_fields,
     numeric_range_guard,
+    ordered_items,
     real,
     text,
 )
@@ -182,7 +182,7 @@ class Mixture:
         else:
             raw = []
             for item in _bounded(self.input_fractions, 'input_fractions'):
-                key, value = _ordered_items(item, 'input_fractions', size=2)
+                key, value = ordered_items(item, 'input_fractions', size=2)
                 raw.append((text(key, 'species').strip(), real(value, 'fraction')))
             raw = tuple(raw)
         resolved = {_canonical(item): item for item in species}
@@ -273,7 +273,7 @@ class Mixture:
                               field='fractions')
         raw = []
         for item in items:
-            key, value = _ordered_items(item, 'fractions', size=2)
+            key, value = ordered_items(item, 'fractions', size=2)
             species = get_species(key)
             fraction = real(value, 'fractions')
             if fraction <= 0.0:

@@ -222,7 +222,7 @@ def _ensemble_document(payload):
         )
 
 
-def _handoff_document(payload):
+def handoff_document(payload):
     """Check the closed raw schema of a Sidera ensemble handoff document.
 
     Each job must carry a three-component direction.

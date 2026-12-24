@@ -31,11 +31,11 @@ from sys import float_info
 from typing import Protocol
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import coerce_fields, real, records
 from rocket_propulsion.propulsion.performance import STANDARD_GRAVITY_M_S2
 
 from .models import EngineOperatingPoint, PropellantFlow
-from .numeric_outputs import _finite_rational, _fraction
 from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, TabulatedBurnSegment
 
@@ -198,17 +198,17 @@ def _scaled_operating_point(
     _positive(delivered_thrust_n, "Pressure-scaled thrust")
     _positive(system_specific_impulse_s, "Pressure-scaled system specific impulse")
     _positive(chamber_pressure_pa, "Pressure-scaled chamber pressure")
-    thrust = _fraction(delivered_thrust_n)
-    gravity = _fraction(STANDARD_GRAVITY_M_S2)
-    total_flow = _finite_rational(
-        thrust / (gravity * _fraction(system_specific_impulse_s)), "Pressure-scaled total tank flow"
+    thrust = exact_fraction(delivered_thrust_n)
+    gravity = exact_fraction(STANDARD_GRAVITY_M_S2)
+    total_flow = finite_rational(
+        thrust / (gravity * exact_fraction(system_specific_impulse_s)), "Pressure-scaled total tank flow"
     )
     # Keep the ratio exact: it may be outside binary64 although every scaled
     # stream is finite and representable.
-    flow_ratio = _fraction(total_flow) / _fraction(rated_point.total_tank_flow_kg_s)
+    flow_ratio = exact_fraction(total_flow) / exact_fraction(rated_point.total_tank_flow_kg_s)
 
     def scaled_flow(value: float) -> float:
-        return _finite_rational(_fraction(value) * flow_ratio, "Pressure-scaled stream flow")
+        return finite_rational(exact_fraction(value) * flow_ratio, "Pressure-scaled stream flow")
 
     streams = tuple(
         PropellantFlow(
@@ -229,13 +229,13 @@ def _scaled_operating_point(
         commanded_throttle=rated_point.commanded_throttle,
         realized_throttle=rated_point.realized_throttle,
         active_engine_count=rated_point.active_engine_count,
-        ideal_thrust_n=_finite_rational(
-            _fraction(rated_point.ideal_thrust_n) * thrust / _fraction(rated_point.delivered_thrust_n),
+        ideal_thrust_n=finite_rational(
+            exact_fraction(rated_point.ideal_thrust_n) * thrust / exact_fraction(rated_point.delivered_thrust_n),
             "Pressure-scaled ideal thrust",
         ),
         delivered_thrust_n=delivered_thrust_n,
-        chamber_specific_impulse_s=_finite_rational(
-            thrust / (gravity * _fraction(chamber_flow)), "Pressure-scaled chamber specific impulse"
+        chamber_specific_impulse_s=finite_rational(
+            thrust / (gravity * exact_fraction(chamber_flow)), "Pressure-scaled chamber specific impulse"
         ),
         system_specific_impulse_s=system_specific_impulse_s,
         chamber_mass_flow_kg_s=chamber_flow,
@@ -329,8 +329,8 @@ class BlowdownTankModel:
                1975. https://ntrs.nasa.gov/citations/19760015212
         """
 
-        return _finite_rational(
-            _fraction(self.initial_propellant_mass_kg) / _fraction(self.propellant_density_kg_m3),
+        return finite_rational(
+            exact_fraction(self.initial_propellant_mass_kg) / exact_fraction(self.propellant_density_kg_m3),
             'Initial propellant volume')
 
     @property
@@ -348,9 +348,9 @@ class BlowdownTankModel:
                1975. https://ntrs.nasa.gov/citations/19760015212
         """
 
-        return _finite_rational(
-            _fraction(self.initial_ullage_volume_m3)
-            + _fraction(self.initial_propellant_mass_kg) / _fraction(self.propellant_density_kg_m3),
+        return finite_rational(
+            exact_fraction(self.initial_ullage_volume_m3)
+            + exact_fraction(self.initial_propellant_mass_kg) / exact_fraction(self.propellant_density_kg_m3),
             'Tank volume')
 
     def ullage_volume_m3(self, remaining_propellant_mass_kg: float) -> float:
@@ -380,9 +380,9 @@ class BlowdownTankModel:
         """
 
         remaining = self._validate_remaining_mass(remaining_propellant_mass_kg)
-        expelled = _fraction(self.initial_propellant_mass_kg) - _fraction(remaining)
-        return _finite_rational(_fraction(self.initial_ullage_volume_m3)
-                                + expelled / _fraction(self.propellant_density_kg_m3), 'Ullage volume')
+        expelled = exact_fraction(self.initial_propellant_mass_kg) - exact_fraction(remaining)
+        return finite_rational(exact_fraction(self.initial_ullage_volume_m3)
+                                + expelled / exact_fraction(self.propellant_density_kg_m3), 'Ullage volume')
 
     def pressure_pa(self, remaining_propellant_mass_kg: float) -> float:
         """Evaluate the declared polytropic ullage-pressure law.

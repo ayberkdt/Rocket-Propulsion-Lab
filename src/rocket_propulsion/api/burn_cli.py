@@ -22,10 +22,16 @@ from pathlib import Path
 
 from rocket_propulsion.api.routes import export_sidera_burn_route, simulate_burn_route
 from rocket_propulsion.core.errors import InputError
-
-from .report import build_burn_html_report
-from .serialization import burn_result_from_dict, burn_result_from_json, burn_result_to_json
-from .tabulated import InterpolationPolicy, tabulated_artifact_from_csv
+from rocket_propulsion.propulsion.burns.report import build_burn_html_report
+from rocket_propulsion.propulsion.burns.serialization import (
+    burn_result_from_dict,
+    burn_result_from_json,
+    burn_result_to_json,
+)
+from rocket_propulsion.propulsion.burns.tabulated import (
+    InterpolationPolicy,
+    tabulated_artifact_from_csv,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:

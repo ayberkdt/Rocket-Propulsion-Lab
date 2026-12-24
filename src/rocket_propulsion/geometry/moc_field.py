@@ -28,8 +28,8 @@ from functools import lru_cache
 from itertools import islice, pairwise
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import integer, real, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
 
 from .moc_axis_departure import solve_moc_axis_departure
 from .moc_boundary import (
@@ -284,7 +284,7 @@ def _mass_metrics(inputs, fronts, half_fronts):
     fluxes = tuple(sum((_edge_flux(a, b, inputs) for a, b in pairwise(row)), F(0)) for row in fronts)
     if min(fluxes) <= 0:
         raise ConvergenceError('Field section has nonpositive mass flux.', code='moc_field_nonpositive_flux')
-    relative = tuple(_finite_rational(value / fluxes[0], 'Relative field mass flux') for value in fluxes)
+    relative = tuple(finite_rational(value / fluxes[0], 'Relative field mass flux') for value in fluxes)
     drift = max(abs(value / fluxes[0] - 1) for value in fluxes)
     imbalance = F(0)
     for old, half, new in zip(fronts, half_fronts, fronts[1:]):

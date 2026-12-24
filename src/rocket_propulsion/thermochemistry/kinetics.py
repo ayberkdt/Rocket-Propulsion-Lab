@@ -53,6 +53,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from math import exp, fsum, inf, isfinite, log, log10, sqrt
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 
@@ -800,45 +801,6 @@ def concentrations_from_mole_fractions(mechanism: Mechanism, temperature_k: floa
 # ---------------------------------------------------------------------------
 
 
-def _lu_factor(matrix: list[list[float]]) -> tuple[list[list[float]], list[int]] | None:
-    """Return the in-place LU factors and pivots, or ``None`` if singular."""
-    size = len(matrix)
-    lu = [row[:] for row in matrix]
-    pivots = list(range(size))
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda row: abs(lu[row][column]))
-        if lu[pivot][column] == 0.0 or not isfinite(lu[pivot][column]):
-            return None
-        if pivot != column:
-            lu[column], lu[pivot] = lu[pivot], lu[column]
-            pivots[column], pivots[pivot] = pivots[pivot], pivots[column]
-        diagonal = lu[column][column]
-        row_c = lu[column]
-        for row in range(column + 1, size):
-            row_r = lu[row]
-            factor = row_r[column] / diagonal
-            if factor != 0.0:
-                row_r[column] = factor
-                for k in range(column + 1, size):
-                    row_r[k] -= factor * row_c[k]
-            else:
-                row_r[column] = 0.0
-    return lu, pivots
-
-
-def _lu_solve(factors: tuple[list[list[float]], list[int]], rhs: Sequence[float]) -> list[float]:
-    lu, pivots = factors
-    size = len(lu)
-    y = [rhs[pivots[i]] for i in range(size)]
-    for i in range(size):
-        row = lu[i]
-        y[i] -= fsum(row[k] * y[k] for k in range(i))
-    for i in range(size - 1, -1, -1):
-        row = lu[i]
-        y[i] = (y[i] - fsum(row[k] * y[k] for k in range(i + 1, size))) / row[i]
-    return y
-
-
 # ---------------------------------------------------------------------------
 # RODAS stiff integrator
 # ---------------------------------------------------------------------------
@@ -1154,7 +1116,7 @@ def _rodas_step(call, t, y, h, f0, jac, ft, counters):
     matrix = [[-value for value in row] for row in jac]
     for i in range(size):
         matrix[i][i] += inverse
-    factors = _lu_factor(matrix)
+    factors = linalg.factor(matrix, singular=0.0)
     counters["dec"] += 1
     if factors is None:
         return None
@@ -1165,7 +1127,7 @@ def _rodas_step(call, t, y, h, f0, jac, ft, counters):
             out = [out[i] + hd * ft[i] for i in range(size)]
         if combination is not None:
             out = [out[i] + combination[i] for i in range(size)]
-        return _lu_solve(factors, out)
+        return factors.solve(out, summed=True)
 
     try:
         k1 = rhs(f0, h * _D1, None)

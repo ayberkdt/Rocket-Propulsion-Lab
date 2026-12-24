@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from rocket_propulsion.api.burn_cli import main as burn_cli_main
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.propulsion.burns import (
     BurnDefinition,
@@ -29,7 +30,6 @@ from rocket_propulsion.propulsion.burns import (
     tabulated_artifact_from_profiled_burn,
     validate_engine_sequence,
 )
-from rocket_propulsion.propulsion.burns.cli import main as burn_cli_main
 from rocket_propulsion.propulsion.burns.models import PropellantRole
 
 

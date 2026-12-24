@@ -36,6 +36,7 @@ from random import Random
 from statistics import NormalDist
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational, sqrt_output
 from rocket_propulsion.core.validation import (
     coerce_fields,
     integer,
@@ -60,18 +61,16 @@ from .marginal_numerics import (
     marginal_value,
 )
 from .models import EngineOperatingPoint
-from .numeric_outputs import _finite_rational, _fraction
-from .probability_numerics import _sqrt_output
 from .sample_statistics import (
     _INTERVAL_KIND,
     _NORMAL_PROXY_MULTIPLIER,
-    _SUMMARY_POLICY,
+    SUMMARY_POLICY,
     _affine_sqrt_output,
     _deviation_relative_change,
-    _linear_quantile,
-    _pearson,
     _relative_exact,
-    _sample_ledger,
+    linear_quantile,
+    pearson,
+    sample_ledger,
 )
 from .tabulated import TabulatedBurnArtifact
 
@@ -683,7 +682,7 @@ class BlowdownUncertaintyResult:
     reference_ids: tuple[str, ...]
     warnings: tuple[str, ...]
     sampling_numerics: str = _SAMPLING_POLICY
-    summary_numerics: str = _SUMMARY_POLICY
+    summary_numerics: str = SUMMARY_POLICY
 
     def __post_init__(self) -> None:
         coerce_fields(self,"Blowdown uncertainty result")
@@ -692,7 +691,7 @@ class BlowdownUncertaintyResult:
             object.__setattr__(self,name,records(getattr(self,name),kind,f"Blowdown {name}"))
         for name in ("reference_ids","warnings"):
             object.__setattr__(self,name,strings(getattr(self,name),f"Blowdown {name}"))
-        if self.sampling_numerics!=_SAMPLING_POLICY or self.summary_numerics!=_SUMMARY_POLICY:
+        if self.sampling_numerics!=_SAMPLING_POLICY or self.summary_numerics!=SUMMARY_POLICY:
             raise DomainError("Unsupported blowdown uncertainty numerical policy.")
         _validate_uncertainty_result(self)
 
@@ -715,13 +714,13 @@ def _cholesky(matrix: tuple[tuple[float, ...], ...]) -> tuple[tuple[float, ...],
     diagonal: list[Fraction]=[]
     for row in range(size):
         for column in range(row):
-            residual=_fraction(matrix[row][column])-sum((lower[row][k]*lower[column][k]*diagonal[k] for k in range(column)),Fraction(0))
+            residual=exact_fraction(matrix[row][column])-sum((lower[row][k]*lower[column][k]*diagonal[k] for k in range(column)),Fraction(0))
             lower[row][column]=residual/diagonal[column]
-        residual=_fraction(matrix[row][row])-sum((lower[row][k]**2*diagonal[k] for k in range(row)),Fraction(0))
+        residual=exact_fraction(matrix[row][row])-sum((lower[row][k]**2*diagonal[k] for k in range(row)),Fraction(0))
         if residual <= 0:raise DomainError("Correlation matrix must be positive definite.")
         diagonal.append(residual)
     return tuple(tuple(
-        (1 if lower[row][column] >= 0 else -1)*_sqrt_output(lower[row][column]**2*diagonal[column],"Cholesky coefficient")
+        (1 if lower[row][column] >= 0 else -1)*sqrt_output(lower[row][column]**2*diagonal[column],"Cholesky coefficient")
         if column <= row else 0. for column in range(size)) for row in range(size))
 
 
@@ -757,12 +756,12 @@ def _stratum_probability(index, value, count):
         If the stratum contains no representable open probability.
     """
     lower,upper=Fraction(index,count),Fraction(index+1,count)
-    exact=(index+_fraction(value))/count
+    exact=(index+exact_fraction(value))/count
     # This is an intermediate; zero may need one directed step into the cell.
     point=float(exact)
-    if _fraction(point) >= upper or point >= 1:point=nextafter(point,-inf)
-    if _fraction(point) < lower or point <= 0:point=nextafter(point,inf)
-    if not 0 < point < 1 or not lower <= _fraction(point) < upper:
+    if exact_fraction(point) >= upper or point >= 1:point=nextafter(point,-inf)
+    if exact_fraction(point) < lower or point <= 0:point=nextafter(point,inf)
+    if not 0 < point < 1 or not lower <= exact_fraction(point) < upper:
         raise DomainError("Stratum has no representable open probability.",field="Unit stratum probability")
     return point
 
@@ -889,7 +888,7 @@ def sample_uncertain_parameters(
                 for value in row
             ]
             correlated = [
-                _finite_rational(sum((_fraction(lower[index][column])*_fraction(independent[column]) for column in range(index+1)),Fraction(0)),"Correlated Gaussian variate")
+                finite_rational(sum((exact_fraction(lower[index][column])*exact_fraction(independent[column]) for column in range(index+1)),Fraction(0)),"Correlated Gaussian variate")
                 for index in range(len(parameters))
             ]
             correlated_rows.append([_GaussianProbability(value) for value in correlated])
@@ -939,7 +938,7 @@ def _percentile(values: list[float], probability: float | Fraction) -> float:
     .. [1] NUMPY-2.2-LINEAR-QUANTILE. NumPy, ``numpy.quantile``, linear
            (Hyndman-Fan type 7) sample quantile definition.
     """
-    return _linear_quantile(values,probability)
+    return linear_quantile(values,probability)
 
 
 def _statistics(metric: str, values: list[float]) -> PropulsionMetricStatistics:
@@ -958,10 +957,10 @@ def _statistics(metric: str, values: list[float]) -> PropulsionMetricStatistics:
     .. [3] NUMPY-2.2-LINEAR-QUANTILE. NumPy, ``numpy.quantile``, linear
            (Hyndman-Fan type 7) sample quantile definition.
     """
-    ledger=_sample_ledger(values)
-    mean = _finite_rational(ledger.mean,"Sample mean")
-    deviation = _sqrt_output(ledger.variance,"Sample standard deviation")
-    standard_error = _sqrt_output(ledger.variance/len(ledger.values),"Mean standard-error proxy")
+    ledger=sample_ledger(values)
+    mean = finite_rational(ledger.mean,"Sample mean")
+    deviation = sqrt_output(ledger.variance,"Sample standard deviation")
+    standard_error = sqrt_output(ledger.variance/len(ledger.values),"Mean standard-error proxy")
     width_squared = ledger.variance/len(ledger.values)*_NORMAL_PROXY_MULTIPLIER**2
     return PropulsionMetricStatistics(
         metric=metric,
@@ -985,7 +984,7 @@ def _correlation(left: list[float], right: list[float]) -> float | None:
     ----------
     .. [1] NIST-PEARSON. NIST Dataplot, centered-product correlation definition.
     """
-    return _pearson(left,right)
+    return pearson(left,right)
 
 
 def _relative_change(previous: float, current: float) -> float:
@@ -1007,18 +1006,18 @@ def _sampling_convergence(values,tolerance):
         If fewer than four values are supplied or the tolerance is not positive.
     """
     tolerance=real(tolerance,"Sampling convergence tolerance")
-    full=_sample_ledger(values)
+    full=sample_ledger(values)
     if len(full.values)<4 or tolerance<=0:
         raise DomainError("Sampling stability needs at least four values and positive tolerance.")
-    half=_sample_ledger(full.values[:len(full.values)//2])
+    half=sample_ledger(full.values[:len(full.values)//2])
     scale=max(abs(half.mean),abs(full.mean))
     mean_ratio=abs(half.mean-full.mean)/scale if scale else Fraction(0)
     variance_scale=max(half.variance,full.variance)
     variance_ratio=min(half.variance,full.variance)/variance_scale if variance_scale else Fraction(1)
-    exact_tolerance=_fraction(tolerance)
+    exact_tolerance=exact_fraction(tolerance)
     deviation_pass=exact_tolerance>=1 or variance_ratio>=(1-exact_tolerance)**2
     return SamplingConvergenceEvidence('delivered_impulse_n_s',len(half.values),len(full.values),
-        _finite_rational(mean_ratio,'Relative sample difference'),
+        finite_rational(mean_ratio,'Relative sample difference'),
         _deviation_relative_change(half.variance,full.variance),tolerance,
         mean_ratio<=exact_tolerance and deviation_pass)
 

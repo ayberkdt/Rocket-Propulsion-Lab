@@ -30,6 +30,7 @@ from types import MappingProxyType
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import (
     real,
     real_mapping,
@@ -37,10 +38,9 @@ from rocket_propulsion.core.validation import (
     text,
 )
 
-from .direction import _direction_geometry
-from .exchange_documents import _BRIDGE_METADATA, _bridge_document, _metadata, _read_document
+from .direction import direction_geometry
+from .exchange_documents import _BRIDGE_METADATA, _bridge_document, _metadata, read_document
 from .mass_closure import _MASS_CLOSURE_POLICY, _closure_ratio, _inventory_ledger
-from .numeric_outputs import _finite_rational, _fraction
 from .performance_surface import (
     PerformanceGridLineSurface,
     PerformanceValiditySurface,
@@ -49,7 +49,7 @@ from .performance_surface import (
 from .serialization import _require_numerical_policies, canonical_sha256
 from .stream_performance import RectilinearStreamPerformanceSurface
 from .tabulated import InterpolationPolicy, TabulatedBurnArtifact, TabulatedBurnSegment
-from .time_coordinates import _TIME_POLICY, _epoch_profile_time
+from .time_coordinates import _TIME_POLICY, epoch_profile_time
 
 # Absolute margin (kg, or the bound state's unit) within which a mass or tank
 # state counts as having reached its protected limit.  Shared by the bridge's
@@ -577,7 +577,7 @@ class PropellantMassClosure:
         if self.vehicle_mass_kg <= 0 or self.non_propellant_mass_kg < 0:
             raise DomainError("Vehicle mass must be positive and other mass non-negative.")
         ratio = _closure_ratio(self.residual_ratio, self.residual_kg)
-        expected = _finite_rational(ratio / _fraction(self.vehicle_mass_kg), "Relative mass closure residual")
+        expected = finite_rational(ratio / exact_fraction(self.vehicle_mass_kg), "Relative mass closure residual")
         if self.relative_residual != expected:
             raise DomainError("Relative residual contradicts the numerical ratio.",
                               field="Relative mass closure residual")
@@ -609,7 +609,7 @@ class PropellantMassClosure:
         if ratio is None:  # __post_init__ always stores the exact residual ratio
             raise DomainError("Mass-closure residual ratio is unset.", field="Mass closure")
         exact_residual = Fraction(int(ratio[0]), int(ratio[1]))
-        return abs(exact_residual) <= _fraction(absolute_tolerance_kg)
+        return abs(exact_residual) <= exact_fraction(absolute_tolerance_kg)
 
 
 def _validated_states(additional_states: Mapping[str, float] | None) -> dict[str, float]:
@@ -631,12 +631,12 @@ def _mass_profile(segment: TabulatedBurnSegment, time_s: float | Fraction, hold:
            their exact binary value as a rational,
            https://docs.python.org/3.12/library/fractions.html.
     """
-    start, end = _fraction(segment.start_time_s), _fraction(segment.end_time_s)
+    start, end = exact_fraction(segment.start_time_s), exact_fraction(segment.end_time_s)
     duration = end - start
-    fraction = Fraction(0) if hold else (_fraction(time_s) - start) / duration
+    fraction = Fraction(0) if hold else (exact_fraction(time_s) - start) / duration
 
     def channel(first, last):
-        initial, final = _fraction(first), _fraction(last)
+        initial, final = exact_fraction(first), exact_fraction(last)
         return (initial + fraction * (final - initial),
                 Fraction(0) if hold else (final - initial) / duration)
 
@@ -1144,7 +1144,7 @@ class PropagatorPropulsionBridge:
                Interchange Format", https://www.rfc-editor.org/rfc/rfc8259.
         """
 
-        return _read_document(text, "Propagator bridge document", cls.from_dict)
+        return read_document(text, "Propagator bridge document", cls.from_dict)
 
     def resolved_parameters(
         self, overrides: Mapping[str, float] | None = None
@@ -1491,7 +1491,7 @@ class PropagatorPropulsionBridge:
     ) -> tuple[TabulatedBurnSegment | None, bool]:
         """Return the segment owning an exact profile time on ``side`` and a boundary flag."""
         artifact = self.artifact
-        exact_time = _fraction(effective_time_s)
+        exact_time = exact_fraction(effective_time_s)
         at_boundary = artifact._is_boundary_time(exact_time)
         if exact_time < 0.0 or exact_time > artifact.duration_s:
             return None, at_boundary
@@ -1660,9 +1660,9 @@ class PropagatorPropulsionBridge:
             raise DomainError('Epoch evaluation resolves its own profile coordinate.')
         ignition_time_s = real(ignition_time_s, 'Ignition time')
         parameters = self.resolved_parameters(kwargs.get('parameter_overrides'))
-        effective = _epoch_profile_time(self.artifact.segments, time_s, ignition_time_s,
+        effective = epoch_profile_time(self.artifact.segments, time_s, ignition_time_s,
                                         parameters['ignition_time_bias_s'])
-        relative = _finite_rational(_fraction(time_s)-_fraction(ignition_time_s),
+        relative = finite_rational(exact_fraction(time_s)-exact_fraction(ignition_time_s),
                                     'Relative propagation time')
         return self._evaluate(relative_time_s=relative, vehicle_mass_kg=vehicle_mass_kg,
                               direction=direction, _resolved_profile_time=effective, **kwargs)
@@ -1713,7 +1713,7 @@ class PropagatorPropulsionBridge:
             raise DomainError("Relative propagation time must be finite.")
         if not isfinite(vehicle_mass_kg) or vehicle_mass_kg <= 0.0:
             raise DomainError("Vehicle mass must be finite and greater than zero.")
-        geometry = _direction_geometry(direction)
+        geometry = direction_geometry(direction)
         states = _validated_states(additional_states)
         required_states = {binding.state_name for binding in self.stream_bindings}
         missing_states = required_states - set(states)
@@ -1745,22 +1745,22 @@ class PropagatorPropulsionBridge:
         thrust_scale = parameter_values["thrust_scale"]
         flow_scale = parameter_values["mass_flow_scale"]
         time_bias = parameter_values["ignition_time_bias_s"]
-        exact_time = (_fraction(relative_time_s) - _fraction(time_bias)
+        exact_time = (exact_fraction(relative_time_s) - exact_fraction(time_bias)
                       if _resolved_profile_time is None else _resolved_profile_time)
         exact_time = self.artifact._snap_to_boundary(exact_time, boundary_tolerance_s)
         segment, at_boundary = self._segment_at(exact_time, side)
-        effective_time = _finite_rational(exact_time, 'Effective profile time')
+        effective_time = finite_rational(exact_time, 'Effective profile time')
 
         inhibited: list[str] = []
         if apply_inventory_limits:
-            if self.protected_dry_mass_kg is not None and _fraction(vehicle_mass_kg) <= (
-                _fraction(self.protected_dry_mass_kg) + _fraction(INVENTORY_LIMIT_TOLERANCE)
+            if self.protected_dry_mass_kg is not None and exact_fraction(vehicle_mass_kg) <= (
+                exact_fraction(self.protected_dry_mass_kg) + exact_fraction(INVENTORY_LIMIT_TOLERANCE)
             ):
                 inhibited.append("protected_dry_mass_kg")
             for constraint in self.state_constraints:
                 if (
-                    _fraction(states[constraint.state_name])
-                    <= _fraction(constraint.minimum_value) + _fraction(INVENTORY_LIMIT_TOLERANCE)
+                    exact_fraction(states[constraint.state_name])
+                    <= exact_fraction(constraint.minimum_value) + exact_fraction(INVENTORY_LIMIT_TOLERANCE)
                 ):
                     inhibited.append(constraint.state_name)
         active = segment is not None and not inhibited
@@ -1818,9 +1818,9 @@ class PropagatorPropulsionBridge:
         base_flow, stream_flows, flow_slope, stream_slopes = _mass_profile(
             segment, min(max(sample_time, segment.start_time_s), segment.end_time_s),
             self.artifact.interpolation is InterpolationPolicy.HOLD)
-        flow_driver = _fraction(flow_scale)
+        flow_driver = exact_fraction(flow_scale)
         common_surface_flow_scale = (
-            _fraction(1.0 if surface_evaluation is None else surface_evaluation.mass_flow_scale)
+            exact_fraction(1.0 if surface_evaluation is None else surface_evaluation.mass_flow_scale)
         )
         stream_surface_scales = (
             {}
@@ -1828,7 +1828,7 @@ class PropagatorPropulsionBridge:
             else dict(stream_surface_evaluation.stream_flow_scales)
         )
         stream_scale_by_id = {
-            stream_id: _fraction(stream_surface_scales.get(stream_id, common_surface_flow_scale))
+            stream_id: exact_fraction(stream_surface_scales.get(stream_id, common_surface_flow_scale))
             for stream_id in stream_flows
         }
         surface_scaled_total_flow = (
@@ -1837,10 +1837,10 @@ class PropagatorPropulsionBridge:
             if stream_flows
             else base_flow * common_surface_flow_scale
         )
-        surface_flow_scale = (_finite_rational(surface_scaled_total_flow / base_flow,
+        surface_flow_scale = (finite_rational(surface_scaled_total_flow / base_flow,
                                                "Performance mass-flow scale")
                               if base_flow > 0 else 1.0)
-        vacuum_thrust = _fraction(base_thrust) * _fraction(thrust_scale) * _fraction(surface_force_scale)
+        vacuum_thrust = exact_fraction(base_thrust) * exact_fraction(thrust_scale) * exact_fraction(surface_force_scale)
         pressure_loss: Fraction = Fraction(0)
         if self.nozzle_exit_area_m2 is not None:
             if ambient_pressure_pa is None:
@@ -1848,15 +1848,15 @@ class PropagatorPropulsionBridge:
                     "This bridge has a nozzle exit area; ambient pressure is required "
                     "while the burn is active."
                 )
-            pressure_loss = _fraction(ambient_pressure_pa) * _fraction(self.nozzle_exit_area_m2)
+            pressure_loss = exact_fraction(ambient_pressure_pa) * exact_fraction(self.nozzle_exit_area_m2)
         # Kept on the linear branch even when negative: a consumer stops the burn
         # at the net_thrust_margin_n root instead of seeing a clamp inside a step.
         exact_thrust = vacuum_thrust - pressure_loss
         # ``exact_thrust`` stays a Fraction on both branches (a float zero would turn
         # it into a float and round the force and acceleration projections twice).
-        thrust = _finite_rational(_fraction(exact_thrust), "Axial thrust")
-        pressure_loss_n = _finite_rational(_fraction(pressure_loss), "Pressure thrust loss")
-        total_flow = _finite_rational(surface_scaled_total_flow * flow_driver, "Total mass flow")
+        thrust = finite_rational(exact_fraction(exact_thrust), "Axial thrust")
+        pressure_loss_n = finite_rational(exact_fraction(pressure_loss), "Pressure thrust loss")
+        total_flow = finite_rational(surface_scaled_total_flow * flow_driver, "Total mass flow")
         force = geometry.project(exact_thrust, label="Force")
         acceleration = geometry.project(exact_thrust, vehicle_mass_kg, label="Acceleration")
 
@@ -1884,18 +1884,18 @@ class PropagatorPropulsionBridge:
 
         zero = (0.0, 0.0, 0.0)
         thrust_scale_partial = geometry.project(
-            _fraction(base_thrust) * _fraction(surface_force_scale), vehicle_mass_kg,
+            exact_fraction(base_thrust) * exact_fraction(surface_force_scale), vehicle_mass_kg,
             label="Thrust scale acceleration partial")
         time_partial = geometry.project(
-            -_fraction(thrust_scale) * _fraction(surface_force_scale) * _fraction(thrust_slope),
+            -exact_fraction(thrust_scale) * exact_fraction(surface_force_scale) * exact_fraction(thrust_slope),
             vehicle_mass_kg, label="Ignition time acceleration partial")
         mass_partials = (
             ("thrust_scale", 0.0),
-            ("mass_flow_scale", _finite_rational(-surface_scaled_total_flow,
+            ("mass_flow_scale", finite_rational(-surface_scaled_total_flow,
                                                 "Total mass-flow scale partial")),
             (
                 "ignition_time_bias_s",
-                _finite_rational(flow_driver * surface_scaled_flow_slope,
+                finite_rational(flow_driver * surface_scaled_flow_slope,
                                  "Total ignition-time flow partial"),
             ),
         )
@@ -1912,7 +1912,7 @@ class PropagatorPropulsionBridge:
                         values[binding_by_stream[stream_id]] += (
                             flow_driver * stream_scale_by_id[stream_id] * slope
                         )
-            return tuple((name, _finite_rational(value, f"Tank {parameter_name} partial: {name}"))
+            return tuple((name, finite_rational(value, f"Tank {parameter_name} partial: {name}"))
                          for name, value in sorted(values.items()))
 
         force_condition_gradients = (
@@ -1940,16 +1940,16 @@ class PropagatorPropulsionBridge:
         condition_names = tuple(force_condition_gradients)
         total_flow_condition_derivatives = {
             name: (
-                sum((flow * _fraction(common_flow_condition_gradients[name]
+                sum((flow * exact_fraction(common_flow_condition_gradients[name]
                      if surface_evaluation is not None else stream_flow_condition_gradients[stream_id][name])
                      for stream_id, flow in stream_flows.items()), Fraction(0))
-                if stream_flows else base_flow * _fraction(common_flow_condition_gradients[name])
+                if stream_flows else base_flow * exact_fraction(common_flow_condition_gradients[name])
             )
             for name in condition_names
         }
         stream_flow_condition_derivative = {
             (stream_id, name): (
-                _fraction(common_flow_condition_gradients[name]
+                exact_fraction(common_flow_condition_gradients[name]
                           if surface_evaluation is not None
                           else stream_flow_condition_gradients[stream_id][name])
             )
@@ -1959,13 +1959,13 @@ class PropagatorPropulsionBridge:
         acceleration_condition_partials = tuple(
             (
                 name,
-                geometry.project(_fraction(base_thrust) * _fraction(thrust_scale) * _fraction(gradient),
+                geometry.project(exact_fraction(base_thrust) * exact_fraction(thrust_scale) * exact_fraction(gradient),
                                  vehicle_mass_kg, label=f"Condition acceleration partial: {name}"),
             )
             for name, gradient in force_condition_gradients.items()
         )
         mass_condition_partials = tuple(
-            (name, _finite_rational(-flow_driver * total_flow_condition_derivatives[name],
+            (name, finite_rational(-flow_driver * total_flow_condition_derivatives[name],
                                    f"Total mass-flow condition partial: {name}"))
             for name in condition_names
         )
@@ -1979,7 +1979,7 @@ class PropagatorPropulsionBridge:
                         * flow_driver
                         * stream_flow_condition_derivative[(stream_id, condition_name)]
                     )
-            return tuple((name, _finite_rational(value, f"Tank condition partial: {name}"))
+            return tuple((name, finite_rational(value, f"Tank condition partial: {name}"))
                          for name, value in sorted(values.items()))
 
         return PropulsionDynamicsEvaluation(
@@ -1992,13 +1992,13 @@ class PropagatorPropulsionBridge:
             acceleration_m_s2=acceleration,
             mass_derivative_kg_s=-total_flow,
             additional_state_derivatives=tuple(
-                (name, _finite_rational(value, f"Tank mass drain: {name}"))
+                (name, finite_rational(value, f"Tank mass drain: {name}"))
                 for name, value in sorted(state_drains.items())),
             parameters=tuple(parameter_values.items()),
             inhibited_by=(),
             partials=PropulsionPartials(
                 acceleration_wrt_mass=geometry.project(
-                    -exact_thrust, _fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
+                    -exact_thrust, exact_fraction(vehicle_mass_kg)**2, label="Mass acceleration partial"),
                 acceleration_wrt_parameters=(
                     ("thrust_scale", thrust_scale_partial),
                     ("mass_flow_scale", zero),

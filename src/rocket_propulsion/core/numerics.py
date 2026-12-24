@@ -12,7 +12,7 @@ from itertools import islice
 from math import fsum, isfinite, log, log1p
 
 from .errors import ConvergenceError, DomainError, InputError
-from .validation import _ordered_items, coerce_fields, integer, real, text
+from .validation import coerce_fields, integer, ordered_items, real, text
 
 EVIDENCE_KIND = 'finite_binary_callback_bisection_trace_v1'
 
@@ -152,7 +152,7 @@ class RootResult:
             raise DomainError('Unsupported root evidence or coordinate-bound claim.',field='evidence_kind')
         controls=_controls(self.target,self.initial_lower_bound,self.initial_upper_bound,self.tolerance,self.max_iterations)
         rows=_owned_trace(self.evaluations,self.max_iterations)
-        ratio=tuple(text(x,'residual_ratio') for x in _ordered_items(self.residual_ratio,'residual_ratio',size=2))
+        ratio=tuple(text(x,'residual_ratio') for x in ordered_items(self.residual_ratio,'residual_ratio',size=2))
         index=0
         def evaluate(x):
             nonlocal index

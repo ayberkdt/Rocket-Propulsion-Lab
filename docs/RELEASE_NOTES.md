@@ -66,6 +66,12 @@ million random states gave the same bits. The cooling march starts each density 
 time; its results move by less than 1e-14 of the density. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
 of eleven calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
 
+**One numerical kernel.** Seven separate eliminations are one, in `core.linalg`, with an estimate of the condition number; the answers of all routes kept
+their bits. The derivatives of an equilibrium composition now state how well their system was conditioned (`system_condition`). Exact arithmetic and Bessel
+functions moved into `core`, no package imports a private name of another one any more, and the packages stand in one order with a single
+named exception. Two modules were hidden by functions of the same name and are called `design.propellant_masses` and
+`thermochemistry.composition_derivatives` now. The burn command line lives in `api.burn_cli`. [ARCHITECTURE.md](ARCHITECTURE.md)
+
 **Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
 answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
 

@@ -34,9 +34,9 @@ from typing import TypedDict
 from rocket_propulsion.core.constants import NASA_GLENN_2002_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.core.validation import (
-    _ordered_items,
     coerce_fields,
     numeric_range_guard,
+    ordered_items,
     real,
 )
 
@@ -209,7 +209,7 @@ class NasaPolynomialInterval:
             raise DomainError("NASA polynomial minimum temperature must be positive.")
         if self.maximum_temperature_k <= self.minimum_temperature_k:
             raise DomainError("NASA polynomial temperature interval must be increasing.")
-        values = _ordered_items(self.coefficients, 'coefficients', size=9)
+        values = ordered_items(self.coefficients, 'coefficients', size=9)
         object.__setattr__(self, 'coefficients', tuple(real(value, 'coefficients') for value in values))
 
     def _temperature(self, value: float) -> float:
@@ -466,7 +466,7 @@ def interval_from_record(record: NasaIntervalRecord) -> NasaPolynomialInterval:
     try:
         minimum = record["minimum_temperature_k"]
         maximum = record["maximum_temperature_k"]
-        values = _ordered_items(record['coefficients'], 'coefficients', size=9)
+        values = ordered_items(record['coefficients'], 'coefficients', size=9)
     except KeyError as exc:
         raise DomainError('A NASA interval record is missing a required field.', field='record') from exc
     a1, a2, a3, a4, a5, a6, a7, b1, b2 = values
@@ -479,7 +479,7 @@ def interval_from_record(record: NasaIntervalRecord) -> NasaPolynomialInterval:
 
 def _owned_intervals(value: object) -> tuple[NasaPolynomialInterval, ...]:
     """Own ordered, nonempty, contiguous intervals; never sort or close gaps."""
-    items = _ordered_items(value, 'intervals')
+    items = ordered_items(value, 'intervals')
     if not items or any(not isinstance(item, NasaPolynomialInterval) for item in items):
         raise DomainError('Expected nonempty NASA polynomial intervals.', field='intervals')
     for previous, following in pairwise(items):

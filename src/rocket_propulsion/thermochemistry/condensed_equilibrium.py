@@ -43,6 +43,7 @@ from math import exp, fsum, isfinite, log, sqrt
 from pathlib import Path
 from typing import TypedDict
 
+from rocket_propulsion.core import linalg
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -591,31 +592,11 @@ class _Singular(Exception):
 
 
 def _gauss(matrix: list[list[float]], vector: list[float]) -> list[float]:
-    """Solve a small dense system by Gaussian elimination with partial pivoting."""
-    size = len(vector)
-    rows = [row[:] + [value] for row, value in zip(matrix, vector, strict=True)]
-    scale = max((abs(value) for row in matrix for value in row), default=0.0)
-    if scale == 0.0:
+    """Solution of a small dense system, or :class:`_Singular`."""
+    factors = linalg.factor(matrix, singular=1.0e-13)
+    if factors is None:
         raise _Singular
-    for column in range(size):
-        pivot = max(range(column, size), key=lambda index: abs(rows[index][column]))
-        if abs(rows[pivot][column]) <= 1.0e-13 * scale:
-            raise _Singular
-        rows[column], rows[pivot] = rows[pivot], rows[column]
-        head = rows[column]
-        inverse = 1.0 / head[column]
-        for index in range(column + 1, size):
-            factor = rows[index][column] * inverse
-            if factor != 0.0:
-                row = rows[index]
-                for entry in range(column, size + 1):
-                    row[entry] -= factor * head[entry]
-    solution = [0.0] * size
-    for index in range(size - 1, -1, -1):
-        row = rows[index]
-        total = row[size] - fsum(row[entry] * solution[entry] for entry in range(index + 1, size))
-        solution[index] = total / row[index]
-    return solution
+    return factors.solve(vector)
 
 
 def _regularized(matrix: list[list[float]], vector: list[float], target: list[float]) -> list[float]:

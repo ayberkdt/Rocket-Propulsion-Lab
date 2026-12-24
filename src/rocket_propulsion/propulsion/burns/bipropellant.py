@@ -28,6 +28,7 @@ from fractions import Fraction
 from math import inf, isfinite
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import (
     coerce_fields,
     name_value_pairs,
@@ -50,7 +51,6 @@ from .feed_system import (
     RegulatedFeedState,
     RegulatedFeedSystem,
 )
-from .numeric_outputs import _finite_rational
 from .propagator import PropagatorPropulsionBridge, PropulsionDynamicsEvaluation
 from .serialization import canonical_sha256
 
@@ -77,7 +77,7 @@ def _finite_quotient(numerator: float, denominator: float, label: str) -> float:
     bottom = real(denominator, label + " denominator")
     if bottom <= 0.0:
         raise DomainError(f"{label} denominator must be positive.", field=label)
-    return _finite_rational(Fraction(top) / Fraction(bottom), label)
+    return finite_rational(Fraction(top) / Fraction(bottom), label)
 
 
 def _closure_error(residual: Fraction, tolerance: Fraction, label: str) -> float:
@@ -117,7 +117,7 @@ def _mixture_ratio_partial(oxidizer: float, fuel: float,
     if fu <= 0:
         raise DomainError("Mixture-ratio partial requires positive fuel flow.")
     exact = (dox * fu - ox * dfu) / (fu * fu)
-    return _finite_rational(exact, "Engine mixture-ratio partial")
+    return finite_rational(exact, "Engine mixture-ratio partial")
 
 
 def _finite_columns(value, size: int, label: str):
@@ -1005,7 +1005,7 @@ class BipropellantDynamicFeedCoupling:
             tolerance,
             "Bipropellant vehicle closure",
         )
-        stored_rate = _finite_rational(
+        stored_rate = finite_rational(
             oxidizer_storage + fuel_storage, "Bipropellant stored liquid mass rate"
         )
 

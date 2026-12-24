@@ -21,10 +21,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import coerce_fields, records, strings
 
-from .burns.numeric_outputs import _finite_rational
 from .cycle_numerics import _CYCLE_POLICY, component_power_outputs
 
 _PUMP_FIELDS = ('propellant_density_kg_m3','pump_efficiency','turbine_efficiency',
@@ -305,9 +305,9 @@ def _cycle_values(inputs):
         inputs.chamber_mass_flow_kg_s,inputs.inlet_pressure_pa,inputs.injector_pressure_drop_fraction))
     required = pressure*(1+fraction)
     margin = inlet-required
-    required_output = _finite_rational(required,'Required feed pressure')
+    required_output = finite_rational(required,'Required feed pressure')
     try:
-        margin_output = _finite_rational(margin,'Inlet pressure margin')
+        margin_output = finite_rational(margin,'Inlet pressure margin')
     except DomainError:
         margin_output = None
     values = {'cycle': inputs.cycle,'chamber_pressure_pa': inputs.chamber_pressure_pa,
@@ -344,7 +344,7 @@ def _cycle_values(inputs):
     if high_fraction and inputs.cycle == 'gas-generator':
         cycle_warnings.append(WarningMessage('high_gas_generator_flow_fraction',
             'Computed generator fraction triggers the heuristic 8% advisory; this is not an acceptance limit.'))
-    values.update(outputs,pump_pressure_rise_pa=_finite_rational(rise,'Pump pressure rise'),
+    values.update(outputs,pump_pressure_rise_pa=finite_rational(rise,'Pump pressure rise'),
         pressure_fed_supply_sufficient=None,energy_balance_scope=scope,warnings=tuple(cycle_warnings),
         assumptions=('single equivalent liquid density and common cold-side pressure rise',
             'constant efficiencies and calorically perfect turbine gas; total inlet temperature and total inlet/outlet pressure ratio',

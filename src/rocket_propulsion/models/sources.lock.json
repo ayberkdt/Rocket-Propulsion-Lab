@@ -47,13 +47,16 @@
   "compressible/thermally_perfect_nozzle.py",
   "core/constants.py",
   "core/errors.py",
+  "core/exact.py",
+  "core/linalg.py",
   "core/numerics.py",
+  "core/special.py",
   "core/validation.py",
   "design/_checks.py",
   "design/chamber_geometry.py",
   "design/feed_network.py",
   "design/injector_orifice.py",
-  "design/propellant_budget.py",
+  "design/propellant_masses.py",
   "design/tank_geometry.py",
   "design/thrust_chamber.py",
   "flow_benchmarks/cavity.py",
@@ -124,7 +127,6 @@
   "propulsion/burns/mass_closure.py",
   "propulsion/burns/models.py",
   "propulsion/burns/multivariate_calibration.py",
-  "propulsion/burns/numeric_outputs.py",
   "propulsion/burns/operating_point.py",
   "propulsion/burns/performance_surface.py",
   "propulsion/burns/power_documents.py",
@@ -182,13 +184,13 @@
   "thermochemistry/combustion.py",
   "thermochemistry/combustion_efficiency.py",
   "thermochemistry/combustion_instability.py",
+  "thermochemistry/composition_derivatives.py",
   "thermochemistry/condensed_equilibrium.py",
   "thermochemistry/data/nasa_cea_condensed.json",
   "thermochemistry/data/nasa_cea_thermo.json",
   "thermochemistry/data/nasa_cea_transport.json",
   "thermochemistry/data/nasa_glenn_2002.json",
   "thermochemistry/equilibrium.py",
-  "thermochemistry/equilibrium_derivatives.py",
   "thermochemistry/feed_coupled_instability.py",
   "thermochemistry/finite_area_combustor.py",
   "thermochemistry/finite_rate.py",
@@ -253,42 +255,42 @@
     45,
     46,
     47,
-    78,
-    79,
-    91,
-    92,
+    48,
+    49,
+    50,
+    82,
     94,
-    96,
+    95,
     97,
     99,
     100,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
+    102,
+    103,
+    122,
+    138,
+    151,
+    175,
     180,
-    183,
-    184,
-    185,
+    181,
+    182,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
     202,
     203,
-    213,
-    214,
-    215
+    204,
+    205,
+    215,
+    216,
+    217
    ],
-   "digest": "d1dca99b0b800fd80a409472d1a7de9f3f04d4f37c098df0655dd6ea8583baf9"
+   "digest": "61d1b67e72b2727e313c91902f678f117d3f442659747799a05a8897f5084317"
   },
   "acoustics-limit-cycle": {
    "revision": 1,
@@ -298,9 +300,9 @@
     7,
     19,
     45,
-    47
+    50
    ],
-   "digest": "4606686d2a33ffe5c968ed028ac985dca0410b3e4756e859085c934a493375f3"
+   "digest": "29fb44ded0d16a3929cac7c27675d92db2ea36c4fc9df164efbd4b6254242b55"
   },
   "acoustics-neutral-curve": {
    "revision": 4,
@@ -323,36 +325,36 @@
     45,
     46,
     47,
-    78,
-    91,
-    96,
-    97,
+    48,
+    49,
+    50,
+    94,
     99,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
+    100,
+    102,
+    122,
+    138,
+    151,
+    175,
     180,
-    183,
-    185,
+    181,
+    182,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
+    202,
     203,
-    213,
-    214,
-    215
+    205,
+    215,
+    216,
+    217
    ],
-   "digest": "692705125715bcc068ef33db891fb8e0e790149f986c41cd1188017c30db5d03"
+   "digest": "f00f1dfdb6c5cd98c667c3967331e5ebfd3b50ddebef0759d2454eaa36650dc1"
   },
   "acoustics-nozzle-admittance": {
    "revision": 1,
@@ -361,13 +363,12 @@
     1,
     8,
     19,
-    44,
     45,
-    47,
-    78,
-    180
+    49,
+    50,
+    182
    ],
-   "digest": "0e3042febc313c36a830b437aaa463273c4ca1e610609f640867184d7c2e09fb"
+   "digest": "86203f51deb307f42dd607b588052bab6ca9e932ddfbae2ad7844bbf4594caba"
   },
   "airfoil": {
    "revision": 1,
@@ -377,9 +378,10 @@
     16,
     18,
     20,
-    45
+    45,
+    47
    ],
-   "digest": "3dd1410d41c8f7e716224f59c32acd272d2ff3c7b15dc2282990be225c391d8a"
+   "digest": "0caeddd07097bba9b756d01f2333a8ba2eefd12737f0c103fd1f0bd15a012a49"
   },
   "burn-export-sidera": {
    "revision": 2,
@@ -388,24 +390,23 @@
     25,
     44,
     45,
-    47,
-    101,
-    102,
-    103,
-    108,
-    115,
-    117,
-    119,
-    121,
-    123,
-    129,
-    130,
-    133,
-    138,
-    150,
-    151
+    46,
+    50,
+    104,
+    105,
+    106,
+    111,
+    118,
+    120,
+    124,
+    131,
+    132,
+    135,
+    140,
+    152,
+    153
    ],
-   "digest": "fcc54603bdf56938ba9384411c085e99042d30939deb14e17855eacb573eec71"
+   "digest": "a2979dd4bc5ec5678e95563814b0990f0d3ab11daceec0d5e28893f95cf981dd"
   },
   "burn-report": {
    "revision": 1,
@@ -413,20 +414,19 @@
     25,
     44,
     45,
-    47,
-    115,
-    117,
-    119,
-    121,
-    123,
-    129,
-    130,
-    134,
-    138,
-    150,
-    151
+    46,
+    50,
+    118,
+    120,
+    124,
+    131,
+    132,
+    136,
+    140,
+    152,
+    153
    ],
-   "digest": "51b2776bb8532fb040d806f608b3757adb8b0103860badcb308385d0a3239218"
+   "digest": "0432ec9db5d29be6ca47de79c33e77e4d458a03a44e4d4739e207ae62bbd773c"
   },
   "burn-simulate": {
    "revision": 1,
@@ -434,19 +434,18 @@
     25,
     44,
     45,
-    47,
-    115,
-    117,
-    119,
-    121,
-    123,
-    129,
-    130,
-    138,
-    150,
-    151
+    46,
+    50,
+    118,
+    120,
+    124,
+    131,
+    132,
+    140,
+    152,
+    153
    ],
-   "digest": "decbd989496d0e4d18354a20ad0b7a8a958bb6adc77f6144c640239964c3269b"
+   "digest": "8befdb4c4fe814b8032f5736a05283ea34e6df06b74765270be7be97799ba1f9"
   },
   "case-comparison": {
    "revision": 1,
@@ -454,34 +453,33 @@
     0,
     25,
     45,
-    47,
-    156,
-    172
+    50,
+    158,
+    174
    ],
-   "digest": "6441550213e89ad1f922ce9b894ed0925056ca58194553aa71d48e5c09091682"
+   "digest": "921f0c244b7f111d3d1d0f20e8952d7836ec88ea19cd5c77b47fbee3140dccd1"
   },
   "channel-wall-section": {
    "revision": 1,
    "files": [
     45,
-    47,
-    77
+    50,
+    80
    ],
-   "digest": "5f38a64a2796991e35d9e7d261a79cbec350d45a8ac2b25f7fe9ff59eb173888"
+   "digest": "b347515b9fefc7bb74f3ba7755682847333e354862c1fe147b787f631d9309be"
   },
   "characteristic-field": {
    "revision": 1,
    "files": [
     45,
-    47,
-    70,
-    71,
-    72,
+    46,
+    50,
     73,
-    123,
-    128
+    74,
+    75,
+    76
    ],
-   "digest": "9623840592bc002d6465d868824cc8416c16f7df1157f88c4bf6b353a1f04121"
+   "digest": "bc5249a290eb709b000660881d4af49e4cccf7018dc9520150d874f14c009f60"
   },
   "chemistry-capabilities": {
    "revision": 1,
@@ -489,24 +487,25 @@
     25,
     44,
     45,
-    46,
     47,
-    173,
-    174,
+    48,
+    50,
     175,
     176,
-    183,
-    185,
+    177,
+    178,
     186,
-    190,
-    191,
-    194,
-    195,
+    188,
+    189,
+    192,
+    193,
     196,
-    200,
-    201
+    197,
+    198,
+    202,
+    203
    ],
-   "digest": "5bc513146a32e7fd8dfee961b5ed122a6b073a251591d574d8d935e4bbeca82e"
+   "digest": "3e845c56ea9aab488bf471e77c09bf9fc1bdaff7569391b3937793871035f8ed"
   },
   "combustion": {
    "revision": 1,
@@ -514,31 +513,32 @@
     25,
     44,
     45,
-    46,
     47,
-    173,
-    174,
+    48,
+    50,
     175,
-    178,
-    183,
-    185,
+    176,
+    177,
+    180,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    201
+    197,
+    198,
+    203
    ],
-   "digest": "403b61b487b3a9eff421045d8c07d225df181d6898c56e5c70cc48d6881e41b8"
+   "digest": "66430cdabf6bea31b046e56e9a8e9a72fbe572184f0bb95ab0988ee88c795273"
   },
   "combustion-finite-rate": {
    "revision": 1,
    "files": [
     25,
     45,
-    190
+    192
    ],
-   "digest": "2269d5d8e337eb0583f0383f824f9e57f6544ed3bb5b3ce79743dc8374d99701"
+   "digest": "d1a9f5a2356c0427a36208a057cd1d08dadee96b362fa8986797317684fe9ad8"
   },
   "combustion-losses": {
    "revision": 2,
@@ -553,31 +553,31 @@
     45,
     46,
     47,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
+    48,
+    50,
+    122,
+    138,
+    151,
+    175,
+    180,
+    181,
     183,
-    185,
     186,
-    187,
+    188,
     189,
     191,
-    192,
     193,
     194,
     195,
     196,
     197,
+    198,
     199,
-    200,
-    201
+    201,
+    202,
+    203
    ],
-   "digest": "ac6b0ea6843de31fdbb5edaec4f7ee863763482db83be984872ecdc8eae42d45"
+   "digest": "caef46cdc94ee056bd8605a51866648d5ab50982cd28915b46c9aebbd8531025"
   },
   "combustion-products": {
    "revision": 1,
@@ -592,26 +592,26 @@
     45,
     46,
     47,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
-    183,
-    185,
+    48,
+    50,
+    122,
+    138,
+    151,
+    175,
+    180,
+    181,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
-    201
+    197,
+    198,
+    201,
+    202,
+    203
    ],
-   "digest": "e2388409919b35c07a0884305c9abf6b597a3e351c40ad2a79b78087259dcff3"
+   "digest": "13ecf6b65de6fab19a866478127fc2545aed9404bf2565f813113a41d6a5bc2d"
   },
   "combustion-stability": {
    "revision": 1,
@@ -626,52 +626,53 @@
     45,
     46,
     47,
-    78,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
+    48,
+    49,
+    50,
+    122,
+    138,
+    151,
+    175,
     180,
-    183,
-    185,
+    181,
+    182,
     186,
     188,
-    191,
-    194,
-    195,
+    189,
+    190,
+    193,
     196,
+    197,
     198,
-    199,
     200,
-    201
+    201,
+    202,
+    203
    ],
-   "digest": "28c5b313ff77b58940289bd0f9f93cc9a316af6b2bb956643b3dc72312f7e267"
+   "digest": "877036c627f53e10664cdd23ccfc25e0d1f6ef6aa88d6688d8359343ca7b5262"
   },
   "condensed-equilibrium": {
    "revision": 1,
    "files": [
     44,
     45,
-    46,
     47,
-    173,
-    181,
-    182,
-    183,
+    48,
+    50,
+    175,
+    184,
     185,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    200,
-    201
+    197,
+    198,
+    202,
+    203
    ],
-   "digest": "a7bd2ba1d7056002de62eeccd576fe081a7507a5954ae44fa2e05850d616d0af"
+   "digest": "8d4b7e21ce4b06b60da1008c95dbb7efc90c8fef6203a789f916a1590cf5bac6"
   },
   "design-chamber-geometry": {
    "revision": 1,
@@ -679,11 +680,11 @@
     0,
     23,
     45,
-    47,
-    48,
-    49
+    50,
+    51,
+    52
    ],
-   "digest": "c6c09f3d3201b989025b1a03444bfe85b7c67f61fd543949ae4f480071889841"
+   "digest": "b14e93a0246b85b90ca74608d3f64de26a4affd5b37237c2f227e167a063c566"
   },
   "design-feed-network": {
    "revision": 1,
@@ -692,26 +693,27 @@
     23,
     44,
     45,
-    46,
     47,
     48,
     50,
-    79,
-    173,
-    183,
-    184,
-    185,
+    51,
+    53,
+    82,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214
+    197,
+    198,
+    203,
+    204,
+    215,
+    216
    ],
-   "digest": "43a3d6a36eabe2bfd6197bd795eae054ec31b77081a3bd4db7c38b6f4f49f3e6"
+   "digest": "3fb8f0e214c05814cc647fa6ac2fab9c659b3efcb473116d7fb0cf4d8f2f2862"
   },
   "design-injector-orifice": {
    "revision": 1,
@@ -719,11 +721,11 @@
     0,
     23,
     45,
-    47,
-    48,
-    51
+    50,
+    51,
+    54
    ],
-   "digest": "1bcc13ea45417a8003167d38274c36672978d09e16da4b5d206b236f6d5a9501"
+   "digest": "82e4b7e600cddf7043165e902fcf276f1dac07ff6d66c80b79c5409ea8babfa5"
   },
   "design-propellant-budget": {
    "revision": 1,
@@ -731,11 +733,11 @@
     0,
     23,
     45,
-    47,
-    48,
-    52
+    50,
+    51,
+    55
    ],
-   "digest": "2a393ef83085dbbccfb1bd09930b06dfc48832a74ca4a2621674d3f25f16d0b2"
+   "digest": "787e5827d8af21e86671eeda5ad1b087d81cb255792f7e6737a7839644a3dd57"
   },
   "design-tank-geometry": {
    "revision": 1,
@@ -743,12 +745,12 @@
     0,
     23,
     45,
-    46,
-    47,
     48,
-    53
+    50,
+    51,
+    56
    ],
-   "digest": "ab6577692833ec027227900d66a72049bddd3a9de3a82a7153540824b5170dbb"
+   "digest": "306608053d99a0ddc07eeddd3d825dd7d4c047e0466a155bc09e4db31230af83"
   },
   "design-thrust-chamber": {
    "revision": 1,
@@ -762,31 +764,32 @@
     41,
     44,
     45,
-    46,
     47,
     48,
-    49,
-    54,
-    91,
-    96,
-    97,
-    173,
-    178,
-    183,
-    185,
+    50,
+    51,
+    52,
+    57,
+    94,
+    99,
+    100,
+    175,
+    180,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
-    213,
-    214,
-    215
+    202,
+    203,
+    215,
+    216,
+    217
    ],
-   "digest": "07888995123981429689f8e81c9ae26b46623fdd1aff11f53f21d5434ba65170"
+   "digest": "49ef0d36e6372d7cc422dc3364b332205dfef1212deda5cf63ee7db5fe50396f"
   },
   "duct-flow": {
    "revision": 1,
@@ -795,24 +798,22 @@
     29,
     31,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "b208a43d15cf5713e58500a886a1ea78c518109639adb3f322aa1c388872082a"
+   "digest": "d852f1905157c3e85027ecf52e99b56e18e85427c84315d9e580d839c782497a"
   },
   "engine-cycle": {
    "revision": 2,
    "files": [
     25,
     45,
-    47,
-    119,
-    123,
-    147,
-    148,
-    151
+    46,
+    50,
+    149,
+    150
    ],
-   "digest": "c3ef6864d03a5459b9c89df80719775cf90c501e8b0c85a02548e2e02d110527"
+   "digest": "9c44b93fa8e9843e51324b7bbb1d2cd07d0b54682c2a3e7a65849a712377aa6d"
   },
   "engine-operating-point": {
    "revision": 1,
@@ -820,20 +821,19 @@
     25,
     44,
     45,
-    47,
-    115,
-    117,
-    119,
-    121,
-    123,
+    46,
+    50,
+    118,
+    120,
     124,
-    129,
-    130,
-    138,
-    150,
-    151
+    126,
+    131,
+    132,
+    140,
+    152,
+    153
    ],
-   "digest": "98e192be519111db3eed27944c6bcb10687ba2ab99f04ecf47cab62933afefc8"
+   "digest": "a79e6c926021a706fb846738fe674dc4d86bca70638e0df6b6e48acde0963f8e"
   },
   "entry": {
    "revision": 1,
@@ -850,10 +850,10 @@
     41,
     44,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "c65a06f7840ac0cc84d7b589d4cbcad59ddb4e20b92fdcee470ed674d203de2a"
+   "digest": "02d26cdaf04bcc401198989b0e35d84e05dc4c4ecff597abbe6cf7e282973cbc"
   },
   "equilibrium": {
    "revision": 2,
@@ -861,53 +861,55 @@
     25,
     44,
     45,
-    46,
     47,
-    173,
-    174,
+    48,
+    50,
     175,
-    183,
-    185,
+    176,
+    177,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    201
+    197,
+    198,
+    203
    ],
-   "digest": "db1148aaf97a5cccacf13f13d93ac317b9ae03d7865079f519a0c5609e8257c5"
+   "digest": "129b009667cdcf2ce6b3c5e424d7966d487ef018eaeb166d0d4bd53b6f6341bd"
   },
   "equilibrium-transport": {
    "revision": 1,
    "files": [
     44,
     45,
-    46,
     47,
-    173,
+    48,
+    50,
+    175,
     183,
-    184,
-    185,
     186,
     187,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    201,
-    202
+    197,
+    198,
+    203,
+    204
    ],
-   "digest": "dc3c0797a82f33cd8f9dece08cae08b3d103afbbc68af3ed7f2442529e51b497"
+   "digest": "e255a5f8ec5cebbe7d1a0e8a6ca8b4053a42a69248158ca14684aaef3f671ddf"
   },
   "feed-coupled-stability": {
    "revision": 1,
    "files": [
     45,
-    47,
-    188,
-    198
+    50,
+    190,
+    200
    ],
-   "digest": "76e101ee02bda7c09fb25d07b9bd448cd2f7ad4ab9696649dec37859eb8cf3f9"
+   "digest": "3f88325594c920056b50622db81f2f7c1e980f7afcd6ea2728c6c76ccf28c256"
   },
   "flame-transfer-function": {
    "revision": 1,
@@ -915,9 +917,9 @@
     1,
     9,
     45,
-    47
+    50
    ],
-   "digest": "f2038873d1256726cdb0aedc3a24eb387f2f951ebe549f1188dc6b89d900d4ce"
+   "digest": "3b34599fd4fea98ed43284ad82bc56f3573708e98005b48b57bd8c9518b71eef"
   },
   "flat-plate": {
    "revision": 1,
@@ -935,34 +937,35 @@
     41,
     44,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "f5f3483195f4e135f8395b616bde048e4fde4cc221137b17e2fd51d750cb25c6"
+   "digest": "5938a99cc5b9be47bc65d054f60b2e92e96e5e8e1c3806687add0cbb77fec036"
   },
   "flow-boiling-burnout": {
    "revision": 1,
    "files": [
     44,
     45,
-    46,
     47,
-    79,
-    173,
-    183,
-    184,
-    185,
+    48,
+    50,
+    82,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214
+    197,
+    198,
+    203,
+    204,
+    215,
+    216
    ],
-   "digest": "ec8ba25da8b884eea92ff0ab290c099f07eb7b5988c206409f1f38fd30ec7cf4"
+   "digest": "679cd4252aabe9504d2ebd64eb2c059029f542dc8249849aa4b4b85daa920b83"
   },
   "frozen-gas-process": {
    "revision": 1,
@@ -970,18 +973,18 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201,
-    206
+    197,
+    198,
+    203,
+    208
    ],
-   "digest": "5700ad0e4661c946ee9078630411be669090ad48ce6b37e30d6aa8b89537c40a"
+   "digest": "19e8dd5fb0020f67ca031bc9f0098254d708c17fcbacf40a093de07765228615"
   },
   "frozen-gas-state": {
    "revision": 1,
@@ -989,18 +992,18 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201,
-    206
+    197,
+    198,
+    203,
+    208
    ],
-   "digest": "5700ad0e4661c946ee9078630411be669090ad48ce6b37e30d6aa8b89537c40a"
+   "digest": "19e8dd5fb0020f67ca031bc9f0098254d708c17fcbacf40a093de07765228615"
   },
   "gas-radiation": {
    "revision": 1,
@@ -1008,9 +1011,10 @@
     44,
     45,
     47,
-    86
+    50,
+    89
    ],
-   "digest": "b832c88d3b71fcf444b73dd132ff5110077fd92557f02638571e13bc9fa7844d"
+   "digest": "f41f426ec32e362753a456051a48caa63585b3defa9d27add040ab27495c23e1"
   },
   "heat-conduction": {
    "revision": 1,
@@ -1018,10 +1022,11 @@
     26,
     44,
     45,
-    47,
-    78
+    49,
+    50,
+    81
    ],
-   "digest": "f5cb84bf6c25f7f8d6b4eb9be249e333dbb78dc1fb8aed79430fe3697384b0b2"
+   "digest": "f470cff5da5c59373d1a6516ca5cff06afd70771b9963e5341ac21608b53c5e4"
   },
   "heat-convection": {
    "revision": 1,
@@ -1029,25 +1034,26 @@
     26,
     44,
     45,
-    46,
     47,
-    79,
-    173,
-    183,
-    184,
-    185,
+    48,
+    50,
+    82,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214,
-    215
+    197,
+    198,
+    203,
+    204,
+    215,
+    216,
+    217
    ],
-   "digest": "7be4b875def42dabde1a25e27d058a9a1d918c52cb916c7bf491df6b5c5c91e9"
+   "digest": "173e30a68da63f44a87b61e1e940fd184dcf64ffb8a250250aabfc81fcc60a25"
   },
   "heat-radiation": {
    "revision": 1,
@@ -1056,9 +1062,10 @@
     44,
     45,
     47,
-    86
+    50,
+    89
    ],
-   "digest": "2d26f0b9c19df4f9262d32d4f94186b77edfccbcb2c4c35e1aed49394ebc4284"
+   "digest": "1f0858f68493456455d0255958365ba816c06a4f9eea05725ea46fab42133a57"
   },
   "ideal-gas": {
    "revision": 1,
@@ -1066,9 +1073,9 @@
     25,
     44,
     45,
-    208
+    210
    ],
-   "digest": "eaf2ce970b458042d5fb63197341ae3f049285a06674797c14ca1f4e238996bd"
+   "digest": "84c2442c366c8c346b814685d8f1c9dffd4d791f737f074dc40ec9a7b998cd0d"
   },
   "injection-flashing": {
    "revision": 1,
@@ -1077,14 +1084,14 @@
     24,
     44,
     45,
-    47,
-    91,
-    93,
-    97,
-    213,
-    214
+    50,
+    94,
+    96,
+    100,
+    215,
+    216
    ],
-   "digest": "9c3a24d94fe23f084b20c40b60ef0ec3018af4f356f69e6d14b0d26850a96dd0"
+   "digest": "3ca0b1ea717082a2ee4f86504f27c427a653d4e3659c9a89f4c8235b68e8bd87"
   },
   "injection-gas-post": {
    "revision": 1,
@@ -1095,24 +1102,24 @@
     24,
     44,
     45,
-    46,
-    47,
-    91,
+    48,
+    50,
     94,
-    96,
     97,
-    173,
-    183,
-    185,
-    194,
-    195,
+    99,
+    100,
+    175,
+    186,
+    188,
     196,
-    201,
-    213,
-    214,
-    215
+    197,
+    198,
+    203,
+    215,
+    216,
+    217
    ],
-   "digest": "58c1e106e2f814e4d4dee6702ce97806065277435077a450efee854fa5dd9c50"
+   "digest": "87edf62795725e59ee63292d7ff545dfcb36fc9ccbe753979bb8245e9a7010e1"
   },
   "injection-impinging": {
    "revision": 1,
@@ -1134,32 +1141,32 @@
     45,
     46,
     47,
-    78,
-    91,
-    95,
-    99,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
+    48,
+    49,
+    50,
+    94,
+    98,
+    102,
+    122,
+    138,
+    151,
+    175,
     180,
-    183,
-    185,
+    181,
+    182,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
-    203
+    202,
+    203,
+    205
    ],
-   "digest": "3bce2c1bde1fd22ef6e53e57b29e2bed9f135554f3cecf9d27a4bd581c9ab2d4"
+   "digest": "dee49d89b22e14d7a496fc3cfed93bf696f71d0bca4556e36c9b594eba9726bc"
   },
   "injection-passage": {
    "revision": 1,
@@ -1170,28 +1177,29 @@
     24,
     44,
     45,
-    46,
     47,
-    79,
-    91,
-    92,
-    97,
+    48,
+    50,
+    82,
+    94,
+    95,
     100,
-    173,
-    183,
-    184,
-    185,
+    103,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214
+    197,
+    198,
+    203,
+    204,
+    215,
+    216
    ],
-   "digest": "b9aa1f312fbef2233be0a63c6a36e1dfda8eb7749d789f70e55dcbe58ac57b57"
+   "digest": "b34dc0f325710aa585e94e3b8257fcd82628b250e6e5ab188d2158330fc927df"
   },
   "injection-plain-orifice": {
    "revision": 1,
@@ -1199,11 +1207,11 @@
     0,
     24,
     45,
-    47,
-    91,
-    98
+    50,
+    94,
+    101
    ],
-   "digest": "9be7d7dfd1b200886bd764a1655eee4951f067edcbab25c9ba0d4ddc7e559dba"
+   "digest": "c154733cef2d18fab40896a555f0bc0675a6b9e5f0d71dbbc283d9985375c951"
   },
   "injection-swirl": {
    "revision": 1,
@@ -1212,33 +1220,34 @@
     24,
     44,
     45,
-    46,
     47,
-    79,
-    91,
-    100,
-    173,
-    183,
-    184,
-    185,
+    48,
+    50,
+    82,
+    94,
+    103,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214
+    197,
+    198,
+    203,
+    204,
+    215,
+    216
    ],
-   "digest": "f44a4091d80a31f459a0d426ec2c511efdb989167dd8a625824aa0f9dc33b7b6"
+   "digest": "6b00a15e2e1ea09191b73a41bf42091b4da72fe715c025e2ef293e66e54a7350"
   },
   "integrations-sidera-capabilities": {
    "revision": 2,
    "files": [
     25
    ],
-   "digest": "6f93c5f0120593cff868d4803551dd57fb884c8209bdde0d9a438c31dd6ad5c1"
+   "digest": "b2837a307a585018843b6d49251d82a87b12336dfcfcaad88c94ca630e07053b"
   },
   "isentropic": {
    "revision": 1,
@@ -1249,9 +1258,9 @@
     34,
     41,
     45,
-    47
+    50
    ],
-   "digest": "eb8412491d0fca639688cc1e31d548d040aa66a49696992e0ce1b72e24d13cb5"
+   "digest": "35b507c08aa15cf82f5caa262304ca2c895a0e2ed8eeb62fba80e866f88dc7dd"
   },
   "isentropic-sweep": {
    "revision": 1,
@@ -1263,9 +1272,9 @@
     41,
     42,
     45,
-    47
+    50
    ],
-   "digest": "b147ed8a74fbf57863e48bb599ae08f71709615f176fcb1de29405389bb2930c"
+   "digest": "7695cb0ceb80733686bf4e7798b130ee415d3ec694c5a782a5ab6e8e4dd1e466"
   },
   "kit-water-replay": {
    "revision": 16,
@@ -1273,35 +1282,37 @@
     26,
     44,
     45,
-    46,
     47,
-    76,
-    78,
+    48,
+    49,
+    50,
     79,
-    80,
     81,
     82,
     83,
     84,
     85,
-    90,
-    173,
-    183,
-    184,
-    185,
+    86,
+    87,
+    88,
+    93,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    212,
-    213,
+    197,
+    198,
+    203,
+    204,
     214,
-    216
+    215,
+    216,
+    218
    ],
-   "digest": "21eaab0ac013a508f0221c7a69cb2d3efb2f828b0a80d81e7070b7cf6500f02d"
+   "digest": "920b2cadd4a353d8c1d65a3fc1b40d3622c802411d3eed898f097bec6c8a1393"
   },
   "kit-water-rig": {
    "revision": 2,
@@ -1309,29 +1320,30 @@
     26,
     44,
     45,
-    46,
     47,
-    76,
+    48,
+    50,
     79,
-    84,
-    90,
-    173,
-    183,
-    184,
-    185,
+    82,
+    87,
+    93,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    212,
-    213,
+    197,
+    198,
+    203,
+    204,
     214,
-    216
+    215,
+    216,
+    218
    ],
-   "digest": "929627315f9761793ace24720ea3b835a6d25c22483006102f42d369305d9559"
+   "digest": "524f1dbd0daf772c07024901fda48a3a0b9f783e1ad70c02157fa13859d7d352"
   },
   "kit-water-transient": {
    "revision": 8,
@@ -1339,34 +1351,36 @@
     26,
     44,
     45,
-    46,
     47,
-    76,
-    78,
+    48,
+    49,
+    50,
     79,
-    80,
     81,
     82,
+    83,
     84,
     85,
-    90,
-    173,
-    183,
-    184,
-    185,
+    87,
+    88,
+    93,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    212,
-    213,
+    197,
+    198,
+    203,
+    204,
     214,
-    216
+    215,
+    216,
+    218
    ],
-   "digest": "c64b8d3e1aaf002b95cef32770ed0122f44ee14f3e5f0977887ea2598ffad977"
+   "digest": "3edb3f7d19cfc1f27b3568caab1c5afa4e9463fd3d57fd574e59bcfb667dedf2"
   },
   "launch-vehicle-aero": {
    "revision": 1,
@@ -1386,58 +1400,57 @@
     41,
     44,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "9860c30c083544b7c95fb64fe06bc2c68eee2188c9f1cb11a557b1bc42f8fb57"
+   "digest": "8cb54fd44b05885b13981001866e1ceb6d2a8db42a538956a649cd4712637398"
   },
   "loss-budget": {
    "revision": 2,
    "files": [
     25,
     45,
-    47,
-    119,
-    123,
-    128,
-    136,
-    149
+    46,
+    50,
+    122,
+    138,
+    151
    ],
-   "digest": "03bbd72244bc623bd3f02e63421b8b42496e63abdeca45eb6dac477babf136e8"
+   "digest": "0c27630d8e88f4105fe02a5aef823664168aa1a4c2ba359359fd164c4b32a3f3"
   },
   "model-discrepancy": {
    "revision": 1,
    "files": [
     44,
     45,
-    47,
-    104,
-    106,
+    46,
+    50,
     107,
     109,
-    111,
+    110,
     112,
+    114,
     115,
-    117,
-    119,
-    121,
+    118,
+    120,
     122,
-    123,
-    128,
-    129,
+    124,
+    125,
     130,
-    135,
-    136,
+    131,
+    132,
     137,
     138,
+    139,
     140,
-    141,
+    142,
     143,
     145,
-    150,
-    151
+    147,
+    152,
+    153
    ],
-   "digest": "eb179b7b03f3a393803e329bd9c7f51b1d0327e8a6df5c6ddc82e4c9fd4ee7f0"
+   "digest": "9be44d07761298ca283ee1c2490961c4b29cd7bf905e38554c0f185c1955fb22"
   },
   "normal-shock": {
    "revision": 1,
@@ -1446,9 +1459,9 @@
     29,
     36,
     45,
-    47
+    50
    ],
-   "digest": "54cef091481b4c8d6b2e633df99013342e8303ec7a72179d1f6e9394f9061f2b"
+   "digest": "7efdfb0645e16e49313ab307f753d975b37f1101450f5d1bcec159c346d6500b"
   },
   "nozzle": {
    "revision": 1,
@@ -1461,9 +1474,9 @@
     41,
     44,
     45,
-    47
+    50
    ],
-   "digest": "6d26c793229b821b831a9df71c9ef0e6d3285a35068304ce00d75e563a1e37d3"
+   "digest": "57c8f64bf2a347ae61919e7561396548cdefebcb51f3c2b69dad378eb8d6e2da"
   },
   "nozzle-chemistry": {
    "revision": 1,
@@ -1479,23 +1492,24 @@
     41,
     44,
     45,
-    46,
     47,
-    173,
-    177,
-    178,
-    183,
-    185,
+    48,
+    50,
+    175,
+    179,
+    180,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
-    201
+    197,
+    198,
+    201,
+    202,
+    203
    ],
-   "digest": "d917a6b1344f5ccfb8fce195ebe769d1e100426c1af6943211d595840df04334"
+   "digest": "63fd033ae1501e951ee375cba15873c6ffb47119475d362deec3ea98769c85fd"
   },
   "nozzle-contour": {
    "revision": 4,
@@ -1506,19 +1520,18 @@
     34,
     41,
     45,
-    47,
-    64,
-    65,
-    66,
+    46,
+    50,
     67,
     68,
     69,
-    74,
-    75,
-    123,
-    128
+    70,
+    71,
+    72,
+    77,
+    78
    ],
-   "digest": "0d78f937c1117a4632c6478675b0772fabb2317291ba855cbbf7a7ef85c8b645"
+   "digest": "e4858ce2b64da6cbb9c4576e3d0c4ce456ba1aa6edc119777c9aadfff15458fc"
   },
   "nozzle-flow": {
    "revision": 1,
@@ -1527,17 +1540,17 @@
     43,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201
+    197,
+    198,
+    203
    ],
-   "digest": "dff764352bea3e8babaf06ddf8e5804adf3f2d3fab6088fd7df27c97b64c849c"
+   "digest": "7eee1f42870ff1703117ed1487de42c72ade84add0935e31c041004e2ae2784f"
   },
   "nozzle-off-design": {
    "revision": 1,
@@ -1553,10 +1566,10 @@
     41,
     44,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "cf510ca2b432e9ae1c69fe16d5a8bc60244923809d571c46874b36da5d919d90"
+   "digest": "b9ffa9f2b6d7a61b75dce5fd43e6b8edd8ad68816b70e056518e663d8df3d91c"
   },
   "nozzle-separation": {
    "revision": 1,
@@ -1571,10 +1584,10 @@
     41,
     44,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "8dc8e296cdf3edbff00a5ce21366faa8e7a152c923f14b32ddf248ca5c6016d4"
+   "digest": "282ffd81cd5e6e9c8326ffb1659fe7c5799cf7d0779b97a7be06267ed0b8505d"
   },
   "nozzle-thermal": {
    "revision": 2,
@@ -1585,24 +1598,20 @@
     34,
     41,
     45,
-    47,
-    66,
+    46,
+    50,
     69,
-    74,
-    75,
-    119,
-    123,
-    128,
-    147,
-    151,
-    204,
-    207,
+    72,
+    77,
+    78,
+    206,
     209,
-    217,
-    218,
-    219
+    211,
+    219,
+    220,
+    221
    ],
-   "digest": "1e1a78d07764209aec3c7ab87a5c699c2a25621ed78fa863d896b9e33033b033"
+   "digest": "40a232a51b9866555d731cd11c6ddf2ba483ff16dd393e01d47e4d748c3946c9"
   },
   "oblique-shock": {
    "revision": 1,
@@ -1612,10 +1621,10 @@
     36,
     38,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "6b7d3d97dfcb3523bef3151af10ba29b39adf0cc3d807aeed4f28395cfd9c4c9"
+   "digest": "b36fb94c67f0f68c3e4fd973da106250e7e0539bc491237823298cc06d757e21"
   },
   "of-sweep": {
    "revision": 2,
@@ -1628,23 +1637,24 @@
     41,
     44,
     45,
-    46,
     47,
-    173,
-    174,
+    48,
+    50,
     175,
-    178,
-    183,
-    185,
+    176,
+    177,
+    180,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    201
+    197,
+    198,
+    201,
+    203
    ],
-   "digest": "9cb27411cae56c434ac2c57132151f73aa823400b7c7e0f38d4a7941e25de161"
+   "digest": "70293cb5a90bee7a07bfe51893bf0a2c827bd102adf585c22a16684f90cb7f11"
   },
   "polytropic": {
    "revision": 1,
@@ -1652,47 +1662,46 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201,
-    210
+    197,
+    198,
+    203,
+    212
    ],
-   "digest": "2eacdfa7fe4fab43b0aaeccf6dbbd37a0d4984a0f023b269a7a058c772183670"
+   "digest": "0f3b545f8ec11cae3879e172af16e9ce3cedc2e357dae3a663fec11d380ee434"
   },
   "propagator-bridge": {
    "revision": 1,
    "files": [
     44,
     45,
-    47,
-    108,
-    112,
+    46,
+    50,
+    111,
     115,
-    116,
-    117,
+    118,
     119,
     120,
-    121,
     123,
-    125,
-    129,
-    130,
+    124,
+    127,
     131,
-    138,
-    139,
+    132,
+    133,
     140,
     141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "fc1553c832ea0d072af1ad353f5e47838941c2d3dc55cc23a05cb34a50d77aa6"
+   "digest": "551c06c9e33772c6d1b1fead1b19b3b3faee68cbab10721a8c659ede8b897474"
   },
   "propellant-vaporization": {
    "revision": 1,
@@ -1707,38 +1716,38 @@
     45,
     46,
     47,
-    119,
-    123,
-    128,
-    136,
-    149,
-    173,
-    178,
-    179,
-    183,
-    185,
+    48,
+    50,
+    122,
+    138,
+    151,
+    175,
+    180,
+    181,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
+    202,
     203,
-    213,
-    214
+    205,
+    215,
+    216
    ],
-   "digest": "48f25bc61cb9e7ea7d2d2b9a929a697a8528454cfb3bea863d58d687e35f8719"
+   "digest": "c626e50513c869cba869209edbaa8992bb4d35047aadfe86ea7daf88af73862e"
   },
   "propellants": {
    "revision": 1,
    "files": [
     25,
     45,
-    152
+    154
    ],
-   "digest": "30b3a20f877f05c7ee4441c4c4fbc3f1333f72223c57a692752fad1d234826eb"
+   "digest": "4a26530de340a62550c4bf7a1df248397657125f799d1c4796c7d066295fd7b6"
   },
   "real-fluid": {
    "revision": 1,
@@ -1746,12 +1755,12 @@
     20,
     44,
     45,
-    47,
-    211,
+    50,
     213,
-    214
+    215,
+    216
    ],
-   "digest": "3bccf2fccaec64b0cc73449ce30e04517184204ae35794dd623582d975339bdf"
+   "digest": "3815dcb0bf5ccc8f13983d41bdd13e87f5036a9b15199e3b35f365fc52698dca"
   },
   "regen-chamber": {
    "revision": 1,
@@ -1766,40 +1775,38 @@
     45,
     46,
     47,
-    66,
-    74,
+    48,
+    49,
+    50,
+    69,
     77,
-    78,
-    79,
-    86,
-    87,
-    119,
-    123,
-    128,
-    147,
-    151,
-    173,
-    178,
-    183,
-    184,
-    185,
+    80,
+    81,
+    82,
+    89,
+    90,
+    175,
+    180,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
+    197,
+    198,
     201,
     202,
+    203,
     204,
-    207,
+    206,
     209,
-    213,
-    214,
-    215
+    211,
+    215,
+    216,
+    217
    ],
-   "digest": "47a915a6627bf3c3211ae5294d8c8dd7dc5506b66547e098cec31858d7f9022a"
+   "digest": "dd9bb46387cb800a8f243449d8f1a75c715bdf51db1a34d7d10e857fa5bcdc55"
   },
   "rocket-equation": {
    "revision": 2,
@@ -1807,13 +1814,12 @@
     25,
     44,
     45,
-    47,
-    119,
-    123,
-    150,
-    151
+    46,
+    50,
+    152,
+    153
    ],
-   "digest": "44e8f34b299a0e9e8f7ee18c8c6c5727d1b6f533e59953d9ba9a35a209c6fae8"
+   "digest": "3566b018fd32698e8ae21164b8bf5ce76f7c77d61234a4c0dc230c95316b99a0"
   },
   "rocket-performance": {
    "revision": 1,
@@ -1826,23 +1832,24 @@
     41,
     44,
     45,
-    46,
     47,
-    173,
-    176,
+    48,
+    50,
+    175,
     178,
-    183,
-    185,
+    180,
     186,
-    191,
-    194,
-    195,
+    188,
+    189,
+    193,
     196,
-    199,
-    200,
-    201
+    197,
+    198,
+    201,
+    202,
+    203
    ],
-   "digest": "1c5a873de18b8b2f98d363b05bcdafaf8d09dbcba022d969d85a8e92c7a1ee1f"
+   "digest": "d7fad51a087ba1438641b4e95dcaf997c98fed0ea9077fbad714b15cedb64186"
   },
   "sass-mission": {
    "revision": 1,
@@ -1850,19 +1857,16 @@
     27,
     44,
     45,
-    47,
-    115,
-    117,
-    119,
-    121,
-    123,
-    129,
-    130,
-    138,
-    150,
-    151,
-    160,
-    161,
+    46,
+    50,
+    118,
+    120,
+    124,
+    131,
+    132,
+    140,
+    152,
+    153,
     162,
     163,
     164,
@@ -1872,9 +1876,11 @@
     168,
     169,
     170,
-    171
+    171,
+    172,
+    173
    ],
-   "digest": "029d784c5bb71602178e42c1da176c85b4a5371f9401f221601a032bcf908506"
+   "digest": "fd0a679078e626567d584efed3ff9157df2956752e648e9b2f8915a2c4b344ba"
   },
   "species": {
    "revision": 1,
@@ -1882,15 +1888,15 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    196,
-    201
+    48,
+    50,
+    175,
+    186,
+    188,
+    198,
+    203
    ],
-   "digest": "1fa24d90e68c7a62a5c1d652c316146004191746b2eb3a4d4bbc3fa947ef47e1"
+   "digest": "7f7673ba15cf090860f76ff3982ded70ad37e6a98eca1280c1940ca9f3a4177c"
   },
   "staging": {
    "revision": 2,
@@ -1898,14 +1904,13 @@
     25,
     44,
     45,
-    47,
-    119,
-    123,
-    151,
+    46,
+    50,
     153,
-    154
+    155,
+    156
    ],
-   "digest": "10e04cc0685588577db6256f657caa94b59712de2abb82b193e48551b8b3bf9a"
+   "digest": "ca0bf399bc1419f989e0b3f167c748abc9ea153b34b3b3faeed303c26acf8292"
   },
   "stagnation": {
    "revision": 1,
@@ -1913,19 +1918,19 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201,
-    205,
-    206
+    197,
+    198,
+    203,
+    207,
+    208
    ],
-   "digest": "ca4e1a352fdd721b2d2b475235a56993a94258f3b0e434e60dd0cebec3d748f1"
+   "digest": "571787e7c4641fb79238b049d08b078a26092f7f7037c171ef16ca917a61028d"
   },
   "supersonic-body": {
    "revision": 1,
@@ -1943,10 +1948,10 @@
     40,
     41,
     45,
-    46,
-    47
+    48,
+    50
    ],
-   "digest": "ddb0295ad88556dfca14b0b46c5be62fbe6dacf84265390a2208c57c4973b465"
+   "digest": "b34d939a87996d2f02543b984983353b078889fb33104c2164bb562d48a401d0"
   },
   "thermal-properties": {
    "revision": 1,
@@ -1954,17 +1959,17 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201
+    197,
+    198,
+    203
    ],
-   "digest": "bb57223d7d2c92d99356fee62e89ad11d7d0503b679fa760a61a4c1f60286a94"
+   "digest": "71afcdcdd8f57d05a2b0affcd8e2a4cad84435ea236120a21797c37d514e4186"
   },
   "thermo-process": {
    "revision": 1,
@@ -1972,19 +1977,19 @@
     25,
     44,
     45,
-    46,
-    47,
-    173,
-    183,
-    185,
-    194,
-    195,
+    48,
+    50,
+    175,
+    186,
+    188,
     196,
-    201,
-    205,
-    206
+    197,
+    198,
+    203,
+    207,
+    208
    ],
-   "digest": "ca4e1a352fdd721b2d2b475235a56993a94258f3b0e434e60dd0cebec3d748f1"
+   "digest": "571787e7c4641fb79238b049d08b078a26092f7f7037c171ef16ca917a61028d"
   },
   "thrust": {
    "revision": 2,
@@ -1992,13 +1997,12 @@
     25,
     44,
     45,
-    47,
-    119,
-    123,
-    150,
-    151
+    46,
+    50,
+    152,
+    153
    ],
-   "digest": "44e8f34b299a0e9e8f7ee18c8c6c5727d1b6f533e59953d9ba9a35a209c6fae8"
+   "digest": "3566b018fd32698e8ae21164b8bf5ce76f7c77d61234a4c0dc230c95316b99a0"
   },
   "transient-blowdown": {
    "revision": 1,
@@ -2006,25 +2010,24 @@
     27,
     44,
     45,
-    47,
-    104,
-    112,
+    46,
+    50,
+    107,
     115,
-    117,
-    119,
-    121,
-    123,
+    118,
+    120,
     124,
-    129,
-    130,
-    138,
+    126,
+    131,
+    132,
     140,
-    141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "2dea3d32c9947b25521ddb12b055a962b4b1c4cd965effe5669b99d01de9b54f"
+   "digest": "fb80c526bc26ad3ea4d92028ec181c2abd3af4fb39514ebc08e1b755fa44a7c8"
   },
   "transient-calibration": {
    "revision": 1,
@@ -2032,28 +2035,27 @@
     27,
     44,
     45,
-    47,
-    104,
-    106,
-    112,
+    46,
+    50,
+    107,
+    109,
     115,
-    117,
-    119,
-    121,
-    123,
-    128,
-    129,
-    130,
-    136,
+    118,
+    120,
+    122,
+    124,
+    131,
+    132,
     138,
     140,
-    141,
+    142,
     143,
     145,
-    150,
-    151
+    147,
+    152,
+    153
    ],
-   "digest": "0c439ae5a7c4a36acb0d8bcfd4061211252dbb5cc777b481ed3fa30d90e984a8"
+   "digest": "ad56ed732bd831329ce7873c9ca12f1c1d0ef7d15d01c25c1712225986856607"
   },
   "transient-electric": {
    "revision": 1,
@@ -2061,32 +2063,31 @@
     27,
     44,
     45,
-    47,
-    108,
-    110,
-    112,
+    46,
+    50,
+    111,
+    113,
     115,
-    116,
-    117,
+    118,
     119,
     120,
-    121,
     123,
-    125,
-    126,
+    124,
     127,
+    128,
     129,
-    130,
     131,
-    138,
-    139,
+    132,
+    133,
     140,
     141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "0dc20e6c983e9cf11862bfaf387a26e315d5b16e9341f085d8769ff0ac3ee339"
+   "digest": "ccba1cb4c260610dc731d5eb8919ecbb45fbc68bc3643f5881c6611cf0230f19"
   },
   "transient-feed-line": {
    "revision": 1,
@@ -2094,11 +2095,9 @@
     27,
     44,
     45,
-    47,
-    108,
-    112,
-    113,
-    114,
+    46,
+    50,
+    111,
     115,
     116,
     117,
@@ -2107,20 +2106,20 @@
     120,
     121,
     123,
-    125,
-    128,
-    129,
-    130,
+    124,
+    127,
     131,
-    138,
-    139,
+    132,
+    133,
     140,
     141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "4c90950fc0dda48aae24420d0d384395550c4f88fd70d8c477297b87fbcfff9b"
+   "digest": "70d2bcfc14c065f11163601760e1d9789617a110551b26bbe6fd7d12eda515ae"
   },
   "transient-pulse-mode": {
    "revision": 1,
@@ -2128,33 +2127,32 @@
     27,
     44,
     45,
-    47,
-    105,
+    46,
+    50,
     108,
-    112,
+    111,
     115,
-    116,
-    117,
+    118,
     119,
     120,
-    121,
     123,
-    125,
-    126,
-    129,
-    130,
+    124,
+    127,
+    128,
     131,
     132,
-    138,
-    139,
+    133,
+    134,
     140,
     141,
     142,
     143,
-    150,
-    151
+    144,
+    145,
+    152,
+    153
    ],
-   "digest": "9eba15a780bdd0cdf2f344e220ccc9b56b26e4335ff3431f67b086ff17e922f7"
+   "digest": "e65489925d0caf7458a84953d69997672364299d72d1185038dac07691f48b2f"
   },
   "transient-regulated-feed": {
    "revision": 1,
@@ -2162,32 +2160,30 @@
     27,
     44,
     45,
-    47,
-    108,
-    112,
-    114,
+    46,
+    50,
+    111,
     115,
-    116,
     117,
     118,
     119,
     120,
     121,
     123,
-    125,
-    128,
-    129,
-    130,
+    124,
+    127,
     131,
-    138,
-    139,
+    132,
+    133,
     140,
     141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "375a76fc92ce0ebf34b824397d38c5c9f36fcbe4d30ba6d9babd86d8eed3440a"
+   "digest": "73f20f0282a4b2a300828675630e4eacf84c514b1288a6b7224241b9ce5b7d85"
   },
   "transient-scenarios": {
    "revision": 1,
@@ -2195,29 +2191,28 @@
     27,
     44,
     45,
-    47,
-    104,
+    46,
+    50,
     107,
-    112,
+    110,
     115,
-    117,
-    119,
-    121,
-    123,
+    118,
+    120,
     124,
-    128,
-    129,
+    126,
     130,
-    135,
+    131,
+    132,
     137,
-    138,
+    139,
     140,
-    141,
+    142,
     143,
-    150,
-    151
+    145,
+    152,
+    153
    ],
-   "digest": "0274db0d2111b7c9700a8e8cef4a147eb5e443760f52a7d95b180e3ec8c9f3ac"
+   "digest": "3c7f1d3cc12365a777222fa618bf2b5ec06d979f9bd032d4368f25f2e0313722"
   },
   "transient-timeline": {
    "revision": 1,
@@ -2225,30 +2220,29 @@
     27,
     44,
     45,
-    47,
-    108,
-    112,
+    46,
+    50,
+    111,
     115,
-    116,
-    117,
+    118,
     119,
     120,
-    121,
     123,
-    125,
-    129,
-    130,
+    124,
+    127,
     131,
-    138,
-    139,
+    132,
+    133,
     140,
     141,
+    142,
     143,
-    144,
-    150,
-    151
+    145,
+    146,
+    152,
+    153
    ],
-   "digest": "afb6eb5a0453d3311e14cea88094d13728b5e08d13cc44eeda59864ea1288988"
+   "digest": "4b052ff2ba82a0fef5b03265b4b28ebd56be860e363b68c97d0d4314da658da5"
   },
   "transient-uncertainty": {
    "revision": 1,
@@ -2256,30 +2250,29 @@
     27,
     44,
     45,
-    47,
-    104,
-    112,
+    46,
+    50,
+    107,
     115,
-    117,
-    119,
-    121,
-    123,
+    118,
+    120,
+    122,
     124,
-    128,
-    129,
-    130,
-    136,
+    126,
+    131,
+    132,
     138,
     140,
-    141,
+    142,
     143,
     145,
-    150,
-    151,
-    157,
-    159
+    147,
+    152,
+    153,
+    159,
+    161
    ],
-   "digest": "6538237ce8d49a7106632a9f1e6e495d37d526cc17034d96d41aee3592fa1419"
+   "digest": "8784b33161c548c8e1049941d6ca85e0f6bc853ddd49e0c59289c3e626e03d01"
   },
   "transpiration-cooling": {
    "revision": 1,
@@ -2287,54 +2280,53 @@
     22,
     44,
     45,
-    46,
     47,
-    79,
-    88,
-    173,
-    183,
-    184,
-    185,
+    48,
+    50,
+    82,
+    91,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    213,
-    214
+    197,
+    198,
+    203,
+    204,
+    215,
+    216
    ],
-   "digest": "0956a881f5f40edec2a2d71afd793150a8b61da5509611333bd4fd4618fdb703"
+   "digest": "7dba7c659ba11f306a54c55875ceb84504312a7789eaca63be87b1d6a29a05a1"
   },
   "two-phase-band": {
    "revision": 2,
    "files": [
     25,
     45,
-    47,
-    119,
-    123,
-    128,
-    136,
-    155
+    46,
+    50,
+    122,
+    138,
+    157
    ],
-   "digest": "30d49be0db01329598a0c9d7bd547e091a9c3301bdc441100923774be1790019"
+   "digest": "b05151210135e6bcdd8cdf5bcb241c0fac895ce885bac810dabfd2f10fa9a17d"
   },
   "uncertainty": {
    "revision": 2,
    "files": [
     25,
     45,
-    47,
-    119,
-    123,
-    128,
-    136,
-    157,
-    159
+    46,
+    50,
+    122,
+    138,
+    159,
+    161
    ],
-   "digest": "bd5bd2720e07cdfb56582e3009761c93ac927cc387a9b5ed72f03f464a8d93e2"
+   "digest": "836eba5b5711a860d241c433d72a541c8392c260313b271a087bee6778cb7f73"
   },
   "variable-wall-layer": {
    "revision": 1,
@@ -2342,12 +2334,12 @@
     26,
     44,
     45,
-    47,
-    89,
-    212,
-    216
+    50,
+    92,
+    214,
+    218
    ],
-   "digest": "dce27661d9a4051e4cb3c9ff0949d138ed798e20ff3efa50b2030682e68e8543"
+   "digest": "de5889a006ebda9a49880f4eedd1839bae109d6bc56f164ac32e59de8373a07d"
   },
   "variable-wall-tube": {
    "revision": 1,
@@ -2355,45 +2347,46 @@
     26,
     44,
     45,
-    46,
     47,
-    76,
+    48,
+    50,
     79,
-    90,
-    173,
-    183,
-    184,
-    185,
+    82,
+    93,
+    175,
     186,
-    191,
-    194,
-    195,
+    187,
+    188,
+    189,
+    193,
     196,
-    201,
-    202,
-    212,
-    213,
+    197,
+    198,
+    203,
+    204,
     214,
-    216
+    215,
+    216,
+    218
    ],
-   "digest": "8b0090ec9442e5442b80e9b7928447b8ce46eb82cc1c84f6f2d68c783ddf4352"
+   "digest": "bdf1dba80265933859d435c342fc72316cd0cd7ddca2eac3b7de698176f365be"
   },
   "verification-cavity": {
    "revision": 9,
    "files": [
     25,
     45,
-    55,
-    56,
-    57,
     58,
     59,
     60,
     61,
     62,
-    63
+    63,
+    64,
+    65,
+    66
    ],
-   "digest": "319ad6c2e64d85d32b47e085745a3447c83f735e277be6e82b3a1526938efa44"
+   "digest": "90065ff5ab4939b7db8e021f9184c9d129ef27ddca27cd7757b4da7b758c6177"
   },
   "wall-absorbers": {
    "revision": 1,
@@ -2402,73 +2395,73 @@
     1,
     2,
     45,
-    47
+    50
    ],
-   "digest": "c9a4688f123ac57831c12e6d9d755113397deaf48391631121ef12af79b3cda0"
+   "digest": "3181b4280495479c8e9dc59cb81e282e4d5571b972ee3d8abeae0a80b82cfb3c"
   },
   "wall-transport": {
    "revision": 1,
    "files": [
     26,
     45,
-    47,
-    212,
-    216
+    50,
+    214,
+    218
    ],
-   "digest": "86858983e7a8d8b02269173109fde5eb53f04e28ed714b3752738ba5a4d7827c"
+   "digest": "a77aeb36fff817be2b08397f5c57114794c9981833c2ea988206efabcfbda19b"
   },
   "water-equilibrium": {
    "revision": 4,
    "files": [
     25,
     45,
-    46,
-    47,
-    220
+    48,
+    50,
+    222
    ],
-   "digest": "2923439a31abcb4be5c2cd57bd65c45ee6df80041109446be0c0916d7b549889"
+   "digest": "54ebcb65dec7e0095ff4466cd98ecb698f1715a6feeba9e98ebb0e91b9299b66"
   },
   "water-hammer": {
    "revision": 1,
    "files": [
     45,
-    47,
-    146
+    50,
+    148
    ],
-   "digest": "f5f8924c798a84455e5a6824e6b7bd57a4a254fe651358dc6918ddb6d562d20f"
+   "digest": "f7c025ece560895ba36529e60c066b3030be0e55a0ed0ebde0eb629ae55a2269"
   },
   "water-pressure-enthalpy": {
    "revision": 1,
    "files": [
     25,
     45,
-    46,
-    47,
-    220
+    48,
+    50,
+    222
    ],
-   "digest": "2923439a31abcb4be5c2cd57bd65c45ee6df80041109446be0c0916d7b549889"
+   "digest": "54ebcb65dec7e0095ff4466cd98ecb698f1715a6feeba9e98ebb0e91b9299b66"
   },
   "water-pressure-entropy": {
    "revision": 1,
    "files": [
     25,
     45,
-    46,
-    47,
-    220
+    48,
+    50,
+    222
    ],
-   "digest": "2923439a31abcb4be5c2cd57bd65c45ee6df80041109446be0c0916d7b549889"
+   "digest": "54ebcb65dec7e0095ff4466cd98ecb698f1715a6feeba9e98ebb0e91b9299b66"
   },
   "water-volume-energy": {
    "revision": 1,
    "files": [
     25,
     45,
-    46,
-    47,
-    220
+    48,
+    50,
+    222
    ],
-   "digest": "2923439a31abcb4be5c2cd57bd65c45ee6df80041109446be0c0916d7b549889"
+   "digest": "54ebcb65dec7e0095ff4466cd98ecb698f1715a6feeba9e98ebb0e91b9299b66"
   },
   "wing": {
    "revision": 1,
@@ -2477,9 +2470,10 @@
     15,
     20,
     45,
-    47
+    47,
+    50
    ],
-   "digest": "4903f9f3d39c9823934d42556307ee731a6f36b16308820223f76d2eafa05303"
+   "digest": "aa55815568acc1c1f6625849afa7acf9a03ba3a8d14e5f5e0392c34e27e7d113"
   },
   "workspace": {
    "revision": 3,
@@ -2487,11 +2481,11 @@
     0,
     25,
     45,
-    47,
-    158,
-    172
+    50,
+    160,
+    174
    ],
-   "digest": "87d5bbc55beaac815fd2dfccbb444e18811bfc5cb45cd4b65c57c3db82dd9f80"
+   "digest": "8ae61bdaa3cc1900cffe793a41ea29b8b32f192eccae8029cbb1a6b0c0f884ac"
   }
  }
 }

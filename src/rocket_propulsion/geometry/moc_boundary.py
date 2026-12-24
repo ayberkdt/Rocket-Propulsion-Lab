@@ -27,8 +27,8 @@ from functools import lru_cache
 from math import atan2, degrees
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.validation import _ordered_items, integer, real, text
-from rocket_propulsion.propulsion.burns.numeric_outputs import _finite_rational
+from rocket_propulsion.core.exact import finite_rational
+from rocket_propulsion.core.validation import integer, ordered_items, real, text
 
 from .moc_unit_process import (
     _TOLERANCE,
@@ -98,7 +98,7 @@ class MocAxisInputs:
 
     def __post_init__(self):
         _common(self)
-        history=tuple(_owned(p,MocFlowPoint,'Axis history') for p in _ordered_items(self.axis_history,'Axis history',size=2))
+        history=tuple(_owned(p,MocFlowPoint,'Axis history') for p in ordered_items(self.axis_history,'Axis history',size=2))
         if any(p.radius_m!=0 or p.flow_angle_deg!=0 for p in history):
             raise DomainError('Axis history requires r=0 and zero flow angle.',field='axis_history')
         if history[1].x_m<=history[0].x_m:raise DomainError('Axis history must increase strictly in x.',field='axis_history')
@@ -238,7 +238,7 @@ def _axis_topology(inputs,point):
 
 def _optional_source(value):
     """Return ``(float, "finite")`` or ``(None, "unrepresentable")`` for a source term."""
-    try:return _finite_rational(value,'Boundary source term'),'finite'
+    try:return finite_rational(value,'Boundary source term'),'finite'
     except DomainError:return None,'unrepresentable'
 
 
@@ -282,7 +282,7 @@ def _solve_axis(inputs):
     x=F(p.x_m)-F(p.radius_m)/slope
     if x<=max(F(p.x_m),F(inputs.axis_history[-1].x_m)):
         raise ConvergenceError('Axis intersection is not downstream.',code='moc_axis_noncausal')
-    point=MocFlowPoint(_finite_rational(x,'Axis x'),0.,p.mach,0.)
+    point=MocFlowPoint(finite_rational(x,'Axis x'),0.,p.mach,0.)
     _axis_topology(inputs,point)
     if p.flow_angle_deg==0 and all(a.mach==p.mach for a in inputs.axis_history):
         metrics=_axis_metrics(inputs,point)
@@ -313,7 +313,7 @@ def _wall_angle(segment):
     """Return the wall-segment angle from the axis in degrees."""
     dx=F(segment.x1_m)-F(segment.x0_m);dy=F(segment.radius1_m)-F(segment.radius0_m)
     scale=max(abs(dx),abs(dy))
-    return degrees(atan2(_finite_rational(dy/scale,'Wall radial direction'),_finite_rational(dx/scale,'Wall axial direction')))
+    return degrees(atan2(finite_rational(dy/scale,'Wall radial direction'),finite_rational(dx/scale,'Wall axial direction')))
 
 
 def _wall_position(inputs,slope):
@@ -400,7 +400,7 @@ def _solve_wall(inputs):
     parent=_coefficients(p,inputs.gamma,1,inputs.axisymmetric)
     if wall==0 and p.flow_angle_deg==0:
         x,y=_wall_position(inputs,parent[0])
-        point=MocFlowPoint(_finite_rational(x,'Wall x'),_finite_rational(y,'Wall radius'),p.mach,0.)
+        point=MocFlowPoint(finite_rational(x,'Wall x'),finite_rational(y,'Wall radius'),p.mach,0.)
         _wall_topology(inputs,point);metrics=_wall_metrics(inputs,point)
         if metrics[1]<=_TOLERANCE:return _pack(point,1,metrics,'uniform_horizontal_wall')
         raise ConvergenceError('Uniform wall point cannot be represented.',code='moc_wall_unresolved')
@@ -408,7 +408,7 @@ def _solve_wall(inputs):
     guess=MocFlowPoint(p.x_m,p.radius_m,p.mach,angle)
     slope=(parent[0]+_coefficients(guess,inputs.gamma,1,inputs.axisymmetric)[0])/2
     x,y=_wall_position(inputs,slope)
-    point=MocFlowPoint(_finite_rational(x,'Wall x'),_finite_rational(y,'Wall radius'),p.mach,angle)
+    point=MocFlowPoint(finite_rational(x,'Wall x'),finite_rational(y,'Wall radius'),p.mach,angle)
     _wall_topology(inputs,point)
     for iteration in range(1,inputs.max_iterations+1):
         incoming,_,(slope,aa,bb,source)=_wall_rows(inputs,point)

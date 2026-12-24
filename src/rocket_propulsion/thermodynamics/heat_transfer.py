@@ -33,7 +33,7 @@ from math import inf, isfinite, nextafter
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.metadata import WarningMessage, is_warning_severity
-from rocket_propulsion.core.validation import _ordered_items, real, text
+from rocket_propulsion.core.validation import ordered_items, real, text
 from rocket_propulsion.geometry import NozzleContour, NozzleStation
 
 from .bartz_numerics import _BARTZ_POLICY, _profile_exports
@@ -156,7 +156,7 @@ class BartzContour:
         radius=real(self.throat_radius_m,'Throat radius')
         if radius<=0:raise DomainError('Throat radius must be positive.',field='Throat radius')
         object.__setattr__(self,'throat_radius_m',radius)
-        points=tuple(_owned(s,BartzContourStation,'Contour station') for s in _ordered_items(self.stations,'Contour stations'))
+        points=tuple(_owned(s,BartzContourStation,'Contour station') for s in ordered_items(self.stations,'Contour stations'))
         if len(points)<2:raise DomainError('A surface profile needs at least two stations.',field='Contour stations')
         rlo,rhi=_rounding_cell(radius)
         for index,point in enumerate(points):
@@ -200,7 +200,7 @@ def snapshot_thermal_contour(value: NozzleContour | BartzContour | Mapping) -> B
     """
     if isinstance(value,NozzleContour):
         points=[]
-        for s in _ordered_items(value.stations,'Contour stations'):
+        for s in ordered_items(value.stations,'Contour stations'):
             if not isinstance(s,NozzleStation):raise DomainError('Nozzle station required.',field='Contour stations')
             points.append(BartzContourStation(s.x_m,s.radius_m,s.area_ratio,s.mach))
         return BartzContour(value.throat_radius_m,tuple(points))
@@ -451,9 +451,9 @@ class BartzHeatTransferResult:
             object.__setattr__(self,'quadrature_error_bound_w',real(self.quadrature_error_bound_w,'Quadrature error bound'))
         for name in ('correlation','property_model','source','source_url','integration_model','residual_kind','numerical_policy','pi_basis'):
             object.__setattr__(self,name,text(getattr(self,name),name))
-        object.__setattr__(self,'validity',tuple(text(s,'Thermal scope') for s in _ordered_items(self.validity,'Thermal scope',size=len(_VALIDITY))))
+        object.__setattr__(self,'validity',tuple(text(s,'Thermal scope') for s in ordered_items(self.validity,'Thermal scope',size=len(_VALIDITY))))
         object.__setattr__(self,'warnings',_warnings(self.warnings))
-        stations=tuple(_owned(s,HeatFluxStation,'Heat-flux station') for s in _ordered_items(self.stations,'Heat-flux stations',size=len(source.contour.stations)))
+        stations=tuple(_owned(s,HeatFluxStation,'Heat-flux station') for s in ordered_items(self.stations,'Heat-flux stations',size=len(source.contour.stations)))
         object.__setattr__(self,'stations',stations)
         expected=_solve(source)
         if any(getattr(self,name)!=value for name,value in expected.items() if name!='station_values') or any(

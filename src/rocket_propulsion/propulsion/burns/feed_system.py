@@ -30,10 +30,10 @@ from math import isfinite
 from typing import TYPE_CHECKING
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_rational
 from rocket_propulsion.core.validation import coerce_fields, name_value_pairs, real
 
 from .isentropic_restriction import _restriction_flow
-from .numeric_outputs import _finite_rational, _fraction
 from .serialization import canonical_sha256
 
 if TYPE_CHECKING:
@@ -875,15 +875,15 @@ class RegulatedFeedSystem:
         gas_constant = self.configuration.gas.specific_gas_constant_j_kg_k
         return RegulatedFeedState(
             propellant_mass_kg=propellant_mass_kg,
-            tank_pressurant_mass_kg=_finite_rational(
-                _fraction(tank_pressure_pa) * ullage
-                / (_fraction(gas_constant) * _fraction(tank_gas_temperature_k)),
+            tank_pressurant_mass_kg=finite_rational(
+                exact_fraction(tank_pressure_pa) * ullage
+                / (exact_fraction(gas_constant) * exact_fraction(tank_gas_temperature_k)),
                 "Initial tank pressurant mass",
             ),
             tank_gas_temperature_k=tank_gas_temperature_k,
-            bottle_pressurant_mass_kg=_finite_rational(
-                _fraction(bottle_pressure_pa) * _fraction(self.configuration.bottle_volume_m3)
-                / (_fraction(gas_constant) * _fraction(bottle_gas_temperature_k)),
+            bottle_pressurant_mass_kg=finite_rational(
+                exact_fraction(bottle_pressure_pa) * exact_fraction(self.configuration.bottle_volume_m3)
+                / (exact_fraction(gas_constant) * exact_fraction(bottle_gas_temperature_k)),
                 "Initial bottle pressurant mass",
             ),
             bottle_gas_temperature_k=bottle_gas_temperature_k,
@@ -903,8 +903,8 @@ class RegulatedFeedSystem:
         """
         config = self.configuration
         _nonnegative(propellant_mass_kg, "Propellant mass")
-        ullage = _fraction(config.tank_internal_volume_m3) - (
-            _fraction(propellant_mass_kg) / _fraction(config.propellant_density_kg_m3)
+        ullage = exact_fraction(config.tank_internal_volume_m3) - (
+            exact_fraction(propellant_mass_kg) / exact_fraction(config.propellant_density_kg_m3)
         )
         if ullage <= 0:
             raise DomainError(
@@ -917,14 +917,14 @@ class RegulatedFeedSystem:
         """Compute the ideal-gas pressure expressions before their binary64 export."""
         config = self.configuration
         ullage = self._ullage_volume(state.propellant_mass_kg)
-        gas_constant = _fraction(config.gas.specific_gas_constant_j_kg_k)
+        gas_constant = exact_fraction(config.gas.specific_gas_constant_j_kg_k)
         tank = (
-            _fraction(state.tank_pressurant_mass_kg) * gas_constant
-            * _fraction(state.tank_gas_temperature_k) / ullage
+            exact_fraction(state.tank_pressurant_mass_kg) * gas_constant
+            * exact_fraction(state.tank_gas_temperature_k) / ullage
         )
         bottle = (
-            _fraction(state.bottle_pressurant_mass_kg) * gas_constant
-            * _fraction(state.bottle_gas_temperature_k) / _fraction(config.bottle_volume_m3)
+            exact_fraction(state.bottle_pressurant_mass_kg) * gas_constant
+            * exact_fraction(state.bottle_gas_temperature_k) / exact_fraction(config.bottle_volume_m3)
         )
         return ullage, tank, bottle
 
@@ -962,13 +962,13 @@ class RegulatedFeedSystem:
         config = self.configuration
         gas = config.gas
         effective_area = (
-            _fraction(config.regulator_discharge_coefficient)
-            * _fraction(config.regulator_maximum_area_m2) * _fraction(opening)
+            exact_fraction(config.regulator_discharge_coefficient)
+            * exact_fraction(config.regulator_maximum_area_m2) * exact_fraction(opening)
         )
         return _restriction_flow(
             gamma=gas.gamma, gas_constant=gas.specific_gas_constant_j_kg_k,
-            effective_area=effective_area, upstream=_fraction(upstream_pressure_pa),
-            temperature=upstream_temperature_k, downstream=_fraction(downstream_pressure_pa),
+            effective_area=effective_area, upstream=exact_fraction(upstream_pressure_pa),
+            temperature=upstream_temperature_k, downstream=exact_fraction(downstream_pressure_pa),
             label="Regulator mass flow",
         )
 
@@ -1057,11 +1057,11 @@ class RegulatedFeedSystem:
                 raise DomainError("Reverse event continuation requires zero static line resistance.")
         gas = config.gas
         ullage, tank, bottle = self._pressure_terms(state)
-        tank_pressure = _finite_rational(tank, "Tank pressure")
-        bottle_pressure = _finite_rational(bottle, "Bottle pressure")
-        pressure_error = _fraction(config.regulator_set_pressure_pa) - tank
+        tank_pressure = finite_rational(tank, "Tank pressure")
+        bottle_pressure = finite_rational(bottle, "Bottle pressure")
+        pressure_error = exact_fraction(config.regulator_set_pressure_pa) - tank
         command = min(Fraction(1), max(Fraction(0),
-                      pressure_error / _fraction(config.regulator_full_open_error_pa)))
+                      pressure_error / exact_fraction(config.regulator_full_open_error_pa)))
         regulator_flow, choked = self._regulator_flow(
             upstream_pressure_pa=bottle,
             upstream_temperature_k=state.bottle_gas_temperature_k,
@@ -1104,8 +1104,8 @@ class RegulatedFeedSystem:
             tank_gas_temperature_k_s=tank_temperature_rate,
             bottle_pressurant_mass_kg_s=-regulator_flow,
             bottle_gas_temperature_k_s=bottle_temperature_rate,
-            regulator_opening_s=_finite_rational(
-                (command - _fraction(state.regulator_opening)) / _fraction(config.valve_time_constant_s),
+            regulator_opening_s=finite_rational(
+                (command - exact_fraction(state.regulator_opening)) / exact_fraction(config.valve_time_constant_s),
                 "Regulator opening rate",
             ),
         )
@@ -1114,25 +1114,25 @@ class RegulatedFeedSystem:
             injector_pressure_wrt_state=(
                 (
                     "propellant_mass_kg",
-                    _finite_rational(
-                        _fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)
-                        * _fraction(state.tank_gas_temperature_k)
-                        / (_fraction(config.propellant_density_kg_m3) * ullage**2),
+                    finite_rational(
+                        exact_fraction(state.tank_pressurant_mass_kg) * exact_fraction(gas_constant)
+                        * exact_fraction(state.tank_gas_temperature_k)
+                        / (exact_fraction(config.propellant_density_kg_m3) * ullage**2),
                         "Injector pressure derivative with respect to propellant mass",
                     ),
                 ),
                 (
                     "tank_pressurant_mass_kg",
-                    _finite_rational(
-                        _fraction(gas_constant) * _fraction(state.tank_gas_temperature_k)
+                    finite_rational(
+                        exact_fraction(gas_constant) * exact_fraction(state.tank_gas_temperature_k)
                         / ullage,
                         "Injector pressure derivative with respect to tank pressurant mass",
                     ),
                 ),
                 (
                     "tank_gas_temperature_k",
-                    _finite_rational(
-                        _fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)
+                    finite_rational(
+                        exact_fraction(state.tank_pressurant_mass_kg) * exact_fraction(gas_constant)
                         / ullage,
                         "Injector pressure derivative with respect to tank gas temperature",
                     ),
@@ -1146,12 +1146,12 @@ class RegulatedFeedSystem:
             ),
         )
         return RegulatedFeedEvaluation(
-            tank_ullage_volume_m3=_finite_rational(ullage, "Tank ullage"),
+            tank_ullage_volume_m3=finite_rational(ullage, "Tank ullage"),
             tank_pressure_pa=tank_pressure,
             bottle_pressure_pa=bottle_pressure,
             injector_pressure_pa=injector_pressure,
             feed_line_pressure_drop_pa=pressure_drop,
-            regulator_command=_finite_rational(command, "Regulator command"),
+            regulator_command=finite_rational(command, "Regulator command"),
             regulator_mass_flow_kg_s=regulator_flow,
             regulator_choked=choked,
             tank_heat_flow_w=tank_heat,
@@ -1253,18 +1253,18 @@ class RegulatedFeedSystem:
         # pressure diagnostic or the regulator's temperature derivatives.
         _, tank_pressure, bottle_pressure = self._pressure_terms(state)
         if surface.kind is FeedEventKind.INJECTOR_PRESSURE:
-            loss = _fraction(config.feed_line_resistance_pa_s2_kg2) * _fraction(demand)**2
-            margin = tank_pressure - loss - _fraction(config.minimum_injector_pressure_pa)
+            loss = exact_fraction(config.feed_line_resistance_pa_s2_kg2) * exact_fraction(demand)**2
+            margin = tank_pressure - loss - exact_fraction(config.minimum_injector_pressure_pa)
         elif surface.kind is FeedEventKind.BOTTLE_PRESSURE_MARGIN:
-            margin = bottle_pressure - tank_pressure - _fraction(config.minimum_bottle_pressure_margin_pa)
+            margin = bottle_pressure - tank_pressure - exact_fraction(config.minimum_bottle_pressure_margin_pa)
         elif surface.kind is FeedEventKind.TANK_OVERPRESSURE:
             if config.maximum_tank_pressure_pa is None:
                 raise DomainError("Tank overpressure cutoff requires a configured maximum.",
                                   field="Maximum tank pressure")
-            margin = _fraction(config.maximum_tank_pressure_pa) - tank_pressure
+            margin = exact_fraction(config.maximum_tank_pressure_pa) - tank_pressure
         else:
             raise DomainError(f"Unsupported feed event kind: {surface.kind}.")
-        return _finite_rational(margin, "Feed cutoff margin")
+        return finite_rational(margin, "Feed cutoff margin")
 
 
 def evaluate_coupled_feed_propulsion(

@@ -269,7 +269,7 @@ def main() -> None:
     """
 
     if len(sys.argv) > 1 and sys.argv[1] == "burn":
-        from rocket_propulsion.propulsion.burns.cli import main as burn_main
+        from rocket_propulsion.api.burn_cli import main as burn_main
 
         raise SystemExit(burn_main(sys.argv[2:]))
 

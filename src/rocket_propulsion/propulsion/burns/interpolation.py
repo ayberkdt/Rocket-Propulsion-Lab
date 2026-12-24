@@ -26,9 +26,8 @@ from itertools import pairwise, product
 from math import lcm, prod
 
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import exact_fraction, finite_ratio, finite_rational
 from rocket_propulsion.core.validation import real_tuple
-
-from .numeric_outputs import _finite_ratio, _finite_rational, _fraction
 
 _MULTILINEAR_POLICY = "rational_multilinear_weights_and_exports_v1"
 
@@ -56,8 +55,8 @@ def _multilinear_terms(brackets):
     .. [1] SCIPY-1.14.1-REGULAR-GRID. SciPy 1.14.1, documentation of
            "scipy.interpolate.RegularGridInterpolator".
     """
-    fractions = tuple(_fraction(item[2]) for item in brackets)
-    widths = tuple(_fraction(item[3]) for item in brackets)
+    fractions = tuple(exact_fraction(item[2]) for item in brackets)
+    widths = tuple(exact_fraction(item[3]) for item in brackets)
     for corner in product((0, 1), repeat=len(brackets)):
         factors = tuple(fraction if upper else 1-fraction
                         for fraction, upper in zip(fractions, corner, strict=True))
@@ -116,7 +115,7 @@ def pchip_slopes(x: tuple[float, ...], y: tuple[float, ...]) -> tuple[float, ...
 
     exact = _pchip_rational_slopes(real_tuple(x, "PCHIP coordinates"),
                                    real_tuple(y, "PCHIP ordinates"))
-    return tuple(_finite_rational(value, f"PCHIP nodal slope ({index})")
+    return tuple(finite_rational(value, f"PCHIP nodal slope ({index})")
                  for index, value in enumerate(exact))
 
 
@@ -144,8 +143,8 @@ def _pchip_rational_slopes(x, y):
     .. [3] SCIPY-1.14.1-PCHIP. SciPy 1.14.1, documentation and implementation
            of "scipy.interpolate.PchipInterpolator".
     """
-    x = tuple(_fraction(value) for value in x)
-    y = tuple(_fraction(value) for value in y)
+    x = tuple(exact_fraction(value) for value in x)
+    y = tuple(exact_fraction(value) for value in y)
     count = len(x)
     if count < 2 or count != len(y):
         raise DomainError("PCHIP needs at least two matching coordinate/ordinate nodes.")
@@ -155,11 +154,11 @@ def _pchip_rational_slopes(x, y):
     secants = [(y[i + 1] - y[i]) / widths[i] for i in range(count - 1)]
     if count == 2:
         return (secants[0], secants[0])
-    slopes = [_fraction(0)] * count
+    slopes = [exact_fraction(0)] * count
     for i in range(1, count - 1):
         left, right = secants[i - 1], secants[i]
         if left == 0 or right == 0 or (left > 0) != (right > 0):
-            slopes[i] = _fraction(0)
+            slopes[i] = exact_fraction(0)
         else:
             w1 = 2 * widths[i] + widths[i - 1]
             w2 = widths[i] + 2 * widths[i - 1]
@@ -168,7 +167,7 @@ def _pchip_rational_slopes(x, y):
     def end_slope(h0, h1, d0, d1):
         slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
         if d0 == 0 or slope == 0 or (slope > 0) != (d0 > 0):
-            return _fraction(0)
+            return exact_fraction(0)
         if (d0 == 0 or d1 == 0 or (d0 > 0) != (d1 > 0)) and abs(slope) > abs(3 * d0):
             return 3 * d0
         return slope
@@ -197,8 +196,8 @@ def _hermite_coefficients(x0, x1, y0, y1, m0, m1):
     .. [1] F. N. Fritsch and R. E. Carlson, "Monotone Piecewise Cubic
            Interpolation", SIAM J. Numer. Anal. 17(2), 1980.
     """
-    x0, x1, y0, y1 = map(_fraction, (x0, x1, y0, y1))
-    m0, m1 = _fraction(m0), _fraction(m1)
+    x0, x1, y0, y1 = map(exact_fraction, (x0, x1, y0, y1))
+    m0, m1 = exact_fraction(m0), exact_fraction(m1)
     h = x1 - x0
     delta = y1 - y0
     b = m0
@@ -247,10 +246,10 @@ def _hermite_segment(coefficients, query, *, derivative=True):
     coordinate_square = coordinate**2
     value_numerator = (a * cube + b * coordinate * square
                        + c * coordinate_square * scale + d * coordinate_square * coordinate)
-    value = _finite_ratio(value_numerator, denominator * cube, "Curve value")
+    value = finite_ratio(value_numerator, denominator * cube, "Curve value")
     if not derivative:
         return value
     derivative_numerator = b * square + 2 * c * coordinate * scale + 3 * d * coordinate_square
-    slope = _finite_ratio(derivative_numerator, denominator * square, "Curve derivative")
+    slope = finite_ratio(derivative_numerator, denominator * square, "Curve derivative")
     return value, slope
 

@@ -93,5 +93,11 @@
    "transpiration-cooling",
    "variable-wall-tube"
   ]
+ },
+ {
+  "date": "2026-12-24",
+  "decision": "kept",
+  "reason": "Shared numerics moved into core (linear algebra, exact arithmetic, Bessel functions); the answers of all routes kept their bits.",
+  "models": "all"
  }
 ]

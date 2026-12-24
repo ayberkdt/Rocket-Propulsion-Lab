@@ -31,7 +31,7 @@ from itertools import pairwise
 from xml.sax.saxutils import escape
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.validation import _ordered_items, integer, real, text
+from rocket_propulsion.core.validation import integer, ordered_items, real, text
 
 from .export_numerics import _check_geometry, _ring, _unit_normal
 from .nozzle_contour import NozzleContour, NozzleStation
@@ -114,7 +114,7 @@ class ContourExportInputs:
             raise DomainError('STL angular segment count must be between 8 and 128.', field='angular_segments')
         object.__setattr__(self, 'angular_segments', count)
         points: list[NozzleStation] = []
-        for station in _ordered_items(self.stations, 'Export stations'):
+        for station in ordered_items(self.stations, 'Export stations'):
             station = _owned(station, NozzleStation, 'Export station')
             values = {item.name: real(getattr(station, item.name), item.name) for item in fields(NozzleStation)}
             station = NozzleStation(**values)

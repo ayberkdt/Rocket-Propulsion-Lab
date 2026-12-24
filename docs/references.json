@@ -3917,6 +3917,28 @@
      }
     }
    ]
+  },
+  {
+   "title": "Numerical methods (added 2026-12-24)",
+   "text": [],
+   "references": [
+    {
+     "key": "HIGHAM-2002",
+     "text": "N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002: elimination, iterative refinement, estimate of the condition number. <https://doi.org/10.1137/1.9780898718027>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for the origin of the methods"
+     }
+    },
+    {
+     "key": "GOLUB-VAN-LOAN-2013",
+     "text": "G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed., Johns Hopkins University Press, 2013: one-sided Jacobi method for singular values.",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for the origin of the method"
+     }
+    }
+   ]
   }
  ]
 }

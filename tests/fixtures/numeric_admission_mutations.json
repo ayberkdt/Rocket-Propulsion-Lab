@@ -9,7 +9,7 @@
   [
     "number_preflight_removed",
     "src/rocket_propulsion/api/routes.py",
-    "            _number(payload, key)\n",
+    "            values[key] = _number(payload, key)\n",
     "            pass\n",
     "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_inactive_but_numeric_geometry_control_still_refuses_a_boolean"
   ],
@@ -30,8 +30,8 @@
   [
     "exact_integer_float_reader",
     "src/rocket_propulsion/api/routes.py",
-    "            _study_request_integer(payload, key, 0)\n",
-    "            _number(payload, key)\n",
+    "            values[key] = _study_request_integer(payload, key, 0)\n",
+    "            values[key] = _number(payload, key)\n",
     "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_exact_integer_fields_keep_large_integer_and_form_text_semantics"
   ],
   [
@@ -44,7 +44,7 @@
   [
     "exact_integer_check_removed",
     "src/rocket_propulsion/api/routes.py",
-    "            _study_request_integer(payload, key, 0)\n",
+    "            values[key] = _study_request_integer(payload, key, 0)\n",
     "            pass\n",
     "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_overflow_and_fractional_integer_controls_never_run_the_body"
   ],
@@ -58,8 +58,8 @@
   [
     "request_rewritten",
     "src/rocket_propulsion/api/routes.py",
-    "            _number(payload, key)\n",
-    "            payload[key] = _number(payload, key)\n",
+    "            values[key] = _number(payload, key)\n",
+    "            payload[key] = values[key] = _number(payload, key)\n",
     "tests/test_api_numeric_admission.py::NumericRequestAdmission::test_numeric_forms_and_optional_placeholders_are_not_rewritten"
   ],
   [
@@ -149,29 +149,29 @@
   [
     "jacobian_erased",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2)",
-    "_fraction(0.0)",
+    "exact_fraction(state.tank_pressurant_mass_kg) * exact_fraction(gas_constant)\n                        * exact_fraction(state.tank_gas_temperature_k)\n                        / (exact_fraction(config.propellant_density_kg_m3) * ullage**2)",
+    "exact_fraction(0.0)",
     "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_representable_pressure_partials_survive_overflowing_ullage_square"
   ],
   [
     "jacobian_sign_reversed",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2)",
-    "-(_fraction(state.tank_pressurant_mass_kg) * _fraction(gas_constant)\n                        * _fraction(state.tank_gas_temperature_k)\n                        / (_fraction(config.propellant_density_kg_m3) * ullage**2))",
+    "exact_fraction(state.tank_pressurant_mass_kg) * exact_fraction(gas_constant)\n                        * exact_fraction(state.tank_gas_temperature_k)\n                        / (exact_fraction(config.propellant_density_kg_m3) * ullage**2)",
+    "-(exact_fraction(state.tank_pressurant_mass_kg) * exact_fraction(gas_constant)\n                        * exact_fraction(state.tank_gas_temperature_k)\n                        / (exact_fraction(config.propellant_density_kg_m3) * ullage**2))",
     "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_partial_sign_and_mass_pressure_elasticities_remain_physical"
   ],
   [
     "initial_gas_mass_halved",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
     "_fraction(tank_pressure_pa) * ullage",
-    "_fraction(tank_pressure_pa) * ullage / 2",
+    "exact_fraction(tank_pressure_pa) * ullage / 2",
     "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_initial_mass_and_recovered_pressure_survive_overflowing_pv_product"
   ],
   [
     "recovered_pressure_halved",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * _fraction(state.tank_gas_temperature_k) / ullage",
-    "_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * _fraction(state.tank_gas_temperature_k) / (2 * ullage)",
+    "exact_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * exact_fraction(state.tank_gas_temperature_k) / ullage",
+    "exact_fraction(state.tank_pressurant_mass_kg) * gas_constant\n            * exact_fraction(state.tank_gas_temperature_k) / (2 * ullage)",
     "tests/test_feed_pressure_range.py::FeedPressureRangeTests::test_initial_mass_and_recovered_pressure_survive_overflowing_pv_product"
   ],
   [
@@ -422,7 +422,7 @@
   [
     "unchecked_initial_volume_export",
     "src/rocket_propulsion/propulsion/burns/blowdown.py",
-    "        return _finite_rational(\n            _fraction(self.initial_propellant_mass_kg) / _fraction(self.propellant_density_kg_m3),\n            'Initial propellant volume')",
+    "        return finite_rational(\n            exact_fraction(self.initial_propellant_mass_kg) / exact_fraction(self.propellant_density_kg_m3),\n            'Initial propellant volume')",
     "        return self.initial_propellant_mass_kg / self.propellant_density_kg_m3",
     "tests/test_blowdown_direct_queries.py::BlowdownDirectQueryTests::test_public_volume_outputs_do_not_export_false_zero_or_infinity"
   ],
@@ -828,7 +828,7 @@
   [
     "geometry_dimensional_range_label_lost",
     "src/rocket_propulsion/geometry/dimensional_numerics.py",
-    "        return _finite_rational(value, label)",
+    "        return finite_rational(value, label)",
     "        return float(value)",
     "tests/test_geometry_generator_contract.py::GeneratorContractTests::test_unrepresentable_total_wall_area_is_not_a_successful_infinite_result"
   ],
@@ -870,7 +870,7 @@
   [
     "geometry_throat_quotient_erased",
     "src/rocket_propulsion/geometry/dimensional_numerics.py",
-    "    return _sqrt_output(F(area)/F(pi), 'throat_radius_m')",
+    "    return sqrt_output(F(area)/F(pi), 'throat_radius_m')",
     "    return sqrt(area/pi)",
     "tests/test_geometry_precision.py::GeometryPrecisionTests::test_all_six_finite_counterexamples_produce_resolved_usable_contours"
   ],
@@ -1661,29 +1661,29 @@
   [
     "feed_rounds_liquid_volume_before_checking_tank_capacity",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "ullage = _fraction(config.tank_internal_volume_m3) - (\n            _fraction(propellant_mass_kg) / _fraction(config.propellant_density_kg_m3)\n        )",
-    "ullage = _fraction(config.tank_internal_volume_m3 - (\n            propellant_mass_kg / config.propellant_density_kg_m3\n        ))",
+    "ullage = exact_fraction(config.tank_internal_volume_m3) - (\n            exact_fraction(propellant_mass_kg) / exact_fraction(config.propellant_density_kg_m3)\n        )",
+    "ullage = exact_fraction(config.tank_internal_volume_m3 - (\n            propellant_mass_kg / config.propellant_density_kg_m3\n        ))",
     "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_near_full_tank_preserves_positive_ullage_and_rejects_adjacent_overfill"
   ],
   [
     "feed_cutoff_rounds_injector_before_threshold",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "margin = tank_pressure - loss - _fraction(config.minimum_injector_pressure_pa)",
-    "margin = _fraction(float(tank_pressure - loss)) - _fraction(config.minimum_injector_pressure_pa)",
+    "margin = tank_pressure - loss - exact_fraction(config.minimum_injector_pressure_pa)",
+    "margin = exact_fraction(float(tank_pressure - loss)) - exact_fraction(config.minimum_injector_pressure_pa)",
     "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[injector_pressure]"
   ],
   [
     "feed_cutoff_rounds_bottle_and_tank_before_threshold",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "margin = bottle_pressure - tank_pressure - _fraction(config.minimum_bottle_pressure_margin_pa)",
-    "margin = _fraction(float(bottle_pressure)) - _fraction(float(tank_pressure)) - _fraction(config.minimum_bottle_pressure_margin_pa)",
+    "margin = bottle_pressure - tank_pressure - exact_fraction(config.minimum_bottle_pressure_margin_pa)",
+    "margin = exact_fraction(float(bottle_pressure)) - exact_fraction(float(tank_pressure)) - exact_fraction(config.minimum_bottle_pressure_margin_pa)",
     "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[bottle_pressure_margin]"
   ],
   [
     "feed_cutoff_rounds_tank_before_overpressure_check",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "margin = _fraction(config.maximum_tank_pressure_pa) - tank_pressure",
-    "margin = _fraction(config.maximum_tank_pressure_pa) - _fraction(float(tank_pressure))",
+    "margin = exact_fraction(config.maximum_tank_pressure_pa) - tank_pressure",
+    "margin = exact_fraction(config.maximum_tank_pressure_pa) - exact_fraction(float(tank_pressure))",
     "tests/test_feed_cutoff_precision.py::test_sub_display_pressure_margin_retains_both_signs_and_exact_zero[tank_overpressure]"
   ],
   [
@@ -1703,8 +1703,8 @@
   [
     "feed_cutoff_reverses_injector_loss_sign",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "margin = tank_pressure - loss - _fraction(config.minimum_injector_pressure_pa)",
-    "margin = tank_pressure + loss - _fraction(config.minimum_injector_pressure_pa)",
+    "margin = tank_pressure - loss - exact_fraction(config.minimum_injector_pressure_pa)",
+    "margin = tank_pressure + loss - exact_fraction(config.minimum_injector_pressure_pa)",
     "tests/test_feed_cutoff_precision.py::test_adiabatic_tank_reaches_injector_cutoff_at_closed_form_time"
   ],
   [
@@ -1717,29 +1717,29 @@
   [
     "regulator_rounds_tank_before_setpoint_error",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "pressure_error = _fraction(config.regulator_set_pressure_pa) - tank",
-    "pressure_error = _fraction(config.regulator_set_pressure_pa) - _fraction(tank_pressure)",
+    "pressure_error = exact_fraction(config.regulator_set_pressure_pa) - tank",
+    "pressure_error = exact_fraction(config.regulator_set_pressure_pa) - exact_fraction(tank_pressure)",
     "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_valve_motion_uses_unrounded_pressure_error_and_command"
   ],
   [
     "regulator_rounds_command_before_actuator_rate",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "(command - _fraction(state.regulator_opening)) / _fraction(config.valve_time_constant_s)",
-    "(_fraction(float(command)) - _fraction(state.regulator_opening)) / _fraction(config.valve_time_constant_s)",
+    "(command - exact_fraction(state.regulator_opening)) / exact_fraction(config.valve_time_constant_s)",
+    "(exact_fraction(float(command)) - exact_fraction(state.regulator_opening)) / exact_fraction(config.valve_time_constant_s)",
     "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_valve_motion_uses_unrounded_pressure_error_and_command"
   ],
   [
     "regulator_rounds_effective_area_before_scaling",
     "src/rocket_propulsion/propulsion/burns/feed_system.py",
-    "* _fraction(config.regulator_maximum_area_m2) * _fraction(opening)",
-    "* _fraction(config.regulator_maximum_area_m2 * opening)",
+    "* exact_fraction(config.regulator_maximum_area_m2) * exact_fraction(opening)",
+    "* exact_fraction(config.regulator_maximum_area_m2 * opening)",
     "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_regulator_flow_survives_compensated_area_and_pressure_scales"
   ],
   [
     "regulator_overflows_area_pressure_before_gas_scaling",
     "src/rocket_propulsion/propulsion/burns/isentropic_restriction.py",
     "area_pressure = effective_area * upstream",
-    "from .numeric_outputs import _finite_rational\n    area_pressure = Fraction(_finite_rational(effective_area * upstream, label))",
+    "from rocket_propulsion.core.exact import finite_rational\n    area_pressure = Fraction(finite_rational(effective_area * upstream, label))",
     "tests/test_feed_physics_adversarial.py::FeedBoundaryAttacks::test_regulator_flow_survives_compensated_area_and_pressure_scales"
   ],
   [

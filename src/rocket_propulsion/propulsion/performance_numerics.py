@@ -17,64 +17,15 @@ References
 from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
-from math import isfinite
-from sys import float_info
 
-from rocket_propulsion.core.errors import ConvergenceError, DomainError
-
-from .burns.marginal_numerics import _PRECISIONS, _Intervals, _log_interval
+from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.exact import (
+    Intervals,
+    log_interval,
+    positive_enclosed_output,
+)
 
 _PERFORMANCE_POLICY = 'exact_binary_rational_ledgers_and_enclosed_log_exp_v1'
-_OVERFLOW_BOUNDARY = Fraction(float_info.max) + 2**970
-_ZERO_BOUNDARY = Fraction(1, 2**1075)
-
-
-def _positive_enclosed_output(evaluate, label):
-    """Round an enclosed positive expression to binary64 once both bounds agree.
-
-    Parameters
-    ----------
-    evaluate : callable
-        ``evaluate(precision) -> (lower, upper)`` returning finite ``Decimal`` bounds
-        of the exact value at the given working precision.
-    label : str
-        Output label used in errors.
-
-    Returns
-    -------
-    float
-        The unique positive finite binary64 value both bounds round to.
-
-    Raises
-    ------
-    ConvergenceError
-        If an enclosure is invalid or the bounds do not agree within the precision
-        budget.
-    DomainError
-        If the enclosed value lies outside the nonzero finite binary64 range.
-
-    References
-    ----------
-    .. [1] PYTHON-3.12-DECIMAL. Python 3.12 documentation, decimal module: precision
-           contexts and exact conversion of binary floats.
-    .. [2] PYTHON-3.12-FRACTION. Python 3.12 documentation, fractions module: a float
-           converts to the rational equal to its exact binary value.
-    """
-    for precision in _PRECISIONS:
-        lower, upper = evaluate(precision)
-        if not lower.is_finite() or not upper.is_finite() or lower > upper or upper <= 0:
-            raise ConvergenceError('Invalid positive expression enclosure.', field=label)
-        lower, upper = max(Fraction(0), Fraction(lower)), Fraction(upper)
-        if lower >= _OVERFLOW_BOUNDARY or upper <= _ZERO_BOUNDARY:
-            raise DomainError(f'{label} is outside the nonzero finite output range.', field=label)
-        try:
-            left, right = float(lower), float(upper)
-        except OverflowError:
-            continue
-        if left == right and left > 0 and isfinite(left):
-            return left
-    raise ConvergenceError('Performance expression rounding is unresolved within the precision budget.',
-                           field=label)
 
 
 def _scaled_log(scale, ratio, label):
@@ -100,9 +51,9 @@ def _scaled_log(scale, ratio, label):
            contexts and exact conversion of binary floats.
     """
     def evaluate(precision):
-        math = _Intervals(precision)
-        return math.mul(math.rational(scale), _log_interval(ratio, precision))
-    return _positive_enclosed_output(evaluate, label)
+        math = Intervals(precision)
+        return math.mul(math.rational(scale), log_interval(ratio, precision))
+    return positive_enclosed_output(evaluate, label)
 
 
 @lru_cache(maxsize=2048)
@@ -130,7 +81,7 @@ def _exp_interval(value, precision):
     """
     if value == 0:
         return Decimal(1), Decimal(1)
-    math = _Intervals(precision)
+    math = Intervals(precision)
     lower, upper = math.rational(value)
     result = (math.near.next_minus(math.near.exp(lower)),
               math.near.next_plus(math.near.exp(upper)))
@@ -162,9 +113,9 @@ def _scaled_exp(scale, exponent, label):
            contexts and exact conversion of binary floats.
     """
     def evaluate(precision):
-        math = _Intervals(precision)
+        math = Intervals(precision)
         return math.mul(math.rational(scale), _exp_interval(exponent, precision))
-    return _positive_enclosed_output(evaluate, label)
+    return positive_enclosed_output(evaluate, label)
 
 
 def _scaled_exp_complement(scale, exponent, label):
@@ -193,10 +144,10 @@ def _scaled_exp_complement(scale, exponent, label):
            contexts and exact conversion of binary floats.
     """
     def evaluate(precision):
-        math = _Intervals(precision)
+        math = Intervals(precision)
         complement = math.sub((Decimal(1), Decimal(1)), _exp_interval(-exponent, precision))
         return math.mul(math.rational(scale), complement)
-    return _positive_enclosed_output(evaluate, label)
+    return positive_enclosed_output(evaluate, label)
 
 
 def _inverse_mass_outputs(initial, exponent):
