@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import unittest
 
-from benchmarks import bounded, timing, work
+from benchmarks import bounded, overview, timing, work
 from rocket_propulsion.api.routes import dispatch_calculation
 
 
@@ -53,6 +53,26 @@ class RepeatedCalls(unittest.TestCase):
         self.assertEqual(answer(), first)
         work.clear_caches()
         self.assertEqual(answer(), first)
+
+    def test_two_processes_give_the_bits_of_one(self):
+        ratios = [3.0, 3.4, 3.8]
+        self.assertEqual(overview.in_parallel(ratios, 2), [overview.one_mixture(ratio) for ratio in ratios])
+
+
+class Overview(unittest.TestCase):
+    def test_the_stored_overview_belongs_to_this_library(self):
+        found = json.loads(overview.STORED.read_text("utf-8"))
+        self.assertTrue(found["many"]["same_bits"])
+        self.assertLess(found["many"].get("largest_difference_to_cea", 0.0), 1e-4)
+        self.assertEqual(set(found["start"]), {"empty process", *overview._START})
+        known = {item["cache"] for item in overview.caches()}
+        self.assertEqual({item["cache"] for item in found["caches"]["listed"]} - known, set())
+
+    def test_a_finer_grid_is_closer(self):
+        rows = json.loads(overview.STORED.read_text("utf-8"))["levels"]
+        for name, *_ in overview.LEVELS:
+            errors = [row["relative_error"] for row in rows if row["result"] == name]
+            self.assertEqual(errors, sorted(errors, reverse=True), name)
 
 
 if __name__ == "__main__":

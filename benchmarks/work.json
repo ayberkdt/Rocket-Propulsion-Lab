@@ -14,7 +14,7 @@
    }
   },
   "rocket performance": {
-   "calls": 165453,
+   "calls": 165684,
    "most_called": {
     "core/validation:_scalar_kind": 34257,
     "thermochemistry/_records:_property_identity": 13995,
@@ -24,7 +24,7 @@
    }
   },
   "combustion losses": {
-   "calls": 1269549,
+   "calls": 1269885,
    "most_called": {
     "core/validation:_scalar_kind": 163939,
     "thermochemistry/kinetics:ArrheniusRate.__call__": 102088,
@@ -34,7 +34,7 @@
    }
   },
   "cooling march": {
-   "calls": 343579,
+   "calls": 344681,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
     "core/validation:real": 47482,
@@ -44,7 +44,7 @@
    }
   },
   "cooling march, two-dimensional wall": {
-   "calls": 635593,
+   "calls": 636695,
    "most_called": {
     "heat_transfer/channel_wall:solve_channel_wall_section.<locals>.couple": 265052,
     "core/validation:real": 58496,
@@ -54,17 +54,17 @@
    }
   },
   "contour with marched flow": {
-   "calls": 14947,
+   "calls": 16192,
    "most_called": {
     "geometry/contour_flow:_prandtl_meyer": 3024,
     "compressible/sonic_numerics:_native_log_area": 1376,
+    "api/routes:_not_finite": 1245,
     "compressible/sonic_numerics:_log1p": 981,
-    "geometry/contour_flow:_March.rates": 696,
-    "geometry/contour_flow:_Wall.at": 696
+    "geometry/contour_flow:_March.rates": 696
    }
   },
   "chamber modes, uniform gas": {
-   "calls": 30268,
+   "calls": 31005,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,
@@ -74,7 +74,7 @@
    }
   },
   "chamber modes, layered gas": {
-   "calls": 174726,
+   "calls": 176764,
    "most_called": {
     "acoustics/chamber_modes:_Family._gain": 27240,
     "acoustics/chamber_modes:_Family._recall": 16064,
@@ -84,7 +84,7 @@
    }
   },
   "chamber modes with absorbers": {
-   "calls": 2240999,
+   "calls": 2255811,
    "most_called": {
     "acoustics/chamber_modes:_Family._gain": 429567,
     "acoustics/chamber_modes:_Family._recall": 309102,
@@ -94,7 +94,7 @@
    }
   },
   "neutral curve": {
-   "calls": 29783,
+   "calls": 30251,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,
@@ -104,7 +104,7 @@
    }
   },
   "vaporising spray": {
-   "calls": 395464,
+   "calls": 395548,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 102432,
     "core/validation:_scalar_kind": 68330,

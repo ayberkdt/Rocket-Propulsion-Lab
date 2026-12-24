@@ -1,0 +1,326 @@
+{
+ "schema": 1,
+ "library": "0.11.0",
+ "python": "3.12.3",
+ "system": "Linux",
+ "machine": "x86_64",
+ "processors": 2,
+ "start": {
+  "empty process": {
+   "seconds": 0.016,
+   "megabytes": 10.1
+  },
+  "import of the package": {
+   "seconds": 0.016,
+   "megabytes": 10.1
+  },
+  "import of all calculators": {
+   "seconds": 0.781,
+   "megabytes": 55.0
+  },
+  "first simple answer": {
+   "seconds": 0.791,
+   "megabytes": 55.2
+  },
+  "first rocket performance": {
+   "seconds": 1.377,
+   "megabytes": 74.7
+  }
+ },
+ "over_http": {
+  "function_ms": 0.089,
+  "with_record_ms": 0.182,
+  "http_ms": 1.955
+ },
+ "many": {
+  "calculations": 48,
+  "one_process_s": 24.18,
+  "two_processes_s": 14.91,
+  "same_bits": true,
+  "nasa_cea_s": 0.102,
+  "largest_difference_to_cea": 4.7e-08
+ },
+ "levels": [
+  {
+   "result": "frequency of the first transverse mode",
+   "setting": "combustion planes 5",
+   "seconds": 0.583,
+   "relative_error": 0.000799
+  },
+  {
+   "result": "frequency of the first transverse mode",
+   "setting": "combustion planes 10",
+   "seconds": 0.446,
+   "relative_error": 5.59e-05
+  },
+  {
+   "result": "frequency of the first transverse mode",
+   "setting": "combustion planes 20",
+   "seconds": 0.492,
+   "relative_error": 4.1e-05
+  },
+  {
+   "result": "frequency of the first transverse mode",
+   "setting": "combustion planes 40",
+   "seconds": 0.626,
+   "relative_error": 2.5e-05
+  },
+  {
+   "result": "frequency of the first transverse mode",
+   "setting": "combustion planes 80",
+   "seconds": 0.908,
+   "relative_error": 0.0
+  },
+  {
+   "result": "the same with another gas",
+   "setting": "gas profile uniform",
+   "seconds": 0.195,
+   "relative_error": 0.148
+  },
+  {
+   "result": "the same with another gas",
+   "setting": "gas profile layered",
+   "seconds": 0.515,
+   "relative_error": 0.0
+  },
+  {
+   "result": "highest wall temperature of a cooled chamber",
+   "setting": "station count 41",
+   "seconds": 1.352,
+   "relative_error": 0.00587
+  },
+  {
+   "result": "highest wall temperature of a cooled chamber",
+   "setting": "station count 81",
+   "seconds": 1.699,
+   "relative_error": 0.00179
+  },
+  {
+   "result": "highest wall temperature of a cooled chamber",
+   "setting": "station count 161",
+   "seconds": 1.812,
+   "relative_error": 0.000678
+  },
+  {
+   "result": "highest wall temperature of a cooled chamber",
+   "setting": "station count 401",
+   "seconds": 2.498,
+   "relative_error": 0.0
+  },
+  {
+   "result": "the same with another wall",
+   "setting": "wall model fin",
+   "seconds": 0.933,
+   "relative_error": 0.0201
+  },
+  {
+   "result": "the same with another wall",
+   "setting": "wall model 2d",
+   "seconds": 5.159,
+   "relative_error": 0.0
+  }
+ ],
+ "caches": {
+  "number": 75,
+  "without_a_look": 20,
+  "seldom_seen_below": 100,
+  "listed": [
+   {
+    "cache": "thermochemistry.species:_species_properties",
+    "limit": 4096,
+    "held": 4096,
+    "looks": 45769,
+    "hits": 0.155
+   },
+   {
+    "cache": "thermochemistry.nasa_polynomials:_decimal_coefficients",
+    "limit": 4096,
+    "held": 54,
+    "looks": 38691,
+    "hits": 0.999
+   },
+   {
+    "cache": "thermochemistry.nasa_polynomials:_decimal_powers",
+    "limit": 4096,
+    "held": 2596,
+    "looks": 38691,
+    "hits": 0.933
+   },
+   {
+    "cache": "thermochemistry.species:_condensed_reactant_catalog",
+    "limit": 1,
+    "held": 1,
+    "looks": 13809,
+    "hits": 1.0
+   },
+   {
+    "cache": "thermochemistry.species:_species_catalog",
+    "limit": 1,
+    "held": 1,
+    "looks": 9769,
+    "hits": 1.0
+   },
+   {
+    "cache": "compressible.sonic_numerics:_ln_table",
+    "limit": 8,
+    "held": 1,
+    "looks": 5892,
+    "hits": 1.0
+   },
+   {
+    "cache": "thermochemistry.gibbs:_transformed",
+    "limit": 1024,
+    "held": 17,
+    "looks": 3644,
+    "hits": 0.995
+   },
+   {
+    "cache": "thermochemistry.gibbs:_feasible_vertices",
+    "limit": 32,
+    "held": 20,
+    "looks": 3423,
+    "hits": 0.994
+   },
+   {
+    "cache": "compressible.sonic_numerics:_decimal_pi",
+    "limit": 32,
+    "held": 2,
+    "looks": 2126,
+    "hits": 0.999
+   },
+   {
+    "cache": "propulsion.burns.tabulated:_segment_ledger",
+    "limit": 1024,
+    "held": 1024,
+    "looks": 1986,
+    "hits": 0.073
+   },
+   {
+    "cache": "propulsion.performance_numerics:_exp_interval",
+    "limit": 2048,
+    "held": 188,
+    "looks": 1410,
+    "hits": 0.867
+   },
+   {
+    "cache": "thermodynamics.real_fluids.wall_transport:_tables",
+    "limit": null,
+    "held": 1,
+    "looks": 1084,
+    "hits": 0.999
+   },
+   {
+    "cache": "propulsion.burns.time_coordinates:profile_boundaries",
+    "limit": 256,
+    "held": 2,
+    "looks": 802,
+    "hits": 0.998
+   },
+   {
+    "cache": "propulsion.burns.time_coordinates:clock_table",
+    "limit": 128,
+    "held": 2,
+    "looks": 802,
+    "hits": 0.998
+   },
+   {
+    "cache": "thermochemistry.mixture_numerics:_integer_log",
+    "limit": 512,
+    "held": 95,
+    "looks": 626,
+    "hits": 0.848
+   },
+   {
+    "cache": "thermochemistry.nasa_polynomials:_exact_terms",
+    "limit": 8192,
+    "held": 159,
+    "looks": 622,
+    "hits": 0.744
+   },
+   {
+    "cache": "thermodynamics.bartz_numerics:_profile",
+    "limit": 128,
+    "held": 1,
+    "looks": 604,
+    "hits": 0.998
+   },
+   {
+    "cache": "propulsion.staging_numerics:_feasible",
+    "limit": 16384,
+    "held": 202,
+    "looks": 600,
+    "hits": 0.663
+   },
+   {
+    "cache": "core.exact:log_interval",
+    "limit": 2048,
+    "held": 489,
+    "looks": 491,
+    "hits": 0.004
+   },
+   {
+    "cache": "thermodynamics.bartz_numerics:_power",
+    "limit": 4096,
+    "held": 488,
+    "looks": 490,
+    "hits": 0.004
+   },
+   {
+    "cache": "propulsion.burns.tabulated:_artifact_ledger",
+    "limit": 256,
+    "held": 45,
+    "looks": 413,
+    "hits": 0.891
+   },
+   {
+    "cache": "thermochemistry.nasa_polynomials:_log_enclosure",
+    "limit": 4096,
+    "held": 86,
+    "looks": 292,
+    "hits": 0.705
+   },
+   {
+    "cache": "thermochemistry.mixture_numerics:_composition",
+    "limit": 1024,
+    "held": 17,
+    "looks": 234,
+    "hits": 0.927
+   },
+   {
+    "cache": "propulsion.burns.isentropic_restriction:_critical_ratio_bounds",
+    "limit": 128,
+    "held": 1,
+    "looks": 217,
+    "hits": 0.995
+   },
+   {
+    "cache": "core.model_registry:model",
+    "limit": null,
+    "held": 106,
+    "looks": 199,
+    "hits": 0.467
+   },
+   {
+    "cache": "thermochemistry.combustion_instability:_eigenvalue",
+    "limit": 1024,
+    "held": 25,
+    "looks": 152,
+    "hits": 0.836
+   },
+   {
+    "cache": "thermodynamics.real_fluids.transport:_fluid",
+    "limit": null,
+    "held": 2,
+    "looks": 130,
+    "hits": 0.985
+   },
+   {
+    "cache": "core.model_registry:model_ids",
+    "limit": null,
+    "held": 1,
+    "looks": 107,
+    "hits": 0.991
+   }
+  ]
+ }
+}
