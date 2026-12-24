@@ -11,6 +11,13 @@
   "open_area_fraction": 0.57,
   "termination": "rigid, every tube isolated from its neighbours"
  },
+ "liner_printed_later": {
+  "key": "RONCEN-2020",
+  "locator": "p. 5; a later paper of the same laboratory with M. G. Jones as an author",
+  "tube_diameter_m": 0.000635,
+  "tube_depth_m": 0.08255,
+  "open_area_fraction": 0.57
+ },
  "conditions": {
   "locator": "p. 6 and p. 8",
   "mean_flow_mach_number": 0.0,

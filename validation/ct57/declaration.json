@@ -2,10 +2,11 @@
  "schema": 1,
  "id": "ct57",
  "title": "Impedance of a ceramic liner of narrow tubes without mean flow",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-24",
  "source": [
-  {"key": "JONES-WATSON-PARROTT-2005", "locator": "p. 6; Table 9, p. 18; Fig. 7, p. 9; pp. 8-9 on the scatter"}
+  {"key": "JONES-WATSON-PARROTT-2005", "locator": "p. 6; Table 9, p. 18; Fig. 7, p. 9; pp. 8-9 on the scatter"},
+  {"key": "RONCEN-2020", "locator": "p. 5, other dimensions of the same liner"}
  ],
  "data": ["data/impedance.json"],
  "transcription": "Read twice by eye on the page image of Table 9. The owner of the repository has not confirmed the values yet.",
@@ -49,7 +50,12 @@
   }
  ],
  "splits": [
-  {"name": "all", "fitted": "nothing", "predicted": "everything"}
+  {"name": "dimensions of 2005", "fitted": "nothing", "predicted": "everything"},
+  {"name": "dimensions printed later", "fitted": "nothing", "predicted": "everything"},
+  {"name": "depth from 1000 Hz", "fitted": "depth of the tubes from the reactance at 1000 Hz, separately for each code of the authors and each variant of the band", "predicted": "everything else"}
+ ],
+ "changes": [
+  {"revision": 2, "statement": "Added after the result of revision 1 was known: the two last splits. Revision 1 had shown the computed resonance 13 % below the measured one. The first split is revision 1 without a change. The others ask whether another depth alone explains the difference; they are an explanation and no prediction."}
  ],
  "unknown_inputs": [
   {"name": "temperature of the air", "treatment": "293.15 K with a band from 285 to 305 K"},

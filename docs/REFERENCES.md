@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 26 |
+| read | read, or the passages that are used were read | 28 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 3 |
 | not read | cited for its origin; the text was not read | 51 |
@@ -613,3 +613,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **RAUE-2009**: A. Raue et al., Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood, Bioinformatics 25(15), 1923-1929, 2009. <https://doi.org/10.1093/bioinformatics/btp358> [not read]
 - **OSCHWALD-MARPERT-2011**: M. Oschwald and M. Marpert, On the Acoustics of Rocket Combustors Equipped with Quarter Wave Absorbers, Progress in Propulsion Physics 2, 339-350, 2011, doi:10.1051/eucass/201102339, open access under CC BY-NC 3.0. Used: ring of 42 tubes on a cylinder with cold air (p. 341), definition of the decay rate (p. 342), frequencies Fig. 4 p. 344 and Fig. 6 p. 345, decay rates Figs. 8 to 10 pp. 347-348. <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf> [read]
 - **JONES-WATSON-PARROTT-2005**: M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005. Used: ceramic liner CT57 (p. 6), scatter of the impedance (pp. 8-9), impedance without flow Table 9 p. 18. <https://ntrs.nasa.gov/citations/20050214753> [read]
+- **RONCEN-2020**: R. Roncen, E. Piot, F. Mery, F. Simon, M. G. Jones and D. M. Nark, Influence of Source Propagation Direction and Shear Flow Profile in Impedance Eduction of Acoustic Liners, NASA Technical Reports Server 20200002603. Used: tubes of the liner CT57 with a diameter of 0.635 mm and a length of 82.55 mm (p. 5). <https://ntrs.nasa.gov/citations/20200002603> [read]
+- **RICHTER-LINER-TIME-DOMAIN**: C. Richter, Liner Impedance Modeling in the Time Domain with Flow, dissertation, Technische Universität Berlin. Used: the impedance of the same measurements belongs to a cavity that is shorter than the printed one, 79.2 mm at 340 m/s without flow (Table 7.7, p. 125), and the proposed explanation by warmer air in the tubes (pp. 125-126). <https://scispace.com/pdf/liner-impedance-modeling-in-the-time-domain-with-flow-30db627g17.pdf> [read]

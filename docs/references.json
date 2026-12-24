@@ -3899,6 +3899,22 @@
       "status": "read",
       "basis": "pp. 2-3, 5-9, 11 and 18 read on the page images"
      }
+    },
+    {
+     "key": "RONCEN-2020",
+     "text": "R. Roncen, E. Piot, F. Mery, F. Simon, M. G. Jones and D. M. Nark, Influence of Source Propagation Direction and Shear Flow Profile in Impedance Eduction of Acoustic Liners, NASA Technical Reports Server 20200002603. Used: tubes of the liner CT57 with a diameter of 0.635 mm and a length of 82.55 mm (p. 5). <https://ntrs.nasa.gov/citations/20200002603>",
+     "reading": {
+      "status": "read",
+      "basis": "pp. 1 and 5 read on the page images; the rest in a text extraction"
+     }
+    },
+    {
+     "key": "RICHTER-LINER-TIME-DOMAIN",
+     "text": "C. Richter, Liner Impedance Modeling in the Time Domain with Flow, dissertation, Technische Universität Berlin. Used: the impedance of the same measurements belongs to a cavity that is shorter than the printed one, 79.2 mm at 340 m/s without flow (Table 7.7, p. 125), and the proposed explanation by warmer air in the tubes (pp. 125-126). <https://scispace.com/pdf/liner-impedance-modeling-in-the-time-domain-with-flow-30db627g17.pdf>",
+     "reading": {
+      "status": "read",
+      "basis": "pp. 125-127 in a text extraction only"
+     }
     }
    ]
   }
