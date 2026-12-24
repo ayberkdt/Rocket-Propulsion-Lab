@@ -17,7 +17,7 @@
    "pieces": 9,
    "radius": 4e-16,
    "nozzle_margin": 0.0007397403913280642,
-   "seconds": 0.27
+   "seconds": 0.26
   },
   {
    "firing": "77.6 bar",
@@ -26,7 +26,7 @@
    "pieces": 9,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000876476006738934,
-   "seconds": 0.23
+   "seconds": 0.27
   },
   {
    "firing": "C",
@@ -35,7 +35,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00012148929989904546,
-   "seconds": 1.86
+   "seconds": 1.75
   },
   {
    "firing": "A",
@@ -44,7 +44,7 @@
    "pieces": 42,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0001354623427162333,
-   "seconds": 1.57
+   "seconds": 1.48
   }
  ],
  "discs": [
@@ -4756,7 +4756,7 @@
    "pieces": 27,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0002680738926423126,
-   "seconds": 0.84
+   "seconds": 0.74
   },
   {
    "number": 1,
@@ -4766,7 +4766,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002807911259076413,
-   "seconds": 1.0
+   "seconds": 0.98
   },
   {
    "number": 2,
@@ -4776,7 +4776,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00021187072406031275,
-   "seconds": 0.87
+   "seconds": 0.77
   },
   {
    "number": 3,
@@ -4786,7 +4786,7 @@
    "pieces": 39,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0011538037943932423,
-   "seconds": 1.21
+   "seconds": 1.1
   },
   {
    "number": 4,
@@ -4796,7 +4796,7 @@
    "pieces": 25,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00040548343727640985,
-   "seconds": 0.63
+   "seconds": 0.92
   },
   {
    "number": 5,
@@ -4806,7 +4806,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00024919802355027746,
-   "seconds": 1.27
+   "seconds": 1.74
   },
   {
    "number": 6,
@@ -4816,7 +4816,7 @@
    "pieces": 28,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00019108329860791627,
-   "seconds": 0.82
+   "seconds": 1.26
   },
   {
    "number": 7,
@@ -4826,7 +4826,7 @@
    "pieces": 78,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00048156236376865766,
-   "seconds": 3.19
+   "seconds": 3.33
   },
   {
    "number": 8,
@@ -4836,7 +4836,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 9.377347899152443e-05,
-   "seconds": 0.53
+   "seconds": 0.49
   },
   {
    "number": 9,
@@ -4846,7 +4846,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00042227722549875214,
-   "seconds": 1.13
+   "seconds": 1.04
   },
   {
    "number": 10,
@@ -4866,7 +4866,7 @@
    "pieces": 39,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0005836837208253395,
-   "seconds": 1.34
+   "seconds": 1.39
   },
   {
    "number": 12,
@@ -4876,7 +4876,7 @@
    "pieces": 49,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003169413965037694,
-   "seconds": 1.23
+   "seconds": 1.06
   },
   {
    "number": 13,
@@ -4886,7 +4886,7 @@
    "pieces": 39,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00038035692753432906,
-   "seconds": 1.42
+   "seconds": 1.32
   },
   {
    "number": 14,
@@ -4896,7 +4896,7 @@
    "pieces": 28,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 5.450995446147849e-05,
-   "seconds": 0.6
+   "seconds": 0.59
   },
   {
    "number": 15,
@@ -4906,7 +4906,7 @@
    "pieces": 49,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00022436724062780173,
-   "seconds": 1.57
+   "seconds": 1.55
   },
   {
    "number": 16,
@@ -4916,7 +4916,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.000278050933876924,
-   "seconds": 0.8
+   "seconds": 0.74
   },
   {
    "number": 17,
@@ -4926,7 +4926,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00032621056500302273,
-   "seconds": 1.13
+   "seconds": 1.01
   },
   {
    "number": 18,
@@ -4936,7 +4936,7 @@
    "pieces": 41,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 9.633923905439999e-05,
-   "seconds": 0.96
+   "seconds": 0.87
   },
   {
    "number": 19,
@@ -4946,7 +4946,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005063475204814511,
-   "seconds": 0.61
+   "seconds": 0.6
   },
   {
    "number": 20,
@@ -4956,7 +4956,7 @@
    "pieces": 34,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0005081183925143052,
-   "seconds": 0.87
+   "seconds": 0.86
   },
   {
    "number": 21,
@@ -4976,7 +4976,7 @@
    "pieces": 31,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00019375611407168627,
-   "seconds": 0.89
+   "seconds": 0.94
   },
   {
    "number": 23,
@@ -4986,7 +4986,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003102651666380663,
-   "seconds": 1.05
+   "seconds": 1.0
   },
   {
    "number": 24,
@@ -4996,7 +4996,7 @@
    "pieces": 35,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00038236894535469986,
-   "seconds": 0.88
+   "seconds": 0.81
   },
   {
    "number": 25,
@@ -5006,7 +5006,7 @@
    "pieces": 32,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0006295387153333877,
-   "seconds": 1.21
+   "seconds": 1.11
   },
   {
    "number": 26,
@@ -5016,7 +5016,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00023822299691908156,
-   "seconds": 1.05
+   "seconds": 0.96
   },
   {
    "number": 27,
@@ -5026,7 +5026,7 @@
    "pieces": 32,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00034255017003278826,
-   "seconds": 1.21
+   "seconds": 1.08
   },
   {
    "number": 28,
@@ -5036,7 +5036,7 @@
    "pieces": 25,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0003162130922665894,
-   "seconds": 0.76
+   "seconds": 0.67
   },
   {
    "number": 29,
@@ -5046,7 +5046,7 @@
    "pieces": 63,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003492993339581953,
-   "seconds": 2.06
+   "seconds": 1.81
   },
   {
    "number": 30,
@@ -5056,7 +5056,7 @@
    "pieces": 27,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.0003458653094104768,
-   "seconds": 0.61
+   "seconds": 0.58
   },
   {
    "number": 31,
@@ -5066,7 +5066,7 @@
    "pieces": 33,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00046749691284974834,
-   "seconds": 1.24
+   "seconds": 1.05
   },
   {
    "number": 32,
@@ -5076,7 +5076,7 @@
    "pieces": 32,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000648960459502151,
-   "seconds": 0.99
+   "seconds": 0.92
   },
   {
    "number": 33,
@@ -5086,7 +5086,7 @@
    "pieces": 39,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0003323454219781747,
-   "seconds": 1.75
+   "seconds": 1.78
   },
   {
    "number": 34,
@@ -5096,7 +5096,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003580014911358725,
-   "seconds": 1.29
+   "seconds": 0.84
   },
   {
    "number": 35,
@@ -5106,7 +5106,7 @@
    "pieces": 49,
    "radius": 3.2e-15,
    "nozzle_margin": 0.0008113212432623192,
-   "seconds": 2.0
+   "seconds": 1.23
   },
   {
    "number": 36,
@@ -5116,7 +5116,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00020468437841461847,
-   "seconds": 1.12
+   "seconds": 0.76
   },
   {
    "number": 37,
@@ -5126,7 +5126,7 @@
    "pieces": 74,
    "radius": 3.2e-15,
    "nozzle_margin": 0.0008113998969189779,
-   "seconds": 2.35
+   "seconds": 2.17
   },
   {
    "number": 38,
@@ -5136,7 +5136,7 @@
    "pieces": 55,
    "radius": 8e-16,
    "nozzle_margin": 0.00031201261490755485,
-   "seconds": 2.9
+   "seconds": 1.71
   },
   {
    "number": 39,
@@ -5146,7 +5146,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00018568586156936871,
-   "seconds": 0.94
+   "seconds": 0.78
   },
   {
    "number": 40,
@@ -5156,7 +5156,7 @@
    "pieces": 42,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004890887719352466,
-   "seconds": 1.28
+   "seconds": 1.34
   },
   {
    "number": 41,
@@ -5166,7 +5166,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004926291109266694,
-   "seconds": 0.68
+   "seconds": 0.69
   },
   {
    "number": 42,
@@ -5176,7 +5176,7 @@
    "pieces": 28,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002531706274907904,
-   "seconds": 0.84
+   "seconds": 0.8
   },
   {
    "number": 43,
@@ -5186,7 +5186,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00011483710663292272,
-   "seconds": 1.03
+   "seconds": 0.94
   },
   {
    "number": 44,
@@ -5196,7 +5196,7 @@
    "pieces": 26,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00037218366297143556,
-   "seconds": 0.7
+   "seconds": 1.03
   },
   {
    "number": 45,
@@ -5206,7 +5206,7 @@
    "pieces": 44,
    "radius": 8e-16,
    "nozzle_margin": 0.00014866792154172474,
-   "seconds": 1.39
+   "seconds": 1.6
   },
   {
    "number": 46,
@@ -5216,7 +5216,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00034859167880474325,
-   "seconds": 1.19
+   "seconds": 0.96
   },
   {
    "number": 47,
@@ -5226,7 +5226,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003620167874034849,
-   "seconds": 1.06
+   "seconds": 0.93
   },
   {
    "number": 48,
@@ -5236,7 +5236,7 @@
    "pieces": 26,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028406482872362303,
-   "seconds": 1.25
+   "seconds": 1.03
   },
   {
    "number": 49,
@@ -5246,7 +5246,7 @@
    "pieces": 15,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0005674475549688509,
-   "seconds": 0.78
+   "seconds": 0.72
   },
   {
    "number": 50,
@@ -5256,7 +5256,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.000315922288004427,
-   "seconds": 1.11
+   "seconds": 1.0
   },
   {
    "number": 51,
@@ -5266,7 +5266,7 @@
    "pieces": 79,
    "radius": 6.4e-15,
    "nozzle_margin": 0.0007103149986247176,
-   "seconds": 2.67
+   "seconds": 3.12
   },
   {
    "number": 52,
@@ -5276,7 +5276,7 @@
    "pieces": 47,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00047043775751629913,
-   "seconds": 1.51
+   "seconds": 1.14
   },
   {
    "number": 53,
@@ -5286,7 +5286,7 @@
    "pieces": 17,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0004451771663819073,
-   "seconds": 1.07
+   "seconds": 0.85
   },
   {
    "number": 54,
@@ -5296,7 +5296,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00024089490776994275,
-   "seconds": 1.27
+   "seconds": 0.96
   },
   {
    "number": 55,
@@ -5306,7 +5306,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004785873173165991,
-   "seconds": 0.99
+   "seconds": 0.65
   },
   {
    "number": 56,
@@ -5316,7 +5316,7 @@
    "pieces": 45,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 7.762084816124402e-05,
-   "seconds": 1.16
+   "seconds": 1.68
   },
   {
    "number": 57,
@@ -5326,7 +5326,7 @@
    "pieces": 15,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00036621921333432236,
-   "seconds": 0.62
+   "seconds": 0.6
   },
   {
    "number": 58,
@@ -5336,7 +5336,7 @@
    "pieces": 28,
    "radius": 3.2e-15,
    "nozzle_margin": 5.279874946214533e-05,
-   "seconds": 0.74
+   "seconds": 0.68
   },
   {
    "number": 59,
@@ -5346,7 +5346,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00015629161546048897,
-   "seconds": 0.82
+   "seconds": 0.74
   },
   {
    "number": 60,
@@ -5356,7 +5356,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00016496001274177041,
-   "seconds": 0.79
+   "seconds": 0.67
   },
   {
    "number": 61,
@@ -5366,7 +5366,7 @@
    "pieces": 37,
    "radius": 8e-16,
    "nozzle_margin": 0.004091911328868356,
-   "seconds": 0.94
+   "seconds": 0.86
   },
   {
    "number": 62,
@@ -5376,7 +5376,7 @@
    "pieces": 48,
    "radius": 8e-16,
    "nozzle_margin": 0.0003053923511942838,
-   "seconds": 1.34
+   "seconds": 1.58
   },
   {
    "number": 63,
@@ -5386,7 +5386,7 @@
    "pieces": 43,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0006316938743113511,
-   "seconds": 1.56
+   "seconds": 1.62
   },
   {
    "number": 64,
@@ -5396,7 +5396,7 @@
    "pieces": 51,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00022173522683602309,
-   "seconds": 1.6
+   "seconds": 1.24
   },
   {
    "number": 65,
@@ -5406,7 +5406,7 @@
    "pieces": 76,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0001528408081578747,
-   "seconds": 2.66
+   "seconds": 2.49
   },
   {
    "number": 66,
@@ -5416,7 +5416,7 @@
    "pieces": 60,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00012920146976332252,
-   "seconds": 1.73
+   "seconds": 1.52
   },
   {
    "number": 67,
@@ -5426,7 +5426,7 @@
    "pieces": 26,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000156265563611873,
-   "seconds": 1.55
+   "seconds": 0.92
   },
   {
    "number": 68,
@@ -5446,7 +5446,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00029425263471077385,
-   "seconds": 0.81
+   "seconds": 0.7
   },
   {
    "number": 70,
@@ -5456,7 +5456,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00033260398978175086,
-   "seconds": 0.69
+   "seconds": 0.59
   },
   {
    "number": 71,
@@ -5466,7 +5466,7 @@
    "pieces": 53,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0006942291254427417,
-   "seconds": 1.61
+   "seconds": 1.48
   },
   {
    "number": 72,
@@ -5476,7 +5476,7 @@
    "pieces": 56,
    "radius": 8e-16,
    "nozzle_margin": 0.00019591064991330494,
-   "seconds": 2.34
+   "seconds": 1.73
   },
   {
    "number": 73,
@@ -5486,7 +5486,7 @@
    "pieces": 48,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.000209250845427015,
-   "seconds": 2.23
+   "seconds": 1.42
   },
   {
    "number": 74,
@@ -5496,7 +5496,7 @@
    "pieces": 17,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0004035986014685189,
-   "seconds": 0.82
+   "seconds": 0.46
   },
   {
    "number": 75,
@@ -5506,7 +5506,7 @@
    "pieces": 37,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0020101943537519143,
-   "seconds": 1.66
+   "seconds": 0.95
   },
   {
    "number": 76,
@@ -5516,7 +5516,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00015271709090727107,
-   "seconds": 1.29
+   "seconds": 0.79
   },
   {
    "number": 77,
@@ -5526,7 +5526,7 @@
    "pieces": 31,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00017282139649429207,
-   "seconds": 1.52
+   "seconds": 0.96
   },
   {
    "number": 78,
@@ -5536,7 +5536,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002306911139069471,
-   "seconds": 1.03
+   "seconds": 0.61
   },
   {
    "number": 79,
@@ -5546,7 +5546,7 @@
    "pieces": 48,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.00019726574556265026,
-   "seconds": 2.4
+   "seconds": 1.55
   },
   {
    "number": 80,
@@ -5556,7 +5556,7 @@
    "pieces": 27,
    "radius": 8e-16,
    "nozzle_margin": 0.00015214821336448955,
-   "seconds": 1.32
+   "seconds": 0.8
   },
   {
    "number": 81,
@@ -5566,7 +5566,7 @@
    "pieces": 51,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0005523027428457161,
-   "seconds": 2.59
+   "seconds": 1.6
   },
   {
    "number": 82,
@@ -5576,7 +5576,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00032306754834652115,
-   "seconds": 0.98
+   "seconds": 0.89
   },
   {
    "number": 83,
@@ -5586,7 +5586,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.0003512392513417601,
-   "seconds": 1.86
+   "seconds": 1.14
   },
   {
    "number": 84,
@@ -5596,7 +5596,7 @@
    "pieces": 27,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 4.666814942783299e-05,
-   "seconds": 0.98
+   "seconds": 0.63
   },
   {
    "number": 85,
@@ -5606,7 +5606,7 @@
    "pieces": 26,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0005865792304910318,
-   "seconds": 1.32
+   "seconds": 0.8
   },
   {
    "number": 86,
@@ -5616,7 +5616,7 @@
    "pieces": 74,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 5.470505688626688e-05,
-   "seconds": 3.12
+   "seconds": 1.91
   },
   {
    "number": 87,
@@ -5626,7 +5626,7 @@
    "pieces": 56,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 0.0003805743498012388,
-   "seconds": 2.52
+   "seconds": 1.57
   },
   {
    "number": 88,
@@ -5636,7 +5636,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00024920414731521325,
-   "seconds": 1.39
+   "seconds": 0.79
   },
   {
    "number": 89,
@@ -5646,7 +5646,7 @@
    "pieces": 31,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00014709679590970123,
-   "seconds": 1.65
+   "seconds": 0.95
   },
   {
    "number": 90,
@@ -5656,7 +5656,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005003648407621413,
-   "seconds": 1.4
+   "seconds": 0.81
   },
   {
    "number": 91,
@@ -5666,7 +5666,7 @@
    "pieces": 16,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0001740274421118406,
-   "seconds": 1.19
+   "seconds": 0.68
   },
   {
    "number": 92,
@@ -5676,7 +5676,7 @@
    "pieces": 28,
    "radius": 8e-16,
    "nozzle_margin": 0.00032463831726096016,
-   "seconds": 1.39
+   "seconds": 0.85
   },
   {
    "number": 93,
@@ -5686,7 +5686,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0014500056950328235,
-   "seconds": 1.39
+   "seconds": 0.86
   },
   {
    "number": 94,
@@ -5696,7 +5696,7 @@
    "pieces": 27,
    "radius": 1.6e-15,
    "nozzle_margin": 4.092641781047908e-05,
-   "seconds": 0.96
+   "seconds": 0.54
   },
   {
    "number": 95,
@@ -5706,7 +5706,7 @@
    "pieces": 73,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00022005209526458532,
-   "seconds": 3.82
+   "seconds": 2.27
   },
   {
    "number": 96,
@@ -5716,7 +5716,7 @@
    "pieces": 26,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002465982680228565,
-   "seconds": 1.41
+   "seconds": 0.79
   },
   {
    "number": 97,
@@ -5726,7 +5726,7 @@
    "pieces": 42,
    "radius": 8e-16,
    "nozzle_margin": 0.00015738015844512016,
-   "seconds": 2.23
+   "seconds": 1.31
   },
   {
    "number": 98,
@@ -5736,7 +5736,7 @@
    "pieces": 46,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003076689486987652,
-   "seconds": 1.95
+   "seconds": 1.14
   },
   {
    "number": 99,
@@ -5746,7 +5746,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00021343597262142184,
-   "seconds": 1.77
+   "seconds": 1.02
   },
   {
    "number": 100,
@@ -5756,7 +5756,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002739393063957081,
-   "seconds": 1.38
+   "seconds": 0.8
   },
   {
    "number": 101,
@@ -5766,7 +5766,7 @@
    "pieces": 39,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00032518206736568815,
-   "seconds": 2.29
+   "seconds": 1.37
   },
   {
    "number": 102,
@@ -5776,7 +5776,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00011293491204531103,
-   "seconds": 1.33
+   "seconds": 0.8
   },
   {
    "number": 103,
@@ -5786,7 +5786,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0006000407897722535,
-   "seconds": 1.71
+   "seconds": 0.96
   },
   {
    "number": 104,
@@ -5796,7 +5796,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005472823187524249,
-   "seconds": 1.38
+   "seconds": 0.82
   },
   {
    "number": 105,
@@ -5806,7 +5806,7 @@
    "pieces": 51,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00024474212526202514,
-   "seconds": 2.54
+   "seconds": 1.85
   },
   {
    "number": 106,
@@ -5816,7 +5816,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00014774512442145663,
-   "seconds": 1.37
+   "seconds": 1.3
   },
   {
    "number": 107,
@@ -5826,7 +5826,7 @@
    "pieces": 15,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0004252965122067746,
-   "seconds": 0.81
+   "seconds": 0.75
   },
   {
    "number": 108,
@@ -5836,7 +5836,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00034487868837694243,
-   "seconds": 1.33
+   "seconds": 1.26
   },
   {
    "number": 109,
@@ -5846,7 +5846,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00023834592502067366,
-   "seconds": 1.66
+   "seconds": 1.56
   },
   {
    "number": 110,
@@ -5856,7 +5856,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003171550745988873,
-   "seconds": 1.03
+   "seconds": 0.95
   },
   {
    "number": 111,
@@ -5866,7 +5866,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00041813508467113765,
-   "seconds": 1.5
+   "seconds": 1.38
   },
   {
    "number": 112,
@@ -5876,7 +5876,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00032051637053987983,
-   "seconds": 1.3
+   "seconds": 1.22
   },
   {
    "number": 113,
@@ -5886,7 +5886,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003973605127985892,
-   "seconds": 1.7
+   "seconds": 1.56
   },
   {
    "number": 114,
@@ -5896,7 +5896,7 @@
    "pieces": 17,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00022227558322110124,
-   "seconds": 0.85
+   "seconds": 0.68
   },
   {
    "number": 115,
@@ -5906,7 +5906,7 @@
    "pieces": 28,
    "radius": 4e-16,
    "nozzle_margin": 0.000343352661947837,
-   "seconds": 1.54
+   "seconds": 0.92
   },
   {
    "number": 116,
@@ -5916,7 +5916,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00035903867019494495,
-   "seconds": 1.39
+   "seconds": 1.2
   },
   {
    "number": 117,
@@ -5926,7 +5926,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004775580972251076,
-   "seconds": 1.5
+   "seconds": 0.82
   },
   {
    "number": 118,
@@ -5936,7 +5936,7 @@
    "pieces": 71,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0004984260831422504,
-   "seconds": 2.98
+   "seconds": 1.6
   },
   {
    "number": 119,
@@ -5946,7 +5946,7 @@
    "pieces": 56,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.0001875182577081283,
-   "seconds": 2.97
+   "seconds": 1.79
   },
   {
    "number": 120,
@@ -5956,7 +5956,7 @@
    "pieces": 46,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002933575057595146,
-   "seconds": 2.21
+   "seconds": 1.28
   },
   {
    "number": 121,
@@ -5966,7 +5966,7 @@
    "pieces": 59,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00034751512656628253,
-   "seconds": 3.02
+   "seconds": 1.74
   },
   {
    "number": 122,
@@ -5976,7 +5976,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 9.904901610245924e-05,
-   "seconds": 1.26
+   "seconds": 0.73
   },
   {
    "number": 123,
@@ -5986,7 +5986,7 @@
    "pieces": 35,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0007255038389170658,
-   "seconds": 1.91
+   "seconds": 1.46
   },
   {
    "number": 124,
@@ -5996,7 +5996,7 @@
    "pieces": 30,
    "radius": 4e-16,
    "nozzle_margin": 0.0003579822481613113,
-   "seconds": 1.4
+   "seconds": 0.92
   },
   {
    "number": 125,
@@ -6006,7 +6006,7 @@
    "pieces": 32,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0006069861994207156,
-   "seconds": 1.62
+   "seconds": 1.0
   },
   {
    "number": 126,
@@ -6016,7 +6016,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00021315824338950248,
-   "seconds": 1.32
+   "seconds": 0.81
   },
   {
    "number": 127,
@@ -6026,7 +6026,7 @@
    "pieces": 25,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005301853601840885,
-   "seconds": 1.52
+   "seconds": 0.85
   },
   {
    "number": 128,
@@ -6036,7 +6036,7 @@
    "pieces": 41,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00011072910109698457,
-   "seconds": 1.64
+   "seconds": 1.03
   },
   {
    "number": 129,
@@ -6046,7 +6046,7 @@
    "pieces": 50,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003666073558682004,
-   "seconds": 2.77
+   "seconds": 1.92
   },
   {
    "number": 130,
@@ -6056,7 +6056,7 @@
    "pieces": 31,
    "radius": 4e-16,
    "nozzle_margin": 0.0003028863338433748,
-   "seconds": 1.27
+   "seconds": 1.07
   },
   {
    "number": 131,
@@ -6066,7 +6066,7 @@
    "pieces": 110,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0006622679237067976,
-   "seconds": 5.51
+   "seconds": 3.47
   },
   {
    "number": 132,
@@ -6076,7 +6076,7 @@
    "pieces": 70,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 7.112756694210452e-05,
-   "seconds": 2.86
+   "seconds": 1.56
   },
   {
    "number": 133,
@@ -6086,7 +6086,7 @@
    "pieces": 29,
    "radius": 6.4e-15,
    "nozzle_margin": 9.323388480292852e-05,
-   "seconds": 1.43
+   "seconds": 0.82
   },
   {
    "number": 134,
@@ -6096,7 +6096,7 @@
    "pieces": 32,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00017733836428614655,
-   "seconds": 1.38
+   "seconds": 0.78
   },
   {
    "number": 135,
@@ -6106,7 +6106,7 @@
    "pieces": 45,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005795648797250543,
-   "seconds": 2.51
+   "seconds": 1.42
   },
   {
    "number": 136,
@@ -6116,7 +6116,7 @@
    "pieces": 43,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00021218380647266432,
-   "seconds": 2.08
+   "seconds": 1.24
   },
   {
    "number": 137,
@@ -6126,7 +6126,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.002027722592888252,
-   "seconds": 1.35
+   "seconds": 0.78
   },
   {
    "number": 138,
@@ -6136,7 +6136,7 @@
    "pieces": 42,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00018076187771530133,
-   "seconds": 1.62
+   "seconds": 0.91
   },
   {
    "number": 139,
@@ -6146,7 +6146,7 @@
    "pieces": 47,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0001099309736231919,
-   "seconds": 1.48
+   "seconds": 1.29
   },
   {
    "number": 140,
@@ -6156,7 +6156,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00024702772481602657,
-   "seconds": 1.48
+   "seconds": 0.86
   },
   {
    "number": 141,
@@ -6166,7 +6166,7 @@
    "pieces": 32,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00043617573093225766,
-   "seconds": 1.68
+   "seconds": 1.01
   },
   {
    "number": 142,
@@ -6176,7 +6176,7 @@
    "pieces": 39,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 9.669751203657801e-05,
-   "seconds": 1.58
+   "seconds": 0.92
   },
   {
    "number": 143,
@@ -6186,7 +6186,7 @@
    "pieces": 38,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0010144797030525853,
-   "seconds": 1.51
+   "seconds": 1.17
   },
   {
    "number": 144,
@@ -6206,7 +6206,7 @@
    "pieces": 32,
    "radius": 8e-16,
    "nozzle_margin": 0.00029196629295352174,
-   "seconds": 1.22
+   "seconds": 1.18
   },
   {
    "number": 146,
@@ -6216,7 +6216,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.00036703660647163176,
-   "seconds": 1.19
+   "seconds": 0.78
   },
   {
    "number": 147,
@@ -6226,7 +6226,7 @@
    "pieces": 43,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00044335153821531745,
-   "seconds": 1.32
+   "seconds": 1.65
   },
   {
    "number": 148,
@@ -6236,7 +6236,7 @@
    "pieces": 64,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00015516594972121486,
-   "seconds": 1.53
+   "seconds": 1.5
   },
   {
    "number": 149,
@@ -6246,7 +6246,7 @@
    "pieces": 34,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 0.0001932722234573483,
-   "seconds": 1.25
+   "seconds": 0.96
   },
   {
    "number": 150,
@@ -6256,7 +6256,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00025958745973252747,
-   "seconds": 0.86
+   "seconds": 0.7
   },
   {
    "number": 151,
@@ -6266,7 +6266,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00036837893634509417,
-   "seconds": 1.05
+   "seconds": 1.14
   },
   {
    "number": 152,
@@ -6276,7 +6276,7 @@
    "pieces": 45,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00023858082208910549,
-   "seconds": 1.4
+   "seconds": 1.82
   },
   {
    "number": 153,
@@ -6286,7 +6286,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002913475982364068,
-   "seconds": 1.37
+   "seconds": 1.33
   },
   {
    "number": 154,
@@ -6296,7 +6296,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002689899567877486,
-   "seconds": 0.8
+   "seconds": 0.76
   },
   {
    "number": 155,
@@ -6306,7 +6306,7 @@
    "pieces": 70,
    "radius": 8e-16,
    "nozzle_margin": 0.0005269470294688973,
-   "seconds": 2.55
+   "seconds": 2.33
   },
   {
    "number": 156,
@@ -6316,7 +6316,7 @@
    "pieces": 44,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002644642021214128,
-   "seconds": 1.6
+   "seconds": 1.1
   },
   {
    "number": 157,
@@ -6326,7 +6326,7 @@
    "pieces": 18,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003888335015550608,
-   "seconds": 0.86
+   "seconds": 0.72
   },
   {
    "number": 158,
@@ -6336,7 +6336,7 @@
    "pieces": 73,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.00020880604272078437,
-   "seconds": 1.78
+   "seconds": 1.76
   },
   {
    "number": 159,
@@ -6346,7 +6346,7 @@
    "pieces": 45,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00015346356585693515,
-   "seconds": 1.35
+   "seconds": 1.42
   },
   {
    "number": 160,
@@ -6356,7 +6356,7 @@
    "pieces": 27,
    "radius": 3.2e-15,
    "nozzle_margin": 8.86753896732704e-05,
-   "seconds": 0.9
+   "seconds": 0.73
   },
   {
    "number": 161,
@@ -6376,7 +6376,7 @@
    "pieces": 44,
    "radius": 8e-16,
    "nozzle_margin": 0.0004582776228646083,
-   "seconds": 1.48
+   "seconds": 1.17
   },
   {
    "number": 163,
@@ -6386,7 +6386,7 @@
    "pieces": 43,
    "radius": 8e-16,
    "nozzle_margin": 0.0003053373002321646,
-   "seconds": 2.24
+   "seconds": 1.47
   },
   {
    "number": 164,
@@ -6396,7 +6396,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00030733902703317,
-   "seconds": 1.01
+   "seconds": 0.92
   },
   {
    "number": 165,
@@ -6406,7 +6406,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003792641749985523,
-   "seconds": 0.58
+   "seconds": 0.57
   },
   {
    "number": 166,
@@ -6416,7 +6416,7 @@
    "pieces": 28,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00024762792069703857,
-   "seconds": 0.65
+   "seconds": 0.61
   },
   {
    "number": 167,
@@ -6426,7 +6426,7 @@
    "pieces": 49,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0015281445787875142,
-   "seconds": 1.91
+   "seconds": 1.51
   },
   {
    "number": 168,
@@ -6436,7 +6436,7 @@
    "pieces": 38,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00020259291251896257,
-   "seconds": 1.91
+   "seconds": 1.22
   },
   {
    "number": 169,
@@ -6446,7 +6446,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002960509364783761,
-   "seconds": 1.49
+   "seconds": 0.89
   },
   {
    "number": 170,
@@ -6456,7 +6456,7 @@
    "pieces": 29,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00046755965504402487,
-   "seconds": 1.25
+   "seconds": 0.69
   },
   {
    "number": 171,
@@ -6466,7 +6466,7 @@
    "pieces": 41,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.000255739871793698,
-   "seconds": 1.75
+   "seconds": 1.09
   },
   {
    "number": 172,
@@ -6476,7 +6476,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.000332055183470401,
-   "seconds": 1.32
+   "seconds": 0.8
   },
   {
    "number": 173,
@@ -6486,7 +6486,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00035877695015039526,
-   "seconds": 1.55
+   "seconds": 0.91
   },
   {
    "number": 174,
@@ -6496,7 +6496,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028838874205648857,
-   "seconds": 1.39
+   "seconds": 0.81
   },
   {
    "number": 175,
@@ -6506,7 +6506,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005870573342773887,
-   "seconds": 1.53
+   "seconds": 0.99
   },
   {
    "number": 176,
@@ -6516,7 +6516,7 @@
    "pieces": 31,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0001243588701286275,
-   "seconds": 1.22
+   "seconds": 0.88
   },
   {
    "number": 177,
@@ -6526,7 +6526,7 @@
    "pieces": 31,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0006498132300143644,
-   "seconds": 1.84
+   "seconds": 1.88
   },
   {
    "number": 178,
@@ -6536,7 +6536,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00025675230694825524,
-   "seconds": 0.74
+   "seconds": 1.08
   },
   {
    "number": 179,
@@ -6546,7 +6546,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00044192666750742226,
-   "seconds": 1.17
+   "seconds": 1.73
   },
   {
    "number": 180,
@@ -6556,7 +6556,7 @@
    "pieces": 33,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002537425259538212,
-   "seconds": 1.38
+   "seconds": 1.29
   },
   {
    "number": 181,
@@ -6566,7 +6566,7 @@
    "pieces": 44,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00039324114216822306,
-   "seconds": 1.58
+   "seconds": 2.16
   },
   {
    "number": 182,
@@ -6576,7 +6576,7 @@
    "pieces": 54,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0002847499304107733,
-   "seconds": 1.38
+   "seconds": 2.09
   },
   {
    "number": 183,
@@ -6586,7 +6586,7 @@
    "pieces": 43,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005896202660901215,
-   "seconds": 1.41
+   "seconds": 2.12
   },
   {
    "number": 184,
@@ -6596,7 +6596,7 @@
    "pieces": 42,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003378985603184614,
-   "seconds": 1.26
+   "seconds": 1.87
   },
   {
    "number": 185,
@@ -6606,7 +6606,7 @@
    "pieces": 52,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.002581001452785295,
-   "seconds": 1.5
+   "seconds": 2.05
   },
   {
    "number": 186,
@@ -6616,7 +6616,7 @@
    "pieces": 31,
    "radius": 8e-16,
    "nozzle_margin": 6.886093804002423e-05,
-   "seconds": 0.91
+   "seconds": 1.44
   },
   {
    "number": 187,
@@ -6626,7 +6626,7 @@
    "pieces": 57,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00030131657098784597,
-   "seconds": 1.87
+   "seconds": 2.83
   },
   {
    "number": 188,
@@ -6636,7 +6636,7 @@
    "pieces": 43,
    "radius": 3.2e-15,
    "nozzle_margin": 9.688647369753344e-05,
-   "seconds": 1.13
+   "seconds": 1.6
   },
   {
    "number": 189,
@@ -6646,7 +6646,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003764084770615962,
-   "seconds": 0.79
+   "seconds": 1.21
   },
   {
    "number": 190,
@@ -6656,7 +6656,7 @@
    "pieces": 49,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0004399086956027856,
-   "seconds": 1.25
+   "seconds": 2.04
   },
   {
    "number": 191,
@@ -6666,7 +6666,7 @@
    "pieces": 60,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0003473393612611842,
-   "seconds": 1.93
+   "seconds": 2.86
   },
   {
    "number": 192,
@@ -6676,7 +6676,7 @@
    "pieces": 29,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 6.215707388955847e-05,
-   "seconds": 0.68
+   "seconds": 0.64
   },
   {
    "number": 193,
@@ -6686,7 +6686,7 @@
    "pieces": 29,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0011209277591629134,
-   "seconds": 0.81
+   "seconds": 0.76
   },
   {
    "number": 194,
@@ -6696,7 +6696,7 @@
    "pieces": 32,
    "radius": 8e-16,
    "nozzle_margin": 0.0004162915982881689,
-   "seconds": 0.85
+   "seconds": 0.78
   },
   {
    "number": 195,
@@ -6706,7 +6706,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0001398568592374231,
-   "seconds": 0.97
+   "seconds": 0.96
   },
   {
    "number": 196,
@@ -6716,7 +6716,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028315281009092495,
-   "seconds": 0.87
+   "seconds": 1.18
   },
   {
    "number": 197,
@@ -6726,7 +6726,7 @@
    "pieces": 36,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0002538031687164044,
-   "seconds": 1.23
+   "seconds": 1.12
   },
   {
    "number": 198,
@@ -6736,7 +6736,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005016603829136116,
-   "seconds": 0.48
+   "seconds": 0.39
   },
   {
    "number": 199,
@@ -6746,7 +6746,7 @@
    "pieces": 57,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00021790007596935836,
-   "seconds": 1.82
+   "seconds": 1.58
   }
  ]
 }

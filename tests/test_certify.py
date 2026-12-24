@@ -415,11 +415,11 @@ class StoredCampaign(unittest.TestCase):
 
     DATA = json.loads(certified_modes.OUTPUT.read_text("utf-8"))
 
-    def test_every_list_is_proven_in_a_few_seconds(self) -> None:
+    def test_every_list_is_proven_within_five_seconds(self) -> None:
         found = certified_modes.summary(self.DATA)
         self.assertEqual((found["chambers"], found["proven"], found["contradicted"], found["undecided"]), (200, 200, 0, 0))
         self.assertEqual([item["outcome"] for item in self.DATA["firings"]], ["proven"] * 5)
-        self.assertGreaterEqual(found["within_five_seconds"], 199)
+        self.assertEqual(found["within_five_seconds"], 200)
         self.assertGreater(found["smallest_margin"], 1e-5)  # the march through the nozzle is exact to about 1e-7
         self.assertLess(max(item["seconds"] for item in self.DATA["firings"]), 5.0)
 

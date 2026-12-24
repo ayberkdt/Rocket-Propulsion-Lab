@@ -454,8 +454,8 @@ Between the points the function is bounded by following the wave in two solution
 <!-- evidence:certified-modes -->
 | Chambers | Lists proven | Modes | Smallest `nozzle_margin` | Processor time of a chamber, median / largest (s) |
 |---|---|---|---|---|
-| random, 200, layered gas | 200 | 970 | 4e-05 | 1.3 / 5.5 |
-| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.3 / 1.9 |
+| random, 200, layered gas | 200 | 970 | 4e-05 | 1.0 / 3.5 |
+| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.3 / 1.8 |
 <!-- /evidence -->
 
 ## The energy budget
