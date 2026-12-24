@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 24 |
+| read | read, or the passages that are used were read | 26 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 3 |
 | not read | cited for its origin; the text was not read | 51 |
@@ -611,3 +611,5 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **KENNEDY-OHAGAN-2001**: M. C. Kennedy and A. O'Hagan, Bayesian Calibration of Computer Models, J. Royal Statistical Society B 63(3), 425-464, 2001: a term for the discrepancy of the model. <https://doi.org/10.1111/1467-9868.00294> [not read]
 - **BRYNJARSDOTTIR-OHAGAN-2014**: J. Brynjarsdóttir and A. O'Hagan, Learning about Physical Parameters: The Importance of Model Discrepancy, Inverse Problems 30, 114007, 2014. <https://doi.org/10.1088/0266-5611/30/11/114007> [not read]
 - **RAUE-2009**: A. Raue et al., Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood, Bioinformatics 25(15), 1923-1929, 2009. <https://doi.org/10.1093/bioinformatics/btp358> [not read]
+- **OSCHWALD-MARPERT-2011**: M. Oschwald and M. Marpert, On the Acoustics of Rocket Combustors Equipped with Quarter Wave Absorbers, Progress in Propulsion Physics 2, 339-350, 2011, doi:10.1051/eucass/201102339, open access under CC BY-NC 3.0. Used: ring of 42 tubes on a cylinder with cold air (p. 341), definition of the decay rate (p. 342), frequencies Fig. 4 p. 344 and Fig. 6 p. 345, decay rates Figs. 8 to 10 pp. 347-348. <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf> [read]
+- **JONES-WATSON-PARROTT-2005**: M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005. Used: ceramic liner CT57 (p. 6), scatter of the impedance (pp. 8-9), impedance without flow Table 9 p. 18. <https://ntrs.nasa.gov/citations/20050214753> [read]

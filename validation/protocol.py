@@ -58,7 +58,8 @@ class Row:
 
     ``uncertainty`` holds the smallest and the largest half-width that the source allows for this
     value, in its unit, or None where the source states none. ``band`` is the range of the computed
-    value over the inputs that nobody knows.
+    value over the inputs that nobody knows. ``scale`` is what a difference is related to; by default
+    the measured value, which is of no use for a quantity that passes through zero.
     """
 
     quantity: str
@@ -71,6 +72,7 @@ class Row:
     role: Literal["predicted", "fitted"] = "predicted"
     split: str = "all"
     note: str | None = None
+    scale: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,7 +105,7 @@ def judge(row: Row) -> dict[str, Any]:
     low, high = row.band or (row.computed, row.computed)
     low, high = low - row.numerical_error, high + row.numerical_error
     gap = max(low - row.measured, row.measured - high, 0.0)
-    scale = abs(row.measured)
+    scale = abs(row.measured) if row.scale is None else row.scale
     answer: dict[str, Any] = {"relative_difference": (row.computed - row.measured) / scale,
                               "beyond_band": gap / scale}
     if row.role == "fitted":
@@ -212,6 +214,8 @@ def _plain(row: Row) -> dict[str, Any]:
         answer["numerical_error"] = row.numerical_error
     if row.split != "all":
         answer["split"] = row.split
+    if row.scale is not None:
+        answer["scale"] = row.scale
     if row.note:
         answer["note"] = row.note
     return _short({**answer, **judge(row)})

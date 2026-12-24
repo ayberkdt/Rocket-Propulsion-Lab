@@ -3883,6 +3883,22 @@
       "status": "not_read",
       "basis": "cited for its origin"
      }
+    },
+    {
+     "key": "OSCHWALD-MARPERT-2011",
+     "text": "M. Oschwald and M. Marpert, On the Acoustics of Rocket Combustors Equipped with Quarter Wave Absorbers, Progress in Propulsion Physics 2, 339-350, 2011, doi:10.1051/eucass/201102339, open access under CC BY-NC 3.0. Used: ring of 42 tubes on a cylinder with cold air (p. 341), definition of the decay rate (p. 342), frequencies Fig. 4 p. 344 and Fig. 6 p. 345, decay rates Figs. 8 to 10 pp. 347-348. <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf>",
+     "reading": {
+      "status": "read",
+      "basis": "all 12 pages read on the page images; figures read by image analysis"
+     }
+    },
+    {
+     "key": "JONES-WATSON-PARROTT-2005",
+     "text": "M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005. Used: ceramic liner CT57 (p. 6), scatter of the impedance (pp. 8-9), impedance without flow Table 9 p. 18. <https://ntrs.nasa.gov/citations/20050214753>",
+     "reading": {
+      "status": "read",
+      "basis": "pp. 2-3, 5-9, 11 and 18 read on the page images"
+     }
     }
    ]
   }
