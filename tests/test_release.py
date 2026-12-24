@@ -9,6 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import mock
 
 from rocket_propulsion import __version__
@@ -60,10 +61,15 @@ class Archive(unittest.TestCase):
             target = Path(command[command.index("--output") + 1])
             target.mkdir()
             (target / "ro-crate-metadata.json").write_bytes(b"{}")
+            self.assertEqual(command[command.index("--generated-at") + 1], "2026-12-24T18:11:33Z")
+            return SimpleNamespace(returncode=3)
 
-        with (mock.patch.object(release.knowledge, "audit", return_value={"a#1": "supported"}), mock.patch.object(release, "_git", return_value="2026-12-24T18:00:00Z"),
-              mock.patch.object(release.subprocess, "run", side_effect=export)):
+        with (mock.patch.object(release.knowledge, "audit", return_value={"a#1": "supported"}), mock.patch.object(release, "_git", return_value="1798135893"),
+              mock.patch.object(release.subprocess, "run", side_effect=export) as run):
             more = release.research_object(Path("ykn"))
+            run.side_effect = lambda *_, **__: SimpleNamespace(returncode=1)
+            with self.assertRaises(SystemExit):
+                release.research_object(Path("ykn"))
         self.assertEqual(more, {"research_object/ro-crate-metadata.json": b"{}"})
         content = release.archive(ANSWERS, "0" * 40, more)
         self.assertEqual(self.verify(content), [])

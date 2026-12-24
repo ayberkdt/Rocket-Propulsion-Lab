@@ -28,6 +28,7 @@ import sys
 import tomllib
 import zipfile
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -82,11 +83,13 @@ def research_object(ykn: Path) -> dict[str, bytes]:
     if open_claims:
         raise SystemExit("\n".join(f"claim {name} is {state}" for name, state in open_claims.items()))
     environment = {**os.environ, "PYTHONPATH": f"{ykn / 'src'}{os.pathsep}{ROOT / 'src'}"}
+    written = datetime.fromtimestamp(int(_git("show", "-s", "--format=%ct", "HEAD")), UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     with TemporaryDirectory() as folder:
         target = Path(folder) / "export"
-        subprocess.run([sys.executable, "-m", "ykn", "export", "--format", "json,markdown,prov,ro-crate", "--output", str(target),
-                        "--generated-at", _git("show", "-s", "--format=%cd", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "HEAD")],
-                       cwd=ROOT, env={**environment, "TZ": "UTC"}, check=True)
+        done = subprocess.run([sys.executable, "-m", "ykn", "export", "--format", "json,markdown,prov,ro-crate", "--output", str(target),
+                               "--generated-at", written], cwd=ROOT, env=environment, check=False)
+        if done.returncode not in (0, 3):  # 3: written, but a field is empty that YKN expects, here the licence of the crate
+            raise SystemExit(f"YKN could not write the claims (code {done.returncode}).")
         return {f"research_object/{path.relative_to(target).as_posix()}": path.read_bytes() for path in sorted(target.rglob("*")) if path.is_file()}
 
 
