@@ -10,6 +10,9 @@ is known, so the share of new engines inside the interval of
 same for the distribution that is handed to an ensemble. ``--write`` stores the table in
 ``verification/calibration_coverage.json``.
 
+The factor for the discrepancy of a model gets the same test: cases differ by one standard deviation, each has its own
+stated uncertainty, and the interval should hold a new case.
+
 The first rows repeat the finding that led to this interval: a normal distribution with the estimated
 variances, cut at three standard deviations, as the package handed it over until version 0.10.
 """
@@ -29,17 +32,24 @@ from typing import Any
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.propulsion.burns import (
     CalibrationScope,
+    DiscrepancyKind,
+    DiscrepancyRatioObservation,
     HotFireScaleCalibration,
     HotFireScaleMeasurement,
     calibrate_hot_fire_scale,
+    calibrate_scale_discrepancy,
 )
 
 OUTPUT = Path(__file__).resolve().parents[1] / "verification" / "calibration_coverage.json"
 
-#: Standard deviations between engines, between burns and of a measurement.
-SPREADS = ((0.010, 0.004, 0.001), (0.004, 0.010, 0.003))
+#: Standard deviations between engines, between burns and of a measurement. In the last two the measurement is as uncertain
+#: as the engines differ, or more.
+SPREADS = ((0.010, 0.004, 0.001), (0.004, 0.010, 0.003), (0.010, 0.002, 0.010), (0.004, 0.001, 0.010))
 ENGINES = (2, 3, 4, 5, 6, 8, 10, 20)
 MEAN = 1.008
+#: Validation cases of a model: their number, and the standard deviation between them with the usual uncertainty of one.
+CASES = (3, 4, 5, 6, 8, 10, 20)
+CASE_SPREADS = ((0.020, 0.005), (0.010, 0.010), (0.005, 0.010))
 
 
 def campaign(rng: random.Random, engines: int, spread: tuple[float, float, float], burns: int = 3) -> tuple[
@@ -76,20 +86,40 @@ def row(task: tuple[int, tuple[float, float, float], int, int]) -> dict[str, Any
         found = result.predict()
         counts["population"] += found.lower <= new <= found.upper
         widths.append(0.5 * (found.upper - found.lower) / ideal)
-        if drawn < 400 and result.population_process_variance > 0.0:
-            try:
-                parameter = result.residual_uncertain_parameter()
-            except DomainError:
-                continue  # three engines that differ much more than their burns
+        if drawn < 400:
+            parameter = result.residual_uncertain_parameter()
             drawn += 1
             low, high = (parameter.value_at_probability(p) for p in (0.025, 0.975))
             counts["handed_over"] += low <= new / result.consensus_scale <= high
     return {"engines": engines, "burns_each": 3, "spread_between_engines": between, "spread_between_burns": within,
             "campaigns": campaigns, "former_distribution": round(counts["former"] / campaigns, 4),
             "new_engine": None if engines == 2 else round(counts["population"] / campaigns, 4),
+            "standard_uncertainty": spread[2],
             "median_width_over_known_spread": None if not widths else round(median(widths), 2),
             "handed_over": None if drawn < 200 else round(counts["handed_over"] / drawn, 4),
             "another_burn_of_an_engine": round(counts["same_engine"] / campaigns, 4)}
+
+
+def discrepancy(rng: random.Random, cases: int, between: float, uncertainty: float) -> tuple[float, float, float]:
+    """Ends of the 95 % interval that a model's discrepancy factor claims for a new case, and that case."""
+    rows = []
+    for case in range(cases):
+        stated = uncertainty * rng.uniform(0.5, 1.5)
+        rows.append(DiscrepancyRatioObservation(f"C{case}", "synthetic", rng.gauss(MEAN, between) + rng.gauss(0.0, stated), stated, "synthetic"))
+    found = calibrate_scale_discrepancy("thrust_scale", "synthetic", DiscrepancyKind.MODEL_FORM, tuple(rows), evidence_id="E", source="synthetic",
+                                        rationale="known truth")
+    factor = found.residual_uncertain_parameter()
+    low, high = (found.consensus_scale * factor.value_at_probability(p) for p in (0.025, 0.975))
+    return low, high, rng.gauss(MEAN, between)
+
+
+def discrepancy_row(task: tuple[int, tuple[float, float], int, int]) -> dict[str, Any]:
+    """Share of new cases inside the interval for one number of cases and one pair of spreads."""
+    cases, (between, uncertainty), campaigns, seed = task
+    rng = random.Random(f"discrepancy {seed} {cases} {between} {uncertainty}")
+    held = sum(low <= new <= high for low, high, new in (discrepancy(rng, cases, between, uncertainty) for _ in range(campaigns)))
+    return {"cases": cases, "spread_between_cases": between, "standard_uncertainty": uncertainty, "campaigns": campaigns,
+            "new_case": round(held / campaigns, 4)}
 
 
 def two_engines() -> str:
@@ -111,7 +141,8 @@ def main() -> None:
     tasks = [(engines, spread, arguments.campaigns, 8) for spread in SPREADS for engines in ENGINES]
     with Pool(arguments.jobs) as pool:
         rows = pool.map(row, tasks, chunksize=1)
-    result = {"coverage": 0.95, "two_engines": two_engines(), "rows": rows}
+        factor = pool.map(discrepancy_row, [(cases, spread, arguments.campaigns, 8) for spread in CASE_SPREADS for cases in CASES], chunksize=1)
+    result = {"coverage": 0.95, "two_engines": two_engines(), "rows": rows, "model_discrepancy": factor}
     print(json.dumps(result, indent=1))
     if arguments.write:
         OUTPUT.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")

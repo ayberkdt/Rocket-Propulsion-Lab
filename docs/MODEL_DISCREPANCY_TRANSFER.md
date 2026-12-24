@@ -65,6 +65,24 @@ This keeps uncertainty in the consensus bias as well as unexplained
 case-to-case discrepancy. Referent measurement uncertainty informs the fit but
 is not relabelled as engine variability.
 
+`tau^2` itself comes from a few cases. The factor that an ensemble receives has therefore the 95 % interval of a new case
+averaged over every `tau^2` that the data allow, as described for [a new engine](HOT_FIRE_CALIBRATION.md#a-new-engine).
+`scripts/calibration_coverage.py` draws validation cases with a known truth and counts how many new ones the interval holds:
+
+<!-- evidence:discrepancy-coverage -->
+| Cases | Spread 2.0 %, uncertainty 0.5 % | Spread 1.0 %, uncertainty 1.0 % | Spread 0.5 %, uncertainty 1.0 % |
+|---|---|---|---|
+| 3 | 94.8 % | 95.7 % | 98.5 % |
+| 4 | 94.6 % | 94.7 % | 97.3 % |
+| 5 | 94.6 % | 94.3 % | 96.7 % |
+| 6 | 95.0 % | 94.0 % | 96.0 % |
+| 8 | 94.7 % | 93.7 % | 96.7 % |
+| 10 | 94.7 % | 94.3 % | 94.7 % |
+| 20 | 94.8 % | 93.6 % | 93.4 % |
+<!-- /evidence -->
+
+With `k - 2` degrees of freedom in place of the average it had held only 89 to 90 % where a case is as uncertain as the cases differ.
+
 ## Layered scale components
 
 `build_layered_calibration_plan()` composes paired hot-fire calibration and

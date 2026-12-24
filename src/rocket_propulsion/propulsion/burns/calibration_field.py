@@ -69,7 +69,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from fractions import Fraction
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from types import MappingProxyType
 from typing import Any
 
@@ -89,7 +89,6 @@ from .calibration import (
     HotFireScaleCalibration,
     HotFireScaleMeasurement,
     calibrate_hot_fire_scale,
-    predictive_degrees,
     predictive_factor,
 )
 from .discrepancy import qualified_scale_component_name
@@ -668,11 +667,11 @@ class HotFireCalibrationField:
 
         Apply the interpolated ``consensus_scale`` deterministically first.
         The returned factor is centered at one and has Student's distribution
-        with the scale ``r = sigma(x) / mu(x)``, where ``sigma(x)**2`` is
-        the interpolated population or within-engine process variance [1]_.
-        Its degrees of freedom follow from the fewest engines and burns of the
-        nodes that take part, as in
-        ``HotFireScaleCalibration.residual_uncertain_parameter`` [2]_. The
+        with the scale ``r = s(x) / mu(x)``. ``s(x)**2`` is interpolated between
+        the squares of the scales at the nodes, which come from
+        ``HotFireScaleCalibration.residual_student`` and contain that the
+        variances are uncertain [1]_ [2]_. The degrees of freedom are the fewest of the
+        nodes that take part. The
         uncertainty of the consensus is not in it: it is the second factor of
         :meth:`ensemble_parameters`.
 
@@ -718,13 +717,10 @@ class HotFireCalibrationField:
             raise DomainError("Calibration scope must be a CalibrationScope value.")
         coverage = None if coverage_factor is None else _coverage(coverage_factor)
         evaluation = self.evaluate(conditions)
-        variance = (
-            evaluation.population_process_variance
-            if scope is CalibrationScope.POPULATION
-            else evaluation.within_engine_process_variance
-        )
-        relative = sqrt(variance) / evaluation.consensus_scale
-        if relative <= 0.0:
+        nodes = [(weight, *self._node_index[coordinate].residual_student(scope, known_consensus=True))
+                 for coordinate, weight in evaluation.node_weights]
+        relative = sqrt(fsum(weight * scale**2 for weight, scale, _ in nodes)) / evaluation.consensus_scale
+        if relative <= 1.0e-10:
             raise DomainError(
                 "Interpolated residual variance is zero; no stochastic parameter is needed."
             )
@@ -740,7 +736,7 @@ class HotFireCalibrationField:
         return predictive_factor(
             name=name,
             relative_scale=relative,
-            degrees_of_freedom=self._fewest_degrees(evaluation, scope),
+            degrees_of_freedom=min(degrees for _, _, degrees in nodes),
             coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.ALEATORY,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",
@@ -750,16 +746,6 @@ class HotFireCalibrationField:
                 f"{evaluation.consensus_scale:.17g}; {self.rationale}"
             ),
         )
-
-    def _fewest_degrees(self, evaluation: CalibrationFieldEvaluation, scope: CalibrationScope) -> int:
-        """Smallest number of degrees of freedom among the nodes that take part in an interpolation."""
-        nodes = [self._node_index[coordinate] for coordinate, _ in evaluation.node_weights]
-        within = min(node.within_degrees_of_freedom for node in nodes)
-        if scope is CalibrationScope.SAME_ENGINE:
-            return within
-        return predictive_degrees(min(node.engine_count for node in nodes), "engine", sampling=True,
-                                  between=evaluation.between_engine_process_variance,
-                                  within=evaluation.within_engine_process_variance, within_degrees=within)
 
     def consensus_uncertain_parameter(
         self,
@@ -816,9 +802,8 @@ class HotFireCalibrationField:
                 component_id=component_id,
             ),
             relative_scale=relative,
-            degrees_of_freedom=predictive_degrees(
-                min(self._node_index[coordinate].engine_count for coordinate, _ in evaluation.node_weights), "engine",
-                sampling=True),
+            degrees_of_freedom=min(self._node_index[coordinate].residual_student(CalibrationScope.POPULATION, known_consensus=True)[1]
+                                   for coordinate, _ in evaluation.node_weights),
             coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",

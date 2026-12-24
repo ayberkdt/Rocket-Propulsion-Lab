@@ -94,12 +94,12 @@ For the ensemble, `field.ensemble_parameters(conditions)` returns two
 `UncertainParameter` factors centred at one, to be used after the
 interpolated consensus has been applied deterministically:
 
-- `<scale>::aleatory:hot-fire-field`, relative scale
-  `sigma_p(x)/mu(x)` (or `sigma_w(x)/mu(x)` for `CalibrationScope.SAME_ENGINE`);
+- `<scale>::aleatory:hot-fire-field`, relative scale `s(x)/mu(x)`, where `s(x)^2` is interpolated between the squares of
+  the scales that `HotFireScaleCalibration.residual_student` gives at the nodes;
 - `<scale>::epistemic:hot-fire-field-consensus`, relative scale
   `u(x)/mu(x)`.
 
-Both have Student's distribution, whose degrees of freedom follow from the fewest engines and burns
+Both have Student's distribution with the fewest degrees of freedom
 of the nodes that take part. It is cut where 0.1 % of the probability lies beyond on each side, or at
 `coverage_factor` scales if that is given. A node with two engines is refused, because they do not tell how
 much a third one may differ. Both are accepted by `ScenarioConditionalUncertainty`. At a node the product of the two

@@ -1,6 +1,6 @@
 {
  "id": "transient-calibration",
- "revision": 2,
+ "revision": 3,
  "title": "one-way random-effects hot-fire scale calibration",
  "level": "statistical",
  "capability": "C-56",
@@ -25,14 +25,14 @@
    "locator": null
   },
   {
-   "statement": "new engine: mu +- t (sigma_b^2 + u_mu^2 + sigma_w^2)^0.5 with Student's quantile t for nu degrees of freedom",
-   "source": "HIGGINS-2009",
-   "locator": "section 5.4, expression (12), without the variance within groups"
+   "statement": "every value of chi-square for the weighted sum of squares stands for one variance, between burns with N - k and between engines with k - 1 degrees of freedom",
+   "source": "VIECHTBAUER-2007",
+   "locator": null
   },
   {
-   "statement": "nu = (B + W)^2/(B^2/(k - 2) + W^2/(N - k)), rounded down",
-   "source": "JCGM-100-2008-G",
-   "locator": "G.4.1, equation (G.2b)"
+   "statement": "new engine: mean over these variances of normal distributions with the centre mu and the variance B + W + var(mu)",
+   "source": "NAGASHIMA-2019",
+   "locator": "for one variance, with random draws"
   }
  ],
  "boundary_conditions": [
@@ -298,14 +298,14 @@
   {
    "output": "prediction/new_engine",
    "kind": "synthetic_truth",
-   "statement": "95 % intervals hold 94 to 97 % of new engines in campaigns with 3 to 20 engines and known truth",
+   "statement": "95 % intervals hold at least 94.5 % of new engines in campaigns with 3 to 20 engines and known truth, and up to 99.8 % where the measurements hide the difference between engines",
    "outcome": "inside_declared_limit",
    "artifact": "verification/calibration_coverage.json"
   },
   {
    "output": "prediction/new_engine",
    "kind": "independent_code",
-   "statement": "variance between engines, consensus and half-width against statsmodels 0.15.0 and SciPy in 300 campaigns",
+   "statement": "variance between engines and consensus against statsmodels 0.15.0 in 60 campaigns; intervals against Student's distribution, chi-square quantiles of SciPy and random draws",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_calibration_prediction.py"
   }
@@ -324,11 +324,11 @@
    "role": "equations"
   },
   {
-   "key": "HIGGINS-2009",
+   "key": "VIECHTBAUER-2007",
    "role": "equations"
   },
   {
-   "key": "JCGM-100-2008-G",
+   "key": "NAGASHIMA-2019",
    "role": "equations"
   }
  ],
@@ -361,7 +361,7 @@
   "prediction/new_engine": {
    "parameter": {
     "status": "quantified",
-    "basis": "spread between engines and burns and the uncertainty of the consensus, with Student's distribution",
+    "basis": "spread between engines and burns, averaged over the variances that the measurements allow, and the uncertainty of the consensus",
     "form": "standard_uncertainty",
     "from": "prediction/new_engine/standard_error"
    },
@@ -383,6 +383,11 @@
    "revision": 2,
    "release": "0.11.0",
    "change": "New engines get a prediction interval with Student's distribution in place of a normal one, and two engines give a reason in place of an interval."
+  },
+  {
+   "revision": 3,
+   "release": "0.11.0",
+   "change": "The interval of a new engine and the factor for the ensemble are averaged over every variance that the measurements allow, in place of Student's distribution with k - 2 degrees of freedom. They now also hold their share where the measurements are more uncertain than the engines differ, and three engines give a narrower interval."
   }
  ]
 }

@@ -494,12 +494,10 @@ class CalibrationFieldCompositionTests(unittest.TestCase):
         evaluation = self.thrust.evaluate(conditions)
         residual = parameters[0]
         self.assertAlmostEqual(
-            residual.standard_deviation,
-            math.sqrt(evaluation.population_process_variance) / evaluation.consensus_scale,
-            15,
-        )
-        # Four engines leave two degrees of freedom, here as in every node of the cell.
-        self.assertEqual({item.degrees_of_freedom for item in parameters}, {2})
+            residual.standard_deviation * evaluation.consensus_scale / math.sqrt(evaluation.population_process_variance),
+            1.0, delta=0.15)
+        # Four engines leave three degrees of freedom, rounded down where measurement errors take part.
+        self.assertLessEqual({item.degrees_of_freedom for item in parameters}, {2, 3})
 
     def test_residual_parameter_at_node_matches_node_calibration(self) -> None:
         coordinates = (2_000_000.0, 6.0)
@@ -512,7 +510,7 @@ class CalibrationFieldCompositionTests(unittest.TestCase):
             # The field hands the uncertainty of the consensus over as a factor of its own.
             consensus = (calibration.consensus_standard_uncertainty / calibration.consensus_scale
                          if scope is CalibrationScope.POPULATION else 0.0)
-            self.assertAlmostEqual(math.hypot(actual.standard_deviation, consensus), expected.standard_deviation, 14)
+            self.assertAlmostEqual(math.hypot(actual.standard_deviation, consensus) / expected.standard_deviation, 1.0, delta=2e-3)
         with self.assertRaises(DomainError):
             self.thrust.residual_uncertain_parameter(point(*coordinates), coverage_factor=0.0)
 

@@ -43,12 +43,13 @@ from .calibration import (
     CalibrationScope,
     MandelPauleEvidence,
     _mandel_paule,
-    predictive_degrees,
+    enough_groups,
     predictive_factor,
 )
 from .ensemble import ScenarioConditionalUncertainty
 from .exchange_documents import read_document
 from .multivariate_calibration import HotFireMultivariateCalibration
+from .prediction import as_student, further_group
 from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, scale_tabulated_artifact
 from .uncertainty import (
@@ -299,9 +300,10 @@ class ScaleDiscrepancyCalibration:
         """Return the bounded epistemic residual factor after consensus correction.
 
         Apply ``consensus_scale`` to the deterministic artifact first. The
-        returned factor is centered at one and has Student's distribution with the
-        scale ``r = sqrt(predictive_epistemic_variance) / mu`` and ``k - 2`` degrees
-        of freedom for ``k`` cases [4]_. It is classified as epistemic [2]_ [3]_.
+        returned factor is centered at one. Its Student's distribution has the 95 %
+        interval of a new case, averaged over all variances between cases that the data
+        allow (:func:`~rocket_propulsion.propulsion.burns.prediction.further_group`) [4]_. It is
+        classified as epistemic [2]_ [3]_.
 
         Parameters
         ----------
@@ -317,7 +319,7 @@ class ScaleDiscrepancyCalibration:
         Raises
         ------
         DomainError
-            ``too_few_groups`` with fewer than four cases, if ``coverage_factor`` is
+            ``too_few_groups`` with two cases. Also if ``coverage_factor`` is
             invalid or the predictive variance is zero.
 
         References
@@ -329,21 +331,23 @@ class ScaleDiscrepancyCalibration:
                https://ntrs.nasa.gov/citations/20140002378
         .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
                Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
-        .. [4] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009,
-               https://doi.org/10.1111/j.1467-985X.2008.00552.x
+        .. [4] NAGASHIMA-2019. Statistical Methods in Medical Research 28(6), 1689-1702, 2019,
+               https://doi.org/10.1177/0962280218773520
         """
 
-        relative_sigma = sqrt(self.predictive_epistemic_variance) / self.consensus_scale
-        if relative_sigma <= 0.0:
+        if self.predictive_epistemic_variance <= 0.0:
             raise DomainError("Discrepancy predictive variance is zero.")
+        enough_groups(len(self.observations), "case")
+        cases = further_group(tuple(((item.ratio, item.standard_uncertainty**2),) for item in self.observations))
+        error, degrees = as_student(cases, self.consensus_scale, 0.95, least=2)
         return predictive_factor(
             name=qualified_scale_component_name(
                 self.target_scale,
                 uncertainty_class=UncertaintyClass.EPISTEMIC,
                 component_id=f"{self.kind.value}:{self.component_id}",
             ),
-            relative_scale=relative_sigma,
-            degrees_of_freedom=predictive_degrees(len(self.observations), "case", sampling=True),
+            relative_scale=error / self.consensus_scale,
+            degrees_of_freedom=degrees,
             coverage_factor=coverage_factor,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; discrepancy sha256={self.calibration_hash}",

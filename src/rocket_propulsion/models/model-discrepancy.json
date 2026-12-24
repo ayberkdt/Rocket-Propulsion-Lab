@@ -1,6 +1,6 @@
 {
  "id": "model-discrepancy",
- "revision": 1,
+ "revision": 2,
  "title": "model and flight discrepancy as a constant factor",
  "level": "statistical",
  "capability": "C-57",
@@ -15,6 +15,11 @@
   {
    "statement": "random effects over validation ratios with Mandel-Paule weights",
    "source": "PAULE-MANDEL-1982",
+   "locator": null
+  },
+  {
+   "statement": "new case: mean of normal distributions over every variance between cases that the data allow",
+   "source": "NAGASHIMA-2019",
    "locator": null
   }
  ],
@@ -47,6 +52,10 @@
    "behaviour": "refused"
   },
   {
+   "condition": "factor for a new case after two cases",
+   "behaviour": "refused with the reason"
+  },
+  {
    "condition": "application outside the declared domain",
    "behaviour": "refused"
   }
@@ -63,11 +72,22 @@
    "statement": "consensus and predictive variance of small sets",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_burn_discrepancy.py"
+  },
+  {
+   "output": "scale",
+   "kind": "synthetic_truth",
+   "statement": "95 % intervals hold 93.4 to 98.5 % of new cases for 3 to 20 cases with known truth, 3000 campaigns each",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/calibration_coverage.json"
   }
  ],
  "references": [
   {
    "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  },
+  {
+   "key": "NAGASHIMA-2019",
    "role": "equations"
   }
  ],
@@ -87,8 +107,10 @@
   },
   "scale": {
    "parameter": {
-    "status": "unknown",
-    "basis": "the same small-sample problem as the hot-fire calibration"
+    "status": "quantified",
+    "basis": "spread between cases and the uncertainty of the consensus, with Student's distribution of the returned factor",
+    "form": "standard_uncertainty",
+    "from": "residual_uncertain_parameter"
    }
   }
  },
@@ -99,6 +121,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "The factor for a new case has the distribution of the hot-fire calibration in place of a normal one, and two cases give the reason in place of a factor."
   }
  ]
 }
