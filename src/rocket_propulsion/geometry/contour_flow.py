@@ -29,6 +29,11 @@ within 0.1 % up to 15 degrees and 0.3 % at 20 degrees, where the source-flow
 formula itself is approximate; against a grid six times finer the default
 grids are within 3e-4 (``tests/test_contour_flow.py``).
 
+Every value at the exit carries the error of the default grid. Local values are
+given at fixed radii. The Mach number of the innermost cell is not one of them:
+waves meet on the axis, and the cell moves towards it with every refinement, so
+that number has no limit on the grids that can be run.
+
 References
 ----------
 .. [1] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
@@ -53,11 +58,18 @@ from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 from .nozzle_contour import NozzleContour
 from .rao import generate_rao_contour
 
-__all__ = ["ContourFlow", "ExitFlowPoint", "OptimumBell", "optimize_bell_angles", "solve_contour_flow"]
+__all__ = ["ContourFlow", "ExitFlowPoint", "ExitFlowSample", "OptimumBell", "optimize_bell_angles",
+           "solve_contour_flow"]
 
 _START_MACH = 1.05
 _COURANT = 0.45
 _MAXIMUM_STEPS = 60000
+#: Radii over the exit radius at which local values are reported.
+_SAMPLE_RADII = (0.1, 0.5, 0.9)
+#: Stated error of a local Mach number: this multiple of the change between the two grids, and at
+#: least this fraction of the value. On 200 random contours it holds the value of a grid four times
+#: finer in 95 % of the cases (``scripts/grid_error_calibration.py``).
+_LOCAL_ERROR_FACTOR, _LOCAL_ERROR_FLOOR = 2.5, 5e-3
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +95,32 @@ class ExitFlowPoint:
 
 
 @dataclass(frozen=True, slots=True)
+class ExitFlowSample:
+    """Flow at a fixed radius of the exit plane, with the error of the grid.
+
+    Attributes
+    ----------
+    radius_ratio : float
+        Radius over the exit radius.
+    mach, mach_error : float
+        Local Mach number on the finer grid and its numerical error: 2.5 times
+        the change between the two grids, at least 0.5 %. Of 600 such values on 200
+        random contours, 95 % lie within it of a grid four times finer; the
+        others stand next to an internal shock.
+    flow_angle_deg : float
+        Angle to the axis, positive outward.
+    total_pressure_ratio : float
+        Local over chamber total pressure.
+    """
+
+    radius_ratio: float
+    mach: float
+    mach_error: float
+    flow_angle_deg: float
+    total_pressure_ratio: float
+
+
+@dataclass(frozen=True, slots=True)
 class ContourFlow:
     """Inviscid axisymmetric flow of one contour, reduced to its thrust and exit plane.
 
@@ -91,13 +129,23 @@ class ContourFlow:
     divergence_efficiency : float
         Vacuum specific impulse over that of one-dimensional flow with the same
         area ratio, extrapolated from two grids.
+    divergence_efficiency_error : float
+        Numerical error of the efficiency: the magnitude of the change between
+        the two grids. The boundary layer and chemistry are not part of it.
     grid_difference : float
         Efficiency of the finer grid minus that of the coarser one. The
         remaining error of the extrapolated value is much smaller.
     one_dimensional_exit_mach : float
         Mach number that the area ratio gives in one-dimensional flow.
+    mean_exit_mach, mean_exit_mach_error : float
+        Mass-averaged Mach number, extrapolated from two grids, and its
+        numerical error, half the change between them.
+    exit_samples : tuple of ExitFlowSample
+        Local values at 10, 50 and 90 % of the exit radius.
     exit_mach_axis, exit_mach_wall : float
         Mach numbers of the innermost and outermost cells of the finer grid.
+        **The value on the axis is not converged** and moves by tens of per
+        cent with the grid. It is kept for one release; use ``exit_samples``.
     mean_exit_angle_deg : float
         Mass-averaged magnitude of the flow angle at the exit.
     mean_total_pressure_ratio, minimum_total_pressure_ratio : float
@@ -111,8 +159,12 @@ class ContourFlow:
     """
 
     divergence_efficiency: float
+    divergence_efficiency_error: float
     grid_difference: float
     one_dimensional_exit_mach: float
+    mean_exit_mach: float
+    mean_exit_mach_error: float
+    exit_samples: tuple[ExitFlowSample, ...]
     exit_mach_axis: float
     exit_mach_wall: float
     mean_exit_angle_deg: float
@@ -336,6 +388,28 @@ class _March:
         return tuple(points)
 
 
+def _at_radius(profile: tuple[ExitFlowPoint, ...], radius: float) -> ExitFlowPoint:
+    """Linear interpolation between cell centres."""
+    for inner, outer in pairwise(profile):
+        if radius <= outer.radius_ratio:
+            share = max(0.0, (radius - inner.radius_ratio) / (outer.radius_ratio - inner.radius_ratio))
+            return ExitFlowPoint(radius, *(
+                getattr(inner, name) + share * (getattr(outer, name) - getattr(inner, name))
+                for name in ("mach", "flow_angle_deg", "total_pressure_ratio")))
+    return profile[-1]
+
+
+def _samples(coarse: tuple[ExitFlowPoint, ...], fine: tuple[ExitFlowPoint, ...]) -> tuple[ExitFlowSample, ...]:
+    """Local values of the finer grid and the error that the coarser one suggests."""
+    samples = []
+    for radius in _SAMPLE_RADII:
+        point = _at_radius(fine, radius)
+        error = max(_LOCAL_ERROR_FACTOR * abs(point.mach - _at_radius(coarse, radius).mach),
+                    _LOCAL_ERROR_FLOOR * point.mach)
+        samples.append(ExitFlowSample(radius, point.mach, error, point.flow_angle_deg, point.total_pressure_ratio))
+    return tuple(samples)
+
+
 def _start_area_ratio(gamma: float) -> float:
     """Area of the starting flow over its sonic area."""
     return ((2.0 / (gamma + 1.0)) * (1.0 + 0.5 * (gamma - 1.0) * _START_MACH ** 2)) ** (
@@ -353,11 +427,15 @@ def _solve(contour: NozzleContour, gamma: float, cells: int) -> ContourFlow:
     speed = mach * sqrt(square)
     ideal = speed + square / (gamma * speed)
     values = [march.impulse() / ideal for march in (coarse, fine)]
-    profile = fine.profile()
+    first, profile = coarse.profile(), fine.profile()
     flow = fsum(fine.mass)
+    means = [fsum(m * point.mach for m, point in zip(march.mass, points)) / fsum(march.mass)
+             for march, points in ((coarse, first), (fine, profile))]
     return ContourFlow(
-        divergence_efficiency=2.0 * values[1] - values[0], grid_difference=values[1] - values[0],
-        one_dimensional_exit_mach=mach, exit_mach_axis=profile[0].mach, exit_mach_wall=profile[-1].mach,
+        divergence_efficiency=2.0 * values[1] - values[0], divergence_efficiency_error=abs(values[1] - values[0]),
+        grid_difference=values[1] - values[0], one_dimensional_exit_mach=mach,
+        mean_exit_mach=2.0 * means[1] - means[0], mean_exit_mach_error=0.5 * abs(means[1] - means[0]),
+        exit_samples=_samples(first, profile), exit_mach_axis=profile[0].mach, exit_mach_wall=profile[-1].mach,
         mean_exit_angle_deg=fsum(m * abs(point.flow_angle_deg) for m, point in zip(fine.mass, profile)) / flow,
         mean_total_pressure_ratio=fsum(m * point.total_pressure_ratio
                                        for m, point in zip(fine.mass, profile)) / flow,

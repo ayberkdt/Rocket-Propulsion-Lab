@@ -1,0 +1,34 @@
+{
+ "contour": {
+  "cases": 200,
+  "refused": 3,
+  "seed": 101,
+  "reference": "128 cells over the radius",
+  "quantities": {
+   "divergence_efficiency": {
+    "values": 200,
+    "median_error": 6.63e-05,
+    "error_95_percent": 0.000246,
+    "largest_error": 0.00051,
+    "median_stated_error": 0.00103,
+    "held_by_stated_error": 0.99
+   },
+   "mean_exit_mach": {
+    "values": 200,
+    "median_error": 0.000147,
+    "error_95_percent": 0.000715,
+    "largest_error": 0.00121,
+    "median_stated_error": 0.00227,
+    "held_by_stated_error": 1.0
+   },
+   "local_mach": {
+    "values": 600,
+    "median_error": 0.00502,
+    "error_95_percent": 0.0284,
+    "largest_error": 0.0893,
+    "median_stated_error": 0.0179,
+    "held_by_stated_error": 0.9517
+   }
+  }
+ }
+}

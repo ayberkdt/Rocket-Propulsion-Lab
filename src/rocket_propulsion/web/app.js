@@ -270,7 +270,9 @@ function renderGeometryComparison(records = []) {
       formatValue(record.surface_area_m2, "surface_area_m2"),
       formatValue(record.estimated_divergence_efficiency, "estimated_divergence_efficiency"),
       formatValue(record.exit_flow_angle_deg, "exit_flow_angle_deg"),
-      record.exit_mach_axis == null ? "—" : `${record.exit_mach_axis.toFixed(2)} / ${record.exit_mach_wall.toFixed(2)}`,
+      record.mean_exit_mach == null ? "—" : `${record.mean_exit_mach.toFixed(2)} ± ${record.mean_exit_mach_error.toFixed(2)}`,
+      record.exit_samples?.length
+        ? record.exit_samples.map((sample) => `${sample.mach.toFixed(2)} ± ${sample.mach_error.toFixed(2)}`).join(" / ") : "—",
       record.minimum_total_pressure_ratio == null ? "—" : record.minimum_total_pressure_ratio.toFixed(2),
     ].forEach((value) => row.append(textElement("td", value)));
     body.append(row);

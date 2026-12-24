@@ -876,7 +876,8 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
         Fields of the nozzle contour plus ``characteristic_lines`` and
         ``exit_flow``, the axisymmetric flow through the contour, whose
         efficiency is also ``estimated_divergence_efficiency``; MOC evidence,
-        ``exports`` and ``comparison`` when applicable.
+        ``exports`` and ``comparison`` when applicable. ``deprecated_fields``
+        names fields that stay for one release and what replaces them.
 
     Raises
     ------
@@ -1004,6 +1005,10 @@ def calculate_nozzle_contour_route(payload: dict[str, Any]) -> dict[str, Any]:
         else:
             result["estimated_divergence_efficiency"] = flow.divergence_efficiency
             result["exit_flow"] = asdict(flow)
+            result["deprecated_fields"] = {
+                "exit_flow.exit_mach_axis": "Innermost cell of the grid. It moves to the axis with every "
+                "refinement and has no converged value. Use exit_flow.exit_samples; removed after 0.11.",
+            }
     result.update(evidence)
     include_exports = str(payload.get("include_exports", "false")).lower()
     if include_exports not in {"true", "false"}:

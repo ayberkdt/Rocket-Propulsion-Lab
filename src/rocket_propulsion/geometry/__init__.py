@@ -23,6 +23,7 @@ from .comparison import ContourComparison, compare_nozzle_contours
 from .contour_flow import (
     ContourFlow,
     ExitFlowPoint,
+    ExitFlowSample,
     OptimumBell,
     optimize_bell_angles,
     solve_contour_flow,
@@ -68,6 +69,7 @@ __all__ = [
     "ContourExportInputs",
     "ContourFlow",
     "ExitFlowPoint",
+    "ExitFlowSample",
     "HallSonicInputs",
     "HallSonicResult",
     "HallThroatInputs",

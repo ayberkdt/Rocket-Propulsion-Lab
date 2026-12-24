@@ -112,7 +112,7 @@ class Bells(unittest.TestCase):
     def test_the_planar_characteristic_contour_has_an_internal_shock(self):
         flow = solve_contour_flow(generate_moc_nozzle(**self.k).contour, 1.22)
         self.assertLess(flow.minimum_total_pressure_ratio, 0.6)
-        self.assertLess(flow.exit_mach_axis, 0.9 * flow.one_dimensional_exit_mach)
+        self.assertLess(flow.exit_samples[0].mach, 0.95 * flow.one_dimensional_exit_mach)
         self.assertLess(flow.divergence_efficiency, 0.995)
 
     def test_only_a_cone_states_an_efficiency_without_the_flow(self):
@@ -121,6 +121,43 @@ class Bells(unittest.TestCase):
         self.assertIsNone(generate_nozzle_contour(contour="preliminary", **self.k).estimated_divergence_efficiency)
         self.assertAlmostEqual(cone(15.0).estimated_divergence_efficiency, 0.5 * (1.0 + cos(radians(15.0))),
                                delta=1e-15)
+
+
+class ExitValues(unittest.TestCase):
+    """Values at fixed radii have a limit; the innermost cell has none."""
+
+    CASES = (
+        ("rao", 25.0, 1.22, {}), ("rao", 5.0, 1.3, {"throat_angle_deg": 26.0, "exit_angle_deg": 10.0}),
+        ("rao", 60.0, 1.2, {}), ("conical", 10.0, 1.4, {}), ("moc", 40.0, 1.25, {}),
+    )
+
+    @staticmethod
+    def contour(kind, area_ratio, gamma, options):
+        if kind == "moc":
+            return generate_moc_nozzle(throat_area_m2=0.01, area_ratio=area_ratio, gamma=gamma).contour
+        if kind == "conical":
+            return cone(15.0, area_ratio, gamma)
+        return generate_rao_contour(throat_area_m2=0.01, area_ratio=area_ratio, gamma=gamma, **options)
+
+    def test_stated_errors_hold_the_value_of_a_finer_grid(self):
+        for case in self.CASES:
+            contour = self.contour(*case)
+            default, fine = (solve_contour_flow(contour, case[2], radial_cells=n) for n in (32, 96))
+            with self.subTest(case=case):
+                self.assertLess(abs(default.mean_exit_mach - fine.mean_exit_mach), default.mean_exit_mach_error)
+                self.assertLess(default.mean_exit_mach_error, 0.01 * default.mean_exit_mach)
+                self.assertLess(abs(default.divergence_efficiency - fine.divergence_efficiency),
+                                max(default.divergence_efficiency_error, 1e-4))
+                self.assertEqual([sample.radius_ratio for sample in default.exit_samples], [0.1, 0.5, 0.9])
+                for ours, theirs in zip(default.exit_samples, fine.exit_samples):
+                    self.assertLess(abs(ours.mach - theirs.mach), ours.mach_error + theirs.mach_error)
+
+    def test_the_innermost_cell_does_not_converge(self):
+        """Finding D-01 of the 2026-12 audit: 4.08 with 32 cells and 3.45 with 128 for the same contour."""
+        contour = self.contour(*self.CASES[0])
+        coarse, fine = (solve_contour_flow(contour, 1.22, radial_cells=n) for n in (32, 128))
+        self.assertGreater(coarse.exit_mach_axis - fine.exit_mach_axis, 0.5)
+        self.assertLess(abs(coarse.mean_exit_mach - fine.mean_exit_mach), 0.005 * fine.mean_exit_mach)
 
 
 class OptimumAngles(unittest.TestCase):
@@ -196,6 +233,9 @@ class Route(unittest.TestCase):
         self.assertGreater(records["rao"]["estimated_divergence_efficiency"],
                            records["conical"]["estimated_divergence_efficiency"])
         self.assertLess(records["moc-axisymmetric-corrected"]["minimum_total_pressure_ratio"], 0.6)
+        self.assertEqual(len(records["rao"]["exit_samples"]), 3)
+        self.assertGreater(records["rao"]["mean_exit_mach_error"], 0.0)
+        self.assertIn("exit_flow.exit_mach_axis", result["deprecated_fields"])
 
     def test_the_route_can_choose_the_angles(self):
         payload = {"contour": "rao", "throat_area_m2": 0.01, "area_ratio": 4, "gamma": 1.2}
