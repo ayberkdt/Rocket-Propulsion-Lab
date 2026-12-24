@@ -3923,6 +3923,30 @@
       "status": "read",
       "basis": "pp. 125-127 in a text extraction only"
      }
+    },
+    {
+     "key": "PALIES-2011-FDF",
+     "text": "P. Palies, D. Durox, T. Schuller and S. Candel, Nonlinear combustion instability analysis based on the flame describing function applied to turbulent premixed swirling flames, Combustion and Flame 158, 1980-1991, 2011. Used: gain and phase of flame B at four amplitudes, in the copy of [OSCILOS-LONG]. <https://doi.org/10.1016/j.combustflame.2011.02.012>",
+     "reading": {
+      "status": "not_read",
+      "basis": "the values come from the copy; the paper is not open"
+     }
+    },
+    {
+     "key": "OSCILOS-LONG",
+     "text": "J. Li, D. Yang, C. Luzzato and A. S. Morgans, OSCILOS_long, Open Source Combustion Instability Low Order Simulator, Imperial College London, commit 61af801; technical report of 13 April 2017. Used: subProgram/GUI_Examples/FDF, FlameB_u1.mat to FlameB_u4.mat (BSD 3-clause licence), and the amplitudes in Fig. 9 of the technical report. <https://github.com/MorgansLab/OSCILOS_long>",
+     "reading": {
+      "status": "read",
+      "basis": "the four files, section 4.2 of the technical report and example 3 of the user guide"
+     }
+    },
+    {
+     "key": "HELMHOLTZ-X",
+     "text": "E. Ekici, helmholtz-x, commit c34ebdb. Used: numerical_examples/AnnularCombustor/Micca/fullAnnulus/ftf.mat, which its input file calls experimental data of the flame transfer function (GPL-3.0; the values are not copied). <https://github.com/ekremekc/helmholtz-x>",
+     "reading": {
+      "status": "read",
+      "basis": "the file and the input file beside it; the publication of the measurement is not named there"
+     }
     }
    ]
   },

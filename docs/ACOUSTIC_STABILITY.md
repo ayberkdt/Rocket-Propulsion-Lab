@@ -352,6 +352,25 @@ says which common errors are missing. `scripts/flame_table_coverage.py` turns kn
 With a normal spread 68 % should lie within one and 95 % within two standard errors. The derivative is of first order. Where
 two modes lie close together, as with a tuned absorber, larger changes are not proportional any more.
 
+**Measured flames.** Nobody knows the true response of a measured flame, but two halves of one table that share no point have to
+agree within their stated errors. `scripts/measured_flame_tables.py` divides five measured tables fifty times: a swirling flame of methane and
+air at four amplitudes [PALIES-2011-FDF], as read from the figure by the authors of OSCILOS [OSCILOS-LONG], and a burner of the ring
+combustor MICCA, as distributed with helmholtz-x [HELMHOLTZ-X]. The rules were committed before the calculation:
+
+<!-- evidence:measured-flame-tables -->
+| Table | Halves that are refused | Root mean square | Below 1 | Below 2 | All halves accepted: root mean square | Below 2 |
+|---|---|---|---|---|---|---|
+| flame B, amplitude 0.269 | 90 of 100 | 1.338 | 29 % | 96 % | 1.055 | 96 % |
+| flame B, amplitude 0.509 | 45 of 100 | 0.825 | 75 % | 100 % | 0.873 | 99 % |
+| flame B, amplitude 0.679 | 27 of 100 | 1.108 | 59 % | 95 % | 1.027 | 96 % |
+| flame B, amplitude 0.848 | 34 of 100 | 0.912 | 75 % | 98 % | 1.044 | 96 % |
+| burner of the ring combustor MICCA | 0 of 100 | 0.915 | 78 % | 97 % | 0.915 | 97 % |
+<!-- /evidence -->
+
+The stated error therefore holds for the scatter of these tables too. The division cannot show an error that both halves share. A half has 13 to 16
+rows, and many halves of the swirling flame are refused because the fit misses them by more than a tenth of the largest gain; the whole
+tables with 29 and 30 rows are accepted. The last two columns were added after this was known: they accept every half, also the worst.
+
 ## Absorbers
 
 An absorber answers the wall pressure with the aperture velocity `u' = p'/Z`.

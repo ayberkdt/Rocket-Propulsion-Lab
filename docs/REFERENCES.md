@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 30 |
+| read | read, or the passages that are used were read | 32 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
-| not read | cited for its origin; the text was not read | 63 |
+| not read | cited for its origin; the text was not read | 64 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -616,6 +616,9 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **JONES-WATSON-PARROTT-2005**: M. G. Jones, W. R. Watson and T. L. Parrott, Benchmark Data for Evaluation of Aeroacoustic Propagation Codes with Grazing Flow, AIAA Paper 2005-2853, 2005. Used: ceramic liner CT57 (p. 6), scatter of the impedance (pp. 8-9), impedance without flow Table 9 p. 18. <https://ntrs.nasa.gov/citations/20050214753> [read]
 - **RONCEN-2020**: R. Roncen, E. Piot, F. Mery, F. Simon, M. G. Jones and D. M. Nark, Influence of Source Propagation Direction and Shear Flow Profile in Impedance Eduction of Acoustic Liners, NASA Technical Reports Server 20200002603. Used: tubes of the liner CT57 with a diameter of 0.635 mm and a length of 82.55 mm (p. 5). <https://ntrs.nasa.gov/citations/20200002603> [read]
 - **RICHTER-LINER-TIME-DOMAIN**: C. Richter, Liner Impedance Modeling in the Time Domain with Flow, dissertation, Technische Universität Berlin. Used: the impedance of the same measurements belongs to a cavity that is shorter than the printed one, 79.2 mm at 340 m/s without flow (Table 7.7, p. 125), and the proposed explanation by warmer air in the tubes (pp. 125-126). <https://scispace.com/pdf/liner-impedance-modeling-in-the-time-domain-with-flow-30db627g17.pdf> [read]
+- **PALIES-2011-FDF**: P. Palies, D. Durox, T. Schuller and S. Candel, Nonlinear combustion instability analysis based on the flame describing function applied to turbulent premixed swirling flames, Combustion and Flame 158, 1980-1991, 2011. Used: gain and phase of flame B at four amplitudes, in the copy of [OSCILOS-LONG]. <https://doi.org/10.1016/j.combustflame.2011.02.012> [not read]
+- **OSCILOS-LONG**: J. Li, D. Yang, C. Luzzato and A. S. Morgans, OSCILOS_long, Open Source Combustion Instability Low Order Simulator, Imperial College London, commit 61af801; technical report of 13 April 2017. Used: subProgram/GUI_Examples/FDF, FlameB_u1.mat to FlameB_u4.mat (BSD 3-clause licence), and the amplitudes in Fig. 9 of the technical report. <https://github.com/MorgansLab/OSCILOS_long> [read]
+- **HELMHOLTZ-X**: E. Ekici, helmholtz-x, commit c34ebdb. Used: numerical_examples/AnnularCombustor/Micca/fullAnnulus/ftf.mat, which its input file calls experimental data of the flame transfer function (GPL-3.0; the values are not copied). <https://github.com/ekremekc/helmholtz-x> [read]
 
 ## Numerical methods (added 2026-12-24)
 

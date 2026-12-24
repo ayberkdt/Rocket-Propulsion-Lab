@@ -51,6 +51,8 @@ FOLDER = Path(__file__).resolve().parents[1] / "verification" / "measured_flame_
 DATA, RESULT = FOLDER / "palies_2011.json", FOLDER / "result.json"
 DIVISIONS, STATIONS, DECAYS = 50, 12, (0.0, 50.0)
 LOWEST_HZ = 5.0
+#: Misfit over the largest gain up to which the library accepts a table by default.
+ACCEPTED = 0.1
 Points = Sequence[Sequence[float]]
 
 
@@ -78,18 +80,18 @@ def table(gains: Points, phases: Points) -> list[tuple[float, float, float]]:
     return [(frequency, max(between(gains, frequency), 0.0), math.degrees(phase)) for frequency, phase in phases if low <= frequency <= high]
 
 
-def fitted(rows: Sequence[tuple[float, float, float]]) -> TransferFunctionResponse | None:
+def fitted(rows: Sequence[tuple[float, float, float]], accepted_error: float) -> TransferFunctionResponse | None:
     try:
-        return fit_transfer_function(*zip(*rows, strict=True))
+        return fit_transfer_function(*zip(*rows, strict=True), accepted_error=accepted_error)
     except RocketPropulsionError:
         return None
 
 
-def compare(gains: Points, phases: Points, name: str) -> dict[str, Any]:
+def compare(gains: Points, phases: Points, name: str, accepted_error: float = ACCEPTED) -> dict[str, Any]:
     """Differences between the halves of one table, over the stated errors."""
     chance, found, refused = random.Random(f"measured flame {name}"), [], 0
     for _ in range(DIVISIONS):
-        fits = [fitted(table(gain, phase)) for gain, phase in zip(halves(gains, chance), halves(phases, chance), strict=True)]
+        fits = [fitted(table(gain, phase), accepted_error) for gain, phase in zip(halves(gains, chance), halves(phases, chance), strict=True)]
         refused += sum(fit is None for fit in fits)
         one, other = fits
         if one is None or other is None:
@@ -117,11 +119,18 @@ def study(other: Path | None = None) -> dict[str, Any]:
     if other is not None:
         tables["burner of the ring combustor MICCA"] = complex_table(other)
     found = {name: compare(*points, name) for name, points in tables.items()}
-    values = [item for item in found.values() if item["values"]]
-    total = sum(item["values"] for item in values)
-    share = sum(item["below_two"] * item["values"] for item in values) / total
+    share = _joint(found)
+    everything = {name: compare(*points, name, accepted_error=1.0) for name, points in tables.items()}
     return {"schema": 1, "divisions": DIVISIONS, "stations": STATIONS, "decays_s": list(DECAYS), "tables": found,
-            "below_two": round(share, 3), "verdict": "holds" if share >= 0.9 else "too small" if share < 0.8 else "open"}
+            "below_two": round(share, 3), "verdict": "holds" if share >= 0.9 else "too small" if share < 0.8 else "open",
+            "added_after_the_result": {"why": "The library refused many halves, those with the largest misfits. Here it accepts every misfit.",
+                                       "tables": everything, "below_two": round(_joint(everything), 3)}}
+
+
+def _joint(found: dict[str, dict[str, Any]]) -> float:
+    """Share of all values below 2."""
+    values = [item for item in found.values() if item["values"]]
+    return sum(item["below_two"] * item["values"] for item in values) / sum(item["values"] for item in values)
 
 
 def complex_table(path: Path) -> tuple[Points, Points]:

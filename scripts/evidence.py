@@ -252,6 +252,16 @@ def flame_table_coverage() -> str:
          for name, found in _stored("flame_table_coverage.json").items()])
 
 
+def measured_flame_tables() -> str:
+    """Differences between two halves of measured flame tables over the stated errors."""
+    found = _stored("measured_flame_tables/result.json")
+    late = found["added_after_the_result"]["tables"]
+    return _table(
+        ("Table", "Halves that are refused", "Root mean square", "Below 1", "Below 2", "All halves accepted: root mean square", "Below 2"),
+        [(name, f"{item['refused']} of {item['halves']}", item["root_mean_square"], _percent(item["below_one"], 0), _percent(item["below_two"], 0),
+          late[name]["root_mean_square"], _percent(late[name]["below_two"], 0)) for name, item in found["tables"].items()])
+
+
 def traceability() -> str:
     """Every claim with the tests that show it."""
     return _table(("Model and output", "Claim", "Shown by (compared with)", "Sources"), list(knowledge.matrix()))
@@ -406,6 +416,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
     "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions, "linear-range": linear_range,
     "calibration-coverage": calibration_coverage, "flame-table-coverage": flame_table_coverage,
+    "measured-flame-tables": measured_flame_tables,
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
