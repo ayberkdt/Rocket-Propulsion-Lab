@@ -1,0 +1,909 @@
+{
+ "digests": {
+  "research/r4_mode_searches/declaration.json": "fd82a20b2e62a9977a1dd89db4131b4a0235218301b56c0afa51d09ea8d8a7df",
+  "research/r4_mode_searches/problems.py": "e3d3ac0d5632f531528dd913a2d8d71ddae3cadc728a505b3be46b8006301537",
+  "research/r4_mode_searches/proof.py": "3dbf13b2188af426f5c510932494851bc9b78315a06f7e19f094db5d89497bdc",
+  "research/r4_mode_searches/methods.py": "3c2b74be320308ab4fd2a7090b44e3c335f83d98646bb88a62bcdbeebbb1f3f3",
+  "src/rocket_propulsion/acoustics/contour_roots.py": "c2e0579a06803a4c974af59e8582ab2c711b88aa6b7c826f227d172a1edb9a40"
+ },
+ "count": 300,
+ "decision": {
+  "method": "contour integral, defaults",
+  "modes": 2250,
+  "missed": 1429,
+  "share": 0.635111,
+  "low": 0.602557,
+  "high": 0.665521,
+  "problems": 600,
+  "problems_with_a_miss": 274,
+  "outcome": "supported"
+ },
+ "families": {
+  "long delays": {
+   "problems": 300,
+   "proven": 300,
+   "modes": 1650,
+   "same_with_320_bits": 300,
+   "proof_over_search": 22.4412,
+   "methods": {
+    "contour integral, defaults": {
+     "all": {
+      "modes": 1650,
+      "missed": 1429,
+      "share": 0.866061,
+      "low": 0.842518,
+      "high": 0.887425,
+      "problems": 300,
+      "problems_with_a_miss": 274
+     },
+     "isolated": {
+      "modes": 1650,
+      "missed": 1429,
+      "share": 0.866061,
+      "low": 0.842518,
+      "high": 0.887425,
+      "problems": 300,
+      "problems_with_a_miss": 274
+     },
+     "fastest_growing_missed": 223,
+     "spurious": 1075,
+     "refused": 0
+    },
+    "contour integral, tutorials": {
+     "all": {
+      "modes": 1650,
+      "missed": 1,
+      "share": 0.000606061,
+      "low": 0.0,
+      "high": 0.00187512,
+      "problems": 300,
+      "problems_with_a_miss": 1
+     },
+     "isolated": {
+      "modes": 1650,
+      "missed": 1,
+      "share": 0.000606061,
+      "low": 0.0,
+      "high": 0.00187512,
+      "problems": 300,
+      "problems_with_a_miss": 1
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 22,
+     "refused": 0
+    },
+    "contour integral, known count": {
+     "all": {
+      "modes": 1650,
+      "missed": 874,
+      "share": 0.529697,
+      "low": 0.478259,
+      "high": 0.581523,
+      "problems": 300,
+      "problems_with_a_miss": 200
+     },
+     "isolated": {
+      "modes": 1650,
+      "missed": 874,
+      "share": 0.529697,
+      "low": 0.478259,
+      "high": 0.581523,
+      "problems": 300,
+      "problems_with_a_miss": 200
+     },
+     "fastest_growing_missed": 153,
+     "spurious": 747,
+     "refused": 0
+    },
+    "start grid": {
+     "all": {
+      "modes": 1650,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 1650,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 5134,
+     "refused": 0
+    },
+    "counted search": {
+     "all": {
+      "modes": 1650,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 1650,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 0,
+     "refused": 0
+    }
+   }
+  },
+  "absorbers": {
+   "problems": 300,
+   "proven": 300,
+   "modes": 600,
+   "same_with_320_bits": 300,
+   "proof_over_search": 14.3892,
+   "methods": {
+    "contour integral, defaults": {
+     "all": {
+      "modes": 600,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 130,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 18,
+     "refused": 0
+    },
+    "contour integral, tutorials": {
+     "all": {
+      "modes": 600,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 130,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 85,
+     "refused": 0
+    },
+    "contour integral, known count": {
+     "all": {
+      "modes": 600,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 130,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 0,
+     "refused": 0
+    },
+    "start grid": {
+     "all": {
+      "modes": 600,
+      "missed": 166,
+      "share": 0.276667,
+      "low": 0.248333,
+      "high": 0.306667,
+      "problems": 300,
+      "problems_with_a_miss": 166
+     },
+     "isolated": {
+      "modes": 130,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 119,
+     "spurious": 54,
+     "refused": 0
+    },
+    "counted search": {
+     "all": {
+      "modes": 600,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 130,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 0,
+     "refused": 0
+    }
+   }
+  },
+  "two cans": {
+   "problems": 300,
+   "proven": 300,
+   "modes": 1721,
+   "same_with_320_bits": 300,
+   "proof_over_search": 23.6102,
+   "methods": {
+    "contour integral, defaults": {
+     "all": {
+      "modes": 1721,
+      "missed": 925,
+      "share": 0.537478,
+      "low": 0.506973,
+      "high": 0.570128,
+      "problems": 300,
+      "problems_with_a_miss": 247
+     },
+     "isolated": {
+      "modes": 9,
+      "missed": 9,
+      "share": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "problems": 300,
+      "problems_with_a_miss": 4
+     },
+     "fastest_growing_missed": 131,
+     "spurious": 336,
+     "refused": 0
+    },
+    "contour integral, tutorials": {
+     "all": {
+      "modes": 1721,
+      "missed": 90,
+      "share": 0.0522952,
+      "low": 0.0296143,
+      "high": 0.0794286,
+      "problems": 300,
+      "problems_with_a_miss": 17
+     },
+     "isolated": {
+      "modes": 9,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 9,
+     "spurious": 102,
+     "refused": 0
+    },
+    "contour integral, known count": {
+     "all": {
+      "modes": 1721,
+      "missed": 693,
+      "share": 0.402673,
+      "low": 0.370221,
+      "high": 0.435656,
+      "problems": 300,
+      "problems_with_a_miss": 237
+     },
+     "isolated": {
+      "modes": 9,
+      "missed": 9,
+      "share": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "problems": 300,
+      "problems_with_a_miss": 4
+     },
+     "fastest_growing_missed": 135,
+     "spurious": 374,
+     "refused": 0
+    },
+    "start grid": {
+     "all": {
+      "modes": 1721,
+      "missed": 820,
+      "share": 0.476467,
+      "low": 0.466629,
+      "high": 0.485402,
+      "problems": 300,
+      "problems_with_a_miss": 298
+     },
+     "isolated": {
+      "modes": 9,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 149,
+     "spurious": 460,
+     "refused": 0
+    },
+    "counted search": {
+     "all": {
+      "modes": 1721,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "isolated": {
+      "modes": 9,
+      "missed": 0,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "problems": 300,
+      "problems_with_a_miss": 0
+     },
+     "fastest_growing_missed": 0,
+     "spurious": 0,
+     "refused": 0
+    }
+   }
+  }
+ },
+ "not_proven": [],
+ "examples": [
+  {
+   "family": "long delays",
+   "number": 0,
+   "modes": 7,
+   "missed_by": [
+    "contour integral, defaults"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 15,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 30,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 45,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, tutorials",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 60,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 75,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 90,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 105,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 120,
+   "modes": 3,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 135,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 150,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 165,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 180,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 195,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 210,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 225,
+   "modes": 5,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 240,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 255,
+   "modes": 4,
+   "missed_by": []
+  },
+  {
+   "family": "long delays",
+   "number": 270,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults"
+   ]
+  },
+  {
+   "family": "long delays",
+   "number": 285,
+   "modes": 5,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 0,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 15,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 30,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 45,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 60,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 75,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 90,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 105,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 120,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 135,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 150,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 165,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 180,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 195,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 210,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 225,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 240,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "absorbers",
+   "number": 255,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 270,
+   "modes": 2,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "absorbers",
+   "number": 285,
+   "modes": 2,
+   "missed_by": []
+  },
+  {
+   "family": "two cans",
+   "number": 0,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 15,
+   "modes": 2,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 30,
+   "modes": 10,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 45,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 60,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 75,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 90,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 105,
+   "modes": 8,
+   "missed_by": [
+    "contour integral, defaults",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 120,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 135,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 150,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 165,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 180,
+   "modes": 4,
+   "missed_by": [
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 195,
+   "modes": 8,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 210,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 225,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 240,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 255,
+   "modes": 8,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 270,
+   "modes": 6,
+   "missed_by": [
+    "contour integral, defaults",
+    "contour integral, known count",
+    "start grid"
+   ]
+  },
+  {
+   "family": "two cans",
+   "number": 285,
+   "modes": 4,
+   "missed_by": [
+    "contour integral, known count",
+    "start grid"
+   ]
+  }
+ ]
+}
