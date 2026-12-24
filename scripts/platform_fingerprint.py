@@ -29,6 +29,9 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "r
 TOLERANCES: dict[str, float] = {}
 #: Values below this magnitude are residuals and count as zero.
 FLOOR = 1e-9
+#: What two answers say about the optional packages of an installation. It is no result and is not compared.
+INSTALLED = {"/api/v1/chemistry-capabilities": ("/providers/1/", "/providers/2/", "/combustion/finite_rate/"),
+             "/api/v1/rocket-performance": ("/cea/",)}
 
 
 def answers(left_out: list[str] | None = None) -> dict[str, Any]:
@@ -59,6 +62,7 @@ def compare(first: dict[str, Any], second: dict[str, Any]) -> list[str]:
         tolerance = TOLERANCES.get(route)
         found = differences(first["answers"].get(route), second["answers"].get(route),
                             "rounding" if tolerance is None else "tolerance", tolerance=tolerance, floor=FLOOR)
+        found = [item for item in found if not item.path.startswith(INSTALLED.get(route, ()))]
         if found:
             worst = max(found, key=lambda item: item.relative)
             lines.append(f"{route}: {len(found)} values, largest at {worst.path}: "
