@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "r1_transfer",
  "title": "How far does a calibrated low-order stability model carry? One combustor, five lengths of its oxidizer post",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-24",
  "question": "If a low-order model is calibrated on part of a combustor's data, does its prediction, with an honest error band, hold for the rest? Which of its parameters can the published data determine?",
  "hypothesis": "Leaving out one length of the post at a time, the calibrated model without a term for its own error covers the measured growth rate with its 95 % interval in at most three of five cases, with the term in at least four of five.",
@@ -60,7 +60,14 @@
   "numerics": "40 x 60 x 30 points; 8 cells for the ratio and 3 for the correlation length instead of 12 and 6",
   "reported": "how often the rule of the hypothesis says 'supported' in each case: false alarms and power of the test"
  },
- "third_combustor": "HULKA-JONES-LOXCH4 gives frequencies of two chambers of NASA without the dimensions that the model needs. They are not used unless the dimensions are found.",
+ "third_combustor": {
+  "added": "2026-12-24, before any calculation of the study: the first version left it out because the dimensions had not been found",
+  "source": "HULKA-JONES-LOXCH4, pp. 11-21, read through an extraction tool. Injectors with 28 and 40 swirl coaxial elements for liquid oxygen and liquid methane, chamber of 5.66 in diameter, 20 to 25 in from the injector to the throat. 40 elements: first tangential mode near 4500 Hz, about 90 % of the value for the sound speed of equilibrium. 28 elements: 5080 Hz, which the authors call possibly this mode, next to a computed 5015 Hz.",
+  "not_stated": "chamber pressure and mixture ratio of the tests with 40 elements, contraction ratio, temperature of the methane",
+  "question": "Does the length of the flame that is calibrated on the natural-gas test C of the BKD carry over to another combustor?",
+  "calculation": "First tangential mode with the flame of test C carried over in three ways: as a share of the chamber length, in millimetres, and in chamber radii (at most the whole chamber). Mixture ratio 2.6, 3.0 and 3.4, chamber pressure 2, 4 and 7 MPa, contraction ratio 2.5 and 4, 21 and 25 in from injector to throat. Next to it the mode in uniform burned gas.",
+  "rule": "The length carries over in one of the three ways if 4500 Hz lies inside the band of that way."
+ },
  "known_before": [
   "validation/cvrc had run eleven choices of fitted lengths. A fit without 95.3 mm predicts 169 to 178 1/s there, where 37 were measured; one without 101.6 mm predicts 133 to 142 1/s, where 179 and 318 were measured. The misses of the best fits were therefore known, not the intervals.",
   "The library was corrected on the day of this declaration (revision 5 of the model). The numbers above are those before the correction, which changes growth rates of this combustor.",

@@ -26,6 +26,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.ndimage import map_coordinates, spline_filter
 
+from rocket_propulsion.api.routes import dispatch_calculation
 from validation.cvrc import comparison as cvrc
 
 from . import inference as inf
@@ -300,6 +301,28 @@ def against_the_library(grid: Grid, count: int = 40) -> dict[str, float]:
     return {"parameter_sets": count, "frequency_hz": float(largest[0]), "growth_rate_1_s": float(largest[1])}
 
 
+def third_combustor() -> dict[str, Any]:
+    """First tangential mode of the chambers of NASA with the flame length that the BKD needs with natural gas."""
+    inch, radius = 0.0254, 0.5 * 5.66 * 0.0254
+    share = json.loads((model.ROOT / "validation" / "bkd" / "result.json").read_text("utf-8"))["extra"]["calibrations"][
+        "flame from test C"]["parameters"]["flame_length_over_chamber_length"]
+    length, bore = 0.4, 0.08  # of the BKD in these tests
+    ways = {"share of the length": lambda chamber: share * chamber, "millimetres": lambda _: share * length,
+            "chamber radii": lambda chamber: min(share * length / (0.5 * bore) * radius, chamber)}
+    found: dict[str, list[float]] = {name: [] for name in (*ways, "uniform gas")}
+    for ratio, pressure, contraction, distance in product((2.6, 3.0, 3.4), (2e6, 4e6, 7e6), (2.5, 4.0), (21.0, 25.0)):
+        request = {"propellant_pair": "LOX_CH4", "fuel_state": "vapor", "chamber_pressure_pa": pressure, "oxidizer_fuel_ratio": ratio,
+                   "chamber_radius_m": radius, "chamber_length_m": distance * inch, "contraction_ratio": contraction, "combustion_planes": 24,
+                   "maximum_tangential_order": 1, "maximum_frequency_hz": 7500.0}
+        for name in found:
+            gas = {} if name == "uniform gas" else {"gas_profile": "layered", "combustion_length_m": ways[name](distance * inch)}
+            modes = dispatch_calculation("/api/v1/acoustics/chamber-modes", {**request, **gas})["modes"]
+            found[name].append(next(mode["frequency_hz"] for mode in modes if mode["name"] == "1T"))
+    return {"flame_of_test_c": {"share_of_the_length": share, "millimetres": 1e3 * share * length, "chamber_radii": share * length / (0.5 * bore)},
+            "bands_hz": {name: [min(values), max(values)] for name, values in found.items()},
+            "carries_over": {name: min(found[name]) <= 4500.0 <= max(found[name]) for name in ways}}
+
+
 def run(cache: Path, combustors: int = 100) -> dict[str, Any]:
     grid, tests = Grid(cache), experiment()
     main = {**leave_one_out(grid, tests, laws()), **rivals(tests["rate"])}
@@ -319,7 +342,7 @@ def run(cache: Path, combustors: int = 100) -> dict[str, Any]:
         "scores": {name: mean_score(main[name]) for name in ("without", "with", "mean", "interpolation")},
         "parameters": parameters(grid, tests), "scatter_given": sweep,
         "wider_prior": {"decision": decide(wide), "scores": {name: mean_score(wide[name]) for name in ("with", "mean", "interpolation")}},
-        "half_the_points_move_an_end_by": moved, "synthetic": synthetic(cache, combustors)}
+        "half_the_points_move_an_end_by": moved, "third_combustor": third_combustor(), "synthetic": synthetic(cache, combustors)}
 
 
 def problems() -> list[str]:
