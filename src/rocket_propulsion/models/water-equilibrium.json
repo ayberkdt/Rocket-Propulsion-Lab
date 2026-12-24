@@ -1,6 +1,6 @@
 {
  "id": "water-equilibrium",
- "revision": 1,
+ "revision": 4,
  "title": "IAPWS-95 ordinary-water liquid-vapor equilibrium",
  "level": "analytical",
  "capability": "C-19",
@@ -161,9 +161,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 4,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 1.3"
   }
  ]
 }

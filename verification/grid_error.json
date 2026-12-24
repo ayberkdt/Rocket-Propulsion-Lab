@@ -28,6 +28,14 @@
     "largest_error": 0.0893,
     "median_stated_error": 0.0179,
     "held_by_stated_error": 0.9517
+   },
+   "wall_pressure": {
+    "values": 2000,
+    "median_error": 0.00514,
+    "error_95_percent": 0.012,
+    "largest_error": 0.085,
+    "median_stated_error": 0.0134,
+    "held_by_stated_error": 0.9745
    }
   }
  }

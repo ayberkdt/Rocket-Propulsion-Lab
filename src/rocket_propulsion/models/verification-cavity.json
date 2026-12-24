@@ -1,6 +1,6 @@
 {
  "id": "verification-cavity",
- "revision": 1,
+ "revision": 9,
  "title": "2D incompressible square lid-driven cavity",
  "level": "multidimensional",
  "capability": "C-64",
@@ -319,9 +319,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 9,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 1.8"
   }
  ]
 }

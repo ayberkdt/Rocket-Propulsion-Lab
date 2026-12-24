@@ -2,6 +2,7 @@
 
 import dataclasses
 import unittest
+from itertools import pairwise
 from math import atan, cos, radians, sin, sqrt, tan
 
 from rocket_propulsion.api.routes import calculate_nozzle_contour_route
@@ -9,6 +10,7 @@ from rocket_propulsion.compressible.isentropic import mach_from_isentropic
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.geometry import (
     compare_nozzle_contours,
+    contour_wall_pressure,
     generate_moc_nozzle,
     generate_nozzle_contour,
     generate_rao_contour,
@@ -158,6 +160,57 @@ class ExitValues(unittest.TestCase):
         coarse, fine = (solve_contour_flow(contour, 1.22, radial_cells=n) for n in (32, 128))
         self.assertGreater(coarse.exit_mach_axis - fine.exit_mach_axis, 0.5)
         self.assertLess(abs(coarse.mean_exit_mach - fine.mean_exit_mach), 0.005 * fine.mean_exit_mach)
+
+
+class WallPressure(unittest.TestCase):
+    """Pressure on the wall behind the throat."""
+
+    def test_the_pressure_on_the_wall_carries_the_thrust(self):
+        """Axial momentum at the exit is that of the start plus the integral of the wall pressure."""
+        for case in ExitValues.CASES[:4]:
+            contour, gamma = ExitValues.contour(*case), case[2]
+            length = contour.diverging_length_m
+            samples = contour_wall_pressure(contour, gamma, [length * (k / 400) ** 2 for k in range(401)])
+            push = sum(0.5 * (a.pressure_total_ratio + b.pressure_total_ratio) * (b.area_ratio - a.area_ratio)
+                       for a, b in pairwise(samples))
+            start = 1.05  # Mach number of the starting plane
+            stream = (1.0 + 0.5 * (gamma - 1.0) * start ** 2) ** (-gamma / (gamma - 1.0)) * (1.0 + gamma * start ** 2)
+            flow = solve_contour_flow(contour, gamma)
+            exit_mach = flow.one_dimensional_exit_mach
+            ideal = (1.0 + 0.5 * (gamma - 1.0) * exit_mach ** 2) ** (-gamma / (gamma - 1.0)) * (
+                1.0 + gamma * exit_mach ** 2) * contour.area_ratio
+            fine_grid = flow.divergence_efficiency - flow.grid_difference
+            with self.subTest(case=case):
+                self.assertAlmostEqual((stream + push) / ideal, fine_grid, delta=4e-4)
+
+    def test_stated_errors_hold_the_value_of_a_finer_grid(self):
+        for case in ExitValues.CASES:
+            contour = ExitValues.contour(*case)
+            default, fine = (solve_contour_flow(contour, case[2], radial_cells=n) for n in (32, 96))
+            self.assertEqual(len(default.wall_samples), 10)
+            for ours, theirs in zip(default.wall_samples, fine.wall_samples):
+                with self.subTest(case=case, x=ours.x_m):
+                    self.assertEqual(ours.x_m, theirs.x_m)
+                    self.assertLess(abs(ours.pressure_total_ratio - theirs.pressure_total_ratio),
+                                    ours.pressure_total_ratio_error + theirs.pressure_total_ratio_error)
+
+    def test_a_sharp_throat_expands_the_gas_at_the_wall_at_once(self):
+        """Behind a corner the wall sees the Prandtl-Meyer turn, not the one-dimensional pressure."""
+        contour, gamma = cone(15.0, 10.0, 1.4), 1.4
+        first = contour_wall_pressure(contour, gamma, [1e-6 * contour.diverging_length_m])[0]
+        self.assertLess(first.pressure_total_ratio, 0.55 * first.one_dimensional_ratio)
+
+    def test_positions(self):
+        contour = cone(15.0, 10.0, 1.4)
+        length = contour.diverging_length_m
+        both = contour_wall_pressure(contour, 1.4, [0.5 * length, 0.1 * length])
+        flow = solve_contour_flow(contour, 1.4)
+        for ours, theirs in zip(both, (flow.wall_samples[4], flow.wall_samples[0])):
+            for name in ("area_ratio", "pressure_total_ratio", "pressure_total_ratio_error", "one_dimensional_ratio"):
+                self.assertAlmostEqual(getattr(ours, name) / getattr(theirs, name), 1.0, delta=1e-12)
+        for position in (-1e-3, 1.01 * length):
+            with self.assertRaises(DomainError):
+                contour_wall_pressure(contour, 1.4, [position])
 
 
 class OptimumAngles(unittest.TestCase):

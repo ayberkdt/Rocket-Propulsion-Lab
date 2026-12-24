@@ -282,7 +282,7 @@ class CycleApiAttacks(unittest.TestCase):
     def test_api_retains_explicit_generator_routing_and_current_model_version(self):
         result=dispatch_calculation('/api/v1/engine-cycle',base_inputs(pump_feed_policy='external-gg-feed'))
         self.assertEqual(result['inputs']['pump_feed_policy'],'external-gg-feed')
-        self.assertEqual(calculation_metadata('/api/v1/engine-cycle')['version'],'2.0')
+        self.assertEqual(calculation_metadata('/api/v1/engine-cycle')['version'],'2')
         json.dumps(result,allow_nan=False)
 
     def test_api_rejects_wrong_cycle_control_types(self):

@@ -1,6 +1,6 @@
 {
  "id": "acoustics-chamber-modes",
- "revision": 3,
+ "revision": 4,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-40",
@@ -548,17 +548,12 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
-   "release": "0.10.0",
-   "change": "state before the registry"
-  },
-  {
-   "revision": 2,
-   "release": "0.10.0",
-   "change": "layered gas and tables of the gas along the chamber"
-  },
-  {
    "revision": 3,
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 1.2"
+  },
+  {
+   "revision": 4,
    "release": "0.11.0",
    "change": "burned and unburned gas start from one enthalpy"
   }

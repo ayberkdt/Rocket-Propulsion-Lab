@@ -1,6 +1,6 @@
 {
  "id": "nozzle-contour",
- "revision": 2,
+ "revision": 4,
  "title": "multi-fidelity axisymmetric nozzle contour",
  "level": "multidimensional",
  "capability": "C-06",
@@ -20,7 +20,8 @@
   "rocket_propulsion.geometry.contour_flow.solve_contour_flow",
   "rocket_propulsion.geometry.export.export_nozzle_contour",
   "rocket_propulsion.geometry.moc.generate_moc_nozzle",
-  "rocket_propulsion.geometry.comparison.compare_nozzle_contours"
+  "rocket_propulsion.geometry.comparison.compare_nozzle_contours",
+  "rocket_propulsion.geometry.contour_flow.contour_wall_pressure"
  ],
  "equations": [
   {
@@ -323,6 +324,26 @@
    "name": "exit_flow/radial_cells",
    "unit": "1",
    "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/x_m",
+   "unit": "m",
+   "meaning": "Distance from the throat along the axis"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/pressure_total_ratio",
+   "unit": "1",
+   "meaning": "Static pressure on the wall over chamber total pressure"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/pressure_total_ratio_error",
+   "unit": "1",
+   "meaning": "Numerical error of the wall pressure from two grids"
+  },
+  {
+   "name": "exit_flow/wall_samples/*/one_dimensional_ratio",
+   "unit": "1",
+   "meaning": "The same ratio in one-dimensional isentropic flow"
   }
  ],
  "evidence": [
@@ -344,6 +365,13 @@
    "output": "exit_samples",
    "kind": "refinement",
    "statement": "stated error holds in 95 % of 600 values at fixed radii",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "wall_samples",
+   "kind": "refinement",
+   "statement": "stated error holds in 97 % of 2000 wall pressures; the pressure integral gives the thrust within 4e-4",
    "outcome": "inside_declared_limit",
    "artifact": "verification/grid_error.json"
   }
@@ -400,12 +428,12 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 3,
    "release": "0.10.0",
-   "change": "state before the registry"
+   "change": "state before the registry, then called version 2.1"
   },
   {
-   "revision": 2,
+   "revision": 4,
    "release": "0.11.0",
    "change": "exit values at fixed radii with a stated error replace the value of the innermost cell"
   }

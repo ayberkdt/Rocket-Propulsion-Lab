@@ -74,11 +74,20 @@ contours computed on a grid four times finer (`scripts/grid_error_calibration.py
 | Efficiency | the change between the grids | 0.051 % | 99.0 % of 200 |
 | Mean exit Mach number, extrapolated | half the change | 0.12 % | 100.0 % of 200 |
 | Mach number at a fixed radius | 2.5 times the change, at least 0.5 % | 8.9 % | 95.2 % of 600 |
+| Pressure on the wall | twice the change, at least 0.5 % | 8.5 % | 97.5 % of 2000 |
 <!-- /evidence -->
 
-The misses of the last line stand next to an internal shock, where the error can
+The misses of the last two lines stand next to an internal shock, where the error can
 reach 10 %. The numbers of this run are in
 [`verification/grid_error.json`](../verification/grid_error.json).
+
+## Pressure on the wall
+
+`wall_samples` holds the pressure on the wall at every tenth of the diverging length with its
+grid error, beside the value of one-dimensional flow. `contour_wall_pressure` gives it at any
+position. The integral of this pressure over the wall is the thrust behind the throat, and it
+agrees with the momentum at the exit within 4e-4. Within about a quarter of a throat radius
+behind the throat the values belong to the flat starting plane and not to a real throat.
 
 ## Wall angles of a bell
 

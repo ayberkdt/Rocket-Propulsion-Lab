@@ -1,6 +1,6 @@
 {
  "id": "of-sweep",
- "revision": 1,
+ "revision": 2,
  "title": "experimental equilibrium chamber with frozen/equilibrium nozzle comparison",
  "level": "quasi_1d",
  "capability": "C-14",
@@ -169,9 +169,9 @@
  ],
  "history": [
   {
-   "revision": 1,
+   "revision": 2,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 0.2-experimental"
   }
  ]
 }

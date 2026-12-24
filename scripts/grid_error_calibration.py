@@ -65,7 +65,7 @@ def contour(cases: int = 200, seed: int = 101) -> dict[str, Any]:
     """Exit values of :func:`solve_contour_flow` against 128 cells over the radius (default 32)."""
     rng = random.Random(seed)
     found: dict[str, tuple[list[float], list[float]]] = {
-        name: ([], []) for name in ("divergence_efficiency", "mean_exit_mach", "local_mach")}
+        name: ([], []) for name in ("divergence_efficiency", "mean_exit_mach", "local_mach", "wall_pressure")}
     refused = done = 0
     while done < cases:
         try:
@@ -82,6 +82,9 @@ def contour(cases: int = 200, seed: int = 101) -> dict[str, Any]:
         for sample, reference in zip(result.exit_samples, fine.exit_samples, strict=True):
             found["local_mach"][0].append(abs(sample.mach / reference.mach - 1.0))
             found["local_mach"][1].append(sample.mach_error / sample.mach)
+        for sample, reference in zip(result.wall_samples, fine.wall_samples, strict=True):
+            found["wall_pressure"][0].append(abs(sample.pressure_total_ratio / reference.pressure_total_ratio - 1.0))
+            found["wall_pressure"][1].append(sample.pressure_total_ratio_error / sample.pressure_total_ratio)
     return {"cases": cases, "refused": refused, "seed": seed, "reference": "128 cells over the radius",
             "quantities": {name: summarize(*values) for name, values in found.items()}}
 

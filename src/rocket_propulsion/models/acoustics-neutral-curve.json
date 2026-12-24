@@ -1,6 +1,6 @@
 {
  "id": "acoustics-neutral-curve",
- "revision": 2,
+ "revision": 4,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-41",
@@ -453,12 +453,12 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 3,
    "release": "0.10.0",
-   "change": "state before the registry"
+   "change": "state before the registry, then called version 1.2"
   },
   {
-   "revision": 2,
+   "revision": 4,
    "release": "0.11.0",
    "change": "a complete search takes over where the secant method failed; one enthalpy for burned and unburned gas"
   }

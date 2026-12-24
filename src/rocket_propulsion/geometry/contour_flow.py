@@ -34,6 +34,10 @@ given at fixed radii. The Mach number of the innermost cell is not one of them:
 waves meet on the axis, and the cell moves towards it with every refinement, so
 that number has no limit on the grids that can be run.
 
+The pressure on the wall comes from the same march. It loads the structure and
+decides where the flow separates. Close to the throat it belongs to the flat
+starting plane; the march needs about a quarter of a throat radius to forget it.
+
 References
 ----------
 .. [1] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
@@ -46,6 +50,8 @@ References
 
 from __future__ import annotations
 
+from bisect import bisect_right
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import pairwise
@@ -58,8 +64,8 @@ from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 from .nozzle_contour import NozzleContour
 from .rao import generate_rao_contour
 
-__all__ = ["ContourFlow", "ExitFlowPoint", "ExitFlowSample", "OptimumBell", "optimize_bell_angles",
-           "solve_contour_flow"]
+__all__ = ["ContourFlow", "ExitFlowPoint", "ExitFlowSample", "OptimumBell", "WallPressureSample",
+           "contour_wall_pressure", "optimize_bell_angles", "solve_contour_flow"]
 
 _START_MACH = 1.05
 _COURANT = 0.45
@@ -70,6 +76,10 @@ _SAMPLE_RADII = (0.1, 0.5, 0.9)
 #: least this fraction of the value. On 200 random contours it holds the value of a grid four times
 #: finer in 95 % of the cases (``scripts/grid_error_calibration.py``).
 _LOCAL_ERROR_FACTOR, _LOCAL_ERROR_FLOOR = 2.5, 5e-3
+#: Stated error of the wall pressure, in the same way; it holds 97 % of 2000 values.
+_WALL_ERROR_FACTOR, _WALL_ERROR_FLOOR = 2.0, 5e-3
+#: Parts of the diverging length at which the wall pressure is reported.
+_WALL_PARTS = tuple(k / 10.0 for k in range(1, 11))
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +131,30 @@ class ExitFlowSample:
 
 
 @dataclass(frozen=True, slots=True)
+class WallPressureSample:
+    """Static pressure on the wall at one station behind the throat.
+
+    Attributes
+    ----------
+    x_m : float
+        Distance from the throat along the axis.
+    area_ratio : float
+        Local area over the throat area.
+    pressure_total_ratio, pressure_total_ratio_error : float
+        Wall pressure over chamber total pressure on the finer grid, and its
+        numerical error, from the change between the two grids.
+    one_dimensional_ratio : float
+        The same ratio in one-dimensional isentropic flow with this area ratio.
+    """
+
+    x_m: float
+    area_ratio: float
+    pressure_total_ratio: float
+    pressure_total_ratio_error: float
+    one_dimensional_ratio: float
+
+
+@dataclass(frozen=True, slots=True)
 class ContourFlow:
     """Inviscid axisymmetric flow of one contour, reduced to its thrust and exit plane.
 
@@ -154,6 +188,8 @@ class ContourFlow:
         lowers it by tens of per cent.
     exit_profile : tuple of ExitFlowPoint
         From the axis to the wall, on the finer grid.
+    wall_samples : tuple of WallPressureSample
+        Wall pressure at every tenth of the diverging length.
     radial_cells : int
         Cells of the finer grid.
     """
@@ -171,6 +207,7 @@ class ContourFlow:
     mean_total_pressure_ratio: float
     minimum_total_pressure_ratio: float
     exit_profile: tuple[ExitFlowPoint, ...]
+    wall_samples: tuple[WallPressureSample, ...]
     radial_cells: int
 
 
@@ -207,10 +244,16 @@ def _turned_mach(mach: float, turn: float, gamma: float) -> float:
 class _Wall:
     """Wall radius and slope over the throat radius, piecewise linear in both."""
 
+    def radius(self, x: float) -> float:
+        """Radius at any position; :meth:`at` is for a march that moves forward."""
+        k = min(max(bisect_right(self.x, x) - 1, 0), len(self.slopes) - 1)
+        return self.r[k] + self.slopes[k] * (x - self.x[k])
+
     def __init__(self, contour: NozzleContour) -> None:
         throat = min(range(len(contour.stations)), key=lambda k: contour.stations[k].radius_m)
         scale = contour.stations[throat].radius_m
         start = contour.stations[throat].x_m
+        self.scale = scale
         self.x, self.r = [0.0], [1.0]
         for station in contour.stations[throat + 1:]:
             position = (station.x_m - start) / scale
@@ -262,6 +305,8 @@ class _March:
         self.mass = [density * speed * area for area in areas]
         self.axial = [(density * speed * speed + pressure) * area for area in areas]
         self.radial = [0.0] * cells
+        self.at_wall = pressure
+        self.wall_pressure: list[tuple[float, float]] = []
 
     def rates(self, x: float, mass: list[float], axial: list[float],
               radial: list[float]) -> tuple[list[float], list[float], list[float], float]:
@@ -338,6 +383,7 @@ class _March:
                 mach = sqrt((u * u + v * v) / square)
                 turned = _turned_mach(mach, atan(slope) - atan2(v, u), gamma)
                 at_wall = p * ((1.0 + 0.5 * gm * mach * mach) / (1.0 + 0.5 * gm * turned * turned)) ** b_quadratic
+                self.at_wall = at_wall
                 next_m, next_x, next_r = 0.0, -slope * at_wall * wall, at_wall * wall
             change_m[k] = flux_m - next_m
             change_x[k] = flux_x - next_x
@@ -349,10 +395,11 @@ class _March:
         """March to the exit."""
         x, end = 0.0, self.wall.x[-1]
         for _ in range(_MAXIMUM_STEPS):
-            if x >= end * (1.0 - 1e-12):
-                return
             state = (self.mass, self.axial, self.radial)
             *first, stable = self.rates(x, *state)
+            self.wall_pressure.append((x, self.gamma * self.at_wall))
+            if x >= end * (1.0 - 1e-12):
+                return
             step = min(stable, end - x)
             trial = [[value + step * rate for value, rate in zip(values, rates)]
                      for values, rates in zip(state, first)]
@@ -410,6 +457,33 @@ def _samples(coarse: tuple[ExitFlowPoint, ...], fine: tuple[ExitFlowPoint, ...])
     return tuple(samples)
 
 
+def _interpolated(log: list[tuple[float, float]], position: float) -> float:
+    """Wall pressure between two steps of the march."""
+    k = bisect_right(log, position, key=lambda entry: entry[0])
+    if k == 0:
+        return log[0][1]
+    if k == len(log):
+        return log[-1][1]
+    (x0, p0), (x1, p1) = log[k - 1], log[k]
+    return p0 + (p1 - p0) * (position - x0) / (x1 - x0)
+
+
+def _wall_samples(marches: tuple[_March, _March], positions: tuple[float, ...],
+                  gamma: float) -> tuple[WallPressureSample, ...]:
+    """Pressure on the wall at ``positions`` over the throat radius."""
+    coarse, fine = marches
+    samples = []
+    for position in positions:
+        value = _interpolated(fine.wall_pressure, position)
+        error = max(_WALL_ERROR_FACTOR * abs(value - _interpolated(coarse.wall_pressure, position)),
+                    _WALL_ERROR_FLOOR * value)
+        area = fine.wall.radius(position) ** 2
+        mach = mach_from_isentropic("area_ratio_supersonic", area, gamma) if area > 1.0 else 1.0
+        samples.append(WallPressureSample(position * fine.wall.scale, area, value, error,
+                                          (1.0 + 0.5 * (gamma - 1.0) * mach * mach) ** (-gamma / (gamma - 1.0))))
+    return tuple(samples)
+
+
 def _start_area_ratio(gamma: float) -> float:
     """Area of the starting flow over its sonic area."""
     return ((2.0 / (gamma + 1.0)) * (1.0 + 0.5 * (gamma - 1.0) * _START_MACH ** 2)) ** (
@@ -417,10 +491,17 @@ def _start_area_ratio(gamma: float) -> float:
 
 
 @lru_cache(maxsize=64)
-def _solve(contour: NozzleContour, gamma: float, cells: int) -> ContourFlow:
+def _marches(contour: NozzleContour, gamma: float, cells: int) -> tuple[_March, _March]:
+    """The coarser and the finer grid, marched to the exit."""
     coarse, fine = _March(contour, gamma, cells // 2), _March(contour, gamma, cells)
     coarse.run()
     fine.run()
+    return coarse, fine
+
+
+@lru_cache(maxsize=64)
+def _solve(contour: NozzleContour, gamma: float, cells: int) -> ContourFlow:
+    coarse, fine = _marches(contour, gamma, cells)
     mach = mach_from_isentropic("area_ratio_supersonic",
                                 fine.wall.r[-1] ** 2 * _start_area_ratio(gamma), gamma)
     square = 1.0 / (1.0 + 0.5 * (gamma - 1.0) * mach * mach)
@@ -440,7 +521,24 @@ def _solve(contour: NozzleContour, gamma: float, cells: int) -> ContourFlow:
         mean_total_pressure_ratio=fsum(m * point.total_pressure_ratio
                                        for m, point in zip(fine.mass, profile)) / flow,
         minimum_total_pressure_ratio=min(point.total_pressure_ratio for point in profile),
-        exit_profile=profile, radial_cells=cells)
+        exit_profile=profile,
+        wall_samples=_wall_samples((coarse, fine), tuple(part * fine.wall.x[-1] for part in _WALL_PARTS), gamma),
+        radial_cells=cells)
+
+
+def _checked(contour: NozzleContour, gamma: float, radial_cells: int) -> tuple[float, int]:
+    if not isinstance(contour, NozzleContour):
+        raise DomainError("contour must be a NozzleContour.", field="contour")
+    exponent = real(gamma, "gamma")
+    if not 1.05 <= exponent <= 1.67:
+        raise DomainError("gamma must be from 1.05 to 1.67.", field="gamma")
+    cells = integer(radial_cells, "radial_cells")
+    if not 16 <= cells <= 400 or cells % 2:
+        raise DomainError("radial_cells must be an even number from 16 to 400.", field="radial_cells")
+    if contour.area_ratio < 1.05:
+        raise DomainError("The flow solution needs an area ratio of at least 1.05.", field="contour",
+                          details={"area_ratio": contour.area_ratio})
+    return exponent, cells
 
 
 @numeric_range_guard("contour")
@@ -474,18 +572,53 @@ def solve_contour_flow(contour: NozzleContour, gamma: float, *, radial_cells: in
     .. [1] KURGANOV-TADMOR-2000. A. Kurganov and E. Tadmor, J. Computational
            Physics 160(1), 241-282, 2000, doi:10.1006/jcph.2000.6459.
     """
-    if not isinstance(contour, NozzleContour):
-        raise DomainError("contour must be a NozzleContour.", field="contour")
-    exponent = real(gamma, "gamma")
-    if not 1.05 <= exponent <= 1.67:
-        raise DomainError("gamma must be from 1.05 to 1.67.", field="gamma")
-    cells = integer(radial_cells, "radial_cells")
-    if not 16 <= cells <= 400 or cells % 2:
-        raise DomainError("radial_cells must be an even number from 16 to 400.", field="radial_cells")
-    if contour.area_ratio < 1.05:
-        raise DomainError("The flow solution needs an area ratio of at least 1.05.", field="contour",
-                          details={"area_ratio": contour.area_ratio})
+    exponent, cells = _checked(contour, gamma, radial_cells)
     return _solve(contour, exponent, cells)
+
+
+@numeric_range_guard("contour")
+def contour_wall_pressure(contour: NozzleContour, gamma: float, positions_m: Sequence[float], *,
+                          radial_cells: int = 32) -> tuple[WallPressureSample, ...]:
+    """Static pressure on the wall at given distances behind the throat.
+
+    Parameters
+    ----------
+    contour, gamma, radial_cells
+        As for :func:`solve_contour_flow`; both use the same march.
+    positions_m : sequence of float
+        Distances from the throat along the axis, from 0 to the length of the
+        diverging section.
+
+    Returns
+    -------
+    tuple of WallPressureSample
+
+    Raises
+    ------
+    DomainError
+        If a position lies outside the diverging section.
+    ConvergenceError
+        As for :func:`solve_contour_flow`.
+
+    Notes
+    -----
+    The march starts with flat, axial flow at Mach 1.05 in the throat plane. In a
+    real throat the sonic line is curved and the gas at the wall is already
+    faster, so the values within about a quarter of a throat radius belong to
+    the start and not to the nozzle.
+
+    References
+    ----------
+    .. [1] KURGANOV-TADMOR-2000. A. Kurganov and E. Tadmor, J. Computational
+           Physics 160(1), 241-282, 2000, doi:10.1006/jcph.2000.6459.
+    """
+    exponent, cells = _checked(contour, gamma, radial_cells)
+    wall = _Wall(contour)
+    positions = tuple(real(value, "positions_m") / wall.scale for value in positions_m)
+    if any(not 0.0 <= value <= wall.x[-1] * (1.0 + 1e-12) for value in positions):
+        raise DomainError("Positions must lie between the throat and the exit.", field="positions_m",
+                          details={"diverging_length_m": wall.x[-1] * wall.scale})
+    return _wall_samples(_marches(contour, exponent, cells), positions, exponent)
 
 
 @dataclass(frozen=True, slots=True)

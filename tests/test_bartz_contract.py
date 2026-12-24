@@ -257,7 +257,7 @@ class BartzApiAttacks(unittest.TestCase):
         self.assertIsNone(r['quadrature_error_bound_w'])
         self.assertEqual(r['inputs']['chamber_pressure_pa'],5e6)
         self.assertEqual(r['residual_kind'],'integral_ledger_identity_not_measured_energy_closure')
-        self.assertEqual(api_routes.calculation_metadata('/api/v1/nozzle-thermal')['version'],'2.0')
+        self.assertEqual(api_routes.calculation_metadata('/api/v1/nozzle-thermal')['version'],'2')
 
     def test_optional_cooling_does_not_silently_rectify_signed_heat(self):
         x=self.payload();x.update(chamber_temperature_k=4.,wall_temperature_k=3.9,prandtl_number=.125,gamma=1.5)

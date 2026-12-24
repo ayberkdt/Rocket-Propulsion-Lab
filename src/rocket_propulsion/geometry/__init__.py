@@ -25,6 +25,8 @@ from .contour_flow import (
     ExitFlowPoint,
     ExitFlowSample,
     OptimumBell,
+    WallPressureSample,
+    contour_wall_pressure,
     optimize_bell_angles,
     solve_contour_flow,
 )
@@ -91,7 +93,9 @@ __all__ = [
     "NozzleContour",
     "NozzleStation",
     "OptimumBell",
+    "WallPressureSample",
     "compare_nozzle_contours",
+    "contour_wall_pressure",
     "evaluate_hall_throat",
     "export_nozzle_contour",
     "generate_moc_nozzle",

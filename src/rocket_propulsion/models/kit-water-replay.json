@@ -1,6 +1,6 @@
 {
  "id": "kit-water-replay",
- "revision": 1,
+ "revision": 16,
  "title": "timestamp-aligned KIT water and electrical heater measurement replay",
  "level": "quasi_1d",
  "capability": "C-27",
@@ -496,9 +496,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 16,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 1.15"
   }
  ]
 }

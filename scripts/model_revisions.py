@@ -11,7 +11,7 @@ needs a decision: the revision stays, or it rises.
 
 ``--keep`` runs the example of every affected route and compares the numbers with
 ``verification/route_answers.json`` by the classes of ``docs/NUMERICAL_POLICY.md``. It refuses if a number
-moved. ``--raise`` stores the new numbers. Both write the decision to ``verification/revisions.json``.
+moved or disappeared; an additional output does not change the ones before it. ``--raise`` stores the new numbers. Both write the decision to ``verification/revisions.json``.
 """
 
 from __future__ import annotations
@@ -173,10 +173,14 @@ def run_examples(routes: list[str]) -> dict[str, Any]:
             for route in sorted(routes)}
 
 
-def moved(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
-    """Numbers that left the class ``tolerance`` of a solver with a relative tolerance of 1e-9."""
-    return [f"{route} {item.path}: {item.first} -> {item.second}" for route in new
-            for item in differences(old.get(route), new[route], "tolerance", tolerance=1e-9, floor=1e-9)]
+def moved(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Numbers that left the class ``tolerance`` of a solver with a relative tolerance of 1e-9, and numbers that are new."""
+    changes, additions = [], []
+    for route, answer in new.items():
+        for item in differences(old.get(route), answer, "tolerance", tolerance=1e-9, floor=1e-9):
+            place = additions if (item.first, item.second) == ("absent", "present") else changes
+            place.append(f"{route} {item.path}: {item.first} -> {item.second}")
+    return changes, additions
 
 
 def _write(path: Path, value: Any, indent: int | None = 1) -> None:
@@ -215,10 +219,14 @@ def main() -> int:
     routes = [route for name in affected for route in model_registry.model(name).routes]
     stored = json.loads(ANSWERS.read_text("utf-8")) if ANSWERS.exists() else {}
     fresh = run_examples(routes)
-    if arguments.keep and (found := moved(stored, fresh)):
+    found, additions = moved(stored, fresh) if arguments.keep else ([], [])
+    if found:
         print("\n".join(found[:40]))
         print(f"{len(found)} numbers moved. Raise the revision of the models whose results changed.")
         return 1
+    if additions:
+        print("New outputs:", *additions[:40], sep="\n")
+        _write(ANSWERS, {**stored, **fresh}, None)
     if not arguments.keep:
         _write(ANSWERS, {**stored, **fresh}, None)
         for name in set(changed) - set(affected):  # still open

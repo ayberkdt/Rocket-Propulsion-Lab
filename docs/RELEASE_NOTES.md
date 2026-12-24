@@ -44,9 +44,13 @@ error. A misspelt input name gives a warning; until now the model silently used 
 record of every case, and the workbench can save every solved form in place of four. Files of versions 1 and 2 still open.
 
 **One description for each model.** The 93 routes and the models without a route are described in <!-- evidence:model-count -->106<!-- /evidence --> JSON files: equations with
-sources, boundary conditions, ranges with their basis, failure modes and evidence. `meta.version` is now the revision of the model
-in place of a constant `1.0`, and `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
+sources, boundary conditions, ranges with their basis, failure modes and evidence. `meta.version` is now the revision of the model, a whole
+number that continues the old one: version 2.0 became 2 and version 1.3, the fourth state of its model, became 4. And `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
 code `outside_declared_range` before the calculation starts. See [MODEL_REGISTRY.md](MODEL_REGISTRY.md).
+
+**Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
+answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
+[NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).
 
 **Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
 file with thousands of nested levels did as well.

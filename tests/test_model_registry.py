@@ -67,7 +67,8 @@ class Descriptions(unittest.TestCase):
                         self.assertIn(limit.basis, sources)
                 for other in described.depends_on:
                     self.assertIn(other, registry.model_ids())
-                self.assertEqual([entry["revision"] for entry in described.history][-1], described.revision)
+                numbers = [entry["revision"] for entry in described.history]
+                self.assertEqual(numbers, list(range(numbers[0], described.revision + 1)))
 
     def test_every_capability_with_code_has_a_model(self) -> None:
         described = {registry.model(name).capability for name in registry.model_ids()}
@@ -172,9 +173,15 @@ class SourceLock(unittest.TestCase):
         stored = json.loads(model_revisions.ANSWERS.read_text("utf-8"))
         route = "/api/v1/nozzle"
         fresh = model_revisions.run_examples([route])
-        self.assertEqual(model_revisions.moved(stored, fresh), [])
+        self.assertEqual(model_revisions.moved(stored, fresh), ([], []))
         fresh[route]["thrust_n"] *= 1.0 + 1e-6
-        self.assertEqual(len(model_revisions.moved(stored, fresh)), 1)
+        self.assertEqual(len(model_revisions.moved(stored, fresh)[0]), 1)
+
+    def test_an_additional_output_is_no_new_revision_and_a_lost_one_is(self) -> None:
+        stored = {"/route": {"a": 1.0, "b": 2.0}}
+        self.assertEqual(model_revisions.moved(stored, {"/route": {"a": 1.0, "b": 2.0, "c": 3.0}}),
+                         ([], ["/route /c: absent -> present"]))
+        self.assertEqual(model_revisions.moved(stored, {"/route": {"a": 1.0}}), (["/route /b: present -> absent"], []))
 
     def test_data_sets_are_named(self) -> None:
         state = registry.source_state("rocket-performance")

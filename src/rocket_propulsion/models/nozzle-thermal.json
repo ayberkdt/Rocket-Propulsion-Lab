@@ -1,6 +1,6 @@
 {
  "id": "nozzle-thermal",
- "revision": 1,
+ "revision": 2,
  "title": "prescribed signed Bartz profile and optional experimental bulk coolant balance",
  "level": "quasi_1d",
  "capability": "C-25",
@@ -456,9 +456,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 2,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 2.0"
   }
  ]
 }

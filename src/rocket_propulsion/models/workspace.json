@@ -108,14 +108,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
-   "release": "0.10.0",
-   "change": "state before the registry"
-  },
-  {
    "revision": 2,
-   "release": "0.9.0",
-   "change": "several cases in one file"
+   "release": "0.10.0",
+   "change": "state before the registry, then called version 2"
   },
   {
    "revision": 3,

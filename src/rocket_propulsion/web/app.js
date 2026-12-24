@@ -309,6 +309,7 @@ function renderNozzleGeometry(data) {
     [
       { data: data.stations, x: "x_m", y: "pressure_total_ratio", className: "series-1" },
       { data: data.stations, x: "x_m", y: "temperature_total_ratio", className: "series-2" },
+      { data: data.exit_flow?.wall_samples || [], x: "x_m", y: "pressure_total_ratio", className: "series-3" },
     ],
     { xLabel: "x (m)", yLabel: "Static / total" },
   );

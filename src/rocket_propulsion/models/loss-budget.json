@@ -1,6 +1,6 @@
 {
  "id": "loss-budget",
- "revision": 1,
+ "revision": 2,
  "title": "declared operating-basis factor ratios and first-order covariance proxy",
  "level": "lumped",
  "capability": "C-51",
@@ -322,9 +322,9 @@
  "optional_packages": [],
  "history": [
   {
-   "revision": 1,
+   "revision": 2,
    "release": "0.10.0",
-   "change": "first revision in the registry"
+   "change": "state before the registry, then called version 2.0"
   }
  ]
 }

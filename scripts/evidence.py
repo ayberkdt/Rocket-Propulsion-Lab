@@ -148,6 +148,7 @@ _GRID_QUANTITIES = {
     "divergence_efficiency": ("Efficiency", "the change between the grids"),
     "mean_exit_mach": ("Mean exit Mach number, extrapolated", "half the change"),
     "local_mach": ("Mach number at a fixed radius", "2.5 times the change, at least 0.5 %"),
+    "wall_pressure": ("Pressure on the wall", "twice the change, at least 0.5 %"),
 }
 
 

@@ -317,7 +317,7 @@ class PerformanceApiAttacks(unittest.TestCase):
         for path,inputs in (('/api/v1/rocket-equation',{'initial_mass_kg': 2.,'final_mass_kg': 1.,'specific_impulse_s': 300.}),
                             ('/api/v1/thrust',{'mass_flow_kg_s': 1.,'exit_velocity_m_s': 1.,'exit_area_m2': 1.,'exit_pressure_pa': 1.,'burn_time_s': 2.})):
             with self.subTest(path=path):
-                self.assertEqual(calculation_metadata(path)['version'],'2.0')
+                self.assertEqual(calculation_metadata(path)['version'],'2')
                 result=dispatch_calculation(path,inputs)
                 self.assertIn('numerical_policy',result)
                 if path.endswith('thrust'):self.assertEqual(result['burn_time_s'],2.)
