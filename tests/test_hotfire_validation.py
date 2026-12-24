@@ -32,44 +32,25 @@ import unittest
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.compressible.isentropic import mach_from_isentropic
-from rocket_propulsion.heat_transfer.regen_chamber import bartz_coefficient, hot_gas_from_reactants
-from rocket_propulsion.thermochemistry.species import get_reactant
+from validation import protocol
 
 DATA = json.loads((Path(__file__).parent / "reference_data" / "hotfire_tn_d6396.json")
                   .read_text(encoding="utf-8"))
 
 
-def _predictions() -> dict[str, dict[str, float]]:
-    geometry = DATA["geometry"]
-    throat_radius = geometry["throat_diameter_m"] / 2.0
-    h2, o2 = get_reactant("H2"), get_reactant("O2(L)")
-    out = {}
-    for key, run in DATA["readings"].items():
-        ratio = run["oxidizer_fuel_ratio_used"]
-        gas = hot_gas_from_reactants(
-            reactants={h2.key: 1.0, o2.key: ratio * h2.molecular_mass_kg_mol / o2.molecular_mass_kg_mol},
-            chamber_pressure_pa=run["chamber_pressure_mpa"] * 1e6,
-            throat_radius_of_curvature_m=geometry["throat_wall_radius_m"])
-        mach = mach_from_isentropic("area_ratio_subsonic", geometry["chamber_area_ratio"], gas.gamma)
-        h_ch, taw_ch = bartz_coefficient(gas, throat_radius_m=throat_radius,
-                                         area_ratio=geometry["chamber_area_ratio"], mach=mach,
-                                         wall_temperature_k=mean(run["chamber"]["wall_k"]))
-        h_th, taw_th = bartz_coefficient(gas, throat_radius_m=throat_radius, area_ratio=1.0, mach=1.0,
-                                         wall_temperature_k=mean(run["throat"]["wall_k"]))
-        out[key] = {
-            "chamber_ratio": h_ch / 1e3 / mean(run["chamber"]["h_kw_m2_k"]),
-            "throat_ratio": h_th / 1e3 / mean(run["throat"]["h_kw_m2_k"]),
-            "chamber_taw_ratio": taw_ch / run["chamber"]["adiabatic_wall_k"],
-            "throat_taw_ratio": taw_th / run["throat"]["adiabatic_wall_k"],
-        }
+def _ratios() -> dict[str, dict[str, float]]:
+    """Computed over measured values from the declared comparison ``validation/nasa_heat_sink``."""
+    out: dict[str, dict[str, float]] = {}
+    for row in protocol.compare("nasa_heat_sink").rows:
+        name = "taw_ratio" if row.quantity == "adiabatic wall temperature" else "ratio"
+        out.setdefault(str(row.condition["reading"]), {})[f"{row.condition['group']}_{name}"] = row.computed / row.measured
     return out
 
 
 class TnD6396HotFire(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.results = _predictions()
+        cls.results = _ratios()
 
     def test_reference_data_is_self_consistent(self) -> None:
         for key, run in DATA["readings"].items():

@@ -23,6 +23,8 @@ from rocket_propulsion.acoustics.absorbers import AbsorberRing, CavityGas, Quart
 from rocket_propulsion.acoustics.chamber_modes import AcousticChamber, chamber_modes
 from rocket_propulsion.injection.flashing import FlashingInjector
 from rocket_propulsion.injection.nitrous_oxide import nitrous_oxide
+from validation import tables
+from validation.cvrc import comparison as cvrc
 
 from . import firing_comparison as firing
 
@@ -132,11 +134,10 @@ def first_tangential() -> None:
     axis.grid(axis="y", visible=False)
     for place, (name, _) in enumerate(reversed(labels)):
         row = rows[name]
-        measured, uniform, layered = (1e-3 * value for value in (row.mean, row.uniform, row.layered))
+        measured, uniform = 1e-3 * row.mean, 1e-3 * row.uniform
         axis.plot([1e-3 * value for value in row.band], [place, place], color=BAND, linewidth=9.0, zorder=2,
                   solid_capstyle="butt")
         axis.plot(uniform, place, "o", color=ORANGE, markersize=10, zorder=3)
-        axis.plot(layered, place, "o", color=BLUE, markersize=10, zorder=3)
         axis.plot([measured, measured], [place - 0.30, place + 0.30], color=INK, linewidth=2.5, zorder=4)
         axis.annotate(f"{100.0 * (uniform / measured - 1.0):+.0f} %", (uniform, place), (10, 0), textcoords="offset points",
                       va="center", color=SECOND)
@@ -150,42 +151,41 @@ def first_tangential() -> None:
     axis.set_title("Frequency of the first tangential mode (kHz)", loc="left", fontsize=13, pad=58)
     axis.plot([4.0, 4.5], [1.055, 1.055], color=BAND, linewidth=9.0, solid_capstyle="butt",
               transform=axis.get_xaxis_transform(), clip_on=False)
-    for x, y, color, marker, text in (
-            (4.25, 1.155, INK, "|", "measured"), (6.7, 1.155, ORANGE, "o", "uniform hot gas"),
-            (4.25, 1.055, BLUE, "o", "layered gas, with a flame of 0.5 (dot) and of 0.3 to 0.7 chamber lengths (bar)")):
-        axis.plot(x, y, marker, color=color, markersize=15 if marker == "|" else 10,
+    axis.text(4.61, 1.055, "layered gas, flame of 0.3 to 0.7 chamber lengths", transform=axis.get_xaxis_transform(), va="center")
+    for x, color, marker, text in ((4.25, INK, "|", "measured"), (6.7, ORANGE, "o", "uniform hot gas")):
+        axis.plot(x, 1.155, marker, color=color, markersize=15 if marker == "|" else 10,
                   markeredgewidth=2.5 if marker == "|" else 1, transform=axis.get_xaxis_transform(), clip_on=False)
-        axis.text(x + 0.36, y, text, transform=axis.get_xaxis_transform(), va="center")
+        axis.text(x + 0.36, 1.155, text, transform=axis.get_xaxis_transform(), va="center")
     figure.tight_layout()
     figure.savefig(MEDIA / "validation-first-tangential.png", dpi=200)
     plt.close(figure)
 
 
 def post_length() -> None:
-    """Purdue CVRC: frequency and growth of 1L over the length of the oxidizer post."""
-    lengths = [0.088 + 0.002 * k for k in range(56)]
-    modes = [firing.cvrc_mode(length, **firing.CVRC_CALIBRATION) for length in lengths]
+    """Purdue CVRC: frequency and growth of 1L over the length of the oxidizer post, for every fit of validation/cvrc."""
+    fits = [found["parameters"] for found in tables.result("cvrc")["extra"]["calibrations"].values() if found["identified"]]
+    lengths = [0.092 + 0.002 * k for k in range(54)]
+    curves = [[cvrc.mode(DATA, length, **parameters) for length in lengths] for parameters in fits]
     figure, (top, bottom) = plt.subplots(2, 1, figsize=(8.2, 6.6), sharex=True, height_ratios=(1.0, 1.35))
-    for axis, values in ((top, [mode.frequency_hz for mode in modes]), (bottom, [mode.growth_rate_s for mode in modes])):
-        axis.plot([1e3 * length for length in lengths], values, color=BLUE)
-    for length, tests in firing.cvrc_measured().items():
-        used = length in firing.CVRC_CALIBRATED_LENGTHS_M
+    for axis, name in ((top, "frequency_hz"), (bottom, "growth_rate_s")):
+        columns = list(zip(*([getattr(mode, name) for mode in curve] for curve in curves), strict=True))
+        axis.fill_between([1e3 * length for length in lengths], [min(column) for column in columns],
+                          [max(column) for column in columns], color=BAND, linewidth=0.0, zorder=2)
+    for length, tests in cvrc.measured(DATA).items():
         for axis, values in zip((top, bottom), tests, strict=True):
-            axis.plot([1e3 * length] * len(values), values, "o", color=INK, markersize=8, zorder=4,
-                      markerfacecolor="white" if used else INK, markeredgewidth=1.8, clip_on=False)
+            axis.plot([1e3 * length] * len(values), values, "o", color=INK, markersize=8, zorder=4, clip_on=False)
     bottom.axhline(0.0, color=SECOND, linewidth=1.0, zorder=1)
     bottom.annotate("no growth seen", (190.5, 0.0), (8, -10), textcoords="offset points", ha="right", va="top", color=SECOND)
-    bottom.text(119.0, 262.0, "computed", ha="right", va="bottom")
-    bottom.plot(150.5, 330.0, "o", color=INK, markersize=8, markerfacecolor="white", markeredgewidth=1.8)
-    bottom.text(153.0, 330.0, "measured, used to set three numbers", va="center")
-    bottom.plot(150.5, 298.0, "o", color=INK, markersize=8)
-    bottom.text(153.0, 298.0, "measured, for comparison only", va="center")
+    bottom.plot(150.5, 330.0, "o", color=INK, markersize=8)
+    bottom.text(153.0, 330.0, "measured", va="center")
+    bottom.plot([149.0, 152.0], [298.0, 298.0], color=BAND, linewidth=9.0, solid_capstyle="butt")
+    bottom.text(153.0, 298.0, f"computed, all {len(fits)} fits", va="center")
     _title(top, "Frequency of the first longitudinal mode (Hz)")
     _title(bottom, "Growth rate α (1/s)")
     bottom.set_xlabel("Length of the oxidizer post (mm)")
-    bottom.set_ylim(-60.0, 350.0)
-    top.set_ylim(1230.0, 1470.0)
-    top.set_xlim(88.0, 198.0)
+    bottom.set_ylim(-80.0, 350.0)
+    top.set_ylim(1210.0, 1450.0)
+    top.set_xlim(92.0, 198.0)
     figure.tight_layout(h_pad=1.6)
     figure.savefig(MEDIA / "validation-post-length.png", dpi=200)
     plt.close(figure)

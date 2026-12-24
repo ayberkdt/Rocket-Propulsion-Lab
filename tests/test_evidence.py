@@ -36,7 +36,7 @@ class GeneratedSections(unittest.TestCase):
         original = evidence._stored
         for name, change in (
             ("evidence.json", lambda data: data["counts"].update(observed=data["counts"]["observed"] + 1)),
-            ("firing_comparison.json", lambda data: data["firings"][0].update(layered=1.01 * data["firings"][0]["layered"])),
+            ("firing_comparison.json", lambda data: data["firings"][0].update(uniform=1.01 * data["firings"][0]["uniform"])),
             ("capabilities.json", lambda data: data["capabilities"][0].update({"class": 6})),
             ("grid_error.json", lambda data: data["contour"]["quantities"]["local_mach"].update(held_by_stated_error=0.5)),
         ):

@@ -217,9 +217,9 @@
   {
    "output": "critical_mass_flux",
    "kind": "experiment",
-   "statement": "nitrous oxide: critical flow within the measured uncertainty, critical pressure drop 28 % low",
-   "outcome": "no_limit_declared",
-   "artifact": "tests/test_flashing_injection.py"
+   "statement": "nitrous oxide, one hole: critical flow within the stated error of 11 %, critical pressure drop at least 21 % low",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nitrous_oxide/REPORT.md"
   },
   {
    "output": "state",

@@ -86,7 +86,7 @@ From the repository root with the package installed in editable mode, run
 
 ```sh
 python -m unittest discover -s tests -p test_thermal_experiment.py
-python -m scripts.thermal_experiment --json verification/thermal_experiment/evidence.json --markdown verification/thermal_experiment/summary.md
+python -m validation.kit_water.prescribed_heat --json verification/thermal_experiment/evidence.json --markdown verification/thermal_experiment/summary.md
 ```
 
 The tests check all 59 runs and 708 angular references, numerical convergence,

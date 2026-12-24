@@ -129,34 +129,38 @@ for every one.
 | **Independent solvers** | NASA CEA and Cantera comparisons assess numerical agreement for the stated inputs and assumptions. |
 | **Laboratory measurements** | Acoustic measurements, the KIT water-loop replay, and heat-transfer observations from published firings. Each comparison applies to its reported observable and configuration. |
 
-### Combustion stability against firings
+### Comparisons with measurements
 
-The chamber acoustics are compared with two research combustors that were fired and
-oscillated: the BKD of DLR Lampoldshausen and the CVRC of Purdue University. For the BKD every
-setting is the default of the workbench. For the CVRC three numbers were set on two post
-lengths, and the other three lengths are predicted.
+Nine experiments are compared by [one protocol](validation/README.md). A declaration fixes which values are fitted, which are
+predicted and how large the errors of the source are, before anything is calculated. An input that nobody knows, such as the
+length of a flame before a firing, is varied over a range, and the range of the result is the prediction.
 
-<!-- evidence:firing-summary -->
-| Fired combustor | Quantity | Measured | Computed | Difference | With flames of 0.3 to 0.7 chamber lengths |
+<!-- evidence:validation-summary -->
+| Measured quantity | Values | Varied because nobody knows it | Computed against measured, %, median (range) | Error of the source stated | Outcome |
 |---|---|---|---|---|---|
-| BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.86, 10.55, 10.73 kHz | +1, +3, +3 % | -4 to +8 % |
-| BKD, LOX/natural gas | first tangential mode, two tests | 4.70, 5.00 kHz | 5.23, 5.55 kHz | +11, +11 % | +0 to +29 % |
-| BKD, LOX/H₂ | frequency ratios 2T/1T, 3T/2T, 4T/3T | 1.618, 1.362, 1.249 | 1.534, 1.304, 1.216 | -5, -4, -3 % | -6 to -2 % |
-| BKD, LOX/H₂ | decay rate of the first tangential mode, load point like LP1 | 2124–2287 1/s | 1830 1/s | -17 % | -40 to +16 % |
-| BKD, LOX/H₂ | the same at LP1, where the mode is not isolated | 200 1/s | 1830 1/s | +815 % | +567 to +1178 % |
-| CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s | – |
-| CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s | – |
-| CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s | – |
+| First tangential mode of a combustor with LOX and hydrogen, three firings [↗](validation/bkd/REPORT.md) | 3 | length of the flame | +2.9 (-4.4 … +8.4) | no | not decidable |
+| The same with natural gas, two firings [↗](validation/bkd/REPORT.md) | 2 | length of the flame | +11 (+0.3 … +29) | no | not decidable |
+| The same five firings, length of the flame from one other firing [↗](validation/bkd/REPORT.md) | 5 | – | +0.0 (-3.3 … +2.8) | no | not decidable |
+| Ratios of its higher tangential modes [↗](validation/bkd/REPORT.md) | 3 | length of the flame | -4.2 (-5.7 … -2.4) | no | not decidable |
+| Frequency of a combustor with one element, at lengths of the post that were not fitted [↗](validation/cvrc/REPORT.md) | 8 | ten choices of the fitted lengths | -1.4 (-3.8 … +5.0) | no | not decidable |
+| Growth rate of its oscillation there, related to 250 1/s [↗](validation/cvrc/REPORT.md) | 7 | ten choices of the fitted lengths | -5.8 (-74 … +57) | no | not decidable |
+| Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
+| Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
+| Heat load of a nozzle with heated air, turbulent flow [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
+| Pressure on its wall behind the throat, marched flow [↗](validation/jpl_nozzle/REPORT.md) | 55 | – | -1.2 (-7.0 … +4.4) | no | not decidable |
+| Film coefficient in a chamber with LOX and hydrogen, cylinder [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
+| The same at the throat [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +39 (+11 … +63) | no | not decidable |
+| Heat load of a dump-cooled engine with LOX and hydrogen [↗](validation/nasa_dump_cooled/REPORT.md) | 3 | wall temperature | +14 (-16 … +56) | no | not decidable |
+| Pressure drop of a heated water tube [↗](validation/kit_water/REPORT.md) | 59 | heating power | +1.3 (-17 … +25) | yes | 26 consistent, 33 model error |
+| Its wall temperature, related to the excess over the water [↗](validation/kit_water/REPORT.md) | 59 | heating power | +3.6 (-6.0 … +14) | no | not decidable |
+| Critical flow of nitrous oxide, equilibrium model [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -4.3 (-11 … +2.2) | yes | consistent |
+| Its critical pressure drop [↗](validation/nitrous_oxide/REPORT.md) | 1 | supply and discharge coefficient | -28 (-30 … -26) | yes | model error |
 <!-- /evidence -->
 
-*Computed* holds for a flame of half the chamber length, the default. The length of a flame is not
-known before a firing, so the last column is what the model predicts. With uniform hot gas instead
-of cold fuel near the injector, the first row is 13 to 16 % too high and the second 84 to 87 %.
-
-Not everything agrees. The higher tangential modes lie too close together, the growth rate at
-101.6 mm is half the measured one, and the two measured decay rates of the first tangential mode
-contradict each other, so they do not confirm the computed damping.
-[Full table, sources and limits](docs/ACOUSTIC_STABILITY.md#combustors-that-were-fired)
+*Not decidable* means that the source states no error, so a difference cannot be called an error of the model. Four
+weaknesses are visible all the same. The film coefficient of Bartz is too high in every experiment. The higher tangential modes lie too close
+together. The growth rate of the oscillation cannot be right at both of the shortest posts. And the flow of flashing nitrous oxide
+chokes later than computed.
 
 <p align="center">
   <img src="docs/media/validation-first-tangential.png" width="700" alt="First tangential mode in five firings of the BKD: layered gas with flames of 0.3 to 0.7 chamber lengths lies between 4 percent below and 8 percent above the measured frequency with LOX and hydrogen and 0 to 29 percent above with LOX and natural gas; uniform hot gas lies 13 to 16 and 84 to 87 percent above">

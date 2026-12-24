@@ -559,80 +559,91 @@ Neither source states an error of its measurement.
 
 ### Combustors that were fired
 
-`python -m scripts.firing_comparison` prints this table, and
-`tests/test_firing_comparison.py` holds it to the code. The BKD of DLR Lampoldshausen has
-42 coaxial elements and a bore of 80 mm. The CVRC of Purdue University has one element and
-an oxidizer post of variable length.
+The BKD of DLR Lampoldshausen has 42 coaxial elements and a bore of 80 mm
+([report](../validation/bkd/REPORT.md)). The CVRC of Purdue University has one element and an
+oxidizer post of variable length ([report](../validation/cvrc/REPORT.md)). Neither source states an
+error of its measurement, so the tables show differences and no verdict.
 
-- *Uniform hot gas*: the chamber full of gas burned from the stored propellants.
-- *Layered, flame of 0.5 chamber lengths*: the route with `gas_profile="layered"` and nothing
-  else. No number was chosen with a measurement in view.
-- *Layered, 0.3 to 0.7*: smallest and largest value of the same model for flames of 0.3 to 0.7
-  chamber lengths. Nobody knows the length of the flame before the first firing, so this range
-  is what the model predicts. Its ends are a judgement.
-- *Calibrated*: a few numbers set to the measured values in italics; the other values of
-  the column are predictions.
+**Without a fit.** Nobody knows the length of the flame before the first firing. The layered model
+therefore predicts a range, here for flames of 0.3 to 0.7 chamber lengths. The ends are a
+judgement. `python -m scripts.firing_comparison` prints this table.
 
 <!-- evidence:firing-table -->
-| Combustor | Quantity | Measured | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 | Calibrated |
-|---|---|---|---|---|---|---|
-| BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10861 (+0.6 %) | 10323 to 11572 (-4.4 % to +7.1 %) | *10800 (+0.0 %)* |
-| BKD, LOX/H2 | 1T at LP4 | 10260 Hz | 11612 (+13.2 %) | 10555 (+2.9 %) | 10156 to 11042 (-1.0 % to +7.6 %) | 10098 (-1.6 %) |
-| BKD, LOX/H2 | 1T at 77.6 bar | 10400 Hz | 11928 (+14.7 %) | 10735 (+3.2 %) | 10300 to 11279 (-1.0 % to +8.4 %) | 10366 (-0.3 %) |
-| BKD, LOX/H2 | frequency ratio 2T/1T | 1.618 | 1.650 (+1.9 %) | 1.534 (-5.2 %) | 1.526 to 1.558 (-5.7 % to -3.7 %) | *1.618 (+0.0 %)* |
-| BKD, LOX/H2 | frequency ratio 3T/2T | 1.362 | 1.371 (+0.6 %) | 1.304 (-4.2 %) | 1.304 to 1.311 (-4.3 % to -3.7 %) | 1.341 (-1.5 %) |
-| BKD, LOX/H2 | frequency ratio 4T/3T | 1.249 | 1.263 (+1.1 %) | 1.216 (-2.6 %) | 1.216 to 1.218 (-2.6 % to -2.4 %) | 1.237 (-1.0 %) |
-| BKD, LOX/H2 | growth rate of 1T near LP1 | -2124, -2287 1/s | -1100 (+1106) | -1830 (+375) | -2557 to -1333 (-351 to +872) | -1909 (+296) |
-| BKD, LOX/H2 | growth rate of 1T at LP1, not isolated | -200 1/s | -1100 (-900) | -1830 (-1630) | -2557 to -1333 (-2357 to -1133) | -1909 (-1709) |
-| BKD, LOX/LNG | 1T in test C | 4700 Hz | 8778 (+86.8 %) | 5228 (+11.2 %) | 4736 to 6078 (+0.8 % to +29.3 %) | *4700 (+0.0 %)* |
-| BKD, LOX/LNG | 1T in test A | 5000 Hz | 9196 (+83.9 %) | 5552 (+11.0 %) | 5015 to 6458 (+0.3 % to +29.2 %) | 4975 (-0.5 %) |
-| CVRC, H2O2/CH4 | 1L, 190.5 mm post | 1280 Hz | – | – | – | 1254 (-2.0 %) |
-| CVRC, H2O2/CH4 | growth rate, 190.5 mm post | no growth | – | – | – | +36 (+36) |
-| CVRC, H2O2/CH4 | 1L, 165.1 mm post | 1260, 1290 Hz | – | – | – | *1278 (+0.2 %)* |
-| CVRC, H2O2/CH4 | growth rate, 165.1 mm post | +165, +148 1/s | – | – | – | *+158 (+2)* |
-| CVRC, H2O2/CH4 | 1L, 139.7 mm post | 1300, 1330 Hz | – | – | – | *1313 (-0.2 %)* |
-| CVRC, H2O2/CH4 | growth rate, 139.7 mm post | +270, +247 1/s | – | – | – | *+257 (-1)* |
-| CVRC, H2O2/CH4 | 1L, 101.6 mm post | 1370, 1410 Hz | – | – | – | 1408 (+1.3 %) |
-| CVRC, H2O2/CH4 | growth rate, 101.6 mm post | +318, +179 1/s | – | – | – | +133 (-115) |
-| CVRC, H2O2/CH4 | 1L, 95.3 mm post | 1360 Hz | – | – | – | 1428 (+5.0 %) |
-| CVRC, H2O2/CH4 | growth rate, 95.3 mm post | +37 1/s | – | – | – | +23 (-14) |
+| Combustor | Quantity | Measured | Uniform hot gas | Layered, flame of 0.3 to 0.7 chamber lengths |
+|---|---|---|---|---|
+| BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10323 to 11572 (-4.4 % to +7.1 %) |
+| BKD, LOX/H2 | 1T at LP4 | 10260 Hz | 11612 (+13.2 %) | 10156 to 11042 (-1.0 % to +7.6 %) |
+| BKD, LOX/H2 | 1T at 77.6 bar | 10400 Hz | 11928 (+14.7 %) | 10300 to 11279 (-1.0 % to +8.4 %) |
+| BKD, LOX/H2 | frequency ratio 2T/1T | 1.618 | 1.650 (+1.9 %) | 1.526 to 1.558 (-5.7 % to -3.7 %) |
+| BKD, LOX/H2 | frequency ratio 3T/2T | 1.362 | 1.371 (+0.6 %) | 1.304 to 1.311 (-4.3 % to -3.7 %) |
+| BKD, LOX/H2 | frequency ratio 4T/3T | 1.249 | 1.263 (+1.1 %) | 1.216 to 1.218 (-2.6 % to -2.4 %) |
+| BKD, LOX/H2 | growth rate of 1T near LP1 | -2124, -2287 1/s | -1100 (+1106) | -2557 to -1333 (-351 to +872) |
+| BKD, LOX/H2 | growth rate of 1T at LP1, not isolated | -200 1/s | -1100 (-900) | -2557 to -1333 (-2357 to -1133) |
+| BKD, LOX/LNG | 1T in test C | 4700 Hz | 8778 (+86.8 %) | 4736 to 6078 (+0.8 % to +29.3 %) |
+| BKD, LOX/LNG | 1T in test A | 5000 Hz | 9196 (+83.9 %) | 5015 to 6458 (+0.3 % to +29.2 %) |
 <!-- /evidence -->
 
 ![Dot chart of the first tangential mode in five firings. LOX and hydrogen at 70, 77.6 and 80 bar: measured 10.8, 10.4 and 10.3 kHz; layered gas with flames of 0.3 to 0.7 chamber lengths from 4 percent below to 8 percent above; uniform hot gas 16, 15 and 13 percent above. LOX and natural gas at 60 and 50 bar: measured 5.0 and 4.7 kHz; layered gas 0 to 29 percent above; uniform hot gas 84 and 87 percent above](media/validation-first-tangential.png)
 
 *Computed with `python -m scripts.plot_acoustics_evidence`.*
 
-**What agrees.** The cold fuel explains the frequency of 1T. With uniform gas it comes out
-13 to 16 % too high with hydrogen and 84 to 87 % with natural gas. The range of the layered
-model contains the measured value in the three firings with hydrogen and begins 0.3 and 0.8 %
-above it in the two with natural gas. The good agreement of the default with hydrogen (1 to 3 %) owes something to
-chance: a flame of 0.3 or of 0.7 chamber lengths moves the frequency by 4 to 7 %.
+- The cold fuel explains the frequency of 1T. With uniform gas it comes out 13 to 16 % too high
+  with hydrogen and 84 to 87 % with natural gas. The range of the layered model contains the
+  measured value in the three firings with hydrogen and begins 0.3 and 0.8 % above it in the two
+  with natural gas.
+- The ratios of the higher tangential modes are 2 to 6 % too low for every flame length, worse
+  than with uniform gas. The model collects these modes too strongly at the injector.
+- The damping is not confirmed. Two measured values contradict each other: 2124 and
+  2287 1/s for a load point like LP1, and 200 1/s for LP1 itself. The model agrees with the first
+  and is wrong by a factor of seven or more for the second. The source leaves the difference open.
 
-**The damping** of the layered model is 1830 1/s, with a range of 1330 to 2560 1/s, against
-1100 1/s in uniform gas. Two measured values exist, and they contradict each other: 2124 and
-2287 1/s for a load point like LP1, and 200 1/s for LP1 itself. The model agrees with the first
-and is wrong by a factor of nine for the second. The report leaves the difference open, so this
-comparison does not confirm the damping.
+**With one fitted firing.** Each line sets the length of the flame from one frequency and predicts
+the rest.
 
-**What does not.** The ratios of the higher tangential modes are 2 to 6 % too low for every
-flame length, worse than with uniform gas. The model collects them too strongly at the
-injector. Two numbers repair this: a flame of 27 mm and a sound speed of the burned gas
-lowered to 88 %. Set on one load point and one ratio, they predict the two other load points
-within 1.6 %, the two other ratios within 1.5 % and a decay of -1909 1/s. They are effective
-numbers, not properties of the flame. In a large-eddy simulation of the same chamber (Urbano
+<!-- evidence:bkd-fits -->
+| Fit | Flame over chamber length | Its error for 1 % in the fitted values, % | Factor on the sound speed | Condition number | 1T of the other firings, % | Ratios that were not fitted, % |
+|---|---|---|---|---|---|---|
+| flame from LP1 | 0.52 | ± 6.9 | 1.000 | 1 | +2.4 … +2.8 | -5.3 … -2.6 |
+| flame from LP4 | 0.64 | ± 8.4 | 1.000 | 1 | -3.1 … +0.1 | -5.6 … -2.5 |
+| flame from 77.6 bar | 0.65 | ± 7.8 | 1.000 | 1 | -3.3 … -0.1 | -5.6 … -2.5 |
+| flame from test C | 0.72 | ± 3.5 | 1.000 | 1 | -0.5 | – |
+| flame from test A | 0.71 | ± 3.3 | 1.000 | 1 | +0.5 | – |
+| flame and sound speed from LP1 | 0.14 | ± 27 | 0.878 | 26 | -1.6 … -0.3 | -1.5 … -1.0 |
+<!-- /evidence -->
+
+A flame length from one firing carries over to the others with the same propellants. The ratios stay too low.
+The last line sets two numbers and repairs them, with a flame of 27 mm and a sound speed lowered to 88 %. These
+are effective numbers, not properties of the flame. In a large-eddy simulation of the same chamber (Urbano
 et al. 2016) the gas still heats up 100 mm behind the injector, and it leaves the chamber at
 91 to 97 % of the equilibrium temperature, not at the 77 % that such a sound speed would mean.
 
 **The growth rates of the CVRC** come from linear fits to the first cycles of the
-instability. Three numbers were set on two post lengths: a flame that answers the oxidizer
-flow 2.27 times as strongly, after 0.256 ms, and a burned gas of 2088 K. Of the five lengths
-the model then has the strongest growth at 139.7 mm and little growth at both ends, as
-measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/s, and at
-190.5 mm a slow growth of 36 1/s where none was seen.
+instability. The model needs three numbers that nobody measured: how strongly the flame answers the oxidizer
+flow, after which time, and the temperature of the burned gas. They are fitted to every choice of two or more
+of the four lengths at which the mode grows. Ten of the eleven choices determine them, with similar
+results: 2.1 to 2.3, 0.26 to 0.28 ms and 2050 to 2230 K.
 
-![Two stacked charts over the length of the oxidizer post, 90 to 195 mm. Top: the computed frequency falls from 1450 to 1250 Hz; eight measured values lie within 70 Hz of it. Bottom: the computed growth rate rises from zero at 94 mm to 277 per second at 126 mm and falls to zero near 197 mm. Measured values at 139.7 and 165.1 mm were used for the calibration; at 101.6 mm the measured 179 and 318 lie above the curve, at 95.3 mm the measured 37 lies on it, and at 190.5 mm no growth was seen where the curve shows 36](media/validation-post-length.png)
+<!-- evidence:cvrc-predictions -->
+| Quantity | Measured | Predicted over all fits that did not use it | Fits |
+|---|---|---|---|
+| frequency of 1L, 190.5 mm | 1280 Hz | 1231 … 1271 Hz | 10 |
+| frequency of 1L, 165.1 mm | 1260, 1290 Hz | 1253 … 1287 Hz | 3 |
+| frequency of 1L, 139.7 mm | 1300, 1330 Hz | 1280 … 1306 Hz | 3 |
+| frequency of 1L, 101.6 mm | 1370, 1410 Hz | 1361 … 1408 Hz | 4 |
+| frequency of 1L, 95.3 mm | 1360 Hz | 1405 … 1428 Hz | 4 |
+| growth rate of 1L, 165.1 mm | 148, 165 1/s | 129 … 159 1/s | 3 |
+| growth rate of 1L, 139.7 mm | 247, 270 1/s | 245 … 282 1/s | 3 |
+| growth rate of 1L, 101.6 mm | 179, 318 1/s | 133 … 142 1/s | 4 |
+| growth rate of 1L, 95.3 mm | 37 1/s | 23 … 178 1/s | 4 |
+<!-- /evidence -->
 
-*Computed with `python -m scripts.plot_acoustics_evidence`.*
+The computed growth is strongest for posts of 120 to 126 mm and small at both ends, as measured. Two things do not fit.
+No choice gives the rates at 95.3 and 101.6 mm together, because the measured rate falls faster towards short posts. And at 190.5 mm
+the sign is open where no growth was seen.
+
+![Two stacked charts over the length of the oxidizer post, 92 to 198 mm. Each shows eight measured values and the range of ten fits. Top: the computed frequency falls from about 1410 to 1245 Hz; 1360 Hz at 95.3 mm lies 16 Hz below the range, 1330 Hz at 139.7 mm and 1280 Hz at 190.5 mm lie up to 20 Hz above it, the others in it or at its edge. Bottom: the computed growth rate rises to 266 to 329 per second near 123 mm and falls to between minus 7 and plus 40 at 190.5 mm, where no growth was seen; at 101.6 mm one test lies in the range and one far above](media/validation-post-length.png)
+
+*Computed with `python -m scripts.plot_acoustics_evidence`. The range contains the lengths to which a fit was set.*
 
 **What the comparison rests on.**
 
@@ -640,26 +651,24 @@ measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/
   isolated in the spectrum. Armbruster et al. (2020) find that at LP1 the flame takes about as
   much energy out of 1T as it feeds in, which is why a rate can be compared with a passive
   model at all.
-- Version 0.10.0 computed the burned gas from the stored propellants and the unburned fuel from
-  its temperature at the injector. With one state for both, the first tangential mode rose by
-  0.4 to 0.6 % with hydrogen and by 1.0 to 1.4 % with natural gas, away from all five measured values.
+- The gas of a layer comes from the state of the propellants at the injector, for the burned gas and for the unburned fuel.
 - The ratios of the tangential modes are means over 92 load points from 50 to 80 bar.
 - The bore of the CVRC, its throat and its post come from a later paper about the same rig
   (Xu and Duraisamy 2018), and flows and temperatures from Garby et al. (2013);
-  the flame length of 70 mm is the one of a published quasi-one-dimensional model. Flames of
-  50 to 150 mm change the predicted rates to 123 … 180 1/s at 101.6 mm, 9 … 92 1/s at 95.3 mm
-  and 34 … 36 1/s at 190.5 mm.
+  the flame length of 70 mm is the one of a published quasi-one-dimensional model. With 50 to
+  150 mm and a new fit to 139.7 and 165.1 mm for each length, the predicted rates are 123 to 180 1/s at
+  101.6 mm, 9 to 92 1/s at 95.3 mm and 34 to 36 1/s at 190.5 mm.
 
 **Published computations.** `python -m scripts.firing_comparison --computed` prints this table.
 These are other models, not measurements.
 
 <!-- evidence:firing-computed -->
-| Combustor | Quantity | Published result | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 |
-|---|---|---|---|---|---|
-| BKD, linearised Euler equations | growth rate of 1T, 113 K hydrogen | -1480 1/s | -1027 (+453) | -1698 (-218) | -2196 to -1267 (-716 to +213) |
-| BKD, linearised Euler equations | growth rate of 1T, 80 K hydrogen | -1995 1/s | -1026 (+969) | -1671 (+324) | -2232 to -1219 (-237 to +776) |
-| Seven elements, LOX/methane, large-eddy simulation | 1T | 8000 Hz | 12550 (+56.9 %) | 9943 (+24.3 %) | 9189 to 10985 (+14.9 % to +37.3 %) |
-| Seven elements, LOX/methane, large-eddy simulation | 1L | 4000 Hz | 4073 (+1.8 %) | 3993 (-0.2 %) | 3879 to 4060 (-3.0 % to +1.5 %) |
+| Combustor | Quantity | Published result | Uniform hot gas | Layered, flame of 0.3 to 0.7 chamber lengths |
+|---|---|---|---|---|
+| BKD, linearised Euler equations | growth rate of 1T, 113 K hydrogen | -1480 1/s | -1027 (+453) | -2196 to -1267 (-716 to +213) |
+| BKD, linearised Euler equations | growth rate of 1T, 80 K hydrogen | -1995 1/s | -1026 (+969) | -2232 to -1219 (-237 to +776) |
+| Seven elements, LOX/methane, large-eddy simulation | 1T | 8000 Hz | 12550 (+56.9 %) | 9189 to 10985 (+14.9 % to +37.3 %) |
+| Seven elements, LOX/methane, large-eddy simulation | 1L | 4000 Hz | 4073 (+1.8 %) | 3879 to 4060 (-3.0 % to +1.5 %) |
 <!-- /evidence -->
 
 The linearised Euler equations contain no flame response (Chemnitz et al. 2017). The size of the
@@ -671,9 +680,9 @@ this chamber of 138 mm give 9.1 and 8.4 kHz.
 
 - With a gaseous or boiling fuel use layered gas. Uniform gas overstates the frequency and the
   margin of every transverse mode, and the HTTP route warns about it.
-- When a measured frequency exists, calibrate: change `combustion_length_m` and
-  `sound_speed_factor` until 1T and one ratio of tangential frequencies agree, then trust the
-  damping more than without.
+- When a measured frequency exists, set `combustion_length_m` to it. In the BKD this predicts 1T
+  of the other load points within about 3 %. It does not confirm the damping, and an error of 1 % in the
+  frequency moves the length by 3 to 8 %.
 - An absorber is tuned to the frequency of the layered chamber, and tested over the range that
   the unknown flame length leaves open. In `examples/thrust_to_stability.py` 1T lies between
   3180 and 3650 Hz, depending on the flame, and at 4450 Hz with uniform gas. Tubes for 3400 Hz

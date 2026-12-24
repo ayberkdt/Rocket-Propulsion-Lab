@@ -25,8 +25,8 @@ every answer carries its own number.
 |---|---|---|---|---|---|
 | Vacuum impulse of an ideal engine | ± 0.002 % | unknown | does not enter | -0.0034 to +0.045 % | unknown |
 | Highest wall temperature of a cooled chamber | stated with every run | unknown | does not enter | +0.14 to +0.4 % | unknown |
-| Heat load of a cooled chamber | stated with every run | unknown | does not enter | +0.13 to +0.23 % | -7 to +75 % |
-| Frequency of a chamber mode | stated with every run | unknown | does not enter | +0.027 to +0.046 % | -8 to +29 % |
+| Heat load of a cooled chamber | stated with every run | unknown | does not enter | +0.13 to +0.23 % | -16 to +75 % |
+| Frequency of a chamber mode | stated with every run | unknown | does not enter | +0.027 to +0.046 % | -4.4 to +29 % |
 | Growth rate of a chamber mode | stated with every run | unknown | unknown | -9.7e-05 to +6e-05 of the angular frequency | unknown |
 | Thrust scale of a new engine after hot-fire tests | ± 1e-10 % | stated with every run | unknown | does not enter | unknown |
 
@@ -40,10 +40,10 @@ Basis of the statements:
 - Highest wall temperature of a cooled chamber, model: no measured wall temperature of a cooled chamber is compared; the gas-side film coefficient alone is 46 % high in the median of 27 tests.
 - Heat load of a cooled chamber, numerical: change from a march over every second station.
 - Heat load of a cooled chamber, data: change of the heat load with the species data that NASA published in 1993, 200 random cases.
-- Heat load of a cooled chamber, model: gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen at assumed wall temperatures (-0.07 to 0.35).
+- Heat load of a cooled chamber, model: gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen, whose wall temperature is only known to lie between 900 and 1600 K (-0.16 to 0.56).
 - Frequency of a chamber mode, numerical: least stable mode; change from half the planes of heat release.
 - Frequency of a chamber mode, data: change of the frequency of the least stable mode with the species data that NASA published in 1993, 200 random cases.
-- Frequency of a chamber mode, model: range over the length of the flame against five firings of one combustor.
+- Frequency of a chamber mode, model: computed over measured frequency of the first tangential mode minus one, five firings of one combustor, flames of 0.3 to 0.7 chamber lengths.
 - Growth rate of a chamber mode, numerical: least stable mode; change from half the planes of heat release.
 - Growth rate of a chamber mode, measurement: with a flame table every mode carries the error from its scatter and from the common errors that the request states; otherwise no measurement enters.
 - Growth rate of a chamber mode, data: change of the growth rate with the species data that NASA published in 1993, 200 random cases.

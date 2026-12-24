@@ -20,7 +20,7 @@ from rocket_propulsion.heat_transfer.convection import (
     property_ratio_nusselt_factor,
 )
 
-REFERENCE = Path(__file__).resolve().parents[1] / "tests/reference_data/thermal_experiment"
+REFERENCE = Path(__file__).resolve().parents[2] / "tests/reference_data/thermal_experiment"
 
 
 @dataclass(frozen=True)

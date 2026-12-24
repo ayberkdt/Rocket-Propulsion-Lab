@@ -404,14 +404,14 @@
    "kind": "experiment",
    "statement": "1.07 to 1.61 times the measured value of five firings of NASA TN D-6396",
    "outcome": "no_limit_declared",
-   "artifact": "tests/test_hotfire_validation.py"
+   "artifact": "validation/nasa_heat_sink/REPORT.md"
   },
   {
    "output": "total_heat_load",
    "kind": "experiment",
-   "statement": "0.93 to 1.35 times the load of three firings of NASA TN D-3532",
+   "statement": "0.84 to 1.56 times the load of three firings of NASA TN D-3532, for walls of 1600 to 900 K",
    "outcome": "no_limit_declared",
-   "artifact": "tests/test_hotfire_heat_load.py"
+   "artifact": "validation/nasa_dump_cooled/REPORT.md"
   },
   {
    "output": "heat_transfer_coefficient",
@@ -463,9 +463,9 @@
   "total_heat_load_w": {
    "model": {
     "status": "quantified",
-    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen at assumed wall temperatures (-0.07 to 0.35)",
+    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen, whose wall temperature is only known to lie between 900 and 1600 K (-0.16 to 0.56)",
     "form": "interval",
-    "lower": -0.07,
+    "lower": -0.16,
     "upper": 0.75,
     "relative": true
    }

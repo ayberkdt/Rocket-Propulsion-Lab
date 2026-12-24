@@ -178,7 +178,8 @@ The gas side was compared with measured coefficients from a firing.
 Schacht and Quentmeyer (NASA TN D-6396, 1971, Table I) measured the hot-gas
 coefficient of NASA Lewis's 12.70 cm throat LOX/GH₂ chamber at about
 2.09 MPa, with six copper heat-sink plugs around the circumference in the
-cylinder (A/A* = 4.64) and at the throat. `tests/test_hotfire_validation.py`
+cylinder (A/A* = 4.64) and at the throat. The comparison is
+[declared](../validation/nasa_heat_sink/REPORT.md); it
 evaluates `bartz_coefficient` at each station, with the chamber state from
 `hot_gas_from_reactants` (GH₂ at 298.15 K, LOX) at the measured O/F and
 pressure and the measured mean wall temperature. Measured combustion
@@ -231,8 +232,9 @@ variable-width passages cannot be represented by `CoolingChannels`, so
 | 10 | 254 | 1.27 × | 0.93 × | 1.51 × |
 
 The wall temperature, given only as Fig. 15 curves (about 900-1600 K along
-the engine), decides the answer: the 1100-1500 K band brackets the measured
-load. This is a bracketing check, not an accuracy figure. The authors also
+the engine), decides the answer. Over this whole range the computed load is 1.56 to
+0.84 times the measured one ([report](../validation/nasa_dump_cooled/REPORT.md)). The
+range brackets the measurement and is too wide to test the model. The authors also
 measured a depressed heat flux over the first 3 in., where combustion is
 still developing, which Bartz does not model.
 
@@ -272,8 +274,8 @@ residual alone does not verify this boundary condition.
 - Bartz's formula is too high by an amount that depends on place and Reynolds number; see the comparison with heated air above.
 - Two hot-fire comparisons (above): local gas-side coefficients (TN D-6396:
   Bartz 7-30 % high in the chamber, 13-61 % at the throat) and the total heat
-  load taken up by the coolant (TN D-3532: bracketed by Bartz for wall
-  temperatures of 1100-1500 K). The station-by-station coupled march, with
+  load taken up by the coolant (TN D-3532: 0.84 to 1.56 times the measured one
+  for wall temperatures of 1600 to 900 K). The station-by-station coupled march, with
   its coolant-side correlation and computed wall temperature, has not been
   compared with a firing: no NASA report found tabulates the measured
   coolant-side coefficient per station (TN D-7207 gives only ratios to

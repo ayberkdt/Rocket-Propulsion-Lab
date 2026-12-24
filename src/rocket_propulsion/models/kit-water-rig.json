@@ -305,9 +305,9 @@
   {
    "output": "pressure_drop",
    "kind": "experiment",
-   "statement": "26 of 59 pressure drops inside the published band with the viscosity correction, 2 without",
+   "statement": "26 of 59 pressure drops inside the published band with the viscosity correction, 2 without; the others up to 9 % beyond it",
    "outcome": "outside_declared_limit",
-   "artifact": "verification/kit_water_rig/summary.md"
+   "artifact": "validation/kit_water/REPORT.md"
   },
   {
    "output": "wall_temperature",

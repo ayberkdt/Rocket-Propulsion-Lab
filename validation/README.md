@@ -9,12 +9,33 @@ folder therefore starts with a declaration, which is committed before the calcul
    fitted and which are predicted, the errors of the measurement, how the outcome is judged, and what was known before.
 2. **Vary the split.** If the fitted points can be chosen in several ways, all choices are run and reported.
 3. **Test identifiability.** A calibration reports the singular values of its scaled sensitivities. A parameter at its
-   bound, or a condition number above 100, ends it as *not identified*.
+   bound, or a condition number above 100, ends it as *not identified*, and nothing is predicted from it. [`fitting.py`](fitting.py) does this.
 4. **Predict with bands.** Inputs that nobody knows are varied over a stated range. The band is the prediction, not the default.
 5. **Keep the error of the measurement.** If the source states none, the row says so. No value is invented.
    A quantity that passes through zero names the scale that its difference is related to.
 6. **Name the outcome.** *Consistent*, *model error of at least x*, or *not decidable*. The last two are results.
 7. **Never recycle.** A value that was used for a fit cannot support a prediction of the same quantity.
+
+## Cases
+
+<!-- evidence:validation-cases -->
+| Case | What was measured | Revision of the declaration | Errors stated by the source | Fits | Rows |
+|---|---|---|---|---|---|
+| [bkd](bkd/REPORT.md) | First tangential mode of the combustor BKD with hydrogen and with natural gas | 1 | none | yes | 44 not decidable, 7 fitted |
+| [cold_absorber](cold_absorber/REPORT.md) | Frequencies and decay rates of a cylinder of cold air with a ring of 42 quarter-wave tubes | 1 | none | yes | 372 not decidable, 6 fitted |
+| [ct57](ct57/REPORT.md) | Impedance of a ceramic liner of narrow tubes without mean flow | 2 | none | yes | 70 not decidable, 2 fitted |
+| [cvrc](cvrc/REPORT.md) | First longitudinal mode of the combustor CVRC with an oxidizer post of variable length | 1 | none | yes | 58 not decidable, 92 fitted |
+| [jpl_nozzle](jpl_nozzle/REPORT.md) | Heat transfer and wall pressure in a cooled nozzle with heated air | 1 | some | no | 185 consistent, 1209 model error, 483 not decidable |
+| [kit_water](kit_water/REPORT.md) | Pressure drop, outlet and wall temperature of an electrically heated water tube | 1 | some | no | 28 consistent, 90 model error, 59 not decidable |
+| [nasa_dump_cooled](nasa_dump_cooled/REPORT.md) | Heat load of a dump-cooled engine with oxygen and hydrogen | 2 | none | no | 3 not decidable |
+| [nasa_heat_sink](nasa_heat_sink/REPORT.md) | Film coefficient at chamber and throat of a heat-sink chamber with oxygen and hydrogen | 1 | none | no | 20 not decidable |
+| [nitrous_oxide](nitrous_oxide/REPORT.md) | Critical flow of saturated nitrous oxide through a hole of 1.5 mm | 2 | all | no | 1 consistent, 2 model error |
+<!-- /evidence -->
+
+One line for each measured quantity, with the range of the prediction, stands in the [README](../README.md#comparisons-with-measurements).
+The first three declarations were written before anything was calculated with the measured values, apart from what their field `known_before` admits. The other six
+bring earlier comparisons into this form. Their numbers were known, so they are not blind; new are the bands, the other choices of fitted values
+and the test of what a fit determines.
 
 ## Files of a case
 

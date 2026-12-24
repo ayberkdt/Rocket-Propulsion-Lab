@@ -266,7 +266,7 @@
    "name": "Coupled regenerative cooling",
    "class": 1,
    "evidence": "First order on a chosen wall flux, against an elementary integral of the heat and a separate integration of the coolant pressure; the stated grid error holds in 95 to 98 % of 200 random designs; energy to 1e-9",
-   "measured": "total heat load only, bracketed by 0.93-1.35 for assumed wall temperatures (TN D-3532)",
+   "measured": "gas-side heat load only: 0.84 to 1.56 times the measurement for walls of 1600 to 900 K (TN D-3532)",
    "limit": "wall temperature and coolant side never compared; first-order march",
    "guide": "REGENERATIVE_COOLING.md"
   },
@@ -336,7 +336,7 @@
    "name": "Flashing flow of nitrous oxide",
    "class": 1,
    "evidence": "Equation of state against CoolProp to 1e-9",
-   "measured": "yes, one orifice: critical flow 43.4 against 45.4 +/- 5.0 g/s; critical pressure drop 12.2 against 17.0 +/- 0.9 bar",
+   "measured": "yes, one orifice: critical flow 40.5 to 46.4 against 45.4 +/- 5.0 g/s; critical pressure drop 11.9 to 12.6 against 17.0 +/- 0.9 bar, at least 21 % low",
    "limit": "one hole, one supply state; the second quantity is missed",
    "guide": "INJECTOR_ELEMENTS.md"
   },
@@ -406,7 +406,7 @@
    "name": "Chamber modes with layered gas, mean flow and absorbers",
    "class": 1,
    "evidence": "Linearised Euler solutions within 0.2 % at M = 0.1; second order on an exact mode in layered gas; the stated error of the flame's planes holds for 97 to 98 % of the modes of 200 random chambers; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers)",
-   "measured": "yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas); higher ratios 2 to 6 % low; one of two contradictory decay rates met within 40 %; growth missed by a factor of two at one post length",
+   "measured": "yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas), within 3 % after another firing has set the length; higher ratios 2 to 6 % low; one of two contradictory decay rates inside the range. With three fitted parameters the growth over the post length is right for long posts and never for both short ones",
    "limit": "the length of the flame is unknown before a firing; not a validated prediction",
    "guide": "ACOUSTIC_STABILITY.md"
   },

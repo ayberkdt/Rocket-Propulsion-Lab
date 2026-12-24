@@ -19,12 +19,6 @@ The first change moves all five frequencies away from the measured values. It is
 an improvement of the fit. `propellant_enthalpy="storage"` returns the old numbers, and requests
 with uniform gas use it by default.
 
-**The BKD comparison is a range.** The length of a flame is not known before a firing. The tables
-now show the layered model for flames of 0.3 to 0.7 chamber lengths: 4 % below to 8 % above the
-measured first tangential frequency with hydrogen, 0 to 29 % above with natural gas. Both measured
-decay rates are shown; they contradict each other. See
-[ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#combustors-that-were-fired).
-
 **Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
 error. A complete search now takes over where the secant method fails.
 
@@ -60,6 +54,13 @@ right within about 1 %, and the decay that the tubes add is 0.9 to 1.5 times the
 tubes. For a liner of tubes of 0.6 mm the computed resonance lies 13 % below the measured one with the printed depth. One fitted depth explains
 all other values, and the reason for the difference is open.
 Reports: [ring](../validation/cold_absorber/REPORT.md), [liner](../validation/ct57/REPORT.md)
+
+**Six earlier comparisons under the same rules.** Two combustors that oscillated, two chambers with hydrogen, a heated water tube and the flow of nitrous
+oxide are now declared cases with ranges in place of single values. The length of a flame is not known before a firing, so the layered model
+predicts the first tangential mode of the combustor BKD from 4 % below to 8 % above the measurement with hydrogen and 0 to 29 % above with natural gas. One firing
+that sets the length predicts the others within about 3 %. For the combustor CVRC every choice of the fitted lengths is run: ten of eleven determine the three
+parameters, and none gives the growth at both of the shortest posts. No table shows the default of the workbench as a prediction any more.
+[All cases](../validation/README.md)
 
 **Faster, with the same numbers.** Species records are computed with 50-digit numbers and an error radius before the exact evaluation is needed; a
 million random states gave the same bits. The cooling march starts each density of the coolant from the last one and takes a quarter of the

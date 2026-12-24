@@ -388,7 +388,7 @@
    "kind": "experiment",
    "statement": "the gas side alone: 1.07 to 1.61 times the measured value of five firings",
    "outcome": "no_limit_declared",
-   "artifact": "tests/test_hotfire_validation.py"
+   "artifact": "validation/nasa_heat_sink/REPORT.md"
   },
   {
    "output": "heat_transfer_coefficient",
@@ -463,9 +463,9 @@
    },
    "model": {
     "status": "quantified",
-    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen at assumed wall temperatures (-0.07 to 0.35)",
+    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen, whose wall temperature is only known to lie between 900 and 1600 K (-0.16 to 0.56)",
     "form": "interval",
-    "lower": -0.07,
+    "lower": -0.16,
     "upper": 0.75,
     "relative": true
    },

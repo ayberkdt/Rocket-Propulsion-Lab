@@ -1,0 +1,391 @@
+{
+ "case": "bkd",
+ "declaration": {
+  "revision": 1,
+  "sha256": "a7fc1f79a039c66a06ae28f0a0031b4707a17e09ae1cd8288d3c7c7953b69c7f",
+  "commit": "98e5955b32003b715e41918b028488908e88e5eb"
+ },
+ "data": {
+  "../../tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e"
+ },
+ "calculated": {
+  "on": "2026-12-24",
+  "library": "0.11.0",
+  "models": {
+   "acoustics-chamber-modes": 4
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [],
+ "summary": [
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "nothing fitted",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": 0.005615603742,
+    "median": 0.02874860968,
+    "largest": 0.03219532097
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "natural gas",
+   "split": "nothing fitted",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": 0.1103323705,
+    "median": 0.1113855469,
+    "largest": 0.1124387233
+   }
+  },
+  {
+   "quantity": "frequency ratio",
+   "group": "hydrogen",
+   "split": "nothing fitted",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -0.05177012336,
+    "median": -0.04234682469,
+    "largest": -0.02605900667
+   }
+  },
+  {
+   "quantity": "growth rate of 1T",
+   "group": "hydrogen",
+   "split": "nothing fitted",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -8.151048856,
+    "median": 0.1383193168,
+    "largest": 0.1997333751
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "flame from LP1",
+   "points": 3,
+   "not_decidable": 2,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -1.388158395e-12,
+    "median": 0.02449397314,
+    "largest": 0.02757454474
+   }
+  },
+  {
+   "quantity": "frequency ratio",
+   "group": "hydrogen",
+   "split": "flame from LP1",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -0.05255785875,
+    "median": -0.04251016869,
+    "largest": -0.02602497703
+   }
+  },
+  {
+   "quantity": "growth rate of 1T",
+   "group": "hydrogen",
+   "split": "flame from LP1",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -7.838832238,
+    "median": 0.167718245,
+    "largest": 0.2270369709
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "flame from LP4",
+   "points": 3,
+   "not_decidable": 2,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -0.03149281973,
+    "median": 5.052748343e-13,
+    "largest": 0.001186806033
+   }
+  },
+  {
+   "quantity": "frequency ratio",
+   "group": "hydrogen",
+   "split": "flame from LP4",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -0.05594930103,
+    "median": -0.04287287143,
+    "largest": -0.02548395456
+   }
+  },
+  {
+   "quantity": "growth rate of 1T",
+   "group": "hydrogen",
+   "split": "flame from LP4",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -6.233926736,
+    "median": 0.3188392904,
+    "largest": 0.3673872553
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "flame from 77.6 bar",
+   "points": 3,
+   "not_decidable": 2,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -0.03288763658,
+    "median": -0.001109280776,
+    "largest": 9.301332354e-13
+   }
+  },
+  {
+   "quantity": "frequency ratio",
+   "group": "hydrogen",
+   "split": "flame from 77.6 bar",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -0.05606241423,
+    "median": -0.04286899757,
+    "largest": -0.0254474212
+   }
+  },
+  {
+   "quantity": "growth rate of 1T",
+   "group": "hydrogen",
+   "split": "flame from 77.6 bar",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -6.16914045,
+    "median": 0.3249396939,
+    "largest": 0.3730528684
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "natural gas",
+   "split": "flame from test C",
+   "points": 2,
+   "not_decidable": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -0.004911611154,
+    "median": -0.002455805958,
+    "largest": -7.615715808e-10
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "natural gas",
+   "split": "flame from test A",
+   "points": 2,
+   "not_decidable": 1,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -4.18723539e-10,
+    "median": 0.002377565798,
+    "largest": 0.004755132014
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "flame and sound speed from LP1",
+   "points": 3,
+   "not_decidable": 2,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -0.01583597058,
+    "median": -0.003324135627,
+    "largest": 1.195648683e-11
+   }
+  },
+  {
+   "quantity": "frequency ratio",
+   "group": "hydrogen",
+   "split": "flame and sound speed from LP1",
+   "points": 3,
+   "not_decidable": 2,
+   "fitted": 1,
+   "relative_difference": {
+    "smallest": -0.01533395993,
+    "median": -0.009832536817,
+    "largest": -1.767587587e-11
+   }
+  },
+  {
+   "quantity": "growth rate of 1T",
+   "group": "hydrogen",
+   "split": "flame and sound speed from LP1",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": -8.544558543,
+    "median": 0.1012656739,
+    "largest": 0.1653206346
+   }
+  }
+ ],
+ "extra": {
+  "calibrations": {
+   "flame from LP1": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.5199650964
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     14.41762847
+    ],
+    "condition": 1.0,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.06935953453
+    },
+    "identified": true
+   },
+   "flame from LP4": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.6437352223
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     11.92976983
+    ],
+    "condition": 1.0,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.08382391396
+    },
+    "identified": true
+   },
+   "flame from 77.6 bar": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.6497398876
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     12.79772311
+    ],
+    "condition": 1.0,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.07813889951
+    },
+    "identified": true
+   },
+   "flame from test C": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.7184860027
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     28.96223335
+    ],
+    "condition": 1.0,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.03452772401
+    },
+    "identified": true
+   },
+   "flame from test A": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.7068236565
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     30.1001678
+    ],
+    "condition": 1.0,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.03322240615
+    },
+    "identified": true
+   },
+   "flame and sound speed from LP1": {
+    "parameters": {
+     "flame_length_over_chamber_length": 0.135138968,
+     "sound_speed_factor": 0.8781866501
+    },
+    "misfit": 0.0,
+    "singular_values": [
+     97.13744101,
+     3.669944833
+    ],
+    "condition": 26.46836544,
+    "relative_error_for_unit_residuals": {
+     "flame_length_over_chamber_length": 0.2723403832,
+     "sound_speed_factor": 0.01356618147
+    },
+    "identified": true
+   }
+  }
+ },
+ "rows": [
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10860.64852, "band": [10323.38128, 11571.56366], "numerical_error": 4.026351777, "split": "nothing fitted", "relative_difference": 0.005615603742, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10554.96074, "band": [10156.12158, 11041.78757], "numerical_error": 2.207168283, "split": "nothing fitted", "relative_difference": 0.02874860968, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "77.6 bar", "group": "hydrogen"}, "measured": 10400.0, "computed": 10734.83134, "band": [10299.94531, 11278.65826], "numerical_error": 1.580868909, "split": "nothing fitted", "relative_difference": 0.03219532097, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "C", "group": "natural gas"}, "measured": 4700.0, "computed": 5228.461999, "band": [4735.665818, 6078.198641], "numerical_error": 25.09617693, "split": "nothing fitted", "relative_difference": 0.1124387233, "beyond_band": 0.002248859815, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "A", "group": "natural gas"}, "measured": 5000.0, "computed": 5551.661852, "band": [5014.62493, 6458.440728], "numerical_error": 8.756239204, "split": "nothing fitted", "relative_difference": 0.1103323705, "beyond_band": 0.001173738065, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "2T/1T", "group": "hydrogen"}, "measured": 1.618, "computed": 1.53423594, "band": [1.525986916, 1.557981185], "numerical_error": 0.001669274781, "split": "nothing fitted", "relative_difference": -0.05177012336, "beyond_band": 0.03606275687, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "3T/2T", "group": "hydrogen"}, "measured": 1.362, "computed": 1.304323625, "band": [1.303638364, 1.311224972], "numerical_error": 0.002066892321, "split": "nothing fitted", "relative_difference": -0.04234682469, "beyond_band": 0.03576221417, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "4T/3T", "group": "hydrogen"}, "measured": 1.249, "computed": 1.216452301, "band": [1.216452301, 1.218457258], "numerical_error": 0.002266515579, "split": "nothing fitted", "relative_difference": -0.02605900667, "beyond_band": 0.02263909215, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, lorentzian", "group": "hydrogen"}, "measured": -2124.0, "computed": -1830.209771, "band": [-2556.988752, -1333.362528], "numerical_error": 6.825997476, "split": "nothing fitted", "relative_difference": 0.1383193168, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, fokker-planck", "group": "hydrogen"}, "measured": -2287.0, "computed": -1830.209771, "band": [-2556.988752, -1333.362528], "numerical_error": 6.825997476, "split": "nothing fitted", "relative_difference": 0.1997333751, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "LP1, fokker-planck", "group": "hydrogen"}, "measured": -200.0, "computed": -1830.209771, "band": [-2556.988752, -1333.362528], "numerical_error": 6.825997476, "split": "nothing fitted", "relative_difference": -8.151048856, "beyond_band": 5.632682652, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10800.0, "numerical_error": 2.365577927, "split": "flame from LP1", "relative_difference": -1.388158395e-12, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10511.30816, "numerical_error": 1.051130816, "split": "flame from LP1", "relative_difference": 0.02449397314, "beyond_band": 0.02439152375, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "77.6 bar", "group": "hydrogen"}, "measured": 10400.0, "computed": 10686.77527, "numerical_error": 1.068677527, "split": "flame from LP1", "relative_difference": 0.02757454474, "beyond_band": 0.02747178729, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "2T/1T", "group": "hydrogen"}, "measured": 1.618, "computed": 1.532961385, "numerical_error": 0.001132086906, "split": "flame from LP1", "relative_difference": -0.05255785875, "beyond_band": 0.05185817586, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "3T/2T", "group": "hydrogen"}, "measured": 1.362, "computed": 1.30410115, "numerical_error": 0.001612229762, "split": "flame from LP1", "relative_difference": -0.04251016869, "beyond_band": 0.0413264464, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "4T/3T", "group": "hydrogen"}, "measured": 1.249, "computed": 1.216494804, "numerical_error": 0.001906190558, "split": "flame from LP1", "relative_difference": -0.02602497703, "beyond_band": 0.02449880365, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, lorentzian", "group": "hydrogen"}, "measured": -2124.0, "computed": -1767.766448, "numerical_error": 4.393218295, "split": "flame from LP1", "relative_difference": 0.167718245, "beyond_band": 0.1656498748, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, fokker-planck", "group": "hydrogen"}, "measured": -2287.0, "computed": -1767.766448, "numerical_error": 4.393218295, "split": "flame from LP1", "relative_difference": 0.2270369709, "beyond_band": 0.2251160184, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "LP1, fokker-planck", "group": "hydrogen"}, "measured": -200.0, "computed": -1767.766448, "numerical_error": 4.393218295, "split": "flame from LP1", "relative_difference": -7.838832238, "beyond_band": 7.816866147, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10459.87755, "numerical_error": 3.552735505, "split": "flame from LP4", "relative_difference": -0.03149281973, "beyond_band": 0.03116386274, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10260.0, "numerical_error": 1.787240715, "split": "flame from LP4", "relative_difference": 5.052748343e-13, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "77.6 bar", "group": "hydrogen"}, "measured": 10400.0, "computed": 10412.34278, "numerical_error": 1.232953135, "split": "flame from LP4", "relative_difference": 0.001186806033, "beyond_band": 0.001068252846, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "2T/1T", "group": "hydrogen"}, "measured": 1.618, "computed": 1.527474031, "numerical_error": 0.001515839246, "split": "flame from LP4", "relative_difference": -0.05594930103, "beyond_band": 0.05501244118, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "3T/2T", "group": "hydrogen"}, "measured": 1.362, "computed": 1.303607149, "numerical_error": 0.001943927497, "split": "flame from LP4", "relative_difference": -0.04287287143, "beyond_band": 0.04144561189, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "4T/3T", "group": "hydrogen"}, "measured": 1.249, "computed": 1.217170541, "numerical_error": 0.002176209866, "split": "flame from LP4", "relative_difference": -0.02548395456, "beyond_band": 0.02374159277, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, lorentzian", "group": "hydrogen"}, "measured": -2124.0, "computed": -1446.785347, "numerical_error": 3.289166582, "split": "flame from LP4", "relative_difference": 0.3188392904, "beyond_band": 0.3172907186, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, fokker-planck", "group": "hydrogen"}, "measured": -2287.0, "computed": -1446.785347, "numerical_error": 3.289166582, "split": "flame from LP4", "relative_difference": 0.3673872553, "beyond_band": 0.3659490539, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "LP1, fokker-planck", "group": "hydrogen"}, "measured": -200.0, "computed": -1446.785347, "numerical_error": 3.289166582, "split": "flame from LP4", "relative_difference": -6.233926736, "beyond_band": 6.217480903, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10444.81352, "numerical_error": 3.605227278, "split": "flame from 77.6 bar", "relative_difference": -0.03288763658, "beyond_band": 0.03255381924, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10248.61878, "numerical_error": 1.83292609, "split": "flame from 77.6 bar", "relative_difference": -0.001109280776, "beyond_band": 0.0009306330086, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "77.6 bar", "group": "hydrogen"}, "measured": 10400.0, "computed": 10400.0, "numerical_error": 1.271116084, "split": "flame from 77.6 bar", "relative_difference": 9.301332354e-13, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency ratio", "condition": {"firing": "2T/1T", "group": "hydrogen"}, "measured": 1.618, "computed": 1.527291014, "numerical_error": 0.001532814678, "split": "flame from 77.6 bar", "relative_difference": -0.05606241423, "beyond_band": 0.05511506276, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "3T/2T", "group": "hydrogen"}, "measured": 1.362, "computed": 1.303612425, "numerical_error": 0.001957812666, "split": "flame from 77.6 bar", "relative_difference": -0.04286899757, "beyond_band": 0.04143154334, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "4T/3T", "group": "hydrogen"}, "measured": 1.249, "computed": 1.217216171, "numerical_error": 0.002186733736, "split": "flame from 77.6 bar", "relative_difference": -0.0254474212, "beyond_band": 0.02369663359, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, lorentzian", "group": "hydrogen"}, "measured": -2124.0, "computed": -1433.82809, "numerical_error": 3.242856127, "split": "flame from 77.6 bar", "relative_difference": 0.3249396939, "beyond_band": 0.3234129255, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, fokker-planck", "group": "hydrogen"}, "measured": -2287.0, "computed": -1433.82809, "numerical_error": 3.242856127, "split": "flame from 77.6 bar", "relative_difference": 0.3730528684, "beyond_band": 0.3716349164, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "LP1, fokker-planck", "group": "hydrogen"}, "measured": -200.0, "computed": -1433.82809, "numerical_error": 3.242856127, "split": "flame from 77.6 bar", "relative_difference": -6.16914045, "beyond_band": 6.15292617, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "C", "group": "natural gas"}, "measured": 4700.0, "computed": 4699.999996, "numerical_error": 26.10172133, "split": "flame from test C", "relative_difference": -7.615715808e-10, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "A", "group": "natural gas"}, "measured": 5000.0, "computed": 4975.441944, "numerical_error": 9.750590927, "split": "flame from test C", "relative_difference": -0.004911611154, "beyond_band": 0.002961492969, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "C", "group": "natural gas"}, "measured": 4700.0, "computed": 4722.34912, "numerical_error": 25.46603356, "split": "flame from test A", "relative_difference": 0.004755132014, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "A", "group": "natural gas"}, "measured": 5000.0, "computed": 4999.999998, "numerical_error": 9.120415305, "split": "flame from test A", "relative_difference": -4.18723539e-10, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10800.0, "numerical_error": 1.08, "split": "flame and sound speed from LP1", "relative_difference": 1.195648683e-11, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10097.52294, "numerical_error": 1.009752294, "split": "flame and sound speed from LP1", "relative_difference": -0.01583597058, "beyond_band": 0.01573755418, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "77.6 bar", "group": "hydrogen"}, "measured": 10400.0, "computed": 10365.42899, "numerical_error": 1.036542899, "split": "flame and sound speed from LP1", "relative_difference": -0.003324135627, "beyond_band": 0.00322446804, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "2T/1T", "group": "hydrogen"}, "measured": 1.618, "computed": 1.618, "numerical_error": 0.0003236, "split": "flame and sound speed from LP1", "relative_difference": -1.767587587e-11, "beyond_band": 0.0, "outcome": "fitted"},
+  {"quantity": "frequency ratio", "condition": {"firing": "3T/2T", "group": "hydrogen"}, "measured": 1.362, "computed": 1.341115147, "numerical_error": 0.0002682230293, "split": "flame and sound speed from LP1", "relative_difference": -0.01533395993, "beyond_band": 0.01513702672, "outcome": "not_decidable"},
+  {"quantity": "frequency ratio", "condition": {"firing": "4T/3T", "group": "hydrogen"}, "measured": 1.249, "computed": 1.236719162, "numerical_error": 0.0002473438323, "split": "flame and sound speed from LP1", "relative_difference": -0.009832536817, "beyond_band": 0.009634503324, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, lorentzian", "group": "hydrogen"}, "measured": -2124.0, "computed": -1908.911709, "numerical_error": 3.234851107, "split": "flame and sound speed from LP1", "relative_difference": 0.1012656739, "beyond_band": 0.09974267433, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "near LP1, fokker-planck", "group": "hydrogen"}, "measured": -2287.0, "computed": -1908.911709, "numerical_error": 3.234851107, "split": "flame and sound speed from LP1", "relative_difference": 0.1653206346, "beyond_band": 0.1639061829, "outcome": "not_decidable"},
+  {"quantity": "growth rate of 1T", "condition": {"firing": "LP1, fokker-planck", "group": "hydrogen"}, "measured": -200.0, "computed": -1908.911709, "numerical_error": 3.234851107, "split": "flame and sound speed from LP1", "relative_difference": -8.544558543, "beyond_band": 8.528384288, "outcome": "not_decidable"}
+ ]
+}

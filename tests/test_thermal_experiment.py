@@ -20,14 +20,6 @@ from scripts.kit_water_pressure_vv import (
     _rig,
 )
 from scripts.kit_water_rig_vv import _intersection_of_output_bands, _orientation_pairs
-from scripts.thermal_experiment import (
-    Inputs,
-    WaterProperties,
-    evaluate_run,
-    load_inputs,
-    predict,
-    run_experiment,
-)
 from scripts.water_pipe_ulg_vv import (
     ASSUMPTIONS,
     MODELICA_STEEL_CAPACITY_J_M3_K,
@@ -40,6 +32,14 @@ from scripts.water_pipe_ulg_vv import (
     _solve,
     _wall_sensor_holdouts,
     read_experiment,
+)
+from validation.kit_water.prescribed_heat import (
+    Inputs,
+    WaterProperties,
+    evaluate_run,
+    load_inputs,
+    predict,
+    run_experiment,
 )
 
 

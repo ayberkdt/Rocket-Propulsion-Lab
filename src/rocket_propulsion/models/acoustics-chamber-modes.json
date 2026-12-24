@@ -543,16 +543,16 @@
   {
    "output": "frequency_hz",
    "kind": "experiment",
-   "statement": "five firings of the BKD: 4 % below to 8 % above for hydrogen, 0 to 29 % above for natural gas, for flames of 0.3 to 0.7 chamber lengths",
+   "statement": "five firings of the BKD: 1T 4 % below to 8 % above for hydrogen, 0 to 29 % above for natural gas, for flames of 0.3 to 0.7 chamber lengths; within 3 % after the length was set by another firing; ratios of the higher tangential modes 2 to 6 % low",
    "outcome": "no_limit_declared",
-   "artifact": "verification/firing_comparison.json"
+   "artifact": "validation/bkd/REPORT.md"
   },
   {
    "output": "growth_rate_1_s",
    "kind": "experiment",
-   "statement": "one of two contradictory decay rates of the BKD met within 40 %; growth of the CVRC missed by a factor of two at one post length",
+   "statement": "BKD: one of two contradictory decay rates inside the range over the length of the flame, the other seven times smaller or more. CVRC, three parameters fitted to ten choices of post lengths: growth at 139.7 and 165.1 mm within 20 1/s of the range of two tests, no choice right at both 95.3 and 101.6 mm",
    "outcome": "no_limit_declared",
-   "artifact": "verification/firing_comparison.json"
+   "artifact": "validation/cvrc/REPORT.md"
   },
   {
    "output": "frequency_hz",
@@ -620,10 +620,10 @@
    },
    "model": {
     "status": "quantified",
-    "basis": "range over the length of the flame against five firings of one combustor",
+    "basis": "computed over measured frequency of the first tangential mode minus one, five firings of one combustor, flames of 0.3 to 0.7 chamber lengths",
     "form": "interval",
-    "lower": -0.08,
-    "upper": 0.29,
+    "lower": -0.044,
+    "upper": 0.293,
     "relative": true
    },
    "data": {

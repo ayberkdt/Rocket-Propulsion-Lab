@@ -136,10 +136,6 @@ def firing_table() -> str:
     return firing.markdown(_rows("firings"))
 
 
-def firing_summary() -> str:
-    return firing.summary(_rows("firings"))
-
-
 def firing_computed() -> str:
     return firing.markdown(_rows("computations"), "Published result")
 
@@ -370,7 +366,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "gaps": gaps, "catalogue-rows": catalogue_rows, "catalogue-comparisons": catalogue_comparisons,
     "catalogue-accepted": catalogue_accepted, "catalogue-observed": catalogue_observed,
     "catalogue-failed": catalogue_failed, "catalogue-live": catalogue_live, "catalogue-run": catalogue_run,
-    "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
+    "catalogue-history": catalogue_history, "firing-table": firing_table,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
     "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions, "linear-range": linear_range,
     "calibration-coverage": calibration_coverage, "flame-table-coverage": flame_table_coverage,
