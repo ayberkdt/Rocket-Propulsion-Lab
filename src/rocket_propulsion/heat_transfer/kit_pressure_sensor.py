@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from importlib import import_module
 from itertools import accumulate
-from math import isfinite, pi, sqrt
+from math import fsum, isfinite, pi, sqrt
 from typing import Any
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -400,13 +400,13 @@ class _ImpulseLinePressure:
         self._flow_size = flow_size
         self._state = np.r_[np.zeros(flow_size), np.full(size - flow_size, physical_pressure_pa)]
         self.value = physical_pressure_pa
-        transit = sum(section.transit_time for section in sections)
-        wave_speed = sum(section.length_m for section in geometry) / transit
-        totals = (sum(section.inertance for section in sections), sum(section.resistance for section in sections),
-                  sum(section.compliance for section in sections))
+        transit = fsum(section.transit_time for section in sections)
+        wave_speed = fsum(section.length_m for section in geometry) / transit
+        totals = (fsum(section.inertance for section in sections), fsum(section.resistance for section in sections),
+                  fsum(section.compliance for section in sections))
         if any(not isfinite(value) or value <= 0.0 for value in (transit, wave_speed, *totals)):
             raise DomainError("The total impulse-line properties must be representable.", field="pressure_impulse_line")
-        wall_compliance = sum(compliance for section in sections for _, compliance in section.creep)
+        wall_compliance = fsum(compliance for section in sections for _, compliance in section.creep)
         if not isfinite(totals[-1] + wall_compliance):
             raise DomainError("The relaxed impulse-line compliance must be representable.", field="pressure_impulse_line")
         self.properties = KITPressureImpulseLineProperties(

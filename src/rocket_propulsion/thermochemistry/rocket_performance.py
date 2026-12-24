@@ -30,7 +30,7 @@ from __future__ import annotations
 from bisect import bisect_left
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from math import copysign, exp, isfinite, log, sqrt
+from math import copysign, exp, fsum, isfinite, log, sqrt
 from typing import Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -296,7 +296,7 @@ class _Expansion:
         mass = chamber.total_mass_kg
         fractions = {item.species: item.mole_fraction for item in chamber.species
                      if item.mole_fraction > 1.0e-10}
-        total = sum(fractions.values())
+        total = fsum(fractions.values())
         self.frozen_mixture = Mixture.from_fractions({key: value / total for key, value in fractions.items()})
         self.chamber = _State(
             pressure_pa=chamber.pressure_pa,

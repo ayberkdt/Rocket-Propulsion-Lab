@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from importlib import import_module
 from itertools import pairwise
-from math import ceil, expm1, isfinite, log, pi, sqrt
+from math import ceil, expm1, fsum, isfinite, log, pi, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
@@ -1346,7 +1346,7 @@ def _hydraulic_prediction(
     if flow_derivative is not None:
         heated = geometry.effective_heated_length_m / area * flow_derivative
         nickel = geometry.nickel_length_m / area * flow_derivative
-        raw = None if taps is None else nickel + flow_derivative * sum(
+        raw = None if taps is None else nickel + flow_derivative * fsum(
             4.0 * adapter.straight_length_m / (pi * adapter.tap_bore_diameter_m**2)
             for adapter in (taps.upstream_adapter, taps.downstream_adapter)
         )

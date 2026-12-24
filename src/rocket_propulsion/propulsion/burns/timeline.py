@@ -35,6 +35,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
+from math import fsum
 from typing import cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -486,7 +487,7 @@ class PropulsionTimeline:
         """
 
         time_s = real(time_s, "Timeline time")
-        return sum(
+        return fsum(
             item.mass_kg
             for item in self.jettisons
             if item.time_s < time_s or (include_at_time and item.time_s == time_s)

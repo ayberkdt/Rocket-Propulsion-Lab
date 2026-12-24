@@ -50,7 +50,7 @@ from __future__ import annotations
 from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import exp, isfinite, log, pi, radians, sqrt, tan
+from math import exp, fsum, isfinite, log, pi, radians, sqrt, tan
 from typing import Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -354,18 +354,18 @@ class _Expansion:
 
     # -- fixed-composition thermodynamics -----------------------------------
     def _mixture(self, sigma):
-        total = sum(sigma)
+        total = fsum(sigma)
         if not total > 0.0:
             raise DomainError("Mixture has no moles.", code="nozzle_invalid_state")
         log_x = tuple(log(value / total) if value > 0.0 else -690.0 for value in sigma)
-        mixing = sum(value * lx for value, lx in zip(sigma, log_x, strict=True) if value > 0.0)
+        mixing = fsum(value * lx for value, lx in zip(sigma, log_x, strict=True) if value > 0.0)
         return total, log_x, mixing
 
     def _evaluate(self, temperature, sigma, total, mixing, entropy):
         cp_r, h_rt, s_r = self.compiled.thermo(temperature)
-        enthalpy = _R * temperature * sum(s * h for s, h in zip(sigma, h_rt, strict=True))
-        cp = _R * sum(s * c for s, c in zip(sigma, cp_r, strict=True))
-        standard = _R * (sum(s * e for s, e in zip(sigma, s_r, strict=True)) - mixing)
+        enthalpy = _R * temperature * fsum(s * h for s, h in zip(sigma, h_rt, strict=True))
+        cp = _R * fsum(s * c for s, c in zip(sigma, cp_r, strict=True))
+        standard = _R * (fsum(s * e for s, e in zip(sigma, s_r, strict=True)) - mixing)
         log_p = (standard - entropy) / (_R * total)
         v2 = 2.0 * (self.h0 - enthalpy)
         gas_constant = _R * total
@@ -507,7 +507,7 @@ class _Expansion:
         log_pressure = log(state.pressure_pa / REFERENCE_PRESSURE_PA)
         potential = [h - s + lx + log_pressure for h, s, lx in
                      zip(state.h_rt, state.s_r, state.log_mole_fractions, strict=True)]
-        dentropy = -_R * sum(m * d for m, d in zip(potential, dsigma, strict=True))
+        dentropy = -_R * fsum(m * d for m, d in zip(potential, dsigma, strict=True))
         return dsigma + [dentropy], state
 
     def jacobian(self, sigma, entropy, flux, branch, clamp=False):
@@ -524,10 +524,10 @@ class _Expansion:
             return [[0.0] * n for _ in range(n)]
         state = self.closure(sigma, entropy, flux, branch, clamp=clamp)
         temperature, density = state.temperature_k, state.density_kg_m3
-        total = sum(sigma)
+        total = fsum(sigma)
         gas_constant = _R * total
         cp_r, h_rt, s_r = self.compiled.thermo(temperature)
-        cp = _R * sum(sg * c for sg, c in zip(sigma, cp_r, strict=True))
+        cp = _R * fsum(sg * c for sg, c in zip(sigma, cp_r, strict=True))
         v2 = state.velocity_m_s ** 2
         log_p = log(state.pressure_pa / REFERENCE_PRESSURE_PA)
         log_x = state.log_mole_fractions
@@ -561,7 +561,7 @@ class _Expansion:
         dc_dq = [[concentrations[k] * dlnrho_dq[q] for q in range(n)] for k in range(size)]
         for k in range(size):
             dc_dq[k][k] += density
-        domega_dq = [[sum(jac_c[i][k] * dc_dq[k][q] for k in range(size))
+        domega_dq = [[fsum(jac_c[i][k] * dc_dq[k][q] for k in range(size))
                       + domega_dt[i] * dt_dq[q] for q in range(n)] for i in range(size)]
         matrix = [[value / flux for value in row] for row in domega_dq]
         potential = [h_rt[k] - s_r[k] + log_x[k] + log_p for k in range(size)]
@@ -583,7 +583,7 @@ class _Expansion:
     def station(self, x_m, area_ratio, y, flux, branch, clamp=False):
         sigma = y[:self.size]
         state = self.closure(sigma, y[self.size], flux, branch, clamp=clamp)
-        total = sum(sigma)
+        total = fsum(sigma)
         return NozzleStation(
             x_m=x_m, area_ratio=area_ratio, temperature_k=state.temperature_k,
             pressure_pa=state.pressure_pa, density_kg_m3=state.density_kg_m3,
@@ -596,8 +596,8 @@ class _Expansion:
     def element_residual(self, sigma):
         worst = 0.0
         for row in self.element_matrix:
-            reference = sum(a * s for a, s in zip(row, self.sigma0, strict=True))
-            current = sum(a * s for a, s in zip(row, sigma, strict=True))
+            reference = fsum(a * s for a, s in zip(row, self.sigma0, strict=True))
+            current = fsum(a * s for a, s in zip(row, sigma, strict=True))
             if reference > 0.0:
                 worst = max(worst, abs(current - reference) / reference)
         return worst
@@ -1071,7 +1071,7 @@ class _EquilibriumPath:
         if v2 <= 0.0:
             raise DomainError("Equilibrium expansion produced no enthalpy drop.",
                               code="nozzle_invalid_state")
-        density = pressure / (_R * sum(sigma) * temperature)
+        density = pressure / (_R * fsum(sigma) * temperature)
         value = (temperature, density, sqrt(v2), sigma)
         self.cache[pressure] = value
         self.last_temperature = temperature
@@ -1205,7 +1205,7 @@ def bray_sudden_freezing(
                 dissociation += change * forward[j]
             elif change < 0:
                 dissociation += -change * reverse[j]
-        rows.append((x, area, velocity, sum(sigma), dissociation / density, temperature,
+        rows.append((x, area, velocity, fsum(sigma), dissociation / density, temperature,
                      exp(level)))
     criterion = []
     freezing_index = None

@@ -28,7 +28,7 @@ import hashlib
 import json
 from dataclasses import asdict
 from fractions import Fraction
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -399,7 +399,7 @@ def _validate_semantics(ensemble: HierarchicalPropulsionEnsemble) -> None:
                 raise InputError("Conditional input lies outside its declared bounds.", field="inputs")
             if item.conditional_probability != 1.0 / definition.sample_count:
                 raise InputError("Conditional draws must have the declared equal weight.", field="conditional_probability")
-        if not _close(sum(item.conditional_probability for item in selected), 1.0):
+        if not _close(fsum(item.conditional_probability for item in selected), 1.0):
             raise InputError("Conditional probabilities do not close to one.")
         for item in selected:
             if not _close(

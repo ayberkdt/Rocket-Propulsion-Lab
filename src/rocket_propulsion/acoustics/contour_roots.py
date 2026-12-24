@@ -35,6 +35,7 @@ from itertools import pairwise
 from math import pi
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.numerics import complex_sum
 from rocket_propulsion.core.validation import real
 
 from ._checks import counting
@@ -167,7 +168,7 @@ def _roots_from_moments(moments: list[complex], count: int) -> list[complex]:
     """Zeros of the monic polynomial with the given power sums (Newton's identities)."""
     elementary = [1.0 + 0.0j]
     for k in range(1, count + 1):
-        value = sum((-1) ** (i - 1) * elementary[k - i] * moments[i - 1] for i in range(1, k + 1))
+        value = complex_sum((-1) ** (i - 1) * elementary[k - i] * moments[i - 1] for i in range(1, k + 1))
         elementary.append(value / k)
     coefficients = [(-1) ** k * elementary[k] for k in range(count + 1)]
     roots = [(0.4 + 0.9j) ** k for k in range(count)]

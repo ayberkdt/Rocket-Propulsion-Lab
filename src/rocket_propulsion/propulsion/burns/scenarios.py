@@ -27,7 +27,7 @@ import hashlib
 from dataclasses import dataclass, replace
 from enum import Enum
 from fractions import Fraction
-from math import isfinite
+from math import fsum, isfinite
 
 from rocket_propulsion.core.errors import DomainError
 
@@ -248,7 +248,7 @@ class PropulsionScenarioSet:
         identifiers = tuple(scenario.scenario_id for scenario in self.scenarios)
         if len(identifiers) != len(set(identifiers)):
             raise DomainError("Propulsion scenario identifiers must be unique.")
-        probability = sum(scenario.probability for scenario in self.scenarios)
+        probability = fsum(scenario.probability for scenario in self.scenarios)
         if abs(probability - 1.0) > 1e-12:
             raise DomainError("Mutually exclusive scenario probabilities must sum to one.")
 
@@ -419,7 +419,7 @@ def _schedule_after_cutoff(
         remaining = interval.end_time_s - cutoff_time_s
         if remaining > 0.0:
             segments.append(ThrottleSegment(remaining, 0.0, 0.0, "failure-cutoff-off"))
-    if not segments or sum(segment.exposure_s for segment in segments) <= 0.0:
+    if not segments or fsum(segment.exposure_s for segment in segments) <= 0.0:
         return None
     return ThrottleSchedule(tuple(segments), name=f"{schedule.name} with early cutoff")
 

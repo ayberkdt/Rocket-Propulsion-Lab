@@ -30,7 +30,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from statistics import fmean
 from typing import Any
 
@@ -92,7 +92,7 @@ def _is_positive_semidefinite(matrix: tuple[tuple[float, ...], ...]) -> bool:
     lower = [[0.0] * size for _ in range(size)]
     diagonal = [0.0] * size
     for column in range(size):
-        pivot = matrix[column][column] - sum(
+        pivot = matrix[column][column] - fsum(
             lower[column][prior] ** 2 * diagonal[prior] for prior in range(column)
         )
         if pivot < -tolerance:
@@ -100,7 +100,7 @@ def _is_positive_semidefinite(matrix: tuple[tuple[float, ...], ...]) -> bool:
         diagonal[column] = 0.0 if abs(pivot) <= tolerance else pivot
         lower[column][column] = 1.0
         for row in range(column + 1, size):
-            residual = matrix[row][column] - sum(
+            residual = matrix[row][column] - fsum(
                 lower[row][prior] * lower[column][prior] * diagonal[prior]
                 for prior in range(column)
             )
@@ -119,7 +119,7 @@ def _is_positive_definite(matrix: tuple[tuple[float, ...], ...]) -> bool:
     lower = [[0.0] * size for _ in range(size)]
     for row in range(size):
         for column in range(row + 1):
-            residual = matrix[row][column] - sum(
+            residual = matrix[row][column] - fsum(
                 lower[row][prior] * lower[column][prior] for prior in range(column)
             )
             if row == column:
@@ -665,7 +665,7 @@ def _covariance_sum(
     column: int,
 ) -> float:
     """Return ``sum_j U_j[row][column]`` over the measurement covariances."""
-    return sum(item.measurement_covariance[row][column] for item in items)
+    return fsum(item.measurement_covariance[row][column] for item in items)
 
 
 def calibrate_hot_fire_multivariate(
@@ -809,7 +809,7 @@ def calibrate_hot_fire_multivariate(
                 count = len(items)
                 row_mean = fmean(item.values[row] for item in items)
                 column_mean = fmean(item.values[column] for item in items)
-                observed_within_sum += sum(
+                observed_within_sum += fsum(
                     (item.values[row] - row_mean) * (item.values[column] - column_mean)
                     for item in items
                 )
@@ -820,7 +820,7 @@ def calibrate_hot_fire_multivariate(
 
             row_mean_of_means = fmean(item[row] for item in engine_means)
             column_mean_of_means = fmean(item[column] for item in engine_means)
-            sample_engine_covariance = sum(
+            sample_engine_covariance = fsum(
                 (item[row] - row_mean_of_means) * (item[column] - column_mean_of_means)
                 for item in engine_means
             ) / (len(groups) - 1)

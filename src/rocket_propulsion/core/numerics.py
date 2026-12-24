@@ -4,12 +4,12 @@ Continuity and monotonicity are caller preconditions, not proved by samples.
 The residual rule is abs(f(x)-target) <= tol*max(1,abs(target)), evaluated on
 exact normalized binary values. No root/physical qualification is conferred.
 """
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import islice
-from math import isfinite, log, log1p
+from math import fsum, isfinite, log, log1p
 
 from .errors import ConvergenceError, DomainError, InputError
 from .validation import _ordered_items, coerce_fields, integer, real, text
@@ -193,6 +193,16 @@ def bisect_monotonic(function: Callable[[float],float],target: float,lower: floa
                      *,tolerance: float=1e-12,max_iterations: int=200) -> float:
     """Return the sampled-callback solution accepted by solve_bisect_monotonic."""
     return solve_bisect_monotonic(function,target,lower,upper,tolerance=tolerance,max_iterations=max_iterations).value
+
+
+def complex_sum(values: Iterable[complex]) -> complex:
+    """Correctly rounded sum of complex numbers, the same in every Python version."""
+
+    items = list(values)
+    try:
+        return complex(fsum(item.real for item in items), fsum(item.imag for item in items))
+    except (ValueError, OverflowError):  # infinite terms of both signs, or a sum beyond the range
+        return sum(items, 0j)
 
 
 def positive_log_ratio(numerator: float, denominator: float) -> float:

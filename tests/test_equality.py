@@ -1,0 +1,91 @@
+"""Classes of equality, and that no float is added with the builtin ``sum``."""
+
+from __future__ import annotations
+
+import ast
+import math
+import unittest
+from collections import Counter
+from pathlib import Path
+
+from rocket_propulsion.core.equality import ROUNDING_LIMIT, differences, same
+from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.numerics import complex_sum
+
+LIBRARY = Path(__file__).resolve().parents[1] / "src" / "rocket_propulsion"
+
+#: Builtin sums over integers, truth values or fractions that do not show it in their text.
+EXACT_SUMS = {
+    "acoustics/contour_roots.py": 2, "api/transient_routes.py": 1, "core/numerics.py": 1,
+    "geometry/contour_flow.py": 1, "geometry/hall_throat.py": 4, "geometry/moc_field.py": 2,
+    "heat_transfer/kit_pressure_sensor.py": 3, "heat_transfer/kit_water_replay.py": 3,
+    "heat_transfer/kit_water_transient.py": 2, "propulsion/burns/uncertainty.py": 4, "thermochemistry/gibbs.py": 3,
+    "thermochemistry/kinetics.py": 2, "thermochemistry/kinetics_mechanisms.py": 1,
+    "thermochemistry/mixture_numerics.py": 1, "thermodynamics/ideal_gas.py": 1,
+    "thermodynamics/water_equilibrium.py": 1,
+}
+
+
+class EqualityClasses(unittest.TestCase):
+    def test_bitwise(self) -> None:
+        self.assertTrue(same({"a": [1.5, "x", None, True]}, {"a": [1.5, "x", None, True]}, "bitwise"))
+        self.assertTrue(same(math.nan, math.nan, "bitwise"))
+        for one, two in ((0.0, -0.0), (1, 1.0), (0.1 + 0.2, 0.3), (1.0, math.nan)):
+            with self.subTest(one=one, two=two):
+                self.assertFalse(same(one, two, "bitwise"))
+
+    def test_rounding(self) -> None:
+        self.assertTrue(same(0.1 + 0.2, 0.3, "rounding"))
+        self.assertTrue(same(1, 1.0, "rounding"))
+        self.assertTrue(same(1.0, 1.0 + 0.9 * ROUNDING_LIMIT, "rounding"))
+        self.assertFalse(same(1.0, 1.0 + 1.1 * ROUNDING_LIMIT, "rounding"))
+        self.assertFalse(same(1.0, math.inf, "rounding"))
+        self.assertTrue(same(math.inf, math.inf, "rounding"))
+
+    def test_solver_tolerance_and_physical_fraction(self) -> None:
+        self.assertTrue(same(1.0, 1.0 + 9e-6, "tolerance", tolerance=1e-6))
+        self.assertFalse(same(1.0, 1.0 + 11e-6, "tolerance", tolerance=1e-6))
+        self.assertTrue(same(1.0, 1.009, "physical", tolerance=0.01))
+        self.assertFalse(same(1.0, 1.011, "physical", tolerance=0.01))
+
+    def test_a_floor_keeps_residuals_out(self) -> None:
+        self.assertFalse(same(1e-17, 3e-17, "rounding"))
+        self.assertTrue(same(1e-17, 3e-17, "rounding", floor=1.0))
+
+    def test_every_difference_is_named(self) -> None:
+        first = {"a": {"b": [1.0, 2.0]}, "only": 1, "text": "x", "flag": True}
+        second = {"a": {"b": [1.0, 2.5]}, "text": "y", "flag": 1}
+        found = {item.path: item for item in differences(first, second, "rounding")}
+        self.assertEqual(set(found), {"/a/b/1", "/only", "/text", "/flag"})
+        self.assertAlmostEqual(found["/a/b/1"].relative, 0.2)
+        self.assertEqual(found["/only"].second, "absent")
+        self.assertEqual(differences([1.0], [1.0, 2.0], "rounding")[0].second, "2 items")
+
+    def test_bad_arguments(self) -> None:
+        for fields in ({"kind": "nearly"}, {"kind": "tolerance"}, {"kind": "physical", "tolerance": -1.0},
+                       {"kind": "rounding", "floor": -1.0}):
+            with self.subTest(fields=fields), self.assertRaises(InputError):
+                same(1.0, 1.0, **fields)
+
+
+class Sums(unittest.TestCase):
+    def test_no_float_is_added_with_the_builtin(self) -> None:
+        """Python 3.12 changed ``sum`` for floats and 3.14 for complex numbers; ``math.fsum`` is the same everywhere."""
+        found: Counter[str] = Counter()
+        for path in sorted(LIBRARY.rglob("*.py")):
+            source = path.read_text("utf-8")
+            for node in ast.walk(ast.parse(source)):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sum":
+                    text = ast.get_source_segment(source, node) or ""
+                    if not any(mark in text for mark in ("Fraction(", "_fraction(", "Decimal(", "F(")):
+                        found[path.relative_to(LIBRARY).as_posix()] += 1
+        self.assertEqual(dict(found), EXACT_SUMS, "use math.fsum or complex_sum, or record an exact sum here")
+
+    def test_complex_sum(self) -> None:
+        self.assertEqual(complex_sum([1e16 + 1j, 1.0 - 1j, -1e16 + 1e-20j]), 1.0 + 1e-20j)
+        self.assertEqual(complex_sum([]), 0j)
+        self.assertTrue(math.isnan(complex_sum([complex(math.inf, 0.0), complex(-math.inf, 0.0)]).real))
+
+
+if __name__ == "__main__":
+    unittest.main()

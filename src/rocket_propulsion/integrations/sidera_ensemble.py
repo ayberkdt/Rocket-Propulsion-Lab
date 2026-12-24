@@ -24,7 +24,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 from typing import Any, Literal
 
 from rocket_propulsion.core.errors import DomainError, FeatureUnavailableError, InputError
@@ -251,7 +251,7 @@ class SideraEnsembleHandoff:
         )
         if len(identities) != len(set(identities)):
             raise DomainError("Sidera ensemble job identities must be unique.")
-        computed_sum = sum(item.joint_probability for item in self.jobs)
+        computed_sum = fsum(item.joint_probability for item in self.jobs)
         if not isclose(computed_sum, 1.0, rel_tol=0.0, abs_tol=1e-12):
             raise DomainError("Sidera ensemble joint probabilities must close to one.")
         if not isclose(
@@ -266,7 +266,7 @@ class SideraEnsembleHandoff:
             if tuple(sorted(item.conditional_index for item in selected)) != tuple(range(len(selected))):
                 raise DomainError("Sidera conditional indices must be complete.", field="conditional_index")
             if not isclose(
-                sum(item.conditional_probability for item in selected),
+                fsum(item.conditional_probability for item in selected),
                 1.0,
                 rel_tol=0.0,
                 abs_tol=1e-12,
@@ -575,7 +575,7 @@ def export_sidera_ensemble_handoff(
     return SideraEnsembleHandoff(
         source_ensemble_hash=hierarchical_ensemble_hash(verified),
         jobs=jobs,
-        joint_probability_sum=sum(item.joint_probability for item in jobs),
+        joint_probability_sum=fsum(item.joint_probability for item in jobs),
         warnings=(
             "Sidera must split propagation at every artifact segment boundary.",
             "Use axial thrust for force and total tank flow for spacecraft mass rate.",

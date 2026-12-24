@@ -45,7 +45,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import atan2, cos, degrees, exp, isfinite, log10, pi, radians, sin, sqrt
+from math import atan2, cos, degrees, exp, fsum, isfinite, log10, pi, radians, sin, sqrt
 
 from rocket_propulsion.compressible.off_design_nozzle import standard_atmosphere_pressure_pa
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -990,7 +990,7 @@ def combine_wind_loads(*, quasi_steady: float, random_components: Sequence[float
 
     base = _number(quasi_steady, "quasi_steady")
     components = tuple(_number(value, "random_components") for value in random_components)
-    rss = sqrt(sum(value * value for value in components))
+    rss = sqrt(fsum(value * value for value in components))
     sign = 1.0 if base >= 0.0 else -1.0
     return CombinedLoad(base, rss, base + sign * rss, base - rss, base + rss)
 

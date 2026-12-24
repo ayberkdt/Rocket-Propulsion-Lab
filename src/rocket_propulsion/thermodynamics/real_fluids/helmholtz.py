@@ -53,7 +53,7 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import exp, isfinite, log, log1p
+from math import exp, fsum, isfinite, log, log1p
 from typing import Literal, Protocol
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
@@ -429,7 +429,7 @@ class VaporPressureAncillary:
         """
 
         theta = 1.0 - temperature_k / self.t_c_k
-        total = sum(n * theta ** k for n, k in self.terms)
+        total = fsum(n * theta ** k for n, k in self.terms)
         return self.p_c_pa * exp(self.t_c_k / temperature_k * total)
 
 
@@ -489,7 +489,7 @@ class LiquidDensityAncillary:
         """
 
         theta = 1.0 - temperature_k / self.t_c_k
-        total = sum(n * theta ** k for n, k in self.terms)
+        total = fsum(n * theta ** k for n, k in self.terms)
         ratio = 1.0 + total if self.form == "linear" else exp(total)
         return self.rho_c_mol_m3 * ratio
 

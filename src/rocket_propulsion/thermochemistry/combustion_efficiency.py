@@ -64,7 +64,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from typing import Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
@@ -629,7 +629,7 @@ class CombustionProductReport:
 
 def _station_composition(name: str, result: EquilibriumResult, radicals: Sequence[str]) -> StationComposition:
     mass = result.total_mass_kg
-    formation = sum(item.moles * get_species(item.species).heat_of_formation_j_mol_298
+    formation = fsum(item.moles * get_species(item.species).heat_of_formation_j_mol_298
                     for item in result.species) / mass
     enthalpy = result.enthalpy_j / mass
     inventory = dict(result.element_moles)
@@ -649,12 +649,12 @@ def _station_composition(name: str, result: EquilibriumResult, radicals: Sequenc
         mass_fractions=tuple(sorted(((item.species, item.mass_fraction) for item in result.species),
                                     key=lambda pair: -pair[1])),
         radicals=selected,
-        radical_mole_fraction=sum(value for _, value in selected),
+        radical_mole_fraction=fsum(value for _, value in selected),
         enthalpy_j_kg=enthalpy,
         formation_enthalpy_j_kg=formation,
         sensible_enthalpy_j_kg=enthalpy - formation,
         element_relative_residual=element_residual,
-        mass_fraction_sum_residual=abs(sum(item.mass_fraction for item in result.species) - 1.0),
+        mass_fraction_sum_residual=abs(fsum(item.mass_fraction for item in result.species) - 1.0),
     )
 
 

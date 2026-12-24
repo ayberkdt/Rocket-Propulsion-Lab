@@ -55,7 +55,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from math import ceil, isfinite, sqrt
+from math import ceil, fsum, isfinite, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -371,11 +371,11 @@ class AeroDatabase:
 
         corners = self._weights(point)
         nominal = {
-            name: sum(weight * values[index] for index, weight in corners)
+            name: fsum(weight * values[index] for index, weight in corners)
             for name, values in self.coefficients.items()
         }
         uncertainty = {
-            name: sum(weight * values[index] for index, weight in corners)
+            name: fsum(weight * values[index] for index, weight in corners)
             for name, values in self.gridded_uncertainty.items()
         }
         for name, ranged in self.range_uncertainty.items():
@@ -433,7 +433,7 @@ def range_method_sigma(ranges: Sequence[float], *, group_size: int) -> float:
     values = tuple(_finite(v, "ranges") for v in ranges)
     if not values or any(v < 0.0 for v in values):
         raise InputError("ranges must be non-empty and non-negative.", field="ranges")
-    return sum(values) / len(values) / RANGE_METHOD_D2[group_size]
+    return fsum(values) / len(values) / RANGE_METHOD_D2[group_size]
 
 
 def repeatability_uncertainty(sigma: float, *, combined_terms: int = 1) -> float:
@@ -643,7 +643,7 @@ def combine_uncertainty_terms(
     if factor < 1.0:
         raise InputError("uncertainty_factor must be at least 1.", field="uncertainty_factor")
     squares = {t.name: t.weight * t.bound * t.bound for t in items}
-    total_square = sum(squares.values())
+    total_square = fsum(squares.values())
     contributions = {
         name: (value / total_square if total_square > 0.0 else 0.0) for name, value in squares.items()
     }
@@ -697,14 +697,14 @@ def fit_linear(x: Sequence[float], y: Sequence[float]) -> LinearFit:
     ys = tuple(_finite(v, "y") for v in y)
     if len(xs) < 2 or len(xs) != len(ys):
         raise InputError("Need at least two (x, y) pairs of equal length.", field="x")
-    mean_x = sum(xs) / len(xs)
-    mean_y = sum(ys) / len(ys)
-    sxx = sum((v - mean_x) ** 2 for v in xs)
+    mean_x = fsum(xs) / len(xs)
+    mean_y = fsum(ys) / len(ys)
+    sxx = fsum((v - mean_x) ** 2 for v in xs)
     if sxx == 0.0:
         raise DomainError("x values are all equal; slope undefined.", field="x")
-    slope = sum((a - mean_x) * (b - mean_y) for a, b in zip(xs, ys, strict=True)) / sxx
+    slope = fsum((a - mean_x) * (b - mean_y) for a, b in zip(xs, ys, strict=True)) / sxx
     intercept = mean_y - slope * mean_x
-    rms = sqrt(sum((b - intercept - slope * a) ** 2 for a, b in zip(xs, ys, strict=True)) / len(xs))
+    rms = sqrt(fsum((b - intercept - slope * a) ** 2 for a, b in zip(xs, ys, strict=True)) / len(xs))
     return LinearFit(intercept, slope, rms, len(xs))
 
 

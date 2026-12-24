@@ -37,7 +37,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from math import atan2, cos, degrees, exp, log, radians, sin, sqrt
+from math import atan2, cos, degrees, exp, fsum, log, radians, sin, sqrt
 
 from rocket_propulsion.compressible.off_design_nozzle import (
     _ATMOSPHERE_LAYERS,
@@ -736,7 +736,7 @@ def integrate_planar_entry(
     if heating is not None:
         rates = [_stagnation_heating(item) for item in samples]
         peak_heat = samples[max(range(len(samples)), key=rates.__getitem__)]
-        load = sum(0.5 * (qa + qb) * (b.time_s - a.time_s)
+        load = fsum(0.5 * (qa + qb) * (b.time_s - a.time_s)
                    for (a, qa), (b, qb) in itertools.pairwise(zip(samples, rates, strict=True)))
     warnings = [WarningMessage(
         "point_mass_planar_model",

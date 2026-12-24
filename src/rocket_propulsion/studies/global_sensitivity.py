@@ -522,14 +522,14 @@ def sobol_indices(model: Callable[[Mapping[str, float]], float], parameters: Seq
         firsts, totals = [], []
         for _ in range(bootstrap_resamples):
             drawn = [int(base_samples * rng.random()) for _ in rows]
-            pooled_sum = sum(f_a[r] for r in drawn) + sum(f_b[r] for r in drawn)
-            pooled_square = sum(f_a[r] * f_a[r] for r in drawn) + sum(f_b[r] * f_b[r] for r in drawn)
+            pooled_sum = fsum(f_a[r] for r in drawn) + fsum(f_b[r] for r in drawn)
+            pooled_square = fsum(f_a[r] * f_a[r] for r in drawn) + fsum(f_b[r] * f_b[r] for r in drawn)
             pooled_mean = pooled_sum / (2 * base_samples)
             pooled_variance = pooled_square / (2 * base_samples) - pooled_mean * pooled_mean
             if pooled_variance <= 1.0e-12 * variance:
                 continue
-            firsts.append(sum(first_terms[r] for r in drawn) / base_samples / pooled_variance)
-            totals.append(sum(total_terms[r] for r in drawn) / base_samples / pooled_variance)
+            firsts.append(fsum(first_terms[r] for r in drawn) / base_samples / pooled_variance)
+            totals.append(fsum(total_terms[r] for r in drawn) / base_samples / pooled_variance)
         firsts.sort()
         totals.sort()
         intervals.append(((_percentile(firsts, tail), _percentile(firsts, 1.0 - tail)),

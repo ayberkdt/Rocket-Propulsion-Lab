@@ -1889,7 +1889,7 @@ def solve_steady_wall(
     conductivities = tuple(_property(layer.thermal_conductivity, "thermal_conductivity")
                            for layer in owned)
     generations = tuple(layer.heat_generation_w_m3 for layer in owned)
-    generated = sum(g * geometry.volume(faces[i], faces[i + 1])
+    generated = math.fsum(g * geometry.volume(faces[i], faces[i + 1])
                     for i, g in enumerate(generations))
     inner_area = geometry.area(faces[0])
     outer_area = geometry.area(faces[-1])
@@ -3231,7 +3231,7 @@ def solve_transient_wall(
         inner_new, outer_new = boundary_terms(iterate)
         boundary_energy += dt * (weight_new * (inner_new[0] + outer_new[0])
                                  + weight_old * (inner_old[0] + outer_old[0]))
-        generated_energy += dt * sum(sources)
+        generated_energy += dt * math.fsum(sources)
         temperatures, g_old, inner_old, outer_old = iterate, g_new, inner_new, outer_new
         times.append(step * dt)
         inner_surface.append(inner_new[2])
@@ -3241,7 +3241,7 @@ def solve_transient_wall(
         if ((snapshot_every and step % snapshot_every == 0) or step == steps) and snapshot_times[-1] != step * dt:
             snapshot_times.append(step * dt)
             snapshots.append(tuple(temperatures))
-    stored = sum(volumes[j] * capacities[cell_layers[j]].integral(initial_field[j],
+    stored = math.fsum(volumes[j] * capacities[cell_layers[j]].integral(initial_field[j],
                                                                   temperatures[j])
                  for j in range(n))
     warnings = [WarningMessage(

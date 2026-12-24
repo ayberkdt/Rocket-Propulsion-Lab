@@ -43,7 +43,7 @@ from numbers import Integral, Real
 from types import UnionType
 from typing import ParamSpec, TypeVar, Union, get_args, get_origin
 
-from .errors import DomainError, InputError
+from .errors import DomainError, InputError, RocketPropulsionError
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
@@ -748,7 +748,9 @@ def numeric_range_guard(field: str) -> Callable[[Callable[_P, _R]], Callable[_P,
         def guarded(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             try:
                 return function(*args, **kwargs)
-            except (OverflowError, ZeroDivisionError) as exc:
+            except (OverflowError, ZeroDivisionError, ValueError) as exc:
+                if type(exc) is ValueError and "fsum" not in str(exc) or isinstance(exc, RocketPropulsionError):
+                    raise  # math.fsum refuses infinite terms of both signs
                 raise DomainError(
                     f"{function.__qualname__}: inputs are outside the floating-point range of the "
                     f"model ({type(exc).__name__}: {exc}).",

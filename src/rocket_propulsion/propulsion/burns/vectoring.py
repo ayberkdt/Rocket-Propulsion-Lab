@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import cos, pi, sin, sqrt
+from math import cos, fsum, pi, sin, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -54,7 +54,7 @@ def _vector3(value: tuple[float, float, float], label: str) -> Vector3:
 
 def _dot(left: Vector3, right: Vector3) -> float:
     """Return the Euclidean dot product."""
-    return sum(a * b for a, b in zip(left, right, strict=True))
+    return fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _cross(left: Vector3, right: Vector3) -> Vector3:

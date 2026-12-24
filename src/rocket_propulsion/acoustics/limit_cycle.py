@@ -43,7 +43,7 @@ from __future__ import annotations
 import cmath
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import cos, isfinite, pi, sin
+from math import cos, fsum, isfinite, pi, sin
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
@@ -99,7 +99,7 @@ class LimitCycle:
 
     def pressure(self, phase_rad: float) -> float:
         """``p'/p_mean`` at the injector face at a phase of the fundamental period."""
-        return sum(a * cos((n + 1) * phase_rad - p)
+        return fsum(a * cos((n + 1) * phase_rad - p)
                    for n, (a, p) in enumerate(zip(self.amplitudes, self.phases_rad)))
 
 
@@ -191,7 +191,7 @@ def longitudinal_limit_cycle(*, growth_rates_s: Sequence[float], fundamental_fre
     reference = [abs(value) for value in z]
     window = 2.0 / max(alphas)
     for _ in range(budget):
-        size = sum(abs(value) for value in z)
+        size = fsum(abs(value) for value in z)
         if not isfinite(size) or size > 1e3 * scale + 1e3:
             break
         step = min(0.25 / fastest, 0.25 / (count * beta * size + 1e-300))
@@ -217,7 +217,7 @@ def _finish(z: list[complex], linear: list[complex], beta: float) -> LimitCycle:
     first = cmath.phase(z[0])
     amplitudes = tuple(abs(value) for value in z)
     phases = tuple((cmath.phase(value) - (n + 1) * first + pi) % (2.0 * pi) - pi for n, value in enumerate(z))
-    samples = [sum(a * (cos(n * t) * cos(p) + sin(n * t) * sin(p))
+    samples = [fsum(a * (cos(n * t) * cos(p) + sin(n * t) * sin(p))
                    for n, (a, p) in enumerate(zip(amplitudes, phases), 1))
                for t in (2.0 * pi * k / 2048.0 for k in range(2048))]
     swing = max(samples) - min(samples)

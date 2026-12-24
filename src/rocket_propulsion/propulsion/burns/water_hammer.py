@@ -36,7 +36,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from math import isfinite, pi, sqrt
+from math import fsum, isfinite, pi, sqrt
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.validation import coerce_fields, integer, real
@@ -720,7 +720,7 @@ def _trapezoid(values: list[float], spacing: float) -> float:
     """Trapezoidal integral of equally spaced samples."""
     if len(values) == 1:
         return 0.0
-    return spacing * (sum(values) - 0.5 * (values[0] + values[-1]))
+    return spacing * (fsum(values) - 0.5 * (values[0] + values[-1]))
 
 
 def simulate_water_hammer(configuration: WaterHammerConfiguration) -> WaterHammerResult:

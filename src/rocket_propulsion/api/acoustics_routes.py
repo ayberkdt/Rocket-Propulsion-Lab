@@ -427,7 +427,7 @@ def _growth_errors(chamber: chamber_modes.AcousticChamber, modes: Sequence[chamb
     any phase, so half of its square falls on the growth rate. None for a pair of equal modes, or
     where another mode is so near that the two cannot be told apart.
     """
-    shift = 1e-3 * sum(abs(weight) for weight in table.weights)
+    shift = 1e-3 * fsum(abs(weight) for weight in table.weights)
     changed = [respond(replace(table, weights=(table.weights[0] + sign * shift, *table.weights[1:])))
                for sign in (1.0, -1.0)]
     errors: list[float | None] = []

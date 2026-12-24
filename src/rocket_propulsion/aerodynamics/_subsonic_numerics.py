@@ -17,7 +17,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Callable, Sequence
 from functools import lru_cache
-from math import cos, isfinite, pi
+from math import cos, fsum, isfinite, pi
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 
@@ -73,7 +73,7 @@ def solve_dense(matrix: Sequence[Sequence[float]], rhs: Sequence[float]) -> list
                 target[column:] = [a - factor * b for a, b in zip(target[column:], pivot_tail, strict=True)]
     solution = [0.0] * size
     for row in range(size - 1, -1, -1):
-        total = work[row][size] - sum(work[row][k] * solution[k] for k in range(row + 1, size))
+        total = work[row][size] - fsum(work[row][k] * solution[k] for k in range(row + 1, size))
         solution[row] = total / work[row][row]
     return solution
 
@@ -185,7 +185,7 @@ def integrate(
             left = start + panel * width
             half = 0.5 * width
             middle = left + half
-            total += half * sum(
+            total += half * fsum(
                 weight * function(middle + half * node)
                 for node, weight in zip(nodes, weights, strict=True)
             )

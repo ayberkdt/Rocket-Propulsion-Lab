@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import asdict
-from math import ceil
+from math import ceil, fsum
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -2184,13 +2184,10 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         )
         history["time_s"].append(time)
         history["axial_thrust_n"].append(
-            sum(
-                (
-                    burn_evaluation.axial_thrust_n
-                    for _, burn_evaluation in evaluation.burn_evaluations
-                    if burn_evaluation.active
-                ),
-                0.0,
+            fsum(
+                burn_evaluation.axial_thrust_n
+                for _, burn_evaluation in evaluation.burn_evaluations
+                if burn_evaluation.active
             )
         )
         history["mass_flow_kg_s"].append(0.0 - evaluation.mass_derivative_kg_s)
@@ -2205,8 +2202,8 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         }
         for burn in timeline.burns
     ]
-    total_propellant = sum(row["consumed_propellant_kg"] for row in burn_rows)
-    total_jettison = sum(jettison.mass_kg for jettison in timeline.jettisons)
+    total_propellant = fsum(row["consumed_propellant_kg"] for row in burn_rows)
+    total_jettison = fsum(jettison.mass_kg for jettison in timeline.jettisons)
     return {
         "model": "multi-burn propulsion timeline with discrete mass jettison",
         "inputs": {
@@ -2217,7 +2214,7 @@ def evaluate_timeline_route(payload: dict[str, Any]) -> dict[str, Any]:
         "summary": {
             "burn_count": len(timeline.burns),
             "jettison_count": len(timeline.jettisons),
-            "total_delivered_impulse_n_s": sum(row["delivered_impulse_n_s"] for row in burn_rows),
+            "total_delivered_impulse_n_s": fsum(row["delivered_impulse_n_s"] for row in burn_rows),
             "total_consumed_propellant_kg": total_propellant,
             "total_jettisoned_mass_kg": total_jettison,
             "final_vehicle_mass_kg": values["initial_vehicle_mass_kg"]

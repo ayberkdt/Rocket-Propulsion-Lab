@@ -321,7 +321,7 @@ def _resolve_species(
 def _reactant_mass(
     problem: EquilibriumProblem, catalog: dict[str, Species | CeaSpeciesDefinition]
 ) -> float:
-    mass = sum(
+    mass = fsum(
         item.moles * _resolve_species(catalog, item.species).molecular_mass_kg_mol
         for item in problem.reactants
     )
@@ -1103,7 +1103,7 @@ class CeaEquilibriumProvider:
         mass_sum = fsum(species_masses.values())
         product_formulas = {key: dict(species.formula) for key, species in products.items()}
         calculated = {
-            element: sum(
+            element: fsum(
                 moles * product_formulas[key].get(element, 0.0)
                 for key, moles in species_moles.items()
             )

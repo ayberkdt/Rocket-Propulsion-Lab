@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from math import exp, isfinite, log, sqrt
+from math import exp, fsum, isfinite, log, sqrt
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 
@@ -113,7 +113,7 @@ def _solve(matrix: list[list[float]], vector: list[float]) -> list[float]:
                     rows[index][k] -= factor * rows[column][k]
     solution = [0.0] * size
     for index in range(size - 1, -1, -1):
-        total = rows[index][size] - sum(rows[index][k] * solution[k] for k in range(index + 1, size))
+        total = rows[index][size] - fsum(rows[index][k] * solution[k] for k in range(index + 1, size))
         solution[index] = total / rows[index][index]
     return solution
 
@@ -182,8 +182,8 @@ def derivatives_from_composition(
     names = tuple(amounts)
     species = [get_species(name) for name in names]
     n = [amounts[name] for name in names]
-    total_moles = sum(n)
-    mass = sum(amount * item.molecular_mass_kg_mol for amount, item in zip(n, species, strict=True))
+    total_moles = fsum(n)
+    mass = fsum(amount * item.molecular_mass_kg_mol for amount, item in zip(n, species, strict=True))
     rt = _R * temperature_k
     properties = [item._binary64_properties(temperature_k) for item in species]
     h = [prop.enthalpy_molar_j_mol / rt for prop in properties]
@@ -197,13 +197,13 @@ def derivatives_from_composition(
     matrix = [[0.0] * (count + 1) for _ in range(count + 1)]
     for k in range(count):
         for i in range(count):
-            matrix[k][i] = sum(a[k][j] * a[i][j] * n[j] for j in range(len(n)))
-        matrix[k][count] = sum(a[k][j] * n[j] for j in range(len(n)))
+            matrix[k][i] = fsum(a[k][j] * a[i][j] * n[j] for j in range(len(n)))
+        matrix[k][count] = fsum(a[k][j] * n[j] for j in range(len(n)))
     for i in range(count):
-        matrix[count][i] = sum(a[i][j] * n[j] for j in range(len(n)))
-    rhs_temperature = [-sum(a[k][j] * n[j] * h[j] for j in range(len(n))) for k in range(count)]
-    rhs_temperature.append(-sum(n[j] * h[j] for j in range(len(n))))
-    rhs_pressure = [sum(a[k][j] * n[j] for j in range(len(n))) for k in range(count)]
+        matrix[count][i] = fsum(a[i][j] * n[j] for j in range(len(n)))
+    rhs_temperature = [-fsum(a[k][j] * n[j] * h[j] for j in range(len(n))) for k in range(count)]
+    rhs_temperature.append(-fsum(n[j] * h[j] for j in range(len(n))))
+    rhs_pressure = [fsum(a[k][j] * n[j] for j in range(len(n))) for k in range(count)]
     rhs_pressure.append(total_moles)
     temperature_solution = _solve(matrix, rhs_temperature)
     pressure_solution = _solve(matrix, rhs_pressure)
@@ -212,11 +212,11 @@ def derivatives_from_composition(
     dlnn_dlnp = pressure_solution[count]
 
     # Equation (2.59): c_p,e / R on the n_j basis.
-    frozen_cp_over_r = sum(nj * cp for nj, cp in zip(n, cp_over_r, strict=True))
+    frozen_cp_over_r = fsum(nj * cp for nj, cp in zip(n, cp_over_r, strict=True))
     reaction_cp_over_r = (
-        sum(sum(a[i][j] * n[j] * h[j] for j in range(len(n))) * dpi_dlnt[i] for i in range(count))
-        + sum(nj * hj for nj, hj in zip(n, h, strict=True)) * dlnn_dlnt
-        + sum(nj * hj * hj for nj, hj in zip(n, h, strict=True))
+        fsum(fsum(a[i][j] * n[j] * h[j] for j in range(len(n))) * dpi_dlnt[i] for i in range(count))
+        + fsum(nj * hj for nj, hj in zip(n, h, strict=True)) * dlnn_dlnt
+        + fsum(nj * hj * hj for nj, hj in zip(n, h, strict=True))
     )
     gas_constant = _R * total_moles / mass
     frozen_cp = _R * frozen_cp_over_r / mass

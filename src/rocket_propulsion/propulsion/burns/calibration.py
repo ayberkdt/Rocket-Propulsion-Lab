@@ -41,7 +41,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from enum import Enum
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from statistics import fmean
 
 from rocket_propulsion.core.errors import DomainError
@@ -503,10 +503,10 @@ def _mandel_paule(
         weights = tuple(
             1.0 / (between_variance + value) for value in effective_variances
         )
-        consensus = sum(
+        consensus = fsum(
             weight * value for weight, value in zip(weights, means, strict=True)
-        ) / sum(weights)
-        equation = sum(
+        ) / fsum(weights)
+        equation = fsum(
             weight * (value - consensus) ** 2
             for weight, value in zip(weights, means, strict=True)
         )
@@ -528,7 +528,7 @@ def _mandel_paule(
 
     mean_of_means = fmean(means)
     high = max(
-        sum((value - mean_of_means) ** 2 for value in means) / target,
+        fsum((value - mean_of_means) ** 2 for value in means) / target,
         max(effective_variances),
     )
     _consensus, high_equation = evaluate(high)
@@ -689,13 +689,13 @@ def calibrate_hot_fire_scale(
     for engine_id, items in groups:
         count = len(items)
         mean = fmean(item.value for item in items)
-        sum_squares = sum((item.value - mean) ** 2 for item in items)
+        sum_squares = fsum((item.value - mean) ** 2 for item in items)
         sample_variance = sum_squares / (count - 1) if count > 1 else 0.0
         measurement_variance_of_mean = (
-            sum(item.standard_uncertainty**2 for item in items) / count**2
+            fsum(item.standard_uncertainty**2 for item in items) / count**2
         )
         within_sum_squares += sum_squares
-        measurement_within_sum_squares += (1.0 - 1.0 / count) * sum(
+        measurement_within_sum_squares += (1.0 - 1.0 / count) * fsum(
             item.standard_uncertainty**2 for item in items
         )
         raw_summaries.append(
@@ -741,7 +741,7 @@ def calibrate_hot_fire_scale(
     weights = tuple(
         1.0 / (between_variance + value) for value in effective_variances
     )
-    consensus_standard_uncertainty = sqrt(1.0 / sum(weights))
+    consensus_standard_uncertainty = sqrt(1.0 / fsum(weights))
     summaries = tuple(
         EngineCalibrationSummary(
             engine_id=item[0],

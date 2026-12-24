@@ -100,7 +100,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache
-from math import atan, exp, log, pi, sqrt
+from math import atan, exp, fsum, log, pi, sqrt
 
 from rocket_propulsion.core.constants import (
     BOLTZMANN_CONSTANT_J_K,
@@ -375,7 +375,7 @@ def _lj_viscosity_parts(c: _LemmonJacobsen, temperature: float,
     """Return ``(eta_0, eta_r)`` in uPa s, Eqs. (1)-(3)."""
 
     ln_ts = log(temperature / c.epsilon_k)
-    omega = exp(sum(b * ln_ts ** i for i, b in enumerate(_LJ_B)))
+    omega = exp(fsum(b * ln_ts ** i for i, b in enumerate(_LJ_B)))
     eta0 = 0.0266958 * sqrt(c.molar_mass_g_mol * temperature) / (c.sigma_nm ** 2 * omega)
     tau = c.t_crit_k / temperature
     delta = rho_mol / c.rho_crit_mol_m3
@@ -429,8 +429,8 @@ class _Assael:
 
 def _assael_dilute(c: _Assael, temperature: float) -> float:
     tr = temperature / c.t_crit_k
-    num = sum(a * tr ** i for i, a in enumerate(c.a1))
-    den = sum(a * tr ** i for i, a in enumerate(c.a2))
+    num = fsum(a * tr ** i for i, a in enumerate(c.a1))
+    den = fsum(a * tr ** i for i, a in enumerate(c.a2))
     return num / den
 
 
@@ -486,7 +486,7 @@ def _fei_dilute_viscosity(temperature: float) -> float:
     """Eqs. (10a) and (12): ``eta_0`` in uPa s."""
 
     t = temperature / _FEI_EPS_K
-    inv_omega = sum(c * t ** (i / 3.0 - 1.0) for i, c in enumerate(_FEI_C))
+    inv_omega = fsum(c * t ** (i / 3.0 - 1.0) for i, c in enumerate(_FEI_C))
     return 10.50 * sqrt(t) * inv_omega
 
 
@@ -495,8 +495,8 @@ def _fei_excess_viscosity(temperature: float, rho_mol: float) -> float:
 
     tau = _FEI_TC / temperature
     delta = rho_mol / _FEI_RHOC_MOL_M3
-    num = sum(g * delta ** r * tau ** s for r, s, g in _FEI_ETA_NUM)
-    den = 1.0 + sum(g * delta ** r * tau ** s for r, s, g in _FEI_ETA_DEN)
+    num = fsum(g * delta ** r * tau ** s for r, s, g in _FEI_ETA_NUM)
+    den = 1.0 + fsum(g * delta ** r * tau ** s for r, s, g in _FEI_ETA_DEN)
     return 12.149 * num / den
 
 
@@ -538,9 +538,9 @@ def _muzny_viscosity_parts(temperature: float, density_kg_m3: float) -> tuple[fl
 
     t_star = temperature / _MUZNY_EPS_K
     ln_t = log(t_star)
-    s_star = exp(sum(a * ln_t ** i for i, a in enumerate(_MUZNY_A)))
+    s_star = exp(fsum(a * ln_t ** i for i, a in enumerate(_MUZNY_A)))
     eta0 = _MUZNY_C_DILUTE * sqrt(_MUZNY_M_G_MOL * temperature) / (_MUZNY_SIGMA_NM ** 2 * s_star)
-    b_star = sum(b * t_star ** (-i) for i, b in enumerate(_MUZNY_B))
+    b_star = fsum(b * t_star ** (-i) for i, b in enumerate(_MUZNY_B))
     b_eta = _MUZNY_NA * (_MUZNY_SIGMA_NM * 1e-9) ** 3 * b_star
     eta1 = eta0 * b_eta * density_kg_m3 / (_MUZNY_M_G_MOL * 1e-3)
     tr = temperature / _MUZNY_TC
@@ -840,7 +840,7 @@ def _conductivity_parts(key: str, inp: _Inputs,
         tr = t / c2.t_crit_k
         dr = rho / c2.rho_crit_kg_m3
         lam0 = _assael_dilute(c2, t)
-        lamr = sum((b1 + b2 * tr) * dr ** (i + 1)
+        lamr = fsum((b1 + b2 * tr) * dr ** (i + 1)
                    for i, (b1, b2) in enumerate(zip(c2.b1, c2.b2, strict=True)))
         lamc = c2.critical.enhancement(
             density_kg_m3=rho, temperature_k=t, cp_j_kg_k=s.cp_j_kg_k, cv_j_kg_k=s.cv_j_kg_k,
@@ -874,7 +874,7 @@ def _fei_conductivity_parts(inp: _Inputs, viscosity_pa_s: float) -> tuple[float,
             _FEI_RHOC_MOL_M3)
     else:
         delta_sigma = 1.0
-    lamex = 6.29638 * (sum(j * delta ** r * tau ** sx for r, sx, j in _FEI_LAM)
+    lamex = 6.29638 * (fsum(j * delta ** r * tau ** sx for r, sx, j in _FEI_LAM)
                        + _FEI_LAM7 * delta * delta / delta_sigma)
     # Eq. (18a) with the physical forms of its reduced derivatives: the bracket is
     # (dp/dT)_rho / (rho R) and Eq. (19) chi* = p_c / rho_c^2 * rho (drho/dp)_T.

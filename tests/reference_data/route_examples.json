@@ -1,0 +1,775 @@
+{
+ "/api/v1/acoustics/chamber-modes": {},
+ "/api/v1/acoustics/limit-cycle": {},
+ "/api/v1/acoustics/neutral-curve": {},
+ "/api/v1/acoustics/nozzle-admittance": {},
+ "/api/v1/airfoil": {},
+ "/api/v1/burn/export/sidera": {
+  "burn_result": {
+   "definition": {
+    "cant_efficiency": 1.0,
+    "initial_mass_kg": 1000.0,
+    "maximum_duration_s": 10.0,
+    "name": "API burn",
+    "protected_dry_mass_kg": 800.0,
+    "tanks": [
+     {
+      "loaded_mass_kg": 100.0,
+      "propellant_key": "hydrazine",
+      "reserve_mass_kg": 10.0,
+      "role": "monopropellant",
+      "tank_id": "propellant"
+     }
+    ],
+    "target": {
+     "kind": "duration",
+     "value": 1.0
+    }
+   },
+   "evidence": {
+    "absolute_tolerance": 1e-12,
+    "accepted_steps": 1,
+    "method": "analytic_constant_binary_ledgers_decimal1100_v2",
+    "rejected_steps": 0,
+    "relative_tolerance": 1e-12,
+    "segment_count": 1
+   },
+   "final_state": {
+    "tank_masses_kg": [
+     [
+      "propellant",
+      99.0
+     ]
+    ],
+    "time_s": 1.0,
+    "vehicle_mass_kg": 999.0
+   },
+   "initial_state": {
+    "tank_masses_kg": [
+     [
+      "propellant",
+      100.0
+     ]
+    ],
+    "time_s": 0.0,
+    "vehicle_mass_kg": 1000.0
+   },
+   "input_hash": "79d22ddf328eec175f5f064284bd49ecdfae121a3aa6e1478f10753b39dfdbe2",
+   "operating_point": {
+    "active_engine_count": 1,
+    "ambient_pressure_pa": 0.0,
+    "chamber_mass_flow_kg_s": 1.0,
+    "chamber_pressure_pa": 1000000.0,
+    "chamber_specific_impulse_s": 100.0,
+    "commanded_throttle": 1.0,
+    "delivered_thrust_n": 980.665,
+    "fuel_mass_flow_kg_s": 0.0,
+    "ideal_thrust_n": 1000.0,
+    "mixture_ratio": null,
+    "model_id": "constant_performance_v1",
+    "name": "API point",
+    "oxidizer_mass_flow_kg_s": 0.0,
+    "realized_throttle": 1.0,
+    "source": "api",
+    "streams": [
+     {
+      "contributes_to_delivered_thrust": true,
+      "destination": "chamber",
+      "mass_flow_kg_s": 1.0,
+      "propellant_key": "hydrazine",
+      "role": "monopropellant",
+      "stream_id": "main",
+      "tank_depleting": true,
+      "tank_id": "propellant"
+     }
+    ],
+    "system_specific_impulse_s": 100.0,
+    "total_tank_flow_kg_s": 1.0,
+    "warnings": []
+   },
+   "profile": [
+    {
+     "axial_thrust_n": 980.665,
+     "delivered_thrust_n": 980.665,
+     "phase": "steady",
+     "system_specific_impulse_s": 100.0,
+     "tank_masses_kg": [
+      [
+       "propellant",
+       100.0
+      ]
+     ],
+     "time_s": 0.0,
+     "total_mass_flow_kg_s": 1.0,
+     "vehicle_mass_kg": 1000.0
+    },
+    {
+     "axial_thrust_n": 980.665,
+     "delivered_thrust_n": 980.665,
+     "phase": "cutoff",
+     "system_specific_impulse_s": 100.0,
+     "tank_masses_kg": [
+      [
+       "propellant",
+       99.0
+      ]
+     ],
+     "time_s": 1.0,
+     "total_mass_flow_kg_s": 1.0,
+     "vehicle_mass_kg": 999.0
+    }
+   ],
+   "result_hash": "0a4a1e22af6c11820fc2284f266fe42f66a982e60dcb31fd41d212a217dc9327",
+   "schema": "rocket_propulsion_burn_v1",
+   "summary": {
+    "average_delivered_thrust_n": 980.665,
+    "axial_total_impulse_n_s": 980.665,
+    "binding_constraint": null,
+    "consumed_by_tank_kg": [
+     [
+      "propellant",
+      1.0
+     ]
+    ],
+    "consumed_propellant_kg": 1.0,
+    "cutoff_reason": "target_reached",
+    "delivered_total_impulse_n_s": 980.665,
+    "delta_v_closure_error_m_s": 2.1326947324600103e-17,
+    "duration_s": 1.0,
+    "exact_constant_sidera_export_available": true,
+    "final_mass_kg": 999.0,
+    "ideal_delta_v_m_s": 0.9811556596336959,
+    "impulse_closure_error_n_s": 0.0,
+    "initial_mass_kg": 1000.0,
+    "mass_closure_error_kg": 0.0,
+    "requested_target_kind": "duration",
+    "requested_target_value": 1.0,
+    "rocket_equivalent_specific_impulse_s": 100.0,
+    "system_equivalent_specific_impulse_s": 100.0,
+    "target_achieved": true,
+    "thrust_centroid_time_s": 0.5
+   },
+   "warnings": []
+  },
+  "direction": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "frame": "inertial",
+  "t_start_s": 60.0
+ },
+ "/api/v1/burn/report": {
+  "burn_result": {
+   "definition": {
+    "cant_efficiency": 1.0,
+    "initial_mass_kg": 1000.0,
+    "maximum_duration_s": 10.0,
+    "name": "API burn",
+    "protected_dry_mass_kg": 800.0,
+    "tanks": [
+     {
+      "loaded_mass_kg": 100.0,
+      "propellant_key": "hydrazine",
+      "reserve_mass_kg": 10.0,
+      "role": "monopropellant",
+      "tank_id": "propellant"
+     }
+    ],
+    "target": {
+     "kind": "duration",
+     "value": 1.0
+    }
+   },
+   "evidence": {
+    "absolute_tolerance": 1e-12,
+    "accepted_steps": 1,
+    "method": "analytic_constant_binary_ledgers_decimal1100_v2",
+    "rejected_steps": 0,
+    "relative_tolerance": 1e-12,
+    "segment_count": 1
+   },
+   "final_state": {
+    "tank_masses_kg": [
+     [
+      "propellant",
+      99.0
+     ]
+    ],
+    "time_s": 1.0,
+    "vehicle_mass_kg": 999.0
+   },
+   "initial_state": {
+    "tank_masses_kg": [
+     [
+      "propellant",
+      100.0
+     ]
+    ],
+    "time_s": 0.0,
+    "vehicle_mass_kg": 1000.0
+   },
+   "input_hash": "79d22ddf328eec175f5f064284bd49ecdfae121a3aa6e1478f10753b39dfdbe2",
+   "operating_point": {
+    "active_engine_count": 1,
+    "ambient_pressure_pa": 0.0,
+    "chamber_mass_flow_kg_s": 1.0,
+    "chamber_pressure_pa": 1000000.0,
+    "chamber_specific_impulse_s": 100.0,
+    "commanded_throttle": 1.0,
+    "delivered_thrust_n": 980.665,
+    "fuel_mass_flow_kg_s": 0.0,
+    "ideal_thrust_n": 1000.0,
+    "mixture_ratio": null,
+    "model_id": "constant_performance_v1",
+    "name": "API point",
+    "oxidizer_mass_flow_kg_s": 0.0,
+    "realized_throttle": 1.0,
+    "source": "api",
+    "streams": [
+     {
+      "contributes_to_delivered_thrust": true,
+      "destination": "chamber",
+      "mass_flow_kg_s": 1.0,
+      "propellant_key": "hydrazine",
+      "role": "monopropellant",
+      "stream_id": "main",
+      "tank_depleting": true,
+      "tank_id": "propellant"
+     }
+    ],
+    "system_specific_impulse_s": 100.0,
+    "total_tank_flow_kg_s": 1.0,
+    "warnings": []
+   },
+   "profile": [
+    {
+     "axial_thrust_n": 980.665,
+     "delivered_thrust_n": 980.665,
+     "phase": "steady",
+     "system_specific_impulse_s": 100.0,
+     "tank_masses_kg": [
+      [
+       "propellant",
+       100.0
+      ]
+     ],
+     "time_s": 0.0,
+     "total_mass_flow_kg_s": 1.0,
+     "vehicle_mass_kg": 1000.0
+    },
+    {
+     "axial_thrust_n": 980.665,
+     "delivered_thrust_n": 980.665,
+     "phase": "cutoff",
+     "system_specific_impulse_s": 100.0,
+     "tank_masses_kg": [
+      [
+       "propellant",
+       99.0
+      ]
+     ],
+     "time_s": 1.0,
+     "total_mass_flow_kg_s": 1.0,
+     "vehicle_mass_kg": 999.0
+    }
+   ],
+   "result_hash": "0a4a1e22af6c11820fc2284f266fe42f66a982e60dcb31fd41d212a217dc9327",
+   "schema": "rocket_propulsion_burn_v1",
+   "summary": {
+    "average_delivered_thrust_n": 980.665,
+    "axial_total_impulse_n_s": 980.665,
+    "binding_constraint": null,
+    "consumed_by_tank_kg": [
+     [
+      "propellant",
+      1.0
+     ]
+    ],
+    "consumed_propellant_kg": 1.0,
+    "cutoff_reason": "target_reached",
+    "delivered_total_impulse_n_s": 980.665,
+    "delta_v_closure_error_m_s": 2.1326947324600103e-17,
+    "duration_s": 1.0,
+    "exact_constant_sidera_export_available": true,
+    "final_mass_kg": 999.0,
+    "ideal_delta_v_m_s": 0.9811556596336959,
+    "impulse_closure_error_n_s": 0.0,
+    "initial_mass_kg": 1000.0,
+    "mass_closure_error_kg": 0.0,
+    "requested_target_kind": "duration",
+    "requested_target_value": 1.0,
+    "rocket_equivalent_specific_impulse_s": 100.0,
+    "system_equivalent_specific_impulse_s": 100.0,
+    "target_achieved": true,
+    "thrust_centroid_time_s": 0.5
+   },
+   "warnings": []
+  }
+ },
+ "/api/v1/burn/simulate": {
+  "definition": {
+   "initial_mass_kg": 1000.0,
+   "maximum_duration_s": 10.0,
+   "name": "API burn",
+   "protected_dry_mass_kg": 800.0,
+   "tanks": [
+    {
+     "loaded_mass_kg": 100.0,
+     "propellant_key": "hydrazine",
+     "reserve_mass_kg": 10.0,
+     "role": "monopropellant",
+     "tank_id": "propellant"
+    }
+   ],
+   "target": {
+    "kind": "duration",
+    "value": 1.0
+   }
+  },
+  "operating_point": {
+   "chamber_mass_flow_kg_s": 1.0,
+   "chamber_pressure_pa": 1000000.0,
+   "chamber_specific_impulse_s": 100.0,
+   "delivered_thrust_n": 980.665,
+   "ideal_thrust_n": 1000.0,
+   "name": "API point",
+   "streams": [
+    {
+     "destination": "chamber",
+     "mass_flow_kg_s": 1.0,
+     "propellant_key": "hydrazine",
+     "role": "monopropellant",
+     "stream_id": "main",
+     "tank_id": "propellant"
+    }
+   ],
+   "system_specific_impulse_s": 100.0,
+   "total_tank_flow_kg_s": 1.0
+  }
+ },
+ "/api/v1/case-comparison": {
+  "baseline_case_id": "sea-level",
+  "candidate_case_id": "vacuum",
+  "workspace_json": "{\"cases\":[{\"case_id\":\"sea-level\",\"inputs\":{\"ambient_pressure_pa\":101325.0,\"area_ratio\":25.0,\"chamber_pressure_pa\":5000000.0},\"model\":\"off-design-nozzle\",\"model_versions\":{\"off-design-nozzle\":\"1.0\"},\"name\":\"Sea level\",\"results\":{\"specific_impulse_s\":287.0,\"thrust_n\":85000.0},\"warnings\":[\"Example values; recalculate after opening.\"]},{\"case_id\":\"vacuum\",\"inputs\":{\"ambient_pressure_pa\":0.0,\"area_ratio\":25.0,\"chamber_pressure_pa\":5000000.0},\"model\":\"off-design-nozzle\",\"model_versions\":{\"off-design-nozzle\":\"1.0\"},\"name\":\"Vacuum\",\"results\":{\"specific_impulse_s\":340.0,\"thrust_n\":100000.0},\"warnings\":[\"Example values; recalculate after opening.\"]}],\"dataset_versions\":{\"thermochemistry\":\"NASA-Glenn-2002\"},\"name\":\"Two-case nozzle example\",\"notes\":\"Portable schema demonstration.\",\"schema_version\":2}"
+ },
+ "/api/v1/chemistry-capabilities": {},
+ "/api/v1/combustion": {
+  "pressure_pa": 101325,
+  "streams": [
+   {
+    "moles": {
+     "CH4": 1.0
+    },
+    "temperature_k": 350
+   },
+   {
+    "moles": {
+     "N2": 7.52,
+     "O2": 2.0
+    },
+    "temperature_k": 520
+   }
+  ]
+ },
+ "/api/v1/combustion-losses": {},
+ "/api/v1/combustion-products": {},
+ "/api/v1/combustion-stability": {},
+ "/api/v1/combustion/finite-rate": {
+  "composition": {
+   "AR": 1.0
+  },
+  "pressure_pa": 100000,
+  "sample_times_s": [
+   0.01,
+   0.03
+  ],
+  "temperature_k": 500
+ },
+ "/api/v1/design/chamber-geometry": {
+  "characteristic_length_m": 1.0,
+  "contraction_ratio": 4.0,
+  "convergent_half_angle_deg": 45.0,
+  "throat_area_m2": 0.0012566370614359172
+ },
+ "/api/v1/design/feed-network": {
+  "chamber_pressure_pa": 2000000.0,
+  "components": [
+   {
+    "diameter_m": 0.02,
+    "kind": "valve",
+    "loss_coefficient": 2.0
+   }
+  ],
+  "density_kg_m3": 1000.0,
+  "injector_pressure_drop_pa": 500000.0,
+  "ledger": [
+   {
+    "key": "margin",
+    "status": "resolved",
+    "value": 100000.0
+   }
+  ],
+  "mass_flow_kg_s": 1.0
+ },
+ "/api/v1/design/injector-orifice": {
+  "density_kg_m3": 1000.0,
+  "discharge_coefficient": 0.5,
+  "hole_diameter_m": 0.006180387232371034,
+  "mass_flow_kg_s": 1.0,
+  "pressure_drop_pa": 200000.0
+ },
+ "/api/v1/design/propellant-budget": {
+  "allowances": [
+   {
+    "key": "start",
+    "reason": "not measured",
+    "status": "unresolved"
+   }
+  ],
+  "boiloff": {
+   "key": "boiloff",
+   "status": "resolved",
+   "value": 2.0
+  },
+  "burn_time_s": 10.0,
+  "mass_flow_kg_s": 2.0,
+  "reserve": {
+   "key": "reserve",
+   "status": "resolved",
+   "value": 1.0
+  },
+  "residual": {
+   "expulsion_efficiency": 0.8,
+   "mode": "expulsion_efficiency"
+  }
+ },
+ "/api/v1/design/tank-geometry": {
+  "density_kg_m3": 1000.0,
+  "diameter_m": 2.0,
+  "dome_height_ratio": 1.0,
+  "liquid_mass_kg": 10471.975511965977,
+  "shape": "cylinder",
+  "ullage_fraction": 0.0
+ },
+ "/api/v1/design/thrust-chamber": {
+  "area_ratio": 25.0,
+  "chamber_pressure_pa": 7000000.0,
+  "characteristic_length_m": 1.0,
+  "characteristic_velocity_efficiency": 0.97,
+  "contraction_ratio": 3.0,
+  "convergent_half_angle_deg": 30.0,
+  "element_count": 90,
+  "fuel_temperature_k": 250.0,
+  "oxidizer_fuel_ratio": 3.4,
+  "oxidizer_temperature_k": 95.0,
+  "propellant_pair": "LOX_CH4",
+  "thrust_coefficient_efficiency": 0.98,
+  "vacuum_thrust_n": 100000.0
+ },
+ "/api/v1/duct-flow": {
+  "mach": 1
+ },
+ "/api/v1/engine-cycle": {
+  "chamber_mass_flow_kg_s": 100,
+  "chamber_pressure_pa": 10000000.0,
+  "cycle": "gas-generator",
+  "injector_pressure_drop_fraction": 0.2,
+  "inlet_pressure_pa": 300000.0,
+  "propellant_density_kg_m3": 1000,
+  "pump_efficiency": 0.7,
+  "turbine_efficiency": 0.6,
+  "turbine_gamma": 1.25,
+  "turbine_inlet_temperature_k": 900,
+  "turbine_pressure_ratio": 8,
+  "turbine_specific_heat_j_kg_k": 2500
+ },
+ "/api/v1/engine-operating-point": {
+  "chamber_pressure_pa": 1000000.0,
+  "delivered_thrust_n": 980.665,
+  "family": "monopropellant",
+  "propellant_key": "hydrazine",
+  "system_specific_impulse_s": 100.0
+ },
+ "/api/v1/entry": {},
+ "/api/v1/equilibrium": {
+  "problem_type": "TV",
+  "reactants": {
+   "N2": 1
+  },
+  "temperature_k": 500,
+  "volume_m3": 0.05
+ },
+ "/api/v1/flat-plate": {},
+ "/api/v1/frozen-gas-process": {
+  "composition": {
+   "N2": 1.0
+  },
+  "inlet_pressure_pa": 200000.0,
+  "inlet_temperature_k": 950,
+  "outlet_pressure_pa": 100000.0
+ },
+ "/api/v1/frozen-gas-state": {
+  "composition": {
+   "N2": 1.0
+  },
+  "pressure_pa": 200000.0,
+  "temperature_k": 950.0
+ },
+ "/api/v1/heat-conduction": {},
+ "/api/v1/heat-convection": {},
+ "/api/v1/heat-radiation": {},
+ "/api/v1/ideal-gas": {
+  "density_kg_m3": "",
+  "gamma": "1.4",
+  "gas_constant_j_kg_k": "287.05",
+  "pressure_pa": "101325",
+  "temperature_k": "288.15"
+ },
+ "/api/v1/injection/flashing": {},
+ "/api/v1/injection/gas-post": {},
+ "/api/v1/injection/impinging": {},
+ "/api/v1/injection/passage": {},
+ "/api/v1/injection/plain-orifice": {},
+ "/api/v1/injection/swirl": {},
+ "/api/v1/integrations/sidera/capabilities": {},
+ "/api/v1/isentropic": {
+  "value": 1
+ },
+ "/api/v1/isentropic-sweep": {},
+ "/api/v1/kit-water-replay": {
+  "axial_cells": 10,
+  "duration_s": 12,
+  "harmonics": 8,
+  "heater_contact_resistances_by_sector_m2_k_w": [
+   1.29032e-05,
+   3.2258e-05,
+   8.38708e-05,
+   3.2258e-05,
+   3.2258e-05,
+   3.2258e-05
+  ],
+  "heater_separator_conductance_w_k": 7.5,
+  "heater_separator_heat_capacity_j_k": 302.3,
+  "include_diagnostics": true,
+  "maximum_calorimetry_gap_s": 12,
+  "radial_cells": 2,
+  "telemetry_csv": "time_s,channel,value,expanded_uncertainty\r\n0.0,water.inlet_temperature_k,291.0,\r\n0.0,water.mass_flow_kg_s,0.2,\r\n0.0,heater.1.power_w,850.0,\r\n0.0,heater.2.power_w,850.0,\r\n0.0,heater.3.power_w,850.0,\r\n0.0,heater.4.power_w,0.0,\r\n0.0,heater.5.power_w,0.0,\r\n0.0,heater.6.power_w,0.0,\r\n12.0,heater.1.piece.1.temperature_k,292.0,\r\n12.0,heater.3.piece.1.temperature_k,292.0,\r\n0.0,water.outlet_temperature_k,291.0,\r\n12.0,water.outlet_temperature_k,291.0,\r\n",
+  "time_step_s": 0.5
+ },
+ "/api/v1/kit-water-rig": {},
+ "/api/v1/kit-water-transient": {},
+ "/api/v1/launch-vehicle-aero": {},
+ "/api/v1/loss-budget": {
+  "ideal_specific_impulse_s": 450.0,
+  "ideal_thrust_n": 100000.0
+ },
+ "/api/v1/normal-shock": {
+  "upstream_mach": 1.25
+ },
+ "/api/v1/nozzle": {
+  "ambient_pressure_pa": 10000.0,
+  "area_ratio": 20.0,
+  "chamber_pressure_pa": 7000000.0,
+  "chamber_temperature_k": 3500.0,
+  "gamma": 1.22,
+  "molecular_mass_kg_mol": 0.022,
+  "throat_area_m2": 0.01
+ },
+ "/api/v1/nozzle-chemistry": {},
+ "/api/v1/nozzle-contour": {
+  "area_ratio": 20.0,
+  "contour": "bell",
+  "throat_area_m2": 0.01
+ },
+ "/api/v1/nozzle-flow": {
+  "back_pressure_pa": 145000.0,
+  "composition": {
+   "N2": 0.8,
+   "O2": 0.2
+  },
+  "stagnation_pressure_pa": 200000.0,
+  "stagnation_temperature_k": 1500.0,
+  "stations": [
+   {
+    "area_m2": 0.02,
+    "x_m": 0.0
+   },
+   {
+    "area_m2": 0.01,
+    "x_m": 0.1
+   },
+   {
+    "area_m2": 0.03,
+    "x_m": 0.4
+   }
+  ]
+ },
+ "/api/v1/nozzle-off-design": {
+  "altitude_point_count": 7,
+  "ambient_pressure_pa": 101325.0,
+  "area_ratio": 20.0,
+  "chamber_pressure_pa": 7000000.0,
+  "chamber_temperature_k": 3500.0,
+  "gamma": 1.22,
+  "gas_constant_j_kg_k": 355.0,
+  "throat_area_m2": 0.01
+ },
+ "/api/v1/nozzle-thermal": {
+  "area_ratio": "25",
+  "chamber_pressure_pa": "5000000",
+  "chamber_temperature_k": "3500",
+  "channel_count": "100",
+  "channel_flow_area_m2": "0.00002",
+  "channel_length_m": "1",
+  "characteristic_velocity_m_s": "1700",
+  "contour": "rao",
+  "coolant": "liquid-hydrogen",
+  "coolant_inlet_temperature_k": "100",
+  "coolant_mass_flow_kg_s": "5",
+  "coolant_side_heat_transfer_coefficient_w_m2_k": "50000",
+  "dynamic_viscosity_pa_s": "0.00007",
+  "gamma": "1.22",
+  "hydraulic_diameter_m": "0.004",
+  "include_cooling": "true",
+  "laminar_darcy_poiseuille_number": "64",
+  "maximum_coolant_temperature_k": "1000",
+  "prandtl_number": "0.7",
+  "roughness_m": "0.00001",
+  "specific_heat_j_kg_k": "3000",
+  "station_count": "121",
+  "throat_area_m2": "0.01",
+  "throat_radius_of_curvature_m": "0.03",
+  "wall_material": "grcop-84",
+  "wall_temperature_k": "800",
+  "wall_thickness_m": "0.001"
+ },
+ "/api/v1/oblique-shock": {
+  "branch": "weak",
+  "turning_angle_deg": 10.0,
+  "upstream_mach": 2.0
+ },
+ "/api/v1/of-sweep": {
+  "chamber_pressure_pa": 1
+ },
+ "/api/v1/polytropic": {
+  "exponent": 1.3,
+  "inlet_pressure_pa": 100000.0,
+  "inlet_temperature_k": 300.0,
+  "outlet_pressure_pa": 400000.0
+ },
+ "/api/v1/propellant-vaporization": {},
+ "/api/v1/propellants": {},
+ "/api/v1/real-fluid": {},
+ "/api/v1/regen-chamber": {},
+ "/api/v1/rocket-equation": {
+  "final_mass_kg": 1.0,
+  "initial_mass_kg": 2.0,
+  "specific_impulse_s": 300.0
+ },
+ "/api/v1/rocket-performance": {},
+ "/api/v1/sass/mission": {},
+ "/api/v1/species": {},
+ "/api/v1/staging": {
+  "payload_mass_kg": 1000,
+  "resolution": 100,
+  "stages": [
+   {
+    "name": "Booster",
+    "specific_impulse_s": 300,
+    "structural_fraction": 0.1
+   },
+   {
+    "name": "Upper",
+    "specific_impulse_s": 450,
+    "structural_fraction": 0.08
+   }
+  ],
+  "target_delta_v_m_s": 9400
+ },
+ "/api/v1/stagnation": {
+  "composition": {
+   "CO2": 0.3,
+   "N2": 0.7
+  },
+  "mach": 0.0,
+  "static_pressure_pa": 100000.0,
+  "static_temperature_k": 950
+ },
+ "/api/v1/supersonic-body": {},
+ "/api/v1/thermal-properties": {
+  "basis": "mole",
+  "composition": {
+   "N2": 0.79,
+   "O2": 0.21
+  },
+  "point_count": 21,
+  "temperature_k": 300.0
+ },
+ "/api/v1/thermo-process": {
+  "composition": {
+   "CO2": 0.3,
+   "N2": 0.7
+  },
+  "inlet_pressure_pa": 100000.0,
+  "inlet_temperature_k": 950,
+  "outlet_pressure_pa": 800000.0
+ },
+ "/api/v1/thrust": {
+  "burn_time_s": 2.0,
+  "exit_area_m2": 1.0,
+  "exit_pressure_pa": 1.0,
+  "exit_velocity_m_s": 1.0,
+  "mass_flow_kg_s": 1.0
+ },
+ "/api/v1/transient/blowdown": {},
+ "/api/v1/transient/calibration": {},
+ "/api/v1/transient/electric": {},
+ "/api/v1/transient/feed-line": {},
+ "/api/v1/transient/pulse-mode": {},
+ "/api/v1/transient/regulated-feed": {},
+ "/api/v1/transient/scenarios": {},
+ "/api/v1/transient/timeline": {},
+ "/api/v1/transient/uncertainty": {},
+ "/api/v1/transpiration-cooling": {},
+ "/api/v1/two-phase-band": {
+  "condensed_mass_fraction": 0.25,
+  "coupling_definition": "specific-kinetic-energy-ratio",
+  "ideal_specific_impulse_s": 450.0,
+  "ideal_thrust_n": 1100.0,
+  "maximum_particle_coupling_efficiency": 0.25,
+  "minimum_particle_coupling_efficiency": 0.25,
+  "reference_pressure_thrust_n": 100.0
+ },
+ "/api/v1/uncertainty": {
+  "maximum_mass_ratio": 5.0,
+  "maximum_specific_impulse_s": 330.0,
+  "minimum_mass_ratio": 1.5,
+  "minimum_specific_impulse_s": 250.0,
+  "sobol_base_samples": 8192
+ },
+ "/api/v1/variable-wall-layer": {},
+ "/api/v1/variable-wall-tube": {},
+ "/api/v1/verification/cavity": {},
+ "/api/v1/wall-transport": {},
+ "/api/v1/water-equilibrium": {
+  "temperature_k": 400.0
+ },
+ "/api/v1/water-pressure-enthalpy": {
+  "pressure_pa": 100000.0,
+  "specific_enthalpy_j_kg": 84010
+ },
+ "/api/v1/water-pressure-entropy": {
+  "pressure_pa": 100000.0,
+  "specific_entropy_j_kg_k": 296.46
+ },
+ "/api/v1/water-volume-energy": {
+  "specific_internal_energy_j_kg": 4051991.67092511,
+  "specific_volume_m3_kg": 0.5
+ },
+ "/api/v1/wing": {},
+ "/api/v1/workspace": {
+  "include_report": true,
+  "workspace_json": "{\"schema_version\": 2, \"name\": \"API demo\", \"cases\": [{\"case_id\": \"a\", \"name\": \"A\", \"model\": \"rocket\", \"inputs\": {}, \"results\": {\"delta_v_m_s\": 4000}}]}"
+ }
+}

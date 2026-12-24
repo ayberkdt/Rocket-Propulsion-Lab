@@ -365,7 +365,7 @@ def _pressure_reduction(geometry: KITGeometry, properties: WallFluidProperties, 
     stainless_subtraction = None
     reduced_taps = None
     if taps is not None and tap_reading is not None:
-        stainless_subtraction = sum(
+        stainless_subtraction = fsum(
             _straight_pipe_loss(properties, adapter.tap_bore_diameter_m, adapter.straight_length_m,
                                 _REFERENCE_STAINLESS_ROUGHNESS_M,
                                 4.0 * mass_flow / (pi * adapter.tap_bore_diameter_m**2))

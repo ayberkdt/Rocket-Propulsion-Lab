@@ -51,7 +51,7 @@ import itertools
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from math import exp, inf, isfinite, log, log10, sqrt
+from math import exp, fsum, inf, isfinite, log, log10, sqrt
 
 from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
@@ -476,7 +476,7 @@ class _Compiled:
         log_scale = log(REFERENCE_PRESSURE_PA / (_THERMO_R * temperature_k))
         values = []
         for net, delta in zip(self.net, self.delta_moles, strict=True):
-            exponent = -sum(change * (h_rt[i] - s_r[i]) for i, change in net) + delta * log_scale
+            exponent = -fsum(change * (h_rt[i] - s_r[i]) for i, change in net) + delta * log_scale
             values.append(exp(min(exponent, 700.0)))
         return values
 
@@ -489,7 +489,7 @@ class _Compiled:
         for j, reaction in enumerate(self.reactions):
             efficiencies = self.efficiencies[j]
             third = (None if efficiencies is None
-                     else sum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
+                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
             k_forward = _forward_constant(reaction, temperature_k, third)[0] * multiplier
             rate_forward = k_forward
             rate_reverse = k_forward / constants[j]
@@ -516,7 +516,7 @@ class _Compiled:
         for j, reaction in enumerate(self.reactions):
             efficiencies = self.efficiencies[j]
             third = (None if efficiencies is None
-                     else sum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
+                     else fsum(e * c for e, c in zip(efficiencies, concentrations, strict=True)))
             k_forward, dk_dm = _forward_constant(reaction, temperature_k, third)
             k_forward *= multiplier
             dk_dm *= multiplier
@@ -832,10 +832,10 @@ def _lu_solve(factors: tuple[list[list[float]], list[int]], rhs: Sequence[float]
     y = [rhs[pivots[i]] for i in range(size)]
     for i in range(size):
         row = lu[i]
-        y[i] -= sum(row[k] * y[k] for k in range(i))
+        y[i] -= fsum(row[k] * y[k] for k in range(i))
     for i in range(size - 1, -1, -1):
         row = lu[i]
-        y[i] = (y[i] - sum(row[k] * y[k] for k in range(i + 1, size))) / row[i]
+        y[i] = (y[i] - fsum(row[k] * y[k] for k in range(i + 1, size))) / row[i]
     return y
 
 

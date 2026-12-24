@@ -10,6 +10,8 @@ from decimal import Decimal, localcontext
 from itertools import pairwise
 from pathlib import Path
 
+from rocket_propulsion.core.equality import differences
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/sentinel_series_budget.py"
 DATA = ROOT / "docs/missions/sentinel/SERI_VERILERI.json"
@@ -206,7 +208,8 @@ class SentinelSeriesBudgetTests(unittest.TestCase):
                                    check=True, capture_output=True, text=True, encoding="utf-8")
         answer = json.loads(completed.stdout)
         expected = json.loads((DATA.parent / "SERI_SONUCLARI.json").read_text(encoding="utf-8"))
-        self.assertEqual(answer, expected)
+        # The stored file was written on Windows; the last digit of one quotient differs on Linux.
+        self.assertEqual(differences(answer, expected, "rounding"), ())
 
 
 if __name__ == "__main__":

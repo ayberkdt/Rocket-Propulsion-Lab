@@ -39,7 +39,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from math import acos, cos, isfinite, pi, sin, sqrt
+from math import acos, cos, fsum, isfinite, pi, sin, sqrt
 
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.core.validation import numeric_range_guard
@@ -393,14 +393,14 @@ def solve_lifting_line(wing: Wing, root_angle_of_attack_rad: float, *, terms: in
     aspect_ratio = wing.aspect_ratio
     a1 = coefficients[0]
     lift = pi * aspect_ratio * a1
-    drag = pi * aspect_ratio * sum(n * a * a for n, a in enumerate(coefficients, start=1))
+    drag = pi * aspect_ratio * fsum(n * a * a for n, a in enumerate(coefficients, start=1))
     if a1 != 0.0:
-        delta = sum(n * (a / a1) ** 2 for n, a in enumerate(coefficients, start=1) if n >= 2)
+        delta = fsum(n * (a / a1) ** 2 for n, a in enumerate(coefficients, start=1) if n >= 2)
         efficiency = 1.0 / (1.0 + delta)
     else:
         delta = efficiency = float("nan")
     circulation = tuple(
-        2.0 * wing.span * sum(a * sin(n * theta) for n, a in enumerate(coefficients, start=1))
+        2.0 * wing.span * fsum(a * sin(n * theta) for n, a in enumerate(coefficients, start=1))
         for theta in thetas
     )
     return LiftingLineResult(
@@ -415,7 +415,7 @@ def solve_lifting_line(wing: Wing, root_angle_of_attack_rad: float, *, terms: in
         circulation=circulation,
         section_lift_coefficients=tuple(2.0 * g / c for g, c in zip(circulation, chords, strict=True)),
         induced_angles_rad=tuple(
-            sum(n * a * sin(n * theta) for n, a in enumerate(coefficients, start=1)) / sin(theta)
+            fsum(n * a * sin(n * theta) for n, a in enumerate(coefficients, start=1)) / sin(theta)
             for theta in thetas
         ),
     )

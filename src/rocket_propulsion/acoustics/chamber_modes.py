@@ -78,6 +78,7 @@ from typing import Literal, NamedTuple
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.numerics import complex_sum
 from rocket_propulsion.core.validation import numeric_range_guard, real, records
 from rocket_propulsion.thermochemistry.combustion_instability import transverse_eigenvalue
 
@@ -375,7 +376,7 @@ def _layered_wave_number(layers: tuple[tuple[float, float, float], ...], kappa: 
                 delta = atan2(-w, p)
         return turns * pi + delta
 
-    span = sum(layer[0] for layer in layers)
+    span = fsum(layer[0] for layer in layers)
     low, high = 0.0, 1.01 * max(layer[2] for layer in layers) * sqrt(kappa ** 2 + ((nodes + 1) * pi / span) ** 2)
     for _ in range(100):
         middle = 0.5 * (low + high)
@@ -539,12 +540,12 @@ class _Response:
         return any(getattr(part, "denominators", ()) for part in (*self.local, *self.face))
 
     def __call__(self, s: complex) -> _Drive:
-        local = sum((complex(part(s)) for part in self.local), 0j)
+        local = complex_sum(complex(part(s)) for part in self.local)
         if not self.face:
             return _Drive(local, self.quiet)
         rows = [part.at_stations(s, self.positions) for part in self.face]
-        return _Drive(local, tuple(complex(sum(values)) for values in zip(*rows)),
-                      sum((part.direct_volume(s) for part in self.face), 0j))
+        return _Drive(local, tuple(complex_sum(values) for values in zip(*rows)),
+                      complex_sum(part.direct_volume(s) for part in self.face))
 
 
 def _hyperbolic(q: complex, length: float, kappa: float) -> tuple[complex, complex]:
@@ -1034,9 +1035,9 @@ class _Family:
             absorbed -= flow * steady
             # The fluid that leaves takes its mean-flow enthalpy with it.
             z = ring.axial_position_m
-            slope = sum((0.5 * (self.potential(z, s, drive, order, sources, upstream=True)[1]
-                                + self.potential(z, s, drive, order, sources)[1])
-                         for order, sources in zip(self.modes, shapes)), 0j)
+            slope = complex_sum(0.5 * (self.potential(z, s, drive, order, sources, upstream=True)[1]
+                                       + self.potential(z, s, drive, order, sources)[1])
+                                for order, sources in zip(self.modes, shapes))
             absorbed -= self.couplings[index] * gas.density * gas.velocity * (slope.conjugate() * velocity).real
             energy += 0.5 * flow * (stored + gas.density * self.couplings[index] * self._slot_mass(index, s, drive))
         scale = 1.0 / (2.0 * energy)
@@ -1149,7 +1150,7 @@ class _Order:
             for z, strength, left, right, wronskian in zip(self.slots, strengths, self.lefts, self.rights,
                                                            self.wronskians)]
         if self.flames:
-            face = sum((strength * self._face(slot) for slot, strength in enumerate(strengths)), 0j)
+            face = complex_sum(strength * self._face(slot) for slot, strength in enumerate(strengths))
             found.extend((z, face * gain * to_left, face * gain * to_right)
                          for z, gain, to_left, to_right in self.flames)
         return found
@@ -1175,8 +1176,8 @@ def _exponential_difference(x: complex, y: complex) -> complex:
     if abs(x) > 0.05:
         return (_mean_exponential(x + y) - _mean_exponential(y)) / x
     # E(x + y) - E(y) = int_0^1 e^{y t}(e^{x t} - 1) dt
-    return sum((weight * node * cmath.exp(y * node) * _mean_exponential(x * node)
-                for node, weight in _GAUSS_8), 0j)
+    return complex_sum(weight * node * cmath.exp(y * node) * _mean_exponential(x * node)
+                       for node, weight in _GAUSS_8)
 
 
 def _slot_average(left: _State, right: _State, mach: float, wave: complex, kappa: float,
@@ -1262,7 +1263,7 @@ def _null_vector(matrix: list[list[complex]]) -> list[complex]:
                 for c in range(i, size + 1):
                     rows[r][c] -= factor * rows[i][c]
         for i in reversed(range(size)):
-            vector[i] = (rows[i][size] - sum(rows[i][c] * vector[c] for c in range(i + 1, size))) / rows[i][i]
+            vector[i] = (rows[i][size] - complex_sum(rows[i][c] * vector[c] for c in range(i + 1, size))) / rows[i][i]
         largest = max(vector, key=abs)
         vector = [value / largest for value in vector]
     return vector

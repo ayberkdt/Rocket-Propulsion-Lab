@@ -43,7 +43,7 @@ import random
 from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import pairwise
-from math import exp, isfinite, log1p, sqrt
+from math import exp, fsum, isfinite, log1p, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import (
@@ -86,7 +86,7 @@ def _cholesky(matrix: Matrix) -> Matrix | None:
     tolerance = max(1e-300, scale * 1e-12)
     for row in range(size):
         for column in range(row + 1):
-            total = matrix[row][column] - sum(
+            total = matrix[row][column] - fsum(
                 lower[row][k] * lower[column][k] for k in range(column)
             )
             if row == column:
@@ -391,7 +391,7 @@ class PropulsionParameterPrior:
         mapped_mean = [thrust * axial, thrust / isp]
         mapped = [
             [
-                sum(
+                fsum(
                     jacobian[r][a] * covariance_in[a][b] * jacobian[c][b]
                     for a in range(len(selected))
                     for b in range(len(selected))
@@ -794,7 +794,7 @@ class GatesExecutionErrorModel:
             If ``delta_v`` is not a finite 3-vector or is zero.
         """
         delta_v = vector3(delta_v, "Delta-v")
-        magnitude = sqrt(sum(value * value for value in delta_v))
+        magnitude = sqrt(fsum(value * value for value in delta_v))
         if magnitude <= 0.0:
             raise DomainError("Delta-v must be non-zero.")
         return tuple(value / magnitude for value in delta_v), magnitude  # type: ignore[return-value]
@@ -904,7 +904,7 @@ class GatesExecutionErrorModel:
         along, transverse = self.along_and_transverse_variance(magnitude)
         helper = (1.0, 0.0, 0.0) if abs(unit[0]) < 0.9 else (0.0, 1.0, 0.0)
         normal = _cross(unit, helper)
-        norm = sqrt(sum(value * value for value in normal))
+        norm = sqrt(fsum(value * value for value in normal))
         first = (normal[0] / norm, normal[1] / norm, normal[2] / norm)
         second = _cross(unit, first)
         a = generator.gauss(0.0, sqrt(along))

@@ -34,7 +34,7 @@ import json
 from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
-from math import isfinite, sqrt
+from math import fsum, isfinite, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
@@ -586,7 +586,7 @@ def calibrate_scale_discrepancy(
     )
     effective_variances = tuple(max(value, evidence.variance_floor) for value in variances)
     weights = tuple(1.0 / (between_variance + value) for value in effective_variances)
-    consensus_standard_uncertainty = sqrt(1.0 / sum(weights))
+    consensus_standard_uncertainty = sqrt(1.0 / fsum(weights))
     predictive_variance = between_variance + consensus_standard_uncertainty**2
     warnings = [
         "Apply consensus_scale to the deterministic artifact before residual sampling.",
