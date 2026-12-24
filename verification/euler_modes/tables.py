@@ -33,8 +33,13 @@ def modes(name: str = "comparison.json") -> list[dict[str, Any]]:
     The library leaves out terms of the order of the squared Mach number, so the last two differences are continued
     along ``a + b M^2``.
     """
+    return limits(stored(name)["chambers"])
+
+
+def limits(chambers: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The same for chambers that :func:`compare.solve` returned."""
     found = []
-    for chamber in stored(name)["chambers"]:
+    for chamber in chambers:
         groups: dict[str, list[dict[str, Any]]] = {}
         for row in chamber["rows"]:
             groups.setdefault(row["mode"], []).append(row)

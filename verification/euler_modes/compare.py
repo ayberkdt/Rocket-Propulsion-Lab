@@ -130,9 +130,9 @@ def _spared(points: Sequence[tuple[float, float]], begin: float, end: float) -> 
     return [*[(z, b) for z, b in points if z < begin - 1e-9], (begin, stay), (end, stay), *after]
 
 
-def cases() -> list[Case]:
-    """The chambers of the comparison."""
-    source = random.Random(SEED)
+def cases(seed: int = SEED) -> list[Case]:
+    """The chambers of the comparison, or others with another seed."""
+    source = random.Random(seed)
     return [draw(source, *KINDS[number % 4], answering=(number // 4) % 2 == 1) for number in range(CHAMBERS)]
 
 
@@ -263,9 +263,9 @@ def radial_of(name: str) -> int:
     return int(head[head.index("R") - 1]) if "R" in head else 0
 
 
-def solve(number: int) -> dict[str, Any]:
+def solve(number: int, seed: int = SEED) -> dict[str, Any]:
     """Both programs for one chamber and all Mach numbers."""
-    case = cases()[number]
+    case = cases(seed)[number]
     rows = []
     for factor in CONTRACTIONS:
         found = extrapolated(case, factor)
