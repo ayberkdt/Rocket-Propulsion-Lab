@@ -145,6 +145,25 @@ class TheLibraryAgainstIt(unittest.TestCase):
         self.check(2, 4.0, 1e-3, 2e-2, (0.7, 9))
         self.check(14, 1.0, 1e-3, 1e-2, (0.7, 9))
 
+    @pytest.mark.ykn_claim("rpl.acoustics_chamber_modes#absorber_slot", kind="independent_numerical_test",
+                           oracle={"kind": "independent_implementation", "revision": "verification/euler_modes", "shared_dependencies": []})
+    def test_two_rings_of_absorbers(self) -> None:
+        """Two slots with tubes of different length feel each other; both programs give the same modes and as many."""
+        for order, start in ((0, math.pi / 2.6), (1, 1.84)):
+            quarter = 0.5 * math.pi * compare.CAVITY["sound_speed"] / compare.SPEED / start
+            rings = tuple(compare.Tubes(begin, begin + 0.2, 0.09, share * 0.95 * quarter, 0.05 * quarter, 24)
+                          for begin, share in ((0.312, 1.0), (1.43, 0.93)))
+            case = compare.Case(2.6, 1.2, 3.0, 30.0, 1.0, 0.8, ((0.0, 1.0),), (), rings, 0.0, 0.0, False, order)
+            found = compare.extrapolated(case, 1.0)
+            self.assertGreaterEqual(len(found), 5)
+            for name, (library, _) in found.items():
+                euler = compare.follow(case, 1.0, library, (0.7, 9), radial=compare.radial_of(name))
+                with self.subTest(order=order, mode=name):
+                    self.assertLess(abs(library.imag / euler.imag - 1.0), 5e-4)
+                    self.assertLess(abs(library.real / euler.real - 1.0), 5e-3)
+        count = compare.counted(case, 2.0)
+        self.assertEqual(count["library"], count["euler"])
+
     def test_both_errors_of_the_first_run_were_found(self) -> None:
         """A wrong source for gases that differ in ``rho c^2``, and the flow over a slot; the rest agreed before."""
         worst = {kind: max(abs(item["limit"][1]) for item in tables.modes("first_run.json") if item["kind"] == kind) for kind in tables.KINDS}

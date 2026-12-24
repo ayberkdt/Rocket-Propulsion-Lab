@@ -42,6 +42,8 @@ that it works. Four rules apply:
 | `test_properties.py` | Number handling, records, units, linear systems, perfect gas, fluid states, equilibrium, thrust-chamber sizing and the whole chain of calculators, for inputs that Hypothesis draws and reduces | Statements that hold for every input: conservation, identities, round trips, refusal by name. The nightly run draws new inputs |
 | `test_metamorphic.py` | 35 pairs of similar problems over the whole answer of 32 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
 | `test_helmholtz_precision.py` | Ten properties of six fluids in 120 random states | One free energy as a function of temperature and density, differentiated by `mpmath` with fifty digits |
+| `test_convection_formulas.py` | Every correlation of convection at random points, and both ends of every range | The formula written a second time |
+| `test_acoustic_parts.py`, `test_cooling_parts.py` | Parts of the models for sound and cooling that random faults showed to be untested | Series, quadrature, forty-digit arithmetic, analytic functions |
 | `test_openturns.py` | Rank measures with ties and correlated inputs, total indices | OpenTURNS on the same samples (weekly run) |
 
 ## Defects these tests found
@@ -160,6 +162,41 @@ Other exception types remain unexpected failures, not accepted assertion kills.
 These checks establish sensitivity to particular equation and refusal defects.
 They do not provide calibration data, relevant-environment hardware evidence or
 TRL certification.
+
+## Faults in the code for sound and for cooling
+
+`scripts/physics_faults.py` puts one small fault into a module and runs the tests that ought to find it. A fault exchanges an
+operator or two functions, drops a sign, or changes a constant by 2 %. The places are drawn at random, so the share
+of faults that are found says something about the tests. The first draw showed gaps, for which tests were written. The second draw was
+made after that, so it measures the improved tests. Its gaps were closed too.
+
+<!-- evidence:physics-faults -->
+| Place of the faults | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters |
+|---|---|---|---|---|
+| Acoustics, first draw | 60 | 46 | 10 | 4 |
+| Acoustics, second draw | 60 | 45 | 7 | 8 |
+| Cooling, first draw | 50 | 34 | 15 | 1 |
+| Cooling, second draw | 50 | 41 | 7 | 2 |
+| Correlations of convection, every place | 628 | 434 | 191 | 3 |
+<!-- /evidence -->
+
+What the missing tests had in common:
+
+- **Correlations.** Examples of a textbook use one or two points of a formula and allow for the rounding of printed numbers.
+  `test_convection_formulas.py` now holds every formula a second time and tries both ends of every range. No formula was wrong.
+- **Branches for special cases:** small arguments, nearly singular equations, a chamber 1.6 m across, the gas radiation of the
+  cooling march, arithmetic beyond the range of floating-point numbers.
+- **Numbers that are only reported,** in warnings or beside the main result.
+
+The search also led to two corrections. The integration through a nozzle now takes more steps for short waves; for
+`|s| L/c` between 30 and 100 its error had reached 7 %, without a notice. And the temperature at which the heat capacity peaks is now
+found just above the critical pressure, where the search had refused.
+
+```text
+python -m scripts.physics_faults draw 60 --group acoustics --seed 3
+python -m scripts.physics_faults run --group acoustics --seed 3
+python -m scripts.physics_faults formulas
+```
 
 ## References
 

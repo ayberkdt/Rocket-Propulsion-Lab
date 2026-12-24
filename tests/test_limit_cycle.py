@@ -37,6 +37,17 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(cycle.amplitudes[0] * beta / math.sqrt(15000.0) / factor, 1.0, places=6)
         self.assertAlmostEqual(cycle.amplitudes[1] * beta / 50.0 / factor, 1.0, places=6)
 
+    def test_a_fundamental_that_is_off_shifts_the_frequency_and_nothing_else(self) -> None:
+        """If every mode n lies ``n d`` away from ``n f_1``, the modes are harmonics of ``f_1 + d``."""
+        rates = (50.0, -100.0, -300.0, -700.0)
+        plain = longitudinal_limit_cycle(growth_rates_s=rates, gamma=GAMMA, fundamental_frequency_hz=F1)
+        for offset in (3.0, -7.0):
+            moved = longitudinal_limit_cycle(growth_rates_s=rates, gamma=GAMMA, fundamental_frequency_hz=F1,
+                                             frequency_offsets_hz=[(n + 1) * offset for n in range(4)])
+            self.assertAlmostEqual(moved.frequency_shift_hz - plain.frequency_shift_hz, offset, places=5)
+            for a, b in zip(moved.amplitudes, plain.amplitudes, strict=True):
+                self.assertAlmostEqual(a / b, 1.0, places=6)
+
     @pytest.mark.ykn_claim("rpl.acoustics_limit_cycle#closed_forms", oracle={"kind": "exact_solution", "revision": "sawtooth"})
     def test_sawtooth_of_equal_growth(self) -> None:
         """Equal growth ``a`` of every mode and weak diffusion: ``f_t + k f f_x = a f + nu f_xx``.
@@ -83,6 +94,13 @@ class Behaviour(unittest.TestCase):
         cycle = longitudinal_limit_cycle(growth_rates_s=(200.0, -600.0), gamma=GAMMA, fundamental_frequency_hz=F1)
         self.assertEqual({warning.code for warning in cycle.warnings},
                          {"truncated_spectrum", "outside_weakly_nonlinear_range"})
+        # The amplitude is proportional to the growth rates; the limit is 0.3 from peak to peak.
+        unit = longitudinal_limit_cycle(growth_rates_s=(100.0, -1200.0), gamma=GAMMA, fundamental_frequency_hz=F1).peak_to_peak
+        for size, noted in ((0.299, False), (0.301, True)):
+            rates = [rate * size / unit for rate in (100.0, -1200.0)]
+            cycle = longitudinal_limit_cycle(growth_rates_s=rates, gamma=GAMMA, fundamental_frequency_hz=F1)
+            self.assertAlmostEqual(cycle.peak_to_peak, size, places=8)
+            self.assertEqual("outside_weakly_nonlinear_range" in {warning.code for warning in cycle.warnings}, noted)
 
     def test_bad_inputs(self) -> None:
         good = {"growth_rates_s": (10.0, -50.0), "gamma": GAMMA, "fundamental_frequency_hz": F1}

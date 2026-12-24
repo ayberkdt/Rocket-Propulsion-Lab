@@ -62,6 +62,7 @@ class EthanolBurnout(unittest.TestCase):
         high = cv.ethanol_burnout_heat_flux(30 * FT, 100.0, pressure_pa=500 * PSI)
         self.assertEqual(high.warnings[-1].code, "mild_transition_regime")
         self.assertLess(high.value, cv.ethanol_burnout_heat_flux(30 * FT, 100.0).value)
+        self.assertAlmostEqual(high.value / cv.ethanol_burnout_heat_flux(30 * FT, 100.0).value, 1.17 - 8.56e-4 * 500, places=12)
 
 
 class MmhBurnout(unittest.TestCase):
@@ -76,6 +77,11 @@ class MmhBurnout(unittest.TestCase):
             cv.mmh_burnout_heat_flux(80 * FT, 100 * 5.0 / 9.0)
         warned = cv.mmh_burnout_heat_flux(80 * FT, 100 * 5.0 / 9.0, extrapolate=True)
         self.assertEqual(warned.warnings[0].code, "correlation_extrapolated")
+        for subcooling in (31.0, 226.0):  # the ends belong to the range
+            cv.mmh_burnout_heat_flux(40 * FT, subcooling * 5.0 / 9.0)
+        for subcooling in (30.99, 226.01):
+            with self.assertRaises(DomainError):
+                cv.mmh_burnout_heat_flux(40 * FT, subcooling * 5.0 / 9.0)
 
     def test_feeds_the_sp8087_margin_screen(self) -> None:
         burnout = cv.mmh_burnout_heat_flux(40 * FT, 200 * 5.0 / 9.0).value
