@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 23 |
+| read | read, or the passages that are used were read | 24 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 3 |
-| not read | cited for its origin; the text was not read | 47 |
+| not read | cited for its origin; the text was not read | 51 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -603,3 +603,11 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **COOLPROP-INPUT-PAIRS**: CoolProp input pairs — cited in `WATER_EQUILIBRIUM.md`. <https://coolprop.org/_static/doxygen/html/namespace_cool_prop.html> [reading not recorded]
 - **NISTIR-5078**: NISTIR 5078 Table 3 — cited in `WATER_EQUILIBRIUM.md`. <https://www.nist.gov/system/files/documents/srd/NISTIR5078-Tab3.pdf#page=7> [passage named]
 - **COOLPROP-IF97**: CoolProp documentation for the water backends — cited in `WATER_EQUILIBRIUM.md`. <https://coolprop.org/fluid_properties/IF97.html> [reading not recorded]
+
+## Measurements and rules of validation/ (added 2026-12-24)
+
+- **BACK-MASSIER-GIER-1965**: L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965: tests Table B-1 p. 29, wall pressure Table B-2 pp. 30-32, heat transfer Table B-3 pp. 33-54, errors p. 28. <https://ntrs.nasa.gov/citations/19650010083> [read]
+- **ASME-VV20-2009**: ASME V&V 20-2009, Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer: comparison error against validation uncertainty. [not read]
+- **KENNEDY-OHAGAN-2001**: M. C. Kennedy and A. O'Hagan, Bayesian Calibration of Computer Models, J. Royal Statistical Society B 63(3), 425-464, 2001: a term for the discrepancy of the model. <https://doi.org/10.1111/1467-9868.00294> [not read]
+- **BRYNJARSDOTTIR-OHAGAN-2014**: J. Brynjarsdóttir and A. O'Hagan, Learning about Physical Parameters: The Importance of Model Discrepancy, Inverse Problems 30, 114007, 2014. <https://doi.org/10.1088/0266-5611/30/11/114007> [not read]
+- **RAUE-2009**: A. Raue et al., Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood, Bioinformatics 25(15), 1923-1929, 2009. <https://doi.org/10.1093/bioinformatics/btp358> [not read]

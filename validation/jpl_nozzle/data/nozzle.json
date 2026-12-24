@@ -1,0 +1,54 @@
+{
+ "source": {
+  "key": "BACK-MASSIER-GIER-1965",
+  "report": "JPL TR 32-415 Rev. 1",
+  "address": "https://ntrs.nasa.gov/citations/19650010083"
+ },
+ "pages": {
+  "shape": "p. 2 and Fig. 5, p. 5",
+  "plugs": "table in Fig. 3, p. 3"
+ },
+ "throat_diameter_in": 1.803,
+ "throat_radius_in": 0.9015,
+ "throat_area_in2": 2.552,
+ "length_in": 5.925,
+ "throat_position": 0.603,
+ "inlet_arc_radius_in": 1.42,
+ "throat_arc_radius_in": 1.8,
+ "convergent_half_angle_deg": 30,
+ "divergent_half_angle_deg": 15,
+ "contraction_ratio": 7.75,
+ "expansion_ratio": 2.68,
+ "approach_diameter_in": 5.07,
+ "columns": [
+  "plug",
+  "z_over_length",
+  "area_ratio",
+  "angle_deg",
+  "note"
+ ],
+ "plugs": [
+  ["I24", 0.133, 6.39, 330, null],
+  ["D25", 0.204, 5.05, 30, null],
+  ["D34", 0.276, 3.86, 150, null],
+  ["I23", 0.336, 2.98, 280, null],
+  ["D26", 0.385, 2.37, 80, null],
+  ["D35", 0.429, 1.88, 200, null],
+  ["I22", 0.469, 1.48, 315, null],
+  ["D28", 0.512, 1.23, 45, null],
+  ["H37", 0.541, 1.1, 155, "omitted by the authors: data questionable"],
+  ["I20", 0.573, 1.02, 300, "water-side thermocouple damaged"],
+  ["D29", 0.603, 1.0, 60, null],
+  ["F42", 0.634, 1.02, 180, null],
+  ["I19", 0.664, 1.08, 285, null],
+  ["D30", 0.693, 1.19, 75, null],
+  ["F43", 0.717, 1.28, 200, null],
+  ["I18", 0.75, 1.41, 320, null],
+  ["D31", 0.782, 1.55, 40, null],
+  ["F45", 0.825, 1.74, 150, "water-side thermocouple damaged"],
+  ["I17", 0.864, 1.94, 275, null],
+  ["C16", 0.864, 1.94, 320, null],
+  ["D33", 0.905, 2.14, 85, null],
+  ["F46", 0.938, 2.41, 205, null]
+ ]
+}

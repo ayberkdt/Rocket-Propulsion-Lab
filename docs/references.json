@@ -3839,6 +3839,52 @@
      }
     }
    ]
+  },
+  {
+   "title": "Measurements and rules of validation/ (added 2026-12-24)",
+   "text": [],
+   "references": [
+    {
+     "key": "BACK-MASSIER-GIER-1965",
+     "text": "L. H. Back, P. F. Massier and H. L. Gier, Convective Heat Transfer in a Convergent-Divergent Nozzle, JPL Technical Report 32-415, Revision 1, 1965: tests Table B-1 p. 29, wall pressure Table B-2 pp. 30-32, heat transfer Table B-3 pp. 33-54, errors p. 28. <https://ntrs.nasa.gov/citations/19650010083>",
+     "reading": {
+      "status": "read",
+      "basis": "pp. 2-7, 10, 16-17 and 28-54 read on the page images"
+     }
+    },
+    {
+     "key": "ASME-VV20-2009",
+     "text": "ASME V&V 20-2009, Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer: comparison error against validation uncertainty.",
+     "reading": {
+      "status": "not_read",
+      "basis": "paid document; the idea is used, no text"
+     }
+    },
+    {
+     "key": "KENNEDY-OHAGAN-2001",
+     "text": "M. C. Kennedy and A. O'Hagan, Bayesian Calibration of Computer Models, J. Royal Statistical Society B 63(3), 425-464, 2001: a term for the discrepancy of the model. <https://doi.org/10.1111/1467-9868.00294>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin"
+     }
+    },
+    {
+     "key": "BRYNJARSDOTTIR-OHAGAN-2014",
+     "text": "J. Brynjarsdóttir and A. O'Hagan, Learning about Physical Parameters: The Importance of Model Discrepancy, Inverse Problems 30, 114007, 2014. <https://doi.org/10.1088/0266-5611/30/11/114007>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin"
+     }
+    },
+    {
+     "key": "RAUE-2009",
+     "text": "A. Raue et al., Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood, Bioinformatics 25(15), 1923-1929, 2009. <https://doi.org/10.1093/bioinformatics/btp358>",
+     "reading": {
+      "status": "not_read",
+      "basis": "cited for its origin"
+     }
+    }
+   ]
   }
  ]
 }

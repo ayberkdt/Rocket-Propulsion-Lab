@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "id": "jpl_nozzle",
+ "title": "Heat transfer and wall pressure in a cooled nozzle with heated air",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "source": [
+  {"key": "BACK-MASSIER-GIER-1965", "locator": "Tables B-1 to B-3, pp. 29-54; Fig. 3, p. 3; Fig. 5, p. 5; Appendix A, p. 28"}
+ ],
+ "data": ["data/nozzle.json", "data/tests.json", "data/wall_pressure.json", "data/heat_transfer.json"],
+ "transcription": "Read twice from the scan: by OCR (two programs for Table B-3) and by eye on the page images. Every place where the readings differ, or where the relation between the columns fails, was looked at again. The owner of the repository has not confirmed the tables yet.",
+ "models": [
+  {"id": "regen-chamber", "role": "film coefficient of the cooling model: Bartz with one-dimensional Mach number and properties at stagnation temperature"},
+  {"id": "nozzle-contour", "role": "wall pressure behind the throat from the marched axisymmetric flow"}
+ ],
+ "formulas": {
+  "bartz": "bartz_coefficient of the cooling model: 0.026 cp mu^0.2 Pr^-0.6 D*^-0.2 (p/c*)^0.8 (D*/rc)^0.1 (A*/A)^0.9 sigma, properties at the stagnation temperature, sigma from the measured wall temperature. This is what the library uses.",
+  "pipe_flow": "0.023 Re^0.8 Pr^0.4 with the local diameter, the one-dimensional mass flux and properties at the free-stream static temperature. The library does not use it on the gas side; it is the simplest rival.",
+  "one_dimensional": "isentropic pressure ratio at the printed area ratio",
+  "contour_flow": "contour_wall_pressure with the default grid, for every tap behind the throat; arc of 1.800 in and cone of 15 degrees",
+  "throat_expansion": "second-order expansion of Hall at the wall, for taps within half a throat radius of the throat"
+ },
+ "inputs": {
+  "air": {"N2": 0.7905, "O2": 0.2095},
+  "statement": "The source treats the products of a small amount of methanol in air as air (p. 2). Argon is counted as nitrogen, because the species data of the library contain none. Stagnation pressure and temperature of each test, wall temperature and area ratio of each plug are taken from the tables; the characteristic velocity is the ideal one."
+ },
+ "quantities": [
+  {
+   "name": "heat_transfer_coefficient",
+   "unit": "W/(m^2 K)",
+   "points": "every plug and test with a printed coefficient; plug H37 has none and coefficients are not given in separated flow",
+   "model": ["bartz", "pipe_flow"],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "Largest total error about 8 % in the throat region at the higher pressures and temperatures, and up to 21 % at low pressure and temperature near the inlet; the accuracy is said to be probably much better",
+    "locator": "p. 28",
+    "smallest": 0.08,
+    "largest": 0.21,
+    "applies_directly": {
+     "largest_area_ratio": 1.3,
+     "smallest_stagnation_pressure_psia": 150,
+     "smallest_stagnation_temperature_rankine": 1400,
+     "statement": "Here 8 % is both the smallest and the largest bound. Everywhere else the source allows anything from 8 to 21 %."
+    }
+   }
+  },
+  {
+   "name": "heat_load",
+   "unit": "W",
+   "points": "one value for each test, integrated over the wall between the first and the last plug with a printed coefficient; both sides with the same trapezoidal rule and the measured wall temperature",
+   "model": ["bartz", "pipe_flow"],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "The heat load from the plugs agreed within 5 % with the one from the cooling water; no single value is worse than 21 %",
+    "locator": "p. 5 and p. 28",
+    "smallest": 0.05,
+    "largest": 0.21
+   }
+  },
+  {
+   "name": "wall_pressure",
+   "unit": "wall pressure over stagnation pressure",
+   "points": "median over the tests of one stagnation temperature for every tap in front of the separation mark; the spread between the tests is given beside it",
+   "model": ["one_dimensional", "contour_flow", "throat_expansion"],
+   "smallest_number_of_tests": 3,
+   "throat_expansion_within_throat_radii": 0.5,
+   "measurement_uncertainty": {
+    "status": "not_stated",
+    "statement": "Mercury manometers and holes of 0.040 in; no error is given",
+    "locator": "p. 2"
+   }
+  }
+ ],
+ "groups": {
+  "turbulent_throat_reynolds": 800000,
+  "turbulent_stagnation_pressure_psia": 74,
+  "statement": "Above 75 psia the source calls the heat transfer typical of a turbulent boundary layer (p. 10), and below a Reynolds number of about 8e5 it calls the reduction not predictable by a turbulent analysis (p. 17). A test that misses one of the two limits is reported separately as laminarising.",
+  "stagnation_temperature_rankine": [
+   {"name": "1030 R", "nominal": 1030, "from": 1000, "to": 1100},
+   {"name": "1500 R", "nominal": 1500, "from": 1400, "to": 1600},
+   {"name": "2000 R", "nominal": 2000, "from": 1900, "to": 2100}
+  ]
+ },
+ "report": {
+  "by_plug": "smallest, median and largest relative difference over the turbulent tests",
+  "by_throat_reynolds": [0, 800000, 1500000, 3000000, 10000000],
+  "statement": "Median over the plugs from 0.512 to 0.693 of the length for the tests in each range of the throat Reynolds number"
+ },
+ "splits": [
+  {"name": "all", "fitted": "nothing", "predicted": "everything"}
+ ],
+ "unknown_inputs": [],
+ "numerical_error": "None for the closed formulas. For the marched flow the error that the library states from two grids.",
+ "judgement": "Outcome of each value by validation/protocol.py. The bounds of the source are largest errors and not standard deviations, so they are neither combined nor multiplied.",
+ "data_checks": {
+  "statement": "Relations inside the tables that show a misread digit. Their limits were set after the relations had been looked at during the transcription; they judge the tables and not the library.",
+  "mass_flow_ratio": [0.92, 1.07],
+  "area_ratio": 0.02,
+  "known_positions": ["F46"],
+  "film_coefficient": 0.035,
+  "recovery_factor": 0.88,
+  "known_misprints": [[305, "I18"]],
+  "repeated_tests": [275, 278],
+  "repeatability": {"median": 0.02, "largest": 0.10}
+ },
+ "known_before": [
+  "The authors compared tests 262, 266, 275 and 278 with the same simplified equation (their Eq. 12, curve E) and state that it exceeds the data by as much as 80 % in the throat region (p. 17).",
+  "Their pipe-flow equation (Eq. 11, curve D) is about 25 % high at the throat (p. 17).",
+  "They state that the wall pressure departs from one-dimensional flow by up to 30 % just behind the throat (p. 6).",
+  "During the transcription the relations between the columns, the mass flow and the area ratios were checked. No film coefficient, heat load or wall pressure of this nozzle had been calculated with the library when this declaration was committed."
+ ]
+}
