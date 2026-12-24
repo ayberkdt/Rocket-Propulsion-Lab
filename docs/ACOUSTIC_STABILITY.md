@@ -506,6 +506,7 @@ an oxidizer post of variable length.
 - *Calibrated*: a few numbers set to the measured values in italics; the other values of
   the column are predictions.
 
+<!-- evidence:firing-table -->
 | Combustor | Quantity | Measured | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 | Calibrated |
 |---|---|---|---|---|---|---|
 | BKD, LOX/H2 | 1T at LP1 | 10800 Hz | 12487 (+15.6 %) | 10861 (+0.6 %) | 10323 to 11572 (-4.4 % to +7.1 %) | *10800 (+0.0 %)* |
@@ -528,6 +529,7 @@ an oxidizer post of variable length.
 | CVRC, H2O2/CH4 | growth rate, 101.6 mm post | +318, +179 1/s | – | – | – | +133 (-115) |
 | CVRC, H2O2/CH4 | 1L, 95.3 mm post | 1360 Hz | – | – | – | 1428 (+5.0 %) |
 | CVRC, H2O2/CH4 | growth rate, 95.3 mm post | +37 1/s | – | – | – | +23 (-14) |
+<!-- /evidence -->
 
 ![Dot chart of the first tangential mode in five firings. LOX and hydrogen at 70, 77.6 and 80 bar: measured 10.8, 10.4 and 10.3 kHz; layered gas with flames of 0.3 to 0.7 chamber lengths from 4 percent below to 8 percent above; uniform hot gas 16, 15 and 13 percent above. LOX and natural gas at 60 and 50 bar: measured 5.0 and 4.7 kHz; layered gas 0 to 29 percent above; uniform hot gas 84 and 87 percent above](media/validation-first-tangential.png)
 
@@ -584,12 +586,14 @@ measured. At 101.6 mm it gives 133 1/s where the two tests showed 179 and 318 1/
 **Published computations.** `python -m scripts.firing_comparison --computed` prints this table.
 These are other models, not measurements.
 
+<!-- evidence:firing-computed -->
 | Combustor | Quantity | Published result | Uniform hot gas | Layered, flame of 0.5 chamber lengths | Layered, 0.3 to 0.7 |
 |---|---|---|---|---|---|
 | BKD, linearised Euler equations | growth rate of 1T, 113 K hydrogen | -1480 1/s | -1027 (+453) | -1698 (-218) | -2196 to -1267 (-716 to +213) |
 | BKD, linearised Euler equations | growth rate of 1T, 80 K hydrogen | -1995 1/s | -1026 (+969) | -1671 (+324) | -2232 to -1219 (-237 to +776) |
 | Seven elements, LOX/methane, large-eddy simulation | 1T | 8000 Hz | 12550 (+56.9 %) | 9943 (+24.3 %) | 9189 to 10985 (+14.9 % to +37.3 %) |
 | Seven elements, LOX/methane, large-eddy simulation | 1L | 4000 Hz | 4073 (+1.8 %) | 3993 (-0.2 %) | 3879 to 4060 (-3.0 % to +1.5 %) |
+<!-- /evidence -->
 
 The linearised Euler equations contain no flame response (Chemnitz et al. 2017). The size of the
 damping agrees; the influence of the hydrogen temperature does not appear in this model. In the

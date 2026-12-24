@@ -1,5 +1,8 @@
 # Documentation
 
+- [Capabilities](CAPABILITIES.md): what the library can do and how well that is shown, for every capability.
+- [When two results are equal](NUMERICAL_POLICY.md): the classes of equality for tests, stored results and
+  different machines.
 - [Acoustic stability of the chamber](ACOUSTIC_STABILITY.md): modes with nozzle admittance, cold propellant
   near the injector, combustion responses and absorbers, their energy budgets, neutral curves and limit
   cycles, compared with combustors that were fired.
@@ -86,10 +89,9 @@
 
 - `ARCHITECTURE.md` explains dependency direction and extension points.
 - `ROADMAP.md` records the staged engineering scope.
-- `DEVELOPMENT_PLAN.md` turns the open gaps into a prioritized, test-gated
-  implementation plan from version 0.3 to 1.0.
+- `DEVELOPMENT_PLAN.md` records the phases from version 0.3 to 1.0 with their acceptance criteria.
 - `REFERENCES.md` records primary equation and screening-data sources.
-- `GAP_ANALYSIS.md` distinguishes covered physics from the next fidelity limits.
+- `GAP_ANALYSIS.md` lists what is missing, the limits of the models and the next steps.
 - `USER_GUIDE.md` describes the end-to-end browser workflow and fidelity labels.
 - `API.md` documents the JSON envelope and Python/PowerShell examples.
 - `TOLERANCES.md` centralizes numerical acceptance thresholds.

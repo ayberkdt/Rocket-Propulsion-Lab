@@ -3,8 +3,9 @@
 ## Start and navigate
 
 Run `scripts/run.ps1`, then open <http://127.0.0.1:8765>. The server is local;
-no analysis input is sent to an external service. Every form uses SI units and
-shows its unit beside the field or result. Use the skip link or the horizontal
+no analysis input is sent to an external service. Each of the
+<!-- evidence:forms -->66<!-- /evidence --> forms uses SI units and shows its unit beside the field
+or result. Use the skip link or the horizontal
 module navigation with the keyboard.
 
 ## Recommended analysis chain

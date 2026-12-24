@@ -68,11 +68,13 @@ The field `exit_mach_axis` stays for one release.
 The stated errors come from the change between two grids and were set with 200 random
 contours computed on a grid four times finer (`scripts/grid_error_calibration.py`):
 
-| Quantity | Stated error | Held by |
-| --- | --- | --- |
-| Efficiency | the change between the grids | 198 of 200 |
-| Mean exit Mach number, extrapolated | half the change | 200 of 200 |
-| Mach number at a fixed radius | 2.5 times the change, at least 0.5 % | 95 % of 600 |
+<!-- evidence:grid-error-contour -->
+| Quantity | Stated error | Largest true error | Held by |
+|---|---|---|---|
+| Efficiency | the change between the grids | 0.051 % | 99.0 % of 200 |
+| Mean exit Mach number, extrapolated | half the change | 0.12 % | 100.0 % of 200 |
+| Mach number at a fixed radius | 2.5 times the change, at least 0.5 % | 8.9 % | 95.2 % of 600 |
+<!-- /evidence -->
 
 The misses of the last line stand next to an internal shock, where the error can
 reach 10 %. The numbers of this run are in

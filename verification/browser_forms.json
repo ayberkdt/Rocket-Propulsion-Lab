@@ -1,0 +1,540 @@
+{
+ "date": "2026-12-24",
+ "browser": "Chrome/159.0.8154.112",
+ "forms": 66,
+ "solved": 65,
+ "failed": 0,
+ "need_a_file": 1,
+ "rows": [
+  {
+   "form": "isentropic-form",
+   "view": "isentropic",
+   "state": "solved",
+   "routes": [
+    "/api/v1/isentropic"
+   ]
+  },
+  {
+   "form": "shock-form",
+   "view": "shock",
+   "state": "solved",
+   "routes": [
+    "/api/v1/normal-shock"
+   ]
+  },
+  {
+   "form": "oblique-shock-form",
+   "view": "shock",
+   "state": "solved",
+   "routes": [
+    "/api/v1/oblique-shock"
+   ]
+  },
+  {
+   "form": "duct-flow-form",
+   "view": "duct-flow",
+   "state": "solved",
+   "routes": [
+    "/api/v1/duct-flow"
+   ]
+  },
+  {
+   "form": "thermo-form",
+   "view": "thermo",
+   "state": "solved",
+   "routes": [
+    "/api/v1/ideal-gas"
+   ]
+  },
+  {
+   "form": "stagnation-form",
+   "view": "total-state",
+   "state": "solved",
+   "routes": [
+    "/api/v1/stagnation"
+   ]
+  },
+  {
+   "form": "process-form",
+   "view": "total-state",
+   "state": "solved",
+   "routes": [
+    "/api/v1/thermo-process"
+   ]
+  },
+  {
+   "form": "polytropic-form",
+   "view": "total-state",
+   "state": "solved",
+   "routes": [
+    "/api/v1/polytropic"
+   ]
+  },
+  {
+   "form": "thermal-properties-form",
+   "view": "thermal-properties",
+   "state": "solved",
+   "routes": [
+    "/api/v1/thermal-properties"
+   ]
+  },
+  {
+   "form": "equilibrium-sweep-form",
+   "view": "equilibrium",
+   "state": "solved",
+   "routes": [
+    "/api/v1/of-sweep"
+   ]
+  },
+  {
+   "form": "rocket-performance-form",
+   "view": "performance",
+   "state": "solved",
+   "routes": [
+    "/api/v1/rocket-performance"
+   ]
+  },
+  {
+   "form": "propellant-form",
+   "view": "propellants",
+   "state": "solved",
+   "routes": [
+    "/api/v1/propellants"
+   ]
+  },
+  {
+   "form": "nozzle-form",
+   "view": "nozzle",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle"
+   ]
+  },
+  {
+   "form": "off-design-nozzle-form",
+   "view": "nozzle",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle-off-design"
+   ]
+  },
+  {
+   "form": "nozzle-chemistry-form",
+   "view": "nozzle",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle-chemistry",
+    "/api/v1/health"
+   ]
+  },
+  {
+   "form": "geometry-form",
+   "view": "geometry",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle-contour"
+   ]
+  },
+  {
+   "form": "loss-budget-form",
+   "view": "losses",
+   "state": "solved",
+   "routes": [
+    "/api/v1/loss-budget"
+   ]
+  },
+  {
+   "form": "two-phase-form",
+   "view": "losses",
+   "state": "solved",
+   "routes": [
+    "/api/v1/two-phase-band"
+   ]
+  },
+  {
+   "form": "nozzle-thermal-form",
+   "view": "losses",
+   "state": "solved",
+   "routes": [
+    "/api/v1/nozzle-thermal"
+   ]
+  },
+  {
+   "form": "rocket-form",
+   "view": "rocket",
+   "state": "solved",
+   "routes": [
+    "/api/v1/rocket-equation"
+   ]
+  },
+  {
+   "form": "thrust-form",
+   "view": "rocket",
+   "state": "solved",
+   "routes": [
+    "/api/v1/thrust"
+   ]
+  },
+  {
+   "form": "burn-form",
+   "view": "burn",
+   "state": "solved",
+   "routes": [
+    "/api/v1/engine-operating-point",
+    "/api/v1/burn/simulate"
+   ]
+  },
+  {
+   "form": "staging-form",
+   "view": "studies",
+   "state": "solved",
+   "routes": [
+    "/api/v1/staging"
+   ]
+  },
+  {
+   "form": "engine-cycle-form",
+   "view": "studies",
+   "state": "solved",
+   "routes": [
+    "/api/v1/engine-cycle"
+   ]
+  },
+  {
+   "form": "uncertainty-form",
+   "view": "studies",
+   "state": "solved",
+   "routes": [
+    "/api/v1/uncertainty"
+   ]
+  },
+  {
+   "form": "transient-blowdown-form",
+   "view": "feed-transient",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/blowdown"
+   ]
+  },
+  {
+   "form": "transient-feed-form",
+   "view": "feed-transient",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/regulated-feed"
+   ]
+  },
+  {
+   "form": "transient-line-form",
+   "view": "feed-transient",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/feed-line"
+   ]
+  },
+  {
+   "form": "transient-electric-form",
+   "view": "electric-pulse",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/electric"
+   ]
+  },
+  {
+   "form": "transient-pulse-form",
+   "view": "electric-pulse",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/pulse-mode"
+   ]
+  },
+  {
+   "form": "transient-uncertainty-form",
+   "view": "dispersion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/uncertainty"
+   ]
+  },
+  {
+   "form": "transient-scenarios-form",
+   "view": "dispersion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/scenarios"
+   ]
+  },
+  {
+   "form": "transient-calibration-form",
+   "view": "dispersion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/calibration"
+   ]
+  },
+  {
+   "form": "transient-timeline-form",
+   "view": "timeline",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transient/timeline"
+   ]
+  },
+  {
+   "form": "transient-sass-form",
+   "view": "sass",
+   "state": "solved",
+   "routes": [
+    "/api/v1/sass/mission"
+   ]
+  },
+  {
+   "form": "real-fluid-form",
+   "view": "real-fluids",
+   "state": "solved",
+   "routes": [
+    "/api/v1/real-fluid"
+   ]
+  },
+  {
+   "form": "water-equilibrium-form",
+   "view": "real-fluids",
+   "state": "solved",
+   "routes": [
+    "/api/v1/water-equilibrium"
+   ]
+  },
+  {
+   "form": "airfoil-form",
+   "view": "airfoil",
+   "state": "solved",
+   "routes": [
+    "/api/v1/airfoil"
+   ]
+  },
+  {
+   "form": "wing-form",
+   "view": "wing",
+   "state": "solved",
+   "routes": [
+    "/api/v1/wing"
+   ]
+  },
+  {
+   "form": "supersonic-form",
+   "view": "supersonic",
+   "state": "solved",
+   "routes": [
+    "/api/v1/supersonic-body"
+   ]
+  },
+  {
+   "form": "flat-plate-form",
+   "view": "aeroheating",
+   "state": "solved",
+   "routes": [
+    "/api/v1/flat-plate"
+   ]
+  },
+  {
+   "form": "entry-form",
+   "view": "aeroheating",
+   "state": "solved",
+   "routes": [
+    "/api/v1/entry"
+   ]
+  },
+  {
+   "form": "launch-aero-form",
+   "view": "launch-aero",
+   "state": "solved",
+   "routes": [
+    "/api/v1/launch-vehicle-aero"
+   ]
+  },
+  {
+   "form": "heat-conduction-form",
+   "view": "heat-transfer",
+   "state": "solved",
+   "routes": [
+    "/api/v1/heat-conduction"
+   ]
+  },
+  {
+   "form": "heat-convection-form",
+   "view": "heat-transfer",
+   "state": "solved",
+   "routes": [
+    "/api/v1/heat-convection"
+   ]
+  },
+  {
+   "form": "kit-water-rig-form",
+   "view": "heat-transfer",
+   "state": "solved",
+   "routes": [
+    "/api/v1/kit-water-rig"
+   ]
+  },
+  {
+   "form": "kit-water-transient-form",
+   "view": "heat-transfer",
+   "state": "solved",
+   "routes": [
+    "/api/v1/kit-water-transient"
+   ]
+  },
+  {
+   "form": "kit-water-replay-form",
+   "view": "heat-transfer",
+   "state": "needs a file from the user",
+   "routes": []
+  },
+  {
+   "form": "heat-radiation-form",
+   "view": "heat-transfer",
+   "state": "solved",
+   "routes": [
+    "/api/v1/heat-radiation"
+   ]
+  },
+  {
+   "form": "regen-form",
+   "view": "regen",
+   "state": "solved",
+   "routes": [
+    "/api/v1/regen-chamber"
+   ]
+  },
+  {
+   "form": "transpiration-form",
+   "view": "regen",
+   "state": "solved",
+   "routes": [
+    "/api/v1/transpiration-cooling"
+   ]
+  },
+  {
+   "form": "combustion-products-form",
+   "view": "combustion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/combustion-products",
+    "/api/v1/health"
+   ]
+  },
+  {
+   "form": "combustion-losses-form",
+   "view": "combustion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/combustion-losses"
+   ]
+  },
+  {
+   "form": "combustion-stability-form",
+   "view": "combustion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/combustion-stability"
+   ]
+  },
+  {
+   "form": "propellant-vaporization-form",
+   "view": "combustion",
+   "state": "solved",
+   "routes": [
+    "/api/v1/propellant-vaporization"
+   ]
+  },
+  {
+   "form": "thrust-chamber-form",
+   "view": "thrust-chamber",
+   "state": "solved",
+   "routes": [
+    "/api/v1/design/thrust-chamber"
+   ]
+  },
+  {
+   "form": "injector-holes-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/design/injector-orifice"
+   ]
+  },
+  {
+   "form": "plain-orifice-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/plain-orifice"
+   ]
+  },
+  {
+   "form": "flashing-injection-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/flashing"
+   ]
+  },
+  {
+   "form": "swirl-injector-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/swirl"
+   ]
+  },
+  {
+   "form": "impinging-jets-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/impinging"
+   ]
+  },
+  {
+   "form": "injector-passage-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/passage"
+   ]
+  },
+  {
+   "form": "gas-post-form",
+   "view": "injectors",
+   "state": "solved",
+   "routes": [
+    "/api/v1/injection/gas-post"
+   ]
+  },
+  {
+   "form": "chamber-modes-form",
+   "view": "acoustics",
+   "state": "solved",
+   "routes": [
+    "/api/v1/acoustics/chamber-modes",
+    "/api/v1/acoustics/neutral-curve"
+   ]
+  },
+  {
+   "form": "nozzle-admittance-form",
+   "view": "acoustics",
+   "state": "solved",
+   "routes": [
+    "/api/v1/acoustics/nozzle-admittance"
+   ]
+  },
+  {
+   "form": "limit-cycle-form",
+   "view": "acoustics",
+   "state": "solved",
+   "routes": [
+    "/api/v1/acoustics/limit-cycle"
+   ]
+  }
+ ]
+}

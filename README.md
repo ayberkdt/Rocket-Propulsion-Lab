@@ -99,10 +99,29 @@ states and case-defined gas species. [CEA setup and input formats](docs/API.md#g
 
 ## Verification
 
-The recorded reference run includes **538 cases** and **1,533 numerical
-comparisons**. It contains 342 cases assessed against acceptance limits
-and 196 observations that characterize discrepancies.
-[Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
+The last stored run of the reference catalogue holds
+<!-- evidence:catalogue-rows -->542<!-- /evidence --> rows with
+<!-- evidence:catalogue-comparisons -->1,553<!-- /evidence --> numerical comparisons.
+<!-- evidence:catalogue-accepted -->342<!-- /evidence --> of the rows have an acceptance limit and
+<!-- evidence:catalogue-failed -->0<!-- /evidence --> of these miss it. The other
+<!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
+difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
+
+Each of the <!-- evidence:capability-count -->71<!-- /evidence --> capabilities stands in one class. The
+[table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
+for every one.
+
+<!-- evidence:capability-classes -->
+| Class | Meaning | Capabilities |
+|---|---|---|
+| 1 | implemented and independently verified | 36 |
+| 2 | implemented and experimentally validated within a declared domain | 1 |
+| 3 | implemented with only internal consistency checks | 16 |
+| 4 | partially implemented | 8 |
+| 5 | theoretically documented but not implemented | 0 |
+| 6 | missing | 9 |
+| 7 | outside the intended scope | 1 |
+<!-- /evidence -->
 
 | Evidence | What it checks |
 | --- | --- |
@@ -117,6 +136,7 @@ oscillated: the BKD of DLR Lampoldshausen and the CVRC of Purdue University. For
 setting is the default of the workbench. For the CVRC three numbers were set on two post
 lengths, and the other three lengths are predicted.
 
+<!-- evidence:firing-summary -->
 | Fired combustor | Quantity | Measured | Computed | Difference | With flames of 0.3 to 0.7 chamber lengths |
 |---|---|---|---|---|---|
 | BKD, LOX/H₂ | first tangential mode, three load points | 10.80, 10.26, 10.40 kHz | 10.86, 10.55, 10.73 kHz | +1, +3, +3 % | -4 to +8 % |
@@ -127,6 +147,7 @@ lengths, and the other three lengths are predicted.
 | CVRC, H₂O₂/CH₄ | growth rate, 190.5 mm post (predicted) | none seen | 36 1/s | +36 1/s | – |
 | CVRC, H₂O₂/CH₄ | growth rate, 101.6 mm post (predicted) | 179–318 1/s | 133 1/s | -115 1/s | – |
 | CVRC, H₂O₂/CH₄ | growth rate, 95.3 mm post (predicted) | 37 1/s | 23 1/s | -14 1/s | – |
+<!-- /evidence -->
 
 *Computed* holds for a flame of half the chamber length, the default. The length of a flame is not
 known before a firing, so the last column is what the model predicts. With uniform hot gas instead
@@ -157,7 +178,7 @@ Add `--require-external` to require an active NASA CEA command-line installation
 | If you want to… | Read |
 | --- | --- |
 | Use the workbench or call the models | [User guide](docs/USER_GUIDE.md) · [API reference](docs/API.md) · [Python examples](examples/) |
-| Trace equations or review model limits | [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) |
+| Trace equations or review model limits | [Capabilities](docs/CAPABILITIES.md) · [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) · [When two results are equal](docs/NUMERICAL_POLICY.md) |
 | Connect a trajectory or estimation tool | [Propagator bridge](docs/PROPAGATOR_PROPULSION_BRIDGE.md) · [Sidera provider](docs/SIDERA_PROPULSION_PROVIDER.md) |
 | Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
 

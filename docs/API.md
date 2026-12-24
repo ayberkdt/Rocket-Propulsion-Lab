@@ -1,6 +1,7 @@
 # JSON API guide
 
-All calculations use `POST /api/v1/...` with a JSON object. Success returns:
+All calculations use `POST /api/v1/...` with a JSON object. There are
+<!-- evidence:routes -->93<!-- /evidence --> routes. Success returns:
 
 ```json
 {

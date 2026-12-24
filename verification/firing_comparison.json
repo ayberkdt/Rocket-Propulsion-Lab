@@ -1,0 +1,367 @@
+{
+ "firings": [
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at LP1",
+   "unit": "Hz",
+   "measured": [
+    10800.0
+   ],
+   "uniform": 12487.041406389413,
+   "layered": 10860.648520416267,
+   "band": [
+    10323.381284368574,
+    11571.563660635298
+   ],
+   "calibrated": 10800.130087750746,
+   "used": true
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at LP4",
+   "unit": "Hz",
+   "measured": [
+    10260.0
+   ],
+   "uniform": 11612.253134409304,
+   "layered": 10554.96073529462,
+   "band": [
+    10156.121582892778,
+    11041.787573708707
+   ],
+   "calibrated": 10097.657258187264,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "1T at 77.6 bar",
+   "unit": "Hz",
+   "measured": [
+    10400.0
+   ],
+   "uniform": 11928.186981856436,
+   "layered": 10734.831338099355,
+   "band": [
+    10299.945307444168,
+    11278.658260388169
+   ],
+   "calibrated": 10365.563889838777,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 2T/1T",
+   "unit": "",
+   "measured": [
+    1.618
+   ],
+   "uniform": 1.6495378631638056,
+   "layered": 1.5342359404107664,
+   "band": [
+    1.5259869160792394,
+    1.5579811846052067
+   ],
+   "calibrated": 1.6179942850265203,
+   "used": true
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 3T/2T",
+   "unit": "",
+   "measured": [
+    1.362
+   ],
+   "uniform": 1.3705260525306815,
+   "layered": 1.3043236247661638,
+   "band": [
+    1.3036383638333617,
+    1.3112249719799036
+   ],
+   "calibrated": 1.3411119438070351,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "frequency ratio 4T/3T",
+   "unit": "",
+   "measured": [
+    1.249
+   ],
+   "uniform": 1.263002602691194,
+   "layered": 1.2164523006749168,
+   "band": [
+    1.2164523006749168,
+    1.218457258323505
+   ],
+   "calibrated": 1.236716944419586,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "growth rate of 1T near LP1",
+   "unit": "1/s",
+   "measured": [
+    -2124.0,
+    -2287.0
+   ],
+   "uniform": -1099.6383391458794,
+   "layered": -1830.2097711625213,
+   "band": [
+    -2556.9887524187343,
+    -1333.3625278524673
+   ],
+   "calibrated": -1909.037046812755,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/H2",
+   "quantity": "growth rate of 1T at LP1, not isolated",
+   "unit": "1/s",
+   "measured": [
+    -200.0
+   ],
+   "uniform": -1099.6383391458794,
+   "layered": -1830.2097711625213,
+   "band": [
+    -2556.9887524187343,
+    -1333.3625278524673
+   ],
+   "calibrated": -1909.037046812755,
+   "used": false
+  },
+  {
+   "chamber": "BKD, LOX/LNG",
+   "quantity": "1T in test C",
+   "unit": "Hz",
+   "measured": [
+    4700.0
+   ],
+   "uniform": 8778.191583154914,
+   "layered": 5228.461999306018,
+   "band": [
+    4735.665818060898,
+    6078.198640925615
+   ],
+   "calibrated": 4699.973477930495,
+   "used": true
+  },
+  {
+   "chamber": "BKD, LOX/LNG",
+   "quantity": "1T in test A",
+   "unit": "Hz",
+   "measured": [
+    5000.0
+   ],
+   "uniform": 9196.41908197361,
+   "layered": 5551.661852401553,
+   "band": [
+    5014.624929530242,
+    6458.440727617001
+   ],
+   "calibrated": 4975.412794781732,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "1L, 190.5 mm post",
+   "unit": "Hz",
+   "measured": [
+    1280.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 1254.102847500932,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "growth rate, 190.5 mm post",
+   "unit": "1/s",
+   "measured": [
+    0.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 36.333170402471644,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "1L, 165.1 mm post",
+   "unit": "Hz",
+   "measured": [
+    1260.0,
+    1290.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 1277.563257341562,
+   "used": true
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "growth rate, 165.1 mm post",
+   "unit": "1/s",
+   "measured": [
+    164.8,
+    148.2
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 158.04979416918863,
+   "used": true
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "1L, 139.7 mm post",
+   "unit": "Hz",
+   "measured": [
+    1300.0,
+    1330.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 1312.8189882021843,
+   "used": true
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "growth rate, 139.7 mm post",
+   "unit": "1/s",
+   "measured": [
+    270.0,
+    246.6
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 257.21438813355905,
+   "used": true
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "1L, 101.6 mm post",
+   "unit": "Hz",
+   "measured": [
+    1370.0,
+    1410.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 1407.8955164958734,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "growth rate, 101.6 mm post",
+   "unit": "1/s",
+   "measured": [
+    318.3,
+    178.7
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 133.19597259886504,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "1L, 95.3 mm post",
+   "unit": "Hz",
+   "measured": [
+    1360.0
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 1427.5531335670698,
+   "used": false
+  },
+  {
+   "chamber": "CVRC, H2O2/CH4",
+   "quantity": "growth rate, 95.3 mm post",
+   "unit": "1/s",
+   "measured": [
+    36.6
+   ],
+   "uniform": null,
+   "layered": null,
+   "band": null,
+   "calibrated": 22.92731502082695,
+   "used": false
+  }
+ ],
+ "computations": [
+  {
+   "chamber": "BKD, linearised Euler equations",
+   "quantity": "growth rate of 1T, 113 K hydrogen",
+   "unit": "1/s",
+   "measured": [
+    -1480.0
+   ],
+   "uniform": -1027.414928883856,
+   "layered": -1698.3749150413166,
+   "band": [
+    -2196.00971553329,
+    -1267.3143018698363
+   ],
+   "calibrated": null,
+   "used": false
+  },
+  {
+   "chamber": "BKD, linearised Euler equations",
+   "quantity": "growth rate of 1T, 80 K hydrogen",
+   "unit": "1/s",
+   "measured": [
+    -1995.0
+   ],
+   "uniform": -1025.579152043215,
+   "layered": -1671.2247490046225,
+   "band": [
+    -2232.344759451496,
+    -1219.3100582686088
+   ],
+   "calibrated": null,
+   "used": false
+  },
+  {
+   "chamber": "Seven elements, LOX/methane, large-eddy simulation",
+   "quantity": "1T",
+   "unit": "Hz",
+   "measured": [
+    8000.0
+   ],
+   "uniform": 12550.192759183363,
+   "layered": 9943.118456946157,
+   "band": [
+    9189.162623657749,
+    10984.993157008501
+   ],
+   "calibrated": null,
+   "used": false
+  },
+  {
+   "chamber": "Seven elements, LOX/methane, large-eddy simulation",
+   "quantity": "1L",
+   "unit": "Hz",
+   "measured": [
+    4000.0
+   ],
+   "uniform": 4073.3208246652457,
+   "layered": 3993.1183563625286,
+   "band": [
+    3879.0393815128627,
+    4060.0316626654526
+   ],
+   "calibrated": null,
+   "used": false
+  }
+ ]
+}

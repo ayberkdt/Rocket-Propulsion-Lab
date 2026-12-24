@@ -1,8 +1,8 @@
 # Roadmap
 
-This page is the compact milestone view. Sequencing, effort, dependencies,
-acceptance gates, and the first three sprints are specified in
-[`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md).
+This page is the compact view by milestone. Order, effort, dependencies and
+acceptance criteria are in [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md), the state of
+each capability in [`CAPABILITIES.md`](CAPABILITIES.md).
 
 ## Milestone 1 — foundation (implemented)
 
@@ -36,7 +36,7 @@ acceptance gates, and the first three sprints are specified in
 - Temperature-dependent heat capacities and frozen species/mixture properties
   (implemented in 0.4.0)
 - External NASA CEA adapter and experimental local equilibrium provider
-- Frozen/equilibrium nozzle comparison; finite-rate chemistry remains out of scope
+- Frozen/equilibrium nozzle comparison; finite-rate chemistry followed with milestone 10
 - Switchable boundary-layer, divergence, discharge, combustion, and two-phase bands
 - Internal shocks and a source-labelled nozzle-separation screening envelope
 

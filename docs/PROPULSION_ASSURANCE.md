@@ -1,246 +1,170 @@
-# Motor ve besleme sistemi: doğrulama ve olgunluk dosyası
+# Motor and feed system: verification and maturity
 
-Bu dosya NASA danışmanlığı, NASA onayı veya sertifikasyon belgesi değildir.
-Kullanıcının tanımladığı test nesnesi motor ve besleme donanımını birlikte kapsıyor.
-Kullanıcı henüz tasarım seçmediğini bildirdi. Bu nedenle donanımın TRL seviyesi
-**değerlendirilmedi**; TRL 5 başarılmış değildir. Yazılım testlerinin sonucu bu
-durumu değiştirmez. Ders hazırlığı çıktıları yalnızca ön tasarım taraması içindir.
+This file is not a NASA advisory, a NASA approval or a certificate. The test object covers motor and feed
+hardware together, and no design has been chosen yet. The TRL of the hardware is therefore **not assessed**,
+and TRL 5 is not reached. Software tests do not change that. The course outputs serve preliminary screening
+only.
 
-## Kabul temeli ve açık kapılar
+## Basis of acceptance and open gates
 
-NASA ESTO'nun donanım TRL 5 tanımında gerçekçi destek donanımıyla ilgili ortamı
-temsil eden koşullarda çalışan bir brassboard ve kritik performansın gösterimi
-istenir. Çıkış ölçütü analitik öngörülerle belgelenmiş uyumu ve sonraki aşamalar
-için ölçekleme gereklerini içerir. Bu, bir Python test paketine verilen sertifika
-olarak yorumlanamaz. [NASA-TRL]
+NASA ESTO's definition of hardware TRL 5 asks for a brassboard that runs with realistic supporting hardware in
+conditions that represent the relevant environment, and for a demonstration of critical performance. The exit
+criterion includes documented agreement with analytical predictions and scaling requirements for the next phases.
+A Python test suite cannot receive such a certificate. [NASA-TRL]
 
-NASA-STD-7009B'nin burada kullanılan sürümü PDF kapağına göre 2024-03-05 tarihli
-B revizyonudur. Modelin kod doğrulaması, gerçek sistemle geçerlemesi, bunların
-geçerli olduğu alanlar ve belirsizlik kaydı birbirinden ayrılmalıdır. Kabul
-ölçütleri proje tarafından belirlenir; aşağıdaki çalışma NASA adına uygunluk
-kararı vermez. [NASA-7009B, 4.1.1.5, 4.2.3–4.2.7, 4.3.8]
+NASA-STD-7009B is used in revision B, dated 2024-03-05 on the PDF cover. Verification of the code, validation
+against the real system, the domains of both and the record of uncertainty have to be kept apart. The project sets
+its own acceptance criteria, and nothing below is a decision of compliance in the name of NASA.
+[NASA-7009B, 4.1.1.5, 4.2.3–4.2.7, 4.3.8]
 
-| Kapı | Şimdiki durum | Kapatmak için gereken kanıt |
+| Gate | State | Evidence needed to close it |
 |---|---|---|
-| Konfigürasyon | Açık | Seçilmiş motor/akışkanlar, P&ID, BOM, arayüzler, revizyon |
-| İlgili ortam | Açık | Görevden türetilen basınç/sıcaklık/vakum/darbe profilleri ve eşzamanlı yükler |
-| Kabul ölçütleri | Açık | Onaylı performans gereksinimleri, hata payları, belirsizlik ve karar kuralı |
-| Test nesnesi | Açık | Kimliği ve üretim kayıtları belli motor + besleme brassboard'u |
-| Metroloji | Açık | Kalibrasyon izleri, DAQ zaman eşlemesi, sensör/işleme belirsizlik bütçesi |
-| Fiziksel gösterim | Açık | Entegre nesnenin ilgili ortamda ölçümlü çalışması ve ham kayıtlar |
-| Model geçerlemesi | Açık | Kalibrasyonda kullanılmamış veriyle, sınırları belirtilmiş karşılaştırma |
-| Ölçekleme | Açık | Analiz-deney uyumu ve sonraki tasarıma aktarım gerekçesi |
-| Teknik inceleme | Açık | Bağımsız inceleme, uygunsuzlukların kapatılması, olgunluk değerlendirmesi |
+| Configuration | open | chosen motor and fluids, P&ID, bill of materials, interfaces, revision |
+| Relevant environment | open | pressure, temperature, vacuum and pulse profiles from the mission, with simultaneous loads |
+| Acceptance criteria | open | approved performance requirements, margins, uncertainty and decision rule |
+| Test article | open | motor and feed brassboard with known identity and build records |
+| Metrology | open | calibration traces, time alignment of the data acquisition, uncertainty budget of sensors and processing |
+| Physical demonstration | open | measured run of the integrated article in the relevant environment, with raw records |
+| Model validation | open | comparison with data not used for calibration, within stated limits |
+| Scaling | open | agreement of analysis and test, and the argument for transfer to the next design |
+| Technical review | open | independent review, closed nonconformities, assessment of maturity |
 
-Bu tablo bizim proje kapı listemizdir; resmî NASA gereksinim matrisi veya eksiksiz
-standart uygunluk incelemesi değildir. Sayısal test basınçları, ateşleme reçetesi
-ve evrensel başarı yüzdesi tasarım seçilmeden uydurulmamıştır.
+The table is the project's own list and neither an official requirements matrix nor a full compliance review. Test
+pressures, a firing recipe and a universal pass rate are not invented before a design exists.
 
-## Bulunan ve giderilen gerçek kusurlar
+## Defects found and repaired
 
-Serbest uzay hesabındaki pozitif Δv'nin sıfıra dönüşmesi, yanıltıcı sıfır
-hata farkı ve tablolu integral/moment taşması
-[sayısal çekirdek incelemesinde](FREE_SPACE_TABULATED_NUMERICS_REVIEW.md)
-ele alınır. Yönlü sayısal aralıklar ölçüm belirsizliği veya fiziksel geçerleme
-değildir. Kısa segmentlerin göreli sahipliği, kaydırılmış koordinatı ve kanonik epoch
-olayları [zaman incelemesinde](TABULATED_TIME_CONTRACT_REVIEW.md) ele alınır.
-Ham belge sözleşmeleri, native tüketim/rezerv aritmetiği ve bütün fiziksel
-geçerleme bununla kapanmış sayılmaz.
+Each review page states the defect, the repair and the independent check. None of them closes physical validation.
 
-Yanma kayıtlarının scalar/enum/bayrak doğrulaması, değişebilir alt listeleri,
-JSON ham türleri ve doğrulanmamış sonuç yazımı
-[kayıt sözleşmesi incelemesinde](BURN_RECORD_CONTRACT_REVIEW.md) ele alınır.
-Aynı inceleme, fonksiyon envanterinin iç kontrol akışlarını ve lambda'ları
-atlayan taramasını da onarır. Tam fiziksel geçerleme sonucu çıkarılmaz.
+- **Free-space numerics:** a positive Δv that turned into zero, a misleading zero error and an overflow of tabulated
+  integrals and moments: [numerical core](FREE_SPACE_TABULATED_NUMERICS_REVIEW.md). Directed numerical intervals are
+  neither measurement uncertainty nor validation.
+- **Time:** ownership of short segments, shifted coordinates and canonical epoch events:
+  [tabulated clocks](TABULATED_TIME_CONTRACT_REVIEW.md).
+- **Burn records:** scalar, enumeration and flag checks, mutable nested lists, raw JSON types, unverified results, and a
+  function inventory that skipped inner control flow and lambdas: [record contract](BURN_RECORD_CONTRACT_REVIEW.md).
+- **Direct tank helpers:** missing mapping, invalid time, flow summation and reserve decision:
+  [direct inventory helpers](DIRECT_INVENTORY_HELPERS_REVIEW.md). L0 and L1 use only the coverage check of this module.
+- **Native Lunaris impulse:** range defect in the norm and the mass update: [patch and evidence](NATIVE_LUNARIS_IMPULSE_REVIEW.md).
+  The candidate source and the installed program have separate states. Without a file digest, independent references and a
+  full run the installed one does not count as repaired.
+- **Adapter directions:** zero or undefined vectors from very large or small directions, and drift of coordinates and digest
+  after reopening an ensemble: [adapter directions](ADAPTER_DIRECTION_NUMERICS_REVIEW.md). The native checks cover the
+  constant burn and the impulse only.
+- **L1 profile:** success reported with zero output for a positive target, command inversion, moments and cutoff:
+  [profile burns](PROFILE_BURN_NUMERICS_REVIEW.md).
+- **L0 constant burn:** inversion for small Δv, a target tolerance beyond the cutoff and consumption lost in rounded tank
+  states: [constant burns](CONSTANT_BURN_NUMERICS_REVIEW.md).
+- **Tank closure:** cancellation of the residual and false closure when a rounded residual met the tolerance. The shared
+  ledger of three models, the exact residual ratio in JSON and the checks: [inventory closure](INVENTORY_CLOSURE_NUMERICS_REVIEW.md).
 
-Doğrudan tank envanteri yardımcılarındaki eksik eşleme, geçersiz zaman,
-akış toplama ve rezerv kararı kusurları
-[ayrı envanter yardımcıları incelemesinde](DIRECT_INVENTORY_HELPERS_REVIEW.md)
-ele alınır. L0/L1 bu modülün yalnız kapsam denetimini kullanır; süre/kütle
-yardımcılarıyla çözücü hesaplarının çağrı yolları ayrı belirtilir.
+The first eight regression tests failed on the earlier implementation; the test of neighbouring orbits reported ten failures
+with its sub-checks.
 
-Native Lunaris dürtü normu/kütle güncellemesindeki aralık kusuru için
-[ayrı yama ve kanıt incelemesi](NATIVE_LUNARIS_IMPULSE_REVIEW.md) tutulur.
-Aday kaynağın ve canlı uygulamanın durumları ayrıdır; dosya hash'i, bağımsız
-referanslar ve tam koşu olmadan canlı düzeltme tamamlanmış sayılmaz.
-
-Sidera sabit/ensemble ve Lunaris dürtü adaptörlerinde büyük/küçük yönlerden
-sıfır veya tanımsız vektör üreten aritmetik, ayrıca ensemble yeniden açılışında
-koordinat/hash kayması [adaptör yön incelemesinde](ADAPTER_DIRECTION_NUMERICS_REVIEW.md)
-ele alınır. Native kontroller sabit yanma/dürtü sınırıdır; ileri weighted
-provider yayılımı veya fiziksel yönlendirme geçerlemesi sayılmaz.
-
-L1 profil yolundaki pozitif hedefe sıfır çıktı verip başarı bildirme, komut
-terslemesi, moment ve kesme/envanter hataları
-[profil incelemesinde](PROFILE_BURN_NUMERICS_REVIEW.md) ele alınır. Bütün
-çıktılar için evrensel hata garantisi veya fiziksel geçerleme çıkarılmaz.
-
-L0 sabit yanma çözücüsünde küçük Δv terslemesi/ileri hesabı, kesme sınırını
-aşan hedef toleransı ve yuvarlanmış tank durumlarından kaybolan tüketim
-[sabit yanma incelemesinde](CONSTANT_BURN_NUMERICS_REVIEW.md) ele alınır.
-L1 profil çözümü bu incelemeyle doğrulanmış sayılmaz.
-
-Tank envanteri yardımcılarında artık iptali ve yuvarlanmış artığın toleransla
-karşılaştırılmasından doğan yanlış kapanışlar ayrıca giderildi. Üç modelin
-ortak sayısal defteri, JSON'da korunabilen tam artık oranı ve bağımsız
-kontroller [envanter kapanışı incelemesinde](INVENTORY_CLOSURE_NUMERICS_REVIEW.md)
-açıklanır. Bu sonuçlar donanımın kütle bütçesini ölçümle doğrulamaz.
-
-İlk sekiz regresyon testi eski uygulamada başarısız oldu. Komşu yörüngeler testi
-alt kontrolleriyle birlikte on başarısızlık bildirdi. Düzeltmelerin amacı:
-
-| Kusur | Etki | Düzeltme / saldırgan kontrol |
+| Defect | Effect | Repair and hostile check |
 |---|---|---|
-| Komşu yarıçaplarda iki büyük hızın çıkarılması | Sıfır/yanlış işaretli küçük manevra | Rasyonelleştirilmiş fark; 75 basamaklı Decimal oracle ve komşu float girdiler |
-| Yakıt tüketimini başlangıç kütlesinden çıkarma | Büyük kütle oranında son kuru kütle sıfırlanıyor | Son kütleyi üstel bağıntıyla ayrı hesaplama; pozitiflik ve kapanış denetimi |
-| Küçük oksitleyici miktarını toplamdan çıkarma | Pozitif bileşen sıfır oluyor | İki bileşenin doğrudan oranla hesaplanması |
-| Küçük gaz artığını toplamdan çıkarma | Depoda kalan gaz kayboluyor | Uç basınçlardan doğrudan artık hesabı |
-| Dondurulmuş sonuç içinde değişebilir listeler | Hesap sonrası sonuç değiştirilebiliyor | İç içe kayıtları tuple'a dönüştürme |
-| Varsayımı published olarak yeniden etiketleme | Kaynak niteliği yanlış sunulabiliyor | Varsayım soyunu ve salt kayıt-yöntemi atıflarını published için reddetme |
-| Yinelenen JSON alanı | Son alan önceki kanıtı sessizce eziyor | Her derinlikte yinelenen alanları reddetme |
-| Devasa donanım adedi | Sonraki hesapta denetimsiz taşma | Hesaba girmeden sonlu temsil denetimi |
-| Tek darbe hesabının gereksiz yere periyot hesabına bağlanması | Periyot taşınca sonlu darbe hesabı da reddediliyor | Tek darbe bağıntısını doğrudan hesaplama; yapay uç ölçekli Decimal oracle |
+| Difference of two large speeds at neighbouring radii | small manoeuvre zero or with the wrong sign | rationalised difference; 75-digit decimal reference and neighbouring floats |
+| Propellant subtracted from the initial mass | dry mass zero at a large mass ratio | final mass from the exponential relation; checks of sign and closure |
+| Small oxidiser mass subtracted from the total | positive component becomes zero | both components from the ratio |
+| Small gas residual subtracted from the total | gas left in the tank disappears | residual from the end pressures |
+| Mutable lists in a frozen result | result changes after the calculation | nested records become tuples |
+| Assumption relabelled as published | quality of a source is misstated | assumption ancestry and record-only citations are refused for `published` |
+| Repeated JSON field | the last field overwrites earlier evidence | repeated fields are refused at every depth |
+| Huge number of units | overflow in a later calculation | finite representation is checked first |
+| Single pulse tied to the period | finite pulse refused when the period overflows | direct relation for one pulse; decimal reference at an artificial extreme scale |
 
-Son satırdaki dokuzuncu kusur daha sonraki denetimde ayrıca yeniden üretildi.
-Bu uç sayısal durum gerçek bir görev önerisi değildir.
+The ninth defect was reproduced in a later review. This extreme state is not a proposal for a mission.
 
-Sonraki kütle incelemesi ayrıca uygulanabilirlik sınırında %50 yakıt hatası,
-son çıktılar sonlu iken ara kütle oranı taşması ve pozitif yanmanın sıfır
-raporlanması kusurlarını yeniden üretti. Hassasiyet kontrollü hesap, ileri
-yayılım oracle'ı ve artık/koşulluluk kanıtları
-[kütle kapanış incelemesinde](MASS_CLOSURE_REVIEW.md) açıklanır.
+Later reviews reproduced and repaired further defects:
 
-Faz enerjisinde ayrıca yakın sürelerin çıkarımından doğan bekleme enerjisi
-hatası ve ayrı çarpımların alt taşmasından kaybolan toplam enerji yeniden
-üretildi. [Enerji defteri incelemesi](POWER_LEDGER_REVIEW.md) düzeltmeyi ve
-bağımsız kontrolleri açıklar.
+- a 50 % propellant error at the feasibility limit, an overflow of an intermediate mass ratio with finite results and a positive
+  burn reported as zero: [mass closure](MASS_CLOSURE_REVIEW.md);
+- standby energy from the difference of close durations and total energy lost to underflow: [phase energy](POWER_LEDGER_REVIEW.md);
+- overflow and underflow inside finite volumes and inventories, and a positive ullage reported as zero:
+  [storage](STORAGE_NUMERICS_REVIEW.md);
+- different scores for equal weighted sums and a positive scaling that became a zero allocation: [decisions](DECISION_NUMERICS_REVIEW.md).
+  The robustness of a ranking under physical uncertainty has not been assessed;
+- reported error bounds that could shrink the true interval: [intervals](INTERVAL_VALIDATION_REVIEW.md). A numerical pass is neither
+  validation nor approval of a calibration.
 
-Depolama incelemesi de sonlu hacim/envanteri bozan ara taşma ve alt taşmayı,
-pozitif ullage'ın sıfır raporlanmasını yeniden üretti. Başlangıç/son gaz
-envanterinden bağımsız hacim kökü ve son çıktı temsil sınırı
-[depolama incelemesinde](STORAGE_NUMERICS_REVIEW.md) açıklanır.
+The report writer checks aliases and hard links, prepares both outputs first and tries to restore the earlier files after an ordinary
+write error. An injected error in the second file confirms that the first survives. The pair is not atomic against a power failure
+across file systems, and concurrent writers are not supported. A content digest proves neither the author nor the correctness of a file.
 
-Karar zincirinde eşit ağırlıklı toplamların farklı puan alması ve pozitif
-görev ölçeklemesinin sıfır tahsise dönüşmesi ayrıca yeniden üretildi.
-[Karar hesabı incelemesi](DECISION_NUMERICS_REVIEW.md) düzeltmeyi açıklar;
-fiziksel belirsizlik altında sıralama dayanıklılığı henüz değerlendirilmedi.
+## Limits of the function and model review
 
-Deney karşılaştırmasının raporladığı hata uçlarının tam aralığı içeri
-daraltabildiği de yeniden üretildi. [Aralık incelemesi](INTERVAL_VALIDATION_REVIEW.md)
-dışa yuvarlamayı, bağımsız köşe oracle'ını ve sayısal karar korumasını açıklar.
-Sayısal karşılaştırma pass'i fiziksel geçerleme veya kalibrasyon onayı değildir.
+- [Multilinear maps](MULTILINEAR_NUMERICS_REVIEW.md): weights, gradients and bridge ledger of force, total flow and fluid channels.
+- [PCHIP and cubic maps](PCHIP_NUMERICS_REVIEW.md): values and derivatives of the shared kernel and two users.
+- [Throttle flow](THROTTLE_FLOW_NUMERICS_REVIEW.md): consumption, derivatives, specific impulse and mass closure on given curves.
+- [Direction geometry](DIRECTION_NUMERICS_REVIEW.md): scale, sign and estimator derivatives in three users.
 
-Ek olarak rapor yazımı dosya takma adlarını/sabit bağları denetler, iki çıktıyı
-önce hazırlar ve olağan yazma hatasında önceki dosyaları geri yüklemeyi dener.
-İkinci dosyanın değiştirilmesinde hata enjekte edilerek ilk dosyanın korunduğu
-kontrol edilir. Farklı dosya sistemleri arasında çift dosyalı bir işlem için
-güç kesintisine karşı atomiklik iddia edilmez; eşzamanlı CLI yazarları desteklenmez.
-Yalnızca içerik özeti kullanmak dosyanın yazarını veya doğruluğunu kanıtlamaz.
+Numerical consistency of a map does not validate its physical operating range, and none of these pages claims correctness of the whole
+kernel or of pointing hardware.
 
-## Fonksiyon ve model inceleme sınırları
+`output/assurance/audit.json` holds the SHA-256 digests of the Python sources below `src/rocket_propulsion`, the positions of all explicit
+functions, methods, classes, async functions and lambdas, and the review scope of each. Generated callables, scripts outside this tree and
+other languages are not in the list. A name in the list is not a review, and a citation is no evidence for a formula or for hardware
+compliance. `docs/assurance/nasa7009b_crosswalk.json` maps selected clauses to open and missing evidence. The fields to fill after a design
+has been chosen are left empty in `examples/hardware_validation_manifest.template.json`.
 
-[Çok doğrusal harita incelemesi](MULTILINEAR_NUMERICS_REVIEW.md), kuvvet/toplam
-debi ve bağımsız akışkan kanallarının ağırlık, gradyan ve köprü defterini kapsar.
-Sayısal harita tutarlılığı fiziksel çalışma alanı geçerlemesi değildir.
-
-[PCHIP ve kübik harita incelemesi](PCHIP_NUMERICS_REVIEW.md), ortak çekirdeği
-ve iki tüketicide değer/türev aritmetiğini kapsar. Çok doğrusal harita yolu
-ve fiziksel performans geçerlemesi bu sınırlı yazılım sonucundan çıkarılamaz.
-
-[Gaz kelebeği debi incelemesi](THROTTLE_FLOW_NUMERICS_REVIEW.md) tüketim,
-türevler, özgül itki ve kütle kapanışını verilen eğri örnekleri üzerinden
-ele alır. Eğri çekirdeğinin tamamı için doğruluk iddiası değildir.
-
-[Yön geometrisi incelemesi](DIRECTION_NUMERICS_REVIEW.md) üç tüketicide ölçek,
-işaret ve kestirim türevlerini kapsar; donanım yöneltme geçerlemesi sağlamaz.
-
-`output/assurance/audit.json` `src/rocket_propulsion` altındaki Python kaynak
-dosyalarının SHA-256 özetini, açık Python
-fonksiyon/metot/sınıf/async-function/lambda bildirimlerinin konumlarını ve her
-öğenin inceleme kapsamını içerir. Kontrol akışı ve imza içleri de taranır.
-Dinamik/üretilmiş callable'lar, bu ağaç dışındaki script'ler ve diğer diller bu AST listesinde yer almaz.
-Listede görünmek incelenmiş olmak anlamına gelmez; işaretli kapsam dışında
-yeniden denetim veya bütün kütüphane doğruluğu iddia edilmez.
-Atıf varlığı, formülün veya donanım uyumunun kanıtı değildir.
-Standarttaki seçilmiş maddelere karşı açık/eksik kanıt eşlemesi
-`docs/assurance/nasa7009b_crosswalk.json` içindedir. Tasarım seçildikten sonra
-tamamlanacak kayıt alanları `examples/hardware_validation_manifest.template.json`
-dosyasında boş bırakılmıştır; bu şablon deney kanıtı sayılmaz.
-
-| Fonksiyon / grup | Kabul edilen kullanım | Kalan fiziksel / teknik sınır |
+| Function or group | Accepted use | Remaining physical or technical limit |
 |---|---|---|
-| `hohmann_transfer` | İki cisim, eşdüzlemli dairesel uç yörüngeler, ani itki | Sonlu yanma/pertürbasyon geçerlemesi yok |
-| `circular_spiral_delta_v` | Küçük teğetsel ivmeli yaklaşık dairesel spiral bütçesi | Güç, gölge, uçuş süresi ve optimal kontrol çözümü yok |
-| `perigee_lowering_delta_v` | Tek retrograd ideal darbe | Atmosferik ömür veya bertaraf uygunluğu yok |
-| `burn_duration_screen` | Kullanıcının seçtiği süre/orbit oranı sınırına tarama | Bu oran bir yörünge hata sınırı veya evrensel kabul ölçütü değil |
-| `delta_v_budget`, `DeltaVItem` | Açık adet ve marjla kaynak tahsisi | Gerçek istasyon koruma tarihçesi üretilmiyor |
-| `size_mission`, `Maneuver` | Verilen sabit sistem Isp/F ve eksenel verimle sıralı kütle bütçesi | Isp çalışma noktası ölçülmeli; valf/ısı/besleme geçişleri çözülmüyor |
-| `bipropellant_split` | Sabit toplam boşaltım O/F oranı | Ayrı tank artıkları ve zamanla değişen karışım çözülmüyor |
-| `power_resources` | Ayrık çalışma/boşta/ısınma fazlarının enerji defteri | EPS, PPU, termal ve batarya geçerlemesi yok |
-| `liquid_tank_volume` | Verilen koşula ait yoğunluk ve açık ullage | Tank yapısı, PMD, çalkantı ve yoğunluk tablosu yok |
-| `ideal_cold_gas_storage` | Sabit T, ideal gaz ve mutlak basınçla envanter | Yüksek basınç gerçek gazı ve blowdown ısı geçişi doğrulanmadı |
-| `ideal_regulated_pressurant` | Aynı sabit sıcaklıkta ideal şişe/ullage envanteri | Başlangıç ullage gazı, regülatör geçişi/kayıpları ve çözünme yok |
-| `nominal_operating_point` | Üretici nominal F/Isp'sinden açıkça varsayımsal sabit çalışma hesabı | `require_validated=True` tüm mevcut kayıtları reddeder |
-| `check_requirements`, `weighted_trade` | Deterministik ön tasarım taraması ve tercihler | Belirsizlik içeren donanım uygunluğu veya mimari seçimi kanıtı değil |
-| `analyze_project`, JSON okuyucular | İzlenebilir varsayımlar ve yeniden üretilebilir senaryo | Tekrarlı manevra adetleri toplam bütçeye birleştirilir; darbe/başlatma ömrü denetlenmez |
-| `design_sensitivity` | Bağımsız açık senaryoları yeniden hesaplama | Olasılık dağılımı veya güven aralığı çıkarımı yok |
-| Kanıt/katalog/sunum yardımcıları | Birim, kayıt, girdi ve çıktı bütünlüğü | Kaynak sahibinin beyanını doğrulayan bir otorite değiller |
-| `compare_validation_sample`, `assess_validation` | Kaydedilmiş bağımsız deney ve öngörü aralıklarını karşılaştırma | Dosya kimliği denetlenir; deneyin gerçekliği ve onay kayıtları otomatik doğrulanmaz |
+| `hohmann_transfer` | two bodies, coplanar circular end orbits, impulsive thrust | no validation for finite burns or perturbations |
+| `circular_spiral_delta_v` | budget of a nearly circular spiral with small tangential acceleration | no power, shadow, flight time or optimal control |
+| `perigee_lowering_delta_v` | one ideal retrograde impulse | no atmospheric lifetime or disposal compliance |
+| `burn_duration_screen` | screening against a ratio of duration to orbit chosen by the user | the ratio is neither an orbit error nor a universal criterion |
+| `delta_v_budget`, `DeltaVItem` | allocation with explicit counts and margins | no history of real station keeping |
+| `size_mission`, `Maneuver` | sequential mass budget at constant system Isp, thrust and axial efficiency | Isp has to be measured at the operating point; valve, heat and feed transients are not solved |
+| `bipropellant_split` | constant ratio of total consumption | no residuals of separate tanks and no varying mixture |
+| `power_resources` | energy ledger of discrete operating, idle and heating phases | no validation of power system, power processing, thermal state or battery |
+| `liquid_tank_volume` | density at the given state and explicit ullage | no tank structure, propellant management, sloshing or density table |
+| `ideal_cold_gas_storage` | inventory at constant temperature with an ideal gas and absolute pressure | real gas at high pressure and heat transfer during blowdown are not validated |
+| `ideal_regulated_pressurant` | ideal bottle and ullage inventory at one constant temperature | no initial ullage gas, regulator transient, loss or solution |
+| `nominal_operating_point` | constant operation assumed from a manufacturer's nominal thrust and Isp | `require_validated=True` refuses all present records |
+| `check_requirements`, `weighted_trade` | deterministic screening and preferences | no evidence for hardware compliance or the choice of an architecture |
+| `analyze_project`, JSON readers | traceable assumptions and a repeatable scenario | repeated manoeuvres are summed; pulse and start life are not checked |
+| `design_sensitivity` | recalculation of independent explicit scenarios | no probability distribution or confidence interval |
+| evidence, catalogue and report helpers | integrity of units, records, inputs and outputs | no authority that confirms the statement of a source |
+| `compare_validation_sample`, `assess_validation` | comparison of recorded independent test and prediction intervals | the identity of the file is checked; the reality of a test and its approvals are not |
 
-Kütle oracle'ı 250 sabit tohumlu senaryoda 75 basamaklı Decimal aritmetiğiyle
-bağımsız geri yayılım ve kök araması yapar; üretimdeki kapalı formülü kopyalamaz.
-Uygulanamaz artık kapanışları da ret davranışıyla sınanır. Toleranslar **sayısal
-doğrulama toleransıdır**, fiziksel model doğruluğu veya deney toleransı değildir.
-SASS mutasyon aracı on altı seçilmiş anlamsal kusuru bellekte enjekte eder; yalnızca
-assertion başarısızlığını yakalanmış kusur sayar. İlişkisiz istisna başarı değildir.
-Bu çalışma bütün olası mutasyonları taramaz.
+The mass reference repeats 250 seeded scenarios with 75-digit decimals, backward propagation and a separate root search, and does not copy the
+closed formula. Infeasible residual closures are tested as refusals. Tolerances are **numerical** and say nothing about the accuracy of the
+physical model or a test. The SASS mutation tool injects sixteen chosen defects in memory and counts a defect as caught only by a failed
+assertion. It does not scan all possible mutations.
 
-## Katalog kayıtlarının yeniden değerlendirilmesi
+## Catalogue records
 
-| Kayıt | Denetim sonucu | Endüstriyel kullanım için açık konu |
+| Record | Result of the check | Open for industrial use |
 |---|---|---|
-| Moog 058E151 | Sütun/model, N2, F/Isp, mutlak giriş basıncı, bileşen kütlesi ve ayrı açma/tutma gücü kontrol edildi | Ortak çalışma koşulları, ölçüm belirsizliği ve entegre besleme kanıtı yok |
-| Ariane 1 N | Kaynakta 1 N, 220 s, 0.44 g/s ayrı nominal değerler olarak bulunuyor | F/(g0 Isp) ile yayımlanan debi arasında yaklaşık %5.34 fark; belirsizlik yok, uzlaştırılmadı |
-| Ariane S10-13 | Tek valf kütlesi çift valfle birleştirilmedi; O/F aralık olarak tutuldu | Küçük debi tutarsızlığı da otomatik belirsizlik kabul edilmedi |
-| ECAPS 1 N HPGP | NASA tablosundaki ayrı aralıklar çalışma noktasına dönüştürülmedi | Birlikte ölçülmüş F/Isp/güç ve revizyonu belli üretici verisi gerekli |
-| Busek BIT-3 | `/bit3` ve aile sayfasındaki çelişki korundu | Maksimumlar birlikte erişilebilir nominal nokta değil; revizyon/çalışma haritası açıklaması gerekli |
+| Moog 058E151 | column and model, N2, thrust and Isp, absolute inlet pressure, component mass, separate opening and holding power checked | common operating conditions, measurement uncertainty and integrated feed evidence |
+| Ariane 1 N | the source lists 1 N, 220 s and 0.44 g/s as separate nominal values | F/(g0 Isp) differs from the published flow by about 5.34 %; no uncertainty; not reconciled |
+| Ariane S10-13 | mass of the single valve not mixed with the double valve; O/F kept as a range | the small flow inconsistency is not taken as an uncertainty |
+| ECAPS 1 N HPGP | separate ranges of the NASA table are not turned into an operating point | thrust, Isp and power measured together, with the manufacturer's revision |
+| Busek BIT-3 | contradiction between `/bit3` and the family page is kept | the maxima are not one nominal point; revision and operating map needed |
 
-JSON ve HTML çıktıları açıkça `hardware_readiness=not_assessed`,
-`experimental_validation=not_performed`, `qualification_evidence=false` taşır.
-Kaynak alıntısı veya varsayım etiketinin bir saldırgan tarafından tamamen
-yeniden yazılmasını bu veri modeli tek başına engelleyemez; dış veri onayı ve
-kontrollü kaynak deposu gerekir. `published` durumu otomatik doğrulanmış demek değildir.
+JSON and HTML outputs state `hardware_readiness=not_assessed`, `experimental_validation=not_performed` and
+`qualification_evidence=false`. This data model alone cannot stop somebody from rewriting a citation or an assumption label. That needs external
+approval and a controlled source store. `published` does not mean verified.
 
-## Bağımsız veri araştırması
+## Search for independent data
 
-İndirilen dört PDF'nin orijinal byte özetleri
-`output/assurance/sources/manifest.json` içinde tutulur. Büyük kaynak PDF'leri
-paketin çalışma zamanı bağımlılığı değildir. Deney özeti ve kabul edilmeme
-gerekçeleri `docs/assurance/research_sources.json` içindedir.
+`output/assurance/sources/manifest.json` keeps the digests of the four PDF files, which are not needed at run time. Summaries and reasons for
+rejection are in `docs/assurance/research_sources.json`.
 
-- **SAMSON 2019:** s.10–11, Şekil 12, azotla atmosferik ölçümlerin ortalamaları
-  60 psig için 22.08 mN, 30 psig için 9.06 mN. Vakumdaki kripton için yaklaşık
-  20 mN değeri aynı koşulda doğrudan ölçüm değil, düzeltme hesabıdır. Ham zaman
-  serisi ve sayısal toplam ölçüm belirsizliği bu incelemede bulunmadı. Metindeki
-  “43.5 psig (2 bar)” eşlemesi de açıklama gerektiriyor. Bunlar bizim motorun
-  bağımsız geçerleme verisi olarak kabul edilmedi. [SAMSON-2019]
-- **GFSSP v6:** NASA/TP-2016-218218, 884 PDF sayfası. Örnek 29, basılı s.293–301,
-  MHTB hidrojen tankı basınçlanmasını deneyle karşılaştırıyor. Isı yalıtımı
-  bozunma katsayısının aynı testle ayarlanması bağımsız holdout kanıtı yerine
-  geçmez. GFSSP'nin çalıştırıldığı veya bizim düşük mertebeli modele karşı
-  doğrulama tamamlandığı iddia edilmiyor. [NASA-GFSSP6]
-- **NASA/JSC 20170000809:** indirilen dosya yalnızca tek sayfalık özet.
-  Deneylerin yapıldığını bildiriyor; kullanılabilir ham ölçüm serisi sağlamıyor.
-  Arama aracının otomatik PDF başlığı yanıltıcıydı; yerel kapağa göre kimlik
-  kontrol edildi. Karşılaştırma için kabul edilmedi.
-- **DLR DX2025/LUMEN:** Bölüm 4.3'te sağlanan veri, deneylerle sınanmış bir
-  simülatörün çıktısı olarak açıklanıyor. Gerçek sistem adıyla verilen ayrı
-  simülatör trajektorileri hot-fire ham ölçümü değildir. Algoritma karşılaştırma
-  adayıdır; bizim motorun deney kanıtı değildir.
+- **SAMSON 2019:** p. 10–11, Fig. 12: means of measurements with nitrogen at atmospheric pressure, 22.08 mN at 60 psig and 9.06 mN at 30 psig. The
+  value of about 20 mN for krypton in vacuum is a correction and no direct measurement at the same condition. No raw time series and no total
+  uncertainty were found, and the equation "43.5 psig (2 bar)" needs an explanation. Not accepted as independent validation data. [SAMSON-2019]
+- **GFSSP v6:** NASA/TP-2016-218218, 884 PDF pages. Example 29, printed p. 293–301, compares the pressurisation of the MHTB hydrogen tank with a
+  test. The insulation coefficient was adjusted on the same test, so this is no independent holdout. GFSSP was not run here, and our lumped model
+  was not verified against it. [NASA-GFSSP6]
+- **NASA/JSC 20170000809:** a one-page abstract. It reports that tests took place and gives no usable series. The title shown by the search tool was
+  misleading; the identity was taken from the cover. Not accepted.
+- **DLR DX2025/LUMEN:** section 4.3 describes the data as output of a simulator that was checked against tests. Trajectories of a second simulator
+  under the name of the real system are not raw hot-fire data. A candidate for comparing algorithms and no test evidence for a motor.
 
-## Yeniden üretme ve kayıtlar
+## Repeating the checks
 
-PowerShell, bu worktree kökünde:
+PowerShell, in the root of the repository:
 
 ```powershell
 $env:PYTHONPATH = (Join-Path (Get-Location) 'src') + ';' + (Get-Location)
@@ -252,88 +176,50 @@ python -m ruff check src tests examples scripts --no-cache
 python -m rocket_propulsion.studies.sass examples/sass_mission.json --output output/sass/study.json --report output/sass/study.html
 ```
 
-Geniş regresyon koşusunun ayrıntısı JUnit XML'de tutulur. Tam paket geçti iddiası
-için atlanan/çalıştırılmayan kontrollerin de kapanması gerekir. Önceden uzun süre
-tamamlanmayan iki gerçek Lunaris testi ve iki rastgele pulse planlayıcı testi
-ayrı izlenir; dışarıda bırakıldıklarında yeşil sayılmazlar. Windows sandbox'ında
-sabit bağ oluşturma izni yoksa gerçek hardlink deneyi atlanır; `samefile` ret
-dalı ayrı hata enjeksiyonuyla kontrol edilir. Rapor HTML'sinin yapısal/kaçış
-kontrolleri vardır; bu turda tarayıcıda görsel doğrulama iddia edilmiyor.
+The JUnit files hold the details of the full regression run. A statement that everything passed also needs the skipped checks. Two real Lunaris tests
+and two random tests of the pulse planner ran for a long time and are tracked separately; left out, they do not count as passed. Without the right to
+create hard links on Windows the real hard-link test is skipped, and the refusal through `samefile` is tested by an injected error. The HTML report has
+structural and escaping checks and was not inspected in a browser in this review.
 
-Son regresyon aracı her modülü ayrı süreçte, en çok 120 saniye çalıştırır;
-`--include-deferred` önceki dört uzun kontrolü de kapsar. Num­ba önbelleği açıkça
-çalışma alanındaki `output/assurance/regression/numba-cache` dizinine yönlendirilir.
-Yerel HTTP/sabit bağ işlemleri sandbox tarafından engellenirse aynı kontroller
-izinli yerel koşuda yürütülür; izin hatası model hatası veya başarılı test sayılmaz.
-İlk 60 saniyelik sınırda pulse modülünün dokuz testi 58.04 saniyede tamamlanmış,
-ancak süreç kapanışı süreyi aşmıştır; daha uzun sınırlı son koşu ayrı kayıttır.
-Güncel sonuç `output/assurance/regression/summary.json` içindedir. Kaynaklar
-koşu sırasında değişirse `complete_suite_passed` doğru olamaz.
+The regression tool runs every module in its own process for at most 120 s; `--include-deferred` adds the four long checks. The Numba cache lies in
+`output/assurance/regression/numba-cache`. If a sandbox blocks local HTTP or hard links, the same checks run locally with permission; a permission error
+is neither a model error nor a passed test. With an earlier limit of 60 s the nine tests of the pulse module finished in 58.04 s and the process ended
+too late. The current result is in `output/assurance/regression/summary.json`. If sources change during a run, `complete_suite_passed` cannot be true.
 
-Bir C-tabanlı yığın izi zamanlayıcısı çöküşü ve eksik JUnit'in eski yeşil
-özeti bırakması ayrıca yeniden üretildi. [Tanılama/kanıt incelemesi](DIAGNOSTIC_EVIDENCE_REVIEW.md)
-kontrol alt süreçlerini ve düzeltmeyi açıklar. İz toplama Python callback'ine
-taşındı; 120 saniyelik sert modül sınırı ve bütün testler korunur. Eksik
-kanıt güncel başarısız rapor ve sıfır olmayan komut çıkışı üretir.
+A crash of a C-based stack-trace timer, after which a missing JUnit file left an old green summary, was reproduced as well.
+[Diagnostic evidence](DIAGNOSTIC_EVIDENCE_REVIEW.md) explains the child processes and the repair: the trace moved into a Python callback, the hard limit
+of 120 s and all tests stay, and missing evidence gives a failed report and a nonzero exit code.
 
-Enerji düzeltmesinden sonraki ilk geniş koşuda 466 metot geçti, HTTP yetenek
-sorgusu iki saniyelik soket sınırını aştı. Başarısız çıktı
-`output/assurance/http_parallel_failure.txt` ve `verification_parallel_attempt.json`
-olarak korundu. Aynı Sidera yolu ve aynı süre sınırıyla tek başına HTTP modülünün
-altı testi geçti (`http_isolated.xml`). Nedeni yalnız bu iki gözlemle kesinleşmez.
-İzolasyona rağmen kusur daha sonra tekrarlandı (`http_isolated_failure.*`);
-bu önceki protokol kök sorunu çözmüş sayılmaz. Son düzeltme isteğe bağlı
-paket incelemesini HTTP yanıt yolundan çıkarır ve `checking` durumunu açık
-gösterir. Son koşu HTTP dahil bütün modülleri dört işçiyle çalıştırır.
-[HTTP incelemesi](HTTP_CAPABILITY_PROBE.md) API sürümünü, hata durumlarını ve
-testte işin tamamlanmasını gözleme penceresini açıklar. İstek başına iki
-saniyelik soket sınırı korunur. Genel yük altındaki HTTP gecikme dağılımı
-raporda `not_assessed` kalır.
+In the first full run after the energy repair 466 methods passed and the HTTP capability query exceeded its socket limit of two seconds. The failed output
+is kept in `output/assurance/http_parallel_failure.txt` and `verification_parallel_attempt.json`. The six tests of the module passed alone with the same
+path and limit (`http_isolated.xml`), and the defect came back later in isolation (`http_isolated_failure.*`), so the first protocol had not solved the
+cause. The last repair takes the inspection of optional packages out of the response path and shows the state `checking`.
+[The HTTP page](HTTP_CAPABILITY_PROBE.md) explains versions, error states and the observation window. The latency under general load stays `not_assessed`.
 
-İlk SASS incelemesinin tarihsel koşusunda 444 test metodu toplandı;
-temel yapılandırmada 443 geçti, bir isteğe bağlı yerel
-Sidera kontrolü atlandı. `D:\sidera\src` yalnızca testin PYTHONPATH'ine açıkça
-eklenerek yapılan ek koşuda beş Sidera testi de geçti; atlanan yöntem böylece
-ayrıca çalıştırıldı. Bu yerel yol üretim koduna eklenmedi. Dolayısıyla 444
-yöntemin tümü için ayrı koşularda başarılı kanıt toplandı. Güncel sonuçlar
-`output/assurance/verification_summary.json` içinde JUnit ve kaynak özetlerinden
-yeniden üretilir; tarihsel sayılar güncel koşunun yerine kullanılmaz.
-Sidera sonucu sabit yanma public adaptörüyle sınırlıdır;
-gelişmiş yerel provider tüketicisinin tamamlandığını kanıtlamaz.
-JUnit toplamı alt testleri de saydığından 444 yöntem sayısıyla karıştırılmamalıdır.
+The historical run of the first SASS review collected 444 test methods: 443 passed, and one optional Sidera check was skipped. A further run with
+`D:\sidera\src` on the test path passed all five Sidera tests. All 444 methods therefore have a passing run, in separate runs. That path is not in the
+production code. Current results are generated from JUnit files and source digests in `output/assurance/verification_summary.json`, and historical counts do
+not replace them. The Sidera result covers the public adapter for the constant burn only. JUnit totals count sub-tests and must not be mixed with the 444
+methods.
 
-SASS için statement kapsamı 889/956 (%92.99), branch kapsamı 227/288 (%78.82).
-Kapsanmayan yollar ve deneysel geçerleme eksikliği açık sınırlardır. Yeşil
-regresyon veya bu yüzdeler donanım TRL düzeyi belirlemez.
+Statement coverage of SASS is 889 of 956 (92.99 %) and branch coverage 227 of 288 (78.82 %). Neither a green run nor these percentages set a TRL.
 
-Sonraki motor/besleme modeli incelemesi, ek kusurlar ve korunum oracle'ları:
-[Besleme fiziği incelemesi](FEED_PHYSICS_REVIEW.md). Görev gereksinimleri de
-henüz tanımlanmamıştır; donanım ve ilgili ortam seçimine ilişkin kapılar açıktır.
+The later review of the motor and feed model with its conservation references is in [feed physics](FEED_PHYSICS_REVIEW.md). Mission requirements are not
+defined yet, and the gates for hardware and environment stay open.
 
-Bağlı modelin negatif olay denemelerinde tank türevini kırpıp yanlış sıfır
-kütle kapanışı raporlaması ayrıca yeniden üretildi ve düzeltildi:
-[olay uzantısı incelemesi](COUPLED_FEED_REVIEW.md). İşaretli matematiksel devam,
-fiziksel çözümün sıfır-akış olayında durması şartını kaldırmaz. Darbe
-planlayıcısının aynı kapsamlı rastgele deneyi önceki paralel koşuda 120 saniyeyi
-aştı. Profil, genişlik aramasında gereksiz çift eğri değerlendirmesini gösterdi;
-yalnız kütle değerlendirmesi, model başına en çok 512 skaler ters çözüm ve
-çağrı ömrüyle sınırlı darbe önbelleği kullanılarak
-iyileştirildi. Test girdileri, oracle'lar, toleranslar, 120 saniyelik modül
-sınırı ve dört paralel işçi değiştirilmedi. Güncel geniş koşu ayrıca kaydedilir;
-tekil profil süresi genel yük altında gecikme garantisi değildir.
+In the coupled model, negative event trials clipped the tank derivative and reported a false zero mass closure. That was reproduced and repaired:
+[event continuation](COUPLED_FEED_REVIEW.md). The signed mathematical continuation does not remove the condition that the physical solution stops at zero flow.
+The random test of the pulse planner exceeded 120 s in an earlier parallel run. A profile showed double evaluation of curves in the width search; the repair
+evaluates mass only, uses at most 512 scalar inversions per model and caches pulses for the lifetime of one call. Inputs, references, tolerances, the limit of
+120 s and four parallel workers did not change. The time of a single profile guarantees no latency under load.
 
-Aynı bağlı modelde ortak küçük debi ölçeklerinin karışım oranı türevini
-sıfırlaması ve ham bölme hatası üretmesi ayrıca düzeltildi. Yakın iptal ve
-temsil edilebilir çıktı kontrolleri [bağlı model incelemesinde](COUPLED_FEED_REVIEW.md)
-açıklanır. Genel yazılım durumu artık geçen pytest sonuçlarının yanında bütün
-tanımlı seçilmiş mutasyonların da yakalanmasını ister; durum ve kimlik
-tutarlılığı [kanıt raporu incelemesinde](DIAGNOSTIC_EVIDENCE_REVIEW.md) açıklanır.
-Bu daha sıkı genel sonuç, fiziksel geçerleme veya test yeterliliği kararı değildir.
+In the same model, small common flow scales set the derivative of the mixture ratio to zero and gave a raw division error. The repair and the checks for near
+cancellation and representable output are in the [coupled model](COUPLED_FEED_REVIEW.md). The general software state now also requires that all defined
+mutations are caught; [diagnostic evidence](DIAGNOSTIC_EVIDENCE_REVIEW.md) explains state and identity. This stricter result decides neither physical
+validation nor the adequacy of the tests.
 
-Köprüdeki kanal/tank debi defteri ayrıca [ayrıntılı olarak incelendi](BRIDGE_FLOW_NUMERICS_REVIEW.md).
-Temsil edilebilir küçük toplamlar ve karşıt terimler korunur; temsil
-edilemeyen ihraç edilen türev açık hata verir. Bu kapsam, bütün kuvvet/yön
-hesaplarının veya propagatörün tamamının incelendiği anlamına gelmez.
+The ledger of channel and tank flows in the bridge was [reviewed in detail](BRIDGE_FLOW_NUMERICS_REVIEW.md). Representable small sums and opposing terms
+survive, and an exported derivative that cannot be represented gives an error. This does not cover all force and direction calculations or the propagator.
 
 ## References
 
@@ -341,7 +227,6 @@ hesaplarının veya propagatörün tamamının incelendiği anlamına gelmez.
 - [NASA-STD-7009B, 2024-03-05](https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf)
 - [SAMSON-2019](https://www.mdpi.com/2226-4310/6/8/91)
 - [GFSSP v6, NASA/TP-2016-218218](https://ntrs.nasa.gov/citations/20160005401)
-- [NASA/JSC özet kaydı](https://ntrs.nasa.gov/citations/20170000809)
-- [DLR DX2025, Bölüm 4.3](https://elib.dlr.de/219953/1/DX2025benchmark.pdf)
-- Formül, katalog ve birim kaynakları: [kaynak dizini](REFERENCES.md),
-  [ilk model ve varsayım açıklamaları](SASS_PROJECT_PREPARATION.md).
+- [NASA/JSC abstract](https://ntrs.nasa.gov/citations/20170000809)
+- [DLR DX2025, section 4.3](https://elib.dlr.de/219953/1/DX2025benchmark.pdf)
+- Formulas, catalogue and units: [references](REFERENCES.md), [first models and assumptions](SASS_PROJECT_PREPARATION.md).

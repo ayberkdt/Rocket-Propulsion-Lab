@@ -3,12 +3,15 @@
     PYTHONPATH=src python -m scripts.firing_comparison
     PYTHONPATH=src python -m scripts.firing_comparison --summary
     PYTHONPATH=src python -m scripts.firing_comparison --computed
+    PYTHONPATH=src python -m scripts.firing_comparison --write
     PYTHONPATH=src python -m scripts.firing_comparison --calibrate
 
 The first form prints the table of firings in ``docs/ACOUSTIC_STABILITY.md``, the
 second the short one of ``README.md``, the third the comparison with published
-computations; the last repeats the three calibrations. The values and their
-sources are in ``tests/reference_data/injector_chamber_acoustics.json``.
+computations. ``--write`` stores the numbers in ``verification/firing_comparison.json``,
+from which ``scripts/evidence.py`` writes these tables. The last form repeats the three
+calibrations. The published values and their sources are in
+``tests/reference_data/injector_chamber_acoustics.json``.
 
 *Uniform* is a chamber full of hot gas. *Layered* is the workbench with its own
 defaults: cold fuel next to burned gas, a flame half as long as the chamber.
@@ -25,7 +28,7 @@ import json
 import math
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import cache
 from pathlib import Path
 
@@ -40,8 +43,9 @@ from rocket_propulsion.acoustics.nozzle_admittance import conical_convergent
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.injection.gas_post import GasPost, gas_post_stream
 
-DATA = json.loads((Path(__file__).resolve().parents[1] / "tests" / "reference_data"
-                   / "injector_chamber_acoustics.json").read_text("utf-8"))
+ROOT = Path(__file__).resolve().parents[1]
+DATA = json.loads((ROOT / "tests" / "reference_data" / "injector_chamber_acoustics.json").read_text("utf-8"))
+OUTPUT = ROOT / "verification" / "firing_comparison.json"
 MOLAR_GAS_CONSTANT = 8.314462618
 
 # Results of the calibrations below, kept so that the table needs no fit.
@@ -412,17 +416,26 @@ def summary(rows: Sequence[Comparison]) -> str:
     return "\n".join(lines)
 
 
+def stored() -> dict[str, list[dict[str, object]]]:
+    """All rows as they are kept in ``verification/firing_comparison.json``."""
+    return json.loads(json.dumps({"firings": [asdict(row) for row in comparisons()],
+                                  "computations": [asdict(row) for row in computed_references()]}))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--calibrate", action="store_true", help="repeat the calibrations and print their results")
     choice.add_argument("--summary", action="store_true", help="print the short table of the README")
     choice.add_argument("--computed", action="store_true", help="print the comparison with published computations")
+    choice.add_argument("--write", action="store_true", help=f"store the numbers in {OUTPUT.name}")
     arguments = parser.parse_args()
     # A redirected Windows console has a code page without subscripts.
     sys.stdout.reconfigure(encoding="utf-8")
     if arguments.summary:
         print(summary(comparisons()))
+    elif arguments.write:
+        OUTPUT.write_text(json.dumps(stored(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     elif arguments.computed:
         print(markdown(computed_references(), "Published result"))
     elif arguments.calibrate:

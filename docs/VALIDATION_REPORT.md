@@ -1,4 +1,4 @@
-# Software verification evidence — 0.10.0 preview
+# Software verification evidence
 
 This table describes software checks and their intended model scope. It is
 not a physical validation or qualification report. No selected motor/feed
@@ -22,7 +22,7 @@ observable and operating range.
 
 | Evidence | Supported conclusion | Where to review it |
 | --- | --- | --- |
-| Analytical limits, conservation and grid refinement | Numerical behavior for the equations and conditions exercised. | [Tolerance matrix](TOLERANCES.md) and the capability table below |
+| Analytical limits, conservation and grid refinement | Numerical behavior for the equations and conditions exercised. | [Tolerance matrix](TOLERANCES.md) and the table of checks below |
 | Independent reference solvers | Agreement in the selected cases under the shared physical assumptions and data. | [Release decision](#release-decision) |
 | Drawings and geometry export | Drawing references trace nominal dimensions to their source. Export checks cover the software representation. As-built dimensions require inspection evidence. | [KIT drawing and observations](KIT_WATER_RIG.md#geometry-and-observations) |
 | Published experimental observations | Comparison for the measured quantity, the test geometry and the reported conditions. Quantities reconstructed from sensors carry the assumptions of the measurement reduction. | [Heated-water experiment](THERMAL_EXPERIMENT_VALIDATION.md#matched-observations) and the hot-fire rows below |
@@ -38,9 +38,12 @@ The project is an engineering preview. A digital-twin claim requires
 evidence tied to the selected physical configuration, its measurement
 chain and observations reserved for independent validation. Those
 configuration-specific evidence requirements remain open.
-[Hardware evidence status](PROPULSION_ASSURANCE.md#kabul-temeli-ve-açık-kapılar)
+[Hardware evidence status](PROPULSION_ASSURANCE.md#basis-of-acceptance-and-open-gates)
 
-| Capability | Listed software evidence | Verification scope / open work |
+The state of each capability is in [CAPABILITIES.md](CAPABILITIES.md), and only there. The next table
+lists the checks behind it by subject.
+
+| Subject | Checks | What the checks cover |
 |---|---|---|
 | Shared bisection | exact-rational residual decisions, owned callback trace, finite extremes, independent nonlinear roots and curated faults; see [shared-root review](SHARED_ROOT_REVIEW.md) | sampled numerical protocol only; model-specific root enclosures, conditioning, thermochemical interval gaps and physical validation remain open; current run status must be read from the source-bound reports |
 | Element-potential residual/Jacobian reuse | independent 100-digit residual vectors and finite-difference matrices for three element orderings, targeted faults and retained slow-regression timeouts; see [Jacobian review](EQUILIBRIUM_JACOBIAN_REVIEW.md) | local numerical construction only; original tolerances and full-run deadlines retained; no global solver, catalogue or physical qualification |
@@ -87,19 +90,19 @@ configuration-specific evidence requirements remain open.
 | Native Sidera wrapper | end-to-end Sidera `propagate` of a bridge burn: final mass within 1e-10 kg, Δv within 1e-8 m/s of the bridge metric and rocket equation, start/boundary/stop and dry-mass events (`tests/test_sidera_native.py`, run with `RPLAB_SIDERA_SRC`) | mass-only 7-state; named tanks, operating conditions and analytic partials refused |
 | Canted constant Sidera hand-off | axial impulse maps to native force while rocket-equivalent Isp reproduces total tank drain | software checks cover constant cant efficiency |
 | Equivalent Sidera reduction | duration/impulse/propellant identities, variation and centroid evidence, explicit opt-in requirement | software checks cover declared approximation |
-| Browser UI | HTTP/HTML contract checks and JavaScript syntax checks; on 2026-10-25 all 48 forms solved in the in-app browser, the live DOM passed the ux-yasalari audit (0 errors) and the heat-transfer, regenerative-cooling, combustion and launch-vehicle views were checked by eye | older views not re-inspected by eye in this pass |
+| Browser UI | contract checks of pages and routes, JavaScript syntax; <!-- evidence:browser-check -->on 2026-12-24, Chrome 159.0.8154.112 solved 65 of the 66 forms with their default values and 0 failed; 1 needs a file from the user<!-- /evidence --> (`scripts/verify_web_forms.mjs`); navigation, keyboard use, error states and the design chain (`scripts/verify_web_ux.mjs`) | default values only; the look of the views was last inspected by eye on 2026-10-25, with 48 forms |
 | Real-fluid EOS | H2, O2, N2, CH4, He against 106 NIST WebBook single-phase rows and 36 saturation pairs within 11 ppm; thermodynamic identities (`tests/test_real_fluids.py`) | within the published T/p ranges; mixtures and melting lines not modelled |
 | Transport and equilibrium derivatives | NASA CEA 3.3.4 transport and derivative output for 17 species, 4 mixtures and 18 rocket states (`tests/test_transport_and_derivatives.py`) | species omitted when trans.inp has no fit (≤3.3e-4 of the mixture) |
 | Advanced compressible flow | NACA 1135 imperfect-gas tables/charts, NASA SP-3004 cone tables, Anderson examples (`tests/test_compressible_advanced.py`) | chart readings carry stated reading tolerances |
 | Subsonic aerodynamics | exact cylinder and Joukowski solutions, Anderson examples, NACA TR 824 data (`tests/test_aero_subsonic.py`); vortex-panel influence integrals corrected for concave contours (NACA 4412 cl₀ 0.5172 against an independent Hess–Smith code; `tests/test_oracle_aerodynamics.py`) | inviscid; lifting-line δ is 70–80 % of Anderson Fig. 5.20 (unresolved, recorded) |
 | Viscous flow and heating | Blasius, Anderson examples, NASA TN D-6945, TP-2914, USSA 1976 (`tests/test_aero_viscous_aerothermal.py`) | no Fay–Riddell, transition or radiation |
 | Launch-vehicle aerodynamics | NACA TR 1048/1307 data, Barrowman closed forms, SP-8035 (`tests/test_launch_vehicle_aero.py`) | Allen–Perkins 22–24 % above the TR 1048 measured point; vehicle databases are user data |
-| Python packaging | 3.11/3.12 CI matrix and wheel/sdist job configuration; `scripts/package_smoke_test.py` builds the wheel, installs it into an empty venv and runs a first calculation, workspace save/open, geometry export and the console-script web shell (passed 2026-10-25) | clean environment, not a clean machine |
+| Python packaging | CI matrix of three operating systems and Python 3.11 to 3.14, wheel and source distribution; `scripts/package_smoke_test.py` builds the wheel, installs it into an empty venv and runs a first calculation, workspace save/open, geometry export and the console-script web shell (passed 2026-10-25) | clean environment, not a clean machine |
 | Hot-fire calibration fields | node reproduction, interpolation, extrapolation refusal, tamper-checked persistence and surface composition (`tests/test_burn_calibration_field.py`) | uncertainty envelope per JCGM 100:2008 §5.2.2; between-node model-form error not estimated |
 | Heat conduction | Lienhard Table 5.2 (41 rows, 6e-6) and Table 5.3; Chapter 1, 2, 4 and 5 worked examples to printed digits; DLMF Bessel identities (5e-15); observed finite-volume orders 1.98–2.01 in space and 2.000 in time; energy audit below 1e-9 (`tests/test_heat_conduction.py`) | 1-D; no rocket-specific k(T) data bundled |
 | Convection | Lienhard Examples 6.5, 7.2–7.8, 8.1, 8.6, 9.2, 9.5–9.6 to printed digits; Taylor Fig. 2 exponent; Hatch–Papell example within 0.5 % (`tests/test_heat_convection.py`) | Hess–Kunz original not opened; no NASA tabulated coolant data digitised |
 | Radiation | NIST constants (< 1e-9); Planck quadrature (1e-9); band fractions (1e-10); Lienhard Examples 10.1–10.10 within 0.22 %; enclosure identities to 1e-12 (`tests/test_heat_radiation.py`) | WSGG fits are 1 atm; Example 10.11 is cross-model, not validation |
-| Regenerative cooling | component consistency (Bartz 1e-12), energy balance below 1e-9 of the load, resistance network 1e-9, trends, refinement 41/81/161, Taylor at the coolant-side wall within its ratio range (`tests/test_regen_chamber.py`); every segment's pressure drop recomputed from the reported states (Wadel eq. (14) friction, Euler momentum, GFSSP sudden-area-change loss at bifurcations) to 1e-6, Bernoulli and Borda-Carnot limits exact, constant `ChannelProfile` identical to `CoolingChannels`, helix and narrowed-throat trends, near-choking flag (`tests/test_regen_channel_geometry.py`) | quasi-1-D; constant channel count; no sudden-area-change losses; gas side only compared with a firing (next row) |
+| Regenerative cooling | component consistency (Bartz 1e-12), energy balance below 1e-9 of the load, resistance network 1e-9, trends, refinement 41/81/161, Taylor at the coolant-side wall within its ratio range (`tests/test_regen_chamber.py`); every segment's pressure drop recomputed from the reported states (Wadel eq. (14) friction, Euler momentum, GFSSP sudden-area-change loss at bifurcations) to 1e-6, Bernoulli and Borda-Carnot limits exact, constant `ChannelProfile` identical to `CoolingChannels`, helix and narrowed-throat trends, near-choking flag (`tests/test_regen_channel_geometry.py`) | quasi-one-dimensional; the number of channels may change at bifurcations, whose sudden-area-change loss is included; axial and two-dimensional wall conduction are options; only the gas side is compared with a firing (next row) |
 | Gas-side h against a hot firing | NASA TN D-6396 Table I, LOX/GH₂ at 2.09 MPa, 5 readings × 6 plugs: Bartz/measured 1.07–1.30 in the chamber (mean 1.17) and 1.13–1.61 at the throat (mean 1.37); recovery temperature within 3.3 % of the authors' (`tests/test_hotfire_validation.py`) | one chamber, one pressure, heat-sink transient data; agrees in direction with TN D-2832's fitted constants; regression band, not a correction |
 | Total heat load against a hot firing | NASA TN D-3532 firings 8-10: integrated Bartz 1.27-1.35 × (1100 K wall) and 0.93-0.99 × (1500 K wall) the coolant enthalpy rise; ideal gas state 1.5-1.6 × (`tests/test_hotfire_heat_load.py`) | wall temperature only graphical (Fig. 15); helical passages not representable, so totals only |
 | Flow-boiling burnout | NASA/TM-1998-206612 Table III: ethanol Eq. (1) 22 of 23 low-pressure tests within ±20 %, all 38 with the pressure factor σ 13 %; MMH Eq. (A-1) constants (`tests/test_burnout.py`) | electrically heated tubes; ethanol and MMH only |
@@ -119,14 +122,14 @@ configuration-specific evidence requirements remain open.
 | Thermal HTTP routes | strict JSON, conservation through the HTTP layer, refused inputs (`tests/test_api_thermal.py`) | listed software checks |
 | Independent-oracle suites | compressible relations against Rankine–Hugoniot residuals, quadrature and `solve_ivp`; conduction against SciPy Bessel, mpmath erfc, `brentq` and a BDF method of lines; EOS derivatives by Richardson differences; Gibbs minimum by KKT certificate and SLSQP; kinetics against Radau; view factors by Monte Carlo ray tracing (5σ); rocket performance by energy, entropy, continuity, c* and C_F identities; vortex panels against Kutta–Joukowski, d'Alembert and an independent Hess–Smith code (`tests/test_oracle_*.py`) | consistency with mathematics and conservation laws, not external validation; the slow kinetics detailed-balance tests run with `RPL_SLOW_TESTS=1` |
 | Global sensitivity | Spearman, PRCC, SRRC and rank R² against numpy least squares and `scipy.stats` (1e-9); invariance to monotone transforms and row order; Sobol first-order and total indices against the Ishigami and rocket-equation closed forms within 99 % bootstrap intervals; exact zero for a dummy input; mutants of the estimator and of the output centring are detected (`tests/test_global_sensitivity.py`) | independent uniform inputs; pseudo-random design; Sobol error falls as N^(-1/2) |
-| 2-D channel wall | lumped limit (k → ∞) to 1e-5; an independent `scipy.sparse` assembly on the same cells agrees to 1e-9 and the library's finer grid within 2e-3; refinement converges; energy conserved to 1e-11 over 40 random designs; slender conductive land within 2 % of the fin model; coupled `wall_model="2d"` march conserves energy and finds a hotter peak than the fin model (`tests/test_channel_wall_2d.py`, `tests/test_regen_channel_geometry.py`) | steady, constant k, no axial conduction or closeout path |
+| 2-D channel wall | lumped limit (k → ∞) to 1e-5; an independent `scipy.sparse` assembly on the same cells agrees to 1e-9 and the library's finer grid within 2e-3; refinement converges; energy conserved to 1e-11 over 40 random designs; slender conductive land within 2 % of the fin model; coupled `wall_model="2d"` march conserves energy and finds a hotter peak than the fin model (`tests/test_channel_wall_2d.py`, `tests/test_regen_channel_geometry.py`) | steady, constant k; axial conduction and the closeout are in the next row |
 | Conjugate axial wall conduction and closeout | axial fluxes recomputed from the reported states with an independent network to 2e-5 of the peak gas flux; zero sum to 1e-9 of the load; gas-side heat equal to the coolant's to 1e-8; every segment's enthalpy rise equals (gas + axial flux) x area; peak lowered and profile smoothed; closeout checked against the independent sparse assembly (1e-9) and the thin-closeout limit; mutants of the coolant heat and of the metal section detected (`tests/test_regen_conjugate.py`, `tests/test_channel_wall_2d.py`) | linearised implicit coupling iterated to 1e-6; no splitter loss at bifurcations |
 | Rocket-performance numerics | bounded Brent throat search against SciPy `fminbound`; warm-started isentropes equal cold solves to 1e-8; throat is a mass-flux maximum; 481 → 268 equilibrium solves per call with c* and vacuum Isp unchanged to 3e-9 (`tests/test_rocket_performance_numerics.py`) | as the solver it serves |
 | Hostile HTTP input | every field of every route (AST-discovered) receives NaN, ±inf, booleans, text, lists and objects, then 0, −0, −1, 1e−300, ±1e300 and 10⁹; only `RocketPropulsionError` may escape and answers must be strict JSON (`tests/test_api_adversarial_fuzz.py`) | single-field perturbations of default payloads; combinations of extremes are not enumerated |
 
 ## Release decision
 
-Version `0.10.0` labels an engineering preview. The Phase 2 solver
+The current version is an engineering preview. The Phase 2 solver
 comparison gate is closed: nine reference points across LOX/LH2, LOX/RP-1 and
 LOX/CH4 were produced by NASA CEA 3.3.4 (NASA's own implementation, not the
 local solver) and recorded with the CEA version and database hash in
@@ -183,8 +186,23 @@ acceptance cases. Both runs require at least one evaluated acceptance case
 and fail on any calculation error or acceptance failure.
 CI publishes offline reports for each Python version and a strict CEA report.
 
-The strict run on Windows with CEA 3.3.4 evaluated **538 reference rows and
-1,533 numeric comparisons**. It recorded 342 accepted rows and 196 observations.
+The stored run (<!-- evidence:catalogue-run -->2026-12-24, Linux, Python 3.12.3<!-- /evidence -->, with NASA CEA 3.3.4) evaluated
+<!-- evidence:catalogue-rows -->542<!-- /evidence --> rows with
+<!-- evidence:catalogue-comparisons -->1,553<!-- /evidence --> comparisons:
+<!-- evidence:catalogue-accepted -->342<!-- /evidence --> rows with an acceptance limit, of which
+<!-- evidence:catalogue-live -->12<!-- /evidence --> need the CEA program and
+<!-- evidence:catalogue-failed -->0<!-- /evidence --> failed, and
+<!-- evidence:catalogue-observed -->200<!-- /evidence --> observations.
+
+<!-- evidence:catalogue-history -->
+| Date | System | Rows | Comparisons | Accepted | Observations | Failed | File |
+|---|---|---|---|---|---|---|---|
+| 2026-12-24 | Linux, Python 3.12, CEA 3.3.4 | 542 | 1,553 | 342 | 200 | 0 | [evidence.json](../verification/evidence.json) |
+| 2026-11-28 | Windows, Python 3.12, CEA 3.3.4 | 538 | 1,533 | 342 | 196 | 0 | [evidence-2026-11-28.json](../verification/history/evidence-2026-11-28.json) |
+<!-- /evidence -->
+
+A test repeats the catalogue without the CEA program and compares every number with the stored one by
+[class of equality](NUMERICAL_POLICY.md).
 
 | Evidence | Accepted | Observed | Declared scope and result |
 |---|---:|---:|---|

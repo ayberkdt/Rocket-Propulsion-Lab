@@ -31,6 +31,19 @@ error. A complete search now takes over where the secant method fails.
 **Error labels.** `growth_rate_error_s` contains the scatter of a flame table and nothing else; the
 answer and the workbench say so.
 
+**The same numbers on every machine.** Sums of floating-point numbers use `math.fsum`. The builtin
+`sum` adds in another way from Python 3.12 on and changed last digits, and with them the digest of a
+hot-fire calibration. All 93 routes now give the same bits on Python 3.11 to 3.14, except one zero
+that carries a minus sign on 3.14. Python 3.13 and 3.14 are supported. The pipeline tests Linux, Windows and
+macOS every night and compares the answers of all routes. [NUMERICAL_POLICY.md](NUMERICAL_POLICY.md)
+defines four classes of equality, and `core.equality` contains them as code.
+
+**Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
+guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every
+capability stands in [CAPABILITIES.md](CAPABILITIES.md) in place of three tables that disagreed in places. The
+reference catalogue was run again (542 rows; the run of 2026-11-28 is kept), and all forms of the workbench were
+solved in a browser by `scripts/verify_web_forms.mjs`. The assurance page and the development plan are in English.
+
 ## 0.10.0 — engineering preview
 
 **Transverse modes were too fast and looked too stable.** The chamber acoustics filled the

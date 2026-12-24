@@ -1,0 +1,724 @@
+{
+ "about": "State of every capability. The page docs/CAPABILITIES.md, the counts in README.md and the list of gaps in docs/GAP_ANALYSIS.md are written from this file by scripts/evidence.py.",
+ "classes": {
+  "1": "implemented and independently verified",
+  "2": "implemented and experimentally validated within a declared domain",
+  "3": "implemented with only internal consistency checks",
+  "4": "partially implemented",
+  "5": "theoretically documented but not implemented",
+  "6": "missing",
+  "7": "outside the intended scope"
+ },
+ "capabilities": [
+  {
+   "id": "C-01",
+   "group": "Compressible flow and nozzles",
+   "name": "Perfect-gas relations, shocks, Fanno and Rayleigh lines",
+   "class": 1,
+   "evidence": "NACA 1135 Tables I and II (66 rows at the printed precision); Rankine-Hugoniot residuals and separate quadrature",
+   "measured": "not needed",
+   "limit": "one-dimensional, constant gamma",
+   "guide": "COMPRESSIBLE_ADVANCED.md"
+  },
+  {
+   "id": "C-02",
+   "group": "Compressible flow and nozzles",
+   "name": "Thermally perfect nozzle flow",
+   "class": 1,
+   "evidence": "NASA TP-3447 Table 15 (18 rows, at most 0.074 % off); NACA 1135 imperfect-gas tables",
+   "measured": "not compared",
+   "limit": "no dissociation",
+   "guide": "COMPRESSIBLE_ADVANCED.md"
+  },
+  {
+   "id": "C-03",
+   "group": "Compressible flow and nozzles",
+   "name": "Cones, shock-expansion and linearised supersonic flow",
+   "class": 1,
+   "evidence": "NASA SP-3004 cone tables",
+   "measured": "not compared",
+   "limit": "attached shocks, zero incidence",
+   "guide": "COMPRESSIBLE_ADVANCED.md"
+  },
+  {
+   "id": "C-04",
+   "group": "Compressible flow and nozzles",
+   "name": "Off-design nozzle with an internal shock, chemistry-calibrated nozzle",
+   "class": 3,
+   "evidence": "Regime order, mass conservation to 1e-8, own equilibrium mass flow reproduced to 1e-9",
+   "measured": "not compared",
+   "limit": "vacuum impulse residual of 0.4-1.3 % away from the design ratio",
+   "guide": "VALIDATION_REPORT.md"
+  },
+  {
+   "id": "C-05",
+   "group": "Compressible flow and nozzles",
+   "name": "Flow-separation criteria",
+   "class": 3,
+   "evidence": "Schmucker's equation solved again with SciPy to 1e-10",
+   "measured": "not compared",
+   "limit": "empirical criterion applied to the 1-D wall pressure",
+   "guide": "VALIDATION_REPORT.md"
+  },
+  {
+   "id": "C-06",
+   "group": "Compressible flow and nozzles",
+   "name": "Thrust efficiency of a nozzle contour from its axisymmetric flow",
+   "class": 1,
+   "evidence": "Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; efficiency within 5e-4 of a grid four times finer on 200 random contours",
+   "measured": "not compared",
+   "limit": "no boundary layer, uniform start at the throat",
+   "guide": "NOZZLE_CONTOUR_FLOW.md"
+  },
+  {
+   "id": "C-07",
+   "group": "Compressible flow and nozzles",
+   "name": "Local exit-plane values of the contour flow",
+   "class": 3,
+   "evidence": "Values at fixed radii against a grid four times finer on 200 random contours: the stated error holds in 95 % of 600 cases, for the mean Mach number in all",
+   "measured": "not compared",
+   "limit": "next to an internal shock the local error reaches 9 %",
+   "guide": "NOZZLE_CONTOUR_FLOW.md"
+  },
+  {
+   "id": "C-08",
+   "group": "Compressible flow and nozzles",
+   "name": "Local characteristic processes (interior, axis, wall)",
+   "class": 1,
+   "evidence": "Radial and spherical flows written separately",
+   "measured": "not compared",
+   "limit": "local processes only",
+   "guide": "MOC_FIELD_REVIEW.md"
+  },
+  {
+   "id": "C-09",
+   "group": "Compressible flow and nozzles",
+   "name": "Full characteristic nozzle contour",
+   "class": 4,
+   "evidence": "Planar solution mapped to a round nozzle; the round flow through it has an internal shock",
+   "measured": "not compared",
+   "limit": "a study of the planar method",
+   "guide": "GEOMETRY_REVIEW.md"
+  },
+  {
+   "id": "C-10",
+   "group": "Compressible flow and nozzles",
+   "name": "Contour generation and CAD export",
+   "class": 1,
+   "evidence": "Directed-edge, normal and analytic-volume checks, exact coordinate round trips",
+   "measured": "not applicable",
+   "limit": "fluid domain only",
+   "guide": "GEOMETRY_REVIEW.md"
+  },
+  {
+   "id": "C-11",
+   "group": "Thermochemistry and fluid properties",
+   "name": "NASA-9 species and frozen mixtures",
+   "class": 1,
+   "evidence": "64 rows evaluated with 60 digits; 109 NIST-JANAF rows accepted; thermodynamic identities hold to 4e-11, joints between intervals jump by at most 4.5e-7",
+   "measured": "evaluated tables, not raw measurements",
+   "limit": "methane heat capacity 38 % from JANAF at 6000 K",
+   "guide": "NASA9_CATALOGUE_REVIEW.md"
+  },
+  {
+   "id": "C-12",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Gas-phase chemical equilibrium",
+   "class": 1,
+   "evidence": "NASA CEA 3.3.4 within 2e-5; Cantera with the same data within 1e-4 K",
+   "measured": "not compared; same data on both sides",
+   "limit": "the choice of thermodynamic data moves the flame temperature by 1.4 to 4.7 K",
+   "guide": "TOLERANCES.md"
+  },
+  {
+   "id": "C-13",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Equilibrium with condensed products",
+   "class": 1,
+   "evidence": "NASA CEA 3.3.4 with graphite, water and alumina within 9e-6",
+   "measured": "not compared",
+   "limit": "no particle lag",
+   "guide": "CONDENSED_EQUILIBRIUM.md"
+  },
+  {
+   "id": "C-14",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Rocket performance, infinite and finite area",
+   "class": 1,
+   "evidence": "NASA CEA 3.3.4: 2e-5 and 3.9e-6 in impulse",
+   "measured": "not compared; four TDK sample cases agree within 0.14 % in impulse",
+   "limit": "ideal nozzle",
+   "guide": "TOLERANCES.md"
+  },
+  {
+   "id": "C-15",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Equilibrium derivatives and gas transport",
+   "class": 1,
+   "evidence": "NASA CEA 3.3.4 output for 17 species, 4 mixtures, 18 states",
+   "measured": "not compared",
+   "limit": "refuses 16 of 560 extreme states",
+   "guide": "TRANSPORT_AND_DERIVATIVES.md"
+  },
+  {
+   "id": "C-16",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Finite-rate chemistry in nozzles and reactors",
+   "class": 3,
+   "evidence": "Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse",
+   "measured": "not compared",
+   "limit": "rate set not validated at rocket conditions; no ODK result compared",
+   "guide": "FINITE_RATE_KINETICS.md"
+  },
+  {
+   "id": "C-17",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Real-fluid states of H2, O2, N2, CH4, He, N2O",
+   "class": 1,
+   "evidence": "106 NIST WebBook rows within 11 ppm; CoolProp at 8325 random states within 3.2e-6 (helium 2.7e-4, caused by the gas constant alone)",
+   "measured": "the equations of state were fitted to measurements by their authors",
+   "limit": "pure fluids, published ranges",
+   "guide": "REAL_FLUIDS.md"
+  },
+  {
+   "id": "C-18",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Real-fluid transport properties",
+   "class": 1,
+   "evidence": "76 NIST WebBook rows, viscosity to 8.8e-10",
+   "measured": "not compared",
+   "limit": "methane viscosity 4.4 % from the WebBook",
+   "guide": "REAL_FLUID_TRANSPORT.md"
+  },
+  {
+   "id": "C-19",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Water and steam (IAPWS-95)",
+   "class": 1,
+   "evidence": "IAPWS check values, Tables 7 and 8",
+   "measured": "not compared",
+   "limit": "needs the optional CoolProp package",
+   "guide": "WATER_EQUILIBRIUM.md"
+  },
+  {
+   "id": "C-20",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Sound speed of CO and CO2 at low pressure",
+   "class": 2,
+   "evidence": "34 NIST laboratory rows inside the declared limits of 0.5 % (CO) and 2 % (CO2); largest deviations 0.32 and 1.43 %",
+   "measured": "yes, inside the declared limits, 225-375 K and 0.2-0.75 MPa",
+   "limit": "ideal gas only: nitrogen near 100 MPa is off by 61 %",
+   "guide": "VALIDATION_REPORT.md"
+  },
+  {
+   "id": "C-21",
+   "group": "Thermochemistry and fluid properties",
+   "name": "Mixtures of real fluids",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "only pure fluids; a blend such as natural gas is treated as methane",
+   "guide": ""
+  },
+  {
+   "id": "C-22",
+   "group": "Heat transfer",
+   "name": "One-dimensional conduction, fins, transients",
+   "class": 1,
+   "evidence": "Lienhard Tables 5.2 and 5.3; orders 1.98-2.01 in space and 2.000 in time",
+   "measured": "not needed",
+   "limit": "no rocket-specific conductivity data bundled",
+   "guide": "HEAT_CONDUCTION.md"
+  },
+  {
+   "id": "C-23",
+   "group": "Heat transfer",
+   "name": "Two-dimensional channel wall, axial conduction, closeout",
+   "class": 1,
+   "evidence": "Separate sparse assembly within 1e-9; energy to 1e-11",
+   "measured": "not compared",
+   "limit": "constant conductivity in the section.",
+   "guide": "REGENERATIVE_COOLING.md"
+  },
+  {
+   "id": "C-24",
+   "group": "Heat transfer",
+   "name": "Convection correlations",
+   "class": 1,
+   "evidence": "Lienhard examples and the Hatch-Papell example to printed digits",
+   "measured": "not compared as a set",
+   "limit": "the scatter of a correlation is not carried into the result",
+   "guide": "HEAT_CONVECTION.md"
+  },
+  {
+   "id": "C-25",
+   "group": "Heat transfer",
+   "name": "Gas-side heat transfer (Bartz)",
+   "class": 1,
+   "evidence": "Profile equations and surface integral recomputed separately",
+   "measured": "yes: 1.07-1.30 times the measurement in the chamber, 1.13-1.61 at the throat (TN D-6396)",
+   "limit": "one chamber, one pressure; the bias is not carried into results",
+   "guide": "REGENERATIVE_COOLING.md"
+  },
+  {
+   "id": "C-26",
+   "group": "Heat transfer",
+   "name": "Coupled regenerative cooling",
+   "class": 3,
+   "evidence": "Energy to 1e-9; every segment recomputed from the reported states",
+   "measured": "total heat load only, bracketed by 0.93-1.35 for assumed wall temperatures (TN D-3532)",
+   "limit": "wall temperature and coolant side never compared; first-order march",
+   "guide": "REGENERATIVE_COOLING.md"
+  },
+  {
+   "id": "C-27",
+   "group": "Heat transfer",
+   "name": "Heated-water tube models (KIT rig)",
+   "class": 3,
+   "evidence": "Section heat balance to 3.6e-16",
+   "measured": "yes: 26 of 59 pressure drops inside the published band after the viscosity correction, 2 of 59 before; unheated wall colder than the water in 72 of 84 cases",
+   "limit": "one rig",
+   "guide": "THERMAL_EXPERIMENT_VALIDATION.md"
+  },
+  {
+   "id": "C-28",
+   "group": "Heat transfer",
+   "name": "Transpiration and film cooling",
+   "class": 1,
+   "evidence": "NACA TN 3208 theory column within 0.6 %; Kelley's example within 1 %",
+   "measured": "not compared with a firing",
+   "limit": "four published methods differ among themselves",
+   "guide": "TRANSPIRATION_COOLING.md"
+  },
+  {
+   "id": "C-29",
+   "group": "Heat transfer",
+   "name": "Flow-boiling burnout of ethanol and MMH",
+   "class": 3,
+   "evidence": "22 of 23 low-pressure tests within 20 %",
+   "measured": "only with the tests of the report that supplies the correlation",
+   "limit": "electrically heated tubes",
+   "guide": "HEAT_CONVECTION.md"
+  },
+  {
+   "id": "C-30",
+   "group": "Heat transfer",
+   "name": "Gray radiation and view factors",
+   "class": 1,
+   "evidence": "Planck quadrature to 1e-9; Lienhard Examples 10.1-10.10 within 0.22 %; ray tracing",
+   "measured": "not compared",
+   "limit": "gray, diffuse",
+   "guide": "HEAT_RADIATION.md"
+  },
+  {
+   "id": "C-31",
+   "group": "Heat transfer",
+   "name": "Gas radiation at chamber pressure",
+   "class": 4,
+   "evidence": "Fits at 1 atm; other pressures are refused unless the user accepts a critical warning",
+   "measured": "not compared",
+   "limit": "no model for the rocket chamber; no alumina",
+   "guide": "HEAT_RADIATION.md"
+  },
+  {
+   "id": "C-32",
+   "group": "Injection",
+   "name": "Plain orifice with cavitation and hydraulic flip",
+   "class": 3,
+   "evidence": "Relations as printed, regime limits",
+   "measured": "not compared",
+   "limit": "relations taken from a secondary source",
+   "guide": "INJECTOR_ELEMENTS.md"
+  },
+  {
+   "id": "C-33",
+   "group": "Injection",
+   "name": "Flashing flow of nitrous oxide",
+   "class": 1,
+   "evidence": "Equation of state against CoolProp to 1e-9",
+   "measured": "yes, one orifice: critical flow 43.4 against 45.4 +/- 5.0 g/s; critical pressure drop 12.2 against 17.0 +/- 0.9 bar",
+   "limit": "one hole, one supply state; the second quantity is missed",
+   "guide": "INJECTOR_ELEMENTS.md"
+  },
+  {
+   "id": "C-34",
+   "group": "Injection",
+   "name": "Swirl injector, steady flow and film dynamics",
+   "class": 3,
+   "evidence": "Closed forms and separate integration",
+   "measured": "not compared",
+   "limit": "dynamic response not validated by experiment",
+   "guide": "INJECTOR_ELEMENTS.md"
+  },
+  {
+   "id": "C-35",
+   "group": "Injection",
+   "name": "Impinging jets and spray distributions",
+   "class": 3,
+   "evidence": "Mass and momentum of the sheet",
+   "measured": "not compared",
+   "limit": "drop size for ranking only",
+   "guide": "INJECTOR_ELEMENTS.md"
+  },
+  {
+   "id": "C-36",
+   "group": "Injection",
+   "name": "Acoustics of liquid passages and gas posts",
+   "class": 1,
+   "evidence": "Marched linearised Euler equations to 1e-7",
+   "measured": "yes, two resonances of the BKD posts: 5 and 3 % high",
+   "limit": "single elements",
+   "guide": "INJECTOR_ELEMENTS.md"
+  },
+  {
+   "id": "C-37",
+   "group": "Injection",
+   "name": "Coaxial, pintle and swirl drop size; element interaction",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "no source that can be read freely was found",
+   "guide": ""
+  },
+  {
+   "id": "C-38",
+   "group": "Combustion stability",
+   "name": "SP-194 relations: rigid modes, time lag, chugging",
+   "class": 1,
+   "evidence": "SP-194 Table 3.5.1 within 1.5e-4; Example 5.5.1.1",
+   "measured": "not compared",
+   "limit": "linear, uniform gas",
+   "guide": "COMBUSTION_INSTABILITY.md"
+  },
+  {
+   "id": "C-39",
+   "group": "Combustion stability",
+   "name": "Nozzle admittance",
+   "class": 1,
+   "evidence": "Linearised Euler solutions",
+   "measured": "not compared",
+   "limit": "irrotational",
+   "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-40",
+   "group": "Combustion stability",
+   "name": "Chamber modes with layered gas, mean flow and absorbers",
+   "class": 1,
+   "evidence": "Linearised Euler solutions within 0.2 % at M = 0.1; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers)",
+   "measured": "yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas); higher ratios 2 to 6 % low; one of two contradictory decay rates met within 40 %; growth missed by a factor of two at one post length",
+   "limit": "the length of the flame is unknown before a firing; not a validated prediction",
+   "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-41",
+   "group": "Combustion stability",
+   "name": "Neutral curve and stability margin",
+   "class": 1,
+   "evidence": "All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused",
+   "measured": "not compared",
+   "limit": "as for the chamber modes",
+   "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-42",
+   "group": "Combustion stability",
+   "name": "Vaporisation length and response of evaporating drops",
+   "class": 3,
+   "evidence": "Curve nodes of NASA CR-168066",
+   "measured": "not compared",
+   "limit": "original report not read; curve from a secondary source",
+   "guide": "PROPELLANT_VAPORIZATION.md"
+  },
+  {
+   "id": "C-43",
+   "group": "Combustion stability",
+   "name": "Flame response from a table, with its error",
+   "class": 4,
+   "evidence": "Scatter alone: 67 and 92 % of the true values within 1 and 2 standard errors",
+   "measured": "no measured flame table used",
+   "limit": "the stated error holds the scatter of the table and no systematic error of gain, phase or delay",
+   "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-44",
+   "group": "Combustion stability",
+   "name": "Response of a coaxial flame",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "the weakest link of the stability chain",
+   "guide": ""
+  },
+  {
+   "id": "C-45",
+   "group": "Combustion stability",
+   "name": "Limit cycle of longitudinal modes",
+   "class": 1,
+   "evidence": "Two-mode closed form and the sawtooth of Burgers' equation",
+   "measured": "not compared",
+   "limit": "no triggering, no transverse limit cycle",
+   "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-46",
+   "group": "Combustion stability",
+   "name": "Baffles, entropy waves in the chamber, droplet drag, triggering",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "sources for a model exist; none is implemented",
+   "guide": ""
+  },
+  {
+   "id": "C-47",
+   "group": "Design chain and propulsion systems",
+   "name": "Thrust chamber, orifices, tanks, feed network, budgets",
+   "class": 1,
+   "evidence": "Every expected value written out by hand, separate quadrature for volumes",
+   "measured": "not applicable",
+   "limit": "preliminary sizing; the textbook behind some relations was not checked",
+   "guide": "DESIGN_CHAIN.md"
+  },
+  {
+   "id": "C-48",
+   "group": "Design chain and propulsion systems",
+   "name": "Burns, tabulated artifacts, mass ledgers, propagator bridge",
+   "class": 1,
+   "evidence": "Closed-form inverse cases, exact ledgers, Sidera propagation within 1e-8 m/s",
+   "measured": "not applicable",
+   "limit": "prescribed performance",
+   "guide": "PROPAGATOR_PROPULSION_BRIDGE.md"
+  },
+  {
+   "id": "C-49",
+   "group": "Design chain and propulsion systems",
+   "name": "Pressure-fed blowdown, regulated feed, lumped feed line",
+   "class": 3,
+   "evidence": "Polytropic end points, mass closure, derivatives against differences",
+   "measured": "not compared",
+   "limit": "ideal gas, lumped",
+   "guide": "BLOWDOWN_MODEL.md"
+  },
+  {
+   "id": "C-50",
+   "group": "Design chain and propulsion systems",
+   "name": "Water hammer in one pipe",
+   "class": 1,
+   "evidence": "Joukowsky limit; NASA/TM-20210022275 case 8-1",
+   "measured": "not compared",
+   "limit": "no column separation",
+   "guide": "DISTRIBUTED_FEED_DYNAMICS.md"
+  },
+  {
+   "id": "C-51",
+   "group": "Design chain and propulsion systems",
+   "name": "Engine cycles, staging, loss budget, two-phase band",
+   "class": 3,
+   "evidence": "Power, thrust and impulse residuals",
+   "measured": "not compared",
+   "limit": "constant properties; the band is a scenario, not a model",
+   "guide": "CYCLE_COMPONENT_REVIEW.md"
+  },
+  {
+   "id": "C-52",
+   "group": "Design chain and propulsion systems",
+   "name": "Electric propulsion, pulse mode, engine-out scenarios",
+   "class": 3,
+   "evidence": "Closed-form limits, probability completeness",
+   "measured": "not compared",
+   "limit": "declared performance",
+   "guide": "ELECTRIC_PROPULSION.md"
+  },
+  {
+   "id": "C-53",
+   "group": "Design chain and propulsion systems",
+   "name": "Propellant catalogue and mission trade",
+   "class": 3,
+   "evidence": "Screening ranges with sources",
+   "measured": "not applicable",
+   "limit": "ranges, not predictions",
+   "guide": "USER_GUIDE.md"
+  },
+  {
+   "id": "C-54",
+   "group": "Design chain and propulsion systems",
+   "name": "Line priming, column separation, two-phase feed",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "no primary source found",
+   "guide": ""
+  },
+  {
+   "id": "C-55",
+   "group": "Statistics and uncertainty",
+   "name": "Monte Carlo and global sensitivity for independent inputs",
+   "class": 1,
+   "evidence": "Ishigami function and rocket equation inside 99 % bootstrap intervals; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance",
+   "measured": "not applicable",
+   "limit": "independent inputs only",
+   "guide": "PROPULSION_UNCERTAINTY.md"
+  },
+  {
+   "id": "C-56",
+   "group": "Statistics and uncertainty",
+   "name": "Hot-fire scale calibration",
+   "class": 4,
+   "evidence": "NIST 7.4.4 variance components reproduced",
+   "measured": "no measured campaign",
+   "limit": "an interval meant to hold 95 % of new engines holds 73 to 93 % with 2 to 20 engines",
+   "guide": "HOT_FIRE_CALIBRATION.md"
+  },
+  {
+   "id": "C-57",
+   "group": "Statistics and uncertainty",
+   "name": "Constant model-discrepancy factor",
+   "class": 4,
+   "evidence": "Consensus plus predictive variance, evidence bookkeeping",
+   "measured": "no measured campaign",
+   "limit": "constant inside a domain; the same small-sample problem as the calibration",
+   "guide": "MODEL_DISCREPANCY_TRANSFER.md"
+  },
+  {
+   "id": "C-58",
+   "group": "Statistics and uncertainty",
+   "name": "Discrepancy that varies over the domain",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "available in the separate package Uncertis",
+   "guide": ""
+  },
+  {
+   "id": "C-59",
+   "group": "Statistics and uncertainty",
+   "name": "Sensitivity for dependent inputs",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "available in the separate package Uncertis",
+   "guide": ""
+  },
+  {
+   "id": "C-60",
+   "group": "Statistics and uncertainty",
+   "name": "One uncertainty statement per result",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "no result separates numerical, input, measurement and model error",
+   "guide": ""
+  },
+  {
+   "id": "C-61",
+   "group": "Aerodynamics and flow benchmarks",
+   "name": "Subsonic airfoils and wings",
+   "class": 1,
+   "evidence": "Cylinder and Joukowski solutions; separate Hess-Smith code",
+   "measured": "yes: section lift 14 % high (inviscid)",
+   "limit": "lifting-line factor 70-80 % of Anderson's figure, unresolved",
+   "guide": "AERODYNAMICS_SUBSONIC.md"
+  },
+  {
+   "id": "C-62",
+   "group": "Aerodynamics and flow benchmarks",
+   "name": "Boundary layers, heating, entry",
+   "class": 1,
+   "evidence": "Blasius; NASA TN D-6945; NASA TP-2914",
+   "measured": "not compared",
+   "limit": "no transition, no radiation",
+   "guide": "AEROTHERMODYNAMICS.md"
+  },
+  {
+   "id": "C-63",
+   "group": "Aerodynamics and flow benchmarks",
+   "name": "Launch-vehicle aerodynamics",
+   "class": 1,
+   "evidence": "Barrowman relations, SP-8035",
+   "measured": "yes: crossflow term 22-24 % above TR 1048",
+   "limit": "coefficients of a vehicle are user data",
+   "guide": "LAUNCH_VEHICLE_AERODYNAMICS.md"
+  },
+  {
+   "id": "C-64",
+   "group": "Aerodynamics and flow benchmarks",
+   "name": "Lid-driven cavity benchmark",
+   "class": 1,
+   "evidence": "Ghia et al.; Botella and Peyret",
+   "measured": "not applicable",
+   "limit": "a benchmark, not a rocket model",
+   "guide": "CFD_CAVITY_BENCHMARK.md"
+  },
+  {
+   "id": "C-65",
+   "group": "Aerodynamics and flow benchmarks",
+   "name": "Three-dimensional flow simulation, structural analysis, certification, TRL",
+   "class": 7,
+   "evidence": "",
+   "measured": "",
+   "limit": "outside the intended scope",
+   "guide": "TRL_ASSESSMENT.md"
+  },
+  {
+   "id": "C-66",
+   "group": "Platform",
+   "name": "HTTP contract and refusals",
+   "class": 1,
+   "evidence": "Every field of every route attacked with wrong types and extreme numbers",
+   "measured": "not applicable",
+   "limit": "single-field attacks",
+   "guide": "API.md"
+  },
+  {
+   "id": "C-67",
+   "group": "Platform",
+   "name": "Browser workbench",
+   "class": 3,
+   "evidence": "HTTP, HTML and script checks; 65 of 66 forms solved in a browser with their default values, the other needs a file",
+   "measured": "not applicable",
+   "limit": "other inputs than the defaults are not tried in a browser",
+   "guide": "USER_GUIDE.md"
+  },
+  {
+   "id": "C-68",
+   "group": "Platform",
+   "name": "Hand-over from one calculator to the next",
+   "class": 4,
+   "evidence": "17 declared steps between 11 calculators, no cycle",
+   "measured": "not applicable",
+   "limit": "exists only in the browser; no Python call can run or check the chain",
+   "guide": "DESIGN_CHAIN.md"
+  },
+  {
+   "id": "C-69",
+   "group": "Platform",
+   "name": "Workspaces and comparison of cases",
+   "class": 4,
+   "evidence": "Exact round trip, migration from version 1",
+   "measured": "not applicable",
+   "limit": "model versions stored for four calculators only",
+   "guide": "USER_GUIDE.md"
+  },
+  {
+   "id": "C-70",
+   "group": "Platform",
+   "name": "Machine-readable model metadata",
+   "class": 4,
+   "evidence": "Every route carries assumptions and units",
+   "measured": "not applicable",
+   "limit": "65 of 93 routes have no validity range; 71 carry the constant version 1.0",
+   "guide": "API.md"
+  },
+  {
+   "id": "C-71",
+   "group": "Platform",
+   "name": "Model registry, result provenance, knowledge graph",
+   "class": 6,
+   "evidence": "",
+   "measured": "",
+   "limit": "parts exist in the separate packages YKN and Uncertis",
+   "guide": ""
+  }
+ ]
+}
