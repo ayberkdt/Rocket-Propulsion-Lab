@@ -38,7 +38,7 @@ SOURCES = ("research/r1_transfer/declaration.json", "research/r1_transfer/infere
            "tests/reference_data/injector_chamber_acoustics.json", "src/rocket_propulsion/acoustics/chamber_modes.py",
            "validation/cvrc/comparison.py")
 NAMES = ("interaction_index", "lag_s", "temperature_k")
-VALUES = np.linspace(-1500.0, 2000.0, 7001)
+VALUES = np.linspace(-1500.0, 2000.0, 1401)
 SEED = 20261224
 
 Array = NDArray[np.float64]
@@ -99,12 +99,50 @@ class Grid:
         place = np.array([(item - axis[0]) / (axis[1] - axis[0]) for item, axis in zip(points, axes(), strict=True)])
         found: Models = {}
         for name, part in self.splines.items():
-            found[name] = {length: map_coordinates(item, place, order=3, prefilter=False, mode="nearest") for length, item in part.items()}
+            found[name] = {length: map_coordinates(item, place, order=3, prefilter=False, mode="mirror") for length, item in part.items()}
         for length, item in self.missing.items():
             gone = map_coordinates(item, place, order=1, mode="nearest") > 0.0
             for name in found:
                 found[name][length][gone] = np.nan
         return found
+
+    def on(self, box: Sequence[Array]) -> Models:
+        """The same on every point of a box: one axis after the other, which is ten times faster."""
+        places = [(item - axis[0]) / (axis[1] - axis[0]) for item, axis in zip(box, axes(), strict=True)]
+        cubic, linear = ([rule(place, size) for place, size in zip(places, self.shape, strict=True)] for rule in (_cubic, _linear))
+
+        def spread(table: Array, weights: Sequence[Array]) -> Array:
+            for k, weight in enumerate(weights):
+                table = np.moveaxis(np.tensordot(weight, table, axes=(1, k)), 0, k)
+            return np.asarray(table).ravel()
+
+        found: Models = {name: {length: spread(item, cubic) for length, item in part.items()} for name, part in self.splines.items()}
+        for length, item in self.missing.items():
+            gone = spread(item, linear) > 0.0
+            for name in found:
+                found[name][length][gone] = np.nan
+        return found
+
+
+def _cubic(place: Array, size: int) -> Array:
+    """Weights of the coefficients of a cubic spline, one row per point; the coefficients are mirrored at the ends."""
+    first = np.minimum(np.floor(place).astype(int), size - 2)
+    t = place - first
+    weights = np.zeros((place.size, size))
+    for shift, value in ((-1, (1.0 - t) ** 3), (0, 4.0 - 6.0 * t ** 2 + 3.0 * t ** 3),
+                         (1, 1.0 + 3.0 * t + 3.0 * t ** 2 - 3.0 * t ** 3), (2, t ** 3)):
+        column = np.abs(first + shift)
+        column = np.where(column > size - 1, 2 * (size - 1) - column, column)
+        np.add.at(weights, (np.arange(place.size), column), value / 6.0)
+    return weights
+
+
+def _linear(place: Array, size: int) -> Array:
+    first = np.minimum(np.floor(place).astype(int), size - 2)
+    weights = np.zeros((place.size, size))
+    weights[np.arange(place.size), first] = 1.0 - (place - first)
+    weights[np.arange(place.size), first + 1] = place - first
+    return weights
 
 
 class Posterior:
@@ -113,13 +151,14 @@ class Posterior:
     def __init__(self, grid: Grid, tests: Mapping[str, inf.Tests], laws: Mapping[str, inf.Law], *, rounds: int,
                  counts: tuple[int, int, int] = (60, 90, 40)) -> None:
         box = [axis[::2] for axis in axes()]
+        models: Models = {name: {length: item[::2, ::2, ::2].ravel() for length, item in part.items()} for name, part in grid.values.items()}
         for left in range(rounds, -1, -1):
             columns = [item.ravel() for item in np.meshgrid(*box, indexing="ij")]
             lines = [np.ones(axis.size) for axis in box]
             for line in lines:
                 line[[0, -1]] = 0.5
             prior = np.multiply.outer(np.multiply.outer(lines[0], lines[1]), lines[2]).ravel()
-            models = grid.models(columns)
+            models = models if left == rounds else grid.on(box)
             weights = inf.posterior(tests, models, laws, prior)
             if left:
                 block = weights.reshape([axis.size for axis in box])
@@ -152,17 +191,26 @@ def laws(width: float = 1.0, scatter: float | None = None, cells: tuple[int, int
             "with": {"frequency": inf.Law.smooth(width, cells=cells), "rate": inf.Law.smooth(width, scatter, cells)}}
 
 
+#: Tests, length that is left out, name and laws of the error, points of the box; every second value for an invented combustor.
+Job = tuple[Mapping[str, inf.Tests], float, str, Mapping[str, inf.Law], tuple[int, int, int], int]
+
+
+def left_out(grid: Grid, job: Job) -> dict[str, Any]:
+    """Prediction of the growth rate at one length from the tests at the others."""
+    tests, length, name, law, counts, step = job
+    rest = {quantity: item.without(length) for quantity, item in tests.items()}
+    fitted = Posterior(grid, rest, law, rounds=ROUNDS[name], counts=counts)
+    prediction = inf.predict(rest["rate"], fitted.models["rate"], law["rate"], fitted.weights, length, VALUES[::step])
+    return {"post_length_mm": round(1e3 * length, 1), **inf.record(prediction, tests["rate"].values[length])}
+
+
 def leave_one_out(grid: Grid, tests: Mapping[str, inf.Tests], chosen: Mapping[str, Mapping[str, inf.Law]],
-                  counts: tuple[int, int, int] = (60, 90, 40)) -> dict[str, list[dict[str, Any]]]:
-    """Prediction of the growth rate at every length from the tests at the others."""
-    found: dict[str, list[dict[str, Any]]] = {name: [] for name in chosen}
-    for length, observed in tests["rate"].values.items():
-        rest = {name: item.without(length) for name, item in tests.items()}
-        for name, law in chosen.items():
-            fitted = Posterior(grid, rest, law, rounds=ROUNDS[name], counts=counts)
-            prediction = inf.predict(rest["rate"], fitted.models["rate"], law["rate"], fitted.weights, length, VALUES)
-            found[name].append({"post_length_mm": round(1e3 * length, 1), **inf.record(prediction, observed)})
-    return found
+                  counts: tuple[int, int, int] = (60, 90, 40), pool: Any = None, step: int = 1) -> dict[str, list[dict[str, Any]]]:
+    """Predictions at every length, from the library's processes if there are any."""
+    jobs: list[Job] = [(tests, length, name, law, counts, step) for name, law in chosen.items() for length in tests["rate"].values]
+    rows = [left_out(grid, job) for job in jobs] if pool is None else pool.map(_left_out, jobs, chunksize=1)
+    size = len(tests["rate"].values)
+    return {name: rows[k * size:(k + 1) * size] for k, name in enumerate(chosen)}
 
 
 def rivals(tests: inf.Tests, width: float = 1.0, scatter: float | None = None) -> dict[str, list[dict[str, Any]]]:
@@ -248,7 +296,7 @@ class Synthetic:
         text = declaration()["synthetic"]["cases"][case]
         truth, tests = self.draw(np.random.default_rng([SEED, case, number]), text["scatter_1_s"], text["error_1_s"])
         coarse = laws(cells=(8, 3))
-        outcome = decide(leave_one_out(self.grid, tests, coarse, (40, 60, 30)))
+        outcome = decide(leave_one_out(self.grid, tests, coarse, (40, 60, 30), step=2))
         fitted = Posterior(self.grid, tests, coarse["without"], rounds=2)
         held = []
         for column, exact in zip(fitted.columns, self.columns, strict=True):
@@ -270,10 +318,14 @@ def _one(job: tuple[int, int]) -> dict[str, Any]:
     return _SYNTHETIC.one(job)
 
 
-def synthetic(cache: Path, count: int) -> list[dict[str, Any]]:
+def _left_out(job: Job) -> dict[str, Any]:
+    assert _SYNTHETIC is not None
+    return left_out(_SYNTHETIC.grid, job)
+
+
+def synthetic(pool: Any, count: int) -> list[dict[str, Any]]:
     cases = declaration()["synthetic"]["cases"]
-    with Pool(initializer=_start, initargs=(cache,)) as pool:
-        rows = pool.map(_one, [(case, number) for case in range(len(cases)) for number in range(count)], chunksize=2)
+    rows = pool.map(_one, [(case, number) for case in range(len(cases)) for number in range(count)], chunksize=2)
     found = []
     for k, case in enumerate(cases):
         part = rows[k * count:(k + 1) * count]
@@ -325,24 +377,43 @@ def third_combustor() -> dict[str, Any]:
 
 def run(cache: Path, combustors: int = 100) -> dict[str, Any]:
     grid, tests = Grid(cache), experiment()
-    main = {**leave_one_out(grid, tests, laws()), **rivals(tests["rate"])}
-    coarse = leave_one_out(grid, tests, laws(), (30, 45, 20))
+    with Pool(initializer=_start, initargs=(cache,)) as pool:
+        predict = partial(leave_one_out, grid, tests, pool=pool)
+        main = {**predict(laws()), **rivals(tests["rate"])}
+        print(json.dumps(decide(main)), flush=True)
+        coarse = predict(laws(), (30, 45, 20))
+        sweep = []
+        for scatter in (5.0, 10.0, 15.0, 20.0, 30.0, 40.0, 60.0, 80.0, 100.0, 150.0):
+            found = predict(laws(scatter=scatter))
+            sweep.append({"scatter_1_s": scatter, **decide(found), "score_without": mean_score(found["without"]),
+                          "score_with": mean_score(found["with"]),
+                          "score_interpolation": mean_score(rivals(tests["rate"], scatter=scatter)["interpolation"])})
+        wide = {**predict(laws(3.0)), **rivals(tests["rate"], 3.0)}
+        invented = synthetic(pool, combustors)
     moved = max(max(abs(a["low"] - b["low"]), abs(a["high"] - b["high"])) / (a["high"] - a["low"])
                 for name in coarse for a, b in zip(main[name], coarse[name], strict=True))
-    sweep = []
-    for scatter in (5.0, 10.0, 15.0, 20.0, 30.0, 40.0, 60.0, 80.0, 100.0, 150.0):
-        found = leave_one_out(grid, tests, laws(scatter=scatter))
-        sweep.append({"scatter_1_s": scatter, **decide(found), "score_without": mean_score(found["without"]),
-                      "score_with": mean_score(found["with"]),
-                      "score_interpolation": mean_score(rivals(tests["rate"], scatter=scatter)["interpolation"])})
-    wide = {**leave_one_out(grid, tests, laws(3.0)), **rivals(tests["rate"], 3.0)}
     return {
         "digests": digests(), "against_the_library": against_the_library(grid),
         "left_out": main, "decision": decide(main),
         "scores": {name: mean_score(main[name]) for name in ("without", "with", "mean", "interpolation")},
         "parameters": parameters(grid, tests), "scatter_given": sweep,
         "wider_prior": {"decision": decide(wide), "scores": {name: mean_score(wide[name]) for name in ("with", "mean", "interpolation")}},
-        "half_the_points_move_an_end_by": moved, "third_combustor": third_combustor(), "synthetic": synthetic(cache, combustors)}
+        "half_the_points_move_an_end_by": moved, "third_combustor": third_combustor(), "synthetic": invented}
+
+
+def afterwards(grid: Grid) -> dict[str, Any]:
+    """Two calculations that were added when the result was known; the declaration does not hold them."""
+    tests, ranges = experiment(), []
+    for name, law in laws().items():
+        fitted = Posterior(grid, tests, law, rounds=ROUNDS[name])
+        for low, high in ((0.0, 6e-4), (6e-4, 1e-3)):
+            part = (fitted.columns[1] > low) & (fitted.columns[1] <= high)
+            weights = fitted.weights[part]
+            ranges.append({"model": name, "lag_between_s": [low, high], "share": float(weights.sum() / fitted.weights.sum()),
+                           **{key: list(inf.interval(column[part], weights / weights.sum())) for key, column in zip(NAMES, fitted.columns, strict=True)}})
+    finer = [{"points": list(counts), **left_out(grid, (tests, 0.1016, "without", laws()["without"], counts, 1))}
+             for counts in ((30, 45, 20), (60, 90, 40), (90, 135, 60), (120, 180, 80))]
+    return {"ranges_of_the_lag": ranges, "finer_grids_at_101_6_mm": finer}
 
 
 def problems() -> list[str]:
@@ -371,12 +442,17 @@ def main() -> None:
     order = commands.add_parser("run", help="calculate the study")
     order.add_argument("--cache", type=Path, default=Path("/tmp/r1_transfer_modes.npz"), help="file for the modes of all parameter sets")
     order.add_argument("--combustors", type=int, default=100)
+    more = commands.add_parser("afterwards", help="add the calculations that the declaration does not hold")
+    more.add_argument("--cache", type=Path, default=Path("/tmp/r1_transfer_modes.npz"))
     arguments = parser.parse_args()
     if arguments.command == "check":
         found = problems()
         print("\n".join(found) if found else "Declaration, data, code and result agree.")
         sys.exit(1 if found else 0)
-    result = _rounded(run(arguments.cache, arguments.combustors))
+    if arguments.command == "afterwards":
+        result = {**json.loads(RESULT.read_text("utf-8")), "afterwards": _rounded(afterwards(Grid(arguments.cache)))}
+    else:
+        result = _rounded(run(arguments.cache, arguments.combustors))
     RESULT.write_text(json.dumps(result, indent=1) + "\n", "utf-8")
     print(json.dumps({key: result[key] for key in ("decision", "scores", "half_the_points_move_an_end_by")}, indent=1))
 

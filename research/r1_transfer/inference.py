@@ -213,7 +213,7 @@ def posterior(tests: Mapping[str, Tests], models: Mapping[str, Mapping[float, Ar
 
 
 def predict(tests: Tests, model: Mapping[float, Array], law: Law, weights: Array, target: float, values: Array,
-            draws: int = 6000) -> Prediction:
+            draws: int = 1500) -> Prediction:
     """Law of one new test at ``target``.
 
     Parameters

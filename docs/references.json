@@ -3495,6 +3495,14 @@
      }
     },
     {
+     "key": "HULKA-JONES-LOXCH4",
+     "text": "Hulka and Jones, *Performance and Stability Analyses of Rocket Thrust Chambers with Oxygen/Methane Propellants*, NASA Marshall Space Flight Center, 2010. Used: pp. 11-21, chamber of 5.66 in diameter and the frequencies near 4500 and 5080 Hz, for the study R-1. Accessed 2026-12-24. <https://ntrs.nasa.gov/citations/20100034924>",
+     "reading": {
+      "status": "locator_given",
+      "basis": "page, table or equation named in the entry"
+     }
+    },
+    {
      "key": "WAXENEGGER-WILFING-2020-BKD",
      "text": "G. Waxenegger-Wilfing, U. Sengupta, J. Martin, W. Armbruster, J. Hardi, M. Juniper and M. Oschwald, *Early Detection of Thermoacoustic Instabilities in a Cryogenic Rocket Thrust Chamber using Combustion Noise Features and Machine Learning*, arXiv:2011.14985, 2020; Chaos 31, 063128, 2021. Used: Sect. II, bore, length, throat and contraction ratio of the BKD. Accessed 2026-12-22. <https://arxiv.org/abs/2011.14985>",
      "reading": {

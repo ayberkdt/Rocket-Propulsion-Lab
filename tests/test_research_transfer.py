@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import unittest
 from importlib.util import find_spec
@@ -11,9 +12,11 @@ if not (find_spec("numpy") and find_spec("scipy")):
     raise unittest.SkipTest("the study needs numpy and scipy")
 
 import numpy as np
+from scipy.ndimage import map_coordinates
 from scipy.special import ndtr
 
 from research.r1_transfer import inference as inf
+from research.r1_transfer import study
 
 LENGTHS = (0.1905, 0.1651, 0.1397, 0.1016)
 
@@ -88,6 +91,57 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(normal.quantile(0.975), 100.0 + 1.959964 * 50.0, delta=1e-2)
         self.assertGreater(normal.score(None), 0.0)
         self.assertLess(inf.Prediction(values, np.exp(-0.5 * ((values + 300.0) / 50.0) ** 2)).score(None), 1e-6)
+
+
+class Interpolation(unittest.TestCase):
+    def test_weights_of_one_axis_are_those_of_scipy(self) -> None:
+        source = np.random.default_rng(1)
+        table, place = source.normal(size=12), np.append(source.uniform(0.0, 11.0, 60), [0.0, 11.0])
+        for rule, order, mode in ((study._cubic, 3, "mirror"), (study._linear, 1, "nearest")):
+            with self.subTest(order=order):
+                np.testing.assert_allclose(rule(place, 12) @ table, map_coordinates(table, [place], order=order, prefilter=False, mode=mode), atol=1e-12)
+
+
+class Stored(unittest.TestCase):
+    """The result in the repository, and what the report says about it."""
+
+    DATA = json.loads(study.RESULT.read_text("utf-8"))
+
+    def test_it_belongs_to_declaration_data_and_code(self) -> None:
+        self.assertEqual(study.problems(), [])
+        self.assertEqual(self.DATA["decision"], {"covered_without": 4, "covered_with": 4, "supported": False})
+
+    def test_the_method_passed_the_requirement_of_the_declaration(self) -> None:
+        held = [row["parameters_held"][name] for row in self.DATA["synthetic"] if "wrong" not in row["name"] for name in study.NAMES]
+        self.assertGreaterEqual(min(held), 88)
+        self.assertEqual((min(held), max(held)), (92, 97))
+
+    def test_what_the_rule_can_see(self) -> None:
+        self.assertEqual([row["supported"] for row in self.DATA["synthetic"]], [2, 1, 3, 9])
+
+    def test_the_model_against_its_rivals(self) -> None:
+        found = self.DATA["left_out"]
+        best = [min(("without", "mean", "interpolation"), key=lambda name, k=k: found[name][k]["score"]) for k in range(5)]
+        self.assertEqual(best, ["without"] * 4 + ["mean"])
+        self.assertLess(self.DATA["scores"]["without"], 0.55 * self.DATA["scores"]["interpolation"])
+        self.assertLess(self.DATA["scores"]["without"], self.DATA["scores"]["with"])
+        self.assertEqual(sum(row["low"] < 0.0 < row["high"] for row in found["without"]), 3)
+
+    def test_the_miss_does_not_depend_on_the_grid(self) -> None:
+        ends = [row["high"] for row in self.DATA["afterwards"]["finer_grids_at_101_6_mm"][1:]]
+        self.assertTrue(all(307.0 < end < 309.0 for end in ends), ends)
+
+    def test_two_ranges_of_the_lag_one_period_apart(self) -> None:
+        short, long = (row for row in self.DATA["afterwards"]["ranges_of_the_lag"] if row["model"] == "without")
+        apart = 0.5 * (sum(long["lag_s"]) - sum(short["lag_s"]))
+        self.assertAlmostEqual(apart * 1310.0, 1.0, delta=0.15)
+        self.assertGreater(min(short["share"], long["share"]), 0.3)
+
+    def test_the_flame_length_does_not_carry_over(self) -> None:
+        found = self.DATA["third_combustor"]
+        self.assertFalse(any(found["carries_over"].values()))
+        self.assertTrue(all(found["bands_hz"][name][1] < 4500.0 for name in found["carries_over"]))
+        self.assertGreater(found["bands_hz"]["uniform gas"][0], 4500.0)
 
 
 if __name__ == "__main__":
