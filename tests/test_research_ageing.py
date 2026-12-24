@@ -74,6 +74,16 @@ Later:
                 {"line": 3, "want": "2.5", "got": "2.5", "error": None}]
         self.assertEqual([item["outcome"] for item in pilot.judge(rows)], ["not decidable here", "same text"])
 
+    def test_an_address_in_a_failing_example_counts_as_the_network(self) -> None:
+        rows = [{"line": 1, "source": "f = open_url('https://example.org/x')", "want": "", "got": "", "error": ["ClientError", "", ""]},
+                {"line": 2, "source": "f.size", "want": "1.5", "got": "", "error": ["NameError", "name 'f' is not defined", ""]}]
+        self.assertEqual([item["outcome"] for item in pilot.judge(rows)], ["not decidable here"])
+
+    def test_the_first_failure_of_a_file_is_kept(self) -> None:
+        rows = [{"line": 3, "source": "data = load('x.dat')", "want": "", "got": "", "error": ["FileNotFoundError", "x.dat", ""]},
+                {"line": 4, "source": "data.mean()", "want": "1.5", "got": "", "error": ["NameError", "name 'data' is not defined", ""]}]
+        self.assertEqual(pilot.judge(rows)[0]["first_failure_of_the_file"]["kind"], "FileNotFoundError")
+
     def test_share_counts_what_can_be_decided(self) -> None:
         found = pilot.share([["same text", "error", "not decidable here"], ["same numbers"] * 2, ["skipped by the authors"]])
         self.assertEqual((found["packages"], found["claims"], found["held"]), (2, 4, 3))

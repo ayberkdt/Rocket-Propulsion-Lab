@@ -42,7 +42,7 @@ def main() -> None:
             except BaseException as error:  # noqa: BLE001 - an example may end in any way
                 problem = [type(error).__name__, str(error).splitlines()[0][:300] if str(error) else "",
                            "".join(traceback.format_exception(error))[-1500:]]
-        rows.append({"line": item.lineno, "want": item.want, "got": out.getvalue()[:20000], "error": problem})
+        rows.append({"line": item.lineno, "source": item.source, "want": item.want, "got": out.getvalue()[:20000], "error": problem})
         if problem is not None and problem[0] in ("SystemExit", "KeyboardInterrupt"):
             break
     sys.__stdout__.write(json.dumps(rows))

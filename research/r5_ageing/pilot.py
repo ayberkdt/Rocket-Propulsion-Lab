@@ -1,6 +1,7 @@
 """Pilot for R-5: draw ten packages, run the examples of their documentation, sort what comes out.
 
-    PYTHONPATH=src python -m research.r5_ageing.pilot run --folder EMPTY_FOLDER
+    PYTHONPATH=src python -m research.r5_ageing.pilot run --folder NEW_FOLDER
+    PYTHONPATH=src python -m research.r5_ageing.pilot summary
 
 The run needs PyPI, GitHub and ``uv``, takes about 20 minutes, and executes code of the drawn packages; use a container and
 a user without rights. The examples get no network: their requests go to a port where nobody answers.
@@ -70,10 +71,13 @@ def compare(want: str, got: str) -> str:
 def judge(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     """Outcome of each claim of one file."""
     found, offline = [], False
+    first: dict[str, Any] | None = None
     for row in rows:
         problem = row.get("error")
-        needs_network = bool(problem and NETWORK.search(" ".join(problem)))
+        needs_network = bool(problem and (NETWORK.search(" ".join(problem)) or "://" in row.get("source", "")))
         offline = offline or needs_network
+        if problem and first is None:
+            first = {"line": row["line"], "kind": problem[0], "message": problem[1], "source": row.get("source", "")[:160]}
         if not DECIMAL.search(row["want"]) or "Traceback (most recent call last)" in row["want"]:
             continue
         if row.get("skipped"):
@@ -84,7 +88,8 @@ def judge(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
             outcome, kind = "error", problem[0]
         else:
             outcome, kind = compare(row["want"], row["got"]), ""
-        found.append({"line": row["line"], "outcome": outcome, **({"kind": kind, "message": problem[1]} if kind and problem else {}),
+        found.append({"line": row["line"], "outcome": outcome,
+                      **({"kind": kind, "message": problem[1], "first_failure_of_the_file": first} if kind and problem else {}),
                       **({"want": row["want"].strip()[:160], "got": row.get("got", "").strip()[:160]} if outcome.startswith("other") else {})})
     return found
 
@@ -141,13 +146,14 @@ def run_file(python: Path, path: Path, home: Path) -> list[dict[str, Any]]:
         return []
 
 
-def install(name: str, known: dict[str, Any], folder: Path) -> tuple[Path, bool]:
-    """Environment with the current release and the extras that documentation usually needs."""
+def install(name: str, known: dict[str, Any], folder: Path, *until: str) -> tuple[Path, bool]:
+    """Environment with the current release and the extras that documentation usually needs; ``until`` asks for an older day."""
     subprocess.run(["uv", "venv", "--python", "3.12", "--quiet", str(folder)], check=True)
     python = folder / "bin" / "python"
     wanted = [extra for extra in known["info"].get("provides_extra") or [] if extra in {"all", "doc", "docs", "test", "tests"}]
     for request in ([f"{name}[{','.join(wanted)}]"] if wanted else []) + [name]:
-        done = subprocess.run(["uv", "pip", "install", "--quiet", "--python", str(python), request], capture_output=True, text=True, timeout=900, check=False)
+        done = subprocess.run(["uv", "pip", "install", "--quiet", "--python", str(python), *until, request],
+                              capture_output=True, text=True, timeout=900, check=False)
         if done.returncode == 0:
             return python, True
     return python, False
@@ -202,6 +208,40 @@ def study(name: str, known: dict[str, Any], folder: Path) -> dict[str, Any] | No
     return record
 
 
+def then(folder: Path) -> list[dict[str, Any]]:
+    """The documentation of three years ago with everything as it was on that day. Not declared; added after the first run."""
+    found = []
+    for item in json.loads(RESULT.read_text("utf-8"))["packages"]:
+        known = about(item["package"])
+        before = older(known) if known else None
+        if known is None or before is None:
+            continue
+        place = folder / item["package"]
+        python, installed = install(item["package"], known, place / "environment", "--exclude-newer", f"{BEFORE}T00:00:00Z")
+        claims: list[dict[str, Any]] = []
+        texts = unpack(before[1], place / "before")
+        for path in documents(texts) if installed else []:
+            claims += [{"file": str(path.relative_to(texts)), **row} for row in judge(run_file(python, path, place))]
+            if len(claims) >= CLAIMS:
+                break
+        found.append({"package": item["package"], "version": before[0], "installed": installed, "claims": claims[:CLAIMS]})
+        print(item["package"], before[0], installed, Counter(row["outcome"] for row in claims[:CLAIMS]), flush=True)
+    return found
+
+
+def repeat(folder: Path) -> dict[str, Any]:
+    """The packages of the stored result once more, without drawing."""
+    stored = dict(json.loads(RESULT.read_text("utf-8")))
+    for k, item in enumerate(stored["packages"]):
+        known = about(item["package"])
+        assert known is not None
+        record = study(item["package"], known, folder / item["package"])
+        assert record is not None
+        stored["packages"][k] = record
+        print(item["package"], record["version"], flush=True)
+    return stored
+
+
 def draw(folder: Path) -> dict[str, Any]:
     listed = json.loads(fetch(LIST))
     names = [row["project"] for row in listed["rows"][:15000]]
@@ -230,6 +270,21 @@ def draw(folder: Path) -> dict[str, Any]:
 
 
 # -------------------------------------------------------------------- summary
+def cause(claim: dict[str, Any]) -> str:
+    """Why an example could not be run, from the first failure of its file."""
+    first = claim["first_failure_of_the_file"]
+    kind, message = first["kind"], first["message"]
+    if kind in ("ModuleNotFoundError", "ImportError"):
+        return "needs a package that it does not name as an extra"
+    if kind == "FileNotFoundError" or "must be a file path" in message:
+        return "needs a file that is not there"
+    if kind in ("ProxyError", "NameResolveError", "DALServiceError", "EOFError", "ClientConnectorError"):
+        return "needs a service or a login"
+    if kind == "NameError":
+        return "uses a name that the page sets up in another form"
+    return "fails for another reason"
+
+
 def share(packages: Sequence[Sequence[str]]) -> dict[str, Any]:
     """Share of claims that hold, with an interval from draws of whole packages."""
     kept = [[text for text in part if text not in ("not decidable here", "skipped by the authors")] for part in packages]
@@ -246,12 +301,15 @@ def share(packages: Sequence[Sequence[str]]) -> dict[str, Any]:
             "low": values[100], "high": values[3899], "by_package": sorted(round(a / len(b), 3) for a, b in zip(held, kept, strict=True))}
 
 
-def summary(packages: Sequence[dict[str, Any]]) -> dict[str, Any]:
+def summary(packages: Sequence[dict[str, Any]], old: Sequence[dict[str, Any]] = ()) -> dict[str, Any]:
     found = {}
-    for age in ("today", "three years"):
-        parts = [[claim for claim in item["ages"][age]["claims"]] for item in packages if age in item["ages"]]
+    sources = {age: [item["ages"][age]["claims"] for item in packages if age in item["ages"]] for age in ("today", "three years")}
+    if old:
+        sources["three years, with the releases of that day"] = [item["claims"] for item in old]
+    for age, parts in sources.items():
         found[age] = {**share([[claim["outcome"] for claim in part] for part in parts]),
                       "outcomes": dict(Counter(claim["outcome"] for part in parts for claim in part).most_common()),
+                      "causes": dict(Counter(cause(claim) for part in parts for claim in part if claim["outcome"] == "error").most_common()),
                       "kinds_of_error": dict(Counter(claim["kind"] for part in parts for claim in part if claim["outcome"] == "error").most_common())}
     return found
 
@@ -259,11 +317,23 @@ def summary(packages: Sequence[dict[str, Any]]) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m research.r5_ageing.pilot", description=(__doc__ or "").splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("summary", help="add up the stored claims again")
     order = commands.add_parser("run", help="draw and run the packages")
     order.add_argument("--folder", type=Path, required=True, help="folder for archives and environments; it must not exist")
+    order.add_argument("--same-packages", action="store_true", help="take the packages of the stored result and draw none")
+    order.add_argument("--then", action="store_true", help="run the older documentation with the releases of its day")
     arguments = parser.parse_args()
+    if arguments.command == "summary":
+        stored = json.loads(RESULT.read_text("utf-8"))
+        RESULT.write_text(json.dumps({**stored, "summary": summary(stored["packages"], stored.get("then", ()))}, indent=1, ensure_ascii=False) + "\n", "utf-8")
+        return
     arguments.folder.mkdir(parents=True)
-    result = draw(arguments.folder)
+    if arguments.then:
+        stored = json.loads(RESULT.read_text("utf-8"))
+        stored["then"] = then(arguments.folder)
+        RESULT.write_text(json.dumps({**stored, "summary": summary(stored["packages"], stored["then"])}, indent=1, ensure_ascii=False) + "\n", "utf-8")
+        return
+    result = repeat(arguments.folder) if arguments.same_packages else draw(arguments.folder)
     result["summary"] = summary(result["packages"])
     RESULT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", "utf-8")
     print(json.dumps(result["summary"], indent=1))
