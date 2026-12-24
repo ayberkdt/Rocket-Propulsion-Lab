@@ -5,7 +5,7 @@ from math import cosh, log1p, sinh, tanh
 import pytest
 
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.heat_transfer.tube_thermal_entry import tube_thermal_entry_step
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import tube_thermal_entry_step
 
 pytest.importorskip("scipy.linalg")
 

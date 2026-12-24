@@ -9,7 +9,7 @@ from importlib.util import find_spec
 from itertools import pairwise
 from math import log10, pi, sqrt
 
-from rocket_propulsion.heat_transfer.kit_water_transient import _first_order_response_step
+from rocket_propulsion.examples.kit_water.transient import _first_order_response_step
 from scripts.coetzee_water_pressure_vv import verify as verify_coetzee_water_pressure
 from scripts.haine_water_pressure_vv import verify as verify_haine_water_pressure
 from scripts.kit_water_pressure_orientation_vv import _paired_cases

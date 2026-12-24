@@ -18,7 +18,7 @@ from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real
 from rocket_propulsion.thermodynamics.real_fluids import WallFluidIsobar, wall_fluid_isobar
 
-from .kit_heater import (
+from .heater import (
     KIT_HEATER_THERMOCOUPLE_BORES,
     KITElectricalHeater,
     KITHeaterExterior,
@@ -29,15 +29,15 @@ from .kit_heater import (
     _HeaterExteriorProbeProjection,
     kit_heater_geometry,
 )
-from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState
-from .kit_pressure_sensor import (
+from .outlet_mixer import KITOutletMixer, KITOutletMixerState
+from .pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureImpulseLinePair,
     KITPressureImpulseLinePairProperties,
     KITPressureImpulseLineProperties,
     KITPressureSensorResponse,
 )
-from .kit_water_rig import (
+from .rig import (
     KITGeometry,
     KITNickelDimensions,
     KITPressureTaps,
@@ -45,7 +45,7 @@ from .kit_water_rig import (
     kit_heater_fluxes_from_power,
     kit_water_geometry,
 )
-from .kit_water_transient import (
+from .transient import (
     _MIXED_OUTLET_FIELD,
     KITFlowInertia,
     KITInitialTemperatureProfiles,

@@ -6,14 +6,14 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITPressureAdapter,
     KITPressureTaps,
     kit_heater_fluxes,
     kit_heater_fluxes_from_power,
     solve_kit_water_rig,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientRun,
     KITTransientStage,
     solve_kit_water_transient,

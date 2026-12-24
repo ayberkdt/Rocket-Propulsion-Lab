@@ -9,8 +9,8 @@ from statistics import mean
 
 from scipy.optimize import brentq
 
+from rocket_propulsion.examples.kit_water.rig import KITWaterRigResult
 from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
-from rocket_propulsion.heat_transfer.kit_water_rig import KITWaterRigResult
 from scripts.kit_water_pressure_vv import FIXTURES, ROOT, _condition_on_outlet
 
 HIGH_REYNOLDS = 30_000

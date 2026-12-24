@@ -10,8 +10,7 @@ from math import pi
 from pathlib import Path
 from statistics import mean, median
 
-from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_BUOYANCY_GAIN,
     KIT_CALIBRATED_ANGULAR_MIXING_RATIO,
     KITWaterRigResult,
@@ -20,6 +19,7 @@ from rocket_propulsion.heat_transfer.kit_water_rig import (
     kit_water_geometry,
     solve_kit_water_rig,
 )
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 
 FIXTURES = Path(__file__).resolve().parents[1] / "tests/reference_data/thermal_experiment"
 LAYOUTS = ("all", "top", "bottom")

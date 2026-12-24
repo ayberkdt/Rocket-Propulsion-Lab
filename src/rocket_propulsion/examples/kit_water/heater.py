@@ -15,10 +15,10 @@ from rocket_propulsion.core.constants import (
 )
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import integer, real
+from rocket_propulsion.heat_transfer.conduction import SurfaceConvection
 from rocket_propulsion.thermochemistry.transport import sutherland_viscosity
 
-from .conduction import SurfaceConvection
-from .kit_water_rig import KITGeometry
+from .rig import KITGeometry
 
 KIT_ALUMINUM_SOURCE = "https://www.hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6082.pdf"
 KIT_CONTACT_SOURCE = "https://www.hala-tec.com/wp-content/uploads/E_HALA_TEL-Z-SI.pdf"

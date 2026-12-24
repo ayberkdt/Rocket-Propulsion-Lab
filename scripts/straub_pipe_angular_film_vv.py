@@ -15,7 +15,7 @@ from statistics import mean
 from tarfile import open as open_tar
 from zipfile import ZipFile
 
-from rocket_propulsion.heat_transfer.tube_angular_film import fully_developed_tube_angular_film
+from rocket_propulsion.examples.kit_water.tube_angular_film import fully_developed_tube_angular_film
 from scripts.kit_water_angular_film_vv import (
     DNS_FIXTURE,
     EddyLaw,

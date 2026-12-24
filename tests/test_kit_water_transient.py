@@ -10,13 +10,13 @@ from math import exp, log, log1p, pi, sqrt
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater, kit_heater_geometry
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater, kit_heater_geometry
+from rocket_propulsion.examples.kit_water.rig import (
     kit_heater_fluxes,
     kit_water_geometry,
     solve_kit_water_rig,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     _axial_dispersion_links,
     _film,
@@ -947,7 +947,7 @@ class KitWaterTransientTests(unittest.TestCase):
 
 class KitTransientAdmissionTests(unittest.TestCase):
     def test_heater_geometry_and_electrical_configuration_validation(self) -> None:
-        from rocket_propulsion.heat_transfer.kit_water_rig import kit_water_geometry
+        from rocket_propulsion.examples.kit_water.rig import kit_water_geometry
 
         rig = kit_water_geometry()
         heater = kit_heater_geometry(rig)

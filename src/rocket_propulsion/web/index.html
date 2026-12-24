@@ -2225,7 +2225,7 @@
                 <figure class="chart-figure"><figcaption>h – mass flux</figcaption><div class="chart-legend"><span class="legend-1">Gnielinski</span><span class="legend-2">Dittus–Boelter</span><span class="legend-reference">Colburn</span></div><svg class="sci-chart engineering-chart" id="convection-h-chart" role="img" aria-label="Convective heat transfer coefficient versus mass flux"></svg></figure>
               </div>
             </div>
-            <div class="pane submodule" data-module="kit-water-rig" data-pane="KIT water rig">
+            <div class="pane submodule" data-module="kit-water-rig" data-pane="Example: KIT water rig">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-rig-form">
                   <div class="field-row two-columns">
@@ -2257,7 +2257,7 @@
                   </div>
                   <div class="field-row two-columns">
                     <label><span>Ambient temperature (K)</span><input name="ambient_temperature_k" type="number" value="293.15" min="1" step="any" required /></label>
-                    <label><span>Circumferential heat convection</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT calibration</option><option value="kit_buoyancy">Lift force correction</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
+                    <label><span>Circumferential heat convection</span><select name="angular_mixing_model"><option value="kit_calibrated" selected>KIT calibration</option><option value="kit_buoyancy">Buoyancy correction</option><option value="uniform_film">Constant film coefficient</option><option value="specified_ratio">Custom β</option></select></label>
                   </div>
                   <div hidden><label><span>Circumferential mixing coefficient β (0–1)</span><input name="angular_fluid_mixing_ratio" type="number" min="0" max="1" step="any" required disabled /></label></div>
                   <details class="form-note"><summary>Pressure model settings</summary><fieldset class="field-group" aria-label="Pressure model settings">
@@ -2323,7 +2323,7 @@
                 </figure>
               </div>
             </div>
-            <div class="pane submodule" data-module="kit-water-transient" data-pane="KIT transient">
+            <div class="pane submodule" data-module="kit-water-transient" data-pane="Example: KIT transient">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-transient-form">
                   <div class="field-row two-columns">
@@ -2390,7 +2390,7 @@
                       <label><span>Inner diameter (mm)</span><input name="nickel_inner_diameter_mm" type="number" placeholder="17.1" min="0.001" step="any" /></label>
                       <label><span>Outer diameter (mm)</span><input name="nickel_outer_diameter_mm" type="number" placeholder="19.6" min="0.001" step="any" /></label>
                     </div>
-                    <label><span>Axial wall profile</span><select name="nickel_wall_profile"><option value="drawn">Diameter steps in the plot</option><option value="uniform">Constant wall thickness</option></select></label>
+                    <label><span>Axial wall profile</span><select name="nickel_wall_profile"><option value="drawn">Diameter steps of the drawing</option><option value="uniform">Constant wall thickness</option></select></label>
                   </fieldset></details>
                   <details class="form-note"><summary>Heat exchange with ambient at unheated ends</summary><fieldset class="field-group" aria-label="Heat exchange with ambient at unheated ends">
                     <label><span>Ambient temperature (K)</span><input name="ambient_temperature_k" type="number" min="1" step="any" value="293.15" required /></label>
@@ -2431,7 +2431,7 @@
                 <svg class="sci-chart engineering-chart" id="kit-water-heater-power-chart" role="img" aria-label="Time series of electrical power and the heat power transferred to nickel"></svg>
               </figure>
             </div>
-            <div class="pane submodule" data-module="kit-water-replay" data-pane="KIT measurement replay">
+            <div class="pane submodule" data-module="kit-water-replay" data-pane="Example: KIT measurement replay">
               <div class="workbench">
                 <form class="control-panel" id="kit-water-replay-form">
                   <label><span>Replay settings (JSON)</span><input name="replay_file" type="file" accept=".json,application/json" required /></label>

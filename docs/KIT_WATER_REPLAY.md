@@ -1,6 +1,10 @@
 # KIT telemetry replay
 
-Use **Isı transferi → KIT ölçüm kaydı** to compare a recorded run with the
+> A worked example, not a general model: the drawing, the instruments and some constants belong to one test rig. The code is in
+> `rocket_propulsion.examples.kit_water`. The comparison is closed; its [final report](../validation/kit_water/REPORT.md) says where
+> the model agrees with the measurement and where it does not.
+
+Use **Heat transfer → Example: KIT measurement replay** to compare a recorded run with the
 electrically driven KIT model. The panel accepts a JSON request with the data
 embedded or a JSON settings file paired with a normalized CSV. The application
 uses the local `POST /api/v1/kit-water-replay` route. Python callers can use

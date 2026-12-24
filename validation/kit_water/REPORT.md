@@ -24,6 +24,9 @@ The band of the first and last quantity runs from the nominal power to the power
 The correlations were made for smooth tubes and developed flow, with a correction for the viscosity of the warm layer at the wall. Without this correction only
 2 of 59 pressure drops lie within the uncertainty. More on this rig, also its unsteady runs: [thermal experiments](../../docs/THERMAL_EXPERIMENT_VALIDATION.md).
 
+**This comparison is closed.** The model of the rig is a worked example in `rocket_propulsion.examples.kit_water`. It holds a drawing and fitted
+constants of this rig, and no other part of the library uses it.
+
 ## References
 
 [KIT-WATER-ARCHIVE], [KIT-LAUBE-THESIS]: full entries in [REFERENCES.md](../../docs/REFERENCES.md).

@@ -1,7 +1,7 @@
 {
  "id": "kit-water-transient",
  "revision": 8,
- "title": "KIT water advection and modal finite-volume nickel wall transient",
+ "title": "Worked example: KIT water tube, water advection and modal finite-volume nickel wall in time",
  "level": "quasi_1d",
  "capability": "C-27",
  "guide": "KIT_WATER_RIG.md",
@@ -10,17 +10,17 @@
   "/api/v1/kit-water-transient"
  ],
  "implementation": [
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITNickelDimensions",
-  "rocket_propulsion.heat_transfer.kit_water_transient.solve_kit_water_transient",
-  "rocket_propulsion.heat_transfer.kit_heater.KITElectricalHeater",
-  "rocket_propulsion.heat_transfer.kit_heater.KITHeaterExterior",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_water_geometry",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes",
-  "rocket_propulsion.heat_transfer.kit_water_transient.KITTransientStage",
-  "rocket_propulsion.heat_transfer.kit_water_transient.KITInitialTemperatureProfiles",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes_from_power",
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureTaps",
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureAdapter"
+  "rocket_propulsion.examples.kit_water.rig.KITNickelDimensions",
+  "rocket_propulsion.examples.kit_water.transient.solve_kit_water_transient",
+  "rocket_propulsion.examples.kit_water.heater.KITElectricalHeater",
+  "rocket_propulsion.examples.kit_water.heater.KITHeaterExterior",
+  "rocket_propulsion.examples.kit_water.rig.kit_water_geometry",
+  "rocket_propulsion.examples.kit_water.rig.kit_heater_fluxes",
+  "rocket_propulsion.examples.kit_water.transient.KITTransientStage",
+  "rocket_propulsion.examples.kit_water.transient.KITInitialTemperatureProfiles",
+  "rocket_propulsion.examples.kit_water.rig.kit_heater_fluxes_from_power",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureTaps",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureAdapter"
  ],
  "equations": [
   {

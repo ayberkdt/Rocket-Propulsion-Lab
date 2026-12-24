@@ -5,8 +5,8 @@ from math import pi
 import pytest
 
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.heat_transfer.tube_developed_energy import tube_developed_energy
-from rocket_propulsion.heat_transfer.tube_thermal_entry import tube_thermal_entry_step
+from rocket_propulsion.examples.kit_water.tube_developed_energy import tube_developed_energy
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import tube_thermal_entry_step
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("scipy.linalg")

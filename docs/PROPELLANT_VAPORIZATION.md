@@ -9,8 +9,8 @@ vaporized against a "generalized length".
 
 Tests: `tests/test_vaporization.py` (9 tests). HTTP route:
 `POST /api/v1/propellant-vaporization` (LOX/CH₄ and LOX/LH₂, with T_c, H_v and
-M from the reference equations of state); workbench: **Yanma → Ürünler ve
-verim → Buharlaşma**.
+M from the reference equations of state); workbench: **Combustion → Products and
+efficiency → Vaporization**.
 
 ## Public API
 

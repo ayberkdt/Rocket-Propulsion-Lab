@@ -103,9 +103,9 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`integrations-sidera-capabilities`](../src/rocket_propulsion/models/integrations-sidera-capabilities.json) | [Sidera public finite-burn capability probe](HTTP_CAPABILITY_PROBE.md) | service | 2 | C-66 |
 | [`isentropic`](../src/rocket_propulsion/models/isentropic.json) | [perfect-gas isentropic relations](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`isentropic-sweep`](../src/rocket_propulsion/models/isentropic-sweep.json) | [perfect-gas isentropic sweep](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
-| [`kit-water-replay`](../src/rocket_propulsion/models/kit-water-replay.json) | [timestamp-aligned KIT water and electrical heater measurement replay](KIT_WATER_REPLAY.md) | quasi 1d | 16 | C-27 |
-| [`kit-water-rig`](../src/rocket_propulsion/models/kit-water-rig.json) | [KIT instrumented water tube with sector heating and radial and angular conduction](KIT_WATER_RIG.md) | quasi 1d | 2 | C-27 |
-| [`kit-water-transient`](../src/rocket_propulsion/models/kit-water-transient.json) | [KIT water advection and modal finite-volume nickel wall transient](KIT_WATER_RIG.md) | quasi 1d | 8 | C-27 |
+| [`kit-water-replay`](../src/rocket_propulsion/models/kit-water-replay.json) | [Worked example: replay of KIT water and electrical heater records, aligned by timestamp](KIT_WATER_REPLAY.md) | quasi 1d | 16 | C-27 |
+| [`kit-water-rig`](../src/rocket_propulsion/models/kit-water-rig.json) | [Worked example: KIT water tube with sector heating, radial and angular conduction](KIT_WATER_RIG.md) | quasi 1d | 2 | C-27 |
+| [`kit-water-transient`](../src/rocket_propulsion/models/kit-water-transient.json) | [Worked example: KIT water tube, water advection and modal finite-volume nickel wall in time](KIT_WATER_RIG.md) | quasi 1d | 8 | C-27 |
 | [`launch-vehicle-aero`](../src/rocket_propulsion/models/launch-vehicle-aero.json) | [slender-body, viscous crossflow and Barrowman drag build-up](LAUNCH_VEHICLE_AERODYNAMICS.md) | correlation | 1 | C-63 |
 | [`loss-budget`](../src/rocket_propulsion/models/loss-budget.json) | [declared operating-basis factor ratios and first-order covariance proxy](COMBUSTION_EFFICIENCY.md) | lumped | 2 | C-51 |
 | [`model-discrepancy`](../src/rocket_propulsion/models/model-discrepancy.json) | [model and flight discrepancy as a constant factor](MODEL_DISCREPANCY_TRANSFER.md) | statistical | 1 | C-57 |

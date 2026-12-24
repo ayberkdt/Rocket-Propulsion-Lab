@@ -182,15 +182,55 @@ def _film_station(
     )
 
 
-def _mean_thermal_entry_factor(diameter: float, left: float, right: float) -> float:
-    """Average the local Gnielinski factor across a cell measured from the heating start."""
+def mean_thermal_entry_factor(diameter: float, left: float, right: float) -> float:
+    """Return the mean of the local entry factor ``1 + (d / x)^(2/3) / 3`` over a cell.
+
+    Parameters
+    ----------
+    diameter : float
+        Inner diameter [m].
+    left, right : float
+        Ends of the cell, measured from the start of the heating [m]. ``left`` may be zero, where the local
+        factor is infinite and its mean is not.
+
+    Returns
+    -------
+    float
+        Factor on the Nusselt number of the developed flow.
+
+    References
+    ----------
+    .. [1] KIT-LAUBE-THESIS, Eq. (2.10), after Gnielinski.
+    """
     left_root, right_root = left ** (1.0 / 3.0), right ** (1.0 / 3.0)
     # Cancel the difference of cubes to avoid subtracting nearby cube roots.
     return 1.0 + diameter ** (2.0 / 3.0) / (left_root**2 + left_root * right_root + right_root**2)
 
 
-def _select_pressure_friction(model: str, absolute_roughness_m: float, diameter_m: float, *,
-                              roughness_field: str = "absolute_roughness_m") -> Callable[[float], CorrelationResult] | None:
+def select_pressure_friction(model: str, absolute_roughness_m: float, diameter_m: float, *,
+                             roughness_field: str = "absolute_roughness_m") -> Callable[[float], CorrelationResult] | None:
+    """Return the friction law for the pressure drop of a tube by its name.
+
+    Parameters
+    ----------
+    model : str
+        ``filonenko`` or ``blasius`` for a smooth wall, ``colebrook`` for a rough one.
+    absolute_roughness_m, diameter_m : float
+        Roughness and inner diameter [m]. Only ``colebrook`` takes a roughness above zero.
+    roughness_field : str, optional
+        Name of the input that a refusal reports.
+
+    Returns
+    -------
+    callable or None
+        Darcy friction factor as a function of the Reynolds number, or ``None`` for the Filonenko law that the
+        heat transfer uses anyway.
+
+    Raises
+    ------
+    InputError
+        For an unknown name, a negative roughness, or a roughness with a law for smooth walls.
+    """
     if model not in ("filonenko", "blasius", "colebrook"):
         raise InputError("Choose filonenko, blasius or colebrook.", field="pressure_friction_model")
     roughness = real(absolute_roughness_m, roughness_field)
@@ -238,7 +278,7 @@ def solve_wall_tube(
         raise InputError("Use positive tube dimensions and flow, and 4 to 2000 cells.")
     if not isinstance(thermal_development, bool):
         raise InputError("thermal_development must be boolean.", field="thermal_development")
-    pressure_friction = _select_pressure_friction(pressure_friction_model, absolute_roughness_m, diameter)
+    pressure_friction = select_pressure_friction(pressure_friction_model, absolute_roughness_m, diameter)
     samples = tuple(real(value, "sample_positions_m") for value in sample_positions_m)
     if len(samples) > 200 or not all(0.0 <= value <= length for value in samples):
         raise InputError("Use at most 200 sample positions on the tube.", field="sample_positions_m")
@@ -282,7 +322,7 @@ def solve_wall_tube(
             return 1.0
         if x == 0.0:
             # The first finite interval uses the integral average of the local x^(-2/3) factor.
-            return _mean_thermal_entry_factor(diameter, 0.0, mesh[1])
+            return mean_thermal_entry_factor(diameter, 0.0, mesh[1])
         return 1.0 + (diameter / x) ** (2.0 / 3.0) / 3.0
 
     for left, right in pairwise(mesh):

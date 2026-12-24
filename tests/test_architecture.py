@@ -13,7 +13,8 @@ Rules under test:
 * a name with a leading underscore is imported inside its own package only;
 * the packages form the order ``PACKAGE_ORDER``: each imports only those in
   front of it. ``REMAINING_EDGES`` names what still breaks the order;
-* no object that a package exports hides a submodule of the same name.
+* no object that a package exports hides a submodule of the same name;
+* code of one named test rig sits in ``examples``, which only the API imports.
 
 A checker that finds nothing would pass every rule, so each checker is first
 run on synthetic source that breaks the rule and must flag it (positive
@@ -40,7 +41,7 @@ EXTERNAL_CEA = "cea"
 
 #: Lowest package first. ``core`` knows nobody, and nobody but ``web`` knows the API.
 PACKAGE_ORDER = ("core", "flow_benchmarks", "compressible", "geometry", "propulsion", "thermochemistry", "thermodynamics",
-                 "heat_transfer", "acoustics", "injection", "design", "aerodynamics", "studies", "integrations", "api")
+                 "heat_transfer", "acoustics", "injection", "design", "aerodynamics", "studies", "integrations", "examples", "api")
 #: Imports against the order: module and package. An entry fails the test as soon as it is no longer needed.
 REMAINING_EDGES = {
     # The nozzle with variable heat capacity takes a mixture of the thermochemistry, whose own nozzle chain uses the
@@ -375,6 +376,19 @@ class SourceTreeArchitectureTests(unittest.TestCase):
     def test_every_package_has_a_place_in_the_order(self) -> None:
         packages = {path.name for path in PACKAGE_DIR.iterdir() if (path / "__init__.py").exists()}
         self.assertEqual(packages - {"web"}, set(PACKAGE_ORDER))
+
+    def test_code_of_one_rig_stays_in_the_examples(self) -> None:
+        examples = f"{PACKAGE}.examples"
+        users = {name for name, is_package, _, source in self.modules if _top_layer(name) not in (examples, f"{PACKAGE}.api")
+                 for item in imported_names(name, is_package, source) if _within(item.target, examples)}
+        self.assertEqual(set(), users)
+        named = [f"{name}: {node.name}" for name, _, _, source in self.modules if _within(name, f"{PACKAGE}.heat_transfer")
+                 for node in ast.walk(ast.parse(source)) if isinstance(node, ast.ClassDef | ast.FunctionDef)
+                 and "kit" in node.name.lower()]
+        self.assertEqual([], named)
+        # The scanner must see the one allowed user, or the rule would pass vacuously.
+        routes = next(source for name, _, _, source in self.modules if name == f"{PACKAGE}.api.example_routes")
+        self.assertTrue(any(_within(item.target, examples) for item in imported_names(f"{PACKAGE}.api.example_routes", False, routes)))
 
     def test_no_exported_object_hides_a_module(self) -> None:
         hidden = []

@@ -8,12 +8,12 @@ from dataclasses import replace
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.annular_wall import LinearWallConductivity, SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_CALIBRATED_ANGULAR_MIXING_RATIO,
     kit_heater_fluxes,
     kit_water_geometry,
 )
+from rocket_propulsion.heat_transfer.annular_wall import LinearWallConductivity, SectorHeatedWall
 from rocket_propulsion.heat_transfer.wall_tube import TubeBulkState, _film_station
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 

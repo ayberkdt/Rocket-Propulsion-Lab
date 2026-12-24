@@ -10,12 +10,12 @@ module navigation with the keyboard.
 
 ## Recommended analysis chain
 
-1. Use **Termokimya** to inspect temperature-dependent species or frozen
+1. Use **Temperature-dependent gas properties** to inspect temperature-dependent species or frozen
    mixture properties.
-2. Use **Denge** for a local experimental O/F sweep. Configure
+2. Use **Combustion equilibrium and O/F sweep** for a local experimental O/F sweep. Configure
    `RPLAB_CEA_EXECUTABLE` when an independently installed NASA CEA executable is
    available; the repository intentionally does not distribute it.
-3. Size the ideal nozzle, then inspect **Tasarım dışı nozul** over ambient
+3. Size the ideal nozzle, then inspect **Off-design and altitude** over ambient
    pressure or altitude. Treat the Summerfield and Schmucker results as
    empirical warnings, not a viscous separation solution; the Schmucker point
    uses the one-dimensional wall pressure and is not assessed beyond M = 5.

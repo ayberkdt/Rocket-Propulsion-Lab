@@ -7,20 +7,21 @@ Browser UI -> JSON API -> domain packages -> core utilities
 
 domain packages = compressible / thermochemistry / thermodynamics / geometry /
                   propulsion / studies / design / heat_transfer / aerodynamics /
-                  injection / acoustics / integrations
+                  injection / acoustics / integrations / examples
 ```
 
 The domain packages never import the API or web layers. They accept plain Python
 values and return immutable dataclasses. This keeps calculations reusable from a
 notebook, test suite, command-line tool, or future desktop application.
 
-`tests/test_architecture.py` reads the source tree with `ast` and checks four rules, and rule 9 below:
+`tests/test_architecture.py` reads the source tree with `ast` and checks five rules, and rule 9 below:
 
 - No domain package imports `api` or `web`.
 - A name with a leading underscore is imported inside its own package only.
 - The packages stand in one order, and each imports only those in front of it: `core`, `flow_benchmarks`, `compressible`,
   `geometry`, `propulsion`, `thermochemistry`, `thermodynamics`, `heat_transfer`, `acoustics`, `injection`, `design`,
-  `aerodynamics`, `studies`, `integrations`, `api`.
+  `aerodynamics`, `studies`, `integrations`, `examples`, `api`.
+- Code that belongs to one named test rig sits in `examples`, and only the API imports it.
 - No object that a package exports hides a module of the same name.
 
 One import breaks the order and is named in the test: `compressible.thermally_perfect_nozzle` takes a mixture of

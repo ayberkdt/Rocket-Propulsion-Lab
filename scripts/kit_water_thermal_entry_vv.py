@@ -10,17 +10,17 @@ from math import cos, fsum, pi, radians, sin
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITGeometry,
     kit_heater_fluxes,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.tube_angular_film import _cess_pipe_eddy_viscosity_ratio
-from rocket_propulsion.heat_transfer.tube_thermal_entry import (
+from rocket_propulsion.examples.kit_water.tube_angular_film import _cess_pipe_eddy_viscosity_ratio
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import (
     TubeThermalEntryPoint,
     tube_thermal_entry_step,
 )
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from scripts.kit_water_angular_film_vv import (
     BASELINE,

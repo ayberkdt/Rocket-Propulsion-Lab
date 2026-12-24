@@ -6,13 +6,13 @@ import json
 from math import pi
 from pathlib import Path
 
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_SOURCE,
     kit_heater_fluxes_from_power,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientRun,
     KITTransientStage,
     solve_kit_water_transient,

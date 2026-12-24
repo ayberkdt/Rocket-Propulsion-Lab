@@ -5,8 +5,7 @@ from math import cos, fsum, pi
 import pytest
 
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     _cess_pipe_eddy_viscosity_ratio,
     _pipe_wall_layer_eddy_diffusivity_ratio,
     fully_developed_tube_angular_film,
@@ -15,6 +14,7 @@ from rocket_propulsion.heat_transfer.tube_angular_film import (
     tube_radial_diffusivity_from_fluxes,
     tube_transverse_variance_ratio,
 )
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 
 
 def test_transverse_variance_ratio_interpolates_and_recovers_pipe_limits():

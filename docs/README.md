@@ -16,7 +16,7 @@
 - [Flow and thrust of a nozzle contour](NOZZLE_CONTOUR_FLOW.md): the axisymmetric flow through a contour, its
   efficiency, and the bell angles with the most thrust.
 
-- [KIT heated-water rig](KIT_WATER_RIG.md) covers the drawn geometry, conjugate wall conduction,
+- [KIT heated-water rig](KIT_WATER_RIG.md), a worked example, covers the drawn geometry, conjugate wall conduction,
   sensor readings and the 185-run experimental comparison.
 - [KIT telemetry replay](KIT_WATER_REPLAY.md) defines input files and channel-by-channel error reporting.
 

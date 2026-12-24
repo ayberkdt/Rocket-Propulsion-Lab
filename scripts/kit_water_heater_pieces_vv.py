@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_SOURCE,
     kit_heater_fluxes,
     kit_heater_fluxes_from_power,
     solve_kit_water_rig,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientRun,
     KITTransientStage,
     solve_kit_water_transient,

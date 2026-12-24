@@ -8,8 +8,8 @@ the report it was read in.
 
 Tests: `tests/test_transpiration.py` (19 tests, reference values in
 `tests/reference_data/transpiration.json`). HTTP route:
-`POST /api/v1/transpiration-cooling`; workbench: **Nozul → Rejeneratif
-soğutma → Transpirasyon**.
+`POST /api/v1/transpiration-cooling`; workbench: **Nozzle → Regenerative
+cooling → Transpiration**.
 
 ## Public API
 

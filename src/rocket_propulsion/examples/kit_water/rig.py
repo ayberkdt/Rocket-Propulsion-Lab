@@ -11,21 +11,29 @@ from statistics import mean
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
-from rocket_propulsion.thermodynamics.real_fluids import (
-    WallFluidIsobar,
-    WallFluidProperties,
-    wall_fluid_isobar,
-)
-
-from .annular_wall import (
+from rocket_propulsion.heat_transfer.annular_wall import (
     AnnularWallFrequencyResponse,
     AnnularWallPoint,
     LinearWallConductivity,
     SectorHeatedWall,
     annular_wall_frequency_response,
 )
-from .convection import colebrook_friction_factor, laminar_darcy_friction_factor
-from .wall_tube import TubeBulkState, TubeHeatFlux, TubeWallStation, WallTubeResult, solve_wall_tube
+from rocket_propulsion.heat_transfer.convection import (
+    colebrook_friction_factor,
+    laminar_darcy_friction_factor,
+)
+from rocket_propulsion.heat_transfer.wall_tube import (
+    TubeBulkState,
+    TubeHeatFlux,
+    TubeWallStation,
+    WallTubeResult,
+    solve_wall_tube,
+)
+from rocket_propulsion.thermodynamics.real_fluids import (
+    WallFluidIsobar,
+    WallFluidProperties,
+    wall_fluid_isobar,
+)
 
 KIT_SOURCE = "https://publikationen.bibliothek.kit.edu/1000171445/153051136"
 KIT_DATA = "https://doi.org/10.35097/1421"

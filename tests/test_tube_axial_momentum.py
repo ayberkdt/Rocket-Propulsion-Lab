@@ -5,7 +5,7 @@ from math import log1p, pi
 import pytest
 
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.heat_transfer.tube_axial_momentum import tube_axial_momentum
+from rocket_propulsion.examples.kit_water.tube_axial_momentum import tube_axial_momentum
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("scipy.sparse")

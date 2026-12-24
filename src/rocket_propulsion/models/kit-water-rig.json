@@ -1,7 +1,7 @@
 {
  "id": "kit-water-rig",
  "revision": 2,
- "title": "KIT instrumented water tube with sector heating and radial and angular conduction",
+ "title": "Worked example: KIT water tube with sector heating, radial and angular conduction",
  "level": "quasi_1d",
  "capability": "C-27",
  "guide": "KIT_WATER_RIG.md",
@@ -10,13 +10,13 @@
   "/api/v1/kit-water-rig"
  ],
  "implementation": [
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITNickelDimensions",
-  "rocket_propulsion.heat_transfer.kit_water_rig.solve_kit_water_rig",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes",
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureTaps",
-  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureAdapter",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes_from_power",
-  "rocket_propulsion.heat_transfer.kit_water_rig.kit_water_geometry"
+  "rocket_propulsion.examples.kit_water.rig.KITNickelDimensions",
+  "rocket_propulsion.examples.kit_water.rig.solve_kit_water_rig",
+  "rocket_propulsion.examples.kit_water.rig.kit_heater_fluxes",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureTaps",
+  "rocket_propulsion.examples.kit_water.rig.KITPressureAdapter",
+  "rocket_propulsion.examples.kit_water.rig.kit_heater_fluxes_from_power",
+  "rocket_propulsion.examples.kit_water.rig.kit_water_geometry"
  ],
  "equations": [
   {

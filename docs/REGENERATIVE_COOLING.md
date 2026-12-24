@@ -9,7 +9,7 @@ coolant-side film coefficient are solved together for the hot-wall
 temperature. Each part reuses a module that is verified on its own.
 
 Tests: `tests/test_regen_chamber.py` (10 tests). HTTP route:
-`POST /api/v1/regen-chamber`; workbench view: **Nozzle → Rejeneratif soğutma**.
+`POST /api/v1/regen-chamber`; workbench view: **Nozzle → Regenerative cooling**.
 
 ## Public API
 

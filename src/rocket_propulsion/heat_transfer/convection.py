@@ -1305,7 +1305,8 @@ def property_ratio_nusselt_factor(fluid: Literal["liquid", "gas"], ratio: float,
                    f"{_LIENHARD}, {eq}", warnings)
 
 
-_LIQUID_FRICTION_RATIO_BOUNDS = (0.5, 3.0)
+#: Range of ``mu_b / mu_w`` that Eq. (7.46) states for liquids.
+LIQUID_FRICTION_RATIO_BOUNDS = (0.5, 3.0)
 
 
 def property_ratio_friction_factor(fluid: Literal["liquid", "gas"], ratio: float, *,
@@ -1343,7 +1344,7 @@ def property_ratio_friction_factor(fluid: Literal["liquid", "gas"], ratio: float
     value = _positive(ratio, "ratio")
     warnings: list[WarningMessage] = []
     if fluid == "liquid":
-        _check_range(value, *_LIQUID_FRICTION_RATIO_BOUNDS, "ratio", "liquid friction correction", extrapolate,
+        _check_range(value, *LIQUID_FRICTION_RATIO_BOUNDS, "ratio", "liquid friction correction", extrapolate,
                      warnings)
         factor = (7.0 - value) / 6.0 if heating else value ** -0.24
         eq = "Eq. (7.46)"

@@ -9,13 +9,13 @@ from math import ceil, log, pi, sqrt
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     _first_order_response_step,
     _grid,
     _step_mean,
 )
+from rocket_propulsion.heat_transfer.convection import filonenko_friction_factor
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 
 ROOT = Path(__file__).resolve().parents[1]

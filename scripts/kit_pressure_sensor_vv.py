@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from rocket_propulsion.heat_transfer.kit_pressure_sensor import (
+from rocket_propulsion.examples.kit_water.pressure_sensor import (
     KITPressureSensorResponse,
     _FilteredPressure,
 )

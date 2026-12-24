@@ -7,8 +7,8 @@ from collections.abc import Callable
 from math import exp, log
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.kit_water_rig import kit_water_geometry
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.rig import kit_water_geometry
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     fully_developed_tube_angular_film,
     tube_constant_wall_flux_radial_diffusivity,
     tube_radial_diffusivity_from_fluxes,

@@ -10,13 +10,13 @@ from statistics import mean
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.heat_transfer.annular_wall import LinearWallConductivity, SectorHeatedWall
-from rocket_propulsion.heat_transfer.convection import colebrook_friction_factor
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     kit_heater_fluxes,
     kit_water_geometry,
     solve_kit_water_rig,
 )
+from rocket_propulsion.heat_transfer.annular_wall import LinearWallConductivity, SectorHeatedWall
+from rocket_propulsion.heat_transfer.convection import colebrook_friction_factor
 from scripts.kit_copper_water_vv import verify as verify_copper_water
 from scripts.kit_water_axial_nusselt_vv import verify as verify_axial_nusselt
 from scripts.kit_water_heat_budget_vv import _fit as fit_heat_budget

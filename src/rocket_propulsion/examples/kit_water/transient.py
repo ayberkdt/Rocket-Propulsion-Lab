@@ -12,22 +12,27 @@ from typing import Any
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.validation import integer, real
-from rocket_propulsion.thermodynamics.real_fluids import (
-    WallFluidIsobar,
-    WallFluidProperties,
-    wall_fluid_isobar,
-)
-
-from .annular_wall import SectorHeatedWall
-from .convection import (
-    _LIQUID_FRICTION_RATIO_BOUNDS,
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
+from rocket_propulsion.heat_transfer.convection import (
+    LIQUID_FRICTION_RATIO_BOUNDS,
     CorrelationResult,
     filonenko_friction_factor,
     gnielinski_nusselt,
     property_ratio_friction_factor,
     property_ratio_nusselt_factor,
 )
-from .kit_heater import (
+from rocket_propulsion.heat_transfer.wall_tube import (
+    TubeBulkState,
+    mean_thermal_entry_factor,
+    select_pressure_friction,
+)
+from rocket_propulsion.thermodynamics.real_fluids import (
+    WallFluidIsobar,
+    WallFluidProperties,
+    wall_fluid_isobar,
+)
+
+from .heater import (
     KIT_HEATER_THERMOCOUPLE_BORES,
     KITElectricalHeater,
     KITHeaterExterior,
@@ -44,8 +49,8 @@ from .kit_heater import (
     _HeaterInsulation,
     kit_heater_geometry,
 )
-from .kit_outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
-from .kit_pressure_sensor import (
+from .outlet_mixer import KITOutletMixer, KITOutletMixerState, _ThermalOutletMixer
+from .pressure_sensor import (
     KITPressureImpulseLine,
     KITPressureImpulseLinePair,
     KITPressureImpulseLinePairProperties,
@@ -55,7 +60,7 @@ from .kit_pressure_sensor import (
     _ImpulseLinePairPressure,
     _ImpulseLinePressure,
 )
-from .kit_water_rig import (
+from .rig import (
     _BOTTOM_SCREEN_ANGLES_DEG,
     _KIT_CONDUCTIVITY,
     _NICKEL_VOLUMETRIC_HEAT_CAPACITY,
@@ -78,7 +83,6 @@ from .kit_water_rig import (
     kit_heater_fluxes,
     kit_water_geometry,
 )
-from .wall_tube import TubeBulkState, _mean_thermal_entry_factor, _select_pressure_friction
 
 _SEPARATOR_CELLS = 8
 _MIXED_OUTLET_FIELD = "mixed_outlet_temperature_k"
@@ -334,7 +338,7 @@ def _grid(np: Any, axial_cells: int, radial_cells: int, density: float, *, diame
     film_entry_factors = np.ones_like(x)
     if thermal_entry:
         film_entry_factors[heated] = [
-            _mean_thermal_entry_factor(diameter, float(left), float(right))
+            mean_thermal_entry_factor(diameter, float(left), float(right))
             for left, right in zip(faces[:-1][heated] - heated_start, faces[1:][heated] - heated_start, strict=True)
         ]
     r = np.linspace(ri, ro, radial_cells + 1)
@@ -454,7 +458,7 @@ def _film(np: Any, grid: _Grid, isobar: WallFluidIsobar,
     props = [isobar.at_temperature(float(t)) for t in bulk_temperatures]
     wall_viscosities = [isobar.viscosity_at_temperature(float(t)) for t in inner_temperatures]
     film = []
-    min_ratio, max_ratio = _LIQUID_FRICTION_RATIO_BOUNDS
+    min_ratio, max_ratio = LIQUID_FRICTION_RATIO_BOUNDS
     for fluid, wall_viscosity in zip(props, wall_viscosities, strict=True):
         reynolds = _water_reynolds(fluid, mass_flux, diameter)
         f = filonenko_friction_factor(reynolds).value
@@ -1544,7 +1548,7 @@ def solve_kit_water_transient(
     outer_diameters = geometry.drawn_outer_diameter_spans_m if nickel_wall_profile == "drawn" else ()
     if any(outer <= geometry.inner_diameter_m for _, _, outer in outer_diameters):
         raise InputError("The nickel bore must fit inside every drawn wall section.", field="nickel_dimensions")
-    pressure_friction = _select_pressure_friction(
+    pressure_friction = select_pressure_friction(
         pressure_friction_model, nickel_absolute_roughness_m, geometry.inner_diameter_m,
         roughness_field="nickel_absolute_roughness_m",
     )

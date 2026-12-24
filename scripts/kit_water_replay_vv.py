@@ -9,14 +9,14 @@ from math import cos, exp, pi, sin, sqrt
 from pathlib import Path
 
 from rocket_propulsion.api.routes import dispatch_calculation
-from rocket_propulsion.heat_transfer.kit_heater import KITElectricalHeater
-from rocket_propulsion.heat_transfer.kit_water_replay import DRIVER_CHANNELS, MIXED_OUTLET_CHANNEL
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.heater import KITElectricalHeater
+from rocket_propulsion.examples.kit_water.replay import DRIVER_CHANNELS, MIXED_OUTLET_CHANNEL
+from rocket_propulsion.examples.kit_water.rig import (
     KITPressureAdapter,
     KITPressureTaps,
     kit_heater_fluxes_from_power,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     solve_kit_water_transient,
 )

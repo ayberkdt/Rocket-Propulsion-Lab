@@ -39,6 +39,11 @@ the old and the new hand-over fill the same fields. One case is corrected: a pas
 **Tests that say what they prove.** <!-- evidence:claim-count -->36<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
 it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
 
+**One rig, one place.** The code for the water rig of KIT left `heat_transfer` for `rocket_propulsion.examples.kit_water`, and its three calculators are marked as a worked example.
+Addresses and answers of the routes are the same bit for bit. Python imports change: `heat_transfer.kit_water_rig`, `kit_water_transient`, `kit_water_replay`, `kit_heater`, `kit_outlet_mixer`,
+`kit_pressure_sensor` are now `examples.kit_water.rig`, `transient`, `replay`, `heater`, `outlet_mixer`, `pressure_sensor`; the five modules `tube_*` keep their names. The comparison with this rig is
+[closed](../validation/kit_water/REPORT.md).
+
 **Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
 error. A complete search now takes over where the secant method fails.
 

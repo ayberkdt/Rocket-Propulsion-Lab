@@ -7,12 +7,12 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.kit_heater import (
+from rocket_propulsion.examples.kit_water.heater import (
     KITElectricalHeater,
     KITHeaterExterior,
 )
-from rocket_propulsion.heat_transfer.kit_water_rig import KIT_SOURCE, kit_heater_fluxes
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.rig import KIT_SOURCE, kit_heater_fluxes
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientStage,
     solve_kit_water_transient,
 )

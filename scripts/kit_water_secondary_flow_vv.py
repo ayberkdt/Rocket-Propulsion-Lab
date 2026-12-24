@@ -9,24 +9,24 @@ from statistics import mean
 
 import numpy as np
 
-from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITGeometry,
     kit_heater_fluxes,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.tube_angular_film import (
+from rocket_propulsion.examples.kit_water.tube_angular_film import (
     _cess_pipe_eddy_viscosity_ratio,
     tube_constant_wall_flux_radial_diffusivity,
 )
-from rocket_propulsion.heat_transfer.tube_secondary_flow import (
+from rocket_propulsion.examples.kit_water.tube_secondary_flow import (
     tube_local_secondary_temperature_shift,
     tube_secondary_stokes_flow,
 )
-from rocket_propulsion.heat_transfer.tube_thermal_entry import (
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import (
     TubeThermalEntryPoint,
     tube_thermal_entry_step,
 )
+from rocket_propulsion.heat_transfer.annular_wall import SectorHeatedWall
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from rocket_propulsion.thermodynamics.real_fluids.wall_transport import (
     WallFluidIsobar,

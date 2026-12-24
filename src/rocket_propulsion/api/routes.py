@@ -136,6 +136,7 @@ from .combustion_dynamics_routes import (
     COMBUSTION_DYNAMICS_ROUTES,
 )
 from .design_routes import DESIGN_ROUTES
+from .example_routes import EXAMPLE_ROUTES
 from .injection_routes import INJECTION_ROUTES
 from .numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
 from .request import Request
@@ -3435,6 +3436,7 @@ ROUTES.update(COMBUSTION_DYNAMICS_ROUTES)
 ROUTES.update(DESIGN_ROUTES)
 ROUTES.update(ACOUSTICS_ROUTES)
 ROUTES.update(INJECTION_ROUTES)
+ROUTES.update(EXAMPLE_ROUTES)
 
 
 def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Request, list[dict[str, Any]]]:

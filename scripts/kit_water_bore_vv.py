@@ -8,7 +8,7 @@ from statistics import mean
 
 from scipy.optimize import brentq
 
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITNickelDimensions,
     KITWaterRigResult,
     kit_water_geometry,

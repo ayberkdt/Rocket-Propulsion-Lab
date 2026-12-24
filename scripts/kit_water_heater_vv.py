@@ -6,19 +6,19 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from rocket_propulsion.heat_transfer.kit_heater import (
+from rocket_propulsion.examples.kit_water.heater import (
     KIT_ALUMINUM_SOURCE,
     KIT_CONTACT_SOURCE,
     KITElectricalHeater,
     kit_heater_geometry,
 )
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KIT_SOURCE,
     kit_heater_fluxes,
     kit_heater_fluxes_from_power,
     kit_water_geometry,
 )
-from rocket_propulsion.heat_transfer.kit_water_transient import (
+from rocket_propulsion.examples.kit_water.transient import (
     KITTransientRun,
     KITTransientStage,
     solve_kit_water_transient,

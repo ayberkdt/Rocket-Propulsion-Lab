@@ -10,17 +10,17 @@ from statistics import mean
 
 import numpy as np
 
-from rocket_propulsion.heat_transfer.kit_water_rig import KITGeometry, kit_water_geometry
-from rocket_propulsion.heat_transfer.tube_angular_film import _cess_pipe_eddy_viscosity_ratio
-from rocket_propulsion.heat_transfer.tube_axial_momentum import (
+from rocket_propulsion.examples.kit_water.rig import KITGeometry, kit_water_geometry
+from rocket_propulsion.examples.kit_water.tube_angular_film import _cess_pipe_eddy_viscosity_ratio
+from rocket_propulsion.examples.kit_water.tube_axial_momentum import (
     TubeAxialMomentum,
     tube_axial_momentum,
 )
-from rocket_propulsion.heat_transfer.tube_developed_energy import (
+from rocket_propulsion.examples.kit_water.tube_developed_energy import (
     TubeDevelopedEnergy,
     tube_developed_energy,
 )
-from rocket_propulsion.heat_transfer.tube_thermal_entry import tube_thermal_entry_step
+from rocket_propulsion.examples.kit_water.tube_thermal_entry import tube_thermal_entry_step
 from rocket_propulsion.thermodynamics.real_fluids import wall_fluid_isobar
 from rocket_propulsion.thermodynamics.real_fluids.wall_transport import (
     WallFluidIsobar,

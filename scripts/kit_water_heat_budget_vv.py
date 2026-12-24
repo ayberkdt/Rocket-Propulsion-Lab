@@ -9,7 +9,7 @@ from math import pi
 from pathlib import Path
 from statistics import mean
 
-from rocket_propulsion.heat_transfer.kit_water_rig import (
+from rocket_propulsion.examples.kit_water.rig import (
     KITWaterRigResult,
     kit_heater_fluxes,
     kit_water_geometry,

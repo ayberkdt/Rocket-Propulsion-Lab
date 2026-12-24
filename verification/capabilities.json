@@ -273,7 +273,7 @@
   {
    "id": "C-27",
    "group": "Heat transfer",
-   "name": "Heated-water tube models (KIT rig)",
+   "name": "Worked example: heated-water tube of KIT",
    "class": 3,
    "evidence": "Section heat balance to 3.6e-16",
    "measured": "yes: 26 of 59 pressure drops inside the published band after the viscosity correction, 2 of 59 before; unheated wall colder than the water in 72 of 84 cases",
