@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "id": "r3_absorber_tuning",
+ "title": "Tuning of absorber tubes when the length of the flame is not known",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "question": "Which tuning of a ring of quarter-wave tubes gives the best protection in the worst case, if the length of the flame is known only to within -25 and +35 %?",
+ "hypothesis": "In oxygen/methane chambers, tubes tuned 14 % above the nominal first tangential mode raise the flame response needed for instability by at least 20 % in the worst case, and by more than tubes tuned to that mode, in at least 95 of 100 random engines and under both limits for the motion of streams and gas.",
+ "decision": "Supported if at least 95 of the 100 engines meet both conditions with locked streams and at least 95 with free streams. Refuted otherwise.",
+ "engines": {
+  "count": 100,
+  "drawn": {
+   "mixture_ratio": [3.0, 3.7],
+   "fuel_temperature_k": [210.0, 350.0],
+   "chamber_pressure_pa": "3 to 15 MPa, even in the logarithm",
+   "vacuum_thrust_n": "10 to 1000 kN, even in the logarithm",
+   "contraction_ratio": [2.0, 4.5],
+   "characteristic_length_m": [0.7, 1.3],
+   "flame_over_radius": [0.8, 2.2]
+  },
+  "drawn_again": "if no cylinder remains, if the longest flame does not end within 95 % of it, or if the methane is a liquid",
+  "tubes": "36 quarter-wave tubes in a slot at the injector face, bore 0.0473 and slot 0.142 chamber radii, gas in them at 0.7 of the sound speed of the burned gas, loss coefficient 1.5, pressure amplitude 1 % of the chamber pressure"
+ },
+ "calculation": {
+  "flame_lengths": [0.75, 0.87, 1.0, 1.17, 1.35],
+  "tuning": [1.0, 1.14],
+  "worst_case": "smallest interaction index that sustains a first tangential mode, at the worst time lag, over the five lengths of the flame",
+  "factor": "worst case with tubes over worst case without",
+  "assumptions": {
+   "locked": "streams and gas move together, the model of the library",
+   "free": "the gas flows around the streams without friction, density of a dilute array of cylinders",
+   "uniform": "burned gas everywhere; no part of the decision"
+  }
+ },
+ "secondary": [
+  "With uniform gas the usual rule has to come out: tubes at the nominal mode protect better than tubes 14 % above it in most engines. Otherwise the calculation is wrong and the study stops.",
+  "The first 20 engines with eight tunings from 0.86 to 1.36: where the best tuning lies.",
+  "The first five engines with the independent solver of the linearised Euler equations (verification/euler_modes), streams locked: the growth rate at the calculated limit has to vanish within 5 % of the damping of the bare mode."
+ ],
+ "known_before": [
+  "An exploratory calculation with an earlier library had 17 oxygen/methane engines under the locked and 14 under the free assumption: factors 1.24 to 1.63 and 1.28 to 1.74 at 14 %, 0.95 to 1.12 and 1.10 to 1.31 at the nominal mode. The hypothesis was written from it. Its absorbers in a flow were wrong by up to a third of the damping.",
+  "Two engines of another random source were calculated with the present library to measure the time: they met the hypothesis.",
+  "The closure between the two limits is dropped (research/r2_common_motion/NOTE.md). Which limit is nearer to the truth is open."
+ ],
+ "missing": "No firing series with absorbers is public. This is a numerical study."
+}

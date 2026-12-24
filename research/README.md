@@ -10,4 +10,6 @@ and SciPy, the proofs also python-flint (`pip install -e .[dev]`).
 | Question | Folder | State |
 |---|---|---|
 | R-1 How far does a calibrated low-order stability model carry? | [`r1_transfer`](r1_transfer/declaration.json) | declared |
+| R-2 Do cold streams and hot gas move together in a transverse sound wave? | [`r2_common_motion`](r2_common_motion/NOTE.md) | The simplest closure is dropped: it needs twice the measured damping. Line widths of higher modes would reopen the question. |
+| R-3 How should absorbers be tuned when the flame length is unknown? | [`r3_absorber_tuning`](r3_absorber_tuning/declaration.json) | declared |
 | R-4 How often do common searches miss modes of acoustic networks? | [`r4_mode_searches`](r4_mode_searches/declaration.json) | declared |
