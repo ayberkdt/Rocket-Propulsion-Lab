@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "r5_ageing",
+ "title": "How fast do the numbers in the documentation of research software age? Pilot with ten programs",
+ "revision": 1,
+ "declared_on": "2026-12-24",
+ "question": "Which share of the numbers that are printed in the documentation of research software does the current release still give, and why do the others fail?",
+ "purpose": "A pilot. It has no hypothesis: it tests the procedure, shows which causes occur and how unequal the programs are, and fixes the size of a main study.",
+ "literature": [
+  "Pimentel, Murta, Braganholo and Freire executed 863 878 notebooks from GitHub: 24.11 % ran without errors and 4.03 % gave the same results (Empirical Software Engineering, doi:10.1007/s10664-021-09961-9; abstract and excerpts read).",
+  "Samuel and Mietchen: of 27 271 notebooks of biomedical publications 1203 ran without errors and 879 gave identical results (arXiv:2308.07333; abstract read).",
+  "Trisovic and co-authors executed the R code of a data archive (arXiv:2103.12793; excerpt read).",
+  "Tan, Wagner and Treude found at least one outdated reference to a code element in the documentation of most of more than 3000 projects (Empirical Software Engineering 29:5, doi:10.1007/s10664-023-10397-6; abstract read).",
+  "None of these asks whether the printed numbers of maintained packages hold for their own current release. That is from two searches and is weak evidence of a gap."
+ ],
+ "frame": {
+  "list": "the 15 000 most downloaded packages of PyPI, github.com/hugovk/top-pypi-packages, list of 2026-12-01",
+  "order": "shuffled with the seed 20261224",
+  "taken": "the first ten packages that carry a classifier below 'Topic :: Scientific/Engineering' for physics, chemistry, astronomy, atmospheric science or hydrology, publish a source archive of at most 50 MB, and print at least five decimal numbers in the documentation of that archive"
+ },
+ "claim": "One example in the form of the interactive interpreter (>>>) in a .rst, .md or .txt file whose printed result holds a decimal number. At most 60 per package, in the order of the files. Examples that the authors mark to be skipped are counted and not run.",
+ "ages": {
+  "today": "documentation in the archive of the current release",
+  "three years": "documentation in the archive of the last release before 2023-12-24, if there is one"
+ },
+ "run": "Both with the current release and the current versions of what it needs, on Python 3.12, with the extras all, doc, docs, test and tests where they exist. All examples of a file run in their order. 120 s per file. Only PyPI and GitHub can be reached.",
+ "outcomes": {
+  "same text": "equal after white space is made even",
+  "same numbers": "as many numbers, each within one unit of the last printed digit",
+  "other numbers": "as many numbers, at least one farther away",
+  "other shape": "another number of numbers",
+  "error": "an exception, with its kind",
+  "not decidable here": "the example needs the network, or an earlier one of its file did"
+ },
+ "share": "(same text + same numbers) over all claims that can be decided, with a 95 % interval from draws of whole packages",
+ "not_done": "Two people classifying the same causes, which the plan asks for. The causes are sorted by a rule and looked at by one reader."
+}
