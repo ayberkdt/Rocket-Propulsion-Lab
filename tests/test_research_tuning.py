@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 
 from research.r3_absorber_tuning import study
@@ -46,6 +47,47 @@ class Rule(unittest.TestCase):
         for locked, free, supported in ((95, 95, True), (100, 94, False), (94, 100, False)):
             rows = {name: [good] * count + [bad] * (100 - count) for name, count in (("locked", locked), ("free", free))}
             self.assertEqual(study.decide(rows)["supported"], supported)
+
+
+class Stored(unittest.TestCase):
+    """The result in the repository, and what the report says about it."""
+
+    DATA = json.loads(study.RESULT.read_text("utf-8"))
+
+    def test_it_belongs_to_declaration_and_code(self) -> None:
+        self.assertEqual(study.problems(), [])
+        self.assertEqual(self.DATA["decision"], {"engines": 100, "meet_both_conditions": {"locked": 93, "free": 97}, "supported": False})
+        again = study.summary({name: [row[name] for row in self.DATA["engines"]] for name in study.ASSUMPTIONS})
+        for name, stored in self.DATA["summary"].items():
+            self.assertEqual(again[name]["higher_tuning_better"], stored["higher_tuning_better"])
+            for tuning in ("at_nominal", "at_14_percent"):
+                for key, value in stored[tuning].items():
+                    self.assertAlmostEqual(again[name][tuning][key], value, places=8)
+
+    def test_the_direction_has_no_exception(self) -> None:
+        for found in (self.DATA["summary"], self.DATA["afterwards"]["known_flame"]):
+            self.assertEqual([found[name]["higher_tuning_better"] for name in ("locked", "free")], [100, 100])
+        self.assertEqual(100 - self.DATA["summary"]["uniform"]["higher_tuning_better"], 84)
+
+    def test_the_frequency_stays_near_its_nominal_value(self) -> None:
+        ranges = [row[name]["range"] for row in self.DATA["engines"] for name in ("locked", "free")]
+        self.assertLess(max(max(high - 1.0, 1.0 - low) for low, high in ranges), 0.07)
+
+    def test_nine_of_ten_failures_have_dense_methane(self) -> None:
+        dense = [row["drawn"]["fuel_temperature_k"] < 250.0 and row["drawn"]["chamber_pressure_pa"] > 5.5e6
+                 for name in ("locked", "free") for row in self.DATA["engines"] if not study.holds(row[name])]
+        self.assertEqual((sum(dense), len(dense)), (9, 10))
+
+    def test_what_other_tunings_keep_of_the_gain(self) -> None:
+        for name, seven, twenty_one in (("locked", 0.49, 0.90), ("free", 0.73, 0.62)):
+            median = self.DATA["best_of_eight"][name]["median_factor"]
+            for key, share in (("1.07", seven), ("1.21", twenty_one)):
+                self.assertAlmostEqual((median[key] - 1.0) / (median["1.14"] - 1.0), share, delta=0.01)
+
+    def test_the_second_program_agrees_as_declared(self) -> None:
+        found = self.DATA["second_solver"]
+        self.assertEqual((found["limits"], len(found["rows"])), (45, 45))
+        self.assertLess(found["largest_growth_over_damping"], 0.05)
 
 
 if __name__ == "__main__":

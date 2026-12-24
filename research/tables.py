@@ -122,6 +122,34 @@ def best_tuning() -> str:
             ("best for so many engines", *(found[name]["tuning"].get(key, "") for key in keys)))])
 
 
+def known_flame() -> str:
+    found = result("r3_absorber_tuning")["afterwards"]["known_flame"]
+    return _table(("Assumption", "Tubes at 1T: factor, median (range)", "Tubes 14 % above", "Higher tuning is better"), [
+        (text, *(f"{found[name][key]['median']:.2f} ({found[name][key]['lowest']:.2f} … {found[name][key]['highest']:.2f})" for key in ("at_nominal", "at_14_percent")),
+         f"{found[name]['higher_tuning_better']} of {result('r3_absorber_tuning')['decision']['engines']}") for name, text in ASSUMPTIONS.items()])
+
+
+def engine_groups() -> str:
+    found = result("r3_absorber_tuning")["afterwards"]["groups"]
+    return _table(("Engines", "Meet both conditions, streams locked", "Streams free"),
+                  [(text, f"{row['locked']} of {row['engines']}", f"{row['free']} of {row['engines']}") for text, row in found.items()])
+
+
+def second_program() -> str:
+    rows = result("r3_absorber_tuning")["second_solver"]["rows"]
+    lines = []
+    for tuning, text in ((None, "no tubes"), (1.0, "tubes at 1T"), (1.14, "tubes 14 % above")):
+        part = [row for row in rows if row["tuning"] == tuning]
+        shift = max(abs(row["frequency_of_the_second_program_hz"] / row["frequency_hz"] - 1.0) for row in part)
+        lines.append((text, len(part), f"{100.0 * max(abs(row['growth_over_damping']) for row in part):.2f}", f"{100.0 * shift:.3f}"))
+    return _table(("Chamber", "Limits tried", "Largest growth left, % of the damping", "Largest difference of the frequency, %"), lines)
+
+
+def factors_met() -> str:
+    found = result("r3_absorber_tuning")["decision"]
+    return " and ".join(f"{found['meet_both_conditions'][name]} of {found['engines']} {text}" for name, text in (("locked", "with locked"), ("free", "with free streams")))
+
+
 # ------------------------------------------------------------------ R-4
 def searches() -> str:
     data = result("r4_mode_searches")["families"]
@@ -223,7 +251,7 @@ def packages_needed() -> str:
 SECTIONS: dict[str, Callable[[], str]] = {
     "r1-left-out": left_out, "r1-scores": scores, "r1-scatter": scatter_given, "r1-parameters": parameters, "r1-synthetic": synthetic, "r1-third": third_combustor,
     "r1-lags": lags,
-    "r3-tuning": tuning, "r3-best": best_tuning, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-modes": proven_modes, "r4-proofs": proofs,
+    "r3-tuning": tuning, "r3-best": best_tuning, "r3-second": second_program, "r3-known": known_flame, "r3-groups": engine_groups, "r3-met": factors_met, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-modes": proven_modes, "r4-proofs": proofs,
     "r5-numbers": printed_numbers, "r5-causes": why_they_fail, "r5-packages": packages, "r5-drawn": drawn, "r5-hold": half_that_hold,
     "r5-size": packages_needed,
 }

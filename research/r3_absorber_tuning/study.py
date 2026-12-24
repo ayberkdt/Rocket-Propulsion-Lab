@@ -94,6 +94,37 @@ def run(count: int, many: int) -> dict[str, Any]:
             "engines": [{"drawn": asdict(item), **{name: rows[name][k] for name in ASSUMPTIONS}} for k, item in enumerate(drawn)]}
 
 
+def _known_flame(job: tuple[Drawn, str]) -> dict[str, float]:
+    """Factors of one engine whose flame has its nominal length."""
+    drawn, assumption = job
+    engine = Engine(drawn)
+    chamber = engine.chamber(assumption, 1.0)
+    mode = first_tangential(chamber)
+    bare = needed_index(chamber, mode)
+    return {f"{tuning:.2f}": needed_index(engine.with_tubes(chamber, tuning * mode), mode) / bare for tuning in (1.0, 1.14)}
+
+
+def afterwards(engines_of_the_study: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Two questions that came up when the result was known; the declaration does not hold them.
+
+    Is the higher tuning still better when the length of the flame is known? And in which engines does it gain less than 20 %?
+    """
+    drawn = [Drawn(**item["drawn"]) for item in engines_of_the_study]
+    with Pool() as pool:
+        rows = pool.map(_known_flame, [(item, name) for name in ASSUMPTIONS for item in drawn], chunksize=4)
+    size, found = len(drawn), {}
+    for k, name in enumerate(ASSUMPTIONS):
+        part = rows[k * size:(k + 1) * size]
+        found[name] = {"at_nominal": _middle([row["1.00"] for row in part]), "at_14_percent": _middle([row["1.14"] for row in part]),
+                       "higher_tuning_better": sum(row["1.14"] > row["1.00"] for row in part)}
+    groups = {}
+    for text, inside in (("methane below 250 K and chamber above 5.5 MPa", True), ("all others", False)):
+        part = [item for item in engines_of_the_study
+                if (item["drawn"]["fuel_temperature_k"] < 250.0 and item["drawn"]["chamber_pressure_pa"] > 5.5e6) == inside]
+        groups[text] = {"engines": len(part), **{name: sum(holds(item[name]) for item in part) for name in ("locked", "free")}}
+    return {"known_flame": found, "groups": groups}
+
+
 def problems() -> list[str]:
     """What no longer agrees with the stored result."""
     if not RESULT.exists():
@@ -116,7 +147,14 @@ def main() -> None:
     order = commands.add_parser("run", help="calculate the study")
     order.add_argument("--engines", type=int, default=declaration()["engines"]["count"])
     order.add_argument("--many", type=int, default=20, help="engines with eight tunings")
+    commands.add_parser("afterwards", help="add the calculations that the declaration does not hold")
     arguments = parser.parse_args()
+    if arguments.command == "afterwards":
+        result = json.loads(RESULT.read_text("utf-8"))
+        result["afterwards"] = json.loads(json.dumps(afterwards(result["engines"])), parse_float=lambda x: float(f"{float(x):.10g}"))
+        RESULT.write_text(json.dumps(result, indent=1) + "\n", "utf-8")
+        print(json.dumps(result["afterwards"], indent=1))
+        return
     if arguments.command == "check":
         found = problems()
         print("\n".join(found) if found else "Declaration, code and result agree.")
