@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "nitrous_oxide",
  "title": "Critical flow of saturated nitrous oxide through a hole of 1.5 mm",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-24",
  "source": [
   {
@@ -75,6 +75,12 @@
  "numerical_error": "None carried: the critical point is found to 1e-9.",
  "judgement": "Outcome of each value by validation/protocol.py.",
  "known_before": [
-  "At 45 bar and 0.9 the critical flow was known to lie inside the stated error and the critical pressure drop at 0.72 of the measured one (docs/INJECTOR_ELEMENTS.md). The two bands had not been calculated."
+  "At 45 bar and 0.9 the critical flow was known to lie inside the stated error, the critical pressure drop at 0.72 of the measured one, and the weighted model at the measured drop at 1.40 times the measured flow (tests/test_flashing_injection.py). The two bands had not been calculated."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "Completes known_before with the weighted model. Nothing that enters the calculation changed."
+  }
  ]
 }

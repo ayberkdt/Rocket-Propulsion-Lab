@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "nasa_dump_cooled",
  "title": "Heat load of a dump-cooled engine with oxygen and hydrogen",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-24",
  "source": [
   {
@@ -71,6 +71,12 @@
  "numerical_error": "None carried: with twice the 1500 segments the load changes by less than 1e-6.",
  "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported is where the measured load lies in the band.",
  "known_before": [
-  "The band 0.93 to 1.35 of the measured load for walls of 900 to 1600 K was known (docs/REGENERATIVE_COOLING.md). Recomputed in the common form, not blind."
+  "For a wall of 1100 K the load was known to be 1.27 to 1.35 times the measured one, and for 1500 K 0.93 to 0.99 times (docs/REGENERATIVE_COOLING.md). The wider range declared here had not been calculated. Not blind."
+ ],
+ "changes": [
+  {
+   "revision": 2,
+   "statement": "Corrects known_before, which in revision 1 gave the ratios 0.93 to 1.35 for walls of 900 to 1600 K; they belong to 1100 and 1500 K. Nothing that enters the calculation changed."
+  }
  ]
 }
