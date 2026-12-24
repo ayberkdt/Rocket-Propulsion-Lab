@@ -143,6 +143,14 @@ def decided() -> str:
     return f"{found['missed']} of {found['modes']} modes, {100.0 * found['share']:.1f} % ({100.0 * found['low']:.1f} to {100.0 * found['high']:.1f} %)"
 
 
+def proven_modes() -> str:
+    """Modes of all networks, if the counted search missed none of them."""
+    families = result("r4_mode_searches")["families"].values()
+    if any(family["methods"]["counted search"]["all"]["missed"] for family in families):
+        raise SystemExit("The counted search missed a mode of study R-4.")
+    return str(sum(family["modes"] for family in families))
+
+
 def search_details() -> str:
     data = result("r4_mode_searches")["families"]
     rows = []
@@ -215,7 +223,7 @@ def packages_needed() -> str:
 SECTIONS: dict[str, Callable[[], str]] = {
     "r1-left-out": left_out, "r1-scores": scores, "r1-scatter": scatter_given, "r1-parameters": parameters, "r1-synthetic": synthetic, "r1-third": third_combustor,
     "r1-lags": lags,
-    "r3-tuning": tuning, "r3-best": best_tuning, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-proofs": proofs,
+    "r3-tuning": tuning, "r3-best": best_tuning, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-modes": proven_modes, "r4-proofs": proofs,
     "r5-numbers": printed_numbers, "r5-causes": why_they_fail, "r5-packages": packages, "r5-drawn": drawn, "r5-hold": half_that_hold,
     "r5-size": packages_needed,
 }

@@ -15,6 +15,8 @@
   propellant budget and feed line.
 - [Flow and thrust of a nozzle contour](NOZZLE_CONTOUR_FLOW.md): the axisymmetric flow through a contour, its
   efficiency, and the bell angles with the most thrust.
+- [Research questions](../research/README.md): five studies whose question and rule were fixed before the calculation,
+  with their outcomes.
 
 - [KIT heated-water rig](KIT_WATER_RIG.md), a worked example, covers the drawn geometry, conjugate wall conduction,
   sensor readings and the 185-run experimental comparison.

@@ -405,8 +405,9 @@ Three things could spoil such a count, and each is dealt with:
   dropped.
 
 Modes that decay faster than the damping window (10 % of `omega_max` by default) are
-not listed. The count is a floating-point result. For a chamber without absorbers it
-can be [proven](#proving-the-list).
+not listed. The count is a floating-point result. It missed none of the <!-- evidence:r4-modes -->3971<!-- /evidence --> proven modes of
+900 acoustic networks on which other common searches fail ([study R-4](../research/r4_mode_searches/REPORT.md)). For a
+chamber without absorbers it can be [proven](#proving-the-list) itself.
 
 **Names.** `1T1L` is the first tangential, first longitudinal mode. When an
 absorber or injector adds modes, those nearest to the same mode carry letters
@@ -757,7 +758,8 @@ this chamber of 138 mm give 9.1 and 8.4 kHz.
 - Linear waves in a circular cylinder. The gas may change along the axis; each layer is a mean
   over the section, without a hot core or a cold wall film.
 - Burned and unburned gas share one velocity and do not mix. That is the strong limit of the
-  layering (see above).
+  layering (see above). A drag between them with one time constant was tried and dropped: it would damp the first
+  tangential mode of the BKD twice as much as measured ([R-2](../research/r2_common_motion/NOTE.md)).
 - Terms of order `M^2` are incomplete. The metadata limit the nozzle-entrance Mach number to 0.4.
 - The vorticity and entropy shed at the combustion planes are not carried on to the nozzle, where they would make
   sound. If they reached it unmixed, the growth rates of tangential modes would change by 1 % of the

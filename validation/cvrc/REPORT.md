@@ -64,6 +64,8 @@ meet four values, and rises to 2 as soon as both short posts are fitted.
 - The place of the heat release, 70 mm evenly, is that of a published model. These fits do not vary it. Outside the declaration, 50 to 150 mm
   change the rate that the fit to 139.7 and 165.1 mm predicts at 101.6 mm from 130 to 119 to 181 1/s.
 - The fits run with the derivatives of `acoustics.sensitivity`. An independent fitting program had given the same parameters before.
+- A lag that is longer by one period of the mode, 0.94 to 0.99 ms, fits these tests about as well. The fits find the short one; the tests alone do not
+  choose it ([study R-1](../../research/r1_transfer/REPORT.md), which also gives intervals instead of single fits).
 
 ## References
 

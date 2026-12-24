@@ -185,7 +185,7 @@ Add `--require-external` to require an active NASA CEA command-line installation
 | Trace equations or review model limits | [Capabilities](docs/CAPABILITIES.md) · [References](docs/REFERENCES.md) · [Gap analysis](docs/GAP_ANALYSIS.md) · [Verification evidence](docs/VALIDATION_REPORT.md) · [When two results are equal](docs/NUMERICAL_POLICY.md) |
 | Connect a trajectory or estimation tool | [Propagator bridge](docs/PROPAGATOR_PROPULSION_BRIDGE.md) · [Sidera provider](docs/SIDERA_PROPULSION_PROVIDER.md) |
 | Contribute, cite a version or repeat its numbers | [Contributing](CONTRIBUTING.md) · [Citation file](CITATION.cff) · [Comparisons with measurements](validation/README.md) · [Benchmarks](benchmarks/README.md) |
-| Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
+| Explore the code or technical studies | [Architecture](docs/ARCHITECTURE.md) · [Documentation index](docs/README.md) · [Research questions](research/README.md) · [Sentinel mission study (Turkish)](docs/missions/sentinel/README.md) |
 
 ## Licence
 
