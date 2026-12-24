@@ -3,7 +3,7 @@
  "revision": 1,
  "title": "Helmholtz and quarter-wave absorber impedance",
  "level": "reduced_order",
- "capability": "C-40",
+ "capability": "C-72",
  "guide": "ACOUSTIC_STABILITY.md",
  "reviews": [],
  "routes": [],
@@ -76,6 +76,20 @@
    "statement": "finite volumes of the slotted chamber within 2e-4",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_absorbers.py"
+  },
+  {
+   "output": "impedance",
+   "kind": "experiment",
+   "statement": "ceramic liner CT57 with tubes of 0.6 mm: resonance 13 % too low with the printed depth; with a depth fitted at one frequency the resistance is -8 to +22 % and the reactance within 7 % of the measurement at the others",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/ct57/REPORT.md"
+  },
+  {
+   "output": "chamber_modes",
+   "kind": "experiment",
+   "statement": "ring of 42 tubes on a cylinder of cold air: measured over computed decay of the tubes 0.9 to 1.5 in the median of five series, up to 2.0 where the mode sits in the tubes",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cold_absorber/REPORT.md"
   }
  ],
  "references": [
@@ -99,7 +113,7 @@
    },
    "model": {
     "status": "unknown",
-    "basis": "not compared with measured line widths"
+    "basis": "two cold experiments, neither with a stated error: decay from the tubes 0.5 to 2 times the computed value, resonance of a liner 13 % off its printed depth"
    },
    "measurement": {
     "status": "not_applicable",

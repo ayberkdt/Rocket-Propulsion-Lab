@@ -47,7 +47,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
     measured, inputs = data["data/impedance.json"], text["inputs"]
     printed = measured["liner"]
     nominal = air(inputs["temperature_k"]["nominal"], inputs["pressure_pa"], inputs["air"])
-    rows, depths = [], {}
+    rows, depths, curves = [], {}, {}
     for split, liner in (("dimensions of 2005", printed), ("dimensions printed later", measured["liner_printed_later"]),
                          ("depth from 1000 Hz", printed)):
         states = _states(inputs, liner["tube_diameter_m"])
@@ -60,11 +60,12 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
                 found = [item["tube_depth_m"] for item in liners]
                 depths[code] = {"nominal": found[0], "smallest": min(found), "largest": max(found)}
             rows += _rows(measured, code, split, [(item, *state) for item, state in zip(liners, states, strict=True)])
+            curves.setdefault(split, _curve(liners[0], *states[0]))
     index_of = enumerate(measured["frequency_hz"])
     end = _states(inputs, printed["tube_diameter_m"])[0][1]
     thin = CavityGas(nominal.density_kg_m3, nominal.sound_speed_m_s, nominal.gamma, 1e-12, nominal.prandtl_number)
     extra = {
-        "fitted_depth_m": depths,
+        "fitted_depth_m": depths, "curves": curves,
         "difference_between_the_codes": [
             {"frequency_hz": frequency, **{name: measured[CODES[1]][name][index] - measured[CODES[0]][name][index]
                                            for name in ("resistance", "reactance")}} for index, frequency in index_of],
@@ -77,6 +78,14 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
                 pi * frequency * nominal.density_kg_m3 / nominal.dynamic_viscosity_pa_s) ** 0.5}
             for frequency in (measured["frequency_hz"][0], measured["frequency_hz"][-1])]}
     return Comparison(rows, [_quarter_wave(text, measured, nominal)], extra)
+
+
+def _curve(liner: Mapping[str, Any], gas: CavityGas, end: float) -> dict[str, list[float]]:
+    """Impedance between the measured frequencies, for the figure."""
+    frequencies = [float(value) for value in range(500, 3001, 50)]
+    values = [surface(liner, gas, end, frequency) for frequency in frequencies]
+    return {"frequency_hz": frequencies, "resistance": [value.real for value in values],
+            "reactance": [value.imag for value in values]}
 
 
 def _states(inputs: Mapping[str, Any], diameter: float) -> list[tuple[CavityGas, float]]:

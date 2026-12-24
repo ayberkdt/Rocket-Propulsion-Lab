@@ -55,6 +55,12 @@ The first case are 44 tests of a cooled nozzle with heated air. The film coeffic
 nozzle profile state this with every result. The marched flow gives the wall pressure behind the throat within 7 %; one-dimensional flow is up
 to 36 % off. [Report](../validation/jpl_nozzle/REPORT.md)
 
+**Absorbers without a flame.** Two cold experiments follow the same rules. For a ring of 42 tubes on a cylinder the frequencies of 1T and 2T are
+right within about 1 %, and the decay that the tubes add is 0.9 to 1.5 times the computed one in the median, up to twice where the mode sits in the
+tubes. For a liner of tubes of 0.6 mm the computed resonance lies 13 % below the measured one with the printed depth. One fitted depth explains
+all other values, and the reason for the difference is open.
+Reports: [ring](../validation/cold_absorber/REPORT.md), [liner](../validation/ct57/REPORT.md)
+
 **Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
 answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
 [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).

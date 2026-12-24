@@ -719,6 +719,16 @@
    "measured": "not applicable",
    "limit": "questions across models, tests and sources cannot be asked by command yet",
    "guide": "RESULT_RECORDS.md"
+  },
+  {
+   "id": "C-72",
+   "group": "Combustion stability",
+   "name": "Absorbers: impedance of tubes and cavities, damping without a flame",
+   "class": 1,
+   "evidence": "Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4",
+   "measured": "yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit",
+   "limit": "no comparison with hot gas, grazing flow or high amplitude",
+   "guide": "ACOUSTIC_STABILITY.md"
   }
  ]
 }

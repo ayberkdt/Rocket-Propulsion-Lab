@@ -305,23 +305,32 @@ def problems(case: str, folder: Path | None = None, *, recalculate: bool = True)
 def order(case: str) -> str | None:
     """What is wrong with the order of declaration and calculation in the history of git.
 
-    None if the commit of the declaration comes before the first commit of the result, or if this
-    copy of the repository cannot tell (:func:`order_is_known`).
+    Every revision of a declaration must be committed before the first result that belongs to it. None if that
+    holds, or if this copy of the repository cannot tell (:func:`order_is_known`).
     """
     if not order_is_known(case):
         return None
-    where = FOLDER / case
-    stored = json.loads((where / "result.json").read_text("utf-8"))
-    declared = stored["declaration"]["commit"]
-    first = (_git("log", "--format=%H", "--diff-filter=A", "--", str(where / "result.json")) or "").split()
-    if not first:
-        return None
-    if declared == first[-1] or _git("merge-base", "--is-ancestor", declared, first[-1]) is None:
-        return f"{case}: the declaration was not committed before the first result."
-    text = _git("show", f"{declared}:validation/{case}/declaration.json")
-    if text is None or digest(json.loads(text)) != stored["declaration"]["sha256"]:
-        return f"{case}: the committed declaration is not the one that was calculated."
+    path = f"validation/{case}/result.json"
+    first: dict[str, tuple[str, str]] = {}
+    for commit in (_git("log", "--reverse", "--format=%H", "--", path) or "").split():
+        text = _git("show", f"{commit}:{path}")
+        if text:
+            declared = json.loads(text)["declaration"]
+            first.setdefault(declared["commit"], (commit, declared["sha256"]))
+    for declared_in, (commit, sha) in first.items():
+        if not _known(declared_in):
+            continue
+        if declared_in == commit or _git("merge-base", "--is-ancestor", declared_in, commit) is None:
+            return f"{case}: the declaration was not committed before the first result."
+        text = _git("show", f"{declared_in}:validation/{case}/declaration.json")
+        if text is None or digest(json.loads(text)) != sha:
+            return f"{case}: the committed declaration is not the one that was calculated."
     return None
+
+
+def _known(commit: str) -> bool:
+    """Whether this copy of the repository contains a commit."""
+    return _git("cat-file", "-e", f"{commit}^{{commit}}") is not None
 
 
 def order_is_known(case: str) -> bool:
@@ -329,5 +338,4 @@ def order_is_known(case: str) -> bool:
     path = FOLDER / case / "result.json"
     if not path.exists():
         return False
-    commit = json.loads(path.read_text("utf-8"))["declaration"]["commit"]
-    return _git("cat-file", "-e", f"{commit}^{{commit}}") is not None
+    return _known(json.loads(path.read_text("utf-8"))["declaration"]["commit"])

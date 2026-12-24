@@ -41,6 +41,11 @@ class Outcomes(unittest.TestCase):
         self.assertEqual(judge(self.row(104.0, uncertainty=(1.0, 1.0)))["outcome"], "model_error")
         self.assertEqual(judge(self.row(104.0, uncertainty=(1.0, 1.0), numerical_error=3.5))["outcome"], "consistent")
 
+    def test_a_quantity_through_zero_has_its_own_scale(self):
+        found = judge(Row("reactance", {}, 0.0, 0.3, scale=1.5))
+        self.assertAlmostEqual(found["relative_difference"], 0.2)
+        self.assertAlmostEqual(found["beyond_band"], 0.2)
+
     def test_a_fitted_value_has_no_outcome(self):
         self.assertEqual(judge(self.row(100.0, uncertainty=(1.0, 1.0), role="fitted"))["outcome"], "fitted")
 
@@ -152,3 +157,37 @@ EXPECTED = {
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ColdAbsorbers(unittest.TestCase):
+    """The comparison code gives back what the library generated."""
+
+    def test_the_distance_of_the_plates_is_recovered(self):
+        from validation.cold_absorber.comparison import Rig
+
+        text = protocol.declaration("cold_absorber")
+        data = json.loads((protocol.FOLDER / "cold_absorber/data/measurements.json").read_text("utf-8"))
+        rig = Rig(text, data, 343.2, 0.002)
+        rig.spacing = 0.083
+        frequency, _ = rig.mode("1T-", 0.7)
+        other = Rig(text, data, 343.2, 0.002)
+        other.fit_spacing(0.7, frequency)
+        self.assertAlmostEqual(other.spacing, 0.083, delta=1e-8)
+        self.assertAlmostEqual(other.mode("2T+", 0.5)[1], rig.mode("2T+", 0.5)[1], delta=1e-5)
+
+    def test_the_depth_of_the_liner_is_recovered(self):
+        from validation.air import air
+        from validation.ct57.comparison import fitted_depth, surface
+
+        gas = air(293.15, 101325.0, {"N2": 0.79, "O2": 0.21})
+        liner = {"tube_diameter_m": 6e-4, "tube_depth_m": 0.0856, "open_area_fraction": 0.57}
+        target = surface({**liner, "tube_depth_m": 0.0712}, gas, 1e-4, 1000.0).imag
+        self.assertAlmostEqual(fitted_depth(liner, gas, 1e-4, 1000.0, target), 0.0712, delta=1e-12)
+
+    def test_air_at_room_temperature(self):
+        """Sound speed of dry air at 20 C: 343.2 m/s; the mixture without argon is 0.2 % faster."""
+        from validation.air import air, temperature_for
+
+        gas = air(293.15, 101325.0, {"N2": 0.7905, "O2": 0.2095})
+        self.assertAlmostEqual(gas.sound_speed_m_s, 343.2, delta=0.8)
+        self.assertAlmostEqual(temperature_for(gas.sound_speed_m_s, 101325.0, {"N2": 0.7905, "O2": 0.2095}), 293.15, places=6)

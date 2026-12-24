@@ -141,8 +141,78 @@ def jpl_wall_pressure_summary() -> str:
     return table(("Stagnation temperature", "Model", "Taps behind the throat", "Difference, %", "Root mean square, %"), rows)
 
 
+# Ring of absorbers in cold air.
+
+#: The fit in the middle of the declared lengths; the others move the numbers by less than their spread.
+RING_SPLIT = "plates from 0.70"
+
+
+def _ring(quantity: str, split: str | None = RING_SPLIT) -> list[dict[str, Any]]:
+    return [row for row in result("cold_absorber")["rows"] if row["quantity"] == quantity and split in (None, row["split"])
+            and row["outcome"] != "fitted"]
+
+
+def ring_frequencies() -> str:
+    """Difference of the frequencies by mode, and the same for the other choices of the fitted point."""
+    rows = []
+    for group in ("1T-", "2T-", "1R-", "peaks of the spectra"):
+        found = [row for row in _ring("frequency") if row["condition"]["group"] == group]
+        every = [row["relative_difference"] for row in _ring("frequency", None) if row["condition"]["group"] == group]
+        rows.append((group.replace("-", "−"), len(found), spread([row["relative_difference"] for row in found]),
+                     f"{percent(min(every))} … {percent(max(every))}",
+                     percent(max(row["beyond_band"] for row in found), signed=False)))
+    return table(("Mode", "Points", "Computed against measured, %, median (range)", "Range over all three fits, %",
+                  "Largest distance from the band, %"), rows)
+
+
+def ring_decay() -> str:
+    """What the tubes add to the decay, measured and computed, thick end plates."""
+    stored = result("cold_absorber")
+    limits = {(row["condition"]["group"], row["condition"]["length_over_radius"]): row for row in stored["rows"]
+              if row["quantity"] == "decay_rate" and row["split"] == RING_SPLIT}
+    rows = []
+    for item in stored["extra"]["decay_beyond_the_chamber_alone"][RING_SPLIT]:
+        if "thin" in item["series"] or item["computed_1_s"] < 5.0:
+            continue
+        row = limits[f"{item['series']} thick plates", item["length_over_radius"]]
+        rows.append((item["series"].replace("-", "−"), f"{item['length_over_radius']:.1f}", f"{row['measured']:.0f}",
+                     f"{item['measured_1_s']:.0f}", f"{item['computed_1_s']:.0f}", f"{item['ratio']:.1f}",
+                     "in" if row["beyond_band"] == 0.0 else f"{percent(row['beyond_band'], signed=False)} % outside"))
+    return table(("Mode", "Tube length / R", "Measured decay rate, 1/s", "of it from the tubes", "Computed for the tubes, 1/s",
+                  "Measured over computed", "Band"), rows)
+
+
+def ring_decay_summary() -> str:
+    """Median ratio of measured to computed decay of the tubes, by mode."""
+    items = [item for item in result("cold_absorber")["extra"]["decay_beyond_the_chamber_alone"][RING_SPLIT]
+             if item["computed_1_s"] >= 5.0]
+    rows = []
+    for series, label in (("1T-", "1T−"), ("1T- thin plates", "1T−, thin end plates"), ("1T+", "1T+"), ("2T-", "2T−"), ("2T+", "2T+")):
+        ratios = [item["ratio"] for item in items if item["series"] == series]
+        rows.append((label, len(ratios), f"{statistics.median(ratios):.2f}", f"{min(ratios):.2f} … {max(ratios):.2f}"))
+    return table(("Mode", "Points", "Measured over computed decay of the tubes, median", "Range"), rows)
+
+
+# Liner of narrow tubes.
+
+def liner_impedance() -> str:
+    """Measured impedance of both codes and the computed one for the three choices of the dimensions."""
+    rows = []
+    stored = [row for row in result("ct57")["rows"]]
+    splits = list(dict.fromkeys(row["split"] for row in stored))
+    for name, sign in (("resistance", "θ"), ("reactance", "χ")):
+        for frequency in sorted({row["condition"]["frequency_hz"] for row in stored}):
+            found = {(row["condition"]["group"], row["split"]): row for row in stored if row["quantity"] == name
+                     and row["condition"]["frequency_hz"] == frequency}
+            rows.append((f"{frequency} Hz, {sign}", *(f"{found[code, splits[0]]['measured']:.2f}" for code in ("2D-FEM", "Q3D-FEM")),
+                         *(f"{found['2D-FEM', split]['computed'] + 0.0:.2f}" for split in splits)))
+    return table(("Frequency", "Measured, first code", "Measured, second code",
+                  *(f"Computed, {split}" for split in splits)), rows).replace("-0.00", "0.00")
+
+
 SECTIONS: dict[str, Callable[[], str]] = {
     "validation-overview": overview, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
     "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure,
-    "jpl-wall-pressure-summary": jpl_wall_pressure_summary,
+    "jpl-wall-pressure-summary": jpl_wall_pressure_summary, "ring-frequencies": ring_frequencies,
+    "ring-decay": ring_decay, "ring-decay-summary": ring_decay_summary, "liner-impedance": liner_impedance,
 }

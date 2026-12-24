@@ -101,7 +101,84 @@ def jpl_wall_pressure() -> None:
     _save(figure, "jpl_nozzle", "wall_pressure.png")
 
 
-FIGURES: dict[str, tuple[Callable[[], Any], ...]] = {"jpl_nozzle": (jpl_heat_transfer, jpl_wall_pressure)}
+def ring_frequencies() -> None:
+    """Coupled modes of the cylinder over the length of the tubes."""
+    figure, axis = plt.subplots(figsize=(8.2, 5.2))
+    axis.grid(axis="x", visible=False)
+    for mode, color, label in (("1R-", GREEN, "1R−"), ("2T-", ORANGE, "2T−"), ("1T-", BLUE, "1T−")):
+        rows = sorted((row for row in tables.result("cold_absorber")["rows"] if row["quantity"] == "frequency"
+                       and row["condition"]["group"] == mode and row["split"] == tables.RING_SPLIT),
+                      key=lambda row: row["condition"]["length_over_radius"])
+        lengths = [row["condition"]["length_over_radius"] for row in rows]
+        axis.plot(lengths, [row["computed"] for row in rows], color=color)
+        axis.plot(lengths, [row["measured"] for row in rows], "o", color=color, markersize=6, markeredgecolor="white",
+                  markeredgewidth=0.8)
+        axis.text(-0.015, rows[0]["computed"], label, color=INK, ha="right", va="center")
+    axis.set_title("Frequency of the lowest coupled modes, Hz: signs measured, lines computed", loc="left", fontsize=13)
+    axis.set_xlabel("Tube length / chamber radius")
+    axis.set_xlim(-0.07, 0.95)
+    axis.set_ylim(600.0, 2000.0)
+    _save(figure, "cold_absorber", "frequencies.png")
+
+
+def ring_decay() -> None:
+    """Decay rates of four modes with the band of the computation."""
+    stored = [row for row in tables.result("cold_absorber")["rows"] if row["quantity"] == "decay_rate"
+              and row["split"] == tables.RING_SPLIT and "thick" in row["condition"]["group"]]
+    figure, axes = plt.subplots(2, 2, figsize=(8.2, 6.4), sharex=True)
+    for axis, mode in zip(axes.flat, ("1T-", "1T+", "2T-", "2T+"), strict=True):
+        rows = [row for row in stored if row["condition"]["mode"] == mode]
+        lengths = [row["condition"]["length_over_radius"] for row in rows]
+        axis.fill_between(lengths, [row["band"][0] for row in rows], [row["band"][1] for row in rows], color=BAND, linewidth=0,
+                          label="with the bare chamber")
+        axis.plot(lengths, [row["computed"] for row in rows], color=BLUE, label="computed, tubes alone")
+        axis.plot(lengths, [row["measured"] for row in rows], "o", color=INK, markersize=6, markeredgecolor="white",
+                  markeredgewidth=0.8, label="measured")
+        axis.set_title(mode.replace("-", "−"), loc="left", fontsize=13)
+        axis.set_ylim(0.0, None)
+        axis.set_xlim(0.05, 0.85)
+    for axis in axes[1]:
+        axis.set_xlabel("Tube length / chamber radius")
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    figure.suptitle("Decay rate of the pressure amplitude, 1/s, thick end plates", x=0.02, ha="left", fontsize=13, y=0.985)
+    figure.legend(handles, labels, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 0.96), ncol=3, columnspacing=1.4,
+                  handletextpad=0.6)
+    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.92))
+    figure.savefig(protocol.FOLDER / "cold_absorber" / "decay.png", dpi=160)
+    plt.close(figure)
+
+
+def liner_impedance() -> None:
+    """Impedance of the liner over frequency for the printed and the fitted depth."""
+    stored = tables.result("ct57")
+    figure, axes = plt.subplots(1, 2, figsize=(8.2, 4.6), sharex=True)
+    for axis, name, title in zip(axes, ("resistance", "reactance"), ("Resistance over ρc", "Reactance over ρc"), strict=True):
+        for split, color, label in (("dimensions of 2005", BLUE, "computed, printed depth 85.6 mm"),
+                                    ("depth from 1000 Hz", ORANGE, "computed, depth fitted at 1000 Hz")):
+            curve = stored["extra"]["curves"][split]
+            axis.plot(curve["frequency_hz"], curve[name], color=color, label=label)
+        for code, face, label in (("2D-FEM", INK, "measured, first code"), ("Q3D-FEM", "white", "measured, second code")):
+            rows = [row for row in stored["rows"] if row["quantity"] == name and row["condition"]["group"] == code
+                    and row["split"] == "dimensions of 2005"]
+            axis.plot([row["condition"]["frequency_hz"] for row in rows], [row["measured"] for row in rows], "o", color=INK,
+                      markerfacecolor=face, markersize=6, markeredgewidth=1.2, label=label)
+        axis.set_title(title, loc="left", fontsize=13)
+        axis.set_xlabel("Frequency, Hz")
+        axis.set_xticks([500, 1000, 1500, 2000, 2500, 3000])
+    axes[0].set_ylim(0.0, None)
+    axes[1].axhline(0.0, color=SECOND, linewidth=0.8, zorder=1)
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.legend(handles, labels, frameon=False, loc="upper left", bbox_to_anchor=(0.01, 1.0), ncol=2, columnspacing=1.6,
+                  handletextpad=0.6)
+    figure.tight_layout(rect=(0.0, 0.0, 1.0, 0.87))
+    figure.savefig(protocol.FOLDER / "ct57" / "impedance.png", dpi=160)
+    plt.close(figure)
+
+
+FIGURES: dict[str, tuple[Callable[[], Any], ...]] = {
+    "cold_absorber": (ring_frequencies, ring_decay), "ct57": (liner_impedance,),
+    "jpl_nozzle": (jpl_heat_transfer, jpl_wall_pressure),
+}
 
 
 def main() -> None:

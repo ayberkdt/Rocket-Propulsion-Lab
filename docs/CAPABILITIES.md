@@ -6,7 +6,7 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 36 |
+| 1 | implemented and independently verified | 37 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
 | 3 | implemented with only internal consistency checks | 18 |
 | 4 | partially implemented | 7 |
@@ -103,6 +103,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-44 | Response of a coaxial flame | 6 | – | – | the weakest link of the stability chain |
 | C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
+| C-72 | [Absorbers: impedance of tubes and cavities, damping without a flame](ACOUSTIC_STABILITY.md) | 1 | Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4 | yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit | no comparison with hot gas, grazing flow or high amplitude |
 
 ### Design chain and propulsion systems
 

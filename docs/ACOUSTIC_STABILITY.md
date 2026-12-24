@@ -490,6 +490,20 @@ widths are not compared here.
 *Computed with `python -m scripts.plot_acoustics_evidence`; the dashed line is the tuned
 length stated by Oschwald et al.*
 
+### Damping without a flame
+
+Two cold experiments were compared under the [rules](../validation/README.md) that fix every choice before the calculation.
+Neither source states an error of its measurement.
+
+- **A ring of 42 tubes on a cylinder of cold air** [OSCHWALD-MARPERT-2011]. The frequencies of 1T and 2T are right within
+  about 1 % for tubes from zero to one chamber radius, 1R− is 2 % high. The decay that the tubes add is 0.9 to 1.5 times the
+  computed one in the median, and up to twice where the mode sits in the tubes. The bare chamber has losses of its own, 21 1/s for
+  1T, which the model does not contain. [Report](../validation/cold_absorber/REPORT.md)
+- **A liner of tubes of 0.6 mm** [JONES-WATSON-PARROTT-2005]. With the printed depth the computed resonance lies 13 % too low.
+  One fitted depth brings resistance and reactance at all other frequencies within −8 to +22 % and 7 %. The loss of narrow
+  tubes is right; the printed dimensions and the measured resonance do not fit together, and the published data do not say
+  why. [Report](../validation/ct57/REPORT.md)
+
 ### Combustors that were fired
 
 `python -m scripts.firing_comparison` prints this table, and
@@ -633,6 +647,7 @@ this chamber of 138 mm give 9.1 and 8.4 kHz.
 - No entropy waves in the chamber, no drag of droplets, no wall friction, no baffles, no liner
   along the whole wall, no annular chamber.
 - At most four absorber slots, and no combustion inside a slot.
+- No loss at the chamber wall. In a cold test without a nozzle that loss dominates.
 - The burning-rate response is an input, except for drops that evaporate below the critical
   pressure. Nothing here says which `n` and `tau` a coaxial injector has.
 - The limit cycle covers longitudinal modes with quadratic gas dynamics only.
@@ -644,6 +659,8 @@ this chamber of 138 mm give 9.1 and 8.4 kHz.
 - **NASA-TECH-BRIEF-B73-10233**: <https://ntrs.nasa.gov/citations/19730000233>
 - **NASA-SP-194-1972**: <https://ntrs.nasa.gov/citations/19720026079>
 - **NASA-TN-D-3749-HEIDMANN-WIEBER-1966**: <https://ntrs.nasa.gov/citations/19670003840>
+- **OSCHWALD-MARPERT-2011**: <https://www.eucass-proceedings.eu/articles/eucass/pdf/2012/01/eucass2p339.pdf>
+- **JONES-WATSON-PARROTT-2005**: <https://ntrs.nasa.gov/citations/20050214753>
 - **OSCHWALD-2008-ABSORBER**: <https://core.ac.uk/download/11136316.pdf>
 - **ARMBRUSTER-2021-BKD**: <https://core.ac.uk/download/355872142.pdf>
 - **URBANO-2016-BKD**: <https://cerfacs.fr/wp-content/uploads/2017/01/CFD_Urbano_15677.pdf>

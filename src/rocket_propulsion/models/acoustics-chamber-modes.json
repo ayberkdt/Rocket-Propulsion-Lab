@@ -480,6 +480,13 @@
   {
    "output": "frequency_hz",
    "kind": "experiment",
+   "statement": "cylinder of cold air with a ring of 42 tubes, two unknown inputs fitted: 1T and 2T within about 1 %, 1R- 2 % high (at most 4 %)",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/cold_absorber/REPORT.md"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "experiment",
    "statement": "five firings of the BKD: 4 % below to 8 % above for hydrogen, 0 to 29 % above for natural gas, for flames of 0.3 to 0.7 chamber lengths",
    "outcome": "no_limit_declared",
    "artifact": "verification/firing_comparison.json"

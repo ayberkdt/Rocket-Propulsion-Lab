@@ -12,6 +12,7 @@ folder therefore starts with a declaration, which is committed before the calcul
    bound, or a condition number above 100, ends it as *not identified*.
 4. **Predict with bands.** Inputs that nobody knows are varied over a stated range. The band is the prediction, not the default.
 5. **Keep the error of the measurement.** If the source states none, the row says so. No value is invented.
+   A quantity that passes through zero names the scale that its difference is related to.
 6. **Name the outcome.** *Consistent*, *model error of at least x*, or *not decidable*. The last two are results.
 7. **Never recycle.** A value that was used for a fit cannot support a prediction of the same quantity.
 
