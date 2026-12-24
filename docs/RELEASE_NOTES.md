@@ -48,6 +48,13 @@ sources, boundary conditions, ranges with their basis, failure modes and evidenc
 number that continues the old one: version 2.0 became 2 and version 1.3, the fourth state of its model, became 4. And `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
 code `outside_declared_range` before the calculation starts. See [MODEL_REGISTRY.md](MODEL_REGISTRY.md).
 
+**A comparison whose rules were fixed first.** The folder [`validation/`](../validation/README.md) holds comparisons with measurements. Each one has a
+declaration that is committed before the calculation, and a test finds a declaration, a measured value or a result that was changed afterwards.
+The first case are 44 tests of a cooled nozzle with heated air. The film coefficient of the cooling model is too high: the heat load is
+19 to 75 % above the measurement in turbulent flow, 36 % in the median, and about twice the measurement at low Reynolds numbers. The cooling model and the
+nozzle profile state this with every result. The marched flow gives the wall pressure behind the throat within 7 %; one-dimensional flow is up
+to 36 % off. [Report](../validation/jpl_nozzle/REPORT.md)
+
 **Pressure on the wall of a contour.** The marched flow behind the throat now also gives the wall pressure with its grid error, in the
 answer of the contour route, in the chart of the workbench and through `contour_wall_pressure`. See
 [NOZZLE_CONTOUR_FLOW.md](NOZZLE_CONTOUR_FLOW.md#pressure-on-the-wall).

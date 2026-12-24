@@ -27,12 +27,14 @@ from typing import Any
 
 from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core import model_registry
+from validation import tables as validation
 
 from . import firing_comparison as firing
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
-DOCUMENTS = ("README.md", *(f"docs/{path.name}" for path in sorted((ROOT / "docs").glob("*.md"))))
+DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix() for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md")
+                            for path in sorted(ROOT.glob(pattern))))
 
 
 def _stored(name: str) -> Any:
@@ -195,6 +197,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
+    **validation.SECTIONS,
 }
 
 

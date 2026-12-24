@@ -320,6 +320,13 @@
    "statement": "the gas side alone: 1.07 to 1.61 times the measured value of five firings",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_hotfire_validation.py"
+  },
+  {
+   "output": "heat_transfer_coefficient",
+   "kind": "experiment",
+   "statement": "heated air in a cooled nozzle, 44 tests: heat load 1.19 to 1.75 times the measurement in turbulent flow, median 1.36; film coefficient 0.88 to 2.21 times at single plugs",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/jpl_nozzle/REPORT.md"
   }
  ],
  "references": [
@@ -330,6 +337,10 @@
   {
    "key": "NASA-SP-125",
    "role": "source of the method"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "measurements"
   }
  ],
  "uncertainty": {
@@ -346,10 +357,20 @@
   "heat_flux_w_m2": {
    "model": {
     "status": "quantified",
-    "basis": "gas side only: excess over the measurements of one hydrogen chamber at 2.09 MPa",
+    "basis": "gas side only: computed over measured film coefficient minus one, 554 plugs in 27 turbulent tests with heated air and five firings with hydrogen; about twice the measurement below a throat Reynolds number of 8e5",
     "form": "interval",
-    "lower": 0.07,
-    "upper": 0.61,
+    "lower": -0.12,
+    "upper": 1.21,
+    "relative": true
+   }
+  },
+  "total_heat_load_w": {
+   "model": {
+    "status": "quantified",
+    "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen at assumed wall temperatures (-0.07 to 0.35)",
+    "form": "interval",
+    "lower": -0.07,
+    "upper": 0.75,
     "relative": true
    }
   }

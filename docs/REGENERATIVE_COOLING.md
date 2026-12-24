@@ -158,6 +158,13 @@ For the LOX/CH₄ reference design with 8.6 kg/s of methane the solver gives a
 7.37 MW heat load and a 912 K peak hot wall against the 973 K GRCop-84 limit,
 with an energy residual of 9.3e-10 W (README example, run on 2026-10-25).
 
+## Comparison with heated air: JPL TR 32-415
+
+The film coefficient was compared with 44 tests of a cooled nozzle with heated air, by rules that were committed before the
+calculation. Bartz's formula gives 1.19 to 1.75 times the measured heat load in the 27 turbulent tests, with a median of 1.36, and
+about twice the measurement where the boundary layer loses its turbulence. The excess is largest just behind the throat. It is stated in
+the record of every result and not corrected. [Report](../validation/jpl_nozzle/REPORT.md)
+
 ## Hot-fire comparison: NASA TN D-6396
 
 The gas side was compared with measured coefficients from a firing.
@@ -255,6 +262,7 @@ residual alone does not verify this boundary condition.
 - WSGG gas radiation is a 1 atm fit: it is applied at chamber pressure only
   with a `wsgg_pressure_extrapolated` warning, and stations above 2400 K get
   none (critical warning with the count).
+- Bartz's formula is too high by an amount that depends on place and Reynolds number; see the comparison with heated air above.
 - Two hot-fire comparisons (above): local gas-side coefficients (TN D-6396:
   Bartz 7-30 % high in the chamber, 13-61 % at the throat) and the total heat
   load taken up by the coolant (TN D-3532: bracketed by Bartz for wall
@@ -268,6 +276,7 @@ residual alone does not verify this boundary condition.
 
 - **NASA-TM-1998-206313-WADEL** [WADEL] — M. F. Wadel, NASA/TM-1998-206313, 1998. <https://ntrs.nasa.gov/citations/19980017619>
 - **NASA-SP125-BARTZ-PAGES** [BARTZ] — NASA SP-125, printed pp. 100–101, eqs. 4-10, 4-13, 4-14. <https://ntrs.nasa.gov/api/citations/19710019929/downloads/19710019929.pdf>
+- **BACK-MASSIER-GIER-1965** — L. H. Back, P. F. Massier and H. L. Gier, JPL Technical Report 32-415, Revision 1, 1965. <https://ntrs.nasa.gov/citations/19650010083>
 - **NASA-HOPPER-2012-THERMAL** [HOPPER] — Linne et al., AIAA 2012-0806, printed p. 8. <https://ntrs.nasa.gov/api/citations/20120004103/downloads/20120004103.pdf>
 - **NASA-TN-D-4332-TAYLOR-1968** [TAYLOR] — M. F. Taylor, NASA TN D-4332, 1968. <https://ntrs.nasa.gov/citations/19680004771>
 - **LIENHARD-AHTT-6.00** [LIENHARD] — J. H. Lienhard V and IV, *A Heat Transfer Textbook*, v6.00, 2024. <https://ahtt.mit.edu/>

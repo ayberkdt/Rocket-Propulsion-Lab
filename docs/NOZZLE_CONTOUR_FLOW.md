@@ -89,6 +89,10 @@ position. The integral of this pressure over the wall is the thrust behind the t
 agrees with the momentum at the exit within 4e-4. Within about a quarter of a throat radius
 behind the throat the values belong to the flat starting plane and not to a real throat.
 
+The [comparison with a nozzle with heated air](../validation/jpl_nozzle/REPORT.md) finds the computed wall
+pressure within 7 % of the measurement at 55 taps, with a root mean square of 2 to 3 %. One-dimensional flow
+is up to 36 % off just behind the throat.
+
 ## Wall angles of a bell
 
 `optimize_bell_angles` searches the two angles of the parabola for the largest

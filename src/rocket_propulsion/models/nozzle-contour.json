@@ -374,6 +374,13 @@
    "statement": "stated error holds in 97 % of 2000 wall pressures; the pressure integral gives the thrust within 4e-4",
    "outcome": "inside_declared_limit",
    "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "wall_samples",
+   "kind": "experiment",
+   "statement": "wall pressure behind the throat of a cooled nozzle with heated air: within 7 % at 55 taps, 2 to 3 % root mean square; the source states no error",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/jpl_nozzle/REPORT.md"
   }
  ],
  "references": [
@@ -392,6 +399,10 @@
   {
    "key": "KURGANOV-TADMOR-2000",
    "role": "equations"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "measurements"
   }
  ],
  "uncertainty": {

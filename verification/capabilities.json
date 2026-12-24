@@ -66,7 +66,7 @@
    "name": "Thrust efficiency of a nozzle contour from its axisymmetric flow",
    "class": 1,
    "evidence": "Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; efficiency within 5e-4 of a grid four times finer on 200 random contours",
-   "measured": "not compared",
+   "measured": "thrust not compared; wall pressure behind the throat of a nozzle with heated air within 7 % at 55 taps, one-dimensional flow up to 36 % off",
    "limit": "no boundary layer, uniform start at the throat",
    "guide": "NOZZLE_CONTOUR_FLOW.md"
   },
@@ -256,8 +256,8 @@
    "name": "Gas-side heat transfer (Bartz)",
    "class": 1,
    "evidence": "Profile equations and surface integral recomputed separately",
-   "measured": "yes: 1.07-1.30 times the measurement in the chamber, 1.13-1.61 at the throat (TN D-6396)",
-   "limit": "one chamber, one pressure; the bias is not carried into results",
+   "measured": "yes: heat load 1.19-1.75 times the measurement in 27 turbulent tests with heated air (median 1.36), about twice at low Reynolds number; 1.07-1.30 times in a hydrogen chamber, 1.13-1.61 at its throat (TN D-6396)",
+   "limit": "the excess depends on place, Reynolds number and inlet boundary layer; it is stated with every result and not corrected",
    "guide": "REGENERATIVE_COOLING.md"
   },
   {

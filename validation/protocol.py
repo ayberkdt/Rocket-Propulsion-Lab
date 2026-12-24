@@ -44,8 +44,8 @@ FOLDER = Path(__file__).resolve().parent
 ROOT = FOLDER.parent
 REQUIRED = ("schema", "id", "title", "revision", "declared_on", "source", "data", "models", "quantities", "splits",
             "unknown_inputs", "numerical_error", "judgement", "known_before")
-#: Two computed values are the same up to this relative difference on another machine.
-REPEAT = 1e-9
+#: Significant digits of stored values, and the relative difference up to which a repeated value is the same.
+DIGITS, REPEAT = 10, 1e-8
 
 
 class ProtocolError(Exception):
@@ -192,6 +192,15 @@ def _summary(rows: Sequence[Row]) -> list[dict[str, Any]]:
     return summary
 
 
+def _short(value: Any) -> Any:
+    """A nested answer with ten digits of every float."""
+    if isinstance(value, dict):
+        return {key: _short(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_short(item) for item in value]
+    return float(f"{value:.{DIGITS}g}") if isinstance(value, float) else value
+
+
 def _plain(row: Row) -> dict[str, Any]:
     answer: dict[str, Any] = {"quantity": row.quantity, "condition": dict(row.condition), "measured": row.measured,
                               "computed": row.computed}
@@ -205,12 +214,12 @@ def _plain(row: Row) -> dict[str, Any]:
         answer["split"] = row.split
     if row.note:
         answer["note"] = row.note
-    return {**answer, **judge(row)}
+    return _short({**answer, **judge(row)})
 
 
 def _content(found: Comparison) -> dict[str, Any]:
     return {"checks": [{"name": c.name, "passed": c.passed, "found": c.found} for c in found.checks],
-            "summary": _summary(found.rows), "extra": dict(found.extra), "rows": [_plain(row) for row in found.rows]}
+            "summary": _short(_summary(found.rows)), "extra": _short(dict(found.extra)), "rows": [_plain(row) for row in found.rows]}
 
 
 def write(path: Path, result: Mapping[str, Any]) -> None:
@@ -249,7 +258,7 @@ def run(case: str, *, reason: str | None = None, folder: Path | None = None, com
     if path.exists():
         before = json.loads(path.read_text("utf-8"))
         changed = [name for name in ("declaration", "data") if before[name] != result[name]]
-        if differences(before["rows"], json.loads(json.dumps(result["rows"])), "rounding"):
+        if differences(before["rows"], json.loads(json.dumps(result["rows"])), "physical", tolerance=REPEAT, floor=1e-6):
             changed.append("computed values")
         result["history"] = before["history"]
         if changed:
@@ -281,7 +290,7 @@ def problems(case: str, folder: Path | None = None, *, recalculate: bool = True)
     if recalculate and not found:
         new = json.loads(json.dumps(_content(compare(case, where))))
         for part in ("checks", "summary", "extra", "rows"):
-            moved = differences(stored[part], new[part], "tolerance", tolerance=REPEAT / 10.0, floor=1e-12)
+            moved = differences(stored[part], new[part], "physical", tolerance=REPEAT, floor=1e-6)
             if moved:
                 found.append(f"{case}: {part} give other values now, first at {moved[0].path}: "
                              f"{moved[0].first} became {moved[0].second}.")
