@@ -48,11 +48,12 @@ def condition_id(i: int, j: int) -> str:
 def stratum(
     parameter: str, i: int, j: int, *, condition: str | None = None
 ) -> tuple[HotFireScaleMeasurement, ...]:
-    """Three engines, unbalanced, with offsets that grow with pressure index."""
+    """Four engines, unbalanced, with offsets that grow with pressure index."""
     base = (0.96 if parameter == "thrust_scale" else 0.98) + 0.01 * i + 0.004 * j
     spread = 0.004 + 0.002 * i + 0.001 * j
-    runs = {"E1": (-0.001, 0.001), "E2": (-0.0015, 0.0, 0.0015), "E3": (0.0005, -0.0005)}
-    offsets = {"E1": -spread, "E2": 0.3 * spread, "E3": spread}
+    runs = {"E1": (-0.001, 0.001), "E2": (-0.0015, 0.0, 0.0015), "E3": (0.0005, -0.0005),
+            "E4": (0.0, 0.001)}
+    offsets = {"E1": -spread, "E2": 0.3 * spread, "E3": spread, "E4": -0.4 * spread}
     return tuple(
         HotFireScaleMeasurement(
             engine_id=engine,
@@ -497,6 +498,8 @@ class CalibrationFieldCompositionTests(unittest.TestCase):
             math.sqrt(evaluation.population_process_variance) / evaluation.consensus_scale,
             15,
         )
+        # Four engines leave two degrees of freedom, here as in every node of the cell.
+        self.assertEqual({item.degrees_of_freedom for item in parameters}, {2})
 
     def test_residual_parameter_at_node_matches_node_calibration(self) -> None:
         coordinates = (2_000_000.0, 6.0)
@@ -505,8 +508,11 @@ class CalibrationFieldCompositionTests(unittest.TestCase):
             expected = calibration.residual_uncertain_parameter(scope=scope)
             actual = self.thrust.residual_uncertain_parameter(point(*coordinates), scope=scope)
             self.assertEqual(actual.name, "thrust_scale")
-            self.assertEqual(actual.standard_deviation, expected.standard_deviation)
-            self.assertEqual((actual.lower, actual.upper), (expected.lower, expected.upper))
+            self.assertEqual(actual.degrees_of_freedom, expected.degrees_of_freedom)
+            # The field hands the uncertainty of the consensus over as a factor of its own.
+            consensus = (calibration.consensus_standard_uncertainty / calibration.consensus_scale
+                         if scope is CalibrationScope.POPULATION else 0.0)
+            self.assertAlmostEqual(math.hypot(actual.standard_deviation, consensus), expected.standard_deviation, 14)
         with self.assertRaises(DomainError):
             self.thrust.residual_uncertain_parameter(point(*coordinates), coverage_factor=0.0)
 

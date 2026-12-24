@@ -1,6 +1,6 @@
 {
  "id": "acoustics-neutral-curve",
- "revision": 4,
+ "revision": 5,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-41",
@@ -50,7 +50,8 @@
   "as for the chamber modes; the response is n (1 - exp(-s tau))"
  ],
  "numerical_limits": [
-  "secant method, and a count of all roots where it fails"
+  "secant method, and a count of all roots where it fails",
+  "the smallest index is sought between the points of the curve"
  ],
  "assumptions": {
   "circular-cylinder-gas-uniform-uniform-over": "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
@@ -99,7 +100,7 @@
   {
    "quantity": "combustion_planes",
    "lower": 1.0,
-   "upper": 40.0,
+   "upper": 80.0,
    "unit": "1",
    "basis": "cost of the search; layered gas needs at least 4 planes",
    "enforced": true
@@ -346,6 +347,11 @@
    "meaning": "nu >= 0, the number of nodal diameters"
   },
   {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
    "name": "throat_curvature_ratio",
    "unit": "1",
    "meaning": "Upstream wall radius of curvature at the throat over r_t"
@@ -396,6 +402,21 @@
    "name": "chamber/mean_mach_number",
    "unit": "1",
    "meaning": "Mach number at the nozzle"
+  },
+  {
+   "name": "curves/*/minimum_interaction_index",
+   "unit": "1",
+   "meaning": "Smallest interaction index that sustains the mode"
+  },
+  {
+   "name": "curves/*/minimum_interaction_index_numerical_error",
+   "unit": "1",
+   "meaning": "Its numerical error from half the planes of heat release"
+  },
+  {
+   "name": "curves/*/critical_time_lag_s",
+   "unit": "s",
+   "meaning": "Time lag that belongs to it"
   }
  ],
  "evidence": [
@@ -412,6 +433,13 @@
    "statement": "all roots counted in 220 random chambers: never more than 1.1 % above the smallest index",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_contour_roots.py"
+  },
+  {
+   "output": "minimum_interaction_index",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
   }
  ],
  "references": [
@@ -432,10 +460,9 @@
   "*": {
    "numerical": {
     "status": "quantified",
-    "basis": "largest distance to the smallest index in 220 random chambers",
+    "basis": "first curve; change from half the planes of heat release",
     "form": "difference",
-    "value": 0.011,
-    "relative": true
+    "from": "curves/0/minimum_interaction_index_numerical_error"
    },
    "model": {
     "status": "unknown",
@@ -461,6 +488,11 @@
    "revision": 4,
    "release": "0.11.0",
    "change": "a complete search takes over where the secant method failed; one enthalpy for burned and unburned gas"
+  },
+  {
+   "revision": 5,
+   "release": "0.11.0",
+   "change": "The smallest interaction index is sought between the points of the curve and no longer among them; it falls by up to about 0.3 % and does not depend on the number of points."
   }
  ]
 }

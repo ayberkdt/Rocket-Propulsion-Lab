@@ -72,6 +72,24 @@ functions moved into `core`, no package imports a private name of another one an
 named exception. Two modules were hidden by functions of the same name and are called `design.propellant_masses` and
 `thermochemistry.composition_derivatives` now. The burn command line lives in `api.burn_cli`. [ARCHITECTURE.md](ARCHITECTURE.md)
 
+**A numerical error with every result from a grid.** Two of six kinds of results had one. Now the two-dimensional wall section, the cooling march, the
+modes and neutral curves of a long flame, the finite-rate nozzle and the transient wall state it as well, each from a second, coarser
+solution. The factors were set with random cases against grids four times finer, and the stated error holds in at least 95 % of 200 cases for each kind. Four
+solvers were checked with chosen solutions; thirteen faults of one line were put into them, and every one was found. The smallest interaction index of
+a neutral curve is now sought between its points. [NUMERICAL_ERRORS.md](NUMERICAL_ERRORS.md)
+
+**Honest intervals for a new engine.** The interval of the hot-fire calibration was meant to hold 95 % of new engines and held 72 to 95 % of them, fewest for few engines.
+It now uses Student's distribution, as meta-analysis does, and holds 94 to 97 %. After three engines it is several times wider than before. Two engines give a reason in
+place of an interval. The factor that the ensemble layer receives has the same distribution (`truncated-student-t`). [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md)
+
+**Errors that a whole flame table shares.** A wrong gain, phase or delay of the instrument shifts all rows. State its standard uncertainty, and every growth rate carries
+its share. With invented tables of known error 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; without the statement it was
+19 to 39 % and 36 to 62 %. [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md)
+
+**A second set of species data.** `thermodynamic_data = "nasa-tm-4513"` repeats any calculation with burned gas with the coefficients that NASA published in 1993. The flame
+temperature rises by 2 to 6 K, the vacuum impulse changes by up to 0.05 %. [UNCERTAINTY_OF_RESULTS.md](UNCERTAINTY_OF_RESULTS.md) shows for the six main results what is known
+about numerical, parameter, measurement, data and model error, and how dependent inputs are handled with the package Uncertis.
+
 **Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
 answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
 

@@ -56,6 +56,7 @@ from .blowdown import (
 )
 from .marginal_numerics import (
     _SAMPLING_POLICY,
+    MAXIMUM_DEGREES,
     _GaussianProbability,
     _normal_quantile,
     marginal_value,
@@ -118,6 +119,10 @@ class DistributionKind(str, Enum):
     TRUNCATED_NORMAL
         Normal density with mean ``nominal`` and ``standard_deviation``,
         renormalized on ``[lower, upper]``.
+    TRUNCATED_STUDENT_T
+        Student's density of ``(x - nominal)/standard_deviation`` with
+        ``degrees_of_freedom``, renormalized on ``[lower, upper]``. It describes a
+        new member of a population of which only a few were seen.
     LOG_UNIFORM
         Uniform density of ``ln x`` on positive bounds [2]_.
 
@@ -132,6 +137,7 @@ class DistributionKind(str, Enum):
     UNIFORM = "uniform"
     TRIANGULAR = "triangular"
     TRUNCATED_NORMAL = "truncated-normal"
+    TRUNCATED_STUDENT_T = "truncated-student-t"
     LOG_UNIFORM = "log-uniform"
 
 
@@ -145,7 +151,7 @@ class UncertainParameter:
         Model input name; nonempty.
     nominal : float
         Nominal value inside ``[lower, upper]``. It is also the triangular mode
-        and the truncated-normal mean.
+        and the centre of the two bell-shaped laws.
     lower, upper : float
         Finite bounds with ``lower < upper``. Log-uniform marginals require
         ``lower > 0``.
@@ -159,8 +165,11 @@ class UncertainParameter:
         Nonempty justification. Source and rationale are mandatory so that an
         arbitrary engineering percentage cannot enter unnoticed.
     standard_deviation : float or None, optional
-        Positive finite sigma, required for and only allowed with a
-        truncated-normal marginal.
+        Positive finite sigma of a truncated-normal marginal, or the scale of
+        a truncated Student marginal; not allowed with the others.
+    degrees_of_freedom : int or None, optional
+        Of a truncated Student marginal, from 1 to 1000; not allowed with the
+        others.
 
     Raises
     ------
@@ -184,6 +193,7 @@ class UncertainParameter:
     source: str
     rationale: str
     standard_deviation: float | None = None
+    degrees_of_freedom: int | None = None
 
     def __post_init__(self) -> None:
         coerce_fields(self, "Uncertain parameter")
@@ -199,15 +209,23 @@ class UncertainParameter:
             raise DomainError("Uncertain parameter nominal must lie within its bounds.")
         if not self.source.strip() or not self.rationale.strip():
             raise DomainError("Uncertain parameter source and rationale are required.")
-        if self.distribution is DistributionKind.TRUNCATED_NORMAL:
+        student = self.distribution is DistributionKind.TRUNCATED_STUDENT_T
+        if self.distribution is DistributionKind.TRUNCATED_NORMAL or student:
             if (
                 self.standard_deviation is None
                 or not isfinite(self.standard_deviation)
                 or self.standard_deviation <= 0.0
             ):
-                raise DomainError("Truncated-normal uncertainty requires positive sigma.")
+                raise DomainError(f"{'Student' if student else 'Truncated-normal'} uncertainty requires positive sigma.")
         elif self.standard_deviation is not None:
-            raise DomainError("Sigma is only valid for truncated-normal uncertainty.")
+            raise DomainError("Sigma is only valid for truncated-normal and Student uncertainty.")
+        if student:
+            degrees = integer(self.degrees_of_freedom, "Uncertain parameter degrees_of_freedom")
+            if not 1 <= degrees <= MAXIMUM_DEGREES:
+                raise DomainError(f"Degrees of freedom must be from 1 to {MAXIMUM_DEGREES}.", field="degrees_of_freedom")
+            object.__setattr__(self, "degrees_of_freedom", degrees)
+        elif self.degrees_of_freedom is not None:
+            raise DomainError("Degrees of freedom are only valid for Student uncertainty.", field="degrees_of_freedom")
         if self.distribution is DistributionKind.LOG_UNIFORM and self.lower <= 0.0:
             raise DomainError("Log-uniform uncertainty requires positive bounds.")
 

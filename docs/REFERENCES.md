@@ -5,10 +5,10 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 28 |
+| read | read, or the passages that are used were read | 29 |
 | passage named | the page, table or equation that is used is named, here or in the code | 228 |
 | record opened | only the record or the start page was opened | 3 |
-| not read | cited for its origin; the text was not read | 53 |
+| not read | cited for its origin; the text was not read | 61 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -620,3 +620,12 @@ These entries index sources linked in the two pages. Each entry repeats the page
 
 - **HIGHAM-2002**: N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002: elimination, iterative refinement, estimate of the condition number. <https://doi.org/10.1137/1.9780898718027> [not read]
 - **GOLUB-VAN-LOAN-2013**: G. H. Golub and C. F. Van Loan, Matrix Computations, 4th ed., Johns Hopkins University Press, 2013: one-sided Jacobi method for singular values. [not read]
+- **CELIK-2008**: I. B. Celik, U. Ghia, P. J. Roache, C. J. Freitas, H. Coleman and P. E. Raad, Procedure for Estimation and Reporting of Uncertainty Due to Discretization in CFD Applications, J. Fluids Engineering 130, 078001, 2008: error from three grids. <https://doi.org/10.1115/1.2960953> [not read]
+- **ROACHE-1998**: P. J. Roache, Verification and Validation in Computational Science and Engineering, Hermosa Publishers, 1998, ISBN 978-0-913478-08-0: grid convergence index. [not read]
+- **ROY-2005**: C. J. Roy, Review of code and solution verification procedures for computational simulation, J. Computational Physics 205(1), 131-156, 2005: manufactured solutions and the observed order. <https://doi.org/10.1016/j.jcp.2004.10.036> [not read]
+- **HIGGINS-2009**: J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter, A re-evaluation of random-effects meta-analysis, J. Royal Statistical Society A 172(1), 137-159, 2009: prediction interval for a new group. <https://doi.org/10.1111/j.1467-985X.2008.00552.x> [read]
+- **JCGM-100-2008-G**: JCGM 100:2008, Annex G: degrees of freedom and the Welch-Satterthwaite formula (G.2b). <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf> [not read]
+- **ABRAMOWITZ-STEGUN-26.7**: M. Abramowitz and I. A. Stegun (eds.), Handbook of Mathematical Functions, National Bureau of Standards, Applied Mathematics Series 55, 1964, equations 26.7.3 and 26.7.4: Student's distribution for an integer number of degrees of freedom. [not read]
+- **NASA-TM-4513**: B. J. McBride, S. Gordon and M. A. Reno, Coefficients for Calculating Thermodynamic and Transport Properties of Individual Species, NASA TM-4513, 1993: the second set of species data. <https://ntrs.nasa.gov/citations/19940013151> [not read]
+- **OWEN-PRIEUR-2017**: A. B. Owen and C. Prieur, On Shapley Value for Measuring Importance of Dependent Inputs, SIAM/ASA J. Uncertainty Quantification 5(1), 986-1002, 2017. <https://doi.org/10.1137/16M1097717> [not read]
+- **IOOSS-PRIEUR-2019**: B. Iooss and C. Prieur, Shapley effects for sensitivity analysis with correlated inputs, Int. J. Uncertainty Quantification 9(5), 493-514, 2019. <https://arxiv.org/abs/1707.01334> [not read]

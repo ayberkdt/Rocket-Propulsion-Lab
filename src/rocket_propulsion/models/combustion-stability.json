@@ -116,6 +116,11 @@
    "name": "propellant_pair",
    "unit": "1",
    "meaning": "Propellant pair"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
   }
  ],
  "outputs": [

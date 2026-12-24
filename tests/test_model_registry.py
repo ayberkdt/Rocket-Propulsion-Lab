@@ -72,7 +72,8 @@ class Descriptions(unittest.TestCase):
 
     def test_every_capability_with_code_has_a_model(self) -> None:
         described = {registry.model(name).capability for name in registry.model_ids()}
-        platform = {"C-04", "C-20", "C-66", "C-67", "C-68", "C-70"}  # not models, or part of a described one
+        # not models, part of a described one, or work of another package
+        platform = {"C-04", "C-20", "C-59", "C-60", "C-66", "C-67", "C-68", "C-70"}
         open_items = {item["id"] for item in json.loads(
             (ROOT / "verification" / "capabilities.json").read_text("utf-8"))["capabilities"]
             if item["class"] in (1, 2, 3, 4)} - described - platform

@@ -58,9 +58,11 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Any
 
 from rocket_propulsion.core.constants import STEFAN_BOLTZMANN_W_M2_K4
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.special import (  # noqa: F401 - the first home of these names
     bessel_i0,
@@ -2487,6 +2489,73 @@ def _positive_int(value: object, label: str, *, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
         raise InputError(f"{label} must be an integer from 1 to {maximum}.", field=label)
     return value
+
+
+#: The scheme is of second order in space and time, but a sudden change at a surface disturbs the first steps. The stated
+#: error is this multiple of the change from half the cells and half the steps, and for the energy at least the second
+#: number times the energy, for the tolerance of the iteration. ``verification/grid_error.json`` holds how many of 200
+#: random walls it covers.
+TRANSIENT_GRID_FACTOR, _ENERGY_FLOOR = 1.0, 1.0e-9
+
+
+@dataclass(frozen=True, slots=True)
+class TransientGridError:
+    """Half-width of the numerical error of a transient wall.
+
+    Attributes
+    ----------
+    final_inner_surface_k, final_outer_surface_k : float
+        Errors of the surface temperatures at the end.
+    largest_surface_k : float
+        Largest error of a surface temperature at any time of the coarser solution.
+    stored_energy_j : float
+        Error of the stored energy.
+    """
+
+    final_inner_surface_k: float | None
+    final_outer_surface_k: float
+    largest_surface_k: float
+    stored_energy_j: float
+
+
+def transient_grid_error(result: TransientWallResult, *arguments: Any, **options: Any) -> TransientGridError:
+    """Numerical error of :func:`solve_transient_wall`, from half the cells and half the steps.
+
+    Parameters
+    ----------
+    result : TransientWallResult
+        Result whose error is wanted.
+    *arguments, **options
+        The arguments it was solved with. The numbers of cells and of steps must be even, and the initial temperature
+        uniform.
+
+    Returns
+    -------
+    TransientGridError
+        Costs about a quarter of the solution itself.
+    """
+    cells = options.get("cells_per_layer", 20)
+    counts = [cells] if isinstance(cells, int) else list(cells)
+    steps = options["step_count"]
+    if any(count % 2 for count in (*counts, steps)):
+        raise InputError("The error estimate halves cells and steps, so their numbers must be even.", field="step_count")
+    if not isinstance(options["initial_temperature_k"], (int, float)):
+        raise InputError("The error estimate needs a uniform initial temperature.", field="initial_temperature_k")
+    coarse = solve_transient_wall(*arguments, **{
+        **options, "cells_per_layer": counts[0] // 2 if isinstance(cells, int) else [count // 2 for count in counts],
+        "step_count": steps // 2, "time_step_s": 2.0 * options["time_step_s"], "snapshot_every": 0})
+    # A solid centre has no inner surface: its history is empty here.
+    pairs = [(coarse.outer_surface_temperatures_k, result.outer_surface_temperatures_k[::2])]
+    inner = [tuple(value for value in history if value is not None)
+             for history in (coarse.inner_surface_temperatures_k, result.inner_surface_temperatures_k[::2])]
+    if inner[1]:
+        pairs.append((inner[0], inner[1]))
+    ends = [two_grids(rough[-1], fine[-1], factor=TRANSIENT_GRID_FACTOR) for rough, fine in pairs]
+    return TransientGridError(
+        ends[1] if len(ends) > 1 else None, ends[0],
+        TRANSIENT_GRID_FACTOR * max(abs(a - b) for rough, fine in pairs for a, b in zip(rough, fine, strict=True)),
+        two_grids(coarse.stored_energy_change_j, result.stored_energy_change_j, factor=TRANSIENT_GRID_FACTOR,
+                  floor=_ENERGY_FLOOR))
 
 
 def solve_transient_wall(

@@ -71,8 +71,11 @@ _METRIC_GETTERS = {
 
 
 def _parameter_to_dict(parameter: UncertainParameter) -> dict[str, Any]:
-    """Return the JSON-compatible record of an uncertain parameter."""
-    return {
+    """Return the JSON-compatible record of an uncertain parameter.
+
+    Degrees of freedom are written for Student's law only, so that the digests of older documents hold.
+    """
+    record = {
         "name": parameter.name,
         "nominal": parameter.nominal,
         "lower": parameter.lower,
@@ -83,6 +86,9 @@ def _parameter_to_dict(parameter: UncertainParameter) -> dict[str, Any]:
         "rationale": parameter.rationale,
         "standard_deviation": parameter.standard_deviation,
     }
+    if parameter.degrees_of_freedom is not None:
+        record["degrees_of_freedom"] = parameter.degrees_of_freedom
+    return record
 
 
 def _parameter_from_dict(payload: dict[str, Any]) -> UncertainParameter:
@@ -101,6 +107,7 @@ def _parameter_from_dict(payload: dict[str, Any]) -> UncertainParameter:
             if payload.get("standard_deviation") is None
             else float(payload["standard_deviation"])
         ),
+        degrees_of_freedom=payload.get("degrees_of_freedom"),
     )
 
 

@@ -19,14 +19,16 @@ References
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
 from math import fsum, inf, nextafter
 from pathlib import Path
-from typing import Any, TypedDict, cast
+from typing import Any, Literal, TypedDict, cast
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.numerics import solve_bisect_monotonic
@@ -51,6 +53,13 @@ from .nasa_polynomials import (
 
 DATA_FILE = Path(__file__).parent / "data" / "nasa_glenn_2002.json"
 CEA_DATA_FILE = Path(__file__).parent / "data" / "nasa_cea_thermo.json"
+#: The same species from an earlier compilation, to show what the choice of the data does to a result.
+SECOND_DATA_FILE = Path(__file__).parent / "data" / "nasa_tm4513_1993.json"
+
+ThermochemicalData = Literal["nasa-glenn", "nasa-tm-4513"]
+#: Names of the two sets. The first is the one that the package computes with.
+THERMOCHEMICAL_DATA: tuple[ThermochemicalData, ...] = ("nasa-glenn", "nasa-tm-4513")
+_ACTIVE: ContextVar[ThermochemicalData] = ContextVar("thermochemical data", default="nasa-glenn")
 
 
 @dataclass(frozen=True, slots=True)
@@ -516,6 +525,67 @@ def _species_catalog() -> Mapping[str, Species]:
     return _owned_catalog(result, Species, 'species')
 
 
+@lru_cache(maxsize=1)
+def _second_catalog() -> Mapping[str, Species]:
+    """The species of NASA TM-4513, exactly those of the first set [1]_.
+
+    References
+    ----------
+    .. [1] NASA-TM-4513. B. J. McBride, S. Gordon and M. A. Reno, "Coefficients for Calculating Thermodynamic and
+           Transport Properties of Individual Species", 1993, https://ntrs.nasa.gov/citations/19940013151
+    """
+    document = _catalogue_document(SECOND_DATA_FILE, defining_constant=False)
+    result = {record["key"].upper(): _parse_species(cast(_SpeciesRecord, record), document["source"])
+              for record in document["species"]}
+    if set(result) != set(_species_catalog()):
+        raise InputError("The two sets of thermochemical data name different species.", field='species')
+    return _owned_catalog(result, Species, 'species')
+
+
+def _active_catalog() -> Mapping[str, Species]:
+    """The species of the set that is in force."""
+    return _species_catalog() if _ACTIVE.get() == "nasa-glenn" else _second_catalog()
+
+
+def thermochemical_data_set() -> ThermochemicalData:
+    """Name of the thermodynamic data that calculations use here and now."""
+    return _ACTIVE.get()
+
+
+@contextmanager
+def thermochemical_data(name: ThermochemicalData) -> Iterator[None]:
+    """Compute with another set of species data inside a ``with`` block [1]_.
+
+    Two published sets differ because the spectroscopic data behind them do. The change of a result is what the choice of
+    the data contributes to its uncertainty. It is not the error of either set. Liquid and solid species and the
+    enthalpies of stored propellants stay those of the first set, which has the same reference state.
+
+    Parameters
+    ----------
+    name : {"nasa-glenn", "nasa-tm-4513"}
+        The later NASA Glenn coefficients, which the package uses, or the coefficients of 1993.
+
+    References
+    ----------
+    .. [1] NASA-TM-4513. NASA TM-4513, 1993, https://ntrs.nasa.gov/citations/19940013151
+    """
+    if name not in THERMOCHEMICAL_DATA:
+        raise InputError(f"Thermochemical data must be one of {', '.join(THERMOCHEMICAL_DATA)}.",
+                         field="thermodynamic_data")
+    token = _ACTIVE.set(name)
+    try:
+        yield
+    finally:
+        _ACTIVE.reset(token)
+
+
+def require_first_data_set(program: str) -> None:
+    """Refuse a program that brings its own species data while the second set is in force."""
+    if _ACTIVE.get() != "nasa-glenn":
+        raise InputError(f"{program} computes with its own species data, so another set cannot be chosen for it.",
+                         code="data_set_not_applicable", field="thermodynamic_data")
+
+
 def species_catalog() -> dict[str, Species]:
     """Return an independent mapping of the bundled immutable species [1]_.
 
@@ -529,7 +599,7 @@ def species_catalog() -> dict[str, Species]:
            Calculating Thermodynamic Properties of Individual Species".
            https://ntrs.nasa.gov/citations/20020085330
     """
-    return dict(_species_catalog())
+    return dict(_active_catalog())
 
 
 def get_species(key: str) -> Species:
@@ -554,13 +624,13 @@ def get_species(key: str) -> Species:
 
     normalized = text(key, 'species').strip().upper()
     try:
-        return _species_catalog()[normalized]
+        return _active_catalog()[normalized]
     except KeyError as error:
         raise InputError(
             f"Unknown species: {key!r}.",
             code="unknown_species",
             field="species",
-            details={"supported": sorted(_species_catalog())},
+            details={"supported": sorted(_active_catalog())},
         ) from error
 
 

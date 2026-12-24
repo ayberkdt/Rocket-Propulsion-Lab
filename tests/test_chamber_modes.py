@@ -515,8 +515,25 @@ class NeutralStability(unittest.TestCase):
                 nearest = min(found, key=lambda item: abs(item.frequency_hz - point.frequency_hz))
                 self.assertAlmostEqual(nearest.frequency_hz / point.frequency_hz, 1.0, places=9)
                 self.assertAlmostEqual(nearest.growth_rate_s, 0.0, places=5)
-        smallest = min(point.time_lag.interaction_index for point in curve.points if point.time_lag)
-        self.assertEqual(curve.minimum_interaction_index, smallest)
+
+    def test_the_smallest_index_lies_between_the_points_and_is_neutral(self) -> None:
+        chamber = engine()
+        mode = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=3900.0)[0]
+        found = []
+        for points in (25, 81):
+            curve = neutral_curve(chamber, mode, relative_span=0.06, points=points)
+            best = min((point for point in curve.points if point.time_lag),
+                       key=lambda point: point.time_lag.interaction_index)
+            self.assertTrue(curve.minimum_inside_range)
+            self.assertLessEqual(curve.minimum_interaction_index, best.time_lag.interaction_index)
+            self.assertLess(abs(curve.critical_frequency_hz - best.frequency_hz), 0.13 * mode.frequency_hz / (points - 1))
+            driven = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=1.02 * curve.critical_frequency_hz,
+                                   minimum_frequency_hz=0.98 * curve.critical_frequency_hz,
+                                   response=SensitiveTimeLag(curve.minimum_interaction_index, curve.critical_time_lag_s))
+            nearest = min(driven, key=lambda item: abs(item.frequency_hz - curve.critical_frequency_hz))
+            self.assertAlmostEqual(nearest.growth_rate_s, 0.0, places=5)
+            found.append(curve.minimum_interaction_index)
+        self.assertAlmostEqual(found[0] / found[1], 1.0, places=6)
 
     def test_neutral_points_with_absorbers_are_neutral_at_the_same_amplitude(self) -> None:
         ring = AbsorberRing(tuned_resonator(3520.0, 0.003, 1.5), 24, 0.005, 0.010)

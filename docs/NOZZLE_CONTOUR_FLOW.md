@@ -71,15 +71,16 @@ contours computed on a grid four times finer (`scripts/grid_error_calibration.py
 <!-- evidence:grid-error-contour -->
 | Quantity | Stated error | Largest true error | Held by |
 |---|---|---|---|
-| Efficiency | the change between the grids | 0.051 % | 99.0 % of 200 |
-| Mean exit Mach number, extrapolated | half the change | 0.12 % | 100.0 % of 200 |
-| Mach number at a fixed radius | 2.5 times the change, at least 0.5 % | 8.9 % | 95.2 % of 600 |
-| Pressure on the wall | twice the change, at least 0.5 % | 8.5 % | 97.5 % of 2000 |
+| Efficiency | the change between the grids | 0.073 % | 97.0 % of 200 |
+| Mean exit Mach number, extrapolated | half the change | 0.11 % | 100.0 % of 200 |
+| Mach number at a fixed radius | 2.5 times the change, at least 0.5 % | 12 % | 95.2 % of 600 |
+| Pressure on the wall | twice the change, at least 0.5 % | 3.7 % | 96.8 % of 2000 |
 <!-- /evidence -->
 
 The misses of the last two lines stand next to an internal shock, where the error can
-reach 10 %. The numbers of this run are in
-[`verification/grid_error.json`](../verification/grid_error.json).
+exceed 10 %. The numbers of this run are in
+[`verification/grid_error.json`](../verification/grid_error.json), and
+[numerical errors](NUMERICAL_ERRORS.md) does the same for the other grids of the package.
 
 ## Pressure on the wall
 

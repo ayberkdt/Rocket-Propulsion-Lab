@@ -328,6 +328,29 @@ within 2.3. With fewer than 14 rows the scatter cannot be told from the flame, a
 too small. It does not contain what the scatter does not show: a wrong flame model, or the range
 outside the table. The HTTP route warns when a mode lies there.
 
+Averaging over the rows does not remove an error that all rows share: a wrong calibration of the pressure
+sensors, a phase shift of an amplifier, a delay between two signals. Three optional inputs of the route state such
+errors as standard uncertainties, `table_common_gain_error`, `table_common_phase_error_deg` and
+`table_common_delay_error_s`. Each changes the response in a known way, by `R g`, `i R phi` and `-s R dt`, and the
+derivative `ds/dR` carries the change to the growth rate. The answer keeps the parts apart:
+`growth_rate_error_s` holds the scatter, `growth_rate_common_errors_s` the three common errors, and
+`growth_rate_total_error_s` the root of the sum of the squares. A field that is left empty is not zero: the answer then
+says which common errors are missing. `scripts/flame_table_coverage.py` turns known flames into tables with
+4 % scatter and one common error each:
+
+<!-- evidence:flame-table-coverage -->
+| Error common to all rows | Scatter alone: within 1 | within 2 | With the common error: within 1 | within 2 |
+|---|---|---|---|---|
+| scatter only | 69 % | 95 % | 69 % | 95 % |
+| gain 5 % | 39 % | 62 % | 72 % | 94 % |
+| phase 5 degrees | 34 % | 58 % | 63 % | 94 % |
+| delay 5 microseconds | 34 % | 57 % | 66 % | 94 % |
+| all three | 19 % | 36 % | 63 % | 96 % |
+<!-- /evidence -->
+
+With a normal spread 68 % should lie within one and 95 % within two standard errors. The derivative is of first order. Where
+two modes lie close together, as with a tuned absorber, larger changes are not proportional any more.
+
 ## Absorbers
 
 An absorber answers the wall pressure with the aperture velocity `u' = p'/Z`.

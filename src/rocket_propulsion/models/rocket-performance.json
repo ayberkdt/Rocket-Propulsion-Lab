@@ -102,6 +102,11 @@
    "name": "provider",
    "unit": "1",
    "meaning": "Provider"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
   }
  ],
  "outputs": [
@@ -187,11 +192,31 @@
   "vacuum_specific_impulse_s": {
    "data": {
     "status": "quantified",
-    "basis": "square root of T/M with another published data set",
+    "basis": "change of the vacuum impulse with the species data that NASA published in 1993, 200 random cases",
     "form": "interval",
-    "lower": 0.00016,
-    "upper": 0.00042,
+    "lower": -3.35e-05,
+    "upper": 0.000453,
     "relative": true
+   }
+  },
+  "characteristic_velocity_m_s": {
+   "data": {
+    "status": "quantified",
+    "basis": "change of the characteristic velocity with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.000113,
+    "upper": 0.000609,
+    "relative": true
+   }
+  },
+  "chamber_temperature_k": {
+   "data": {
+    "status": "quantified",
+    "basis": "change of the flame temperature with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 1.64,
+    "upper": 6.36,
+    "unit": "K"
    }
   }
  },

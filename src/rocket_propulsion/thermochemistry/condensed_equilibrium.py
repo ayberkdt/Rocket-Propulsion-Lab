@@ -74,7 +74,13 @@ from .rocket_performance import (
     _illinois,
     _maximize_bounded,
 )
-from .species import CondensedReactant, Species, get_reactant, species_catalog
+from .species import (
+    CondensedReactant,
+    Species,
+    get_reactant,
+    species_catalog,
+    thermochemical_data_set,
+)
 
 CONDENSED_DATA_FILE = Path(__file__).parent / "data" / "nasa_cea_condensed.json"
 
@@ -213,8 +219,8 @@ def _formula(record: _PhaseRecord) -> tuple[tuple[str, float], ...]:
     return _owned_formula(tuple(record["formula"].items()))
 
 
-@lru_cache(maxsize=1)
-def _condensed_catalog_tables() -> tuple[Mapping[str, Species], Mapping[str, CondensedSpecies], Mapping[str, CondensedReactant]]:
+@lru_cache(maxsize=2)
+def _condensed_catalog_tables(_data: str) -> tuple[Mapping[str, Species], Mapping[str, CondensedSpecies], Mapping[str, CondensedReactant]]:
     """Load the gas, condensed-product and reactant records once [1]_.
 
     Returns
@@ -303,7 +309,7 @@ def condensed_catalog() -> CondensedCatalog:
     .. [1] NASA-CEA-THERMO. NASA Glenn Research Center, CEA thermodynamic
            database ``data/thermo.inp``. https://github.com/nasa/cea
     """
-    gases, condensed, reactants = _condensed_catalog_tables()
+    gases, condensed, reactants = _condensed_catalog_tables(thermochemical_data_set())
     return CondensedCatalog(gases=dict(gases), condensed=dict(condensed), reactants=dict(reactants))
 
 

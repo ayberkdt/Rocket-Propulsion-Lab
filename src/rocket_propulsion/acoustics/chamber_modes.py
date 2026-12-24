@@ -78,7 +78,7 @@ from typing import Literal, NamedTuple
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.model_registry import model_metadata
-from rocket_propulsion.core.numerics import complex_sum
+from rocket_propulsion.core.numerics import complex_sum, minimize_bounded
 from rocket_propulsion.core.validation import numeric_range_guard, real, records
 from rocket_propulsion.thermochemistry.combustion_instability import transverse_eigenvalue
 
@@ -1639,14 +1639,22 @@ class NeutralCurve:
     points : tuple of NeutralPoint
         Ordered by frequency.
     minimum_interaction_index, critical_time_lag_s : float or None
-        Smallest ``n`` that can sustain the mode and its lag. None when the mode
-        is already unstable without a response, or no point has one.
+        Smallest ``n`` that can sustain the mode and its lag, sought between the
+        points as well. None when the mode is already unstable without a
+        response, or no point has one.
+    minimum_inside_range : bool or None
+        False when the smallest ``n`` lies at an end of the curve, so that a
+        wider range of frequencies may hold a smaller one.
+    critical_frequency_hz : float or None
+        Frequency at which the mode oscillates with that ``n``.
     """
 
     mode: ChamberMode
     points: tuple[NeutralPoint, ...]
     minimum_interaction_index: float | None
     critical_time_lag_s: float | None
+    minimum_inside_range: bool | None = None
+    critical_frequency_hz: float | None = None
 
 
 @numeric_range_guard("chamber")
@@ -1716,11 +1724,37 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     for index in sorted(found):
         frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))
         results.append(NeutralPoint(frequency, found[index], time_lag_parameters(found[index], frequency)))
-    lags = [point.time_lag for point in results if point.time_lag is not None]
-    best = min(lags, key=lambda lag: lag.interaction_index, default=None)
-    if best is None or mode.growth_rate_s >= 0.0:
+    if mode.growth_rate_s >= 0.0 or all(point.time_lag is None for point in results):
         return NeutralCurve(mode, tuple(results), None, None)
-    return NeutralCurve(mode, tuple(results), best.interaction_index, best.time_lag_s)
+    frequency, lowest, inside = _lowest_point(family, results)
+    return NeutralCurve(mode, tuple(results), lowest.interaction_index, lowest.time_lag_s, inside, frequency)
+
+
+def _lowest_point(family: _Family, points: Sequence[NeutralPoint]) -> tuple[float, TimeLagParameters, bool]:
+    """Frequency and lag of the smallest interaction index, and whether the curve has points on both sides of it.
+
+    The lowest point is improved between its neighbours, so that the result does not depend on their distance.
+    """
+    lags = {index: point.time_lag for index, point in enumerate(points) if point.time_lag is not None}
+    lowest = min(lags, key=lambda index: lags[index].interaction_index)
+    if lowest - 1 not in lags or lowest + 1 not in lags:
+        return points[lowest].frequency_hz, lags[lowest], False
+    tried: dict[float, TimeLagParameters] = {}
+
+    def needed(frequency: float) -> float:
+        _freeze_velocities(family, frequency)
+        response = _required_response(family, 2j * pi * frequency, points[lowest].response)
+        lag = None if response is None else time_lag_parameters(response, frequency)
+        if lag is None:
+            return max(lags[lowest - 1].interaction_index, lags[lowest + 1].interaction_index)
+        tried[frequency] = lag
+        return lag.interaction_index
+
+    low, high = points[lowest - 1].frequency_hz, points[lowest + 1].frequency_hz
+    minimize_bounded(needed, low, high, 1.0e-3 * (high - low))
+    tried[points[lowest].frequency_hz] = lags[lowest]
+    frequency = min(tried, key=lambda place: tried[place].interaction_index)
+    return frequency, tried[frequency], True
 
 
 def _family_of(chamber: AcousticChamber, mode: ChamberMode, reach: float) -> _Family:

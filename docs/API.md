@@ -21,6 +21,12 @@ All calculations use `POST /api/v1/...` with a JSON object. There are
 `outside_declared_range`; the message names the limit and its basis. A name the model does not know is ignored and gives the
 warning `unknown_input` in the record.
 
+Two things are the same on many routes:
+
+- `thermodynamic_data` is `nasa-glenn` (default) or `nasa-tm-4513` on every route that computes burned gas. The second value
+  repeats the calculation with the species data that NASA published in 1993 ([uncertainty of the results](UNCERTAINTY_OF_RESULTS.md)).
+- Results that come from a grid carry their [numerical error](NUMERICAL_ERRORS.md), as a field of its own or in `numerical_error`.
+
 Failures use a stable `error` object. Input/domain errors are HTTP 400,
 optional feature errors HTTP 501, and convergence failures HTTP 422.
 
@@ -430,7 +436,7 @@ defaults, except `maximum_supply_pressure_pa = 2.2e6`) and:
 
 | Field | Default | Unit |
 | --- | --- | --- |
-| `parameters` | initial pressure 1.9e6-2.1e6 truncated normal, sigma 40000, aleatory; rated thrust 97-103 triangular, epistemic | objects `{name, lower, upper, distribution, uncertainty_class, standard_deviation?, source, rationale, nominal?}` |
+| `parameters` | initial pressure 1.9e6-2.1e6 truncated normal, sigma 40000, aleatory; rated thrust 97-103 triangular, epistemic | objects `{name, lower, upper, distribution, uncertainty_class, standard_deviation?, degrees_of_freedom?, source, rationale, nominal?}` |
 | `sample_count` | 16 (4-256) | - |
 | `seed` | 42 | - |
 | `method` | `"latin-hypercube"` (or `"monte-carlo"`) | - |
@@ -508,12 +514,15 @@ Example: `examples/hot_fire_calibration.py`. Calls
 | `measurements` | six synthetic engines x three runs: 1.008 + engine offset + run deviation, u = 0.001 | objects `{engine_id, run_id, condition_id, value, standard_uncertainty, source}` |
 | `source`, `rationale` | example strings | - |
 | `relative_tolerance`, `maximum_iterations` | 1e-10, 200 (1-1000) | 1, - |
-| `coverage_factor` | 3 | 1 |
+| `coverage` | 0.95 (0.5-0.999) | 1 |
+| `coverage_factor` | none | 1 |
 
 Response: `summary` (consensus scale and standard uncertainty, observed and
 process variance components, within/between fractions, calibration hash),
-`evidence` (Mandel-Paule solver record), `residual_parameters` (`population`
-and `same_engine` truncated-normal scales with bounds), `engines`,
+`evidence` (Mandel-Paule solver record), `prediction` (`new_engine` and, by engine,
+`another_burn`: centre, lower and upper end with probability `coverage`; `new_engine` is null after two
+engines and `new_engine_refused` gives the reason), `residual_parameters` (`population`
+and `same-engine` factors with Student's distribution and bounds), `engines`,
 `series.engines` (x `engine_id`; mean, minimum, maximum scale) and
 `series.measurements` (x `engine_index`; `value`, `standard_uncertainty`).
 
@@ -553,7 +562,7 @@ An empty request returns a worked model case or the wall-transport catalogue.
 | `/api/v1/kit-water-transient` | `duration_s`, either a `stages` array or a preset heater step. Optional `advection_scheme`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `mass_flow_interpolation` and `pressure_taps`. Electrical input adds `heater_input_mode="electrical"` and one contact setting. | Time histories for the water outlet, pressure spans, heat budget, 70 virtual thermocouples and optional aluminum heater states. Linear flow adds the separate inertial pressure terms. Requires the `wall-layers` extra. See the [transient replay guide](KIT_WATER_RIG.md#transient-replay). |
 | `/api/v1/kit-water-replay` | `duration_s`, one contact setting, either `samples` or `telemetry_csv`, optional `mass_flow_interpolation`, `pressure_observation_model`, `pressure_sensor_response`, `angular_mixing_model`, `angular_fluid_mixing_ratio`, `include_diagnostics`, `prehistory_duration_s`, `outlet_hold_up_volume_m3`, `maximum_calorimetry_gap_s`, clock, hold-age, solver, `temperature_sensor_response` and `pressure_taps` settings | Exact-time electrical replay, per-channel residuals, nickel and post-mixer temperatures, and optional aligned diagnostics and calorimetry. See the [telemetry contract](KIT_WATER_REPLAY.md). |
 | `/api/v1/heat-radiation` | `inlet_radius_m`, `exit_radius_m`, `length_m`, `recovery_temperature_k`, `emissivity` | Frustum view-factor matrix, radiation-cooled wall temperature and its sweep over emissivity |
-| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material` | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure) and totals with the energy-balance residual |
+| `/api/v1/regen-chamber` | `propellant_pair` (LOX_CH4), `chamber_pressure_pa`, `area_ratio`, `coolant`, `coolant_inlet_temperature_k`, `coolant_inlet_pressure_pa`, `coolant_mass_flow_kg_s`, `channel_count`, `channel_width_m`, `channel_height_m`, `hot_wall_thickness_m`, `roughness_m`, `wall_material`, `station_count` (41, up to 401) | Station table (gas, wall and coolant temperatures, heat flux, coolant pressure), totals with the energy-balance residual, and their numerical errors |
 | `/api/v1/combustion-products` | `propellant_pair` (LOX_LH2), `oxidizer_fuel_ratio` (pair reference), `chamber_pressure_pa`, `area_ratio` | Composition, radicals and residuals at chamber, throat and exit; dissociation energy split; stoichiometry |
 | `/api/v1/combustion-losses` | the same plus `contraction_ratio` (2.5), `compute_kinetics` (LOX_LH2 only), `throat_radius_m`, `divergence_efficiency`, `boundary_layer_decrement_s`, `characteristic_velocity_efficiency` | Frozen/equilibrium limits, finite-area combustor, finite-rate nozzle (H, O, OH, H₂O at 41 fixed A/A*) and the ODE → delivered Isp chain |
 
@@ -771,8 +780,10 @@ modes come out too high in frequency and too stable. Two inputs are tables:
   from the injector face to the end of combustion. Only ratios to the last row count.
 - `response_table`: rows `[frequency_hz, gain, phase_deg]` of a flame transfer function; a delay
   has a negative phase. Every mode then carries `growth_rate_error_s`, the standard error that the
-  scatter of the rows leaves. An error that all rows share, such as a wrong gain or delay of the
-  instrument, is not in it (`growth_rate_error_basis`). `table_accepted_error` (0.1) is the error of the fitted response that
+  scatter of the rows leaves. An error that all rows share is not in it. State it with `table_common_gain_error` (relative),
+  `table_common_phase_error_deg` and `table_common_delay_error_s`, all standard uncertainties; the mode then carries
+  their parts in `growth_rate_common_errors_s` and the sum in `growth_rate_total_error_s`. `growth_rate_error_basis` says
+  which ones were stated. `table_accepted_error` (0.1) is the error of the fitted response that
   is accepted, over the largest gain; modes that decay so fast that it would be larger are not sought.
 
 `propellant_enthalpy="injected"` computes the burned gas from the propellants as they enter,

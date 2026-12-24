@@ -108,7 +108,13 @@ class HotFireCalibrationTests(unittest.TestCase):
             scope=CalibrationScope.SAME_ENGINE
         )
         self.assertEqual(population.nominal, 1.0)
-        self.assertEqual(population.distribution, DistributionKind.TRUNCATED_NORMAL)
+        self.assertEqual(population.distribution, DistributionKind.TRUNCATED_STUDENT_T)
+        self.assertEqual(population.degrees_of_freedom, 4)
+        self.assertEqual(same_engine.degrees_of_freedom, 9)
+        self.assertAlmostEqual(
+            population.standard_deviation,
+            math.sqrt(result.population_process_variance + result.consensus_standard_uncertainty**2)
+            / result.consensus_scale, 15)
         self.assertEqual(population.uncertainty_class, UncertaintyClass.ALEATORY)
         self.assertGreater(
             population.standard_deviation,

@@ -8,7 +8,8 @@
  "reviews": [],
  "routes": [],
  "implementation": [
-  "rocket_propulsion.heat_transfer.channel_wall.solve_channel_wall_section"
+  "rocket_propulsion.heat_transfer.channel_wall.solve_channel_wall_section",
+  "rocket_propulsion.heat_transfer.channel_wall.wall_grid_error"
  ],
  "equations": [
   {
@@ -64,6 +65,20 @@
    "statement": "difference to a finer grid below 2e-3",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_channel_wall_2d.py"
+  },
+  {
+   "output": "peak_temperature_k",
+   "kind": "exact_solution",
+   "statement": "chosen temperature field with radiation, closeout and five heated or cooled faces: second order",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "peak_temperature_k",
+   "kind": "refinement",
+   "statement": "stated numerical errors hold in at least 95 % of 200 random sections against four times the cells",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
   }
  ],
  "references": [
@@ -76,9 +91,9 @@
   "peak_temperature_k": {
    "numerical": {
     "status": "quantified",
-    "basis": "difference to a finer grid in the tests",
+    "basis": "largest error of the default grid in 200 random sections; wall_grid_error gives that of one section",
     "form": "difference",
-    "value": 0.002,
+    "value": 0.0052,
     "relative": true
    }
   },

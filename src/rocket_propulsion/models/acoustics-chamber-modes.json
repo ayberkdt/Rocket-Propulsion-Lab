@@ -73,7 +73,8 @@
   "ideal combustion gas, layered or uniform; stated combustion response"
  ],
  "numerical_limits": [
-  "all modes of a window are counted by the argument principle before they are located"
+  "all modes of a window are counted by the argument principle before they are located",
+  "second order in the number of planes of heat release; the error comes from half the planes"
  ],
  "assumptions": {
   "circular-cylinder-gas-uniform-uniform-over": "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
@@ -122,7 +123,7 @@
   {
    "quantity": "combustion_planes",
    "lower": 1.0,
-   "upper": 40.0,
+   "upper": 80.0,
    "unit": "1",
    "basis": "cost of the search; layered gas needs at least 4 planes",
    "enforced": true
@@ -383,6 +384,26 @@
    "meaning": "Effective / equilibrium sound speed"
   },
   {
+   "name": "table_common_delay_error_s",
+   "unit": "s",
+   "meaning": "Standard uncertainty of the time between the two signals of the flame table"
+  },
+  {
+   "name": "table_common_gain_error",
+   "unit": "1",
+   "meaning": "Relative standard uncertainty of all gains together"
+  },
+  {
+   "name": "table_common_phase_error_deg",
+   "unit": "deg",
+   "meaning": "Standard uncertainty of all phases together"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
    "name": "throat_curvature_ratio",
    "unit": "1",
    "meaning": "Upstream wall radius of curvature at the throat over r_t"
@@ -453,6 +474,16 @@
    "name": "least_stable/growth_rate_s",
    "unit": "s",
    "meaning": "omega/(2 pi) and alpha; positive alpha is unstable"
+  },
+  {
+   "name": "least_stable/frequency_numerical_error_hz",
+   "unit": "Hz",
+   "meaning": "Numerical error of the frequency from half the planes of heat release"
+  },
+  {
+   "name": "least_stable/growth_rate_numerical_error_s",
+   "unit": "1/s",
+   "meaning": "Numerical error of the growth rate from half the planes of heat release"
   }
  ],
  "evidence": [
@@ -497,6 +528,27 @@
    "statement": "one of two contradictory decay rates of the BKD met within 40 %; growth of the CVRC missed by a factor of two at one post length",
    "outcome": "no_limit_declared",
    "artifact": "verification/firing_comparison.json"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "exact_solution",
+   "statement": "trapped transverse mode of a chosen gas profile: second order in the number of planes, 0.012 % with 40",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "frequency_hz",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random chambers against 80 planes",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
+  },
+  {
+   "output": "growth_rate_s",
+   "kind": "synthetic_truth",
+   "statement": "stated errors of flame tables hold about 67 and 95 % of the true growth rates within one and two standard errors, with common errors of gain, phase and delay",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/flame_table_coverage.json"
   }
  ],
  "references": [
@@ -517,7 +569,7 @@
   "*": {
    "numerical": {
     "status": "quantified",
-    "basis": "roots of the dispersion function; the number of planes is an input",
+    "basis": "roots of the dispersion function; every mode carries the error of its planes of heat release",
     "form": "difference",
     "value": 1e-09,
     "relative": true
@@ -528,6 +580,12 @@
    }
   },
   "frequency_hz": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "least stable mode; change from half the planes of heat release",
+    "form": "difference",
+    "from": "least_stable/frequency_numerical_error_hz"
+   },
    "model": {
     "status": "quantified",
     "basis": "range over the length of the flame against five firings of one combustor",
@@ -535,16 +593,38 @@
     "lower": -0.08,
     "upper": 0.29,
     "relative": true
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the frequency of the least stable mode with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.000271,
+    "upper": 0.000461,
+    "relative": true
    }
   },
-  "growth_rate_1_s": {
+  "growth_rate_s": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "least stable mode; change from half the planes of heat release",
+    "form": "difference",
+    "from": "least_stable/growth_rate_numerical_error_s"
+   },
    "model": {
     "status": "unknown",
     "basis": "the measured decay rates contradict each other"
    },
-   "data": {
+   "measurement": {
     "status": "unknown",
-    "basis": "with a flame table the answer states the scatter of the table only"
+    "basis": "with a flame table every mode carries the error from its scatter and from the common errors that the request states; otherwise no measurement enters"
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the growth rate with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": -9.68e-05,
+    "upper": 5.95e-05,
+    "unit": "of the angular frequency"
    }
   }
  },

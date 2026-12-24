@@ -25,7 +25,7 @@ Every uncertain input must declare:
 - aleatory or epistemic classification;
 - an engineering source;
 - a written rationale;
-- standard deviation when a truncated-normal model is selected.
+- standard deviation when a truncated-normal model is selected, scale and degrees of freedom for Student's.
 
 This follows NASA-STD-7009B's emphasis on model credibility, validation and
 uncertainty qualification. A bare “plus or minus five percent” cannot enter
@@ -57,6 +57,8 @@ reuse rules are in
 - bounded uniform;
 - bounded triangular, with the nominal value as the mode;
 - bounded/truncated normal, with declared sigma;
+- bounded Student's distribution, with declared scale and degrees of freedom, for a new member of a population of which
+  only a few were seen;
 - bounded log-uniform for positive scale-spanning quantities.
 
 All distributions are transformed from open-interval probabilities and are

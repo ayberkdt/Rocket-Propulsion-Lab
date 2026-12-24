@@ -11,7 +11,10 @@ The standard normal CDF uses ``Phi(z) = 1/2 + G(z) / (2 G(inf))`` with
 ``G(x) = integral_0^x exp(-t**2 / 2) dt``, evaluated from the positive series of
 [1]_; ``G(inf)`` and the normal tails are bounded with the Mills-ratio bound of
 [2]_. Triangular and log-uniform inverses follow [3]_ and [4]_; interval
-endpoints use directed-rounding decimal contexts [5]_.
+endpoints use directed-rounding decimal contexts [5]_. Student's distribution has
+an elementary CDF for an integer number of degrees of freedom, a finite sum of
+positive terms [6]_, and the arctangent in it comes from Euler's series, whose
+terms are positive too.
 
 Distribution parameters and probabilities are declared numbers; the module does
 not validate that a marginal describes measured physics.
@@ -25,12 +28,15 @@ References
 .. [4] SCIPY-1.14.1-LOGUNIFORM. SciPy, log-uniform CDF and quantile formulas.
 .. [5] PYTHON-3.12-DECIMAL. Python 3.12, ``decimal``: precision contexts and
        exact float conversion.
+.. [6] ABRAMOWITZ-STEGUN-26.7. M. Abramowitz and I. A. Stegun (eds.), Handbook of
+       Mathematical Functions, National Bureau of Standards AMS 55, 1964,
+       equations 26.7.3 and 26.7.4.
 """
 
 from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
-from math import inf, isfinite, isqrt, nextafter
+from math import atan, exp, inf, isfinite, isqrt, lgamma, log, nextafter, pi, sqrt
 from statistics import NormalDist
 from struct import pack, unpack
 
@@ -44,6 +50,8 @@ from rocket_propulsion.core.exact import (
 )
 
 _SAMPLING_POLICY = "open_binary_strata_latent_gaussian_and_certified_bounded_quantiles_v1"
+#: Most degrees of freedom of Student's distribution, whose CDF is a sum of half as many terms.
+MAXIMUM_DEGREES = 1000
 _SIGN = 1 << 63
 _MASK = (1 << 64)-1
 
@@ -95,8 +103,9 @@ def _inverse_grid(lower, upper, compare, hint=None):
         Certified sign oracle taking a ``Fraction``.
     hint : float, optional
         Approximate root. Up to four neighbouring cells around the hint are
-        certified first; no accuracy is assumed of the hint, and the search falls
-        back to bisection over the ordered float keys of ``[lower, upper]``.
+        certified first, then two wider ranges; no accuracy is assumed of the hint,
+        and the search falls back to bisection over the ordered float keys of
+        ``[lower, upper]``.
 
     Returns
     -------
@@ -123,6 +132,12 @@ def _inverse_grid(lower, upper, compare, hint=None):
             if not isfinite(hint) or not lower <= hint <= upper:
                 break
     a, b = _key(lower), _key(upper)
+    if hint is not None and isfinite(hint) and lower <= hint <= upper:
+        for reach in (32, 4096):
+            near = max(a, _key(hint)-reach), min(b, _key(hint)+reach)
+            if compare(exact_fraction(_from_key(near[0]))) < 0 < compare(exact_fraction(_from_key(near[1]))):
+                a, b = near
+                break
     while b-a > 1:
         middle = (a+b)//2
         point = _from_key(middle)
@@ -332,6 +347,139 @@ def _normal_quantile(probability):
     return _inverse_grid(-64.,64.,compare,hint)
 
 
+def _root_interval(value, math):
+    """Enclose the square root of a nonnegative interval."""
+    low, high = math.near.sqrt(value[0]), math.near.sqrt(value[1])
+    return max(Decimal(0), math.near.next_minus(low)), math.near.next_plus(high)
+
+
+def _arctangent_of_root(square, precision):
+    """Enclose ``atan(sqrt(r))`` for a nonnegative rational ``r``.
+
+    Euler's series ``atan(y) = y/(1+y**2) sum_n (2n)!!/(2n+1)!! u**n`` with
+    ``u = y**2/(1+y**2)`` has positive terms. For ``y <= 1`` each is at most half of
+    the one before, which bounds what is left out; ``atan(y) = pi/2 - atan(1/y)``
+    serves larger arguments.
+    """
+    math = Intervals(precision+12)
+    if square > 1:
+        quarter = _arctangent_of_root(Fraction(1), precision)
+        rest = _arctangent_of_root(1/square, precision)
+        return math.sub(math.mul((Decimal(2),)*2, quarter), rest)
+    ratio = math.rational(square/(1+square))
+    term = math.div(_root_interval(math.rational(square), math), math.rational(1+square))
+    total = term
+    for index in range(1, 8*precision+200):
+        term = math.mul(term, math.mul(ratio, math.rational(Fraction(2*index, 2*index+1))))
+        total = math.add(total, term)
+        if term[1] <= math.down.scaleb(max(total[0], Decimal(1)), -precision-8):
+            # The omitted terms are below term * (1/2 + 1/4 + ...).
+            return total[0], math.up.add(total[1], term[1])
+    raise ConvergenceError("Arctangent series did not certify its remainder.", field="Marginal enclosure")
+
+
+@lru_cache(maxsize=2048)
+def _student_primitive(value, degrees, precision):
+    """Enclose ``F(value) - 1/2`` of Student's distribution for a nonnegative rational.
+
+    With ``theta = atan(t/sqrt(nu))`` the probability between ``-t`` and ``t`` is, for
+    even ``nu``, ``sin(theta) sum_j (2j-1)!!/(2j)!! cos(theta)**(2j)`` and, for odd ``nu``,
+    ``(2/pi) (theta + sin(theta) cos(theta) sum_j (2j)!!/(2j+1)!! cos(theta)**(2j))`` with
+    ``(nu-1)//2`` terms in the second sum and ``nu/2`` in the first [1]_.
+
+    References
+    ----------
+    .. [1] ABRAMOWITZ-STEGUN-26.7. Equations 26.7.3 and 26.7.4.
+    """
+    if value == 0:return Decimal(0),Decimal(0)
+    math = Intervals(precision+12)
+    square = value*value/degrees
+    cosine = math.rational(1/(1+square))
+    odd = degrees % 2 == 1
+    term = (Decimal(1),)*2
+    total = term if degrees > 1 else (Decimal(0),)*2
+    for index in range(1, (degrees-1)//2 if odd else degrees//2):
+        step = Fraction(2*index, 2*index+1) if odd else Fraction(2*index-1, 2*index)
+        term = math.mul(term, math.mul(cosine, math.rational(step)))
+        total = math.add(total, term)
+    if not odd:
+        extent = math.mul(_root_interval(math.rational(square/(1+square)), math), total)
+        half = math.div(extent, (Decimal(2),)*2)
+    else:
+        product = math.div(math.mul(_root_interval(math.rational(square), math), total), math.rational(1+square))
+        angle = math.add(_arctangent_of_root(square, precision), product)
+        half = math.div(angle, math.mul((Decimal(4),)*2, _arctangent_of_root(Fraction(1), precision)))
+    return max(Decimal(0), half[0]), min(Decimal('.5'), half[1])
+
+
+def _student_extent(value, degrees):
+    """The same in floating point, for search hints."""
+    square = value*value/degrees
+    cosine = 1.0/(1.0+square)
+    odd = degrees % 2 == 1
+    term, total = 1.0, 1.0 if degrees > 1 else 0.0
+    for index in range(1, (degrees-1)//2 if odd else degrees//2):
+        term *= cosine*(2*index/(2*index+1) if odd else (2*index-1)/(2*index))
+        total += term
+    if odd:
+        return (atan(sqrt(square))+sqrt(square)*cosine*total)/pi
+    return 0.5*sqrt(square*cosine)*total
+
+
+def _student_hint(mass, degrees):
+    """Approximate ``t`` with ``F(t) - 1/2 = mass`` for ``0 <= mass < 1/2``."""
+    low, high = 0.0, 1.0
+    while _student_extent(high, degrees) < mass and high < 1e300:
+        low, high = high, 4.0*high
+    constant = lgamma(0.5*(degrees+1))-lgamma(0.5*degrees)-0.5*log(degrees*pi)
+    value = 0.5*(low+high)
+    for _ in range(200):
+        error = _student_extent(value, degrees)-mass
+        low, high = (low, value) if error > 0.0 else (value, high)
+        density = exp(constant-0.5*(degrees+1)*log(1.0+value*value/degrees))
+        following = value-error/density if density > 0.0 else inf
+        if not low < following < high:following = 0.5*(low+high)
+        if abs(following-value) <= 4e-16*abs(following):return following
+        value = following
+    return value
+
+
+def student_quantile(probability, degrees_of_freedom):
+    """Return the quantile of Student's distribution, correctly rounded.
+
+    Parameters
+    ----------
+    probability : real or Fraction
+        Probability in the open interval ``(0, 1)``.
+    degrees_of_freedom : int
+        From 1 to 1000.
+
+    Returns
+    -------
+    float
+
+    Raises
+    ------
+    DomainError
+        If an argument is outside its range or the quantile is not representable.
+    """
+    target = exact_fraction(probability)
+    if not 0 < target < 1:
+        raise DomainError("Student probability must be in (0, 1).", field="probability")
+    if type(degrees_of_freedom) is not int or not 1 <= degrees_of_freedom <= MAXIMUM_DEGREES:
+        raise DomainError(f"Degrees of freedom must be an integer from 1 to {MAXIMUM_DEGREES}.",
+                          field="degrees_of_freedom")
+    if target == Fraction(1, 2):return 0.0
+    if target < Fraction(1, 2):return -student_quantile(1-target, degrees_of_freedom)
+    mass = target-Fraction(1, 2)
+
+    def compare(point):
+        if point <= 0:return -1
+        return _certified_sign(lambda precision:Intervals(precision).sub(
+            _student_primitive(point, degrees_of_freedom, precision), Intervals(precision).rational(mass)))
+    return _inverse_grid(0.0, 1.7e308, compare, _student_hint(float(mass), degrees_of_freedom))
+
+
 def _hint_float(value, lower, upper):
     """Return ``float(value)`` clamped to ``[lower, upper]``, saturating on overflow."""
     try:hint=float(value)
@@ -339,25 +487,27 @@ def _hint_float(value, lower, upper):
     return min(upper,max(lower,hint))
 
 
-def _normal_compare(item, target, point):
-    """Return the certified sign of ``F(point) - target`` for a truncated normal.
+def _symmetric_compare(item, target, point, primitive):
+    """Return the certified sign of ``F(point) - target`` for a truncated symmetric law.
 
-    With mean ``m``, standard deviation ``s``, bounds ``[a, b]``,
+    With centre ``m``, scale ``s``, bounds ``[a, b]``,
     ``alpha = (m - a) / s``, ``beta = (b - m) / s`` and ``z = (x - m) / s``,
     the truncated CDF is
     ``F(x) = (G(alpha) + sign(z) G(|z|)) / (G(alpha) + G(beta))``, where ``G``
-    is the Gaussian integral from zero.
+    is the integral of the density from zero: ``primitive(z, precision)``, up to a
+    constant factor.
     """
     lower,upper,mean,sigma=map(exact_fraction,(item.lower,item.upper,item.nominal,item.standard_deviation))
     if point <= lower:return -1
     if point >= upper:return 1
     alpha=(mean-lower)/sigma;beta=(upper-mean)/sigma;z=(point-mean)/sigma
-    if isinstance(target,_GaussianProbability) and z == target.z and alpha == beta:
+    if (primitive is _gaussian_primitive and isinstance(target,_GaussianProbability) and z == target.z
+            and alpha == beta):
         return _sign(z)
     def difference(precision):
         math=Intervals(precision)
-        left=_gaussian_primitive(alpha,precision);right=_gaussian_primitive(beta,precision)
-        extent=_gaussian_primitive(abs(z),precision)
+        left=primitive(alpha,precision);right=primitive(beta,precision)
+        extent=primitive(abs(z),precision)
         mass=math.add(left,extent) if z >= 0 else math.sub(left,extent)
         return math.sub(mass,math.mul(_target_interval(target,precision),math.add(left,right)))
     return _certified_sign(difference)
@@ -405,12 +555,16 @@ def marginal_value(item, probability):
     ``truncated-normal``
         Normal CDF with mean ``c`` and standard deviation ``s``, renormalized
         on ``[a, b]``; the normal integral uses [3]_ and [4]_.
+    ``truncated-student-t``
+        Student's CDF [5]_ of ``(x - c)/s``, renormalized on ``[a, b]``; ``s`` is the
+        scale and not the standard deviation.
 
     Parameters
     ----------
     item : UncertainParameter
         Marginal definition supplying ``lower``, ``upper``, ``nominal``,
-        ``distribution`` and, for the truncated normal, ``standard_deviation``.
+        ``distribution`` and, for the two bell-shaped laws, ``standard_deviation``;
+        ``degrees_of_freedom`` for Student's.
     probability : real, Fraction or _GaussianProbability
         Target probability in ``[0, 1]``, or the latent standard normal value of
         a Gaussian-copula draw.
@@ -439,6 +593,7 @@ def marginal_value(item, probability):
     .. [3] NIST-DLMF-7.6. NIST DLMF, positive error-function power series,
            equation 7.6.2.
     .. [4] NIST-DLMF-7.8. NIST DLMF, error-function and Mills ratio bounds.
+    .. [5] ABRAMOWITZ-STEGUN-26.7. Equations 26.7.3 and 26.7.4.
     """
     lower,upper,mode=map(exact_fraction,(item.lower,item.upper,item.nominal))
     target=probability if isinstance(probability,_GaussianProbability) else exact_fraction(probability)
@@ -473,7 +628,7 @@ def marginal_value(item, probability):
         compare=lambda point:_log_compare(lower,upper,point,target)
     elif kind=='truncated-normal':
         if lower+upper == 2*mode and target == Fraction(1,2):return item.nominal
-        compare=lambda point:_normal_compare(item,target,point)
+        compare=lambda point:_symmetric_compare(item,target,point,_gaussian_primitive)
         # NormalDist supplies a search hint only; its rounded CDF is not the target.
         if isinstance(target,_GaussianProbability):z=float(target.z)
         else:
@@ -484,6 +639,16 @@ def marginal_value(item, probability):
             u=a+float(target)*(b-a)
             z=normal.inv_cdf(u) if 0 < u < 1 else 0.
         hint=_hint_float(mode+exact_fraction(item.standard_deviation)*exact_fraction(z),item.lower,item.upper)
+    elif kind=='truncated-student-t':
+        if lower+upper == 2*mode and target == Fraction(1,2):return item.nominal
+        degrees=item.degrees_of_freedom
+        compare=lambda point:_symmetric_compare(item,target,point,lambda value,precision:_student_primitive(value,degrees,precision))
+        sigma=exact_fraction(item.standard_deviation)
+        left=_student_extent(_hint_float((mode-lower)/sigma,0.,1e150),degrees)
+        right=_student_extent(_hint_float((upper-mode)/sigma,0.,1e150),degrees)
+        mass=approximate_p*(left+right)-left
+        z=_student_hint(min(abs(mass),0.5-1e-17),degrees)
+        hint=_hint_float(mode+sigma*exact_fraction(z if mass >= 0 else -z),item.lower,item.upper)
     else:
         raise DomainError('Unsupported marginal distribution.')
     return _inverse_grid(item.lower,item.upper,compare,hint)

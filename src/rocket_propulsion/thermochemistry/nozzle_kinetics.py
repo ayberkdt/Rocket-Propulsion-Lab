@@ -51,10 +51,11 @@ from bisect import bisect_left
 from collections.abc import Mapping
 from dataclasses import dataclass
 from math import exp, fsum, isfinite, log, pi, radians, sqrt, tan
-from typing import Literal
+from typing import Any, Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import numeric_range_guard
 
@@ -872,6 +873,56 @@ def solve_nozzle_kinetics(
         maximum_element_residual=expansion.element_residual(y_exit[:size]),
         warnings=tuple(warnings),
     )
+
+
+#: The error of the integrator falls about in proportion to its tolerance, and the one of the mass flow with its own. The
+#: stated error is this multiple of the change from ten times both tolerances, and at least the second number, relative
+#: for impulse and temperature. ``verification/grid_error.json`` holds how many of 200 random nozzles it covers.
+TOLERANCE_FACTOR, _TOLERANCE_FLOOR = 0.5, 1.0e-8
+
+
+@dataclass(frozen=True, slots=True)
+class KineticsError:
+    """Half-width of the numerical error of a finite-rate nozzle, from the tolerance of the integrator.
+
+    Attributes
+    ----------
+    vacuum_specific_impulse_s, exit_temperature_k : float
+        Errors of these exit values.
+    mole_fraction : float
+        Largest error of any mole fraction at any of the fixed stations.
+    """
+
+    vacuum_specific_impulse_s: float
+    exit_temperature_k: float
+    mole_fraction: float
+
+
+def kinetics_error(result: NozzleKineticsResult, **arguments: Any) -> KineticsError:
+    """Numerical error of :func:`solve_nozzle_kinetics`, from a second run with ten times the tolerances.
+
+    Parameters
+    ----------
+    result : NozzleKineticsResult
+        Result whose error is wanted.
+    **arguments
+        The arguments it was solved with.
+
+    Returns
+    -------
+    KineticsError
+        Costs a little less than the calculation itself.
+    """
+    loose = solve_nozzle_kinetics(**{**arguments, "rtol": 10.0 * arguments.get("rtol", 1.0e-6),
+                                     "mass_flow_tolerance": 10.0 * arguments.get("mass_flow_tolerance", 1.0e-6)})
+    fractions = max(abs(value - dict(other.mole_fractions).get(name, 0.0))
+                    for station, other in zip(result.profile, loose.profile, strict=True)
+                    for name, value in station.mole_fractions)
+    return KineticsError(
+        two_grids(loose.vacuum_specific_impulse_s, result.vacuum_specific_impulse_s, factor=TOLERANCE_FACTOR,
+                  floor=_TOLERANCE_FLOOR),
+        two_grids(loose.exit.temperature_k, result.exit.temperature_k, factor=TOLERANCE_FACTOR, floor=_TOLERANCE_FLOOR),
+        max(TOLERANCE_FACTOR * fractions, _TOLERANCE_FLOOR))
 
 
 def _transonic_from_chamber(expansion, nozzle, chamber_pressure_pa, rtol, atol,

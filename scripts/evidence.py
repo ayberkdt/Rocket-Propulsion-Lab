@@ -162,6 +162,149 @@ def grid_error_contour() -> str:
                    for name, (label, rule) in _GRID_QUANTITIES.items()])
 
 
+#: Rule, where the statement stands, and the label of every quantity.
+_GRID_KINDS = {
+    "contour": ("Flow through a nozzle contour", {
+        "divergence_efficiency": "efficiency", "mean_exit_mach": "mean exit Mach number", "local_mach": "Mach number at a radius",
+        "wall_pressure": "wall pressure"}),
+    "wall_section": ("Two-dimensional channel wall", {
+        "peak_hot_wall_temperature_k": "peak temperature", "mean_hot_wall_temperature_k": "mean temperature, gas side",
+        "mean_coolant_wall_temperature_k": "mean temperature, coolant side", "mean_heat_flux_w_m2": "heat flux"}),
+    "cooling_march": ("Cooling march, 41 stations", {
+        "maximum_hot_wall_temperature_k": "highest wall temperature", "total_heat_load_w": "heat load",
+        "coolant_outlet_temperature_k": "coolant outlet temperature", "coolant_pressure_drop_pa": "coolant pressure drop"}),
+    "combustion_planes": ("Chamber modes, 20 planes of heat release", {
+        "frequency": "frequency", "growth_rate_over_angular_frequency": "growth rate over angular frequency",
+        "minimum_interaction_index": "smallest interaction index"}),
+    "nozzle_kinetics": ("Finite-rate nozzle", {
+        "vacuum_specific_impulse_s": "vacuum impulse", "exit_temperature_k": "exit temperature",
+        "mole_fraction": "largest error of a mole fraction"}),
+    "transient_conduction": ("Transient wall, 40 cells and 200 steps", {
+        "final_outer_surface": "heated surface at the end, over its rise",
+        "final_inner_surface": "other surface at the end, over that rise",
+        "largest_surface": "a surface at any time, over that rise", "stored_energy": "stored energy"}),
+}
+
+
+def _share(value: float) -> str:
+    return f"{100.0 * value:.2g} %" if value >= 1.0e-6 else f"{value:.0e}"
+
+
+def grid_errors() -> str:
+    """The six kinds of grid-based results with the errors found and the share that the stated errors hold."""
+    stored, rows = _stored("grid_error.json"), []
+    for name, (kind, quantities) in _GRID_KINDS.items():
+        for quantity, label in quantities.items():
+            found = stored[name]["quantities"][quantity]
+            rows.append((kind, label, _share(found["median_error"]), _share(found["error_95_percent"]),
+                         _share(found["largest_error"]), f"{100.0 * found['held_by_stated_error']:.1f} %"))
+            kind = ""
+    return _table(("Result", "Quantity", "Median error", "95 % of cases below", "Largest", "Held by the stated error"), rows)
+
+
+def manufactured_solutions() -> str:
+    """Errors on four grids and the observed order for the chosen solutions."""
+    labels = {"contour_flow": "Contour flow", "wall_section": "Wall section", "cooling_march": "Cooling march",
+              "layered_chamber": "Layered chamber"}
+    rows = []
+    for name, study in _stored("manufactured_solutions.json").items():
+        label = labels[name]
+        for quantity, found in study["quantities"].items():
+            rows.append((label, quantity, " / ".join(f"{100.0 * error:.2g}" for error in found["errors"]),
+                         f"{study['design_order']:.0f}", f"{found['orders'][-1]:.2f}"))
+            label = ""
+    return _table(("Solver", "Quantity", "Error on four grids, %", "Order of the scheme", "Order observed"), rows)
+
+
+def _percent(value: float | None, digits: int = 1) -> str:
+    return "none" if value is None else f"{100.0 * value:.{digits}f} %"
+
+
+def calibration_coverage() -> str:
+    """Share of new engines inside the intervals of the calibration, for known truths."""
+    return _table(
+        ("Engines", "Spread between engines / burns", "New engine inside", "Width over known spread",
+         "Another burn of one engine inside", "Until version 0.10"),
+        [(str(row["engines"]), f"{_percent(row['spread_between_engines'])} / {_percent(row['spread_between_burns'])}",
+          "refused" if row["new_engine"] is None else _percent(row["new_engine"]),
+          "-" if row["median_width_over_known_spread"] is None else f"{row['median_width_over_known_spread']:.1f}",
+          _percent(row["another_burn_of_an_engine"]), _percent(row["former_distribution"]))
+         for row in _stored("calibration_coverage.json")["rows"]])
+
+
+def flame_table_coverage() -> str:
+    """Share of growth rates within one and two stated errors, without and with the common errors of the table."""
+    return _table(
+        ("Error common to all rows", "Scatter alone: within 1", "within 2", "With the common error: within 1", "within 2"),
+        [(name, *(_percent(found[kind][key], 0) for kind in ("scatter_alone", "with_common_errors")
+                  for key in ("within_one", "within_two")))
+         for name, found in _stored("flame_table_coverage.json").items()])
+
+
+_DATA_LABELS = {
+    "chamber_temperature_k": "Chamber temperature", "characteristic_velocity_m_s": "Characteristic velocity",
+    "vacuum_specific_impulse_s": "Vacuum impulse", "mode_frequency_hz": "Frequency of the least stable mode",
+    "growth_rate_over_angular_frequency": "Its growth rate over the angular frequency", "heat_load_w": "Heat load",
+    "highest_wall_temperature_k": "Highest wall temperature",
+}
+
+
+def thermochemical_data() -> str:
+    """Change of the results with the second set of thermodynamic data."""
+    stored = _stored("thermochemical_data.json")
+    rows = []
+    for study in ("performance", "modes", "cooling"):
+        for quantity, found in stored[study]["changes"].items():
+            if quantity == "chamber_temperature_change_k":
+                continue
+            scale, unit = (1.0e6, "1e-6") if quantity.startswith("growth") else (100.0, "%")
+            rows.append((_DATA_LABELS[quantity], *(f"{scale * found[key]:+.2g} {unit}" for key in ("lowest", "median", "highest")),
+                         str(stored[study]["cases"])))
+    return _table(("Result", "Lowest change", "Median", "Highest", "Cases"), rows)
+
+
+#: The results that the uncertainty record was made for: label, model, output.
+_SIX_RESULTS = (
+    ("Vacuum impulse of an ideal engine", "rocket-performance", "vacuum_specific_impulse_s"),
+    ("Highest wall temperature of a cooled chamber", "regen-chamber", "maximum_hot_wall_temperature_k"),
+    ("Heat load of a cooled chamber", "regen-chamber", "total_heat_load_w"),
+    ("Frequency of a chamber mode", "acoustics-chamber-modes", "frequency_hz"),
+    ("Growth rate of a chamber mode", "acoustics-chamber-modes", "growth_rate_s"),
+    ("Thrust scale of a new engine after hot-fire tests", "transient-calibration", "prediction/new_engine"),
+)
+
+
+def _known(item: dict[str, Any]) -> str:
+    """Short form of one source of uncertainty."""
+    if item["status"] != "quantified":
+        return {"unknown": "unknown", "not_applicable": "does not enter",
+                "not_stated_by_source": "not stated by the source"}[item["status"]]
+    if "from" in item:
+        return "stated with every run"
+    scale, unit = (100.0, " %") if item.get("relative") else (1.0, f" {item.get('unit', '')}".rstrip())
+    if item["form"] == "interval":
+        return f"{scale * item['lower']:+.2g} to {scale * item['upper']:+.2g}{unit}"
+    return f"± {scale * item['value']:.1g}{unit}"
+
+
+def six_results() -> str:
+    """What is known about each source of error of six results, and the basis of every statement."""
+    sources, rows, notes = ("numerical", "parameter", "measurement", "data", "model"), [], []
+    for label, name, output in _SIX_RESULTS:
+        described = model_registry.model(name).uncertainty
+        known = {**described.get("*", {}), **described.get(output, {})}
+        cells = []
+        for source in sources:
+            item = dict(known.get(source) or {"status": "unknown", "basis": (
+                "the request states no uncertainty of its inputs" if source == "parameter" else "nothing is recorded")})
+            cells.append(_known(item))
+            if item["status"] != "not_applicable" and source != "parameter" or item["status"] == "quantified":
+                notes.append(f"- {label}, {source}: {item['basis']}.")
+        rows.append((label, *cells))
+    return (_table(("Result", *(source.capitalize() for source in sources)), rows)
+            + "\n\nBasis of the statements:\n\n" + "\n".join(notes))
+
+
 def models() -> str:
     """Every described model with what it resolves."""
     described = [model_registry.model(name) for name in model_registry.model_ids()]
@@ -220,6 +363,9 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-failed": catalogue_failed, "catalogue-live": catalogue_live, "catalogue-run": catalogue_run,
     "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
+    "grid-errors": grid_errors, "manufactured-solutions": manufactured_solutions,
+    "calibration-coverage": calibration_coverage, "flame-table-coverage": flame_table_coverage,
+    "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
     **validation.SECTIONS,

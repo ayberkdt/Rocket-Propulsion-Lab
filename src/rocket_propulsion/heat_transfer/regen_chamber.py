@@ -49,9 +49,10 @@ from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 from math import cos, isfinite, pi, radians, sqrt
 from sys import float_info
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import (
     coerce_fields,
@@ -63,7 +64,7 @@ from rocket_propulsion.core.validation import (
 )
 from rocket_propulsion.geometry import NozzleContour
 from rocket_propulsion.heat_transfer import conduction, convection, radiation
-from rocket_propulsion.heat_transfer.channel_wall import solve_channel_wall_section
+from rocket_propulsion.heat_transfer.channel_wall import solve_channel_wall_section, wall_grid_error
 from rocket_propulsion.thermodynamics.heat_transfer import BartzContour, snapshot_thermal_contour
 from rocket_propulsion.thermodynamics.materials import CitedProperty, get_wall_material
 from rocket_propulsion.thermodynamics.real_fluids import (
@@ -369,7 +370,11 @@ class Coolant:
 
 @dataclass(frozen=True, slots=True)
 class ThermalStation:
-    """Solved temperatures, fluxes and coolant state at one wall station."""
+    """Solved temperatures, fluxes and coolant state at one wall station.
+
+    ``wall_section_error_k`` is the numerical error of the hot-wall temperature from the grid of the two-dimensional
+    wall section; None for the fin model, which has no grid.
+    """
 
     x_m: float
     radius_m: float
@@ -394,6 +399,7 @@ class ThermalStation:
     hot_wall_thickness_m: float = 0.0
     hot_wall_mean_temperature_k: float = 0.0
     axial_conduction_flux_w_m2: float = 0.0
+    wall_section_error_k: float | None = None
 
 
 #: Coolant Mach number above which the march warns that the flow nears choking (library choice).
@@ -459,6 +465,68 @@ class RegenChamberResult:
     warnings: tuple[WarningMessage, ...]
     wall_model: str = "fin"
     wall_property_use: WallPropertyUse | None = None
+
+
+#: The march is of first order in the distance between the stations. The stated error is this multiple of the change from
+#: half the stations. The hottest point can lie between two stations and its change can vanish by accident, so the error
+#: of its temperature is at least the second number times the temperature. ``verification/grid_error.json`` holds how many
+#: of 200 random chambers they cover.
+GRID_FACTOR, _PEAK_FLOOR = 1.0, 5.0e-3
+
+
+@dataclass(frozen=True, slots=True)
+class CoolingGridError:
+    """Half-width of the numerical error of a cooling calculation.
+
+    Attributes
+    ----------
+    maximum_hot_wall_temperature_k, total_heat_load_w, coolant_outlet_temperature_k, coolant_pressure_drop_pa : float
+        Errors of the totals of the same names. With the two-dimensional wall the first contains the error of the
+        section at the hottest station.
+    stations : int
+        Stations of the coarser march.
+    """
+
+    maximum_hot_wall_temperature_k: float
+    total_heat_load_w: float
+    coolant_outlet_temperature_k: float
+    coolant_pressure_drop_pa: float
+    stations: int
+
+
+def every_second_station(contour: BartzContour) -> BartzContour:
+    """The contour with half its stations. The throat and both ends stay."""
+    stations = contour.stations
+    throat = min(range(len(stations)), key=lambda k: stations[k].area_ratio)
+    kept = {0, throat, len(stations) - 1, *range(throat % 2, len(stations), 2)}
+    return replace(contour, stations=tuple(stations[k] for k in sorted(kept)))
+
+
+def cooling_grid_error(result: RegenChamberResult, **arguments: Any) -> CoolingGridError:
+    """Numerical error of a cooling calculation, from a second march over every second station.
+
+    Parameters
+    ----------
+    result : RegenChamberResult
+        Result of :func:`solve_regen_chamber`.
+    **arguments
+        The arguments it was solved with.
+
+    Returns
+    -------
+    CoolingGridError
+        Costs about half of the calculation itself.
+    """
+    contour = every_second_station(snapshot_thermal_contour(arguments["contour"]))
+    coarse = solve_regen_chamber(**{**arguments, "contour": contour})
+    hottest = max(result.stations, key=lambda item: item.hot_wall_temperature_k)
+
+    def error(name: str, floor: float = 0.0) -> float:
+        return two_grids(getattr(coarse, name), getattr(result, name), factor=GRID_FACTOR, floor=floor)
+
+    return CoolingGridError(error("maximum_hot_wall_temperature_k", _PEAK_FLOOR) + (hottest.wall_section_error_k or 0.0),
+                            error("total_heat_load_w"), error("coolant_outlet_temperature_k"),
+                            error("coolant_pressure_drop_pa"), len(contour.stations))
 
 
 def _wall_property_use(material: str | None, override: float | None
@@ -1101,6 +1169,7 @@ def solve_regen_chamber(
         source = station_source
         cold_wall = hot_wall - (q_gas + source) * thickness / conductivity
         hot_wall_mean = hot_wall
+        section_error = None
         if wall_model == "2d":
             # fixed point on the mean wall temperatures; the fin solution is the start
             mean_hot, mean_cold = hot_wall, cold_wall
@@ -1110,13 +1179,14 @@ def solve_regen_chamber(
                                                     wall_temperature_k=mean_hot)
                 q_rad = radiative(mean_hot)
                 h_cool = coolant_coefficient(max(mean_cold, temperature))
-                section = solve_channel_wall_section(
-                    pitch_m=circumference_per_channel, channel_width_m=width, channel_height_m=height,
-                    hot_wall_thickness_m=thickness, thermal_conductivity_w_m_k=conductivity,
-                    gas_coefficient_w_m2_k=h_gas, recovery_temperature_k=recovery,
-                    coolant_coefficient_w_m2_k=h_cool, coolant_temperature_k=temperature,
-                    radiative_heat_flux_w_m2=q_rad, imposed_heat_flux_w_m2=source,
-                    closeout_thickness_m=closeout, closeout_conductivity_w_m_k=closeout_conductivity_w_m_k)
+                cross_section: dict[str, Any] = {
+                    "pitch_m": circumference_per_channel, "channel_width_m": width, "channel_height_m": height,
+                    "hot_wall_thickness_m": thickness, "thermal_conductivity_w_m_k": conductivity,
+                    "gas_coefficient_w_m2_k": h_gas, "recovery_temperature_k": recovery,
+                    "coolant_coefficient_w_m2_k": h_cool, "coolant_temperature_k": temperature,
+                    "radiative_heat_flux_w_m2": q_rad, "imposed_heat_flux_w_m2": source,
+                    "closeout_thickness_m": closeout, "closeout_conductivity_w_m_k": closeout_conductivity_w_m_k}
+                section = solve_channel_wall_section(**cross_section)
                 settled = (abs(section.mean_hot_wall_temperature_k - mean_hot) <= 1.0e-9 * mean_hot
                            and abs(section.mean_coolant_wall_temperature_k - mean_cold) <= 1.0e-9 * mean_cold)
                 mean_hot = section.mean_hot_wall_temperature_k
@@ -1128,6 +1198,7 @@ def solve_regen_chamber(
                                        details={"x_m": station.x_m})
             q_gas = section.mean_heat_flux_w_m2 - source
             hot_wall, hot_wall_mean, cold_wall = section.peak_hot_wall_temperature_k, mean_hot, mean_cold
+            section_error = wall_grid_error(section, **cross_section).peak_hot_wall_temperature_k
         recording = False
         solved[index] = ThermalStation(
             x_m=station.x_m, radius_m=station.radius_m, area_ratio=station.area_ratio, mach=station.mach,
@@ -1139,7 +1210,8 @@ def solve_regen_chamber(
             land_fin_efficiency=efficiency, wall_limit_margin_k=None if limit is None else limit - hot_wall,
             coolant_velocity_m_s=coolant_velocity, coolant_mach=coolant_velocity / local_state.speed_of_sound_m_s,
             channel_width_m=width, channel_height_m=height, hot_wall_thickness_m=thickness,
-            hot_wall_mean_temperature_k=hot_wall_mean, axial_conduction_flux_w_m2=source)
+            hot_wall_mean_temperature_k=hot_wall_mean, axial_conduction_flux_w_m2=source,
+            wall_section_error_k=section_error)
         if step == len(order) - 1:
             break
         following_index = order[step + 1]

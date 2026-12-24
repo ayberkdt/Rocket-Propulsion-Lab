@@ -285,7 +285,7 @@ MUTATIONS = (
      '(cp / cv, 2 *', '(cv / cp, 2 *',
      Nasa9Attacks, 'test_species_cv_uses_retained_heat_capacity_before_display_rounding'),
     ('nasa9_restore_shared_mutable_catalogue', species_model, 'species_catalog',
-     'return dict(_species_catalog())',
+     'return dict(_active_catalog())',
      "if not hasattr(species_catalog, '_shared'):\n        species_catalog._shared = dict(_species_catalog())\n    return species_catalog._shared",
      Nasa9Attacks, 'test_catalogue_dictionary_edits_cannot_change_later_resolution'),
     ('nasa9_accept_duplicate_document_members', validation_model, '_unique_document_object',

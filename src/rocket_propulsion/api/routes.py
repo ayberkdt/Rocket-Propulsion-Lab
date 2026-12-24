@@ -116,6 +116,7 @@ from rocket_propulsion.thermochemistry import (
     solve_finite_rate_reactor,
     species_catalog,
 )
+from rocket_propulsion.thermochemistry.species import THERMOCHEMICAL_DATA, thermochemical_data
 from rocket_propulsion.thermodynamics import (
     calculate_bartz_heat_transfer,
     calculate_frozen_gas_process,
@@ -3447,7 +3448,9 @@ def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Req
         Decoded JSON object. Supplied declared scalar numbers are checked
         before route execution, including controls unused by the selected
         model. Optional null/empty values and domain rules remain with the
-        adapter. Input values are not rewritten.
+        adapter. Input values are not rewritten. Models that list the input
+        ``thermodynamic_data`` can be run with the second set of species data
+        (``"nasa-tm-4513"``), to see what the choice of the data does.
 
     Returns
     -------
@@ -3481,8 +3484,12 @@ def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Req
     for key in sorted(EXACT_INTEGER_FIELDS[path]):
         if key in payload:
             values[key] = _study_request_integer(payload, key, 0)
-    notes = check_declared_ranges(model_for_route(path), values)
+    described = model_for_route(path)
+    notes = check_declared_ranges(described, values)
     request = Request(payload)
+    if any(item["name"] == "thermodynamic_data" for item in described.inputs):
+        with thermochemical_data(request.get("thermodynamic_data", THERMOCHEMICAL_DATA[0]) or THERMOCHEMICAL_DATA[0]):
+            return route(request), request, notes
     return route(request), request, notes
 
 

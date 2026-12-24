@@ -6,12 +6,12 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 37 |
+| 1 | implemented and independently verified | 40 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 18 |
-| 4 | partially implemented | 7 |
+| 3 | implemented with only internal consistency checks | 19 |
+| 4 | partially implemented | 5 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 8 |
+| 6 | missing | 6 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -42,8 +42,8 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-03 | [Cones, shock-expansion and linearised supersonic flow](COMPRESSIBLE_ADVANCED.md) | 1 | NASA SP-3004 cone tables | not compared | attached shocks, zero incidence |
 | C-04 | [Off-design nozzle with an internal shock, chemistry-calibrated nozzle](VALIDATION_REPORT.md) | 3 | Regime order, mass conservation to 1e-8, own equilibrium mass flow reproduced to 1e-9 | not compared | vacuum impulse residual of 0.4-1.3 % away from the design ratio |
 | C-05 | [Flow-separation criteria](VALIDATION_REPORT.md) | 3 | Schmucker's equation solved again with SciPy to 1e-10 | not compared | empirical criterion applied to the 1-D wall pressure |
-| C-06 | [Thrust efficiency of a nozzle contour from its axisymmetric flow](NOZZLE_CONTOUR_FLOW.md) | 1 | Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; efficiency within 5e-4 of a grid four times finer on 200 random contours | thrust not compared; wall pressure behind the throat of a nozzle with heated air within 7 % at 55 taps, one-dimensional flow up to 36 % off | no boundary layer, uniform start at the throat |
-| C-07 | [Local exit-plane values of the contour flow](NOZZLE_CONTOUR_FLOW.md) | 3 | Values at fixed radii against a grid four times finer on 200 random contours: the stated error holds in 95 % of 600 cases, for the mean Mach number in all | not compared | next to an internal shock the local error reaches 9 % |
+| C-06 | [Thrust efficiency of a nozzle contour from its axisymmetric flow](NOZZLE_CONTOUR_FLOW.md) | 1 | Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; second order on a chosen flow with sources; the stated grid error holds in 97 % of 200 random contours | thrust not compared; wall pressure behind the throat of a nozzle with heated air within 7 % at 55 taps, one-dimensional flow up to 36 % off | no boundary layer, uniform start at the throat |
+| C-07 | [Local exit-plane values of the contour flow](NOZZLE_CONTOUR_FLOW.md) | 3 | Values at fixed radii against a grid four times finer on 200 random contours: the stated error holds in 95 % of 600 cases, for the mean Mach number in all | not compared | next to an internal shock the local error can exceed 10 % |
 | C-08 | [Local characteristic processes (interior, axis, wall)](MOC_FIELD_REVIEW.md) | 1 | Radial and spherical flows written separately | not compared | local processes only |
 | C-09 | [Full characteristic nozzle contour](GEOMETRY_REVIEW.md) | 4 | Planar solution mapped to a round nozzle; the round flow through it has an internal shock | not compared | a study of the planar method |
 | C-10 | [Contour generation and CAD export](GEOMETRY_REVIEW.md) | 1 | Directed-edge, normal and analytic-volume checks, exact coordinate round trips | not applicable | fluid domain only |
@@ -57,7 +57,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-13 | [Equilibrium with condensed products](CONDENSED_EQUILIBRIUM.md) | 1 | NASA CEA 3.3.4 with graphite, water and alumina within 9e-6 | not compared | no particle lag |
 | C-14 | [Rocket performance, infinite and finite area](TOLERANCES.md) | 1 | NASA CEA 3.3.4: 2e-5 and 3.9e-6 in impulse | not compared; four TDK sample cases agree within 0.14 % in impulse | ideal nozzle |
 | C-15 | [Equilibrium derivatives and gas transport](TRANSPORT_AND_DERIVATIVES.md) | 1 | NASA CEA 3.3.4 output for 17 species, 4 mixtures, 18 states | not compared | refuses 16 of 560 extreme states |
-| C-16 | [Finite-rate chemistry in nozzles and reactors](FINITE_RATE_KINETICS.md) | 3 | Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse | not compared | rate set not validated at rocket conditions; no ODK result compared |
+| C-16 | [Finite-rate chemistry in nozzles and reactors](FINITE_RATE_KINETICS.md) | 3 | Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse; the stated error of the integration holds in 99 % of 200 random nozzles | not compared | rate set not validated at rocket conditions; no ODK result compared |
 | C-17 | [Real-fluid states of H2, O2, N2, CH4, He, N2O](REAL_FLUIDS.md) | 1 | 106 NIST WebBook rows within 11 ppm; CoolProp at 8325 random states within 3.2e-6 (helium 2.7e-4, caused by the gas constant alone) | the equations of state were fitted to measurements by their authors | pure fluids, published ranges |
 | C-18 | [Real-fluid transport properties](REAL_FLUID_TRANSPORT.md) | 1 | 76 NIST WebBook rows, viscosity to 8.8e-10 | not compared | methane viscosity 4.4 % from the WebBook |
 | C-19 | [Water and steam (IAPWS-95)](WATER_EQUILIBRIUM.md) | 1 | IAPWS check values, Tables 7 and 8 | not compared | needs the optional CoolProp package |
@@ -69,10 +69,10 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | Id | Capability | Class | Strongest evidence | Compared with measurement | Main limit |
 |---|---|---|---|---|---|
 | C-22 | [One-dimensional conduction, fins, transients](HEAT_CONDUCTION.md) | 1 | Lienhard Tables 5.2 and 5.3; orders 1.98-2.01 in space and 2.000 in time | not needed | no rocket-specific conductivity data bundled |
-| C-23 | [Two-dimensional channel wall, axial conduction, closeout](REGENERATIVE_COOLING.md) | 1 | Separate sparse assembly within 1e-9; energy to 1e-11 | not compared | constant conductivity in the section. |
+| C-23 | [Two-dimensional channel wall, axial conduction, closeout](REGENERATIVE_COOLING.md) | 1 | Separate sparse assembly within 1e-9; energy to 1e-11; second order on a chosen temperature field; the stated grid error holds in 98 % of 200 random sections | not compared | constant conductivity in the section. |
 | C-24 | [Convection correlations](HEAT_CONVECTION.md) | 1 | Lienhard examples and the Hatch-Papell example to printed digits | not compared as a set | the scatter of a correlation is not carried into the result |
 | C-25 | [Gas-side heat transfer (Bartz)](REGENERATIVE_COOLING.md) | 1 | Profile equations and surface integral recomputed separately | yes: heat load 1.19-1.75 times the measurement in 27 turbulent tests with heated air (median 1.36), about twice at low Reynolds number; 1.07-1.30 times in a hydrogen chamber, 1.13-1.61 at its throat (TN D-6396) | the excess depends on place, Reynolds number and inlet boundary layer; it is stated with every result and not corrected |
-| C-26 | [Coupled regenerative cooling](REGENERATIVE_COOLING.md) | 3 | Energy to 1e-9; every segment recomputed from the reported states | total heat load only, bracketed by 0.93-1.35 for assumed wall temperatures (TN D-3532) | wall temperature and coolant side never compared; first-order march |
+| C-26 | [Coupled regenerative cooling](REGENERATIVE_COOLING.md) | 1 | First order on a chosen wall flux, against an elementary integral of the heat and a separate integration of the coolant pressure; the stated grid error holds in 95 to 98 % of 200 random designs; energy to 1e-9 | total heat load only, bracketed by 0.93-1.35 for assumed wall temperatures (TN D-3532) | wall temperature and coolant side never compared; first-order march |
 | C-27 | [Heated-water tube models (KIT rig)](THERMAL_EXPERIMENT_VALIDATION.md) | 3 | Section heat balance to 3.6e-16 | yes: 26 of 59 pressure drops inside the published band after the viscosity correction, 2 of 59 before; unheated wall colder than the water in 72 of 84 cases | one rig |
 | C-28 | [Transpiration and film cooling](TRANSPIRATION_COOLING.md) | 1 | NACA TN 3208 theory column within 0.6 %; Kelley's example within 1 % | not compared with a firing | four published methods differ among themselves |
 | C-29 | [Flow-boiling burnout of ethanol and MMH](HEAT_CONVECTION.md) | 3 | 22 of 23 low-pressure tests within 20 % | only with the tests of the report that supplies the correlation | electrically heated tubes |
@@ -96,10 +96,10 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 |---|---|---|---|---|---|
 | C-38 | [SP-194 relations: rigid modes, time lag, chugging](COMBUSTION_INSTABILITY.md) | 1 | SP-194 Table 3.5.1 within 1.5e-4; Example 5.5.1.1 | not compared | linear, uniform gas |
 | C-39 | [Nozzle admittance](ACOUSTIC_STABILITY.md) | 1 | Linearised Euler solutions | not compared | irrotational |
-| C-40 | [Chamber modes with layered gas, mean flow and absorbers](ACOUSTIC_STABILITY.md) | 1 | Linearised Euler solutions within 0.2 % at M = 0.1; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers) | yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas); higher ratios 2 to 6 % low; one of two contradictory decay rates met within 40 %; growth missed by a factor of two at one post length | the length of the flame is unknown before a firing; not a validated prediction |
-| C-41 | [Neutral curve and stability margin](ACOUSTIC_STABILITY.md) | 1 | All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused | not compared | as for the chamber modes |
+| C-40 | [Chamber modes with layered gas, mean flow and absorbers](ACOUSTIC_STABILITY.md) | 1 | Linearised Euler solutions within 0.2 % at M = 0.1; second order on an exact mode in layered gas; the stated error of the flame's planes holds for 97 to 98 % of the modes of 200 random chambers; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers) | yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas); higher ratios 2 to 6 % low; one of two contradictory decay rates met within 40 %; growth missed by a factor of two at one post length | the length of the flame is unknown before a firing; not a validated prediction |
+| C-41 | [Neutral curve and stability margin](ACOUSTIC_STABILITY.md) | 1 | All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error | not compared | as for the chamber modes |
 | C-42 | [Vaporisation length and response of evaporating drops](PROPELLANT_VAPORIZATION.md) | 3 | Curve nodes of NASA CR-168066 | not compared | original report not read; curve from a secondary source |
-| C-43 | [Flame response from a table, with its error](ACOUSTIC_STABILITY.md) | 4 | Scatter alone: 67 and 92 % of the true values within 1 and 2 standard errors | no measured flame table used | the stated error holds the scatter of the table and no systematic error of gain, phase or delay |
+| C-43 | [Flame response from a table, with its error](ACOUSTIC_STABILITY.md) | 3 | 1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors | no measured flame table used | the common errors of the table have to be stated by the user; the error of the model is not included |
 | C-44 | Response of a coaxial flame | 6 | – | – | the weakest link of the stability chain |
 | C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
@@ -123,11 +123,11 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | Id | Capability | Class | Strongest evidence | Compared with measurement | Main limit |
 |---|---|---|---|---|---|
 | C-55 | [Monte Carlo and global sensitivity for independent inputs](PROPULSION_UNCERTAINTY.md) | 1 | Ishigami function and rocket equation inside 99 % bootstrap intervals; rank measures equal to OpenTURNS within 1.3e-15, Sobol totals equal up to the scaling variance | not applicable | independent inputs only |
-| C-56 | [Hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | 4 | NIST 7.4.4 variance components reproduced | no measured campaign | an interval meant to hold 95 % of new engines holds 73 to 93 % with 2 to 20 engines |
-| C-57 | [Constant model-discrepancy factor](MODEL_DISCREPANCY_TRANSFER.md) | 4 | Consensus plus predictive variance, evidence bookkeeping | no measured campaign | constant inside a domain; the same small-sample problem as the calibration |
+| C-56 | [Hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | 1 | NIST 7.4.4 variance components reproduced; intervals equal to statsmodels and SciPy within 1e-5; in 42,000 invented campaigns the 95 % interval holds 94 to 97 % of new engines for 3 to 20 engines | no measured campaign | two engines give no interval; with three it is several times wider than the true spread |
+| C-57 | [Constant model-discrepancy factor](MODEL_DISCREPANCY_TRANSFER.md) | 3 | Consensus plus predictive variance, evidence bookkeeping | no measured campaign | constant inside a domain; checked with invented data only |
 | C-58 | Discrepancy that varies over the domain | 6 | – | – | available in the separate package Uncertis |
-| C-59 | Sensitivity for dependent inputs | 6 | – | – | available in the separate package Uncertis |
-| C-60 | One uncertainty statement per result | 6 | – | – | no result separates numerical, input, measurement and model error |
+| C-59 | [Sensitivity for dependent inputs](UNCERTAINTY_OF_RESULTS.md) | 1 | Shapley effects against the closed form of a linear model with three dependent normal inputs | not applicable | needs the separate package Uncertis, which has the same author |
+| C-60 | [One uncertainty statement per result](UNCERTAINTY_OF_RESULTS.md) | 4 | Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results | model error only where a comparison exists | many sources are marked unknown, and no total is formed |
 
 ### Aerodynamics and flow benchmarks
 

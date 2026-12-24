@@ -55,7 +55,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 |---|---|---|---|---|
 | [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 4 | C-40 |
 | [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-45 |
-| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 4 | C-41 |
+| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 5 | C-41 |
 | [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 1 | C-39 |
 | [`airfoil`](../src/rocket_propulsion/models/airfoil.json) | [thin airfoil theory and lifting panel method](AERODYNAMICS_SUBSONIC.md) | reduced order | 1 | C-61 |
 | [`burn-export-sidera`](../src/rocket_propulsion/models/burn-export-sidera.json) | [exact or explicitly reduced constant-burn Sidera adapter](SIDERA_PROPULSION_PROVIDER.md) | service | 2 | C-48 |
@@ -136,7 +136,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`thermo-process`](../src/rocket_propulsion/models/thermo-process.json) | [efficiency-corrected compression or expansion](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
 | [`thrust`](../src/rocket_propulsion/models/thrust.json) | [steady rocket thrust equation](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 2 | C-48 |
 | [`transient-blowdown`](../src/rocket_propulsion/models/transient-blowdown.json) | [pressure-fed blowdown with mesh-converged tabulation](BLOWDOWN_MODEL.md) | lumped | 1 | C-49 |
-| [`transient-calibration`](../src/rocket_propulsion/models/transient-calibration.json) | [one-way random-effects hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | statistical | 1 | C-56 |
+| [`transient-calibration`](../src/rocket_propulsion/models/transient-calibration.json) | [one-way random-effects hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | statistical | 2 | C-56 |
 | [`transient-electric`](../src/rocket_propulsion/models/transient-electric.json) | [power-limited electric propulsion with a discrete throttle path](ELECTRIC_PROPULSION.md) | lumped | 1 | C-52 |
 | [`transient-feed-line`](../src/rocket_propulsion/models/transient-feed-line.json) | [lumped inertance/compliance feed line with regulated feed and engine](DYNAMIC_FEED_LINE.md) | lumped | 1 | C-49 |
 | [`transient-pulse-mode`](../src/rocket_propulsion/models/transient-pulse-mode.json) | [pulse-mode thruster impulse-bit table with minimum-impulse-bit quantization](PULSE_MODE.md) | lumped | 1 | C-52 |

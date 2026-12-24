@@ -43,7 +43,8 @@
   "real-fluid coolant; wall conductivity constant; lands as fins or a two-dimensional section"
  ],
  "numerical_limits": [
-  "first-order march along the channel"
+  "first-order march along the channel; the errors of the totals come from every second station",
+  "the two-dimensional wall section adds the error of its own grid"
  ],
  "assumptions": {
   "quasi-1d-station-march": "Quasi-1D station march",
@@ -92,6 +93,14 @@
    "upper": null,
    "unit": "m",
    "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "station_count",
+   "lower": 41.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "cost of the march",
    "enforced": true
   }
  ],
@@ -180,6 +189,16 @@
    "name": "roughness_m",
    "unit": "m",
    "meaning": "Absolute wall roughness, m"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Stations of the march along the wall"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
   },
   {
    "name": "throat_area_m2",
@@ -297,6 +316,31 @@
    "name": "wall_property_use/conductivity_w_m_k",
    "unit": "W/(m*K)",
    "meaning": "Thermal conductivity in W/(m K)"
+  },
+  {
+   "name": "numerical_error/maximum_hot_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the highest hot-wall temperature"
+  },
+  {
+   "name": "numerical_error/total_heat_load_w",
+   "unit": "W",
+   "meaning": "Numerical error of the heat load"
+  },
+  {
+   "name": "numerical_error/coolant_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the coolant outlet temperature"
+  },
+  {
+   "name": "numerical_error/coolant_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Numerical error of the coolant pressure drop"
+  },
+  {
+   "name": "numerical_error/stations",
+   "unit": "1",
+   "meaning": "Stations of the coarser march"
   }
  ],
  "evidence": [
@@ -327,6 +371,20 @@
    "statement": "heated air in a cooled nozzle, 44 tests: heat load 1.19 to 1.75 times the measurement in turbulent flow, median 1.36; film coefficient 0.88 to 2.21 times at single plugs",
    "outcome": "outside_declared_limit",
    "artifact": "validation/jpl_nozzle/REPORT.md"
+  },
+  {
+   "output": "total_heat_load_w",
+   "kind": "exact_solution",
+   "statement": "chosen wall flux with an elementary integral: first order in the distance of the stations, 0.3 % with 121",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
+  },
+  {
+   "output": "total_heat_load_w",
+   "kind": "refinement",
+   "statement": "stated numerical errors of the four totals hold in at least 95 % of 200 random chambers against 161 stations",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
   }
  ],
  "references": [
@@ -347,7 +405,7 @@
   "*": {
    "numerical": {
     "status": "unknown",
-    "basis": "the march uses one grid"
+    "basis": "local values of the stations; the totals carry an error"
    },
    "measurement": {
     "status": "not_applicable",
@@ -365,6 +423,12 @@
    }
   },
   "total_heat_load_w": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/total_heat_load_w"
+   },
    "model": {
     "status": "quantified",
     "basis": "gas side only: heat load over the measured one minus one, 27 turbulent tests with heated air (0.19 to 0.75) and three firings with hydrogen at assumed wall temperatures (-0.07 to 0.35)",
@@ -372,6 +436,50 @@
     "lower": -0.07,
     "upper": 0.75,
     "relative": true
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the heat load with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.00128,
+    "upper": 0.00233,
+    "relative": true
+   }
+  },
+  "maximum_hot_wall_temperature_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/maximum_hot_wall_temperature_k"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no measured wall temperature of a cooled chamber is compared; the gas-side film coefficient alone is 46 % high in the median of 27 tests"
+   },
+   "data": {
+    "status": "quantified",
+    "basis": "change of the highest wall temperature with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": 0.00135,
+    "upper": 0.00399,
+    "relative": true
+   }
+  },
+  "coolant_outlet_temperature_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/coolant_outlet_temperature_k"
+   }
+  },
+  "coolant_pressure_drop_pa": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from a march over every second station",
+    "form": "difference",
+    "from": "numerical_error/coolant_pressure_drop_pa"
    }
   }
  },

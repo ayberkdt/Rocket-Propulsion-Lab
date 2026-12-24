@@ -30,12 +30,13 @@ from __future__ import annotations
 from bisect import bisect_left
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from math import copysign, exp, fsum, isfinite, log, sqrt
+from math import exp, fsum, isfinite, log, sqrt
 from typing import Literal
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import minimize_bounded
 
 from .equilibrium import (
     MAXIMUM_IDEAL_GAS_PRESSURE_PA,
@@ -183,85 +184,8 @@ def _illinois(function: Callable[[float], float], low: float, high: float,
 
 def _maximize_bounded(function: Callable[[float], float], low: float, high: float,
                       tolerance: float) -> float:
-    """Return the maximizer of a unimodal ``function`` on ``[low, high]`` (bounded Brent).
-
-    Golden-section steps safeguard successive parabolic interpolation through
-    the three best points [1]_; the search stops when the bracket around the
-    best point is below ``2 (sqrt(eps) |x| + tolerance/3)``. Smooth maxima such
-    as the throat mass flux converge superlinearly, in about a third of the
-    evaluations of a pure golden-section search.
-
-    References
-    ----------
-    .. [1] SCIPY-1.14.1-FMINBOUND. SciPy ``optimize.fminbound`` (bounded
-           Brent method), the algorithm transcribed here for a maximum.
-    """
-    root_eps = sqrt(2.2e-16)  # as in SciPy
-
-    def objective(x: float) -> float:
-        value = function(x)
-        if not isfinite(value):
-            # every comparison with NaN is False and would silently pick a point
-            raise ConvergenceError("Throat mass flux is not finite.", code="non_finite_objective")
-        return -value
-
-    golden_mean = 0.5 * (3.0 - sqrt(5.0))
-    a, b = low, high
-    xf = second = third = a + golden_mean * (b - a)
-    fx = objective(xf)
-    f_second = f_third = fx
-    step = previous = 0.0
-    middle = 0.5 * (a + b)
-    tol1 = root_eps * abs(xf) + tolerance / 3.0
-    tol2 = 2.0 * tol1
-    for _ in range(500):
-        if abs(xf - middle) <= tol2 - 0.5 * (b - a):
-            return xf
-        golden = True
-        if abs(previous) > tol1:
-            golden = False
-            r = (xf - second) * (fx - f_third)
-            q = (xf - third) * (fx - f_second)
-            numerator = (xf - third) * q - (xf - second) * r
-            q = 2.0 * (q - r)
-            if q > 0.0:
-                numerator = -numerator
-            q = abs(q)
-            r, previous = previous, step
-            if abs(numerator) < abs(0.5 * q * r) and q * (a - xf) < numerator < q * (b - xf):
-                step = numerator / q
-                trial = xf + step
-                if trial - a < tol2 or b - trial < tol2:
-                    step = copysign(tol1, middle - xf) if middle != xf else tol1
-            else:
-                golden = True
-        if golden:
-            previous = (a - xf) if xf >= middle else (b - xf)
-            step = golden_mean * previous
-        trial = xf + (copysign(1.0, step) if step != 0.0 else 1.0) * max(abs(step), tol1)
-        f_trial = objective(trial)
-        if f_trial <= fx:
-            if trial >= xf:
-                a = xf
-            else:
-                b = xf
-            third, f_third = second, f_second
-            second, f_second = xf, fx
-            xf, fx = trial, f_trial
-        else:
-            if trial < xf:
-                a = trial
-            else:
-                b = trial
-            if f_trial <= f_second or second == xf:
-                third, f_third = second, f_second
-                second, f_second = trial, f_trial
-            elif f_trial <= f_third or third in (xf, second):
-                third, f_third = trial, f_trial
-        middle = 0.5 * (a + b)
-        tol1 = root_eps * abs(xf) + tolerance / 3.0
-        tol2 = 2.0 * tol1
-    raise ConvergenceError("Throat mass-flux maximum did not converge.", code="rocket_root_not_converged")
+    """Place of the maximum of a ``function`` with one maximum on ``[low, high]``."""
+    return minimize_bounded(lambda x: -function(x), low, high, tolerance)[0]
 
 
 def _bracket(function: Callable[[float], float], guess: float, lower_limit: float,

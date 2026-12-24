@@ -10,9 +10,7 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 |---|---|---|---|
 | C-09 | Full characteristic nozzle contour | partially implemented | a study of the planar method |
 | C-31 | Gas radiation at chamber pressure | partially implemented | no model for the rocket chamber; no alumina |
-| C-43 | Flame response from a table, with its error | partially implemented | the stated error holds the scatter of the table and no systematic error of gain, phase or delay |
-| C-56 | Hot-fire scale calibration | partially implemented | an interval meant to hold 95 % of new engines holds 73 to 93 % with 2 to 20 engines |
-| C-57 | Constant model-discrepancy factor | partially implemented | constant inside a domain; the same small-sample problem as the calibration |
+| C-60 | One uncertainty statement per result | partially implemented | many sources are marked unknown, and no total is formed |
 | C-68 | Hand-over from one calculator to the next | partially implemented | exists only in the browser; no Python call can run or check the chain |
 | C-71 | Model registry, result provenance, knowledge graph | partially implemented | questions across models, tests and sources cannot be asked by command yet |
 | C-21 | Mixtures of real fluids | missing | only pure fluids; a blend such as natural gas is treated as methane |
@@ -21,8 +19,6 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | missing | sources for a model exist; none is implemented |
 | C-54 | Line priming, column separation, two-phase feed | missing | no primary source found |
 | C-58 | Discrepancy that varies over the domain | missing | available in the separate package Uncertis |
-| C-59 | Sensitivity for dependent inputs | missing | available in the separate package Uncertis |
-| C-60 | One uncertainty statement per result | missing | no result separates numerical, input, measurement and model error |
 <!-- /evidence -->
 
 ## Limits of what is implemented

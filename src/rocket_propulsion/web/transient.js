@@ -141,9 +141,13 @@
     }],
 
     "transient-calibration-form": ["/api/v1/transient/calibration", (data) => {
+      const { new_engine: found, new_engine_refused: refused, another_burn: burns, coverage } = data.prediction;
+      const interval = (item) => `${item.lower.toFixed(4)} to ${item.upper.toFixed(4)} (${Number((100 * coverage).toFixed(1))} %)`;
       scoped("transient-calibration", {
         ...data.summary,
         observation_label: `${data.summary.observation_count} / ${data.summary.engine_count}`,
+        new_engine_label: found ? interval(found) : refused,
+        another_burn_label: interval(Object.values(burns)[0]),
       });
       window.labCharts.renderRanges(byId("calibration-engines-chart"), rows(data.series.engines).map((row) => ({
         label: row.engine_id, min: row.minimum_scale, max: row.maximum_scale, slot: 1, group: "run range",

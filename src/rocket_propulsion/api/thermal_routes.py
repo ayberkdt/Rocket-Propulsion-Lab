@@ -38,6 +38,7 @@ from rocket_propulsion.heat_transfer import (
 from rocket_propulsion.heat_transfer.regen_chamber import (
     Coolant,
     CoolingChannels,
+    cooling_grid_error,
     hot_gas_from_propellant,
     solve_regen_chamber,
 )
@@ -50,6 +51,7 @@ from rocket_propulsion.thermochemistry import (
 from rocket_propulsion.thermochemistry.finite_area_combustor import solve_finite_area_combustor
 from rocket_propulsion.thermochemistry.nozzle_kinetics import (
     HyperbolicNozzle,
+    kinetics_error,
     solve_nozzle_kinetics,
 )
 from rocket_propulsion.thermodynamics.materials import get_wall_material
@@ -94,14 +96,17 @@ def heat_conduction_route(payload: dict[str, Any]) -> dict[str, Any]:
         raise DomainError("Duration must be positive.", field="duration_s")
     steps = 200
     cells = 40
-    result = conduction.solve_transient_wall(
+    arguments = (
         [layer], conduction.WallGeometry(kind="plane"),
         conduction.SurfaceConvection(heat_transfer_coefficient_w_m2_k=_number(payload, "coolant_heat_transfer_coefficient_w_m2_k", 5.0e4),
                                      fluid_temperature_k=_number(payload, "coolant_temperature_k", 150.0)),
         conduction.SurfaceConvection(heat_transfer_coefficient_w_m2_k=_number(payload, "gas_heat_transfer_coefficient_w_m2_k", 2.0e4),
-                                     fluid_temperature_k=_number(payload, "gas_temperature_k", 3000.0)),
-        initial_temperature_k=_number(payload, "initial_temperature_k", 150.0),
-        time_step_s=duration / steps, step_count=steps, cells_per_layer=cells, snapshot_every=steps // 4)
+                                     fluid_temperature_k=_number(payload, "gas_temperature_k", 3000.0)))
+    options: dict[str, Any] = {
+        "initial_temperature_k": _number(payload, "initial_temperature_k", 150.0),
+        "time_step_s": duration / steps, "step_count": steps, "cells_per_layer": cells, "snapshot_every": steps // 4}
+    result = conduction.solve_transient_wall(*arguments, **options)
+    error = conduction.transient_grid_error(result, *arguments, **options)
     history = [{"time_s": t, "hot_surface_k": hot, "cold_surface_k": cold}
                for t, hot, cold in zip(result.times_s, result.inner_surface_temperatures_k,
                                        result.outer_surface_temperatures_k)]
@@ -114,6 +119,10 @@ def heat_conduction_route(payload: dict[str, Any]) -> dict[str, Any]:
         "final_cold_surface_k": result.outer_surface_temperatures_k[-1],
         "stored_energy_change_j_m2": result.stored_energy_change_j,
         "energy_residual_j_m2": result.energy_residual_j, "warnings": result.warnings,
+        "numerical_error": {"final_hot_surface_k": error.final_inner_surface_k,
+                            "final_cold_surface_k": error.final_outer_surface_k,
+                            "largest_surface_k": error.largest_surface_k,
+                            "stored_energy_change_j_m2": error.stored_energy_j},
     })
 
 
@@ -694,11 +703,13 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
         wall_model : {"fin", "2d"}, default "fin"
         closeout_thickness_m : float, default 0 (``"2d"`` only)
         axial_conduction : bool, default false
+        station_count : int, default 41, from 41 to 401
 
     Returns
     -------
     dict
-        Station profiles (temperatures, heat flux, coolant state) and totals.
+        Station profiles (temperatures, heat flux, coolant state) and totals. ``numerical_error`` holds the error of the
+        totals from a second march over every second station.
 
     References
     ----------
@@ -752,23 +763,23 @@ def regen_chamber_route(payload: dict[str, Any]) -> dict[str, Any]:
     if closeout > 0.0 and wall_model != '2d':
         raise InputError("A closeout needs wall_model='2d'.", field='closeout_thickness_m')
     axial = _flag(payload, 'axial_conduction')
+    station_count = _integer(payload, 'station_count', 41, 41, 401)
     gas = hot_gas_from_propellant(propellant_pair=pair.key, chamber_pressure_pa=pressure,
                                   throat_radius_of_curvature_m=sqrt(throat_area / pi))
     contour = generate_nozzle_contour(contour="conical", throat_area_m2=throat_area, area_ratio=area_ratio,
-                                      gamma=gas.gamma, chamber_radius_ratio=2.0, station_count=41)
+                                      gamma=gas.gamma, chamber_radius_ratio=2.0, station_count=station_count)
     total_flow = pressure * throat_area / gas.characteristic_velocity_m_s
     fuel_flow = total_flow / (1.0 + pair.reference_oxidizer_fuel_ratio)
     flow = fuel_flow if explicit_flow is None else explicit_flow
-    result = solve_regen_chamber(
-        contour=contour, gas=gas,
-        channels=channels,
-        coolant=Coolant(fluid=coolant_name,
-                        inlet_temperature_k=inlet_temperature,
-                        inlet_pressure_pa=inlet_pressure,
-                        mass_flow_kg_s=flow),
-        wall_material=material_name, wall_model=wall_model,
-        closeout_thickness_m=closeout, axial_conduction=axial)
-    return _clean({"gas": gas, "fuel_flow_kg_s": fuel_flow, "coolant_flow_kg_s": flow, **asdict(result)})
+    arguments: dict[str, Any] = {
+        "contour": contour, "gas": gas, "channels": channels,
+        "coolant": Coolant(fluid=coolant_name, inlet_temperature_k=inlet_temperature, inlet_pressure_pa=inlet_pressure,
+                           mass_flow_kg_s=flow),
+        "wall_material": material_name, "wall_model": wall_model, "closeout_thickness_m": closeout,
+        "axial_conduction": axial}
+    result = solve_regen_chamber(**arguments)
+    return _clean({"gas": gas, "fuel_flow_kg_s": fuel_flow, "coolant_flow_kg_s": flow, **asdict(result),
+                   "numerical_error": asdict(cooling_grid_error(result, **arguments))})
 
 
 def combustion_products_route(payload: dict[str, Any]) -> dict[str, Any]:
@@ -873,10 +884,12 @@ def combustion_losses_route(payload: dict[str, Any]) -> dict[str, Any]:
             raise InputError("Finite-rate kinetics is available for LOX_LH2 only (H2-O2 mechanism).",
                              field="compute_kinetics")
         throat_radius = _number(payload, "throat_radius_m", 0.05)
-        solution = solve_nozzle_kinetics(reactants=reactants, chamber_pressure_pa=pressure,
-                                         nozzle=HyperbolicNozzle(throat_radius, 3.0, area_ratio, 30.0, 15.0))
+        nozzle = HyperbolicNozzle(throat_radius, 3.0, area_ratio, 30.0, 15.0)
+        solution = solve_nozzle_kinetics(reactants=reactants, chamber_pressure_pa=pressure, nozzle=nozzle)
+        error = kinetics_error(solution, reactants=reactants, chamber_pressure_pa=pressure, nozzle=nozzle)
         kinetic_efficiency = solution.vacuum_specific_impulse_s / limits.equilibrium_specific_impulse_s
         kinetics = {"vacuum_specific_impulse_s": solution.vacuum_specific_impulse_s,
+                    "numerical_error": asdict(error),
                     "stations": [{"area_ratio": s.area_ratio, "temperature_k": s.temperature_k,
                                   **{f"x_{k}": v for k, v in s.mole_fractions if k in {"H", "O", "OH", "H2O"}}}
                                  for s in solution.profile],

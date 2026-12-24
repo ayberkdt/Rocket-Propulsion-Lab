@@ -32,8 +32,14 @@ def _warnings(value: Any, origin: str) -> Iterator[dict[str, Any]]:
 
 
 def _place(data: Any, path: str) -> Any:
+    """Value at a path of names and, in lists, of positions; None where there is none."""
     for name in path.split("/"):
-        data = data.get(name) if isinstance(data, Mapping) else None
+        if isinstance(data, Mapping):
+            data = data.get(name)
+        elif isinstance(data, (list, tuple)) and name.isdigit() and int(name) < len(data):
+            data = data[int(name)]
+        else:
+            return None
     return data
 
 

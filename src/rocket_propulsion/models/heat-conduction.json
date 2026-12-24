@@ -176,6 +176,26 @@
    "name": "energy_residual_j_m2",
    "unit": "m^2",
    "meaning": "Energy residual"
+  },
+  {
+   "name": "numerical_error/final_hot_surface_k",
+   "unit": "K",
+   "meaning": "Numerical error of the final hot surface"
+  },
+  {
+   "name": "numerical_error/final_cold_surface_k",
+   "unit": "K",
+   "meaning": "Numerical error of the final cold surface"
+  },
+  {
+   "name": "numerical_error/largest_surface_k",
+   "unit": "K",
+   "meaning": "Largest numerical error of a surface temperature at any time"
+  },
+  {
+   "name": "numerical_error/stored_energy_change_j_m2",
+   "unit": "J/m^2",
+   "meaning": "Numerical error of the stored energy"
   }
  ],
  "evidence": [
@@ -199,6 +219,13 @@
    "statement": "SciPy method of lines and Bessel solutions",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_oracle_conduction.py"
+  },
+  {
+   "output": "final_hot_surface_k",
+   "kind": "refinement",
+   "statement": "stated numerical errors hold in at least 95 % of 200 random walls against four times the cells and steps",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
   }
  ],
  "references": [
@@ -214,12 +241,38 @@
  "uncertainty": {
   "*": {
    "numerical": {
-    "status": "unknown",
-    "basis": "the answer comes from one grid; the energy balance closes below 1e-9"
+    "status": "quantified",
+    "basis": "largest error of a surface temperature at any time; change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/largest_surface_k"
    },
    "measurement": {
     "status": "not_applicable",
     "basis": "no measurement enters"
+   }
+  },
+  "final_hot_surface_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/final_hot_surface_k"
+   }
+  },
+  "final_cold_surface_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/final_cold_surface_k"
+   }
+  },
+  "stored_energy_change_j_m2": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from half the cells and half the steps",
+    "form": "difference",
+    "from": "numerical_error/stored_energy_change_j_m2"
    }
   }
  },

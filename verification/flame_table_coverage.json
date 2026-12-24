@@ -1,0 +1,77 @@
+{
+ "scatter only": {
+  "tables": 300,
+  "refused": 0,
+  "growth_rates": 1199,
+  "scatter_alone": {
+   "within_one": 0.691,
+   "within_two": 0.95,
+   "size_95_percent": 2.02
+  },
+  "with_common_errors": {
+   "within_one": 0.691,
+   "within_two": 0.95,
+   "size_95_percent": 2.02
+  }
+ },
+ "gain 5 %": {
+  "tables": 300,
+  "refused": 0,
+  "growth_rates": 1200,
+  "scatter_alone": {
+   "within_one": 0.388,
+   "within_two": 0.617,
+   "size_95_percent": 6.89
+  },
+  "with_common_errors": {
+   "within_one": 0.717,
+   "within_two": 0.944,
+   "size_95_percent": 2.07
+  }
+ },
+ "phase 5 degrees": {
+  "tables": 300,
+  "refused": 0,
+  "growth_rates": 1200,
+  "scatter_alone": {
+   "within_one": 0.341,
+   "within_two": 0.58,
+   "size_95_percent": 5.51
+  },
+  "with_common_errors": {
+   "within_one": 0.634,
+   "within_two": 0.943,
+   "size_95_percent": 2.08
+  }
+ },
+ "delay 5 microseconds": {
+  "tables": 300,
+  "refused": 0,
+  "growth_rates": 1200,
+  "scatter_alone": {
+   "within_one": 0.34,
+   "within_two": 0.573,
+   "size_95_percent": 7.08
+  },
+  "with_common_errors": {
+   "within_one": 0.656,
+   "within_two": 0.937,
+   "size_95_percent": 2.15
+  }
+ },
+ "all three": {
+  "tables": 300,
+  "refused": 0,
+  "growth_rates": 1199,
+  "scatter_alone": {
+   "within_one": 0.192,
+   "within_two": 0.358,
+   "size_95_percent": 9.63
+  },
+  "with_common_errors": {
+   "within_one": 0.631,
+   "within_two": 0.959,
+   "size_95_percent": 1.91
+  }
+ }
+}

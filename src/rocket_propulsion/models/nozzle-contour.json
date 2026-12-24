@@ -357,7 +357,7 @@
   {
    "output": "divergence_efficiency",
    "kind": "refinement",
-   "statement": "stated grid error holds in 99 % of 200 random contours",
+   "statement": "stated grid error holds in 97 % of 200 random contours",
    "outcome": "inside_declared_limit",
    "artifact": "verification/grid_error.json"
   },
@@ -381,6 +381,13 @@
    "statement": "wall pressure behind the throat of a cooled nozzle with heated air: within 7 % at 55 taps, 2 to 3 % root mean square; the source states no error",
    "outcome": "no_limit_declared",
    "artifact": "validation/jpl_nozzle/REPORT.md"
+  },
+  {
+   "output": "divergence_efficiency",
+   "kind": "exact_solution",
+   "statement": "chosen smooth flow along a curved wall with sources: second order in mass, both momenta and wall pressure",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/manufactured_solutions.json"
   }
  ],
  "references": [

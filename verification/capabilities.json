@@ -65,7 +65,7 @@
    "group": "Compressible flow and nozzles",
    "name": "Thrust efficiency of a nozzle contour from its axisymmetric flow",
    "class": 1,
-   "evidence": "Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; efficiency within 5e-4 of a grid four times finer on 200 random contours",
+   "evidence": "Exact spherical source flow within 0.12 % in Mach number; cones of 6 to 15 degrees within 0.1 %; second order on a chosen flow with sources; the stated grid error holds in 97 % of 200 random contours",
    "measured": "thrust not compared; wall pressure behind the throat of a nozzle with heated air within 7 % at 55 taps, one-dimensional flow up to 36 % off",
    "limit": "no boundary layer, uniform start at the throat",
    "guide": "NOZZLE_CONTOUR_FLOW.md"
@@ -77,7 +77,7 @@
    "class": 3,
    "evidence": "Values at fixed radii against a grid four times finer on 200 random contours: the stated error holds in 95 % of 600 cases, for the mean Mach number in all",
    "measured": "not compared",
-   "limit": "next to an internal shock the local error reaches 9 %",
+   "limit": "next to an internal shock the local error can exceed 10 %",
    "guide": "NOZZLE_CONTOUR_FLOW.md"
   },
   {
@@ -165,7 +165,7 @@
    "group": "Thermochemistry and fluid properties",
    "name": "Finite-rate chemistry in nozzles and reactors",
    "class": 3,
-   "evidence": "Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse",
+   "evidence": "Hairer's stiff test set; zero-rate limit; result between frozen and shifting impulse; the stated error of the integration holds in 99 % of 200 random nozzles",
    "measured": "not compared",
    "limit": "rate set not validated at rocket conditions; no ODK result compared",
    "guide": "FINITE_RATE_KINETICS.md"
@@ -235,7 +235,7 @@
    "group": "Heat transfer",
    "name": "Two-dimensional channel wall, axial conduction, closeout",
    "class": 1,
-   "evidence": "Separate sparse assembly within 1e-9; energy to 1e-11",
+   "evidence": "Separate sparse assembly within 1e-9; energy to 1e-11; second order on a chosen temperature field; the stated grid error holds in 98 % of 200 random sections",
    "measured": "not compared",
    "limit": "constant conductivity in the section.",
    "guide": "REGENERATIVE_COOLING.md"
@@ -264,8 +264,8 @@
    "id": "C-26",
    "group": "Heat transfer",
    "name": "Coupled regenerative cooling",
-   "class": 3,
-   "evidence": "Energy to 1e-9; every segment recomputed from the reported states",
+   "class": 1,
+   "evidence": "First order on a chosen wall flux, against an elementary integral of the heat and a separate integration of the coolant pressure; the stated grid error holds in 95 to 98 % of 200 random designs; energy to 1e-9",
    "measured": "total heat load only, bracketed by 0.93-1.35 for assumed wall temperatures (TN D-3532)",
    "limit": "wall temperature and coolant side never compared; first-order march",
    "guide": "REGENERATIVE_COOLING.md"
@@ -405,7 +405,7 @@
    "group": "Combustion stability",
    "name": "Chamber modes with layered gas, mean flow and absorbers",
    "class": 1,
-   "evidence": "Linearised Euler solutions within 0.2 % at M = 0.1; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers)",
+   "evidence": "Linearised Euler solutions within 0.2 % at M = 0.1; second order on an exact mode in layered gas; the stated error of the flame's planes holds for 97 to 98 % of the modes of 200 random chambers; counting confirmed by ball arithmetic in 4500 of 4500 synthetic cases (uniform gas, no absorbers)",
    "measured": "yes, two research combustors. For flames of 0.3 to 0.7 chamber lengths the first tangential mode lies 4 % below to 8 % above (hydrogen) and 0 to 29 % above (natural gas); higher ratios 2 to 6 % low; one of two contradictory decay rates met within 40 %; growth missed by a factor of two at one post length",
    "limit": "the length of the flame is unknown before a firing; not a validated prediction",
    "guide": "ACOUSTIC_STABILITY.md"
@@ -415,7 +415,7 @@
    "group": "Combustion stability",
    "name": "Neutral curve and stability margin",
    "class": 1,
-   "evidence": "All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused",
+   "evidence": "All roots counted in 220 random chambers: never more than 1.1 % above the smallest index; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error",
    "measured": "not compared",
    "limit": "as for the chamber modes",
    "guide": "ACOUSTIC_STABILITY.md"
@@ -434,10 +434,10 @@
    "id": "C-43",
    "group": "Combustion stability",
    "name": "Flame response from a table, with its error",
-   "class": 4,
-   "evidence": "Scatter alone: 67 and 92 % of the true values within 1 and 2 standard errors",
+   "class": 3,
+   "evidence": "1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors",
    "measured": "no measured flame table used",
-   "limit": "the stated error holds the scatter of the table and no systematic error of gain, phase or delay",
+   "limit": "the common errors of the table have to be stated by the user; the error of the model is not included",
    "guide": "ACOUSTIC_STABILITY.md"
   },
   {
@@ -564,20 +564,20 @@
    "id": "C-56",
    "group": "Statistics and uncertainty",
    "name": "Hot-fire scale calibration",
-   "class": 4,
-   "evidence": "NIST 7.4.4 variance components reproduced",
+   "class": 1,
+   "evidence": "NIST 7.4.4 variance components reproduced; intervals equal to statsmodels and SciPy within 1e-5; in 42,000 invented campaigns the 95 % interval holds 94 to 97 % of new engines for 3 to 20 engines",
    "measured": "no measured campaign",
-   "limit": "an interval meant to hold 95 % of new engines holds 73 to 93 % with 2 to 20 engines",
+   "limit": "two engines give no interval; with three it is several times wider than the true spread",
    "guide": "HOT_FIRE_CALIBRATION.md"
   },
   {
    "id": "C-57",
    "group": "Statistics and uncertainty",
    "name": "Constant model-discrepancy factor",
-   "class": 4,
+   "class": 3,
    "evidence": "Consensus plus predictive variance, evidence bookkeeping",
    "measured": "no measured campaign",
-   "limit": "constant inside a domain; the same small-sample problem as the calibration",
+   "limit": "constant inside a domain; checked with invented data only",
    "guide": "MODEL_DISCREPANCY_TRANSFER.md"
   },
   {
@@ -594,21 +594,21 @@
    "id": "C-59",
    "group": "Statistics and uncertainty",
    "name": "Sensitivity for dependent inputs",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "available in the separate package Uncertis",
-   "guide": ""
+   "class": 1,
+   "evidence": "Shapley effects against the closed form of a linear model with three dependent normal inputs",
+   "measured": "not applicable",
+   "limit": "needs the separate package Uncertis, which has the same author",
+   "guide": "UNCERTAINTY_OF_RESULTS.md"
   },
   {
    "id": "C-60",
    "group": "Statistics and uncertainty",
    "name": "One uncertainty statement per result",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "no result separates numerical, input, measurement and model error",
-   "guide": ""
+   "class": 4,
+   "evidence": "Every record keeps numerical, parameter, measurement, data and model error apart; the first and the fourth are quantified for the main results",
+   "measured": "model error only where a comparison exists",
+   "limit": "many sources are marked unknown, and no total is formed",
+   "guide": "UNCERTAINTY_OF_RESULTS.md"
   },
   {
    "id": "C-61",

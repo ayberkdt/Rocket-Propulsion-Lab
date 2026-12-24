@@ -88,18 +88,74 @@ method as a computationally simpler approximation to maximum likelihood and
 notes that uncertainty intervals may be too narrow with fewer than six groups.
 The implementation carries that warning when fewer than six engines are used.
 
+## A new engine
+
+The variances come from a few engines and are uncertain themselves. An interval for an engine that was not
+tested must contain that. `predict()` gives
+
+```text
+mu +- t (B + W)^0.5          B = sigma_between^2 + u_mu^2,   W = sigma_within^2
+nu = (B + W)^2 / (B^2/(k - 2) + W^2/(N - k)), rounded down
+```
+
+with the quantile `t` of Student's distribution for `nu` degrees of freedom. The two degrees of freedom that `B` loses
+follow Higgins, Thompson and Spiegelhalter (section 5.4, expression 12); they call the choice a compromise. The
+Welch-Satterthwaite formula of the GUM combines `B` with the variance between burns, which is known better.
+
+```python
+calibration.predict().lower                 # 95 % of new engines lie above and below the two ends
+calibration.predict(scope=CalibrationScope.SAME_ENGINE, engine_id="E3")   # another burn of one engine
+```
+
+`scripts/calibration_coverage.py` draws campaigns with a known truth, three burns for each engine, and counts how many new
+engines the 95 % interval holds. The last column is what the package handed over until version 0.10, a normal distribution
+with the estimated variances, cut at three standard deviations:
+
+<!-- evidence:calibration-coverage -->
+| Engines | Spread between engines / burns | New engine inside | Width over known spread | Another burn of one engine inside | Until version 0.10 |
+|---|---|---|---|---|---|
+| 2 | 1.0 % / 0.4 % | refused | - | 94.1 % | 71.7 % |
+| 3 | 1.0 % / 0.4 % | 94.7 % | 6.1 | 94.1 % | 78.8 % |
+| 4 | 1.0 % / 0.4 % | 95.4 % | 2.1 | 93.9 % | 84.0 % |
+| 5 | 1.0 % / 0.4 % | 94.5 % | 1.5 | 94.5 % | 86.1 % |
+| 6 | 1.0 % / 0.4 % | 95.4 % | 1.3 | 94.3 % | 88.7 % |
+| 8 | 1.0 % / 0.4 % | 94.8 % | 1.2 | 95.3 % | 89.6 % |
+| 10 | 1.0 % / 0.4 % | 94.6 % | 1.1 | 94.8 % | 90.0 % |
+| 20 | 1.0 % / 0.4 % | 94.4 % | 1.1 | 95.1 % | 92.0 % |
+| 2 | 0.4 % / 1.0 % | refused | - | 93.7 % | 85.6 % |
+| 3 | 0.4 % / 1.0 % | 97.1 % | 1.5 | 94.5 % | 90.1 % |
+| 4 | 0.4 % / 1.0 % | 96.0 % | 1.3 | 94.6 % | 91.1 % |
+| 5 | 0.4 % / 1.0 % | 96.0 % | 1.2 | 95.6 % | 91.9 % |
+| 6 | 0.4 % / 1.0 % | 96.2 % | 1.1 | 94.8 % | 93.6 % |
+| 8 | 0.4 % / 1.0 % | 95.7 % | 1.1 | 94.6 % | 93.3 % |
+| 10 | 0.4 % / 1.0 % | 95.6 % | 1.1 | 94.5 % | 93.8 % |
+| 20 | 0.4 % / 1.0 % | 96.0 % | 1.0 | 94.7 % | 95.2 % |
+<!-- /evidence -->
+
+- **Two engines give no interval.** They show one difference, and that does not tell how large such differences usually are.
+  The function refuses and says so.
+- **Three engines give a wide interval**, on average six times as wide as with known variances if the engines differ more than
+  their burns do. That is what the data say. They give no distribution to draw from in that case, because Student's
+  distribution with one degree of freedom has no mean.
+- The interval assumes a normal spread. It contains no error that is common to all measurements, no change of the
+  operating condition and no error of the model that the scale corrects.
+
+`tests/test_calibration_prediction.py` compares the variance between engines, the consensus and the half-width with
+statsmodels and SciPy.
+
 ## Using the result
 
 `consensus_scale` is a deterministic correction to the base engine model. It
 must be applied before residual sampling. Two residual populations are exposed:
 
 - `CalibrationScope.POPULATION`: a future burn from a randomly selected engine,
-  using between-engine plus within-engine process variance;
+  using between-engine plus within-engine process variance and the uncertainty of the consensus;
 - `CalibrationScope.SAME_ENGINE`: another burn from an engine whose persistent
   effect is known/corrected, using within-engine process variance only.
 
-`residual_uncertain_parameter()` returns a bounded truncated-normal parameter
-centered at one, compatible with `ScenarioConditionalUncertainty`. Its source
+`residual_uncertain_parameter()` returns a factor centered at one with the same Student's
+distribution as `predict()`, compatible with `ScenarioConditionalUncertainty`. It is cut where 0.1 % of the
+probability lies beyond on each side, or at `coverage_factor` scales if that is given. Its source
 contains the complete calibration SHA-256.
 
 ```python
@@ -177,8 +233,8 @@ both hash changes and derived-result tampering. See
 ## Credibility boundary
 
 This is a variance-component calibration, not a complete Bayesian engine
-digital twin. Sampling uncertainty of variance components is not itself a
-distribution, and the fit does not model time drift, censoring, outliers,
+digital twin. The sampling uncertainty of the variance components enters predictions through the degrees of
+freedom and is not itself a distribution. The fit does not model time drift, censoring, outliers,
 autocorrelation, operating-condition response surfaces, nonlinear/tail
 dependence beyond a Gaussian copula, or manufacturing sub-hierarchies. The
 paired method also assumes measurement errors from different runs are
@@ -205,6 +261,9 @@ knowledge, and intended use explicit.
   <https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/consmean.htm>
 - JCGM 100:2008, *Guide to the Expression of Uncertainty in Measurement*:
   <https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf>
+- J. P. T. Higgins, S. G. Thompson and D. J. Spiegelhalter, *A re-evaluation of random-effects meta-analysis*,
+  J. Royal Statistical Society A 172(1), 137-159, 2009 (sections 5.2, 5.4 and 8.3):
+  <https://doi.org/10.1111/j.1467-985X.2008.00552.x>
 - NASA/SP-2009-569, *Bayesian Inference for NASA Probabilistic Risk and
   Reliability Analysis*:
   <https://ntrs.nasa.gov/citations/20090023159>

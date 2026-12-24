@@ -39,13 +39,21 @@ EXTREMES = {"zero": 0.0, "negative_zero": -0.0, "minus_one": -1.0, "tiny": 1e-30
             "huge": 1e300, "minus_huge": -1e300, "billion": 10 ** 9}
 
 
-def payload_fields(route) -> list[str]:
-    """String keys a route reads from its payload, found in its source."""
+def payload_fields(route, seen: frozenset[str] = frozenset()) -> list[str]:
+    """String keys that a route reads from its payload, found in its source and in that of its helpers."""
+    route = inspect.unwrap(route)
     try:
         tree = ast.parse(textwrap.dedent(inspect.getsource(route)))
     except (OSError, TypeError):
         return []
     keys: set[str] = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.args
+                and isinstance(node.args[0], ast.Name) and node.args[0].id == "payload"):
+            helper = route.__globals__.get(node.func.id)
+            if (inspect.isfunction(helper) and helper.__module__.startswith("rocket_propulsion.api")
+                    and helper.__name__ not in seen and next(iter(inspect.signature(helper).parameters)) == "payload"):
+                keys.update(payload_fields(helper, seen | {helper.__name__}))
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             args = node.args

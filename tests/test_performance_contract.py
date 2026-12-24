@@ -269,7 +269,7 @@ class PerformanceAttacks(unittest.TestCase):
     def test_unresolved_log_enclosure_is_not_reported_as_unrepresentability(self):
         from rocket_propulsion.propulsion import performance_numerics as numerics
         with (
-            patch.object(numerics, '_log_interval', return_value=(Decimal(0), Decimal(2))),
+            patch.object(numerics, 'log_interval', return_value=(Decimal(0), Decimal(2))),
             self.assertRaises(ConvergenceError),
         ):
             calculate_rocket_equation(initial_mass_kg=2.,final_mass_kg=1.,effective_exhaust_velocity_m_s=1.)

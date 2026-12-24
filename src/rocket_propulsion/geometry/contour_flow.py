@@ -59,6 +59,7 @@ from math import atan, atan2, degrees, exp, fsum, hypot, log, pi, sqrt
 
 from rocket_propulsion.compressible.isentropic import mach_from_isentropic
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
+from rocket_propulsion.core.grid_error import two_grids
 from rocket_propulsion.core.validation import integer, numeric_range_guard, real
 
 from .nozzle_contour import NozzleContour
@@ -451,8 +452,8 @@ def _samples(coarse: tuple[ExitFlowPoint, ...], fine: tuple[ExitFlowPoint, ...])
     samples = []
     for radius in _SAMPLE_RADII:
         point = _at_radius(fine, radius)
-        error = max(_LOCAL_ERROR_FACTOR * abs(point.mach - _at_radius(coarse, radius).mach),
-                    _LOCAL_ERROR_FLOOR * point.mach)
+        error = two_grids(_at_radius(coarse, radius).mach, point.mach, factor=_LOCAL_ERROR_FACTOR,
+                          floor=_LOCAL_ERROR_FLOOR)
         samples.append(ExitFlowSample(radius, point.mach, error, point.flow_angle_deg, point.total_pressure_ratio))
     return tuple(samples)
 
@@ -475,8 +476,8 @@ def _wall_samples(marches: tuple[_March, _March], positions: tuple[float, ...],
     samples = []
     for position in positions:
         value = _interpolated(fine.wall_pressure, position)
-        error = max(_WALL_ERROR_FACTOR * abs(value - _interpolated(coarse.wall_pressure, position)),
-                    _WALL_ERROR_FLOOR * value)
+        error = two_grids(_interpolated(coarse.wall_pressure, position), value, factor=_WALL_ERROR_FACTOR,
+                          floor=_WALL_ERROR_FLOOR)
         area = fine.wall.radius(position) ** 2
         mach = mach_from_isentropic("area_ratio_supersonic", area, gamma) if area > 1.0 else 1.0
         samples.append(WallPressureSample(position * fine.wall.scale, area, value, error,

@@ -59,7 +59,7 @@ from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputEr
 
 from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _THERMO_R
-from .species import Species, get_species
+from .species import Species, get_species, thermochemical_data_set
 
 CALORIE_TH_J = 4.184
 """Thermochemical calorie in J, exact (NIST SP 811, Appendix B.8 [1]_).
@@ -545,8 +545,13 @@ class _Compiled:
         return jacobian
 
 
-@lru_cache(maxsize=16)
 def _compile(mechanism: Mechanism) -> _Compiled:
+    return _compiled(mechanism, thermochemical_data_set())
+
+
+@lru_cache(maxsize=16)
+def _compiled(mechanism: Mechanism, _data: str) -> _Compiled:
+    """The mechanism with the species data in force, which the second argument names for the cache."""
     return _Compiled(mechanism)
 
 

@@ -32,7 +32,7 @@ from rocket_propulsion.core.errors import ConvergenceError, DomainError, Feature
 from rocket_propulsion.core.metadata import WarningMessage
 
 from .rocket_performance import RocketExit, RocketPerformance, RocketStation
-from .species import CondensedReactant, get_reactant
+from .species import CondensedReactant, get_reactant, require_first_data_set
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +117,7 @@ class _CeaPropellants:
     """One pair of reactants with the solver objects that all of its cases share."""
 
     def __init__(self, fuel: str, oxidizer: str) -> None:
+        require_first_data_set("NASA CEA")
         self.info = cea_library_info()
         if not self.info.available:
             raise FeatureUnavailableError("NASA CEA Python package is not installed.",

@@ -1,6 +1,6 @@
 {
  "id": "transient-calibration",
- "revision": 1,
+ "revision": 2,
  "title": "one-way random-effects hot-fire scale calibration",
  "level": "statistical",
  "capability": "C-56",
@@ -23,6 +23,16 @@
    "statement": "one-way random effects",
    "source": "NIST-SEMATECH-7.4.4",
    "locator": null
+  },
+  {
+   "statement": "new engine: mu +- t (sigma_b^2 + u_mu^2 + sigma_w^2)^0.5 with Student's quantile t for nu degrees of freedom",
+   "source": "HIGGINS-2009",
+   "locator": "section 5.4, expression (12), without the variance within groups"
+  },
+  {
+   "statement": "nu = (B + W)^2/(B^2/(k - 2) + W^2/(N - k)), rounded down",
+   "source": "JCGM-100-2008-G",
+   "locator": "G.4.1, equation (G.2b)"
   }
  ],
  "boundary_conditions": [
@@ -36,7 +46,7 @@
  "assumptions": {
   "engine-effect-run-run-process-declared": "engine effect, run-to-run process and declared measurement error kept separate",
   "mandel-paule-heteroscedastic-consensus-mean": "Mandel-Paule heteroscedastic consensus mean",
-  "excludes-variance-component-sampling-uncertainty-model": "excludes variance-component sampling uncertainty and model-form discrepancy"
+  "predictions-assume-normal-spread": "engines and burns scatter normally; the intervals contain the sampling uncertainty of mean and variances, no error common to all measurements and no model-form discrepancy"
  },
  "range": [
   {
@@ -54,6 +64,14 @@
    "upper": 1000.0,
    "unit": "1",
    "basis": "cost",
+   "enforced": true
+  },
+  {
+   "quantity": "coverage",
+   "lower": 0.5,
+   "upper": 0.999,
+   "unit": "1",
+   "basis": "definition of the interval",
    "enforced": true
   },
   {
@@ -78,6 +96,10 @@
   {
    "condition": "fewer than two engines",
    "behaviour": "refused"
+  },
+  {
+   "condition": "prediction for a new engine after two engines",
+   "behaviour": "no interval and no factor; the reason is returned"
   }
  ],
  "units": {
@@ -88,9 +110,14 @@
  },
  "inputs": [
   {
+   "name": "coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
    "name": "coverage_factor",
    "unit": "1",
-   "meaning": "Coverage factor"
+   "meaning": "Half-width at which a handed-over distribution is cut, in units of its scale; empty = where 0.1 % lies beyond"
   },
   {
    "name": "maximum_iterations",
@@ -132,7 +159,7 @@
   {
    "name": "inputs/coverage_factor",
    "unit": "1",
-   "meaning": "Positive finite truncation half-width in standard deviations"
+   "meaning": "Half-width at which a handed-over distribution is cut, in units of its scale"
   },
   {
    "name": "summary/observation_count",
@@ -218,6 +245,46 @@
    "name": "evidence/variance_floor",
    "unit": "1",
    "meaning": "Lower floor (1e-12 max(max |x_i|, 1))**2 applied to each within-group variance so that zero-variance groups keep finite weight"
+  },
+  {
+   "name": "inputs/coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
+   "name": "prediction/coverage",
+   "unit": "1",
+   "meaning": "Probability of the prediction intervals"
+  },
+  {
+   "name": "prediction/new_engine/centre",
+   "unit": "1",
+   "meaning": "Consensus scale"
+  },
+  {
+   "name": "prediction/new_engine/lower",
+   "unit": "1",
+   "meaning": "Lower end of the interval for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/upper",
+   "unit": "1",
+   "meaning": "Upper end of the interval for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/standard_error",
+   "unit": "1",
+   "meaning": "Scale of Student's distribution for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/degrees_of_freedom",
+   "unit": "1",
+   "meaning": "Degrees of freedom for a new engine"
+  },
+  {
+   "name": "prediction/new_engine/coverage",
+   "unit": "1",
+   "meaning": "Probability of this interval"
   }
  ],
  "evidence": [
@@ -227,6 +294,20 @@
    "statement": "NIST example 7.4.4",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_burn_calibration.py"
+  },
+  {
+   "output": "prediction/new_engine",
+   "kind": "synthetic_truth",
+   "statement": "95 % intervals hold 94 to 97 % of new engines in campaigns with 3 to 20 engines and known truth",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/calibration_coverage.json"
+  },
+  {
+   "output": "prediction/new_engine",
+   "kind": "independent_code",
+   "statement": "variance between engines, consensus and half-width against statsmodels 0.15.0 and SciPy in 300 campaigns",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_calibration_prediction.py"
   }
  ],
  "references": [
@@ -240,6 +321,14 @@
   },
   {
    "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  },
+  {
+   "key": "HIGGINS-2009",
+   "role": "equations"
+  },
+  {
+   "key": "JCGM-100-2008-G",
    "role": "equations"
   }
  ],
@@ -255,12 +344,10 @@
    "data": {
     "status": "not_applicable",
     "basis": "no property data enter"
-   }
-  },
-  "new_engine_interval": {
-   "parameter": {
+   },
+   "measurement": {
     "status": "unknown",
-    "basis": "an interval meant to hold 95 % of new engines held 73 to 93 % with 2 to 20 engines"
+    "basis": "the stated errors of the measurements are in the fit; an error common to all of them is not"
    }
   },
   "consensus_scale": {
@@ -269,6 +356,18 @@
     "basis": "spread between engines and runs over the number of engines, stated measurement uncertainty included",
     "form": "standard_uncertainty",
     "from": "summary/consensus_standard_uncertainty"
+   }
+  },
+  "prediction/new_engine": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread between engines and burns and the uncertainty of the consensus, with Student's distribution",
+    "form": "standard_uncertainty",
+    "from": "prediction/new_engine/standard_error"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "the discrepancy of the corrected model is not in it"
    }
   }
  },
@@ -279,6 +378,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "New engines get a prediction interval with Student's distribution in place of a normal one, and two engines give a reason in place of an interval."
   }
  ]
 }

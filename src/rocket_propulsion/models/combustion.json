@@ -77,19 +77,24 @@
  },
  "inputs": [
   {
-   "name": "provider",
-   "unit": "1",
-   "meaning": "Equilibrium provider used"
-  },
-  {
    "name": "pressure_pa",
    "unit": "Pa",
    "meaning": "State at which the properties are evaluated"
   },
   {
+   "name": "provider",
+   "unit": "1",
+   "meaning": "Equilibrium provider used"
+  },
+  {
    "name": "streams",
    "unit": "1",
    "meaning": "Usually oxidizer and fuel"
+  },
+  {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
   }
  ],
  "outputs": [
@@ -272,11 +277,11 @@
   "temperature_k": {
    "data": {
     "status": "quantified",
-    "basis": "flame temperature with another published data set",
-    "unit": "K",
+    "basis": "change of the flame temperature with the species data that NASA published in 1993, 200 random cases",
     "form": "interval",
-    "lower": 1.4,
-    "upper": 4.7
+    "lower": 1.64,
+    "upper": 6.36,
+    "unit": "K"
    }
   }
  },

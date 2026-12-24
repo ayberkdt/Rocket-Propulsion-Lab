@@ -89,6 +89,8 @@ from .calibration import (
     HotFireScaleCalibration,
     HotFireScaleMeasurement,
     calibrate_hot_fire_scale,
+    predictive_degrees,
+    predictive_factor,
 )
 from .discrepancy import qualified_scale_component_name
 from .exchange_documents import read_document
@@ -102,7 +104,7 @@ from .performance_surface import (
     RectilinearPerformanceSurface,
 )
 from .serialization import _require_numerical_policies, canonical_json_bytes, canonical_sha256
-from .uncertainty import DistributionKind, UncertainParameter, UncertaintyClass
+from .uncertainty import UncertainParameter, UncertaintyClass
 
 CALIBRATION_FIELD_SCHEMA = "rocket_propulsion_hot_fire_calibration_field_v1"
 CALIBRATION_FIELD_UNCERTAINTY_POLICY = (
@@ -659,18 +661,20 @@ class HotFireCalibrationField:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
         component_id: str | None = None,
     ) -> UncertainParameter:
         """Return the aleatory residual scale at an operating point.
 
         Apply the interpolated ``consensus_scale`` deterministically first.
-        The returned truncated-normal factor is centered at one with relative
-        standard deviation ``r = sigma(x) / mu(x)``, where ``sigma(x)**2`` is
-        the interpolated population or within-engine process variance [1]_,
-        and bounds ``[max(1e-12, 1 - k r), 1 + k r]`` — the same construction
-        and defaults as ``HotFireScaleCalibration.residual_uncertain_parameter``
-        [2]_.
+        The returned factor is centered at one and has Student's distribution
+        with the scale ``r = sigma(x) / mu(x)``, where ``sigma(x)**2`` is
+        the interpolated population or within-engine process variance [1]_.
+        Its degrees of freedom follow from the fewest engines and burns of the
+        nodes that take part, as in
+        ``HotFireScaleCalibration.residual_uncertain_parameter`` [2]_. The
+        uncertainty of the consensus is not in it: it is the second factor of
+        :meth:`ensemble_parameters`.
 
         Parameters
         ----------
@@ -679,7 +683,8 @@ class HotFireCalibrationField:
         scope : CalibrationScope, optional
             Population or same-engine residual variance.
         coverage_factor : float, optional
-            Positive finite truncation half-width ``k`` in standard deviations.
+            Half-width at which the distribution is cut, in units of ``r``; by
+            default where 0.1 % of the probability lies beyond on each side.
         component_id : str or None, optional
             When given, the name is qualified as
             ``"<scale>::aleatory:<component_id>"`` so that it can coexist with
@@ -689,13 +694,15 @@ class HotFireCalibrationField:
         Returns
         -------
         UncertainParameter
-            Aleatory truncated-normal scale factor.
+            Aleatory scale factor.
 
         Raises
         ------
         DomainError
-            If the point is outside the domain, ``scope`` or
-            ``coverage_factor`` is invalid, or the residual variance is zero.
+            ``too_few_groups`` if a node that takes part has too few engines for
+            the population; if the point is outside
+            the domain, ``scope`` or ``coverage_factor`` is invalid, or the
+            residual variance is zero.
 
         References
         ----------
@@ -709,7 +716,7 @@ class HotFireCalibrationField:
 
         if not isinstance(scope, CalibrationScope):
             raise DomainError("Calibration scope must be a CalibrationScope value.")
-        coverage = _coverage(coverage_factor)
+        coverage = None if coverage_factor is None else _coverage(coverage_factor)
         evaluation = self.evaluate(conditions)
         variance = (
             evaluation.population_process_variance
@@ -730,12 +737,11 @@ class HotFireCalibrationField:
                 component_id=component_id,
             )
         )
-        return UncertainParameter(
+        return predictive_factor(
             name=name,
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage * relative),
-            upper=1.0 + coverage * relative,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=relative,
+            degrees_of_freedom=self._fewest_degrees(evaluation, scope),
+            coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.ALEATORY,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",
             rationale=(
@@ -743,21 +749,30 @@ class HotFireCalibrationField:
                 f"applying interpolated consensus correction "
                 f"{evaluation.consensus_scale:.17g}; {self.rationale}"
             ),
-            standard_deviation=relative,
         )
+
+    def _fewest_degrees(self, evaluation: CalibrationFieldEvaluation, scope: CalibrationScope) -> int:
+        """Smallest number of degrees of freedom among the nodes that take part in an interpolation."""
+        nodes = [self._node_index[coordinate] for coordinate, _ in evaluation.node_weights]
+        within = min(node.within_degrees_of_freedom for node in nodes)
+        if scope is CalibrationScope.SAME_ENGINE:
+            return within
+        return predictive_degrees(min(node.engine_count for node in nodes), "engine", sampling=True,
+                                  between=evaluation.between_engine_process_variance,
+                                  within=evaluation.within_engine_process_variance, within_degrees=within)
 
     def consensus_uncertain_parameter(
         self,
         conditions: Mapping[str, float],
         *,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
         component_id: str = "hot-fire-field-consensus",
     ) -> UncertainParameter:
         """Return the epistemic factor for the interpolated consensus uncertainty.
 
-        The factor is centered at one with relative standard deviation
-        ``u(x) / mu(x)`` (the linear-envelope uncertainty [1]_) and the same
-        truncation as :meth:`residual_uncertain_parameter`. The uncertainty
+        The factor is centered at one with the relative scale
+        ``u(x) / mu(x)`` (the linear-envelope uncertainty [1]_) and the
+        distribution of :meth:`residual_uncertain_parameter`. The uncertainty
         of an estimated correction is reducible with more data, so it is
         classified as epistemic [2]_ and named
         ``"<scale>::epistemic:<component_id>"``.
@@ -767,14 +782,14 @@ class HotFireCalibrationField:
         conditions : Mapping of str to float
             In-domain operating point.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
         component_id : str, optional
             Component identifier without ``"::"``.
 
         Returns
         -------
         UncertainParameter
-            Epistemic truncated-normal scale factor.
+            Epistemic scale factor.
 
         Raises
         ------
@@ -791,26 +806,26 @@ class HotFireCalibrationField:
                https://ntrs.nasa.gov/citations/20090023159
         """
 
-        coverage = _coverage(coverage_factor)
+        coverage = None if coverage_factor is None else _coverage(coverage_factor)
         evaluation = self.evaluate(conditions)
         relative = evaluation.relative_standard_uncertainty
-        return UncertainParameter(
+        return predictive_factor(
             name=qualified_scale_component_name(
                 self.parameter_name,
                 uncertainty_class=UncertaintyClass.EPISTEMIC,
                 component_id=component_id,
             ),
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage * relative),
-            upper=1.0 + coverage * relative,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=relative,
+            degrees_of_freedom=predictive_degrees(
+                min(self._node_index[coordinate].engine_count for coordinate, _ in evaluation.node_weights), "engine",
+                sampling=True),
+            coverage_factor=coverage,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; hot-fire calibration field sha256={self.field_hash}",
             rationale=(
                 f"Consensus standard uncertainty (linear envelope over grid nodes) at "
                 f"{_conditions_text(evaluation)}; {self.rationale}"
             ),
-            standard_deviation=relative,
         )
 
     def ensemble_parameters(
@@ -818,7 +833,7 @@ class HotFireCalibrationField:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> tuple[UncertainParameter, UncertainParameter]:
         """Return the aleatory residual and epistemic consensus factors.
 
@@ -829,7 +844,7 @@ class HotFireCalibrationField:
         scope : CalibrationScope, optional
             Residual population.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
 
         Returns
         -------
@@ -1327,7 +1342,7 @@ class CalibratedPerformanceSurface:
         conditions: Mapping[str, float],
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> tuple[UncertainParameter, ...]:
         """Return the residual and consensus factors of every applied field.
 
@@ -1338,7 +1353,7 @@ class CalibratedPerformanceSurface:
         scope : CalibrationScope, optional
             Residual population.
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            As for :meth:`residual_uncertain_parameter`.
 
         Returns
         -------

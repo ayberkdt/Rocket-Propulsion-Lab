@@ -185,7 +185,7 @@
     line("chamber-plane-chart", series, { xLabel: "frequency (Hz)", yLabel: "growth rate α (1/s)" });
     byId("chamber-modes-body").replaceChildren(...data.modes.map((mode) => {
       const row = document.createElement("tr");
-      const error = mode.growth_rate_error_s;
+      const error = mode.growth_rate_total_error_s;
       const [growth, spread] = [mode.growth_rate_s, error ?? 0].map((value) => (
         formatValue(error === null ? value : Number(value.toFixed(error < 10 ? 1 : 0)), "rate")));
       const cells = [mode.name, formatValue(mode.frequency_hz, "frequency_hz"), error === null ? growth : `${growth} ± ${spread}`,

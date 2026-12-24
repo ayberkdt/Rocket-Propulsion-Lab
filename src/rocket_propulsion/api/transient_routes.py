@@ -1500,7 +1500,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
 
         parameters : list of object
             Uncertain inputs ``{name, lower, upper, distribution,
-            uncertainty_class, standard_deviation?, source, rationale,
+            uncertainty_class, standard_deviation?, degrees_of_freedom?, source, rationale,
             nominal?}``; ``nominal`` defaults to the resolved model input.
             Default: initial pressure 1.9-2.1 MPa truncated normal
             (sigma 40 kPa, aleatory) and rated thrust 97-103 N triangular
@@ -1604,6 +1604,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
                 "distribution",
                 "uncertainty_class",
                 "standard_deviation",
+                "degrees_of_freedom",
                 "source",
                 "rationale",
             },
@@ -1635,6 +1636,7 @@ def simulate_uncertainty_route(payload: dict[str, Any]) -> dict[str, Any]:
                 source=_text(item, "source", default=""),
                 rationale=_text(item, "rationale", default=""),
                 standard_deviation=_optional_number_or(item, "standard_deviation", None),
+                degrees_of_freedom=item.get("degrees_of_freedom"),
             )
         )
     result = simulate_blowdown_uncertainty(
@@ -2285,17 +2287,24 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         relative_tolerance : float, default 1e-10
         maximum_iterations : int, default 200
             Mandel-Paule solver controls (iterations 1 to 1000).
-        coverage_factor : float, default 3.0
-            Truncation half-width of the residual parameters.
+        coverage : float, default 0.95
+            Probability of the intervals in ``prediction``, from 0.5 to 0.999.
+        coverage_factor : float, optional
+            Half-width at which the residual parameters are cut, in units of
+            their scale; by default where 0.1 % of the probability lies beyond.
 
     Returns
     -------
     dict
         ``summary`` (consensus scale and uncertainty, variance components
         and fractions, calibration hash), ``evidence`` (solver record),
-        ``residual_parameters`` (population and same-engine truncated-normal
-        scales), ``engines`` (per-engine summaries), ``series.engines`` (mean,
-        minimum and maximum scale per engine) and ``series.measurements``.
+        ``prediction`` (intervals for a new engine and for another burn of each
+        engine), ``residual_parameters`` (population and same-engine factors with
+        Student's distribution), ``engines`` (per-engine summaries),
+        ``series.engines`` (mean, minimum and maximum scale per engine) and
+        ``series.measurements``. After two engines there is no interval for a
+        third one and no population factor: both are null, and
+        ``prediction.new_engine_refused`` gives the reason.
 
     Raises
     ------
@@ -2332,6 +2341,7 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
             "rationale",
             "relative_tolerance",
             "maximum_iterations",
+            "coverage",
             "coverage_factor",
         },
     )
@@ -2345,7 +2355,8 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         "maximum_iterations": _bounded_integer(
             payload, "maximum_iterations", default=200, minimum=1, maximum=1000
         ),
-        "coverage_factor": _number(payload, "coverage_factor", default=3.0),
+        "coverage": _number(payload, "coverage", default=0.95),
+        "coverage_factor": _optional_number_or(payload, "coverage_factor", None),
     }
     measurements = []
     for index, item in enumerate(_items(payload, "measurements", default=_CALIBRATION_MEASUREMENTS)):
@@ -2373,17 +2384,41 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
         relative_tolerance=values["relative_tolerance"],
         maximum_iterations=values["maximum_iterations"],
     )
-    residuals = {}
+    refused = None
+    try:
+        new_engine = asdict(result.predict(coverage=values["coverage"]))
+    except DomainError as error:
+        if error.code != "too_few_groups":
+            raise
+        new_engine, refused = None, str(error)
+    prediction = {
+        "coverage": values["coverage"],
+        "new_engine": new_engine,
+        "new_engine_refused": refused,
+        "another_burn": {
+            item.engine_id: asdict(result.predict(
+                scope=CalibrationScope.SAME_ENGINE, coverage=values["coverage"], engine_id=item.engine_id))
+            for item in result.engine_summaries
+        },
+    }
+    residuals: dict[str, dict[str, Any] | None] = {}
     for scope in (CalibrationScope.POPULATION, CalibrationScope.SAME_ENGINE):
-        parameter = result.residual_uncertain_parameter(
-            scope=scope, coverage_factor=values["coverage_factor"]
-        )
+        try:
+            parameter = result.residual_uncertain_parameter(
+                scope=scope, coverage_factor=values["coverage_factor"]
+            )
+        except DomainError as error:
+            if error.code != "too_few_groups":
+                raise
+            residuals[scope.value] = None
+            continue
         residuals[scope.value] = {
             "name": parameter.name,
             "nominal": parameter.nominal,
             "lower": parameter.lower,
             "upper": parameter.upper,
             "standard_deviation": parameter.standard_deviation,
+            "degrees_of_freedom": parameter.degrees_of_freedom,
             "distribution": parameter.distribution.value,
             "uncertainty_class": parameter.uncertainty_class.value,
         }
@@ -2416,6 +2451,7 @@ def calibrate_hot_fire_route(payload: dict[str, Any]) -> dict[str, Any]:
             "calibration_hash": result.calibration_hash,
         },
         "evidence": asdict(result.evidence),
+        "prediction": prediction,
         "residual_parameters": residuals,
         "engines": engines,
         "series": {

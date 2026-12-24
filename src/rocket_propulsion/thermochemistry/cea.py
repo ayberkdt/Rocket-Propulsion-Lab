@@ -40,7 +40,7 @@ from .equilibrium import (
     EquilibriumThermalResponse,
     ReactantAmount,
 )
-from .species import Species, get_species, species_catalog
+from .species import Species, get_species, require_first_data_set, species_catalog
 
 CEA_MANUAL_URL = "https://ntrs.nasa.gov/citations/19960044559"
 _FORTRAN_NUMBER = re.compile(
@@ -1028,6 +1028,7 @@ class CeaEquilibriumProvider:
     def solve(self, problem: EquilibriumProblem) -> EquilibriumResult:
         """Execute CEA and convert its numeric plot to versioned Python data."""
 
+        require_first_data_set("NASA CEA")
         if problem.schema_version != "1.0":
             raise InputError(
                 "Unsupported equilibrium problem schema.",

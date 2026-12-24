@@ -32,14 +32,20 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from math import fsum, isfinite, sqrt
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
 
-from .calibration import CalibrationScope, MandelPauleEvidence, _mandel_paule
+from .calibration import (
+    CalibrationScope,
+    MandelPauleEvidence,
+    _mandel_paule,
+    predictive_degrees,
+    predictive_factor,
+)
 from .ensemble import ScenarioConditionalUncertainty
 from .exchange_documents import read_document
 from .multivariate_calibration import HotFireMultivariateCalibration
@@ -47,7 +53,6 @@ from .serialization import canonical_json_bytes
 from .tabulated import TabulatedBurnArtifact, scale_tabulated_artifact
 from .uncertainty import (
     CorrelationModel,
-    DistributionKind,
     UncertainParameter,
     UncertaintyClass,
 )
@@ -289,20 +294,20 @@ class ScaleDiscrepancyCalibration:
     def residual_uncertain_parameter(
         self,
         *,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> UncertainParameter:
         """Return the bounded epistemic residual factor after consensus correction.
 
         Apply ``consensus_scale`` to the deterministic artifact first. The
-        returned truncated-normal factor is centered at one with relative
-        standard deviation ``r = sqrt(predictive_epistemic_variance) / mu`` and
-        bounds ``[max(1e-12, 1 - k r), 1 + k r]`` for coverage factor ``k``
-        [1]_. It is classified as epistemic [2]_ [3]_.
+        returned factor is centered at one and has Student's distribution with the
+        scale ``r = sqrt(predictive_epistemic_variance) / mu`` and ``k - 2`` degrees
+        of freedom for ``k`` cases [4]_. It is classified as epistemic [2]_ [3]_.
 
         Parameters
         ----------
         coverage_factor : float, optional
-            Positive finite truncation half-width in standard deviations.
+            Half-width at which the distribution is cut, in units of ``r`` [1]_; by
+            default where 0.1 % of the probability lies beyond on each side.
 
         Returns
         -------
@@ -312,7 +317,8 @@ class ScaleDiscrepancyCalibration:
         Raises
         ------
         DomainError
-            If ``coverage_factor`` is invalid or the predictive variance is zero.
+            ``too_few_groups`` with fewer than four cases, if ``coverage_factor`` is
+            invalid or the predictive variance is zero.
 
         References
         ----------
@@ -323,30 +329,28 @@ class ScaleDiscrepancyCalibration:
                https://ntrs.nasa.gov/citations/20140002378
         .. [3] NASA/SP-2009-569, "Bayesian Inference for NASA Probabilistic Risk and
                Reliability Analysis". https://ntrs.nasa.gov/citations/20090023159
+        .. [4] HIGGINS-2009. J. Royal Statistical Society A 172(1), 137-159, 2009,
+               https://doi.org/10.1111/j.1467-985X.2008.00552.x
         """
 
-        if not isfinite(coverage_factor) or coverage_factor <= 0.0:
-            raise DomainError("Discrepancy coverage factor must be positive and finite.")
         relative_sigma = sqrt(self.predictive_epistemic_variance) / self.consensus_scale
         if relative_sigma <= 0.0:
             raise DomainError("Discrepancy predictive variance is zero.")
-        return UncertainParameter(
+        return predictive_factor(
             name=qualified_scale_component_name(
                 self.target_scale,
                 uncertainty_class=UncertaintyClass.EPISTEMIC,
                 component_id=f"{self.kind.value}:{self.component_id}",
             ),
-            nominal=1.0,
-            lower=max(1e-12, 1.0 - coverage_factor * relative_sigma),
-            upper=1.0 + coverage_factor * relative_sigma,
-            distribution=DistributionKind.TRUNCATED_NORMAL,
+            relative_scale=relative_sigma,
+            degrees_of_freedom=predictive_degrees(len(self.observations), "case", sampling=True),
+            coverage_factor=coverage_factor,
             uncertainty_class=UncertaintyClass.EPISTEMIC,
             source=f"{self.source}; discrepancy sha256={self.calibration_hash}",
             rationale=(
                 f"Predictive {self.kind.value} residual for {self.applicability_id} after "
                 f"applying consensus correction {self.consensus_scale:.17g}; {self.rationale}"
             ),
-            standard_deviation=relative_sigma,
         )
 
     def to_dict(self, *, include_hash: bool = True) -> dict[str, Any]:
@@ -742,17 +746,7 @@ class LayeredCalibrationPlan:
 
 def _renamed_parameter(parameter: UncertainParameter, name: str) -> UncertainParameter:
     """Return a copy of ``parameter`` with a new name and all other fields kept."""
-    return UncertainParameter(
-        name=name,
-        nominal=parameter.nominal,
-        lower=parameter.lower,
-        upper=parameter.upper,
-        distribution=parameter.distribution,
-        uncertainty_class=parameter.uncertainty_class,
-        source=parameter.source,
-        rationale=parameter.rationale,
-        standard_deviation=parameter.standard_deviation,
-    )
+    return replace(parameter, name=name)
 
 
 def build_layered_calibration_plan(

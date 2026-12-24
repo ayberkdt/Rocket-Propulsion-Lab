@@ -149,6 +149,11 @@
    "meaning": "Propellant pair"
   },
   {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
    "name": "thrust_coefficient_efficiency",
    "unit": "1",
    "meaning": "Thrust coefficient efficiency"
@@ -246,6 +251,16 @@
    "measurement": {
     "status": "not_applicable",
     "basis": "no measurement enters"
+   }
+  },
+  "vacuum_specific_impulse_s": {
+   "data": {
+    "status": "quantified",
+    "basis": "change of the vacuum impulse with the species data that NASA published in 1993, 200 random cases",
+    "form": "interval",
+    "lower": -3.35e-05,
+    "upper": 0.000453,
+    "relative": true
    }
   }
  },

@@ -446,7 +446,7 @@ class HotFireMultivariateCalibration:
         self,
         *,
         scope: CalibrationScope = CalibrationScope.POPULATION,
-        coverage_factor: float = 3.0,
+        coverage_factor: float | None = None,
     ) -> tuple[tuple[UncertainParameter, ...], CorrelationModel]:
         """Return calibrated marginal residuals and their Gaussian copula.
 
@@ -461,14 +461,16 @@ class HotFireMultivariateCalibration:
         scope : CalibrationScope, optional
             Population or same-engine residual.
         coverage_factor : float, optional
-            Truncation half-width of each marginal in standard deviations.
+            Half-width at which each marginal is cut, in units of its scale; by
+            default where 0.1 % of the probability lies beyond on each side.
 
         Returns
         -------
         tuple
-            ``(parameters, correlation)``: one truncated-normal
-            ``UncertainParameter`` per scale and the matching
-            ``CorrelationModel``.
+            ``(parameters, correlation)``: one ``UncertainParameter`` with
+            Student's distribution per scale and the matching
+            ``CorrelationModel``. That the dependence is Gaussian is an
+            assumption.
 
         Raises
         ------

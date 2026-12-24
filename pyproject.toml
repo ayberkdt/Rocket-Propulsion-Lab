@@ -48,6 +48,7 @@ dev = [
     "numpy==2.5.5; python_version >= '3.14'",
     "scipy==1.14.1; python_version < '3.14'",
     "scipy==1.18.1; python_version >= '3.14'",
+    "statsmodels==0.15.0; python_version < '3.14'",
 ]
 
 [project.scripts]

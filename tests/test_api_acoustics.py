@@ -386,7 +386,13 @@ class NeutralCurve(unittest.TestCase):
         bare = dispatch_calculation(NEUTRAL, {})["curves"]
         self.assertEqual([curve["mode"] for curve in bare], ["1T"])
         smallest = min(point["interaction_index"] for point in bare[0]["points"])
-        self.assertEqual(bare[0]["minimum_interaction_index"], smallest)
+        self.assertLess(bare[0]["minimum_interaction_index"], smallest)
+        self.assertTrue(bare[0]["minimum_inside_range"])
+        # The smallest index is sought between the points, so that their number does not matter.
+        many = dispatch_calculation(NEUTRAL, {"points": 201})["curves"][0]
+        self.assertAlmostEqual(bare[0]["minimum_interaction_index"] / many["minimum_interaction_index"], 1.0, places=6)
+        self.assertAlmostEqual(min(point["interaction_index"] for point in many["points"])
+                               / many["minimum_interaction_index"], 1.0, places=3)
         both = dispatch_calculation(NEUTRAL, {"absorber_type": "helmholtz"})["curves"]
         self.assertEqual([curve["chamber"] for curve in both], ["bare", "absorbers"])
         self.assertGreater(both[1]["minimum_interaction_index"], both[0]["minimum_interaction_index"])

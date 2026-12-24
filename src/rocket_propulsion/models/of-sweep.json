@@ -63,6 +63,21 @@
    "meaning": "Area ratio, Ae/A*"
   },
   {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, pc"
+  },
+  {
+   "name": "maximum_ratio",
+   "unit": "1",
+   "meaning": "Maximum O/F"
+  },
+  {
+   "name": "minimum_ratio",
+   "unit": "1",
+   "meaning": "Minimum O/F"
+  },
+  {
    "name": "point_count",
    "unit": "1",
    "meaning": "Number of evenly spaced O/F points, between 3 and 41"
@@ -78,19 +93,9 @@
    "meaning": "Equilibrium provider used"
   },
   {
-   "name": "chamber_pressure_pa",
-   "unit": "Pa",
-   "meaning": "Chamber pressure, pc"
-  },
-  {
-   "name": "minimum_ratio",
+   "name": "thermodynamic_data",
    "unit": "1",
-   "meaning": "Minimum O/F"
-  },
-  {
-   "name": "maximum_ratio",
-   "unit": "1",
-   "meaning": "Maximum O/F"
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
   }
  ],
  "outputs": [
@@ -153,11 +158,11 @@
   "chamber_temperature_k": {
    "data": {
     "status": "quantified",
-    "basis": "flame temperature with another published data set",
-    "unit": "K",
+    "basis": "change of the flame temperature with the species data that NASA published in 1993, 200 random cases",
     "form": "interval",
-    "lower": 1.4,
-    "upper": 4.7
+    "lower": 1.64,
+    "upper": 6.36,
+    "unit": "K"
    }
   }
  },

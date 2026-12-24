@@ -128,6 +128,11 @@
    "meaning": "Propellant pair"
   },
   {
+   "name": "thermodynamic_data",
+   "unit": "1",
+   "meaning": "Species data: nasa-glenn (default) or nasa-tm-4513"
+  },
+  {
    "name": "throat_radius_m",
    "unit": "m",
    "meaning": "Throat radius r_t; sets the residence time and hence the kinetic loss"
@@ -243,6 +248,21 @@
    "name": "chain/energy_release_loss_s",
    "unit": "s",
    "meaning": "energy release loss"
+  },
+  {
+   "name": "kinetics/numerical_error/vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Numerical error of the kinetic impulse from ten times the tolerance"
+  },
+  {
+   "name": "kinetics/numerical_error/exit_temperature_k",
+   "unit": "K",
+   "meaning": "Numerical error of the exit temperature"
+  },
+  {
+   "name": "kinetics/numerical_error/mole_fraction",
+   "unit": "1",
+   "meaning": "Largest numerical error of a mole fraction at the fixed stations"
   }
  ],
  "evidence": [
@@ -259,6 +279,13 @@
    "statement": "NASA CEA 3.3.4: impulse within 3.9e-6",
    "outcome": "inside_declared_limit",
    "artifact": "tests/test_combustion_efficiency.py"
+  },
+  {
+   "output": "kinetics/vacuum_specific_impulse_s",
+   "kind": "refinement",
+   "statement": "stated numerical error holds in at least 95 % of 200 random nozzles against a tenth of the tolerance",
+   "outcome": "inside_declared_limit",
+   "artifact": "verification/grid_error.json"
   }
  ],
  "references": [
@@ -297,6 +324,14 @@
    "data": {
     "status": "unknown",
     "basis": "the rates were fitted at pressures far below a rocket chamber"
+   }
+  },
+  "kinetics/vacuum_specific_impulse_s": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from ten times the tolerance of the integrator",
+    "form": "difference",
+    "from": "kinetics/numerical_error/vacuum_specific_impulse_s"
    }
   }
  },

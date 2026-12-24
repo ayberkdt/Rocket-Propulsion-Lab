@@ -1740,7 +1740,7 @@
             <div class="pane submodule" data-module="transient-calibration" data-pane="Hot-fire calibration">
               <div class="workbench">
                 <form class="control-panel" id="transient-calibration-form">
-                  <div class="field-row two-columns"><label><span>Scale</span><select name="parameter_name"><option value="thrust_scale" selected>Thrust scale</option><option value="specific_impulse_scale">Isp scale</option><option value="time_scale">Time scale</option><option value="axial_efficiency_scale">Axial efficiency scale</option></select></label><label><span>Coverage factor</span><input name="coverage_factor" type="number" value="3" min="0.1" step="any" required /></label></div>
+                  <div class="field-row two-columns"><label><span>Scale</span><select name="parameter_name"><option value="thrust_scale" selected>Thrust scale</option><option value="specific_impulse_scale">Isp scale</option><option value="time_scale">Time scale</option><option value="axial_efficiency_scale">Axial efficiency scale</option></select></label><label><span>Probability of the intervals</span><input name="coverage" type="number" value="0.95" min="0.5" max="0.999" step="any" required /></label></div>
                   <button class="btn-primary" type="submit">Calibrate</button>
                   <p class="form-note">Synthetic data, six motors × three runs; Mandel–Paule random effects (examples/hot_fire_calibration.py).</p>
                   <p class="form-message" role="status" aria-live="polite"></p>
@@ -1752,6 +1752,10 @@
                     <div><dt>Share across engines</dt><dd data-key="between_engine_fraction">—</dd></div>
                     <div><dt>Share within engine</dt><dd data-key="within_engine_fraction">—</dd></div>
                     <div><dt>Observation / engine</dt><dd data-key="observation_label" data-ham-sayi>—</dd></div>
+                  </dl></div>
+                  <div class="result-group"><h3>Prediction (statistics only)</h3><dl>
+                    <div><dt>A new engine</dt><dd data-key="new_engine_label">—</dd></div>
+                    <div><dt>Another burn of the first engine</dt><dd data-key="another_burn_label">—</dd></div>
                   </dl></div>
                 </div>
               </div>

@@ -27,6 +27,7 @@ import math
 import unittest
 from pathlib import Path
 
+from rocket_propulsion.core import special
 from rocket_propulsion.core.constants import CELSIUS_OFFSET_K
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.heat_transfer import conduction as c
@@ -68,8 +69,8 @@ class BesselFunctionTests(unittest.TestCase):
         # DLMF 10.31.1-2 (series) against DLMF 10.32.9 (integral, trapezoidal rule)
         for x in (0.05, 0.5, 1.0, 1.5, 2.0):
             for order in (0, 1):
-                series = c._k_series(order, x) * math.exp(x)
-                integral = c._scaled_k_integral(order, x)
+                series = special._k_series(order, x) * math.exp(x)
+                integral = special._scaled_k_integral(order, x)
                 self.assertAlmostEqual(series / integral, 1.0, delta=5e-15, msg=(order, x))
 
     def test_derivative_identities_dlmf_10_29_3_and_10_6_3(self) -> None:

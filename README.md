@@ -114,12 +114,12 @@ for every one.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 37 |
+| 1 | implemented and independently verified | 40 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 18 |
-| 4 | partially implemented | 7 |
+| 3 | implemented with only internal consistency checks | 19 |
+| 4 | partially implemented | 5 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 8 |
+| 6 | missing | 6 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
