@@ -1,0 +1,232 @@
+{
+ "id": "combustion-finite-rate",
+ "revision": 1,
+ "title": "homogeneous closed finite-rate ideal-gas reactor",
+ "level": "lumped",
+ "capability": "C-16",
+ "guide": "FINITE_RATE_KINETICS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/combustion/finite-rate"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.finite_rate.solve_finite_rate_reactor"
+ ],
+ "equations": [
+  {
+   "statement": "dY_i/dt = omega_i W_i / rho at constant pressure or volume, closed and adiabatic or isothermal",
+   "source": "CANTERA-32-IDEAL-MIXTURE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed, well-mixed reactor"
+ ],
+ "initial_conditions": [
+  "stated composition, temperature and pressure"
+ ],
+ "constitutive_relations": [
+  "ideal gas with the rates of GRI-Mech 3.0"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "gri-mech-3-0-gas-phase": "GRI-Mech 3.0 gas-phase reaction mechanism",
+  "spatially-uniform-temperature-composition": "spatially uniform temperature and composition",
+  "closed-system-constant-pressure-constant-volume": "closed system at constant pressure or constant volume",
+  "adiabatic-ideal-isothermal-temperature-control": "adiabatic or ideal isothermal temperature control"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 300.0,
+   "upper": 3000.0,
+   "unit": "K",
+   "basis": "GRI-MECH-3.0",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "relative_tolerance",
+   "lower": 0.0,
+   "upper": 1e-05,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "looser tolerances are not useful",
+   "enforced": true
+  },
+  {
+   "quantity": "absolute_tolerance",
+   "lower": 0.0,
+   "upper": 1e-08,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "looser tolerances are not useful",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "Cantera not installed",
+   "behaviour": "the route answers that the feature is not available"
+  }
+ ],
+ "units": {
+  "time_s": "s",
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "specific_volume_m3_kg": "m³/kg",
+  "*_j_kg": "J/kg",
+  "mass_fractions": "1"
+ },
+ "inputs": [
+  {
+   "name": "absolute_tolerance",
+   "unit": "1",
+   "meaning": "Positive solve_ivp tolerances"
+  },
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "constraint",
+   "unit": "1",
+   "meaning": "constraint"
+  },
+  {
+   "name": "relative_tolerance",
+   "unit": "1",
+   "meaning": "Positive solve_ivp tolerances"
+  },
+  {
+   "name": "thermal_mode",
+   "unit": "1",
+   "meaning": "thermal mode"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "sample_times_s",
+   "unit": "s",
+   "meaning": "sample times"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "State at which the properties are evaluated"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "relative_tolerance",
+   "unit": "1",
+   "meaning": "Positive solve_ivp tolerances"
+  },
+  {
+   "name": "absolute_tolerance",
+   "unit": "1",
+   "meaning": "Positive solve_ivp tolerances"
+  },
+  {
+   "name": "integrator_steps",
+   "unit": "1",
+   "meaning": "integrator steps"
+  },
+  {
+   "name": "residuals/mass_relative",
+   "unit": "1",
+   "meaning": "mass relative"
+  },
+  {
+   "name": "residuals/element_mass_fraction_absolute",
+   "unit": "1",
+   "meaning": "element mass fraction absolute"
+  },
+  {
+   "name": "residuals/mass_fraction_sum_absolute",
+   "unit": "1",
+   "meaning": "mass fraction sum absolute"
+  },
+  {
+   "name": "residuals/negative_mass_fraction_absolute",
+   "unit": "1",
+   "meaning": "negative mass fraction absolute"
+  },
+  {
+   "name": "residuals/boundary_relative",
+   "unit": "1",
+   "meaning": "boundary relative"
+  },
+  {
+   "name": "residuals/energy_relative",
+   "unit": "1",
+   "meaning": "energy relative"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "equilibrium limit and element balance",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_finite_rate_reactor.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "CANTERA-32-IDEAL-MIXTURE",
+   "role": "equations"
+  },
+  {
+   "key": "GRI-MECH-3.0",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "limit for element, mass and energy closure of the integration",
+    "form": "difference",
+    "value": 1e-08,
+    "relative": true
+   },
+   "data": {
+    "status": "unknown",
+    "basis": "GRI-Mech 3.0 was fitted for natural-gas flames up to about 10 atm"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [
+  "cantera"
+ ],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

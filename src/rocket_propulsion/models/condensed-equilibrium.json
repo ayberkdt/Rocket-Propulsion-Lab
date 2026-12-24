@@ -1,0 +1,102 @@
+{
+ "id": "condensed-equilibrium",
+ "revision": 1,
+ "title": "equilibrium with pure condensed products",
+ "level": "lumped",
+ "capability": "C-13",
+ "guide": "CONDENSED_EQUILIBRIUM.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.condensed_equilibrium.CondensedEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.condensed_equilibrium.solve_condensed_rocket_performance"
+ ],
+ "equations": [
+  {
+   "statement": "minimum of the Gibbs energy of gas and pure condensed phases with element balances",
+   "source": "NASA-RP1311-P1-CONDENSED",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "two of temperature, pressure and enthalpy are given"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "records of thermo.inp of NASA CEA"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas-mixture": "ideal gas mixture beside pure condensed phases",
+  "common-temperature": "gas and condensed products share temperature and velocity",
+  "phase-changes-at-equilibrium": "melting and boiling happen at equilibrium"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-CEA-THERMO",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "particle lag",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "*_k": "K",
+  "*_pa": "Pa",
+  "*_m_s": "m/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4 with graphite, water and alumina: c* within 5.1e-6, impulse within 4.2e-6",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_condensed_equilibrium.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP1311-P1-CONDENSED",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference to NASA CEA with the same data",
+    "form": "difference",
+    "value": 9e-06,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients carry no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

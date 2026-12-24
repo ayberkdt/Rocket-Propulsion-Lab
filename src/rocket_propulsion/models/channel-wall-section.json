@@ -1,0 +1,105 @@
+{
+ "id": "channel-wall-section",
+ "revision": 1,
+ "title": "two-dimensional conduction in the wall section of a cooled channel",
+ "level": "multidimensional",
+ "capability": "C-23",
+ "guide": "REGENERATIVE_COOLING.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.channel_wall.solve_channel_wall_section"
+ ],
+ "equations": [
+  {
+   "statement": "div(k grad T) = 0 on half a pitch, finite volumes",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "gas side: h_g (T_aw - T) plus radiation; channel side: h_c (T - T_b); outer face adiabatic"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant conductivity"
+ ],
+ "numerical_limits": [
+  "second order for smooth solutions; the channel corner lowers the local order"
+ ],
+ "assumptions": {
+  "steady-conduction": "steady conduction",
+  "constant-conductivity": "constant conductivity of wall and closeout",
+  "half-pitch-symmetry": "symmetry about channel and land centre"
+ },
+ "range": [
+  {
+   "quantity": "thermal_conductivity_w_m_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "W/(m*K)",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_k": "K",
+  "*_w_m2": "W/m^2"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "peak_temperature_k",
+   "kind": "independent_code",
+   "statement": "separate sparse assembly on the same cells within 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_channel_wall_2d.py"
+  },
+  {
+   "output": "peak_temperature_k",
+   "kind": "refinement",
+   "statement": "difference to a finer grid below 2e-3",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_channel_wall_2d.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "LIENHARD-AHTT-6.00",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "peak_temperature_k": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "difference to a finer grid in the tests",
+    "form": "difference",
+    "value": 0.002,
+    "relative": true
+   }
+  },
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "conductivity is an input"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "species",
+ "revision": 1,
+ "title": "NASA Glenn thermodynamic species catalog",
+ "level": "service",
+ "capability": "C-11",
+ "guide": "NASA9_CATALOGUE_REVIEW.md",
+ "reviews": [
+  "THERMODYNAMIC_RECORD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/species"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.species.species_catalog"
+ ],
+ "equations": [
+  {
+   "statement": "list of the species data with their temperature ranges",
+   "source": "NASA-TP-2002-211556",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas-standard-state": "ideal-gas standard state",
+  "no-polynomial-extrapolation": "no polynomial extrapolation"
+ },
+ "range": [],
+ "failure_modes": [],
+ "units": {
+  "molecular_mass_kg_mol": "kg/mol",
+  "*_temperature_k": "K"
+ },
+ "inputs": [],
+ "outputs": [
+  {
+   "name": "count",
+   "unit": "1",
+   "meaning": "Number of points"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "records compared with the pinned thermo.inp of NASA CEA",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_nasa_cea_data.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route lists stored data"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -245,7 +245,7 @@ class EnsembleRouteTests(unittest.TestCase):
         )
 
     def test_uncertainty_rejects_bad_requests(self) -> None:
-        with self.assertRaises(InputError):
+        with self.assertRaises(DomainError):
             dispatch_calculation("/api/v1/transient/uncertainty", {"sample_count": 10_000})
         with self.assertRaises(InputError):
             dispatch_calculation(

@@ -1,0 +1,156 @@
+{
+ "id": "acoustics-limit-cycle",
+ "revision": 1,
+ "title": "longitudinal limit cycle from second-order gas dynamics",
+ "level": "reduced_order",
+ "capability": "C-45",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/acoustics/limit-cycle"
+ ],
+ "implementation": [
+  "rocket_propulsion.acoustics.limit_cycle.longitudinal_limit_cycle"
+ ],
+ "equations": [
+  {
+   "statement": "amplitude equations of longitudinal modes with quadratic gas dynamics, beta = (gamma + 1) omega_1/(8 gamma)",
+   "source": "CULICK-1976",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed chamber; stated linear growth rate of every harmonic"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "longitudinal-modes-nearly-harmonic-frequencies-closed": "Longitudinal modes with nearly harmonic frequencies in a closed uniform chamber",
+  "quadratic-gas-dynamics-only-nonlinearity": "Quadratic gas dynamics is the only nonlinearity",
+  "growth-rates-change-little-over-one": "Growth rates change little over one period"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "fundamental_frequency_hz",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Hz",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "amplitude",
+   "lower": 0.0,
+   "upper": 0.3,
+   "unit": "1",
+   "basis": "second-order gas dynamics",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "amplitude above 0.3 of the mean pressure",
+   "behaviour": "warning, second order no longer holds"
+  },
+  {
+   "condition": "no growing mode",
+   "behaviour": "zero amplitude; triggering is not represented"
+  }
+ ],
+ "units": {
+  "amplitude": "p'/p_mean",
+  "growth_rate": "1/s",
+  "frequency": "Hz"
+ },
+ "inputs": [
+  {
+   "name": "fundamental_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Frequency of 1L"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Isentropic exponent γ"
+  },
+  {
+   "name": "growth_rates_s",
+   "unit": "s",
+   "meaning": "Growth rates of 1L, 2L, 3L …, comma separated"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "peak_to_peak",
+   "unit": "1",
+   "meaning": "Peak-to-peak p′ / pc"
+  },
+  {
+   "name": "frequency_shift_hz",
+   "unit": "Hz",
+   "meaning": "Frequency shift"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "amplitudes",
+   "kind": "exact_solution",
+   "statement": "closed form of two modes and the sawtooth of Burgers' equation",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_limit_cycle.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "CULICK-1976",
+   "role": "equations"
+  },
+  {
+   "key": "AWAD-CULICK-1986",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "fixed point of the amplitude equations",
+    "form": "difference",
+    "value": 1e-08,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "not compared with a measured limit cycle"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "acoustics-chamber-modes"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

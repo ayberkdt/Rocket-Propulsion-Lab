@@ -64,7 +64,7 @@ from itertools import pairwise
 from math import atan, cos, isfinite, log1p, pi, radians, sin, sqrt, tan
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard, real_tuple
 
 from ._checks import counting, laplace, nonnegative, positive
@@ -77,21 +77,7 @@ __all__ = [
     "conical_convergent",
 ]
 
-NOZZLE_ADMITTANCE_METADATA = ModelMetadata(
-    model="irrotational admittance of a choked converging nozzle", version="1.0",
-    assumptions=(
-        "Linear homentropic irrotational perturbations of a one-dimensional steady perfect-gas flow",
-        "Regular solution at the sonic throat; nothing travels upstream through it",
-        "Transverse mode shape carried on the local wall radius",
-        "No entropy or vorticity waves arrive from the chamber",
-    ),
-    units={"specific_admittance": "1", "frequency": "Hz", "length": "m", "growth_rate": "1/s"},
-    validity=(ValidityRange("contraction_ratio", 1.0, None, "1", inclusive_minimum=False),
-              ValidityRange("half_angle_deg", 0.0, 90.0, "deg", inclusive_minimum=False,
-                            inclusive_maximum=False)),
-    references=("NASA-CR-121129-BELL-ZINN-1973", "NASA-TECH-BRIEF-B73-10233",
-                "CROCCO-SIRIGNANO-1967"),
-)
+NOZZLE_ADMITTANCE_METADATA = model_metadata("acoustics-nozzle-admittance")
 
 _ROOT15 = sqrt(15.0)
 #: Nodes of three-stage Gauss-Legendre collocation (Hairer, Norsett and Wanner, Table II.7.4).

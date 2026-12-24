@@ -1,0 +1,353 @@
+{
+ "id": "kit-water-rig",
+ "revision": 1,
+ "title": "KIT instrumented water tube with sector heating and radial and angular conduction",
+ "level": "quasi_1d",
+ "capability": "C-27",
+ "guide": "KIT_WATER_RIG.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/kit-water-rig"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITNickelDimensions",
+  "rocket_propulsion.heat_transfer.kit_water_rig.solve_kit_water_rig",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes",
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureTaps",
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureAdapter",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes_from_power",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_water_geometry"
+ ],
+ "equations": [
+  {
+   "statement": "steady conduction in the nickel wall coupled to the water by local coefficients",
+   "source": "KIT-LAUBE-THESIS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "electrical heat of the sectors; water inlet state; losses through the insulation"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "water from IAPWS-95; nickel from the data sheet"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-single-phase-water": "Steady single-phase water",
+  "angular-film-diffusion-calibrated-over-kit": "Angular film diffusion calibrated over KIT half-heating conditions",
+  "optional-fixed-angular-mixing-ratio-supplied": "Optional fixed angular mixing ratio supplied by the caller",
+  "physical-pressure-spans-virtual-kit-pressure": "Physical pressure spans and virtual KIT pressure reduction"
+ },
+ "range": [
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 280.0,
+   "upper": 370.0,
+   "unit": "K",
+   "basis": "range of the water properties in the rig model",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_pa",
+   "lower": 95000.0,
+   "upper": 2000000.0,
+   "unit": "Pa",
+   "basis": "range of the water properties in the rig model",
+   "enforced": true
+  },
+  {
+   "quantity": "heater_flux_w_m2",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "W/m^2",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "temperature": "K",
+  "heat_flux": "W/m^2",
+  "pressure": "Pa",
+  "length": "m"
+ },
+ "inputs": [
+  {
+   "name": "ambient_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Heat loss coefficient to ambient"
+  },
+  {
+   "name": "ambient_temperature_k",
+   "unit": "K",
+   "meaning": "Ambient temperature"
+  },
+  {
+   "name": "angular_mixing_model",
+   "unit": "1",
+   "meaning": "Circumferential heat convection"
+  },
+  {
+   "name": "cells",
+   "unit": "1",
+   "meaning": "cells"
+  },
+  {
+   "name": "harmonics",
+   "unit": "1",
+   "meaning": "harmonics"
+  },
+  {
+   "name": "heater_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Effective sector flux"
+  },
+  {
+   "name": "heater_layout",
+   "unit": "1",
+   "meaning": "Heated sectors"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet pressure"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow rate"
+  },
+  {
+   "name": "nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "Nickel roughness"
+  },
+  {
+   "name": "pressure_friction_model",
+   "unit": "1",
+   "meaning": "Friction correlation"
+  },
+  {
+   "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "unheated ambient heat transfer coefficients"
+  },
+  {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Circumferential mixing coefficient β"
+  },
+  {
+   "name": "outlet_calorimetry_temperature_k",
+   "unit": "K",
+   "meaning": "Measured nickel exit temperature"
+  },
+  {
+   "name": "heater_input_gain",
+   "unit": "1",
+   "meaning": "Predetermined power multiplier"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "geometry/nickel_length_m",
+   "unit": "m",
+   "meaning": "nickel length"
+  },
+  {
+   "name": "geometry/inner_diameter_m",
+   "unit": "m",
+   "meaning": "Positive inner diameter D, m"
+  },
+  {
+   "name": "geometry/wall_thickness_m",
+   "unit": "m",
+   "meaning": "Mean pipe diameter D_l and wall thickness delta_w"
+  },
+  {
+   "name": "geometry/heating_start_m",
+   "unit": "m",
+   "meaning": "heating start"
+  },
+  {
+   "name": "geometry/effective_heated_length_m",
+   "unit": "m",
+   "meaning": "effective heated length"
+  },
+  {
+   "name": "geometry/mechanical_heater_seat_length_m",
+   "unit": "m",
+   "meaning": "mechanical heater seat length"
+  },
+  {
+   "name": "geometry/nominal_thermocouple_depth_from_inner_m",
+   "unit": "m",
+   "meaning": "nominal thermocouple depth from inner"
+  },
+  {
+   "name": "geometry/nominal_heater_gap_degrees",
+   "unit": "1",
+   "meaning": "nominal heater gap degrees"
+  },
+  {
+   "name": "geometry/heater_separator_thickness_m",
+   "unit": "m",
+   "meaning": "heater separator thickness"
+  },
+  {
+   "name": "upstream_unheated/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Stated drop of a filter or explicit loss"
+  },
+  {
+   "name": "upstream_unheated/friction_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Friction loss"
+  },
+  {
+   "name": "upstream_unheated/acceleration_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "acceleration pressure drop"
+  },
+  {
+   "name": "upstream_unheated/heat_input_w",
+   "unit": "W",
+   "meaning": "heat input"
+  },
+  {
+   "name": "upstream_unheated/energy_residual_w",
+   "unit": "W",
+   "meaning": "sum_i Q_i; zero for a closed enclosure up to round-off"
+  },
+  {
+   "name": "upstream_unheated/momentum_residual_pa",
+   "unit": "Pa",
+   "meaning": "momentum residual"
+  },
+  {
+   "name": "heated_section/annular_ambient_heat_loss_w",
+   "unit": "W",
+   "meaning": "annular ambient heat loss"
+  },
+  {
+   "name": "heater_input_w",
+   "unit": "W",
+   "meaning": "heater input"
+  },
+  {
+   "name": "heat_to_water_w",
+   "unit": "W",
+   "meaning": "Heat transferred to water"
+  },
+  {
+   "name": "ambient_heat_loss_w",
+   "unit": "W",
+   "meaning": "Heat loss to ambient"
+  },
+  {
+   "name": "heater_wall_energy_residual_w",
+   "unit": "W",
+   "meaning": "heater wall energy residual"
+  },
+  {
+   "name": "heated_span_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Heated section Δp"
+  },
+  {
+   "name": "nickel_span_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "All-nickel tube Δp"
+  },
+  {
+   "name": "pressure_reduction/bulk_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant bulk temperature"
+  },
+  {
+   "name": "pressure_reduction/nickel_straight_subtraction_pa",
+   "unit": "Pa",
+   "meaning": "nickel straight subtraction"
+  },
+  {
+   "name": "pressure_reduction/nickel_only_reduced_differential_pa",
+   "unit": "Pa",
+   "meaning": "Nickel Δp reduced by KIT method"
+  },
+  {
+   "name": "nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "nickel absolute roughness"
+  },
+  {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Circumferential mixing coefficient β"
+  },
+  {
+   "name": "nickel_span_heat_to_water_w",
+   "unit": "W",
+   "meaning": "nickel span heat to water"
+  },
+  {
+   "name": "heater_input_gain",
+   "unit": "1",
+   "meaning": "heater input gain"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "pressure_drop",
+   "kind": "experiment",
+   "statement": "26 of 59 pressure drops inside the published band with the viscosity correction, 2 without",
+   "outcome": "outside_declared_limit",
+   "artifact": "verification/kit_water_rig/summary.md"
+  },
+  {
+   "output": "wall_temperature",
+   "kind": "experiment",
+   "statement": "unheated wall colder than the water in 72 of 84 cases, contrary to the measurement",
+   "outcome": "outside_declared_limit",
+   "artifact": "verification/kit_water_angular_film/summary.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "KIT-LAUBE-THESIS",
+   "role": "equations"
+  },
+  {
+   "key": "KIT-WATER-ARCHIVE",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the answer comes from one grid; the section balance closes to 3.6e-16"
+   },
+   "measurement": {
+    "status": "not_stated_by_source",
+    "basis": "the published bands apply to the archive, not to the example"
+   }
+  }
+ },
+ "depends_on": [
+  "water-equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

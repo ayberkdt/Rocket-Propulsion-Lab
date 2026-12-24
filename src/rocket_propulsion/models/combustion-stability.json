@@ -1,0 +1,250 @@
+{
+ "id": "combustion-stability",
+ "revision": 1,
+ "title": "chamber acoustics and single-time-lag chugging (SP-194)",
+ "level": "analytical",
+ "capability": "C-38",
+ "guide": "COMBUSTION_INSTABILITY.md",
+ "reviews": [
+  "NYQUIST_AND_WALL_BOUNDARY_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/combustion-stability"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio",
+  "rocket_propulsion.thermochemistry.equilibrium.EquilibriumProblem",
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.warmed_reactant_enthalpy",
+  "rocket_propulsion.thermochemistry.combustion_efficiency.cea_characteristic_velocity_function",
+  "rocket_propulsion.compressible.isentropic.mach_from_isentropic",
+  "rocket_propulsion.thermochemistry.combustion_instability.acoustic_mode_frequency",
+  "rocket_propulsion.thermochemistry.combustion_instability.chamber_acoustic_modes",
+  "rocket_propulsion.thermochemistry.combustion_instability.chugging_stability",
+  "rocket_propulsion.thermochemistry.feed_coupled_instability.feed_coupled_stability",
+  "rocket_propulsion.thermochemistry.feed_coupled_instability.AdmittanceBounds"
+ ],
+ "equations": [
+  {
+   "statement": "omega = c sqrt(s^2 + (j pi r_c/L)^2)/r_c for a closed cylinder with J_nu'(s) = 0",
+   "source": "NASA-SP-194-1972",
+   "locator": "Eq. 3.5.1-19"
+  },
+  {
+   "statement": "characteristic equation of the chamber with one time lag and resistive injectors",
+   "source": "NASA-SP-194-1972",
+   "locator": "Eq. (5.4.2-1)"
+  }
+ ],
+ "boundary_conditions": [
+  "rigid walls for the modes; no mean flow"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "uniform combustion gas from equilibrium"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "rigid-closed-cylinder-frozen-sound-speed": "Rigid closed cylinder, frozen sound speed",
+  "rigid-resistive-injectors": "Rigid resistive injectors",
+  "constant-combustion-time-lag": "Constant combustion time lag"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "feed lines or a layered gas",
+   "behaviour": "not part of this model; the chamber modes have them"
+  }
+ ],
+ "units": {
+  "frequency": "Hz",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "chamber_length_m",
+   "unit": "m",
+   "meaning": "Chamber length"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Chamber radius"
+  },
+  {
+   "name": "combustion_time_lag_s",
+   "unit": "s",
+   "meaning": "Combustion time delay τ"
+  },
+  {
+   "name": "contraction_ratio",
+   "unit": "1",
+   "meaning": "Contraction ratio Ac/A*"
+  },
+  {
+   "name": "fuel_drop_fraction",
+   "unit": "1",
+   "meaning": "Fuel Δp / pc"
+  },
+  {
+   "name": "oxidizer_drop_fraction",
+   "unit": "1",
+   "meaning": "Oxidizer Δp / pc"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Mixture ratio O/F, empty = usual"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "chamber/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "chamber/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "chamber/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "chamber/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "chamber/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "chamber/cstar_mixture_ratio_derivative_m_s",
+   "unit": "m/s",
+   "meaning": "dc*/dr at the operating point"
+  },
+  {
+   "name": "chamber/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "chamber/residence_time_s",
+   "unit": "s",
+   "meaning": "Gas residence time θc"
+  },
+  {
+   "name": "chamber/mean_mach_number",
+   "unit": "1",
+   "meaning": "Mach number at the nozzle"
+  },
+  {
+   "name": "chugging/gain",
+   "unit": "1",
+   "meaning": "Injection gain K"
+  },
+  {
+   "name": "chugging/oxidizer_gain",
+   "unit": "1",
+   "meaning": "The oxidizer and fuel terms of K"
+  },
+  {
+   "name": "chugging/fuel_gain",
+   "unit": "1",
+   "meaning": "The oxidizer and fuel terms of K"
+  },
+  {
+   "name": "chugging/critical_time_lag_s",
+   "unit": "s",
+   "meaning": "Its time lag"
+  },
+  {
+   "name": "chugging/neutral_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Neutral frequency"
+  },
+  {
+   "name": "nyquist/right_half_plane_zeros",
+   "unit": "1",
+   "meaning": "Count from the clockwise encirclements of the origin (complex roots come in conjugate pairs, so an unstable mode counts 2)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "mode_frequencies",
+   "kind": "published_table",
+   "statement": "Table 3.5.1 of SP-194 within 1.5e-4",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_combustion_instability.py"
+  },
+  {
+   "output": "chugging",
+   "kind": "published_table",
+   "statement": "Example 5.5.1.1 of SP-194: 1.779 ms against 1.78 ms printed",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_combustion_instability.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "roots to the last digits",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "uniform gas and rigid walls; compared with firings only through the chamber modes"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

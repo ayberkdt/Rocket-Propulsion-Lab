@@ -9,9 +9,11 @@ from math import isfinite
 from typing import Any
 
 from rocket_propulsion.core.errors import InputError
+from rocket_propulsion.core.model_registry import model, model_ids, source_state
+from rocket_propulsion.core.records import RECORD_SCHEMA
 from rocket_propulsion.core.validation import DOCUMENT_ERRORS
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 
 
 def _validate_json_tree(value: Any, path: str = "workspace") -> None:
@@ -67,6 +69,9 @@ class StudyCase:
         Versions of the models used.
     warnings : tuple of str
         Warnings attached to the results.
+    record : Mapping or None
+        Record of the result (``docs/RESULT_RECORDS.md``); ``None`` in files that were
+        written before version 3 of the schema.
     """
 
     case_id: str
@@ -76,6 +81,24 @@ class StudyCase:
     results: Mapping[str, Any]
     model_versions: Mapping[str, str] = field(default_factory=dict)
     warnings: tuple[str, ...] = ()
+    record: Mapping[str, Any] | None = None
+
+    @property
+    def state(self) -> str:
+        """Whether the installed library would compute this case with the same model.
+
+        ``same`` for equal revision and source files, ``same_revision`` if files changed and the results were
+        decided to stay, ``other_revision`` if the results may differ, ``unknown_model`` if the library has no such
+        model, and ``no_record`` for a case without a record.
+        """
+        if self.record is None:
+            return "no_record"
+        stored = self.record["model"]
+        if stored["id"] not in model_ids():
+            return "unknown_model"
+        if stored["revision"] != model(stored["id"]).revision:
+            return "other_revision"
+        return "same" if stored["source_digest"] == source_state(stored["id"])["source_digest"] else "same_revision"
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,6 +209,7 @@ def duplicate_case(case: StudyCase, *, case_id: str, name: str | None = None) ->
         results=dict(case.results),
         model_versions=dict(case.model_versions),
         warnings=tuple(case.warnings),
+        record=dict(case.record) if case.record is not None else None,
     )
 
 
@@ -254,6 +278,23 @@ def _migrate_v1(document: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _migrate_v2(document: dict[str, Any]) -> dict[str, Any]:
+    """Convert a schema-2 document: its cases have no record of their result.
+
+    Parameters
+    ----------
+    document : dict
+
+    Returns
+    -------
+    dict
+    """
+    cases = document.get("cases")
+    if isinstance(cases, list):
+        cases = [{**case, "record": None} if isinstance(case, dict) else case for case in cases]
+    return {**document, "schema_version": 3, "cases": cases}
+
+
 def migrate_workspace_document(document: Mapping[str, Any]) -> dict[str, Any]:
     """Migrate a supported earlier document shape to the current schema.
 
@@ -278,6 +319,9 @@ def migrate_workspace_document(document: Mapping[str, Any]) -> dict[str, Any]:
     if version == 1:
         migrated = _migrate_v1(migrated)
         version = 2
+    if version == 2:
+        migrated = _migrate_v2(migrated)
+        version = 3
     if version != CURRENT_SCHEMA_VERSION:
         raise InputError(
             f"Unsupported workspace schema version: {version}.",
@@ -322,13 +366,37 @@ def workspace_from_json(text: str) -> Workspace:
         raise InputError("Workspace is not valid JSON.", code="invalid_workspace_json") from error
     if not isinstance(raw, dict):
         raise InputError("Workspace root must be a JSON object.")
-    _validate_json_tree(raw)
     try:
+        _validate_json_tree(raw)  # Python 3.14 reads deeper nesting than a recursive check can follow
         return _workspace_from_document(raw)
     except InputError:
         raise
     except DOCUMENT_ERRORS as error:
         raise InputError("Workspace content is malformed.", field="workspace") from error
+
+
+def _case_record(raw: Any) -> dict[str, Any] | None:
+    """Record of a case; refused if it does not name its model.
+
+    Parameters
+    ----------
+    raw : object
+
+    Returns
+    -------
+    dict or None
+
+    Raises
+    ------
+    InputError
+    """
+    if raw is None:
+        return None
+    described = raw.get("model") if isinstance(raw, dict) else None
+    if (not isinstance(described, dict) or raw.get("schema") != RECORD_SCHEMA or not isinstance(described.get("id"), str)
+            or not isinstance(described.get("revision"), int) or not isinstance(described.get("source_digest"), str)):
+        raise InputError("The record of a workspace case is incomplete.", field="record")
+    return dict(raw)
 
 
 def _workspace_from_document(raw: dict) -> Workspace:
@@ -365,6 +433,7 @@ def _workspace_from_document(raw: dict) -> Workspace:
                     results=dict(raw_case.get("results", {})),
                     model_versions=dict(raw_case.get("model_versions", {})),
                     warnings=tuple(str(item) for item in raw_case.get("warnings", [])),
+                    record=_case_record(raw_case.get("record")),
                 )
             )
         except (KeyError, TypeError, ValueError) as error:

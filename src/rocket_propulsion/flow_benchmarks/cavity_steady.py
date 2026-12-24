@@ -38,7 +38,7 @@ class _SteadyCavity:
         shape = (n, n)
         identity = sparse.eye(n, format="csr")
         difference = sparse.diags((-0.5 / h, 0.5 / h), (-1, 1), shape, format="csr")
-        second = sparse.diags((1, -2, 1), (-1, 0, 1), shape, format="csr") / h**2
+        second = sparse.diags((1.0, -2.0, 1.0), (-1, 0, 1), shape, format="csr") / h**2
         dx = sparse.kron(identity, difference, format="csr")
         dy = sparse.kron(difference, identity, format="csr")
         laplace = sparse.kron(identity, second, format="csr") + sparse.kron(

@@ -8,10 +8,10 @@ numbers. It says nothing about how well a model describes a real engine.
 |---|---|---|
 | 1 | implemented and independently verified | 36 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 16 |
-| 4 | partially implemented | 8 |
+| 3 | implemented with only internal consistency checks | 18 |
+| 4 | partially implemented | 7 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 9 |
+| 6 | missing | 8 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 
@@ -145,7 +145,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-66 | [HTTP contract and refusals](API.md) | 1 | Every field of every route attacked with wrong types and extreme numbers | not applicable | single-field attacks |
 | C-67 | [Browser workbench](USER_GUIDE.md) | 3 | HTTP, HTML and script checks; 65 of 66 forms solved in a browser with their default values, the other needs a file | not applicable | other inputs than the defaults are not tried in a browser |
 | C-68 | [Hand-over from one calculator to the next](DESIGN_CHAIN.md) | 4 | 17 declared steps between 11 calculators, no cycle | not applicable | exists only in the browser; no Python call can run or check the chain |
-| C-69 | [Workspaces and comparison of cases](USER_GUIDE.md) | 4 | Exact round trip, migration from version 1 | not applicable | model versions stored for four calculators only |
-| C-70 | [Machine-readable model metadata](API.md) | 4 | Every route carries assumptions and units | not applicable | 65 of 93 routes have no validity range; 71 carry the constant version 1.0 |
-| C-71 | Model registry, result provenance, knowledge graph | 6 | – | – | parts exist in the separate packages YKN and Uncertis |
+| C-69 | [Workspaces and comparison of cases](USER_GUIDE.md) | 3 | Exact round trip, migration from versions 1 and 2, every case keeps the record of its result | not applicable | results are stored as plain numbers; the browser does not solve a stored case again by itself |
+| C-70 | [Machine-readable model metadata](MODEL_REGISTRY.md) | 3 | Every route has a described model with revision, range and basis; enforced limits are tried in the tests; a changed source file needs a decision | not applicable | for most correlations the scatter is unknown and marked as unknown |
+| C-71 | [Model registry, result provenance, knowledge graph](RESULT_RECORDS.md) | 4 | Records of all routes follow a schema; keys are equal over hash seeds and Python versions | not applicable | questions across models, tests and sources cannot be asked by command yet |
 <!-- /evidence -->

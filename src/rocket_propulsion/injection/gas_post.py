@@ -58,24 +58,13 @@ from typing import Literal
 
 from rocket_propulsion.acoustics.combustion_response import InjectionStream
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 
 from ._checks import at_most, counting, nonnegative, positive
 
 __all__ = ["GAS_POST_METADATA", "GasPost", "PostMode", "gas_post_modes", "gas_post_stream"]
 
-GAS_POST_METADATA = ModelMetadata(
-    model="acoustics of gas posts with mean flow", version="1.0",
-    assumptions=(
-        "Linear plane waves in a straight frictionless tube with a uniform subsonic flow",
-        "Choked inlet slot, or a plenum at constant stagnation pressure",
-        "Entropy waves from the inlet drift to the exit without dispersion",
-        "The jets spread over the chamber section within a short distance and burn later",
-    ),
-    units={"length": "m", "area": "m^2", "frequency": "Hz", "admittance": "1"},
-    validity=(ValidityRange("post_mach_number", 0.0, 0.7, "1"),),
-    references=("NASA-SP-194-1972", "YU-2011-CVRC"),
-)
+GAS_POST_METADATA = model_metadata("injection-gas-post")
 
 PostInlet = Literal["choked", "plenum"]
 

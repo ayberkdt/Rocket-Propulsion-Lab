@@ -1,0 +1,371 @@
+{
+ "id": "regen-chamber",
+ "revision": 1,
+ "title": "RTE-class coupled regenerative cooling march",
+ "level": "quasi_1d",
+ "capability": "C-26",
+ "guide": "REGENERATIVE_COOLING.md",
+ "reviews": [
+  "REGEN_ADMISSION_REVIEW.md",
+  "REGEN_CONTOUR_CONTRACT_REVIEW.md",
+  "REGEN_SOLVER_ADMISSION_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/regen-chamber"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.heat_transfer.regen_chamber.CoolingChannels",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid_model",
+  "rocket_propulsion.thermodynamics.materials.get_wall_material",
+  "rocket_propulsion.heat_transfer.regen_chamber.hot_gas_from_propellant",
+  "rocket_propulsion.geometry.nozzle_contour.generate_nozzle_contour",
+  "rocket_propulsion.heat_transfer.regen_chamber.solve_regen_chamber",
+  "rocket_propulsion.heat_transfer.regen_chamber.Coolant"
+ ],
+ "equations": [
+  {
+   "statement": "q_g(T_wg) = (T_wg - T_b)/(t/k + W/(h_c (w + 2 eta h))) at each station",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  },
+  {
+   "statement": "coolant enthalpy rise q_g 2 pi r ds; pressure drop from friction, momentum and area change",
+   "source": "NASA-TM-1998-206313-WADEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "Bartz coefficient on the gas side; coolant inlet state and flow; adiabatic outer wall"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "real-fluid coolant; wall conductivity constant; lands as fins or a two-dimensional section"
+ ],
+ "numerical_limits": [
+  "first-order march along the channel"
+ ],
+ "assumptions": {
+  "quasi-1d-station-march": "Quasi-1D station march",
+  "bartz-gas-side-local-wall-temperature": "Bartz gas side with local wall temperature",
+  "gnielinski-coolant-side-nist-real-fluid": "Gnielinski coolant side with NIST real-fluid properties"
+ },
+ "range": [
+  {
+   "quantity": "channel_count",
+   "lower": 4.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "geometry and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "channel_helix_angle_deg",
+   "lower": 0.0,
+   "upper": 75.0,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "derivation of the channel pitch",
+   "enforced": true
+  },
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  },
+  {
+   "quantity": "closeout_thickness_m",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "two-phase coolant",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "coolant close to choking",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "heat_flux": "W/m^2",
+  "pressure": "Pa"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "axial_conduction",
+   "unit": "1",
+   "meaning": "Couple the stations through conduction along the wall: each station receives sum G_ij (T_j - T_i) from its neighbours, with G = k A' 2 pi r "
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "channel_count",
+   "unit": "1",
+   "meaning": "Number of channels"
+  },
+  {
+   "name": "channel_height_m",
+   "unit": "m",
+   "meaning": "Channel width w < W and depth h"
+  },
+  {
+   "name": "channel_helix_angle_deg",
+   "unit": "deg",
+   "meaning": "channel helix angle"
+  },
+  {
+   "name": "channel_width_m",
+   "unit": "m",
+   "meaning": "Channel width w < W and depth h"
+  },
+  {
+   "name": "closeout_thickness_m",
+   "unit": "m",
+   "meaning": "Closeout thickness c; 0 leaves the land top adiabatic"
+  },
+  {
+   "name": "coolant",
+   "unit": "1",
+   "meaning": "Coolant"
+  },
+  {
+   "name": "coolant_inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "coolant inlet pressure"
+  },
+  {
+   "name": "coolant_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk inlet temperature, K"
+  },
+  {
+   "name": "hot_wall_thickness_m",
+   "unit": "m",
+   "meaning": "Hot-wall thickness t under the channel"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "roughness_m",
+   "unit": "m",
+   "meaning": "Absolute wall roughness, m"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area in m^2"
+  },
+  {
+   "name": "wall_material",
+   "unit": "1",
+   "meaning": "Wall material"
+  },
+  {
+   "name": "wall_model",
+   "unit": "1",
+   "meaning": "Wall conduction model used"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "gas/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "gas/chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "gas/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "gas/specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant gas specific heat cp, J/(kg K)"
+  },
+  {
+   "name": "gas/viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Mixture viscosity, equation (5.3)"
+  },
+  {
+   "name": "gas/prandtl_number",
+   "unit": "1",
+   "meaning": "Constant Prandtl number Pr"
+  },
+  {
+   "name": "gas/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "gas/throat_radius_of_curvature_m",
+   "unit": "m",
+   "meaning": "Throat wall radius of curvature Rc, m"
+  },
+  {
+   "name": "gas/h2o_mole_fraction",
+   "unit": "1",
+   "meaning": "Absorber mole fractions (the rest is taken as non-absorbing)"
+  },
+  {
+   "name": "gas/co2_mole_fraction",
+   "unit": "1",
+   "meaning": "Absorber mole fractions (the rest is taken as non-absorbing)"
+  },
+  {
+   "name": "fuel_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "fuel flow"
+  },
+  {
+   "name": "coolant_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "coolant flow"
+  },
+  {
+   "name": "total_heat_load_w",
+   "unit": "W",
+   "meaning": "Heat load"
+  },
+  {
+   "name": "coolant_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant exit T"
+  },
+  {
+   "name": "coolant_outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Channel outlet state"
+  },
+  {
+   "name": "coolant_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Coolant Δp"
+  },
+  {
+   "name": "maximum_hot_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Highest hot wall"
+  },
+  {
+   "name": "wall_limit_temperature_k",
+   "unit": "K",
+   "meaning": "Material limit"
+  },
+  {
+   "name": "energy_balance_residual_w",
+   "unit": "W",
+   "meaning": "Energy balance residual"
+  },
+  {
+   "name": "wall_property_use/conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Thermal conductivity in W/(m K)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "heat_load_w",
+   "kind": "conservation",
+   "statement": "energy balance below 1e-9 of the load; every segment recomputed from the reported states",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_regen_chamber.py"
+  },
+  {
+   "output": "wall_section",
+   "kind": "independent_code",
+   "statement": "separate sparse assembly of the wall section within 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_channel_wall_2d.py"
+  },
+  {
+   "output": "heat_transfer_coefficient",
+   "kind": "experiment",
+   "statement": "the gas side alone: 1.07 to 1.61 times the measured value of five firings",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_hotfire_validation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-1998-206313-WADEL",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP-125",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the march uses one grid"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "heat_flux_w_m2": {
+   "model": {
+    "status": "quantified",
+    "basis": "gas side only: excess over the measurements of one hydrogen chamber at 2.09 MPa",
+    "form": "interval",
+    "lower": 0.07,
+    "upper": 0.61,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle-thermal",
+  "real-fluid",
+  "nozzle-contour",
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

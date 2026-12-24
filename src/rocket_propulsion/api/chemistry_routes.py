@@ -20,7 +20,6 @@ from typing import Any
 
 from rocket_propulsion.core.constants import USSA1976_SEA_LEVEL_PRESSURE
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.thermochemistry import (
     cea_library_info,
     get_propellant_pair,
@@ -210,30 +209,4 @@ def chemistry_nozzle_route(payload: dict[str, Any]) -> dict[str, Any]:
 CHEMISTRY_ROUTES = {
     "/api/v1/rocket-performance": rocket_performance_route,
     "/api/v1/nozzle-chemistry": chemistry_nozzle_route,
-}
-
-CHEMISTRY_ROUTE_METADATA = {
-    "/api/v1/rocket-performance": ModelMetadata(
-        model="infinite-area-combustor rocket performance",
-        version="1.0",
-        assumptions=(
-            "Assigned-enthalpy chamber equilibrium",
-            "One-dimensional isentropic expansion, shifting or frozen chemistry",
-            "Throat at maximum mass flux; ideal gas products",
-            "Gated against NASA CEA 3.3.4 at nine points and 0.5-25 MPa",
-        ),
-        units={"pressure": "Pa", "temperature": "K", "velocity": "m/s", "specific_impulse": "s"},
-        references=("NASA RP-1311", "NASA-CEA-PY"),
-    ),
-    "/api/v1/nozzle-chemistry": ModelMetadata(
-        model="chemistry-calibrated off-design nozzle",
-        version="1.0",
-        assumptions=(
-            "Perfect gas calibrated to the shifting-equilibrium design point",
-            "Mass flow and design exit pressure match equilibrium; other stations approximate",
-            "Summerfield separation screen; external waves not resolved",
-        ),
-        units={"pressure": "Pa", "temperature": "K", "thrust": "N", "specific_impulse": "s"},
-        references=("NASA RP-1311", "NACA Report 1135", "NASA SP-8120 p.17"),
-    ),
 }

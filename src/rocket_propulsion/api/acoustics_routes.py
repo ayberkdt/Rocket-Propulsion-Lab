@@ -34,7 +34,6 @@ from rocket_propulsion.acoustics import (
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
 from rocket_propulsion.api.combustion_dynamics_routes import _chamber_state
 from rocket_propulsion.core.errors import ConvergenceError, InputError, RocketPropulsionError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.injection import element_dynamics, gas_post, injected_state, spray
 from rocket_propulsion.thermochemistry import (
@@ -846,11 +845,4 @@ ACOUSTICS_ROUTES = {
     "/api/v1/acoustics/limit-cycle": limit_cycle_route,
     "/api/v1/acoustics/neutral-curve": neutral_curve_route,
     "/api/v1/acoustics/nozzle-admittance": nozzle_admittance_route,
-}
-
-ACOUSTICS_ROUTE_METADATA: dict[str, ModelMetadata] = {
-    "/api/v1/acoustics/chamber-modes": chamber_modes.CHAMBER_MODES_METADATA,
-    "/api/v1/acoustics/limit-cycle": limit_cycle.LIMIT_CYCLE_METADATA,
-    "/api/v1/acoustics/neutral-curve": chamber_modes.CHAMBER_MODES_METADATA,
-    "/api/v1/acoustics/nozzle-admittance": nozzle_admittance.NOZZLE_ADMITTANCE_METADATA,
 }

@@ -1,0 +1,101 @@
+{
+ "id": "burn-report",
+ "revision": 1,
+ "title": "standalone propulsion-burn HTML report",
+ "level": "service",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/burn/report"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.serialization.burn_result_from_dict",
+  "rocket_propulsion.propulsion.burns.report.build_burn_html_report"
+ ],
+ "equations": [
+  {
+   "statement": "writes a burn result as an HTML page",
+   "source": "NASA-GRC-SPECIFIC-IMPULSE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "source-artifact-passes-hash-physical-reproduction": "source artifact passes hash and physical reproduction checks"
+ },
+ "range": [
+  {
+   "quantity": "cant_efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {},
+ "inputs": [
+  {
+   "name": "burn_result",
+   "unit": "1",
+   "meaning": "burn result"
+  }
+ ],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "content and escaping of the page",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burns.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-GRC-SPECIFIC-IMPULSE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route formats a result"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input of its own"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [
+  "burn-simulate"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

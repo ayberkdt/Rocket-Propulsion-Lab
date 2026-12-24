@@ -1,0 +1,119 @@
+{
+ "id": "wall-absorbers",
+ "revision": 1,
+ "title": "Helmholtz and quarter-wave absorber impedance",
+ "level": "reduced_order",
+ "capability": "C-40",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.acoustics.absorbers.HelmholtzResonator",
+  "rocket_propulsion.acoustics.absorbers.QuarterWaveTube",
+  "rocket_propulsion.acoustics.absorbers.AbsorberRing"
+ ],
+ "equations": [
+  {
+   "statement": "plane waves in a narrow tube with viscous and thermal losses",
+   "source": "ZWIKKER-KOSTEN-1949",
+   "locator": null
+  },
+  {
+   "statement": "jet loss proportional to the velocity amplitude",
+   "source": "INGARD-ISING-1967",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "closed end of the cavity; stated wall pressure at the opening"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas in the cavity"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "circular-aperture-plane-waves-along-it": "Circular aperture or tube; plane waves along it (low reduced frequency solution)",
+  "cavity-helmholtz-resonator-compresses-isentropically-uniformly": "Cavity of a Helmholtz resonator compresses isentropically and uniformly",
+  "jet-loss-fundamental": "Jet loss K rho |u| u / 2 replaced by its fundamental, 4 K rho u/(3 pi)",
+  "no-steady-flow-through-aperture": "No steady flow through the aperture"
+ },
+ "range": [
+  {
+   "quantity": "cavity_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "grazing flow",
+   "behaviour": "no change of the impedance is modelled"
+  }
+ ],
+ "units": {
+  "impedance": "Pa*s/m",
+  "frequency": "Hz",
+  "velocity": "m/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "impedance",
+   "kind": "exact_solution",
+   "statement": "limits of wide and narrow tubes",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_absorbers.py"
+  },
+  {
+   "output": "chamber_modes",
+   "kind": "independent_code",
+   "statement": "finite volumes of the slotted chamber within 2e-4",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_absorbers.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "ZWIKKER-KOSTEN-1949",
+   "role": "equations"
+  },
+  {
+   "key": "INGARD-ISING-1967",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "not compared with measured line widths"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

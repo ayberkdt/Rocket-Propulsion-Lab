@@ -38,6 +38,19 @@ that carries a minus sign on 3.14. Python 3.13 and 3.14 are supported. The pipel
 macOS every night and compares the answers of all routes. [NUMERICAL_POLICY.md](NUMERICAL_POLICY.md)
 defines four classes of equality, and `core.equality` contains them as code.
 
+**Results that identify themselves.** Every answer now carries a [record](RESULT_RECORDS.md): model and revision, digests of the source
+files and data sets, inputs with all defaults that were used, warnings, and for each output what is known about five sources of
+error. A misspelt input name gives a warning; until now the model silently used its default. Workspace files (schema version 3) keep the
+record of every case, and the workbench can save every solved form in place of four. Files of versions 1 and 2 still open.
+
+**One description for each model.** The 93 routes and the models without a route are described in <!-- evidence:model-count -->106<!-- /evidence --> JSON files: equations with
+sources, boundary conditions, ranges with their basis, failure modes and evidence. `meta.version` is now the revision of the model
+in place of a constant `1.0`, and `meta.references` holds the keys of [REFERENCES.md](REFERENCES.md). Values outside an enforced range are refused with the
+code `outside_declared_range` before the calculation starts. See [MODEL_REGISTRY.md](MODEL_REGISTRY.md).
+
+**Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
+file with thousands of nested levels did as well.
+
 **Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
 guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every
 capability stands in [CAPABILITIES.md](CAPABILITIES.md) in place of three tables that disagreed in places. The

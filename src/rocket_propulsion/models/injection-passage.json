@@ -1,0 +1,244 @@
+{
+ "id": "injection-passage",
+ "revision": 1,
+ "title": "acoustics of injector passages",
+ "level": "quasi_1d",
+ "capability": "C-36",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/passage"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.element_dynamics.InjectorPassage",
+  "rocket_propulsion.injection.element_dynamics.matched_pressure_drop",
+  "rocket_propulsion.injection.nitrous_oxide.nitrous_oxide",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid",
+  "rocket_propulsion.injection.element_dynamics.passage_modes"
+ ],
+ "equations": [
+  {
+   "statement": "plane waves in a uniform tube with an orifice at the inlet: resonances of quarter and half waves",
+   "source": "NASA-SP-194-1972",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated pressure drop at the orifice; open end with an end correction at the chamber"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant sound speed and density; no friction"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "linear-plane-waves-low-mach-number": "Linear plane waves at low Mach number in a straight frictionless passage with rigid walls",
+  "constant-manifold-pressure-behind-metering-orifice": "Constant manifold pressure behind the metering orifice",
+  "every-element-responds-chamber-pressure-own": "Every element responds to the chamber pressure at its own exit"
+ },
+ "range": [
+  {
+   "quantity": "passage_diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "passage_length_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "end_correction_m",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_drop_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "length": "m",
+  "area": "m^2",
+  "pressure": "Pa",
+  "frequency": "Hz",
+  "admittance": "1"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "element_count",
+   "unit": "1",
+   "meaning": "Elements"
+  },
+  {
+   "name": "end_correction_m",
+   "unit": "m",
+   "meaning": "End correction"
+  },
+  {
+   "name": "exit_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Restriction at the exit"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Fluid"
+  },
+  {
+   "name": "fluid_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature"
+  },
+  {
+   "name": "inlet_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Metering drop at the inlet"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Flow of these elements"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Maximum frequency available to close the contour"
+  },
+  {
+   "name": "passage_diameter_m",
+   "unit": "m",
+   "meaning": "Passage diameter"
+  },
+  {
+   "name": "passage_length_m",
+   "unit": "m",
+   "meaning": "Passage length"
+  },
+  {
+   "name": "sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "total_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Total propellant flow"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "fluid/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "fluid/sound_speed_m_s",
+   "unit": "m/s",
+   "meaning": "Sound speed"
+  },
+  {
+   "name": "velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "inlet_impedance_ratio",
+   "unit": "1",
+   "meaning": "Impedance ratio r"
+  },
+  {
+   "name": "matched_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Drop without reflection"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "mode_frequencies",
+   "kind": "experiment",
+   "statement": "LOX posts of the BKD: 3 to 5 % high with end corrections",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_element_dynamics.py"
+  },
+  {
+   "output": "admittance",
+   "kind": "independent_code",
+   "statement": "marched linearised Euler equations to 1e-7",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_element_dynamics.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP-194-1972",
+   "role": "equations"
+  },
+  {
+   "key": "ARMBRUSTER-2021-BKD",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "roots of a closed form",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "mode_frequencies": {
+   "model": {
+    "status": "quantified",
+    "basis": "difference to one injector",
+    "form": "interval",
+    "lower": 0.03,
+    "upper": 0.05,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

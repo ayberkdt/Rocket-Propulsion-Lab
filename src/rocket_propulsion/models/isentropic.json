@@ -1,0 +1,204 @@
+{
+ "id": "isentropic",
+ "revision": 1,
+ "title": "perfect-gas isentropic relations",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "AREA_ANGLE_INVERSE_REVIEW.md",
+  "ISENTROPIC_FORWARD_RANGE_REVIEW.md",
+  "ISENTROPIC_RATIO_INVERSE_REVIEW.md",
+  "PRANDTL_MEYER_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/isentropic"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.isentropic.mach_from_isentropic",
+  "rocket_propulsion.compressible.isentropic.calculate_isentropic"
+ ],
+ "equations": [
+  {
+   "statement": "T/T0 = 1/X, p/p0 = X^(-gamma/(gamma-1)), rho/rho0 = X^(-1/(gamma-1)) with X = 1 + (gamma-1) M^2/2",
+   "source": "NACA-TR-1135",
+   "locator": null
+  },
+  {
+   "statement": "A/A* = (1/M) (2 X/(gamma+1))^((gamma+1)/(2(gamma-1)))",
+   "source": "NACA-TR-1135",
+   "locator": null
+  },
+  {
+   "statement": "nu = sqrt((gamma+1)/(gamma-1)) atan(sqrt((gamma-1)/(gamma+1) (M^2-1))) - atan(sqrt(M^2-1))",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "constant-specific-heat-ratio": "constant specific-heat ratio",
+  "one-dimensional-steady-flow": "one-dimensional steady flow",
+  "adiabatic-reversible-flow": "adiabatic reversible flow"
+ },
+ "range": [
+  {
+   "quantity": "mach",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a ratio that no double-precision number can hold",
+   "behaviour": "refused with the name of the ratio"
+  },
+  {
+   "condition": "inverse from an area ratio without a branch",
+   "behaviour": "refused; the caller states subsonic or supersonic"
+  }
+ ],
+ "units": {
+  "mach": "1",
+  "*_ratio": "1",
+  "*_deg": "deg"
+ },
+ "inputs": [
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio, γ"
+  },
+  {
+   "name": "input_kind",
+   "unit": "1",
+   "meaning": "Input type"
+  },
+  {
+   "name": "value",
+   "unit": "1",
+   "meaning": "Value"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "mach_angle_deg",
+   "unit": "deg",
+   "meaning": "Vacuum thrust (N)— Vacuum Isp (s)— Exit Mach— Mass flow rate (kg/s)— Next calculation layers CEA external verification matrix Variable-property off-design nozzle Accessibility and small-screen check Windows stable package Flow Isentropic flow Enter one property; get every Mach, stagnation and critical-state ratio. Input type Mach number, M Mach angle, μ (°) Prandtl–Meyer angle, ν (°) p / p₀ ρ / ρ₀ T / T₀ p / p* ρ / ρ* T / T* A / A* — subsonic branch A / A* — supersonic branch Value Specific heat ratio, γ Calculate state Angles in degrees. A/A* needs its branch: subsonic or supersonic. Solved Mach number — Angles Mach angle, μ"
+  },
+  {
+   "name": "prandtl_meyer_deg",
+   "unit": "deg",
+   "meaning": "Prandtl–Meyer, ν"
+  },
+  {
+   "name": "pressure_total_ratio",
+   "unit": "1",
+   "meaning": "p / p₀"
+  },
+  {
+   "name": "density_total_ratio",
+   "unit": "1",
+   "meaning": "ρ / ρ₀"
+  },
+  {
+   "name": "temperature_total_ratio",
+   "unit": "1",
+   "meaning": "T / T₀"
+  },
+  {
+   "name": "pressure_critical_ratio",
+   "unit": "1",
+   "meaning": "p / p*"
+  },
+  {
+   "name": "density_critical_ratio",
+   "unit": "1",
+   "meaning": "ρ / ρ*"
+  },
+  {
+   "name": "temperature_critical_ratio",
+   "unit": "1",
+   "meaning": "T / T*"
+  },
+  {
+   "name": "area_critical_ratio",
+   "unit": "1",
+   "meaning": "A / A*"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "Tables I and II of NACA Report 1135 at the printed precision, 66 rows",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  },
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "separate quadrature and integration of the governing equations",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_compressible.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GRC-ISENTROPIC",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form; rounding, inverse functions to the last digits",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

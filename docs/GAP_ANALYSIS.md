@@ -14,8 +14,7 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-56 | Hot-fire scale calibration | partially implemented | an interval meant to hold 95 % of new engines holds 73 to 93 % with 2 to 20 engines |
 | C-57 | Constant model-discrepancy factor | partially implemented | constant inside a domain; the same small-sample problem as the calibration |
 | C-68 | Hand-over from one calculator to the next | partially implemented | exists only in the browser; no Python call can run or check the chain |
-| C-69 | Workspaces and comparison of cases | partially implemented | model versions stored for four calculators only |
-| C-70 | Machine-readable model metadata | partially implemented | 65 of 93 routes have no validity range; 71 carry the constant version 1.0 |
+| C-71 | Model registry, result provenance, knowledge graph | partially implemented | questions across models, tests and sources cannot be asked by command yet |
 | C-21 | Mixtures of real fluids | missing | only pure fluids; a blend such as natural gas is treated as methane |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | missing | no source that can be read freely was found |
 | C-44 | Response of a coaxial flame | missing | the weakest link of the stability chain |
@@ -24,7 +23,6 @@ every capability, with its evidence, is in [CAPABILITIES.md](CAPABILITIES.md).
 | C-58 | Discrepancy that varies over the domain | missing | available in the separate package Uncertis |
 | C-59 | Sensitivity for dependent inputs | missing | available in the separate package Uncertis |
 | C-60 | One uncertainty statement per result | missing | no result separates numerical, input, measurement and model error |
-| C-71 | Model registry, result provenance, knowledge graph | missing | parts exist in the separate packages YKN and Uncertis |
 <!-- /evidence -->
 
 ## Limits of what is implemented

@@ -1,0 +1,290 @@
+{
+ "id": "injection-impinging",
+ "revision": 1,
+ "title": "impinging jets: inviscid sheet, linear breakup, momentum balance",
+ "level": "analytical",
+ "capability": "C-35",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/impinging"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.impinging.like_doublet",
+  "rocket_propulsion.injection.spray.LogNormalSpray",
+  "rocket_propulsion.injection.impinging.Jet",
+  "rocket_propulsion.injection.impinging.unlike_doublet",
+  "rocket_propulsion.injection.impinging.sheet_thickness"
+ ],
+ "equations": [
+  {
+   "statement": "sheet thickness over the azimuth from mass and momentum of two jets",
+   "source": "HASSON-PECK-1964",
+   "locator": null
+  },
+  {
+   "statement": "breakup length and ligament size from the growth of waves on the sheet",
+   "source": "RYAN-1995",
+   "locator": null
+  },
+  {
+   "statement": "best mixing at equal momentum fluxes times diameter",
+   "source": "RUPE-1953",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "two round jets that meet on their axes"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "inviscid liquid with surface tension"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "laminar-jets-uniform-velocity-meeting-one": "Laminar jets of uniform velocity meeting on one point",
+  "inviscid-sheet-moving-jet-velocity-radial": "Inviscid sheet moving at the jet velocity; radial flow",
+  "breakup-after-growth-most-amplified-long": "Breakup after growth of the most amplified long wave by exp(12)",
+  "aligned-jets-no-offset-between-their": "Aligned jets: no offset between their axes"
+ },
+ "range": [
+  {
+   "quantity": "half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "weber_number",
+   "lower": 350.0,
+   "upper": 6600.0,
+   "unit": "1",
+   "basis": "RYAN-1995",
+   "enforced": false
+  },
+  {
+   "quantity": "jet_velocity_m_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "jet_diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "spray_deviation",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "Weber number outside 350 to 6600",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "length": "m",
+  "velocity": "m/s",
+  "angle": "deg",
+  "surface_tension": "N/m"
+ },
+ "inputs": [
+  {
+   "name": "gas_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Chamber gas density"
+  },
+  {
+   "name": "half_angle_deg",
+   "unit": "deg",
+   "meaning": "Half impingement angle"
+  },
+  {
+   "name": "jet_diameter_m",
+   "unit": "m",
+   "meaning": "Jet diameter"
+  },
+  {
+   "name": "jet_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Jet velocity"
+  },
+  {
+   "name": "liquid_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Liquid density"
+  },
+  {
+   "name": "liquid_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Liquid viscosity"
+  },
+  {
+   "name": "second_jet_angle_deg",
+   "unit": "deg",
+   "meaning": "Second jet angle"
+  },
+  {
+   "name": "second_jet_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Second jet density"
+  },
+  {
+   "name": "second_jet_diameter_m",
+   "unit": "m",
+   "meaning": "Second jet diameter"
+  },
+  {
+   "name": "second_jet_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Second jet flow"
+  },
+  {
+   "name": "spray_deviation",
+   "unit": "1",
+   "meaning": "Drop-size deviation σg"
+  },
+  {
+   "name": "surface_tension_n_m",
+   "unit": "N/m",
+   "meaning": "Surface tension"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "sheet/weber_number",
+   "unit": "1",
+   "meaning": "Weber number"
+  },
+  {
+   "name": "sheet/reynolds_number",
+   "unit": "1",
+   "meaning": "With jet diameter and velocity and the liquid properties"
+  },
+  {
+   "name": "sheet/breakup_length_m",
+   "unit": "m",
+   "meaning": "Breakup length"
+  },
+  {
+   "name": "sheet/sheet_thickness_at_breakup_m",
+   "unit": "m",
+   "meaning": "Sheet thickness at breakup"
+  },
+  {
+   "name": "sheet/wavelength_m",
+   "unit": "m",
+   "meaning": "Of the most amplified wave, 4 pi sigma/(rho_g U^2)"
+  },
+  {
+   "name": "sheet/ligament_diameter_m",
+   "unit": "m",
+   "meaning": "ligament diameter"
+  },
+  {
+   "name": "sheet/drop_diameter_m",
+   "unit": "m",
+   "meaning": "Drop diameter"
+  },
+  {
+   "name": "sauter_mean_diameter_m",
+   "unit": "m",
+   "meaning": "Sauter mean diameter"
+  },
+  {
+   "name": "unlike/momentum_ratio",
+   "unit": "1",
+   "meaning": "Momentum ratio"
+  },
+  {
+   "name": "unlike/resultant_angle_deg",
+   "unit": "deg",
+   "meaning": "Resultant direction"
+  },
+  {
+   "name": "unlike/resultant_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Momentum over total mass flow"
+  },
+  {
+   "name": "unlike/rupe_number",
+   "unit": "1",
+   "meaning": "Rupe number"
+  },
+  {
+   "name": "unlike/balanced_diameter_1_m",
+   "unit": "1/m",
+   "meaning": "First jet diameter for Rupe = 1"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "sheet",
+   "kind": "conservation",
+   "statement": "mass and momentum of the sheet",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_impinging_jets.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "HASSON-PECK-1964",
+   "role": "equations"
+  },
+  {
+   "key": "RYAN-1995",
+   "role": "equations"
+  },
+  {
+   "key": "RUPE-1953",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "quadrature over the azimuth",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "drop_diameter": {
+   "model": {
+    "status": "unknown",
+    "basis": "the correlation was fitted to water sheets"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

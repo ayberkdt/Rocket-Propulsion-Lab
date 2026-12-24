@@ -1,0 +1,259 @@
+{
+ "id": "transient-electric",
+ "revision": 1,
+ "title": "power-limited electric propulsion with a discrete throttle path",
+ "level": "lumped",
+ "capability": "C-52",
+ "guide": "ELECTRIC_PROPULSION.md",
+ "reviews": [
+  "ELECTRIC_MODE_POLICY_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/transient/electric"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.electric.ElectricThrottleTable",
+  "rocket_propulsion.propulsion.burns.electric.PowerLimitedPropulsionModel",
+  "rocket_propulsion.propulsion.burns.electric.DiscreteThrottlePath",
+  "rocket_propulsion.propulsion.burns.electric.ElectricThrottleLevel"
+ ],
+ "equations": [
+  {
+   "statement": "thrust and flow of the highest level of a throttle table that the available power allows",
+   "source": "NASA-20090004685",
+   "locator": null
+  },
+  {
+   "statement": "F = 2 eta P/(g0 Isp) for the law with fixed efficiency",
+   "source": "NASA-GRC-SPECIFIC-IMPULSE",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "available power from the caller"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "table of the manufacturer or user"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "caller-supplied-throttle-table-not-validated": "caller-supplied throttle table; not validated against hardware",
+  "highest-level-whose-input-power-fits": "highest level whose input power fits, with up-switch hysteresis",
+  "duty-cycle-averages-off-firing": "duty cycle averages on/off firing"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "power below the lowest level",
+   "behaviour": "thruster off"
+  }
+ ],
+ "units": {
+  "*_w": "W",
+  "*_n": "N",
+  "*_kg_s": "kg/s",
+  "*_s": "s",
+  "total_efficiency": "1"
+ },
+ "inputs": [
+  {
+   "name": "available_power_w",
+   "unit": "W",
+   "meaning": "Available power"
+  },
+  {
+   "name": "duty_cycle",
+   "unit": "1",
+   "meaning": "Factor in (0, 1] that scales thrust, flow and consumed power"
+  },
+  {
+   "name": "objective",
+   "unit": "1",
+   "meaning": "Purpose"
+  },
+  {
+   "name": "power_margin_w",
+   "unit": "W",
+   "meaning": "Non-negative power subtracted from the available power before level selection (for example a housekeeping reserve), in W"
+  },
+  {
+   "name": "propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Propellant mass"
+  },
+  {
+   "name": "propellant_reserve_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant reserve that stops thrust, in kg"
+  },
+  {
+   "name": "source_id",
+   "unit": "1",
+   "meaning": "Non-blank identifier of the data source"
+  },
+  {
+   "name": "source_sha256",
+   "unit": "1",
+   "meaning": "SHA-256 hex digest of the source data"
+  },
+  {
+   "name": "sweep_maximum_power_w",
+   "unit": "W",
+   "meaning": "sweep maximum power"
+  },
+  {
+   "name": "sweep_minimum_power_w",
+   "unit": "W",
+   "meaning": "sweep minimum power"
+  },
+  {
+   "name": "sweep_points",
+   "unit": "1",
+   "meaning": "sweep points"
+  },
+  {
+   "name": "up_switch_hysteresis_w",
+   "unit": "W",
+   "meaning": "Upward transition hysteresis"
+  },
+  {
+   "name": "vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Vehicle mass"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/up_switch_hysteresis_w",
+   "unit": "W",
+   "meaning": "Non-negative power added to every up-switch threshold, in W"
+  },
+  {
+   "name": "inputs/propellant_reserve_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant reserve that stops thrust, in kg"
+  },
+  {
+   "name": "inputs/power_margin_w",
+   "unit": "W",
+   "meaning": "Non-negative power subtracted from the available power before level selection (for example a housekeeping reserve), in W"
+  },
+  {
+   "name": "inputs/duty_cycle",
+   "unit": "1",
+   "meaning": "Factor in (0, 1] that scales thrust, flow and consumed power"
+  },
+  {
+   "name": "inputs/available_power_w",
+   "unit": "W",
+   "meaning": "Available bus power supplied by the caller, in W"
+  },
+  {
+   "name": "inputs/vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Current vehicle mass, kg"
+  },
+  {
+   "name": "inputs/propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage propellant mass, kg"
+  },
+  {
+   "name": "inputs/sweep_minimum_power_w",
+   "unit": "W",
+   "meaning": "sweep minimum power"
+  },
+  {
+   "name": "inputs/sweep_maximum_power_w",
+   "unit": "W",
+   "meaning": "sweep maximum power"
+  },
+  {
+   "name": "summary/level_index",
+   "unit": "1",
+   "meaning": "Index of the level within its throttle law"
+  },
+  {
+   "name": "summary/thrust_n",
+   "unit": "N",
+   "meaning": "Thrust"
+  },
+  {
+   "name": "summary/specific_impulse_s",
+   "unit": "s",
+   "meaning": "Constant stage specific impulse, s"
+  },
+  {
+   "name": "summary/effective_power_w",
+   "unit": "W",
+   "meaning": "effective power"
+  },
+  {
+   "name": "summary/consumed_power_w",
+   "unit": "W",
+   "meaning": "Power consumed"
+  },
+  {
+   "name": "summary/power_deficit_w",
+   "unit": "W",
+   "meaning": "Power deficit"
+  },
+  {
+   "name": "summary/propellant_mass_rate_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow rate"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "switching points and limits",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_electric.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-20090004685",
+   "role": "equations"
+  },
+  {
+   "key": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-GRC-SPECIFIC-IMPULSE",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "table lookup and closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the table carries no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

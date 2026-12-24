@@ -1,0 +1,464 @@
+{
+ "id": "nozzle-thermal",
+ "revision": 1,
+ "title": "prescribed signed Bartz profile and optional experimental bulk coolant balance",
+ "level": "quasi_1d",
+ "capability": "C-25",
+ "guide": "BARTZ_REVIEW.md",
+ "reviews": [
+  "REGENERATIVE_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/nozzle-thermal"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.heat_transfer.calculate_bartz_heat_transfer",
+  "rocket_propulsion.geometry.nozzle_contour.generate_nozzle_contour",
+  "rocket_propulsion.geometry.rao.generate_rao_contour",
+  "rocket_propulsion.geometry.moc.generate_moc_nozzle",
+  "rocket_propulsion.thermodynamics.regenerative.calculate_regenerative_cooling"
+ ],
+ "equations": [
+  {
+   "statement": "h_g = 0.026/D_t^0.2 (mu^0.2 cp/Pr^0.6) (p_c/c*)^0.8 (D_t/R)^0.1 (A_t/A)^0.9 sigma",
+   "source": "NASA-SP125-BARTZ-PAGES",
+   "locator": null
+  },
+  {
+   "statement": "q = h_g (T_aw - T_wg); heat load by integration over the wall",
+   "source": "NASA-SP125-BARTZ-PAGES",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated wall temperature; isentropic gas state at each station"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant gas properties; optional coolant balance with bulk properties"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-turbulent-hot-gas-boundary-layer": "steady turbulent hot-gas boundary layer",
+  "user-supplied-frozen-gas-properties": "user-supplied frozen gas properties",
+  "single-phase-constant-property-coolant-when": "single-phase constant-property coolant when cooling is enabled",
+  "nested-coolant-model-2-0-exact": "nested coolant model 2.0: exact temperature-limit/Reynolds decisions; default laminar Darcy f*Re=64 assumes a circular equivalent",
+  "coolant-cross-section-transition-friction-domain": "coolant cross-section/transition/friction domain and boiling applicability are unqualified",
+  "prescribed-uniform-wall-temperature-wall-coolant": "prescribed uniform wall temperature; wall/coolant coupling, radiation and physical applicability are unqualified",
+  "piecewise-linear-heat-flux-radius-reconstruction": "piecewise linear heat-flux/radius reconstruction; no continuous-profile error bound",
+  "zero-gas-side-residual-integral-ledger": "zero gas-side residual is an integral ledger identity, not measured energy closure"
+ },
+ "range": [
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "wall_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "missing coolant or wall data",
+   "behaviour": "refused, never assumed"
+  },
+  {
+   "condition": "laminar or relaminarised boundary layer",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "*_w_m2": "W/m2",
+  "*_w": "W",
+  "*_k": "K",
+  "*_pa": "Pa",
+  "*_m": "m"
+ },
+ "inputs": [
+  {
+   "name": "bell_length_fraction",
+   "unit": "1",
+   "meaning": "Preliminary diverging length as a fraction of a 15 degree cone with the same area ratio, in [0.5, 1.2]"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Chamber temperature"
+  },
+  {
+   "name": "channel_count",
+   "unit": "1",
+   "meaning": "Number of channels"
+  },
+  {
+   "name": "channel_flow_area_m2",
+   "unit": "m^2",
+   "meaning": "Single-channel area"
+  },
+  {
+   "name": "channel_length_m",
+   "unit": "m",
+   "meaning": "Channel length"
+  },
+  {
+   "name": "characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "c*"
+  },
+  {
+   "name": "contour",
+   "unit": "1",
+   "meaning": "Contour"
+  },
+  {
+   "name": "coolant",
+   "unit": "1",
+   "meaning": "Coolant"
+  },
+  {
+   "name": "coolant_inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant inlet T"
+  },
+  {
+   "name": "coolant_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Coolant flow rate"
+  },
+  {
+   "name": "coolant_side_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "Coolant-side h"
+  },
+  {
+   "name": "dynamic_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "μ"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "hydraulic_diameter_m",
+   "unit": "m",
+   "meaning": "Hydraulic diameter"
+  },
+  {
+   "name": "include_cooling",
+   "unit": "1",
+   "meaning": "include cooling"
+  },
+  {
+   "name": "laminar_darcy_poiseuille_number",
+   "unit": "1",
+   "meaning": "Laminar Darcy f × Re"
+  },
+  {
+   "name": "maximum_coolant_temperature_k",
+   "unit": "K",
+   "meaning": "Coolant limit T"
+  },
+  {
+   "name": "prandtl_number",
+   "unit": "1",
+   "meaning": "Pr"
+  },
+  {
+   "name": "roughness_m",
+   "unit": "m",
+   "meaning": "Roughness"
+  },
+  {
+   "name": "specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "cp"
+  },
+  {
+   "name": "station_count",
+   "unit": "1",
+   "meaning": "Total number of stations, between 41 and 401"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area"
+  },
+  {
+   "name": "throat_radius_of_curvature_m",
+   "unit": "m",
+   "meaning": "Throat radius of curvature"
+  },
+  {
+   "name": "wall_material",
+   "unit": "1",
+   "meaning": "Wall material"
+  },
+  {
+   "name": "wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  },
+  {
+   "name": "wall_thickness_m",
+   "unit": "m",
+   "meaning": "Wall thickness"
+  },
+  {
+   "name": "coolant_specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Coolant cp"
+  },
+  {
+   "name": "coolant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "coolant_dynamic_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Coolant μ"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "peak_heat_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Peak heat flux"
+  },
+  {
+   "name": "peak_location_m",
+   "unit": "m",
+   "meaning": "Peak position"
+  },
+  {
+   "name": "total_heat_load_w",
+   "unit": "W",
+   "meaning": "Heat load"
+  },
+  {
+   "name": "energy_balance_residual_w",
+   "unit": "W",
+   "meaning": "Energy balance residual"
+  },
+  {
+   "name": "inputs/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber stagnation pressure Pc, Pa"
+  },
+  {
+   "name": "inputs/chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Chamber stagnation temperature Tc, K"
+  },
+  {
+   "name": "inputs/wall_temperature_k",
+   "unit": "K",
+   "meaning": "Wall temperature"
+  },
+  {
+   "name": "inputs/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "inputs/dynamic_viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Constant gas dynamic viscosity mu, Pa s"
+  },
+  {
+   "name": "inputs/specific_heat_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant gas specific heat cp, J/(kg K)"
+  },
+  {
+   "name": "inputs/prandtl_number",
+   "unit": "1",
+   "meaning": "Constant Prandtl number Pr"
+  },
+  {
+   "name": "inputs/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "inputs/throat_radius_of_curvature_m",
+   "unit": "m",
+   "meaning": "Throat wall radius of curvature Rc, m"
+  },
+  {
+   "name": "cooling/inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, K"
+  },
+  {
+   "name": "cooling/outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Bulk temperatures of the balance, K, used for the warnings"
+  },
+  {
+   "name": "cooling/temperature_rise_k",
+   "unit": "K",
+   "meaning": "H / (m cp), K"
+  },
+  {
+   "name": "cooling/absorbed_heat_w",
+   "unit": "W",
+   "meaning": "Prescribed net heat absorbed by the coolant, W; must be positive"
+  },
+  {
+   "name": "cooling/coolant_capacity_w_k",
+   "unit": "K",
+   "meaning": "m cp, W/K"
+  },
+  {
+   "name": "cooling/channel_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "m / (rho N A), m/s"
+  },
+  {
+   "name": "cooling/reynolds_number",
+   "unit": "1",
+   "meaning": "m D / (N A mu)"
+  },
+  {
+   "name": "cooling/darcy_friction_factor",
+   "unit": "1",
+   "meaning": "Darcy friction factor of the selected regime"
+  },
+  {
+   "name": "cooling/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Darcy major loss f (L/D) rho V^2 / 2, Pa"
+  },
+  {
+   "name": "cooling/temperature_limit_margin_k",
+   "unit": "K",
+   "meaning": "Limit minus exact outlet temperature"
+  },
+  {
+   "name": "cooling/displayed_temperature_energy_residual_w",
+   "unit": "W",
+   "meaning": "Absolute discrepancy obtained by inserting the rounded outlet temperature into the exact capacity ledger"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "heat_flux",
+   "kind": "independent_code",
+   "statement": "profile equations and surface integral recomputed",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_bartz_contract.py"
+  },
+  {
+   "output": "heat_transfer_coefficient",
+   "kind": "experiment",
+   "statement": "1.07 to 1.61 times the measured value of five firings of NASA TN D-6396",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_hotfire_validation.py"
+  },
+  {
+   "output": "total_heat_load",
+   "kind": "experiment",
+   "statement": "0.93 to 1.35 times the load of three firings of NASA TN D-3532",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_hotfire_heat_load.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-SP125-BARTZ-PAGES",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GFSSP6-NONCIRCULAR",
+   "role": "source of the method"
+  },
+  {
+   "key": "SWAMEE-JAIN-1976-IDENTITY",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the integral uses the stations of the contour and no second grid"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "heat_flux_w_m2": {
+   "model": {
+    "status": "quantified",
+    "basis": "excess over the heat-sink measurements of one hydrogen chamber at 2.09 MPa",
+    "form": "interval",
+    "lower": 0.07,
+    "upper": 0.61,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle-contour"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

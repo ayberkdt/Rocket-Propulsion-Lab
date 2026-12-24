@@ -48,7 +48,8 @@ from dataclasses import dataclass
 from math import ceil, pi, sqrt
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import integer
 
 from ._checks import positive
@@ -57,25 +58,7 @@ WHOLE_COUNT_RELATIVE_TOLERANCE = 1.0e-9
 """A fractional hole count within this relative distance of a whole number is
 that whole number: the difference is rounding in ``A / a_hole``, not a hole."""
 
-INJECTOR_ORIFICE_METADATA = ModelMetadata(
-    model="incompressible injector orifice hydraulics with whole-hole rounding",
-    version="1.0",
-    assumptions=(
-        "Steady incompressible single-phase liquid through hydraulic orifices",
-        "Discharge coefficient stated by the caller, not inferred from the orifice type",
-        "Equal round holes; whole-hole rounding lowers the drop as (A / A_whole)^2 at fixed mass flow",
-        "Hydraulics only: atomization, mixing, efficiency and stability are not computed",
-    ),
-    units={"mass_flow": "kg/s", "density": "kg/m^3", "pressure_drop": "Pa", "area": "m^2",
-           "diameter": "m", "velocity": "m/s", "volumetric_flow": "m^3/s"},
-    validity=(
-        ValidityRange("mass_flow_kg_s", 0.0, None, "kg/s", inclusive_minimum=False),
-        ValidityRange("density_kg_m3", 0.0, None, "kg/m^3", inclusive_minimum=False),
-        ValidityRange("pressure_drop_pa", 0.0, None, "Pa", inclusive_minimum=False),
-        ValidityRange("discharge_coefficient", 0.0, 1.0, "1", inclusive_minimum=False),
-    ),
-    references=("SUTTON-BIBLARZ-2017", "ROCKETFORGE-2026"),
-)
+INJECTOR_ORIFICE_METADATA = model_metadata("design-injector-orifice")
 
 
 @dataclass(frozen=True, slots=True)

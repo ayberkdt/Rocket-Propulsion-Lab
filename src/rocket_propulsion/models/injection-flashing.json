@@ -1,0 +1,277 @@
+{
+ "id": "injection-flashing",
+ "revision": 1,
+ "title": "flashing orifice flow: incompressible, equilibrium and nonequilibrium",
+ "level": "lumped",
+ "capability": "C-33",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/flashing"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.flashing.FlashingInjector",
+  "rocket_propulsion.injection.nitrous_oxide.nitrous_oxide",
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid"
+ ],
+ "equations": [
+  {
+   "statement": "homogeneous equilibrium flow G = rho sqrt(2 (h1 - h)) at constant entropy, largest over the pressure",
+   "source": "AEROSPACE-2021-N2O",
+   "locator": null
+  },
+  {
+   "statement": "nonequilibrium flow as a mean of the incompressible and the equilibrium flow with the weight kappa",
+   "source": "DYER-2007",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "saturated or subcooled liquid upstream; stated back pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "Helmholtz equation of state of the fluid"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "liquid-inlet-one-dimensional-isentropic-expansion": "Liquid inlet, one-dimensional isentropic expansion",
+  "homogeneous-equilibrium-equal-phase-velocities-temperatures": "Homogeneous equilibrium: equal phase velocities and temperatures",
+  "dyer-weighting-incompressible-equilibrium-flux": "Dyer weighting of the incompressible and the equilibrium flux",
+  "one-discharge-coefficient-all-losses-no": "One discharge coefficient for all losses; no influence of L/d or surface finish"
+ },
+ "range": [
+  {
+   "quantity": "discharge_coefficient",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "hole_diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "hole_count",
+   "lower": 1.0,
+   "upper": 100000.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "two-phase inlet",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "mass_flux": "kg/(m^2 s)",
+  "pressure": "Pa",
+  "temperature": "K"
+ },
+ "inputs": [
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Propellant"
+  },
+  {
+   "name": "hole_count",
+   "unit": "1",
+   "meaning": "Number of holes"
+  },
+  {
+   "name": "hole_diameter_m",
+   "unit": "m",
+   "meaning": "Hole diameter"
+  },
+  {
+   "name": "upstream_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Supply pressure"
+  },
+  {
+   "name": "upstream_temperature_k",
+   "unit": "K",
+   "meaning": "Supply temperature, empty = saturated"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inlet/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "inlet/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "inlet/vapor_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Vapor pressure"
+  },
+  {
+   "name": "critical/mass_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "Largest flux of the isentrope"
+  },
+  {
+   "name": "critical/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  },
+  {
+   "name": "critical/vapor_quality",
+   "unit": "1",
+   "meaning": "vapor quality"
+  },
+  {
+   "name": "critical/flash_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure at which the isentrope reaches the saturated liquid"
+  },
+  {
+   "name": "critical_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Critical flow"
+  },
+  {
+   "name": "critical_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Critical pressure drop"
+  },
+  {
+   "name": "flow/incompressible_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "incompressible flux"
+  },
+  {
+   "name": "flow/equilibrium_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "equilibrium flux"
+  },
+  {
+   "name": "flow/nonequilibrium_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "nonequilibrium flux"
+  },
+  {
+   "name": "flow/nonequilibrium_parameter",
+   "unit": "1",
+   "meaning": "kappa; None when the liquid does not flash (p_2 >= p_v)"
+  },
+  {
+   "name": "flow/exit_quality",
+   "unit": "1",
+   "meaning": "Equilibrium exit quality"
+  },
+  {
+   "name": "flow/incompressible_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Without boiling"
+  },
+  {
+   "name": "flow/equilibrium_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Equilibrium (HEM) flow"
+  },
+  {
+   "name": "flow/nonequilibrium_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Nonequilibrium (NHNE), upper estimate"
+  },
+  {
+   "name": "flow/chamber_pressure_sensitivity",
+   "unit": "1",
+   "meaning": "Response to chamber pressure"
+  },
+  {
+   "name": "flow/equilibrium_pressure_sensitivity",
+   "unit": "1",
+   "meaning": "Response to chamber pressure"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "critical_mass_flux",
+   "kind": "experiment",
+   "statement": "nitrous oxide: critical flow within the measured uncertainty, critical pressure drop 28 % low",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_flashing_injection.py"
+  },
+  {
+   "output": "state",
+   "kind": "independent_code",
+   "statement": "equation of state against CoolProp to 1e-9",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_flashing_injection.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "DYER-2007",
+   "role": "equations"
+  },
+  {
+   "key": "AEROSPACE-2021-N2O",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "search for the largest flux",
+    "form": "difference",
+    "value": 1e-06,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "critical_pressure_drop_pa": {
+   "model": {
+    "status": "quantified",
+    "basis": "difference to one published test series",
+    "form": "difference",
+    "value": -0.28,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

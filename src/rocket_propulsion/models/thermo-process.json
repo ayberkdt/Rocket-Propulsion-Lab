@@ -1,0 +1,227 @@
+{
+ "id": "thermo-process",
+ "revision": 1,
+ "title": "efficiency-corrected compression or expansion",
+ "level": "lumped",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "THERMODYNAMIC_RECORD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/thermo-process"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.flow_state.calculate_isentropic_process",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "T2s = T1 (p2/p1)^((gamma-1)/gamma); eta_c = (T2s - T1)/(T2 - T1), eta_t = (T1 - T2)/(T1 - T2s)",
+   "source": "NASA-ENGINESIM-THEORY",
+   "locator": null
+  },
+  {
+   "statement": "ds = cp ln(T2/T1) - R ln(p2/p1)",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "steady, adiabatic component between two pressures"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma, or cp(T) of a frozen mixture"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas": "ideal gas",
+  "adiabatic-steady-component": "adiabatic steady component",
+  "nasa9-variable-cp-when-mixture-composition": "NASA9 variable cp when a mixture composition is supplied"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "efficiency",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "outlet_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_pressure_pa": "Pa",
+  "*_temperature_k": "K",
+  "*_j_kg_k": "J/kg/K"
+ },
+ "inputs": [
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "efficiency",
+   "unit": "1",
+   "meaning": "Isentropic efficiency, η"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "R"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet pressure, p₁"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, T₁"
+  },
+  {
+   "name": "outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit pressure, p₂"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  },
+  {
+   "name": "outlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "End pressures, Pa"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature, K"
+  },
+  {
+   "name": "ideal_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Ideal T₂"
+  },
+  {
+   "name": "actual_outlet_temperature_k",
+   "unit": "K",
+   "meaning": "Real T₂"
+  },
+  {
+   "name": "efficiency",
+   "unit": "1",
+   "meaning": "Isentropic efficiency in (0, 1]"
+  },
+  {
+   "name": "specific_work_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific work"
+  },
+  {
+   "name": "entropy_change_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific entropy change between inlet and actual outlet, J/(kg K)"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "first and second law from the returned states",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_flow_thermodynamics.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-ENGINESIM-THEORY",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

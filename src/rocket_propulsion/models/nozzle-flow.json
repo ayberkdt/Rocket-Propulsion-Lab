@@ -1,0 +1,320 @@
+{
+ "id": "nozzle-flow",
+ "revision": 1,
+ "title": "thermally perfect quasi-one-dimensional nozzle flow",
+ "level": "quasi_1d",
+ "capability": "C-02",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/nozzle-flow"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.thermally_perfect_nozzle.solve_thermally_perfect_nozzle",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture",
+  "rocket_propulsion.compressible.thermally_perfect_nozzle.NozzleAreaStation"
+ ],
+ "equations": [
+  {
+   "statement": "h(T) + V^2/2 = h0, s(T, p) = s0 with cp(T) of the frozen mixture",
+   "source": "NASA-TP-3447",
+   "locator": null
+  },
+  {
+   "statement": "rho V A = constant, largest at the throat",
+   "source": "NASA-TP-3447",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stagnation state at the inlet; sonic throat or stated mass flow"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas with temperature-dependent heat capacity; composition frozen"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "frozen-gas-composition-temperature-dependent-heat": "frozen gas composition and temperature-dependent heat capacity",
+  "steady-adiabatic-inviscid-quasi-one-dimensional": "steady adiabatic inviscid quasi-one-dimensional flow",
+  "most-one-stationary-normal-shock": "at most one stationary normal shock",
+  "prescribed-area-piecewise-linear-geometry-shock": "prescribed area with piecewise-linear geometry for shock position"
+ },
+ "range": [
+  {
+   "quantity": "stagnation_temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "stagnation_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "back_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "temperature below or above the range of the species data",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "x_m": "m",
+  "area_m2": "m²",
+  "*_pa": "Pa",
+  "*_k": "K",
+  "*_m_s": "m/s",
+  "*_kg_s": "kg/s",
+  "density_kg_m3": "kg/m³",
+  "*_j_kg_k": "J/(kg K)"
+ },
+ "inputs": [
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "back pressure"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "stagnation_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Stagnation pressure at the boundary-layer edge, Pa (converted to atm with 1 atm = 101.325 kN/m^2 as stated in the report)"
+  },
+  {
+   "name": "stagnation_temperature_k",
+   "unit": "K",
+   "meaning": "Static and stagnation temperature, K"
+  },
+  {
+   "name": "stations",
+   "unit": "1",
+   "meaning": "Accepted integration points from the start to the exit"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "stagnation_temperature_k",
+   "unit": "K",
+   "meaning": "Static and stagnation temperature, K"
+  },
+  {
+   "name": "stagnation_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Stagnation pressure at the boundary-layer edge, Pa (converted to atm with 1 atm = 101.325 kN/m^2 as stated in the report)"
+  },
+  {
+   "name": "back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "back pressure"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "thresholds/just_choked_back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure at which the throat first chokes with a fully subsonic diverging section (subsonic isentropic branch at the exit)"
+  },
+  {
+   "name": "thresholds/shock_at_exit_back_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Back pressure that places a normal shock exactly at the exit plane"
+  },
+  {
+   "name": "thresholds/design_exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit pressure on the supersonic isentropic branch (shock-free design condition)"
+  },
+  {
+   "name": "throat/x_m",
+   "unit": "m",
+   "meaning": "Position from the throat and A/A_t"
+  },
+  {
+   "name": "throat/area_m2",
+   "unit": "m^2",
+   "meaning": "Local wall radius and cross-sectional area"
+  },
+  {
+   "name": "throat/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "throat/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "throat/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "throat/velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "throat/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "throat/mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "throat/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "throat/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "throat/enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "throat/entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Mass-specific entropy including mixing and pressure terms"
+  },
+  {
+   "name": "shock/entropy_increase_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "entropy increase"
+  },
+  {
+   "name": "shock/stagnation_pressure_ratio",
+   "unit": "1",
+   "meaning": "FAC p₀ ratio"
+  },
+  {
+   "name": "shock/mass_relative_residual",
+   "unit": "1",
+   "meaning": "mass relative residual"
+  },
+  {
+   "name": "shock/momentum_relative_residual",
+   "unit": "1",
+   "meaning": "|p_inj - (p + rho u^2)_c| / p_inj at the returned state"
+  },
+  {
+   "name": "shock/energy_scaled_residual",
+   "unit": "1",
+   "meaning": "energy scaled residual"
+  },
+  {
+   "name": "residuals/mass_relative",
+   "unit": "1",
+   "meaning": "mass relative"
+  },
+  {
+   "name": "residuals/energy_scaled",
+   "unit": "1",
+   "meaning": "energy scaled"
+  },
+  {
+   "name": "residuals/isentropic_entropy_over_r",
+   "unit": "1",
+   "meaning": "isentropic entropy over r"
+  },
+  {
+   "name": "residuals/back_pressure_relative",
+   "unit": "1",
+   "meaning": "back pressure relative"
+  },
+  {
+   "name": "thermodynamic_evaluations",
+   "unit": "1",
+   "meaning": "thermodynamic evaluations"
+  },
+  {
+   "name": "shock_position_iterations",
+   "unit": "1",
+   "meaning": "shock position iterations"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "Table 15 of NASA TP-3447, 18 rows, at most 0.074 % off",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-3447",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root search on energy and entropy",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "frozen-gas-state"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

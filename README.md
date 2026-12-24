@@ -116,10 +116,10 @@ for every one.
 |---|---|---|
 | 1 | implemented and independently verified | 36 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 16 |
-| 4 | partially implemented | 8 |
+| 3 | implemented with only internal consistency checks | 18 |
+| 4 | partially implemented | 7 |
 | 5 | theoretically documented but not implemented | 0 |
-| 6 | missing | 9 |
+| 6 | missing | 8 |
 | 7 | outside the intended scope | 1 |
 <!-- /evidence -->
 

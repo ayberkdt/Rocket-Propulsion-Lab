@@ -1,0 +1,258 @@
+{
+ "id": "design-tank-geometry",
+ "revision": 1,
+ "title": "propellant tank volume and internal geometry (sphere, cylinder with spheroidal domes)",
+ "level": "analytical",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/tank-geometry"
+ ],
+ "implementation": [
+  "rocket_propulsion.design.tank_geometry.tank_volumes",
+  "rocket_propulsion.design.tank_geometry.size_spherical_tank",
+  "rocket_propulsion.design.tank_geometry.size_cylindrical_tank"
+ ],
+ "equations": [
+  {
+   "statement": "V_tank = m/(rho (1 - u)); sphere, or cylinder with spheroidal domes",
+   "source": "ROCKETFORGE-2026",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "internal surfaces; no wall"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant density"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "internal-surfaces-only-no-wall-thickness": "Internal surfaces only; no wall thickness, structure or pressure sizing",
+  "domes-half-spheroids-height-k-r": "Domes are half spheroids of height k R with 0 < k <= 1 (k = 1 hemisphere)",
+  "ullage-stated-once-as-fraction-tank": "Ullage stated once, as a fraction of the tank or as a volume",
+  "no-shape-diameter-optimum-chosen-envelopes": "No shape, diameter or optimum is chosen; envelopes are checked, never stretched"
+ },
+ "range": [
+  {
+   "quantity": "liquid_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "ullage_fraction",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "dome_height_ratio",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "mass": "kg",
+  "density": "kg/m^3",
+  "volume": "m^3",
+  "length": "m",
+  "diameter": "m",
+  "area": "m^2"
+ },
+ "inputs": [
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "diameter_m",
+   "unit": "m",
+   "meaning": "Sphere or cylinder radius and diameter"
+  },
+  {
+   "name": "dome_height_ratio",
+   "unit": "1",
+   "meaning": "k = h / R in (0, 1]; 1 for hemispherical domes"
+  },
+  {
+   "name": "liquid_mass_kg",
+   "unit": "kg",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "shape",
+   "unit": "1",
+   "meaning": "Tank shape"
+  },
+  {
+   "name": "ullage_fraction",
+   "unit": "1",
+   "meaning": "V_ullage / V_tank and V_liquid / V_tank"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "volumes/liquid_mass_kg",
+   "unit": "kg",
+   "meaning": "The inputs"
+  },
+  {
+   "name": "volumes/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "volumes/liquid_volume_m3",
+   "unit": "m^3",
+   "meaning": "Water volume in the measurement path"
+  },
+  {
+   "name": "volumes/ullage_volume_m3",
+   "unit": "m^3",
+   "meaning": "Ullage as a volume, at or above zero"
+  },
+  {
+   "name": "volumes/tank_volume_m3",
+   "unit": "m^3",
+   "meaning": "V_t; None for a constant-pressure tank (C_t -> inf)"
+  },
+  {
+   "name": "volumes/ullage_fraction",
+   "unit": "1",
+   "meaning": "V_ullage / V_tank and V_liquid / V_tank"
+  },
+  {
+   "name": "volumes/fill_fraction",
+   "unit": "1",
+   "meaning": "V_ullage / V_tank and V_liquid / V_tank"
+  },
+  {
+   "name": "volumes/mass_closure",
+   "unit": "1",
+   "meaning": "rho V_liquid / m - 1"
+  },
+  {
+   "name": "volumes/ullage_closure",
+   "unit": "1",
+   "meaning": "(V_liquid + V_ullage) / V_tank - 1"
+  },
+  {
+   "name": "geometry/volume_m3",
+   "unit": "m^3",
+   "meaning": "Requested internal volume"
+  },
+  {
+   "name": "geometry/radius_m",
+   "unit": "m",
+   "meaning": "Sphere or cylinder radius and diameter"
+  },
+  {
+   "name": "geometry/diameter_m",
+   "unit": "m",
+   "meaning": "Sphere or cylinder radius and diameter"
+  },
+  {
+   "name": "geometry/dome_height_ratio",
+   "unit": "1",
+   "meaning": "k = h / R in (0, 1]; 1 for hemispherical domes"
+  },
+  {
+   "name": "geometry/dome_height_m",
+   "unit": "m",
+   "meaning": "dome height"
+  },
+  {
+   "name": "geometry/dome_volume_m3",
+   "unit": "m^3",
+   "meaning": "dome volume"
+  },
+  {
+   "name": "geometry/barrel_length_m",
+   "unit": "m",
+   "meaning": "Cylinder length between the domes"
+  },
+  {
+   "name": "geometry/total_length_m",
+   "unit": "m",
+   "meaning": "Axial length"
+  },
+  {
+   "name": "geometry/surface_area_m2",
+   "unit": "m^2",
+   "meaning": "Surface area"
+  },
+  {
+   "name": "geometry/geometric_volume_m3",
+   "unit": "m^3",
+   "meaning": "Volume recomputed from the dimensions"
+  },
+  {
+   "name": "geometry/volume_closure",
+   "unit": "1",
+   "meaning": "geometric / requested - 1"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "volume by separate quadrature",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

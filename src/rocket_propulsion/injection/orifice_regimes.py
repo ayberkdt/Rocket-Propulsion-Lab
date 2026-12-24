@@ -52,7 +52,8 @@ from math import exp, pi, sqrt
 from typing import Literal
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 
 from ._checks import nonnegative, positive
@@ -75,18 +76,7 @@ _LARGEST_FLIPPING_RADIUS = 0.05
 
 OrificeRegime = Literal["attached", "cavitating", "flipped"]
 
-PLAIN_ORIFICE_METADATA = ModelMetadata(
-    model="plain orifice with cavitation and hydraulic flip", version="1.0",
-    assumptions=(
-        "Steady flow of one liquid, no cross-flow in the manifold",
-        "Attached discharge coefficient of a sharp-edged hole",
-        "Regime decided by the cavitation number alone; flow history is not represented",
-    ),
-    units={"pressure": "Pa", "mass_flow": "kg/s", "velocity": "m/s", "length": "m"},
-    validity=(ValidityRange("length_over_diameter", 2.0, 10.0, "1"),
-              ValidityRange("inlet_radius_over_diameter", 0.0, 0.147, "1")),
-    references=("FLUENT-PLAIN-ORIFICE", "NURICK-1976", "LICHTAROWICZ-1965"),
-)
+PLAIN_ORIFICE_METADATA = model_metadata("injection-plain-orifice")
 
 
 @dataclass(frozen=True, slots=True)

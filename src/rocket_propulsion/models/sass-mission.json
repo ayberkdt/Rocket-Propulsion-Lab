@@ -1,0 +1,160 @@
+{
+ "id": "sass-mission",
+ "revision": 1,
+ "title": "cited preliminary spacecraft propulsion sizing and weighted trade",
+ "level": "lumped",
+ "capability": "C-53",
+ "guide": "SASS_PROJECT_PREPARATION.md",
+ "reviews": [
+  "MASS_CLOSURE_REVIEW.md",
+  "POWER_LEDGER_REVIEW.md",
+  "STORAGE_NUMERICS_REVIEW.md",
+  "DECISION_NUMERICS_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/sass/mission"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.sass.project.project_from_dict"
+ ],
+ "equations": [
+  {
+   "statement": "propellant of each manoeuvre from the rocket equation, summed backwards from the dry mass",
+   "source": "NASA-ROCKET",
+   "locator": null
+  },
+  {
+   "statement": "weighted sum of normalised criteria",
+   "source": "NASA-SE-APP",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "impulsive or low-thrust manoeuvres with stated margins"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "nominal thrust and impulse of catalogue records"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "inverse-ideal-rocket-equation-per-ordered": "inverse ideal rocket equation per ordered budget item",
+  "published-nominal-catalogue-points-no-extrapolation": "published nominal catalogue points; no extrapolation",
+  "hard-requirement-screens-then-affine-weighted": "hard requirement screens then affine weighted utilities",
+  "preliminary-design-screening-only-no-qualification": "preliminary design screening only; no qualification evidence"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "a requirement that is not met",
+   "behaviour": "the candidate is screened out and named"
+  }
+ ],
+ "units": {
+  "*_kg": "kg",
+  "*_s": "s",
+  "*_m_s": "m/s",
+  "score": "1"
+ },
+ "inputs": [
+  {
+   "name": "include_document",
+   "unit": "1",
+   "meaning": "include document"
+  },
+  {
+   "name": "bus_dry_mass_kg",
+   "unit": "kg",
+   "meaning": "Bus dry mass"
+  },
+  {
+   "name": "residual_fraction",
+   "unit": "1",
+   "meaning": "Residual propellant fraction"
+  },
+  {
+   "name": "fixed_reserve_kg",
+   "unit": "kg",
+   "meaning": "Fixed reserve"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "summary/nominal_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Nominal Δv"
+  },
+  {
+   "name": "summary/allocated_delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Margined Δv"
+  },
+  {
+   "name": "summary/candidate_count",
+   "unit": "1",
+   "meaning": "candidate count"
+  },
+  {
+   "name": "summary/eligible_count",
+   "unit": "1",
+   "meaning": "eligible count"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "mass_budget",
+   "kind": "independent_code",
+   "statement": "250 scenarios with 75-digit decimals and backward propagation",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_sass_mass_boundaries.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-ROCKET",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-ISP",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-SE-6",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-SE-APP",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closure of the mass budget",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "nominal catalogue values carry no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-equation"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

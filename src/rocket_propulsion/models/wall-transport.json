@@ -1,0 +1,87 @@
+{
+ "id": "wall-transport",
+ "revision": 1,
+ "title": "NIST reference transport tables",
+ "level": "correlation",
+ "capability": "C-18",
+ "guide": "WALL_TRANSPORT.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/wall-transport"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.real_fluids.wall_transport.wall_fluid_isobar",
+  "rocket_propulsion.thermodynamics.real_fluids.wall_transport.wall_transport_catalog"
+ ],
+ "equations": [
+  {
+   "statement": "viscosity and conductivity interpolated on isobars of the NIST reference data",
+   "source": "NIST-WEBBOOK-FLUID",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "tabulated reference correlations"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "single-phase": "Single phase",
+  "interpolation-within-fluid-s-published-table": "Interpolation within each fluid's published table bounds"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "pressure or temperature outside the table",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "pressure": "Pa",
+  "viscosity": "Pa s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "holdout rows of the NIST WebBook",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_wall_transport_models.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NIST-WEBBOOK-FLUID",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the interpolation error is tested on holdout rows and not stated with the answer"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the web pages state no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

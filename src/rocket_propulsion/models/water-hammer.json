@@ -1,0 +1,106 @@
+{
+ "id": "water-hammer",
+ "revision": 1,
+ "title": "water hammer in one pipe",
+ "level": "quasi_1d",
+ "capability": "C-50",
+ "guide": "DISTRIBUTED_FEED_DYNAMICS.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.water_hammer.simulate_water_hammer"
+ ],
+ "equations": [
+  {
+   "statement": "dp/dt +- rho a dV/dt = friction along dx/dt = +-a",
+   "source": "NASA-TM-20210022275-TRANSIENTS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "constant pressure in the reservoir; prescribed law of the valve"
+ ],
+ "initial_conditions": [
+  "steady flow"
+ ],
+ "constitutive_relations": [
+  "constant density and wave speed"
+ ],
+ "numerical_limits": [
+  "grid with Courant number one"
+ ],
+ "assumptions": {
+  "uniform-line": "one uniform line between a reservoir and a valve",
+  "quasi-steady-friction": "quasi-steady friction",
+  "no-column-separation": "liquid does not separate"
+ },
+ "range": [
+  {
+   "quantity": "node_count",
+   "lower": 2.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "pressure below the vapour pressure",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_pa": "Pa",
+  "*_kg_s": "kg/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "pressure_pa",
+   "kind": "exact_solution",
+   "statement": "pressure rise of Joukowsky for a sudden closure",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_water_hammer.py"
+  },
+  {
+   "output": "pressure_pa",
+   "kind": "published_table",
+   "statement": "case 8-1 of NASA/TM-20210022275",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_water_hammer.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-20210022275-TRANSIENTS",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "one grid per answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

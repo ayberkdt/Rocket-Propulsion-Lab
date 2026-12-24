@@ -60,6 +60,7 @@ where = ["src"]
 rocket_propulsion = [
     "web/**/*.html", "web/**/*.css", "web/**/*.js", "web/**/*.mjs", "web/**/*.json",
     "web/**/*.svg", "web/**/*.woff2", "web/**/*.LICENSE",
+    "models/*.json",
     "thermochemistry/data/*.json",
     "thermodynamics/real_fluids/data/*.json",
 ]

@@ -55,32 +55,16 @@ References
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import atanh, pi, sqrt
+from math import atanh, log, pi, sqrt
 
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.numerics import solve_bracketed_newton
 from rocket_propulsion.core.validation import real
 
 from ._checks import nonnegative, positive
 
-TANK_GEOMETRY_METADATA = ModelMetadata(
-    model="propellant tank volume and internal geometry (sphere, cylinder with spheroidal domes)",
-    version="1.0",
-    assumptions=(
-        "Internal surfaces only; no wall thickness, structure or pressure sizing",
-        "Domes are half spheroids of height k R with 0 < k <= 1 (k = 1 hemisphere)",
-        "Ullage stated once, as a fraction of the tank or as a volume",
-        "No shape, diameter or optimum is chosen; envelopes are checked, never stretched",
-    ),
-    units={"mass": "kg", "density": "kg/m^3", "volume": "m^3", "length": "m",
-           "diameter": "m", "area": "m^2"},
-    validity=(
-        ValidityRange("ullage_fraction", 0.0, 1.0, "1", inclusive_maximum=False),
-        ValidityRange("dome_height_ratio", 0.0, 1.0, "1", inclusive_minimum=False),
-    ),
-    references=("ROCKETFORGE-2026",),
-)
+TANK_GEOMETRY_METADATA = model_metadata("design-tank-geometry")
 
 
 @dataclass(frozen=True, slots=True)
@@ -279,7 +263,9 @@ def dome_area(radius_m: float, height_ratio: float) -> float:
     k = _dome_ratio(height_ratio)
     h = k * radius_m
     e = sqrt(max(0.0, 1.0 - k * k))
-    return pi * radius_m * radius_m + pi * h * h * _artanh_over_e(e)
+    # For a very flat dome e rounds to 1; artanh(e) = ln((1 + e)/k) needs no 1 - e.
+    factor = log((1.0 + e) / k) / e if k < 1.0e-3 else _artanh_over_e(e)
+    return pi * radius_m * radius_m + pi * h * h * factor
 
 
 def _dome_ratio(value: object) -> float:

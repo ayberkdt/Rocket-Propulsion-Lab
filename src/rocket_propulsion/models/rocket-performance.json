@@ -1,0 +1,211 @@
+{
+ "id": "rocket-performance",
+ "revision": 1,
+ "title": "infinite-area-combustor rocket performance",
+ "level": "quasi_1d",
+ "capability": "C-14",
+ "guide": "TOLERANCES.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/rocket-performance"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.cea_library.cea_library_info",
+  "rocket_propulsion.thermochemistry.rocket_performance.solve_rocket_performance",
+  "rocket_propulsion.thermochemistry.cea_library.solve_cea_rocket",
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.reactants_for_mass_ratio"
+ ],
+ "equations": [
+  {
+   "statement": "chamber at given pressure and enthalpy; every nozzle state on the chamber isentrope",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  },
+  {
+   "statement": "largest rho u at the throat; (rho u)_t/(rho u)_e = A_e/A_t",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  },
+  {
+   "statement": "c* = p_c A_t/mdot, C_F = F/(p_c A_t)",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "infinite-area combustor; reactants at their storage enthalpy unless a temperature is stated"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "mixture of ideal gases; equilibrium or frozen composition"
+ ],
+ "numerical_limits": [
+  "throat pressure to 1e-5, exit area ratio by the Illinois method"
+ ],
+ "assumptions": {
+  "assigned-enthalpy-chamber-equilibrium": "Assigned-enthalpy chamber equilibrium",
+  "one-dimensional-isentropic-expansion-shifting-frozen": "One-dimensional isentropic expansion, shifting or frozen chemistry",
+  "throat-maximum-mass-flux-ideal-gas": "Throat at maximum mass flux; ideal gas products",
+  "gated-against-nasa-cea-3-3": "Gated against NASA CEA 3.3.4 at nine points and 0.5-25 MPa"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "condensed products",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "pressure": "Pa",
+  "temperature": "K",
+  "velocity": "m/s",
+  "specific_impulse": "s"
+ },
+ "inputs": [
+  {
+   "name": "area_ratios",
+   "unit": "1",
+   "meaning": "Supersonic exit-to-throat area ratios, each greater than one"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, pc"
+  },
+  {
+   "name": "chemistry",
+   "unit": "1",
+   "meaning": "Expansion chemistry"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "mass",
+   "meaning": "O/F"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  },
+  {
+   "name": "provider",
+   "unit": "1",
+   "meaning": "Provider"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pair/minimum_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Default sweep range of the oxidizer-to-fuel mass ratio"
+  },
+  {
+   "name": "pair/maximum_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Default sweep range of the oxidizer-to-fuel mass ratio"
+  },
+  {
+   "name": "pair/reference_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Reference mass ratio of the preset"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "result/chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Equilibrium chamber state"
+  },
+  {
+   "name": "result/characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "vacuum_specific_impulse_s",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4 within 2e-5 at nine points and at 0.5 and 25 MPa",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_cea_gate.py"
+  },
+  {
+   "output": "throat",
+   "kind": "conservation",
+   "statement": "energy, entropy, continuity and the definitions of c* and C_F",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_rocket_performance.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-CEA-PY",
+   "role": "source of the method"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference to NASA CEA with the same data",
+    "form": "difference",
+    "value": 2e-05,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "losses of a real chamber and nozzle are outside; see the loss budget"
+   }
+  },
+  "vacuum_specific_impulse_s": {
+   "data": {
+    "status": "quantified",
+    "basis": "square root of T/M with another published data set",
+    "form": "interval",
+    "lower": 0.00016,
+    "upper": 0.00042,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [
+  "cea"
+ ],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

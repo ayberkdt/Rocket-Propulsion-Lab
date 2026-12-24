@@ -50,7 +50,8 @@ from dataclasses import dataclass
 from math import sqrt
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.thermodynamics.real_fluids import RealFluid
 
@@ -58,18 +59,7 @@ from ._checks import at_most, counting, positive
 
 __all__ = ["FLASHING_METADATA", "CriticalFlow", "FlashingFlow", "FlashingInjector", "FluxPoint"]
 
-FLASHING_METADATA = ModelMetadata(
-    model="flashing orifice flow: incompressible, equilibrium and nonequilibrium", version="1.0",
-    assumptions=(
-        "Liquid inlet, one-dimensional isentropic expansion",
-        "Homogeneous equilibrium: equal phase velocities and temperatures",
-        "Dyer weighting of the incompressible and the equilibrium flux",
-        "One discharge coefficient for all losses; no influence of L/d or surface finish",
-    ),
-    units={"mass_flux": "kg/(m^2 s)", "pressure": "Pa", "temperature": "K"},
-    validity=(ValidityRange("discharge_coefficient", 0.0, 1.0, "1", inclusive_minimum=False),),
-    references=("DYER-2007", "AEROSPACE-2021-N2O"),
-)
+FLASHING_METADATA = model_metadata("injection-flashing")
 
 
 @dataclass(frozen=True, slots=True)

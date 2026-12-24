@@ -76,7 +76,7 @@ from math import fsum, pi
 from typing import Literal
 
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import real
 from rocket_propulsion.heat_transfer.convection import (
     PIPE_TRANSITION_REYNOLDS,
@@ -117,24 +117,7 @@ COLEBROOK_MAXIMUM_RELATIVE_ROUGHNESS = 0.05
 LEDGER_KEYS: tuple[str, ...] = ("cooling_jacket", "dynamic_head", "margin", "other")
 """Ledger terms admitted downstream of the injector inlet."""
 
-FEED_NETWORK_METADATA = ModelMetadata(
-    model="steady series liquid feed line closed against the injector pressure ledger",
-    version="1.0",
-    assumptions=(
-        "Steady incompressible single-phase liquid; one mass flow through every component",
-        "Darcy factor 64/Re to Re 2300; Colebrook for 3000 <= Re <= 1e8; none in between",
-        "Local losses K rho v^2 / 2 with K at the stated diameter; no Cv or Kv",
-        "Feed-line losses only in the network; a dynamic-head term and a velocity-head component are never both counted",
-        "An unresolved component or ledger term leaves the totals unresolved, never zero",
-    ),
-    units={"mass_flow": "kg/s", "density": "kg/m^3", "viscosity": "Pa s", "pressure": "Pa",
-           "length": "m", "velocity": "m/s", "acceleration": "m/s^2"},
-    validity=(
-        ValidityRange("relative_roughness", 0.0, COLEBROOK_MAXIMUM_RELATIVE_ROUGHNESS, "1"),
-        ValidityRange("loss_coefficient", 0.0, None, "1"),
-    ),
-    references=("SUTTON-BIBLARZ-2017", "ROCKETFORGE-2026", "LIENHARD-AHTT-6.00"),
-)
+FEED_NETWORK_METADATA = model_metadata("design-feed-network")
 
 
 @dataclass(frozen=True, slots=True)

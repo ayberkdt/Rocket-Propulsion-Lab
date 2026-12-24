@@ -1,0 +1,296 @@
+{
+ "id": "combustion",
+ "revision": 1,
+ "title": "multi-inlet gas-phase equilibrium combustion",
+ "level": "lumped",
+ "capability": "C-12",
+ "guide": "TOLERANCES.md",
+ "reviews": [
+  "EQUILIBRIUM_JACOBIAN_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/combustion"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.combustion.solve_combustion",
+  "rocket_propulsion.thermochemistry.combustion.CombustionStream",
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.cea.CeaEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.cea.CeaSubprocessAdapter",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "products with the enthalpy and the elements of the inlet streams at minimum Gibbs energy",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "adiabatic mixing of the streams at constant pressure or volume"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "mixture of ideal gases from NASA-9 species data"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas-reactants-equilibrium-products": "ideal-gas reactants and equilibrium products",
+  "prescribed-outlet-pressure-rigid-vessel-volume": "prescribed outlet pressure or rigid vessel volume",
+  "no-shaft-work-kinetic-potential-energy": "no shaft work or kinetic and potential energy changes"
+ },
+ "range": [
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "limit of the ideal-gas model in this library",
+   "enforced": true
+  },
+  {
+   "quantity": "temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "products that condense",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "mass_kg": "kg",
+  "inlet_mass_kg": "kg",
+  "inlet_moles": "mol",
+  "temperature_k": "K",
+  "outlet_temperature_k": "K",
+  "pressure_pa": "Pa",
+  "volume_m3": "m³",
+  "*_j": "J",
+  "heat_transfer_j_kg_inlet": "J/kg"
+ },
+ "inputs": [
+  {
+   "name": "provider",
+   "unit": "1",
+   "meaning": "Equilibrium provider used"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "streams",
+   "unit": "1",
+   "meaning": "Usually oxidizer and fuel"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "heat_transfer_j",
+   "unit": "J",
+   "meaning": "heat transfer"
+  },
+  {
+   "name": "heat_transfer_j_kg_inlet",
+   "unit": "1",
+   "meaning": "heat transfer j kg inlet"
+  },
+  {
+   "name": "inlet_mass_kg",
+   "unit": "kg",
+   "meaning": "inlet mass"
+  },
+  {
+   "name": "inlet_moles",
+   "unit": "1",
+   "meaning": "inlet moles"
+  },
+  {
+   "name": "inlet_enthalpy_j",
+   "unit": "J",
+   "meaning": "inlet enthalpy"
+  },
+  {
+   "name": "inlet_internal_energy_j",
+   "unit": "J",
+   "meaning": "inlet internal energy"
+  },
+  {
+   "name": "products/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "products/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "products/total_moles",
+   "unit": "1",
+   "meaning": "total moles"
+  },
+  {
+   "name": "products/total_mass_kg",
+   "unit": "kg",
+   "meaning": "total mass"
+  },
+  {
+   "name": "products/molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "products/gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "products/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "products/cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "products/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "products/enthalpy_j",
+   "unit": "J",
+   "meaning": "enthalpy"
+  },
+  {
+   "name": "products/internal_energy_j",
+   "unit": "J",
+   "meaning": "internal energy"
+  },
+  {
+   "name": "products/entropy_j_k",
+   "unit": "K",
+   "meaning": "entropy j"
+  },
+  {
+   "name": "products/volume_m3",
+   "unit": "m^3",
+   "meaning": "Enclosed volume, m^3"
+  },
+  {
+   "name": "products/gibbs_energy_j",
+   "unit": "J",
+   "meaning": "gibbs energy"
+  },
+  {
+   "name": "products/helmholtz_energy_j",
+   "unit": "J",
+   "meaning": "helmholtz energy"
+  },
+  {
+   "name": "residuals/mass_relative",
+   "unit": "1",
+   "meaning": "mass relative"
+  },
+  {
+   "name": "residuals/element_relative",
+   "unit": "1",
+   "meaning": "element relative"
+  },
+  {
+   "name": "residuals/boundary_relative",
+   "unit": "1",
+   "meaning": "boundary relative"
+  },
+  {
+   "name": "residuals/ideal_gas_relative",
+   "unit": "1",
+   "meaning": "ideal gas relative"
+  },
+  {
+   "name": "residuals/energy_balance_j",
+   "unit": "J",
+   "meaning": "energy balance"
+  },
+  {
+   "name": "residuals/energy_relative",
+   "unit": "1",
+   "meaning": "energy relative"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "temperature_k",
+   "kind": "independent_code",
+   "statement": "NASA CEA against Cantera 3.2: at most 1.85 K, 0.068 % pressure, 0.0006 mole fraction",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  },
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "element, mass and energy residuals",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_combustion.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the element balance and of the temperature",
+    "form": "difference",
+    "value": 1e-08,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "temperature_k": {
+   "data": {
+    "status": "quantified",
+    "basis": "flame temperature with another published data set",
+    "unit": "K",
+    "form": "interval",
+    "lower": 1.4,
+    "upper": 4.7
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [
+  "cea"
+ ],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

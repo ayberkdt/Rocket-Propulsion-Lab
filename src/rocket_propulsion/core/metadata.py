@@ -41,6 +41,10 @@ class ValidityRange:
         Unit of the endpoints (``"1"`` for dimensionless quantities).
     inclusive_minimum, inclusive_maximum : bool
         Whether each finite endpoint belongs to the supported interval.
+    basis : str
+        Where the limit comes from: ``definition``, a label of ``docs/REFERENCES.md`` or a reason.
+    enforced : bool
+        Whether a value outside is refused. Otherwise it gives a warning.
 
     Notes
     -----
@@ -54,6 +58,8 @@ class ValidityRange:
     unit: str = "1"
     inclusive_minimum: bool = True
     inclusive_maximum: bool = True
+    basis: str = ""
+    enforced: bool = False
 
 
 @dataclass(frozen=True, slots=True)

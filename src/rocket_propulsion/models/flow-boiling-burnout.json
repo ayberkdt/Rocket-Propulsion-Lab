@@ -1,0 +1,96 @@
+{
+ "id": "flow-boiling-burnout",
+ "revision": 1,
+ "title": "burnout heat flux of ethanol and MMH in heated tubes",
+ "level": "correlation",
+ "capability": "C-29",
+ "guide": "HEAT_CONVECTION.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.convection.ethanol_burnout_heat_flux",
+  "rocket_propulsion.heat_transfer.convection.mmh_burnout_heat_flux"
+ ],
+ "equations": [
+  {
+   "statement": "q = 0.1003 + 0.05264 sqrt(V dT_sub) in Btu/(in^2 s) and F ft/s for ethanol, times 1.17 - 8.56e-4 p above 200 psia",
+   "source": "NASA-TM-1998-206612-MEYER",
+   "locator": "Eqs. (1)-(3)"
+  }
+ ],
+ "boundary_conditions": [
+  "stated velocity, pressure and bulk temperature"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "fit to the tests of the source"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "electrically-heated-tube": "electrically heated round tubes",
+  "subcooled-bulk": "bulk below the saturation temperature"
+ },
+ "range": [],
+ "failure_modes": [
+  {
+   "condition": "pressure or velocity times subcooling outside the tests",
+   "behaviour": "refused unless the caller accepts a warning"
+  }
+ ],
+ "units": {
+  "*_w_m2": "W/m^2"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "burnout_heat_flux_w_m2",
+   "kind": "experiment",
+   "statement": "ethanol: 22 of 23 low-pressure tests within 20 %",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_burnout.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-1998-206612-MEYER",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "model": {
+    "status": "quantified",
+    "basis": "band that holds 22 of 23 low-pressure tests of the source itself",
+    "form": "interval",
+    "lower": -0.2,
+    "upper": 0.2,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

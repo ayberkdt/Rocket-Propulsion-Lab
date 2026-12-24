@@ -1,0 +1,351 @@
+{
+ "id": "kit-water-transient",
+ "revision": 1,
+ "title": "KIT water advection and modal finite-volume nickel wall transient",
+ "level": "quasi_1d",
+ "capability": "C-27",
+ "guide": "KIT_WATER_RIG.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/kit-water-transient"
+ ],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITNickelDimensions",
+  "rocket_propulsion.heat_transfer.kit_water_transient.solve_kit_water_transient",
+  "rocket_propulsion.heat_transfer.kit_heater.KITElectricalHeater",
+  "rocket_propulsion.heat_transfer.kit_heater.KITHeaterExterior",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_water_geometry",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes",
+  "rocket_propulsion.heat_transfer.kit_water_transient.KITTransientStage",
+  "rocket_propulsion.heat_transfer.kit_water_transient.KITInitialTemperatureProfiles",
+  "rocket_propulsion.heat_transfer.kit_water_rig.kit_heater_fluxes_from_power",
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureTaps",
+  "rocket_propulsion.heat_transfer.kit_water_rig.KITPressureAdapter"
+ ],
+ "equations": [
+  {
+   "statement": "advection of the water and modal conduction in the nickel wall over time",
+   "source": "KIT-LAUBE-THESIS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "electrical power and inlet temperature over time"
+ ],
+ "initial_conditions": [
+  "stated or steady temperature field"
+ ],
+ "constitutive_relations": [
+  "constant wall properties; water from IAPWS-95"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "fixed-fluid-mass-axial-cell": "Fixed fluid mass in each axial cell",
+  "optional-aluminum-sector-storage-sector-specific": "Optional aluminum sector storage and sector-specific contact resistance",
+  "quasi-steady-pressure-loss": "Quasi-steady pressure loss",
+  "initial-uniform-temperature": "Initial uniform temperature",
+  "optional-local-buoyancy-screen-using-prescribed": "Optional local buoyancy screen using prescribed or electrically transferred nickel heat flux",
+  "optional-fixed-angular-mixing-ratio-supplied": "Optional fixed angular mixing ratio supplied by the caller",
+  "optional-intersector-heat-conduction-storage-through": "Optional intersector heat conduction and storage through the heater separators",
+  "optional-linear-flow-ramp-separate-lumped": "Optional linear flow ramp with separate lumped inertial pressure contribution"
+ },
+ "range": [
+  {
+   "quantity": "inlet_temperature_k",
+   "lower": 280.0,
+   "upper": 370.0,
+   "unit": "K",
+   "basis": "range of the water properties in the rig model",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_pressure_pa",
+   "lower": 95000.0,
+   "upper": 2000000.0,
+   "unit": "Pa",
+   "basis": "range of the water properties in the rig model",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "temperature": "K",
+  "energy": "J",
+  "pressure": "Pa",
+  "time": "s"
+ },
+ "inputs": [
+  {
+   "name": "advection_scheme",
+   "unit": "1",
+   "meaning": "Water transport method"
+  },
+  {
+   "name": "ambient_heat_transfer_coefficient_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "ambient heat transfer coefficient"
+  },
+  {
+   "name": "ambient_temperature_k",
+   "unit": "K",
+   "meaning": "Ambient temperature"
+  },
+  {
+   "name": "angular_mixing_model",
+   "unit": "1",
+   "meaning": "Circumferential mixing"
+  },
+  {
+   "name": "axial_cells",
+   "unit": "1",
+   "meaning": "axial cells"
+  },
+  {
+   "name": "axial_dispersion_model",
+   "unit": "1",
+   "meaning": "Diffusion model"
+  },
+  {
+   "name": "axial_thermal_diffusivity_m2_s",
+   "unit": "s",
+   "meaning": "Diffusion coefficient"
+  },
+  {
+   "name": "duration_s",
+   "unit": "s",
+   "meaning": "Total duration"
+  },
+  {
+   "name": "film_flow_time_constant_s",
+   "unit": "s",
+   "meaning": "film flow time constant"
+  },
+  {
+   "name": "harmonics",
+   "unit": "1",
+   "meaning": "harmonics"
+  },
+  {
+   "name": "heater_flux_w_m2",
+   "unit": "W/m^2",
+   "meaning": "Sector input"
+  },
+  {
+   "name": "heater_input_mode",
+   "unit": "1",
+   "meaning": "Heat source"
+  },
+  {
+   "name": "heater_layout",
+   "unit": "1",
+   "meaning": "Heated sectors"
+  },
+  {
+   "name": "inlet_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Inlet state of the heated passage"
+  },
+  {
+   "name": "inlet_temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "mass_flow_interpolation",
+   "unit": "1",
+   "meaning": "mass flow interpolation"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow rate"
+  },
+  {
+   "name": "nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "nickel absolute roughness"
+  },
+  {
+   "name": "nickel_wall_profile",
+   "unit": "1",
+   "meaning": "Axial wall profile"
+  },
+  {
+   "name": "outlet_temperature_model",
+   "unit": "1",
+   "meaning": "Exit temperature model"
+  },
+  {
+   "name": "power_on_time_s",
+   "unit": "s",
+   "meaning": "Heating start time"
+  },
+  {
+   "name": "pressure_friction_model",
+   "unit": "1",
+   "meaning": "pressure friction model"
+  },
+  {
+   "name": "radial_cells",
+   "unit": "1",
+   "meaning": "Cells of the finer grid"
+  },
+  {
+   "name": "sample_interval_s",
+   "unit": "s",
+   "meaning": "sample interval"
+  },
+  {
+   "name": "time_step_s",
+   "unit": "s",
+   "meaning": "Step size and theta"
+  },
+  {
+   "name": "unheated_ambient_heat_transfer_coefficients_w_m2_k",
+   "unit": "W/(m^2*K)",
+   "meaning": "unheated ambient heat transfer coefficients"
+  },
+  {
+   "name": "angular_fluid_mixing_ratio",
+   "unit": "1",
+   "meaning": "Circumferential mixing coefficient β"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "geometry/nickel_length_m",
+   "unit": "m",
+   "meaning": "nickel length"
+  },
+  {
+   "name": "geometry/inner_diameter_m",
+   "unit": "m",
+   "meaning": "Positive inner diameter D, m"
+  },
+  {
+   "name": "geometry/wall_thickness_m",
+   "unit": "m",
+   "meaning": "Mean pipe diameter D_l and wall thickness delta_w"
+  },
+  {
+   "name": "geometry/heating_start_m",
+   "unit": "m",
+   "meaning": "heating start"
+  },
+  {
+   "name": "geometry/effective_heated_length_m",
+   "unit": "m",
+   "meaning": "effective heated length"
+  },
+  {
+   "name": "geometry/mechanical_heater_seat_length_m",
+   "unit": "m",
+   "meaning": "mechanical heater seat length"
+  },
+  {
+   "name": "geometry/nominal_thermocouple_depth_from_inner_m",
+   "unit": "m",
+   "meaning": "nominal thermocouple depth from inner"
+  },
+  {
+   "name": "geometry/nominal_heater_gap_degrees",
+   "unit": "1",
+   "meaning": "nominal heater gap degrees"
+  },
+  {
+   "name": "geometry/heater_separator_thickness_m",
+   "unit": "m",
+   "meaning": "heater separator thickness"
+  },
+  {
+   "name": "integration_steps",
+   "unit": "1",
+   "meaning": "integration steps"
+  },
+  {
+   "name": "largest_absolute_energy_residual_j",
+   "unit": "J",
+   "meaning": "Largest energy balance residual"
+  },
+  {
+   "name": "initial_fluid_residence_time_s",
+   "unit": "s",
+   "meaning": "First water transit time"
+  },
+  {
+   "name": "nickel_heat_capacity_j_k",
+   "unit": "K",
+   "meaning": "Nickel heat capacity"
+  },
+  {
+   "name": "film_flow_time_constant_s",
+   "unit": "s",
+   "meaning": "film flow time constant"
+  },
+  {
+   "name": "nickel_absolute_roughness_m",
+   "unit": "m",
+   "meaning": "nickel absolute roughness"
+  },
+  {
+   "name": "axial_thermal_diffusivity_m2_s",
+   "unit": "s",
+   "meaning": "axial thermal diffusivity m2"
+  },
+  {
+   "name": "heater_axial_conductance_w_k",
+   "unit": "K",
+   "meaning": "heater axial conductance w"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "wall_temperature",
+   "kind": "experiment",
+   "statement": "replay of the measured ramps",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_kit_water_transient.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "KIT-LAUBE-THESIS",
+   "role": "equations"
+  },
+  {
+   "key": "SPECIAL-METALS-NICKEL-200",
+   "role": "source of the method"
+  },
+  {
+   "key": "HYDRO-EN-AW-6082",
+   "role": "source of the method"
+  },
+  {
+   "key": "HALA-TEL-Z-SI",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the answer comes from one grid"
+   },
+   "measurement": {
+    "status": "not_stated_by_source",
+    "basis": "the archive states bands for its own runs"
+   }
+  }
+ },
+ "depends_on": [
+  "kit-water-rig"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

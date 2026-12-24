@@ -1,17 +1,12 @@
-"""Resolve every route's reference labels to their docs/REFERENCES.md entry for the workbench.
-
-Writes ``src/rocket_propulsion/web/references.json``: ``{label: {"key", "text", "url"}}`` for
-each label in the API route metadata that matches an entry, plus the list of labels that do
-not match any entry. The workbench's "About this model" panel reads it, so a label shows its
-full citation and link instead of a bare short name.
-
-Matching, in order: the label equals an entry's bold key; the label occurs in the entry text;
-otherwise every distinctive token of the label (numbers of three or more digits, capitalised
-names of three or more letters) occurs in one entry, ties broken by the number of shared words.
-A label that matches nothing is listed under "unresolved"; nothing is guessed.
+"""Write the reference page and the citations of the workbench from ``docs/references.json``.
 
     python scripts/build_reference_index.py           # write
-    python scripts/build_reference_index.py --check   # exit 1 if the file is stale
+    python scripts/build_reference_index.py --check   # exit 1 if a file is out of date
+
+``docs/references.json`` holds every source once: a key, the citation and what was read of it.
+``docs/REFERENCES.md`` is its readable form. ``src/rocket_propulsion/web/references.json`` holds the
+sources that a route cites, so that the panel *About this model* shows the full citation in
+place of a key. A key that a model cites and the list does not hold is an error.
 """
 
 from __future__ import annotations
@@ -21,132 +16,91 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rocket_propulsion.api.routes import ROUTE_METADATA
 
-DOC = ROOT / "docs" / "REFERENCES.md"
-OUT = ROOT / "src" / "rocket_propulsion" / "web" / "references.json"
-COMMON = {
-    "NASA",
-    "Glenn",
-    "NIST",
-    "Report",
-    "Python",
-    "Part",
-    "Fundamentals",
-    "Textbook",
-    "Heat",
-    "Transfer",
-    "equations",
-    "Equation",
-    "Model",
-    "Design",
-}
+SOURCE = ROOT / "docs" / "references.json"
+PAGE = ROOT / "docs" / "REFERENCES.md"
+CITATIONS = ROOT / "src" / "rocket_propulsion" / "web" / "references.json"
+MARKS = {"read": "read", "locator_given": "passage named", "page_opened": "record opened", "not_read": "not read",
+         "not_recorded": "reading not recorded"}
 
 
-def entries(markdown: str) -> list[dict[str, str]]:
-    """Bullet entries of the reference list, continuation lines joined."""
-    items: list[list[str]] = []
-    open_item = False  # a blank line or heading ends the current bullet
-    for line in markdown.splitlines():
-        if line.startswith("- "):
-            items.append([line[2:].strip()])
-            open_item = True
-        elif open_item and line.startswith("  ") and line.strip():
-            items[-1].append(line.strip())
-        else:
-            open_item = False
-    result = []
-    for parts in items:
-        text = " ".join(parts).strip()
-        key = re.match(r"\*\*([A-Z0-9][A-Z0-9._-]+)\*\*", text)
-        url = re.search(r"<(https?://[^>]+)>", text) or re.search(r"(https?://\S+)", text)
-        doi = re.search(r"doi:\s*(10\.\S+)", text)
-        link = url.group(1) if url else f"https://doi.org/{doi.group(1).rstrip('.')}" if doi else ""
-        plain = re.sub(r"<https?://[^>]+>", "", text)
-        plain = re.sub(r"[*_`]", "", plain).strip()
-        if key:  # the key is kept in its own field; the citation reads without it
-            plain = plain.removeprefix(key.group(1)).lstrip(": ").strip()
-        result.append({"key": key.group(1) if key else "", "text": plain, "url": link, "raw": text})
-    return result
+def load() -> dict[str, Any]:
+    return json.loads(SOURCE.read_text("utf-8"))
 
 
-def tokens(label: str) -> tuple[set[str], set[str]]:
-    numbers = set(re.findall(r"\d{3,}", label))
-    names = {word for word in re.findall(r"\b[A-Z][a-z]{2,}\b", label) if word not in COMMON}
-    return numbers, names
+def catalogue() -> dict[str, dict[str, Any]]:
+    """All sources by key."""
+    found: dict[str, dict[str, Any]] = {}
+    for section in load()["sections"]:
+        for entry in section["references"]:
+            if entry["key"] in found:
+                raise SystemExit(f"The key {entry['key']} occurs twice.")
+            found[entry["key"]] = entry
+    return found
 
 
-def resolve(label: str, catalogue: list[dict[str, str]]) -> dict[str, str] | None:
-    def compact(text: str) -> str:
-        return re.sub(r"[^A-Z0-9]", "", text.upper())
-
-    for entry in catalogue:
-        if entry["key"] and compact(entry["key"]) == compact(label):
-            return entry
-    for entry in catalogue:
-        if label in entry["raw"] or (
-            entry["url"] and label.rstrip("/") == entry["url"].rstrip("/")
-        ):
-            return entry
-    numbers, names = tokens(label)
-    if not numbers and not names:
-        return None
-    words = {word.lower() for word in re.findall(r"[A-Za-z]{5,}", label)}
-    best, best_score = None, 0
-    for entry in catalogue:
-        text = entry["raw"] + " " + entry["key"]
-        if not all(number in text for number in numbers) or not all(name in text for name in names):
-            continue
-        score = 1 + sum(word in text.lower() for word in words)
-        if score > best_score:
-            best, best_score = entry, score
-    return best
+def page() -> str:
+    """The readable form."""
+    data = load()
+    counts = {state: sum(entry["reading"]["status"] == state for entry in catalogue().values()) for state in MARKS}
+    lines = ["# Engineering references", "",
+             "Written from [`references.json`](references.json) by `scripts/build_reference_index.py`. The note in brackets",
+             "says what was read of a source:", "", "| Note | Meaning | Sources |", "|---|---|---|",
+             *(f"| {MARKS[state]} | {text} | {counts[state]} |" for state, text in data["reading"].items()), ""]
+    for section in data["sections"]:
+        lines += [f"## {section['title']}", ""]
+        for text in section["text"]:
+            lines += [text, ""]
+        lines += [f"- **{entry['key']}**: {entry['text']} [{MARKS[entry['reading']['status']]}]"
+                  for entry in section["references"]]
+        if section["references"]:
+            lines.append("")
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
-def build() -> dict[str, object]:
-    catalogue = entries(DOC.read_text(encoding="utf-8"))
-    labels = sorted({label for meta in ROUTE_METADATA.values() for label in meta.references})
-    resolved: dict[str, dict[str, str]] = {}
-    unresolved: list[str] = []
-    for label in labels:
-        entry = resolve(label, catalogue)
-        if entry is None:
-            unresolved.append(label)
-        else:
-            resolved[label] = {
-                "key": entry["key"],
-                "text": entry["text"][:400],
-                "url": entry["url"],
-            }
-    return {
-        "source": "docs/REFERENCES.md, generated by scripts/build_reference_index.py",
-        "references": resolved,
-        "unresolved": unresolved,
-    }
+def link(text: str) -> str:
+    """First address of a citation."""
+    if found := re.search(r"<(https?://[^>]+)>", text):
+        return found.group(1)
+    doi = re.search(r"doi:\s*(10\.\S+)", text)
+    return f"https://doi.org/{doi.group(1).rstrip('.')}" if doi else ""
+
+
+def citations() -> str:
+    """Citations of the sources that a route names."""
+    known = catalogue()
+    cited = sorted({label for meta in ROUTE_METADATA.values() for label in meta.references})
+    if missing := [label for label in cited if label not in known]:
+        raise SystemExit(f"Not in {SOURCE.name}: {', '.join(missing)}")
+    return json.dumps({
+        "source": "docs/references.json, generated by scripts/build_reference_index.py",
+        "references": {label: {"key": label, "url": link(known[label]["text"]),
+                               "text": re.sub(r"\s*<https?://[^>]+>|[*_`]", "", known[label]["text"]).strip()[:400]}
+                       for label in cited},
+    }, indent=1, ensure_ascii=False) + "\n"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if references.json is stale")
-    args = parser.parse_args()
-    text = json.dumps(build(), indent=1, ensure_ascii=False) + "\n"
-    if args.check:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
-            print(f"{OUT.relative_to(ROOT)} is stale: run python scripts/build_reference_index.py")
-            return 1
-        print(f"{OUT.relative_to(ROOT)} is up to date")
-        return 0
-    OUT.write_text(text, encoding="utf-8")
-    data = json.loads(text)
-    print(
-        f"wrote {OUT.relative_to(ROOT)}: {len(data['references'])} resolved, {len(data['unresolved'])} unresolved"
-    )
-    return 0
+    parser.add_argument("--check", action="store_true", help="fail if a file is out of date")
+    check = parser.parse_args().check
+    stale = 0
+    for path, text in ((PAGE, page()), (CITATIONS, citations())):
+        if (path.read_text("utf-8") if path.exists() else "") == text:
+            continue
+        stale += 1
+        if check:
+            print(f"{path.relative_to(ROOT)} is out of date: run python scripts/build_reference_index.py")
+        else:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {path.relative_to(ROOT)}")
+    return int(check and stale > 0)
 
 
 if __name__ == "__main__":

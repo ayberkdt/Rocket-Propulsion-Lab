@@ -1,0 +1,259 @@
+{
+ "id": "design-injector-orifice",
+ "revision": 1,
+ "title": "incompressible injector orifice hydraulics with whole-hole rounding",
+ "level": "analytical",
+ "capability": "C-47",
+ "guide": "DESIGN_CHAIN.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/design/injector-orifice"
+ ],
+ "implementation": [
+  "rocket_propulsion.design.injector_orifice.size_injector_orifice",
+  "rocket_propulsion.design.injector_orifice.split_by_hole_count",
+  "rocket_propulsion.design.injector_orifice.split_by_hole_diameter"
+ ],
+ "equations": [
+  {
+   "statement": "A = mdot/(Cd sqrt(2 rho dp)), A = N pi d^2/4 with a whole number of holes",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": "Eq. 8-2"
+  }
+ ],
+ "boundary_conditions": [
+  "stated pressure drop and discharge coefficient"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "incompressible liquid"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "steady-incompressible-single-phase-liquid-through": "Steady incompressible single-phase liquid through hydraulic orifices",
+  "discharge-coefficient-stated-caller-not-inferred": "Discharge coefficient stated by the caller, not inferred from the orifice type",
+  "equal-round-holes-whole-hole-rounding": "Equal round holes; whole-hole rounding lowers the drop as (A / A_whole)^2 at fixed mass flow",
+  "hydraulics-only-atomization-mixing-efficiency-stability": "Hydraulics only: atomization, mixing, efficiency and stability are not computed"
+ },
+ "range": [
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "density_kg_m3",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/m^3",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_drop_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "discharge_coefficient",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "mass_flow": "kg/s",
+  "density": "kg/m^3",
+  "pressure_drop": "Pa",
+  "area": "m^2",
+  "diameter": "m",
+  "velocity": "m/s",
+  "volumetric_flow": "m^3/s"
+ },
+ "inputs": [
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "hole_diameter_m",
+   "unit": "m",
+   "meaning": "Hole diameter"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Propellant flow"
+  },
+  {
+   "name": "pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Injector drop"
+  },
+  {
+   "name": "hole_count",
+   "unit": "1",
+   "meaning": "Number of holes"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "sizing/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "sizing/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "sizing/pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Stated drop of a filter or explicit loss"
+  },
+  {
+   "name": "sizing/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "sizing/flow_area_m2",
+   "unit": "m^2",
+   "meaning": "Total geometric orifice area, Eq"
+  },
+  {
+   "name": "sizing/effective_area_m2",
+   "unit": "m^2",
+   "meaning": "Cd A"
+  },
+  {
+   "name": "sizing/volumetric_flow_m3_s",
+   "unit": "s",
+   "meaning": "Q = mdot / rho"
+  },
+  {
+   "name": "sizing/injection_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "v = Cd sqrt(2 dp / rho), Eq"
+  },
+  {
+   "name": "sizing/mass_flow_closure",
+   "unit": "1",
+   "meaning": "Cd A sqrt(2 rho dp) / mdot - 1: Eq"
+  },
+  {
+   "name": "sizing/velocity_closure",
+   "unit": "1",
+   "meaning": "rho v A / mdot - 1: Eq"
+  },
+  {
+   "name": "holes/hole_count",
+   "unit": "1",
+   "meaning": "Exact count: whole when stated, fractional when it follows from a stated diameter"
+  },
+  {
+   "name": "holes/hole_diameter_m",
+   "unit": "m",
+   "meaning": "Hole diameter"
+  },
+  {
+   "name": "holes/hole_area_m2",
+   "unit": "m^2",
+   "meaning": "One hole"
+  },
+  {
+   "name": "holes/whole_hole_count",
+   "unit": "1",
+   "meaning": "Holes"
+  },
+  {
+   "name": "holes/whole_hole_flow_area_m2",
+   "unit": "m^2",
+   "meaning": "Total hole area"
+  },
+  {
+   "name": "holes/whole_hole_pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Pressure drop"
+  },
+  {
+   "name": "holes/whole_hole_injection_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Injection velocity"
+  },
+  {
+   "name": "holes/hole_area_closure",
+   "unit": "1",
+   "meaning": "N a_hole / A - 1 at the exact count"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "hole_diameter_m",
+   "kind": "exact_solution",
+   "statement": "every value written out by hand",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_design_chain.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "ROCKETFORGE-2026",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "discharge_coefficient": {
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "an input of the user"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "id": "verification-cavity",
+ "revision": 1,
+ "title": "2D incompressible square lid-driven cavity",
+ "level": "multidimensional",
+ "capability": "C-64",
+ "guide": "CFD_CAVITY_BENCHMARK.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/verification/cavity"
+ ],
+ "implementation": [
+  "rocket_propulsion.flow_benchmarks.cavity.CavityCase",
+  "rocket_propulsion.flow_benchmarks.cavity_vortices.cavity_vortices",
+  "rocket_propulsion.flow_benchmarks.cavity_step_import.read_cavity_step",
+  "rocket_propulsion.flow_benchmarks.cavity_steady.solve_cavity_steady",
+  "rocket_propulsion.flow_benchmarks.cavity.solve_cavity",
+  "rocket_propulsion.flow_benchmarks.cavity_reference.ghia_re100_comparison",
+  "rocket_propulsion.flow_benchmarks.cavity_reference.ghia_centerline_comparison",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_dxf",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_step",
+  "rocket_propulsion.flow_benchmarks.cavity_pressure.reconstruct_cavity_pressure",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_vti",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_vts",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_msh",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_vtp",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_boundary_vtp",
+  "rocket_propulsion.flow_benchmarks.cavity_grid_study.cavity_grid_study",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.read_cavity_dxf",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.CavityOutline",
+  "rocket_propulsion.flow_benchmarks.cavity_pressure_reference.compare_spectral_pressure",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_extrapolated_pressure_vts",
+  "rocket_propulsion.flow_benchmarks.cavity_exchange.cavity_extrapolated_velocity_vts"
+ ],
+ "equations": [
+  {
+   "statement": "steady vorticity-streamfunction form of the incompressible Navier-Stokes equations in a square",
+   "source": "GHIA-GHIA-SHIN-1982",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "lid moves with constant speed; no slip on all walls; wall vorticity after Thom or Jensen"
+ ],
+ "initial_conditions": [
+  "flow at rest, or the solution at a lower Reynolds number"
+ ],
+ "constitutive_relations": [
+  "constant density and viscosity"
+ ],
+ "numerical_limits": [
+  "second-order differences; Richardson extrapolation over three grids"
+ ],
+ "assumptions": {
+  "closed-square-moving-lid": "closed square with a moving lid",
+  "steady-laminar-newtonian-flow": "steady laminar Newtonian flow",
+  "constant-density-viscosity": "constant density and viscosity",
+  "thom-jensen-no-slip-wall-vorticity": "Thom or Jensen no-slip wall-vorticity closure",
+  "discontinuous-lid-corner-velocities-excluded-wall": "discontinuous lid corner velocities excluded from wall vorticity"
+ },
+ "range": [
+  {
+   "quantity": "reynolds",
+   "lower": 25.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "GHIA-GHIA-SHIN-1982",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "residual above the tolerance after the largest number of steps",
+   "behaviour": "reported as not converged"
+  }
+ ],
+ "units": {
+  "side_m": "m",
+  "coordinates_over_side": "1",
+  "velocity_over_lid_speed": "1"
+ },
+ "inputs": [
+  {
+   "name": "compress_boundary_vtp",
+   "unit": "1",
+   "meaning": "compress boundary vtp"
+  },
+  {
+   "name": "compress_extrapolated_velocity_vts",
+   "unit": "1",
+   "meaning": "compress extrapolated velocity vts"
+  },
+  {
+   "name": "compress_extrapolated_vts",
+   "unit": "1",
+   "meaning": "compress extrapolated vts"
+  },
+  {
+   "name": "compress_vti",
+   "unit": "1",
+   "meaning": "compress vti"
+  },
+  {
+   "name": "compress_vts",
+   "unit": "1",
+   "meaning": "compress vts"
+  },
+  {
+   "name": "include_boundary_vtp",
+   "unit": "1",
+   "meaning": "include boundary vtp"
+  },
+  {
+   "name": "include_extrapolated_velocity_vts",
+   "unit": "1",
+   "meaning": "include extrapolated velocity vts"
+  },
+  {
+   "name": "include_extrapolated_vts",
+   "unit": "1",
+   "meaning": "include extrapolated vts"
+  },
+  {
+   "name": "include_field",
+   "unit": "1",
+   "meaning": "include field"
+  },
+  {
+   "name": "include_grid_study",
+   "unit": "1",
+   "meaning": "include grid study"
+  },
+  {
+   "name": "include_msh",
+   "unit": "1",
+   "meaning": "include msh"
+  },
+  {
+   "name": "include_pressure",
+   "unit": "1",
+   "meaning": "include pressure"
+  },
+  {
+   "name": "include_step",
+   "unit": "1",
+   "meaning": "include step"
+  },
+  {
+   "name": "include_step_face",
+   "unit": "1",
+   "meaning": "include step face"
+  },
+  {
+   "name": "include_vti",
+   "unit": "1",
+   "meaning": "include vti"
+  },
+  {
+   "name": "include_vtp",
+   "unit": "1",
+   "meaning": "include vtp"
+  },
+  {
+   "name": "include_vts",
+   "unit": "1",
+   "meaning": "include vts"
+  },
+  {
+   "name": "max_steps",
+   "unit": "1",
+   "meaning": "Step budget"
+  },
+  {
+   "name": "method",
+   "unit": "1",
+   "meaning": "\"eckert\": 1 + 0.032 Me^2 + 0.58 (Tw/Te - 1), Anderson Eq"
+  },
+  {
+   "name": "nodes",
+   "unit": "1",
+   "meaning": "Boundary points, first equal to last"
+  },
+  {
+   "name": "reynolds",
+   "unit": "1",
+   "meaning": "Re = rho ue D / mu (Sec"
+  },
+  {
+   "name": "side_m",
+   "unit": "m",
+   "meaning": "side"
+  },
+  {
+   "name": "tolerance",
+   "unit": "1",
+   "meaning": "Relative momentum-closure tolerance"
+  },
+  {
+   "name": "wall_closure",
+   "unit": "1",
+   "meaning": "wall closure"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "case/reynolds",
+   "unit": "1",
+   "meaning": "Re = rho ue D / mu (Sec"
+  },
+  {
+   "name": "case/nodes",
+   "unit": "1",
+   "meaning": "Boundary points, first equal to last"
+  },
+  {
+   "name": "case/tolerance",
+   "unit": "1",
+   "meaning": "Relative momentum-closure tolerance"
+  },
+  {
+   "name": "case/max_steps",
+   "unit": "1",
+   "meaning": "Step budget"
+  },
+  {
+   "name": "outline_m/x_min_m",
+   "unit": "m",
+   "meaning": "x min"
+  },
+  {
+   "name": "outline_m/y_min_m",
+   "unit": "m",
+   "meaning": "y min"
+  },
+  {
+   "name": "outline_m/side_m",
+   "unit": "m",
+   "meaning": "side"
+  },
+  {
+   "name": "outline_m/rotation_deg",
+   "unit": "deg",
+   "meaning": "rotation"
+  },
+  {
+   "name": "diagnostics/steps",
+   "unit": "1",
+   "meaning": "Number of RK4 steps"
+  },
+  {
+   "name": "diagnostics/initialization_steps",
+   "unit": "1",
+   "meaning": "initialization steps"
+  },
+  {
+   "name": "diagnostics/pseudo_time",
+   "unit": "1",
+   "meaning": "pseudo time"
+  },
+  {
+   "name": "diagnostics/vorticity_residual_inf",
+   "unit": "1",
+   "meaning": "vorticity residual inf"
+  },
+  {
+   "name": "diagnostics/poisson_residual_inf",
+   "unit": "1",
+   "meaning": "poisson residual inf"
+  },
+  {
+   "name": "diagnostics/interior_divergence_inf",
+   "unit": "1",
+   "meaning": "interior divergence inf"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "velocity_over_lid_speed",
+   "kind": "published_table",
+   "statement": "centreline velocities of Ghia et al. at Re 100 and more",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cavity_benchmark.py"
+  },
+  {
+   "output": "vortices",
+   "kind": "published_table",
+   "statement": "extrema of Botella and Peyret",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_cavity_benchmark.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "GHIA-GHIA-SHIN-1982",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-GRC-GRID-CONVERGENCE",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-CR-2000-210110",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "the answer holds the residual and, for three grids, the extrapolated values"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

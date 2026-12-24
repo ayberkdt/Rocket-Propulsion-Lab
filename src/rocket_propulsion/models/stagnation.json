@@ -1,0 +1,221 @@
+{
+ "id": "stagnation",
+ "revision": 1,
+ "title": "perfect-gas static-to-stagnation state",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "THERMODYNAMIC_RECORD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/stagnation"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.flow_state.calculate_stagnation_state",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "T0 = T X, p0 = p X^(gamma/(gamma-1)), h0 = h + V^2/2",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma, or cp(T) of a frozen mixture"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas": "ideal gas",
+  "adiabatic-reversible-deceleration": "adiabatic reversible deceleration",
+  "nasa9-variable-cp-when-mixture-composition": "NASA9 variable cp when a mixture composition is supplied"
+ },
+ "range": [
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "mach",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "static_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "static_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_pressure_pa": "Pa",
+  "*_temperature_k": "K",
+  "*_m_s": "m/s"
+ },
+ "inputs": [
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio, γ"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Gas constant, R"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach number, M"
+  },
+  {
+   "name": "static_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Static pressure, p"
+  },
+  {
+   "name": "static_temperature_k",
+   "unit": "K",
+   "meaning": "Static temperature, T"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "static_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Static and isentropic stagnation pressure, Pa"
+  },
+  {
+   "name": "static_temperature_k",
+   "unit": "K",
+   "meaning": "Static and stagnation temperature, K"
+  },
+  {
+   "name": "static_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Static and isentropic stagnation density, kg/m^3"
+  },
+  {
+   "name": "stagnation_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Static and isentropic stagnation pressure, Pa"
+  },
+  {
+   "name": "stagnation_temperature_k",
+   "unit": "K",
+   "meaning": "Static and stagnation temperature, K"
+  },
+  {
+   "name": "stagnation_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Static and isentropic stagnation density, kg/m^3"
+  },
+  {
+   "name": "speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Velocity"
+  },
+  {
+   "name": "dynamic_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Dynamic pressure q"
+  },
+  {
+   "name": "static_enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "cp T and cp T0 referenced to 0 K, J/kg"
+  },
+  {
+   "name": "stagnation_enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "J/kg · h₀ = h + V²/2"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "limits, inverse relations and energy balance",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_flow_thermodynamics.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form; root search for cp(T)",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

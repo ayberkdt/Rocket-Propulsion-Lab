@@ -1,0 +1,284 @@
+{
+ "id": "transient-calibration",
+ "revision": 1,
+ "title": "one-way random-effects hot-fire scale calibration",
+ "level": "statistical",
+ "capability": "C-56",
+ "guide": "HOT_FIRE_CALIBRATION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transient/calibration"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.calibration.calibrate_hot_fire_scale",
+  "rocket_propulsion.propulsion.burns.calibration.HotFireScaleMeasurement"
+ ],
+ "equations": [
+  {
+   "statement": "x_ij = mu + b_i + w_ij + e_ij with variances between and within engines; Mandel-Paule weights",
+   "source": "PAULE-MANDEL-1982",
+   "locator": null
+  },
+  {
+   "statement": "one-way random effects",
+   "source": "NIST-SEMATECH-7.4.4",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "burns of several engines at one condition with stated measurement uncertainty"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "normal effects; engines are independent"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "engine-effect-run-run-process-declared": "engine effect, run-to-run process and declared measurement error kept separate",
+  "mandel-paule-heteroscedastic-consensus-mean": "Mandel-Paule heteroscedastic consensus mean",
+  "excludes-variance-component-sampling-uncertainty-model": "excludes variance-component sampling uncertainty and model-form discrepancy"
+ },
+ "range": [
+  {
+   "quantity": "relative_tolerance",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_iterations",
+   "lower": 1.0,
+   "upper": 1000.0,
+   "unit": "1",
+   "basis": "cost",
+   "enforced": true
+  },
+  {
+   "quantity": "coverage_factor",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "engine_count",
+   "lower": 2.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "variance between engines needs two",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "fewer than two engines",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_scale": "1",
+  "*_variance": "1",
+  "*_fraction": "1",
+  "standard_uncertainty": "1"
+ },
+ "inputs": [
+  {
+   "name": "coverage_factor",
+   "unit": "1",
+   "meaning": "Coverage factor"
+  },
+  {
+   "name": "maximum_iterations",
+   "unit": "1",
+   "meaning": "Positive iteration limit"
+  },
+  {
+   "name": "parameter_name",
+   "unit": "1",
+   "meaning": "Scale"
+  },
+  {
+   "name": "rationale",
+   "unit": "1",
+   "meaning": "Non-empty engineering rationale"
+  },
+  {
+   "name": "relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "source",
+   "unit": "1",
+   "meaning": "Validated inputs"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/relative_tolerance",
+   "unit": "1",
+   "meaning": "Relative sampling-convergence tolerance of each cluster profile"
+  },
+  {
+   "name": "inputs/maximum_iterations",
+   "unit": "1",
+   "meaning": "Positive iteration limit"
+  },
+  {
+   "name": "inputs/coverage_factor",
+   "unit": "1",
+   "meaning": "Positive finite truncation half-width in standard deviations"
+  },
+  {
+   "name": "summary/observation_count",
+   "unit": "1",
+   "meaning": "Compared measurements"
+  },
+  {
+   "name": "summary/engine_count",
+   "unit": "1",
+   "meaning": "N burns on k engines"
+  },
+  {
+   "name": "summary/within_degrees_of_freedom",
+   "unit": "1",
+   "meaning": "N - k"
+  },
+  {
+   "name": "summary/consensus_scale",
+   "unit": "1",
+   "meaning": "Consensus scale"
+  },
+  {
+   "name": "summary/consensus_standard_uncertainty",
+   "unit": "1",
+   "meaning": "Standard uncertainty"
+  },
+  {
+   "name": "summary/observed_within_engine_variance",
+   "unit": "1",
+   "meaning": "Pooled within-engine sample variance"
+  },
+  {
+   "name": "summary/measurement_within_variance_contribution",
+   "unit": "1",
+   "meaning": "Expected measurement contribution to that pooled variance"
+  },
+  {
+   "name": "summary/within_engine_process_variance",
+   "unit": "1",
+   "meaning": "sigma_w**2, nonnegative"
+  },
+  {
+   "name": "summary/between_engine_process_variance",
+   "unit": "1",
+   "meaning": "sigma_b**2, nonnegative"
+  },
+  {
+   "name": "summary/population_process_variance",
+   "unit": "1",
+   "meaning": "sigma_w**2 + sigma_b**2"
+  },
+  {
+   "name": "summary/within_engine_fraction",
+   "unit": "1",
+   "meaning": "Share within engine"
+  },
+  {
+   "name": "summary/between_engine_fraction",
+   "unit": "1",
+   "meaning": "Share across engines"
+  },
+  {
+   "name": "evidence/target_degrees_of_freedom",
+   "unit": "1",
+   "meaning": "k - 1 for k groups, the target of the Mandel-Paule equation"
+  },
+  {
+   "name": "evidence/iterations",
+   "unit": "1",
+   "meaning": "Iterations performed, including the accepted one"
+  },
+  {
+   "name": "evidence/equation_value",
+   "unit": "1",
+   "meaning": "Weighted sum of squares at the returned variance"
+  },
+  {
+   "name": "evidence/equation_residual",
+   "unit": "1",
+   "meaning": "|equation_value - (k - 1)|; zero for a boundary solution"
+  },
+  {
+   "name": "evidence/variance_floor",
+   "unit": "1",
+   "meaning": "Lower floor (1e-12 max(max |x_i|, 1))**2 applied to each within-group variance so that zero-variance groups keep finite weight"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "variance_components",
+   "kind": "published_table",
+   "statement": "NIST example 7.4.4",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_burn_calibration.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NIST-SEMATECH-7.4.4",
+   "role": "equations"
+  },
+  {
+   "key": "NIST-TN-1297",
+   "role": "source of the method"
+  },
+  {
+   "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root of the Mandel-Paule equation",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  },
+  "new_engine_interval": {
+   "parameter": {
+    "status": "unknown",
+    "basis": "an interval meant to hold 95 % of new engines held 73 to 93 % with 2 to 20 engines"
+   }
+  },
+  "consensus_scale": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread between engines and runs over the number of engines, stated measurement uncertainty included",
+    "form": "standard_uncertainty",
+    "from": "summary/consensus_standard_uncertainty"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

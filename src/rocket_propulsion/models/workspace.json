@@ -1,0 +1,126 @@
+{
+ "id": "workspace",
+ "revision": 3,
+ "title": "versioned Rocket Propulsion Lab workspace schema",
+ "level": "service",
+ "capability": "C-69",
+ "guide": "USER_GUIDE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/workspace"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.workspace.workspace_from_json",
+  "rocket_propulsion.studies.workspace.workspace_to_json",
+  "rocket_propulsion.studies.report.build_report_bundle"
+ ],
+ "equations": [
+  {
+   "statement": "reads, checks, migrates and writes a workspace file",
+   "source": "RFC-8259",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "json-finite-number-contract": "JSON finite-number contract",
+  "deterministic-sorted-serialization": "deterministic sorted serialization"
+ },
+ "range": [
+  {
+   "quantity": "schema_version",
+   "lower": 1.0,
+   "upper": 3.0,
+   "unit": "1",
+   "basis": "versions the library can read",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "a version newer than the library",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {},
+ "inputs": [
+  {
+   "name": "include_report",
+   "unit": "1",
+   "meaning": "include report"
+  },
+  {
+   "name": "workspace_json",
+   "unit": "1",
+   "meaning": "workspace json"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "workspace/schema_version",
+   "unit": "1",
+   "meaning": "Document schema version"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "round trip and migration of earlier versions",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_studies_systems.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "RFC-8259",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route converts a document"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input of its own"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "state before the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.9.0",
+   "change": "several cases in one file"
+  },
+  {
+   "revision": 3,
+   "release": "0.11.0",
+   "change": "every case keeps the record of its result"
+  }
+ ]
+}

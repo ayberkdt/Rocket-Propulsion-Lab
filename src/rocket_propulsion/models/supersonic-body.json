@@ -1,0 +1,256 @@
+{
+ "id": "supersonic-body",
+ "revision": 1,
+ "title": "Taylor-Maccoll cone flow and shock-expansion theory",
+ "level": "quasi_1d",
+ "capability": "C-03",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "PRANDTL_MEYER_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/supersonic-body"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.cone_flow.solve_cone_flow",
+  "rocket_propulsion.compressible.shock_expansion.diamond_airfoil",
+  "rocket_propulsion.compressible.shock_expansion.shock_expansion_coefficients",
+  "rocket_propulsion.compressible.linearized_flow.linearized_section_coefficients"
+ ],
+ "equations": [
+  {
+   "statement": "Taylor-Maccoll equation between the shock and the cone surface",
+   "source": "ANDERSON-FOA-2017",
+   "locator": null
+  },
+  {
+   "statement": "oblique shocks at compressions and Prandtl-Meyer fans at expansions along each surface",
+   "source": "ANDERSON-FOA-2017",
+   "locator": "section 9.7"
+  },
+  {
+   "statement": "Cp = 2 theta / sqrt(M^2 - 1) for the linearised comparison",
+   "source": "ANDERSON-FOA-2017",
+   "locator": "section 12.2"
+  }
+ ],
+ "boundary_conditions": [
+  "flow tangent to the surface; jump relations at the shock"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-air-gamma-1-4": "Calorically perfect air, gamma 1.4",
+  "attached-shocks": "Attached shocks"
+ },
+ "range": [
+  {
+   "quantity": "mach",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "detached shock",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "angle": "deg",
+  "coefficients": "1"
+ },
+ "inputs": [
+  {
+   "name": "airfoil_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Profile half-angle"
+  },
+  {
+   "name": "angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Angle of attack α"
+  },
+  {
+   "name": "cone_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Cone half-angle"
+  },
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Mach M∞"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "mach",
+   "unit": "1",
+   "meaning": "Solved Mach number"
+  },
+  {
+   "name": "cone/free_stream_mach",
+   "unit": "1",
+   "meaning": "Upstream Mach number"
+  },
+  {
+   "name": "cone/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "cone/cone_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Cone semivertex angle and conical shock-wave angle, degrees"
+  },
+  {
+   "name": "cone/shock_angle_deg",
+   "unit": "deg",
+   "meaning": "Cone shock angle"
+  },
+  {
+   "name": "cone/post_shock_deflection_deg",
+   "unit": "deg",
+   "meaning": "Flow deflection and Mach number immediately behind the shock"
+  },
+  {
+   "name": "cone/post_shock_mach",
+   "unit": "1",
+   "meaning": "Flow deflection and Mach number immediately behind the shock"
+  },
+  {
+   "name": "cone/surface_mach",
+   "unit": "1",
+   "meaning": "Cone surface Mach"
+  },
+  {
+   "name": "cone/surface_pressure_ratio",
+   "unit": "1",
+   "meaning": "surface pressure ratio"
+  },
+  {
+   "name": "cone/surface_density_ratio",
+   "unit": "1",
+   "meaning": "surface density ratio"
+  },
+  {
+   "name": "cone/surface_temperature_ratio",
+   "unit": "1",
+   "meaning": "surface temperature ratio"
+  },
+  {
+   "name": "cone/surface_pressure_coefficient",
+   "unit": "1",
+   "meaning": "Cone surface Cp"
+  },
+  {
+   "name": "cone/stagnation_pressure_ratio",
+   "unit": "1",
+   "meaning": "FAC p₀ ratio"
+  },
+  {
+   "name": "at_angle/angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Angle between the free stream and the body x axis, positive nose up, degrees"
+  },
+  {
+   "name": "at_angle/shock_expansion_lift",
+   "unit": "1",
+   "meaning": "Profile cl"
+  },
+  {
+   "name": "at_angle/shock_expansion_drag",
+   "unit": "1",
+   "meaning": "Profile cd"
+  },
+  {
+   "name": "at_angle/ackeret_lift",
+   "unit": "1",
+   "meaning": "ackeret lift"
+  },
+  {
+   "name": "at_angle/ackeret_drag",
+   "unit": "1",
+   "meaning": "Profile cd"
+  },
+  {
+   "name": "at_angle/busemann_lift",
+   "unit": "1",
+   "meaning": "busemann lift"
+  },
+  {
+   "name": "at_angle/busemann_drag",
+   "unit": "1",
+   "meaning": "busemann drag"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "surface_pressure_ratio",
+   "kind": "published_table",
+   "statement": "cone tables of NASA SP-3004",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_compressible_advanced.py"
+  },
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "worked examples of Anderson",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_compressible_advanced.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "ANDERSON-FOA-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-SP-3004",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the integration and of the shock angle",
+    "form": "difference",
+    "value": 1e-08,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "oblique-shock",
+  "isentropic"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

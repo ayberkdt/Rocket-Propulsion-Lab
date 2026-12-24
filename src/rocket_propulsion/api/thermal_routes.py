@@ -21,7 +21,6 @@ from typing import Any
 
 from rocket_propulsion.api.aero_routes import _clean, _integer, _linspace, _number, _positive, _text
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata
 from rocket_propulsion.geometry import generate_nozzle_contour
 from rocket_propulsion.heat_transfer import (
     conduction,
@@ -915,84 +914,3 @@ THERMAL_ROUTES = {
 }
 
 _LIENHARD = ("Lienhard & Lienhard, A Heat Transfer Textbook, v6.00 (2024)",)
-THERMAL_ROUTE_METADATA = {
-    "/api/v1/heat-conduction": ModelMetadata(
-        model="finite-volume transient conduction (theta method)", version="1.0",
-        assumptions=("One-dimensional plane wall", "Constant boundary coefficients during the run"),
-        units={"temperature": "K", "length": "mm", "time": "s"}, references=_LIENHARD),
-    "/api/v1/heat-convection": ModelMetadata(
-        model="internal forced-convection correlations with real-fluid properties", version="1.0",
-        assumptions=("Fully developed turbulent pipe flow", "Bulk properties; no property-ratio correction"),
-        units={"heat_transfer_coefficient": "W/(m^2 K)"}, references=_LIENHARD),
-    "/api/v1/wall-transport": ModelMetadata(
-        model="NIST reference transport tables", version="1.0",
-        assumptions=("Single phase", "Interpolation within each fluid's published table bounds"),
-        units={"temperature": "K", "pressure": "Pa", "viscosity": "Pa s"},
-        references=("NIST Chemistry WebBook SRD 69",)),
-    "/api/v1/variable-wall-layer": ModelMetadata(
-        model="coupled variable-property laminar wall layer", version="1.0",
-        assumptions=("Isothermal flat wall", "Steady laminar forced flow with zero pressure gradient", "Mach <= 0.2"),
-        units={"temperature": "K", "wall_shear": "Pa", "heat_flux": "W/m^2"},
-        references=("NACA TM 1275", "NIST Chemistry WebBook SRD 69")),
-    "/api/v1/variable-wall-tube": ModelMetadata(
-        model="smooth-tube momentum and energy march with local wall properties", version="1.0",
-        assumptions=("Straight horizontal smooth circular tube", "Single-phase fully developed turbulent closures",
-                     "Mach <= 0.2"),
-        units={"temperature": "K", "pressure": "Pa", "heat_flux": "W/m^2"},
-        references=_LIENHARD + ("NIST Chemistry WebBook SRD 69",)),
-    "/api/v1/kit-water-rig": ModelMetadata(
-        model="KIT instrumented water tube with sector heating and radial and angular conduction", version="1.1",
-        assumptions=("Steady single-phase water", "Angular film diffusion calibrated over KIT half-heating conditions",
-                     "Optional fixed angular mixing ratio supplied by the caller",
-                     "Physical pressure spans and virtual KIT pressure reduction"),
-        units={"temperature": "K", "heat_flux": "W/m^2", "pressure": "Pa", "length": "m"},
-        references=(kit_water_rig.KIT_SOURCE, kit_water_rig.KIT_DATA)),
-    "/api/v1/kit-water-transient": ModelMetadata(
-        model="KIT water advection and modal finite-volume nickel wall transient", version="1.7",
-        assumptions=("Fixed fluid mass in each axial cell", "Optional aluminum sector storage and sector-specific contact resistance",
-                     "Quasi-steady pressure loss", "Initial uniform temperature",
-                     "Optional local buoyancy screen using prescribed or electrically transferred nickel heat flux",
-                     "Optional fixed angular mixing ratio supplied by the caller",
-                     "Optional intersector heat conduction and storage through the heater separators",
-                     "Optional linear flow ramp with separate lumped inertial pressure contribution"),
-        units={"temperature": "K", "energy": "J", "pressure": "Pa", "time": "s"},
-        references=(kit_water_rig.KIT_SOURCE, "https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf",
-                    kit_heater.KIT_ALUMINUM_SOURCE, kit_heater.KIT_CONTACT_SOURCE)),
-    "/api/v1/kit-water-replay": ModelMetadata(
-        model="timestamp-aligned KIT water and electrical heater measurement replay", version="1.15",
-        assumptions=("Recorded commands held between samples", "Explicit clock corrections",
-                     "Optional recorded prehistory initializes the comparison state",
-                     "Optional adiabatic post-mixer transport uses the installed liquid volume",
-                     "Optional recorded calorimetry uses bracketed outlet measurements and held driver values",
-                     "Calorimetry ranges propagate reported measurement bands without a coverage probability",
-                     "Optional first-order temperature sensor response with a supplied time constant and mount coupling",
-                     "Optional local buoyancy screen using computed aluminum-to-nickel contact heat",
-                     "Shared or sector-specific heater contact resistance",
-                     "Optional intersector heat conduction and storage through the heater separators",
-                     "Optional fixed angular mixing ratio supplied by the caller",
-                     "Optional aligned contact-power and buoyancy-screen diagnostics",
-                     "Optional linear flow traces and lumped inertial pressure comparison",
-                     "Optional calibrated second-order response and transport delay for differential pressure",
-                     "Quasi-steady pressure taps"),
-        units={"temperature": "K", "mass_flow": "kg/s", "pressure": "Pa", "power": "W", "time": "s"},
-        references=(kit_water_rig.KIT_SOURCE, "NAKAMURA-2018-THERMOCOUPLE")),
-    "/api/v1/heat-radiation": ModelMetadata(
-        model="gray diffuse enclosure and radiative equilibrium", version="1.0",
-        assumptions=("Gray diffuse isothermal wall", "Openings radiate to 3 K space"),
-        units={"temperature": "K"}, references=_LIENHARD + ("Howell configuration-factor catalog",)),
-    "/api/v1/regen-chamber": ModelMetadata(
-        model="RTE-class coupled regenerative cooling march", version="1.0",
-        assumptions=("Quasi-1D station march", "Bartz gas side with local wall temperature",
-                     "Gnielinski coolant side with NIST real-fluid properties"),
-        units={"temperature": "K", "heat_flux": "W/m^2", "pressure": "Pa"},
-        references=("NASA/TM-1998-206313", "NASA SP-125")),
-    "/api/v1/combustion-products": ModelMetadata(
-        model="equilibrium product composition and dissociation", version="1.0",
-        assumptions=("Shifting equilibrium, gas phase", "Gated against NASA CEA 3.3.4"),
-        units={"mole_fraction": "1", "temperature": "K"}, references=("NASA RP-1311",)),
-    "/api/v1/combustion-losses": ModelMetadata(
-        model="JANNAF-style impulse loss chain with FAC and finite-rate kinetics", version="1.0",
-        assumptions=("Divergence, boundary-layer and c* efficiencies are inputs",
-                     "Finite-rate kinetics: GRI-Mech 3.0 H2-O2 subset"),
-        units={"specific_impulse": "s"}, references=("NASA RP-1311", "NASA RP-1328", "NASA TP-1999-208522")),
-}

@@ -1,0 +1,222 @@
+{
+ "id": "heat-convection",
+ "revision": 1,
+ "title": "internal forced-convection correlations with real-fluid properties",
+ "level": "correlation",
+ "capability": "C-24",
+ "guide": "HEAT_CONVECTION.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/heat-convection"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.real_fluids.transport.transport_tp",
+  "rocket_propulsion.heat_transfer.convection.gnielinski_nusselt",
+  "rocket_propulsion.heat_transfer.convection.power_law_nusselt"
+ ],
+ "equations": [
+  {
+   "statement": "Nu = (f/8)(Re - 1000) Pr / (1 + 12.7 sqrt(f/8)(Pr^(2/3) - 1))",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": "Eq. (7.41)"
+  },
+  {
+   "statement": "Nu = C Re^m Pr^n for the comparison curves",
+   "source": "LIENHARD-AHTT-6.00",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "developed flow in a smooth round tube; bulk properties"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "real-fluid properties at the bulk state"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "fully-developed-turbulent-pipe-flow": "Fully developed turbulent pipe flow",
+  "bulk-properties-no-property-ratio-correction": "Bulk properties; no property-ratio correction"
+ },
+ "range": [
+  {
+   "quantity": "reynolds",
+   "lower": 2300.0,
+   "upper": 5000000.0,
+   "unit": "1",
+   "basis": "LIENHARD-AHTT-6.00",
+   "enforced": false
+  },
+  {
+   "quantity": "hydraulic_diameter_m",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "mass_flux_kg_m2_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/(m^2*s)",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "Reynolds or Prandtl number outside the range of the correlation",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "heat_transfer_coefficient": "W/(m^2 K)"
+ },
+ "inputs": [
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Coolant"
+  },
+  {
+   "name": "hydraulic_diameter_m",
+   "unit": "m",
+   "meaning": "Hydraulic diameter"
+  },
+  {
+   "name": "mass_flux_kg_m2_s",
+   "unit": "kg/(m^2*s)",
+   "meaning": "Mass flux"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "transport/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "transport/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  },
+  {
+   "name": "transport/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "transport/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant-pressure and constant-volume specific heats, J/(kg K)"
+  },
+  {
+   "name": "transport/viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Dynamic viscosity at the reference temperature"
+  },
+  {
+   "name": "transport/viscosity_dilute_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Dilute-gas and residual (excess) parts"
+  },
+  {
+   "name": "transport/viscosity_residual_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Dilute-gas and residual (excess) parts"
+  },
+  {
+   "name": "transport/thermal_conductivity_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Body conductivity k_b; enables the Biot-number check"
+  },
+  {
+   "name": "transport/conductivity_dilute_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Dilute-gas and residual (excess) parts"
+  },
+  {
+   "name": "transport/conductivity_residual_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Dilute-gas and residual (excess) parts"
+  },
+  {
+   "name": "transport/conductivity_critical_w_m_k",
+   "unit": "W/(m*K)",
+   "meaning": "Critical enhancement"
+  },
+  {
+   "name": "transport/prandtl_number",
+   "unit": "1",
+   "meaning": "Constant Prandtl number Pr"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "nusselt",
+   "kind": "published_table",
+   "statement": "worked examples of Lienhard to printed digits",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_heat_convection.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "AHTT-V6",
+   "role": "source of the method"
+  },
+  {
+   "key": "LIENHARD-AHTT-6.00",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "nusselt": {
+   "model": {
+    "status": "quantified",
+    "basis": "scatter that is usually stated for the Gnielinski correlation in its range",
+    "form": "interval",
+    "lower": -0.1,
+    "upper": 0.1,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "real-fluid"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

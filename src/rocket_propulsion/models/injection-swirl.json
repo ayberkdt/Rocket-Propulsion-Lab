@@ -1,0 +1,338 @@
+{
+ "id": "injection-swirl",
+ "revision": 1,
+ "title": "pressure-swirl injector: Abramovich flow and linear film dynamics",
+ "level": "lumped",
+ "capability": "C-34",
+ "guide": "INJECTOR_ELEMENTS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/injection/swirl"
+ ],
+ "implementation": [
+  "rocket_propulsion.injection.swirl.design_swirl_injector",
+  "rocket_propulsion.injection.swirl.swirl_injector_response"
+ ],
+ "equations": [
+  {
+   "statement": "largest flow through the nozzle fixes the air core; Cd and spray angle from the geometry constant",
+   "source": "SWIRL-THESIS-CORE-304993753",
+   "locator": null
+  },
+  {
+   "statement": "response of film and vortex chamber as travelling waves",
+   "source": "BAZAROV-YANG-1998",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "tangential inlets with stated pressure drop; free inner surface at chamber pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "inviscid liquid; empirical correction for friction in the inlets"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "free-vortex-around-gas-core-chamber": "Free vortex around a gas core at chamber pressure; uniform axial velocity in the film",
+  "nozzle-passes-largest-flow-possible-critical": "The nozzle passes the largest flow possible (critical film)",
+  "friction-lowers-angular-momentum-through-smooth": "Friction lowers the angular momentum through the smooth-pipe friction factor of the channels",
+  "dynamics-small-long-waves-film-quasi": "Dynamics: small long waves on the film, quasi-steady critical nozzle entrance"
+ },
+ "range": [
+  {
+   "quantity": "inlet_reynolds_number",
+   "lower": 4000.0,
+   "upper": 10000000.0,
+   "unit": "1",
+   "basis": "SWIRL-THESIS-CORE-304993753",
+   "enforced": false
+  },
+  {
+   "quantity": "spray_half_angle_deg",
+   "lower": 0.0,
+   "upper": 90.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "deg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "inlet_count",
+   "lower": 1.0,
+   "upper": 64.0,
+   "unit": "1",
+   "basis": "tested range",
+   "enforced": true
+  },
+  {
+   "quantity": "mass_flow_kg_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg/s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_drop_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "geometry constant without an air core",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "length": "m",
+  "pressure": "Pa",
+  "mass_flow": "kg/s",
+  "angle": "deg",
+  "frequency": "Hz"
+ },
+ "inputs": [
+  {
+   "name": "chamber_length_ratio",
+   "unit": "1",
+   "meaning": "Vortex chamber length / diameter"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "inlet_arm_ratio",
+   "unit": "1",
+   "meaning": "Swirl arm Rin/Rn"
+  },
+  {
+   "name": "inlet_count",
+   "unit": "1",
+   "meaning": "Tangential channels"
+  },
+  {
+   "name": "inlet_length_ratio",
+   "unit": "1",
+   "meaning": "Channel length / diameter"
+  },
+  {
+   "name": "inlet_loss_coefficient",
+   "unit": "1",
+   "meaning": "Channel loss coefficient"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow per element"
+  },
+  {
+   "name": "maximum_frequency_hz",
+   "unit": "Hz",
+   "meaning": "Highest frequency"
+  },
+  {
+   "name": "nozzle_length_ratio",
+   "unit": "1",
+   "meaning": "Nozzle length / diameter"
+  },
+  {
+   "name": "pressure_drop_pa",
+   "unit": "Pa",
+   "meaning": "Pressure drop"
+  },
+  {
+   "name": "spray_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Spray half-angle"
+  },
+  {
+   "name": "transit_spread",
+   "unit": "1",
+   "meaning": "Swirl transit-time spread σ"
+  },
+  {
+   "name": "viscosity_pa_s",
+   "unit": "Pa*s",
+   "meaning": "Viscosity"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "injector/nozzle_radius_m",
+   "unit": "m",
+   "meaning": "Nozzle radius"
+  },
+  {
+   "name": "injector/nozzle_length_m",
+   "unit": "m",
+   "meaning": "R_n and L_n"
+  },
+  {
+   "name": "injector/inlet_count",
+   "unit": "1",
+   "meaning": "Number n of tangential channels"
+  },
+  {
+   "name": "injector/inlet_radius_m",
+   "unit": "m",
+   "meaning": "Channel radius"
+  },
+  {
+   "name": "injector/inlet_length_m",
+   "unit": "m",
+   "meaning": "Channel radius r_in and length"
+  },
+  {
+   "name": "injector/inlet_arm_m",
+   "unit": "m",
+   "meaning": "Swirl arm"
+  },
+  {
+   "name": "injector/chamber_length_m",
+   "unit": "m",
+   "meaning": "As for :func:`vaporization_planes`"
+  },
+  {
+   "name": "geometric_constant",
+   "unit": "1",
+   "meaning": "Geometric constant A"
+  },
+  {
+   "name": "chamber_radius_m",
+   "unit": "m",
+   "meaning": "Vortex chamber radius"
+  },
+  {
+   "name": "flow/mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "flow/discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient"
+  },
+  {
+   "name": "flow/ideal_discharge_coefficient",
+   "unit": "1",
+   "meaning": "Inviscid value of the same geometry"
+  },
+  {
+   "name": "flow/effective_constant",
+   "unit": "1",
+   "meaning": "A_eq after friction and phi"
+  },
+  {
+   "name": "flow/filling_fraction",
+   "unit": "1",
+   "meaning": "A_eq after friction and phi"
+  },
+  {
+   "name": "flow/film_thickness_m",
+   "unit": "m",
+   "meaning": "Film thickness"
+  },
+  {
+   "name": "flow/spray_half_angle_deg",
+   "unit": "deg",
+   "meaning": "Between 0 and 90 degrees"
+  },
+  {
+   "name": "flow/nozzle_axial_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Axial velocity in nozzle"
+  },
+  {
+   "name": "flow/inlet_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "inlet velocity"
+  },
+  {
+   "name": "flow/chamber_core_radius_m",
+   "unit": "m",
+   "meaning": "Gas core and film velocity in the vortex chamber"
+  },
+  {
+   "name": "flow/chamber_axial_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Gas core and film velocity in the vortex chamber"
+  },
+  {
+   "name": "flow/inlet_reynolds_number",
+   "unit": "1",
+   "meaning": "Channel Reynolds number"
+  },
+  {
+   "name": "flow/friction_factor",
+   "unit": "1",
+   "meaning": "Re_in with the equivalent channel diameter 2 r_in sqrt(n), and lambda"
+  },
+  {
+   "name": "flow/circulation_m2_s",
+   "unit": "s",
+   "meaning": "Gamma = u_theta r of the film"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "discharge_coefficient",
+   "kind": "independent_code",
+   "statement": "closed forms integrated separately",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_swirl_injector.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SWIRL-THESIS-CORE-304993753",
+   "role": "equations"
+  },
+  {
+   "key": "BAZAROV-YANG-1998",
+   "role": "equations"
+  },
+  {
+   "key": "KOMAREK-POLIFKE-2010",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root search for the filling",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "response": {
+   "model": {
+    "status": "unknown",
+    "basis": "the dynamic response is not compared with an experiment"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

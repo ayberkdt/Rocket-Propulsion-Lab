@@ -1,0 +1,266 @@
+{
+ "id": "real-fluid",
+ "revision": 1,
+ "title": "reference Helmholtz equations of state",
+ "level": "analytical",
+ "capability": "C-17",
+ "guide": "REAL_FLUIDS.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/real-fluid"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.real_fluids.reference_fluids.reference_fluid",
+  "rocket_propulsion.thermodynamics.real_fluids.cubic.cubic_counterpart"
+ ],
+ "equations": [
+  {
+   "statement": "Helmholtz energy alpha(delta, tau) with all properties from its derivatives",
+   "source": "SPAN-2000-N2",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "published equations of state for hydrogen, oxygen, nitrogen, methane, helium and nitrous oxide"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "single-component-reference-eos-within-published": "Single-component reference EOS within the published T/p range",
+  "verified-against-nist-webbook-within-11": "Verified against NIST WebBook within 11 ppm"
+ },
+ "range": [
+  {
+   "quantity": "point_count",
+   "lower": 11.0,
+   "upper": 201.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition; the upper limit belongs to the fluid",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "state outside the published range or below the melting line",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "mixtures",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "temperature": "K",
+  "pressure": "Pa",
+  "density": "kg/m^3"
+ },
+ "inputs": [
+  {
+   "name": "fluid",
+   "unit": "1",
+   "meaning": "Fluid"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of sampled path points, between 21 and 401 inclusive"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure, p"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature, T"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "critical_temperature_k",
+   "unit": "K",
+   "meaning": "Critical temperature T_c of the propellant"
+  },
+  {
+   "name": "critical_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Critical pressure of the equation of state used"
+  },
+  {
+   "name": "validity/t_min_k",
+   "unit": "K",
+   "meaning": "t min"
+  },
+  {
+   "name": "validity/t_max_k",
+   "unit": "K",
+   "meaning": "t max"
+  },
+  {
+   "name": "validity/p_max_pa",
+   "unit": "Pa",
+   "meaning": "p max"
+  },
+  {
+   "name": "state/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "state/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  },
+  {
+   "name": "state/density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "state/molar_density_mol_m3",
+   "unit": "m^3",
+   "meaning": "Mass and molar density"
+  },
+  {
+   "name": "state/compressibility_factor",
+   "unit": "1",
+   "meaning": "Z = p / (rho R T)"
+  },
+  {
+   "name": "state/internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Sensible internal energy cv T referenced to 0 K, J/kg"
+  },
+  {
+   "name": "state/enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "state/entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Mass-specific entropy including mixing and pressure terms"
+  },
+  {
+   "name": "state/gibbs_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "gibbs energy"
+  },
+  {
+   "name": "state/cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant-pressure and constant-volume specific heats, J/(kg K)"
+  },
+  {
+   "name": "state/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Constant-pressure and constant-volume specific heats, J/(kg K)"
+  },
+  {
+   "name": "state/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "state/joule_thomson_k_pa",
+   "unit": "Pa",
+   "meaning": "Joule-Thomson coefficient (dT/dp)_h"
+  },
+  {
+   "name": "state/dp_drho_t_pa_m3_kg",
+   "unit": "kg",
+   "meaning": "(dp/drho)_T (mass density) and (dp/dT)_rho"
+  },
+  {
+   "name": "state/dp_dt_rho_pa_k",
+   "unit": "K",
+   "meaning": "(dp/drho)_T (mass density) and (dp/dT)_rho"
+  },
+  {
+   "name": "cubic_relative_density_difference",
+   "unit": "1",
+   "meaning": "cubic relative density difference"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "density_kg_m3",
+   "kind": "published_table",
+   "statement": "106 rows of the NIST WebBook within 11 ppm",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_real_fluids.py"
+  },
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "CoolProp at 8325 random states within 3.2e-6; helium 2.7e-4 because of the gas constant",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_real_fluids.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "LEACHMAN-2009-H2",
+   "role": "source of the method"
+  },
+  {
+   "key": "STEWART-1991-O2",
+   "role": "source of the method"
+  },
+  {
+   "key": "SCHMIDT-WAGNER-1985-O2",
+   "role": "source of the method"
+  },
+  {
+   "key": "SPAN-2000-N2",
+   "role": "equations"
+  },
+  {
+   "key": "SETZMANN-WAGNER-1991-CH4",
+   "role": "source of the method"
+  },
+  {
+   "key": "ORTIZVEGA-2023-HE",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "density search",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the papers state uncertainties by region; they are not carried into the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

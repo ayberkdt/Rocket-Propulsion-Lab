@@ -694,31 +694,31 @@
    "id": "C-69",
    "group": "Platform",
    "name": "Workspaces and comparison of cases",
-   "class": 4,
-   "evidence": "Exact round trip, migration from version 1",
+   "class": 3,
+   "evidence": "Exact round trip, migration from versions 1 and 2, every case keeps the record of its result",
    "measured": "not applicable",
-   "limit": "model versions stored for four calculators only",
+   "limit": "results are stored as plain numbers; the browser does not solve a stored case again by itself",
    "guide": "USER_GUIDE.md"
   },
   {
    "id": "C-70",
    "group": "Platform",
    "name": "Machine-readable model metadata",
-   "class": 4,
-   "evidence": "Every route carries assumptions and units",
+   "class": 3,
+   "evidence": "Every route has a described model with revision, range and basis; enforced limits are tried in the tests; a changed source file needs a decision",
    "measured": "not applicable",
-   "limit": "65 of 93 routes have no validity range; 71 carry the constant version 1.0",
-   "guide": "API.md"
+   "limit": "for most correlations the scatter is unknown and marked as unknown",
+   "guide": "MODEL_REGISTRY.md"
   },
   {
    "id": "C-71",
    "group": "Platform",
    "name": "Model registry, result provenance, knowledge graph",
-   "class": 6,
-   "evidence": "",
-   "measured": "",
-   "limit": "parts exist in the separate packages YKN and Uncertis",
-   "guide": ""
+   "class": 4,
+   "evidence": "Records of all routes follow a schema; keys are equal over hash seeds and Python versions",
+   "measured": "not applicable",
+   "limit": "questions across models, tests and sources cannot be asked by command yet",
+   "guide": "RESULT_RECORDS.md"
   }
  ]
 }

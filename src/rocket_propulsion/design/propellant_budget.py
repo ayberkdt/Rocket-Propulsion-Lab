@@ -44,7 +44,7 @@ from math import fsum
 from typing import Literal
 
 from rocket_propulsion.core.errors import DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import real
 
 from ._checks import StatedTerm, as_terms, known_sum, positive, unique_keys
@@ -54,19 +54,7 @@ ResidualMode = Literal["expulsion_efficiency", "residual_mass", "unresolved"]
 
 RESIDUAL_MODES: tuple[ResidualMode, ...] = ("expulsion_efficiency", "residual_mass", "unresolved")
 
-PROPELLANT_BUDGET_METADATA = ModelMetadata(
-    model="propellant budget of one branch with explicit unresolved terms",
-    version="1.0",
-    assumptions=(
-        "Usable mass is the steady flow times the burn time",
-        "Expulsion efficiency applies to the propellant present at the start of the burn",
-        "Boil-off is loaded but not present for expulsion",
-        "An unresolved term leaves every total that needs it unresolved, never zero",
-    ),
-    units={"mass": "kg", "mass_flow": "kg/s", "time": "s"},
-    validity=(ValidityRange("expulsion_efficiency", 0.0, 1.0, "1", inclusive_minimum=False),),
-    references=("SUTTON-BIBLARZ-2017", "ROCKETFORGE-2026"),
-)
+PROPELLANT_BUDGET_METADATA = model_metadata("design-propellant-budget")
 
 
 @dataclass(frozen=True, slots=True)

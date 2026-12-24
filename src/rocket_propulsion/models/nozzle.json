@@ -1,0 +1,288 @@
+{
+ "id": "nozzle",
+ "revision": 1,
+ "title": "ideal choked converging-diverging nozzle",
+ "level": "analytical",
+ "capability": "C-01",
+ "guide": "COMPRESSIBLE_ADVANCED.md",
+ "reviews": [
+  "SONIC_FIRST_STAGE_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/nozzle"
+ ],
+ "implementation": [
+  "rocket_propulsion.compressible.nozzle.calculate_ideal_nozzle"
+ ],
+ "equations": [
+  {
+   "statement": "mdot = p_c A_t sqrt(gamma/(R T_c)) (2/(gamma+1))^((gamma+1)/(2(gamma-1)))",
+   "source": "SUTTON-BIBLARZ-2017",
+   "locator": null
+  },
+  {
+   "statement": "F = mdot V_e + (p_e - p_a) A_e",
+   "source": "NASA-STEADY-ROCKET-THRUST",
+   "locator": null
+  },
+  {
+   "statement": "A/A* = f(M, gamma) on the supersonic branch",
+   "source": "NACA-TR-1135",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stagnation state in the chamber; sonic throat; stated ambient pressure at the exit"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "p = rho R T with constant gamma"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "calorically-perfect-gas": "calorically perfect gas",
+  "constant-specific-heat-ratio": "constant specific-heat ratio",
+  "one-dimensional-steady-flow": "one-dimensional steady flow",
+  "inviscid": "inviscid",
+  "isentropic": "isentropic",
+  "frozen-properties": "frozen properties"
+ },
+ "range": [
+  {
+   "quantity": "area_ratio",
+   "lower": 1.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "chamber_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "ambient_pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "throat_area_m2",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "m^2",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "separation or an internal shock at the stated ambient pressure",
+   "behaviour": "not modelled; the off-design model decides the regime"
+  }
+ ],
+ "units": {
+  "*_pressure_pa": "Pa",
+  "*_temperature_k": "K",
+  "*_area_m2": "m2",
+  "*_kg_s": "kg/s",
+  "*_n": "N",
+  "specific_impulse_s": "s"
+ },
+ "inputs": [
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Combustion gas R"
+  },
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, pₐ"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio, Aₑ/A*"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure, p₀"
+  },
+  {
+   "name": "chamber_temperature_k",
+   "unit": "K",
+   "meaning": "Chamber temperature, T₀"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "γ"
+  },
+  {
+   "name": "molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat area, A*"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "throat_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "exit_area_m2",
+   "unit": "m^2",
+   "meaning": "Throat and exit areas in m^2"
+  },
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "A/A* (stream-tube area relative to the sonic section)"
+  },
+  {
+   "name": "exit_mach",
+   "unit": "1",
+   "meaning": "Mach numbers at throat and exit"
+  },
+  {
+   "name": "exit_temperature_k",
+   "unit": "K",
+   "meaning": "exit temperature"
+  },
+  {
+   "name": "exit_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Exit-plane static pressure, Pa"
+  },
+  {
+   "name": "exit_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "sqrt(2 (h_c - h_e))"
+  },
+  {
+   "name": "mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Mass flow"
+  },
+  {
+   "name": "momentum_thrust_n",
+   "unit": "N",
+   "meaning": "Coolant exit T (K)— Coolant Δp (Pa)— Energy difference of temperature representation (W)— Hot wall T at peak flux (K)— Material limit (K)— Correlation warnings are shown here. Coolant temperature limit and flow model information are shown here. Heat flux Adiabatic wall T Mission & system Tsiolkovsky & thrust Ideal Δv from mass ratio, or the final mass for a target Δv; thrust split into momentum and pressure terms. Initial mass, m₀ (kg) Final mass, mₓ (kg) Target Δv (m/s) — for inverse solution Isp (s) or vₑ,eff (m/s) Solve rocket equation Enter either final mass or target Δv. Δv—m/s Mass ratio—m₀ / mₓ Propellant mass—kg Propellant fraction—— Effective exhaust velocity—m/s Δv – mass ratio Mass flow rate, ṁ (kg/s) Exit velocity, Vₑ (m/s) Exit area, Aₑ (m²) Combustion time (s) Exit pressure, pₑ (Pa) Ambient pressure, pₐ (Pa) Calculate thrust Total thrust (N)— Momentum thrust"
+  },
+  {
+   "name": "pressure_thrust_n",
+   "unit": "N",
+   "meaning": "Pressure thrust"
+  },
+  {
+   "name": "thrust_n",
+   "unit": "N",
+   "meaning": "Thrust"
+  },
+  {
+   "name": "characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "thrust_coefficient",
+   "unit": "1",
+   "meaning": "C_F = F / (p_c A_t)"
+  },
+  {
+   "name": "specific_impulse_s",
+   "unit": "s",
+   "meaning": "F / (mdot g0) with g0 from STANDARD_GRAVITY_M_S2"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "thrust_n",
+   "kind": "exact_solution",
+   "statement": "continuity, energy and thrust recomputed from the exit state",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle.py"
+  },
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "isentropic area ratios of NACA Report 1135",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NACA-TR-1135",
+   "role": "equations"
+  },
+  {
+   "key": "SUTTON-BIBLARZ-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-STEADY-ROCKET-THRUST",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form; rounding",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "isentropic"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from rocket_propulsion.api.routes import ROUTES
+from rocket_propulsion.core import model_registry
 
 from . import firing_comparison as firing
 
@@ -158,6 +159,18 @@ def grid_error_contour() -> str:
                    for name, (label, rule) in _GRID_QUANTITIES.items()])
 
 
+def models() -> str:
+    """Every described model with what it resolves."""
+    described = [model_registry.model(name) for name in model_registry.model_ids()]
+    return _table(("Model", "What it is", "Resolves", "Revision", "Capability"), [
+        (f"[`{item.id}`](../src/rocket_propulsion/models/{item.id}.json)", f"[{item.title}]({item.guide})", item.level.replace("_", " "),
+         item.revision, item.capability) for item in described])
+
+
+def model_count() -> str:
+    return str(len(model_registry.model_ids()))
+
+
 def route_count() -> str:
     return str(len(ROUTES))
 
@@ -180,7 +193,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "catalogue-failed": catalogue_failed, "catalogue-live": catalogue_live, "catalogue-run": catalogue_run,
     "catalogue-history": catalogue_history, "firing-table": firing_table, "firing-summary": firing_summary,
     "firing-computed": firing_computed, "grid-error-contour": grid_error_contour, "routes": route_count,
-    "forms": form_count, "browser-check": browser_check,
+    "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
 }
 
 

@@ -3,8 +3,9 @@
 Each ``*_route`` function takes a decoded JSON request body, converts its
 fields with strict number, integer and boolean readers, calls one domain
 calculation and returns a JSON-ready dictionary. ``ROUTES`` maps versioned
-API paths to these adapters and ``ROUTE_METADATA`` records the model,
-assumptions, units and source labels returned with every response. The
+API paths to these adapters. ``ROUTE_METADATA`` holds the model, assumptions,
+units and source labels returned with every response; they come from the model
+registry (``rocket_propulsion.core.model_registry``). The
 physical models and their primary sources are documented on the domain
 functions each route calls.
 """
@@ -46,7 +47,8 @@ from rocket_propulsion.core.errors import (
     FeatureUnavailableError,
     InputError,
 )
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.metadata import ModelMetadata
+from rocket_propulsion.core.model_registry import check_declared_ranges, model_for_route
 from rocket_propulsion.geometry import (
     NozzleContour,
     compare_nozzle_contours,
@@ -125,18 +127,18 @@ from rocket_propulsion.thermodynamics import (
     complete_ideal_gas_state,
 )
 
-from .acoustics_routes import ACOUSTICS_ROUTE_METADATA, ACOUSTICS_ROUTES
-from .aero_routes import AERO_ROUTE_METADATA, AERO_ROUTES
+from .acoustics_routes import ACOUSTICS_ROUTES
+from .aero_routes import AERO_ROUTES
 from .capabilities import SideraCapabilityProbe
-from .chemistry_routes import CHEMISTRY_ROUTE_METADATA, CHEMISTRY_ROUTES
+from .chemistry_routes import CHEMISTRY_ROUTES
 from .combustion_dynamics_routes import (
-    COMBUSTION_DYNAMICS_ROUTE_METADATA,
     COMBUSTION_DYNAMICS_ROUTES,
 )
-from .design_routes import DESIGN_ROUTE_METADATA, DESIGN_ROUTES
-from .injection_routes import INJECTION_ROUTE_METADATA, INJECTION_ROUTES
+from .design_routes import DESIGN_ROUTES
+from .injection_routes import INJECTION_ROUTES
 from .numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
-from .thermal_routes import THERMAL_ROUTE_METADATA, THERMAL_ROUTES
+from .request import Request
+from .thermal_routes import THERMAL_ROUTES
 
 
 def _number(payload: dict[str, Any], key: str, *, default: float | None = None) -> float:
@@ -2314,8 +2316,8 @@ def validate_workspace_route(payload: dict[str, Any]) -> dict[str, Any]:
     Returns
     -------
     dict
-        ``workspace`` (normalized fields), ``normalized_json`` and, when
-        requested, ``report``.
+        ``workspace`` (normalized fields), ``normalized_json``, ``case_states`` (whether the
+        library would compute each case with the same model) and, when requested, ``report``.
 
     Raises
     ------
@@ -2336,6 +2338,7 @@ def validate_workspace_route(payload: dict[str, Any]) -> dict[str, Any]:
     result: dict[str, Any] = {
         "workspace": asdict(workspace),
         "normalized_json": workspace_to_json(workspace),
+        "case_states": {case.case_id: case.state for case in workspace.cases},
     }
     if _boolean(payload, "include_report", default=False):
         result["report"] = asdict(build_report_bundle(workspace))
@@ -3399,573 +3402,6 @@ ROUTES = {
 }
 
 
-_PERFECT_GAS = (
-    "calorically perfect gas",
-    "constant specific-heat ratio",
-    "one-dimensional steady flow",
-)
-
-ROUTE_METADATA = {
-    "/api/v1/water-pressure-entropy": ModelMetadata(
-        model="IAPWS-95 ordinary-water pressure–entropy state",
-        version="1.0",
-        assumptions=(
-            "ordinary pure water at a fixed pressure and specific entropy",
-            "stable fluid states above the melting boundary",
-            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
-        ),
-        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_entropy_j_kg_k": "J/(kg·K)"},
-        validity=(
-            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
-            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
-        ),
-        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
-    ),
-    "/api/v1/water-pressure-enthalpy": ModelMetadata(
-        model="IAPWS-95 ordinary-water pressure–enthalpy state",
-        version="1.0",
-        assumptions=(
-            "ordinary pure water at a fixed pressure and specific enthalpy",
-            "stable fluid states above the melting boundary",
-            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
-        ),
-        units={"temperature_k": "K", "pressure_pa": "Pa", "specific_enthalpy_j_kg": "J/kg"},
-        validity=(
-            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
-            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
-        ),
-        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
-    ),
-    "/api/v1/water-volume-energy": ModelMetadata(
-        model="IAPWS-95 ordinary-water volume–energy state",
-        version="1.0",
-        assumptions=(
-            "ordinary pure water at a fixed specific volume and specific internal energy",
-            "stable fluid states above the melting boundary",
-            "liquid and vapor coexist at a common temperature, pressure and Gibbs energy",
-        ),
-        units={
-            "temperature_k": "K",
-            "pressure_pa": "Pa",
-            "density_kg_m3": "kg/m³",
-            "specific_volume_m3_kg": "m³/kg",
-            "*_j_kg": "J/kg",
-            "*_j_kg_k": "J/(kg·K)",
-            "vapor_mass_fraction": "1",
-        },
-        validity=(
-            ValidityRange("temperature_k", minimum=273.16, maximum=1273.0, unit="K"),
-            ValidityRange("pressure_pa", minimum=0.0, maximum=1e9, unit="Pa", inclusive_minimum=False),
-        ),
-        references=("IAPWS-R6-95-2018", "IAPWS-R14-08-2011"),
-    ),
-    "/api/v1/water-equilibrium": ModelMetadata(
-        model="IAPWS-95 ordinary-water liquid-vapor equilibrium",
-        version="1.3",
-        assumptions=(
-            "pure ordinary water between the triple point and the critical point",
-            "common temperature, pressure and specific Gibbs energy at coexistence",
-            "mixture specific volume and caloric properties are mass-weighted by phase",
-        ),
-        units={
-            "temperature_k": "K",
-            "pressure_pa": "Pa",
-            "density_kg_m3": "kg/m³",
-            "specific_volume_m3_kg": "m³/kg",
-            "*_j_kg": "J/kg",
-            "*_j_kg_k": "J/(kg·K)",
-            "vapor_mass_fraction": "1",
-        },
-        validity=(
-            ValidityRange(
-                "temperature_k", minimum=273.16, maximum=647.096, unit="K", inclusive_maximum=False
-            ),
-            ValidityRange("vapor_mass_fraction", minimum=0.0, maximum=1.0),
-        ),
-        references=("IAPWS-R6-95-2018",),
-    ),
-    "/api/v1/verification/cavity": ModelMetadata(
-        model="2D incompressible square lid-driven cavity",
-        version="1.8",
-        assumptions=(
-            "closed square with a moving lid",
-            "steady laminar Newtonian flow",
-            "constant density and viscosity",
-            "Thom or Jensen no-slip wall-vorticity closure",
-            "discontinuous lid corner velocities excluded from wall vorticity",
-        ),
-        units={"side_m": "m", "coordinates_over_side": "1", "velocity_over_lid_speed": "1"},
-        validity=(ValidityRange("reynolds", minimum=25.0, maximum=1000.0),),
-        references=("GHIA-GHIA-SHIN-1982", "NASA-GRC-GRID-CONVERGENCE", "NASA-CR-2000-210110"),
-    ),
-    "/api/v1/isentropic": ModelMetadata(
-        model="perfect-gas isentropic relations",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("adiabatic reversible flow",),
-        units={"mach": "1", "*_ratio": "1", "*_deg": "deg"},
-        validity=(ValidityRange("mach", minimum=0.0, inclusive_minimum=False),),
-        references=("NACA-TR-1135", "NASA-GRC-ISENTROPIC"),
-    ),
-    "/api/v1/normal-shock": ModelMetadata(
-        model="perfect-gas normal shock",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("planar normal discontinuity",),
-        units={"mach": "1", "*_ratio": "1", "stagnation_pressure_loss_fraction": "1"},
-        validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
-        references=("NACA-TR-1135",),
-    ),
-    "/api/v1/oblique-shock": ModelMetadata(
-        model="theta-beta-M attached oblique shock",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("planar attached shock",),
-        units={
-            "mach": "1", "*_ratio": "1", "*_deg": "deg",
-            "stagnation_pressure_loss_fraction": "1",
-        },
-        validity=(ValidityRange("upstream_mach", minimum=1.0, inclusive_minimum=False),),
-        references=("NACA-TR-1135",),
-    ),
-    "/api/v1/isentropic-sweep": ModelMetadata(
-        model="perfect-gas isentropic sweep",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("adiabatic reversible flow",),
-        units={"mach": "1", "*_ratio": "1", "*_deg": "deg"},
-        references=("NACA-TR-1135",),
-    ),
-    "/api/v1/ideal-gas": ModelMetadata(
-        model="calorically perfect ideal gas",
-        version="1.0",
-        assumptions=("ideal-gas equation of state", "constant cp and cv"),
-        units={
-            "pressure_pa": "Pa",
-            "temperature_k": "K",
-            "density_kg_m3": "kg/m3",
-            "*_j_kg_k": "J/kg/K",
-            "speed_of_sound_m_s": "m/s",
-        },
-        references=("NASA-GAS", "NASA Glenn Specific Heats"),
-    ),
-    "/api/v1/stagnation": ModelMetadata(
-        model="perfect-gas static-to-stagnation state",
-        version="1.0",
-        assumptions=("ideal gas", "adiabatic reversible deceleration",
-                     "NASA9 variable cp when a mixture composition is supplied"),
-        units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_m_s": "m/s"},
-        references=("NACA-TR-1135", "NASA/TP-2002-211556"),
-    ),
-    "/api/v1/thermo-process": ModelMetadata(
-        model="efficiency-corrected compression or expansion",
-        version="1.0",
-        assumptions=("ideal gas", "adiabatic steady component",
-                     "NASA9 variable cp when a mixture composition is supplied"),
-        units={"*_pressure_pa": "Pa", "*_temperature_k": "K", "*_j_kg_k": "J/kg/K"},
-        references=("NACA-TR-1135", "NASA-ENGINESIM-THEORY", "NASA/TP-2002-211556"),
-    ),
-    "/api/v1/polytropic": ModelMetadata(
-        model="closed-system polytropic process",
-        version="1.0",
-        assumptions=("ideal gas", "quasistatic path", "constant exponent",
-                     "NASA9 variable cp when a mixture composition is supplied"),
-        units={"*_pa": "Pa", "*_k": "K", "*_j_kg": "J/kg", "*_m3_kg": "m3/kg"},
-        references=("NASA-GAS", "NASA Glenn Specific Heats", "NASA/TP-2002-211556"),
-    ),
-    "/api/v1/duct-flow": ModelMetadata(
-        model="perfect-gas Fanno or Rayleigh line",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("constant-area duct",),
-        units={
-            "mach": "1", "*_ratio": "1", "friction_parameter_to_sonic": "1",
-            "stagnation_temperature_deficit_fraction": "1",
-        },
-        references=("NACA-TN-1336", "NASA-GFSSP-COMPRESSIBLE-2007"),
-    ),
-    "/api/v1/nozzle": ModelMetadata(
-        model="ideal choked converging-diverging nozzle",
-        version="1.0",
-        assumptions=_PERFECT_GAS + ("inviscid", "isentropic", "frozen properties"),
-        units={
-            "*_pressure_pa": "Pa",
-            "*_temperature_k": "K",
-            "*_area_m2": "m2",
-            "*_kg_s": "kg/s",
-            "*_n": "N",
-            "specific_impulse_s": "s",
-        },
-        validity=(ValidityRange("area_ratio", minimum=1.0),),
-        references=("NACA-TR-1135", "SUTTON-BIBLARZ-2017", "NASA-STEADY-ROCKET-THRUST"),
-    ),
-    "/api/v1/nozzle-off-design": ModelMetadata(
-        model="perfect-gas back-pressure-driven C-D nozzle",
-        version="1.0",
-        assumptions=(
-            "calorically perfect gas",
-            "quasi-one-dimensional steady flow",
-            "normal shock for internal compression",
-            "inviscid core flow",
-            "empirical separation screening only",
-        ),
-        units={
-            "*_pressure_pa": "Pa",
-            "*_temperature_k": "K",
-            "*_area_m2": "m2",
-            "*_m_s": "m/s",
-            "*_kg_s": "kg/s",
-            "*_n": "N",
-            "specific_impulse_s": "s",
-            "altitude_m": "m",
-        },
-        validity=(ValidityRange("area_ratio", minimum=1.0),),
-        references=(
-            "SUTTON-BIBLARZ-2017",
-            "NACA-TR-1135",
-            "NASA SP-8120 p.17 exit-pressure-ratio separation screen",
-            "U.S. Standard Atmosphere 1976",
-        ),
-    ),
-    "/api/v1/nozzle-flow": ModelMetadata(
-        model="thermally perfect quasi-one-dimensional nozzle flow",
-        version="1.0",
-        assumptions=(
-            "frozen gas composition and temperature-dependent heat capacity",
-            "steady adiabatic inviscid quasi-one-dimensional flow",
-            "at most one stationary normal shock",
-            "prescribed area with piecewise-linear geometry for shock position",
-        ),
-        units={
-            "x_m": "m", "area_m2": "m²", "*_pa": "Pa", "*_k": "K", "*_m_s": "m/s",
-            "*_kg_s": "kg/s", "density_kg_m3": "kg/m³", "*_j_kg_k": "J/(kg K)",
-        },
-        references=(
-            "NASA-TP-3447",
-            "NASA/TP-2002-211556",
-        ),
-    ),
-    "/api/v1/nozzle-contour": ModelMetadata(
-        model="multi-fidelity axisymmetric nozzle contour",
-        version="2.1",
-        assumptions=(
-            "axisymmetric equivalent-area geometry",
-            "prescribed isentropic station states; construction and flow applicability remain under review",
-            "mapped planar MOC field; full axisymmetric source-term solve not implemented",
-            "exported closed sampled fluid domain, not a manufactured nozzle wall; STL coordinates in metres",
-            "owned export replay and binary64 coordinate round trips do not establish physical qualification",
-        ),
-        units={"*_m": "m", "*_m2": "m2", "mach": "1", "*_ratio": "1"},
-        references=(
-            "Rao thrust-optimized parabola construction",
-            "NASA-MOC-CARTESIAN-1993",
-            "NASA-TRR33-AXISYMMETRIC",
-        ),
-    ),
-    "/api/v1/rocket-equation": ModelMetadata(
-        model="Tsiolkovsky ideal rocket equation",
-        version="2.0",
-        assumptions=("constant effective exhaust velocity", "no gravity or drag losses",
-                     "retained solve mode and performance input; independent checked exports",
-                     "finite precision directed log/exp enclosures; no hardware validation"),
-        units={"*_kg": "kg", "*_m_s": "m/s", "specific_impulse_s": "s", "*_ratio": "1",
-               "propellant_mass_fraction": "1"},
-        references=("NASA-ROCKET", "NASA-ISP"),
-    ),
-    "/api/v1/thrust": ModelMetadata(
-        model="steady rocket thrust equation",
-        version="2.0",
-        assumptions=("steady one-dimensional exit plane", "uniform exit properties",
-                     "exact binary-input pressure/momentum ledger; retained impulse duration"),
-        units={"*_kg_s": "kg/s", "*_m_s": "m/s", "*_m2": "m2", "*_pa": "Pa", "*_n": "N",
-               "specific_impulse_s": "s", "burn_time_s": "s", "total_impulse_n_s": "N s"},
-        references=("NASA-STEADY-ROCKET-THRUST", "NASA-ISP"),
-    ),
-    "/api/v1/burn/simulate": ModelMetadata(
-        model="standalone analytic constant/profiled propulsion burn",
-        version="0.11.0-l1",
-        assumptions=(
-            "rated delivered thrust and explicit tank flows",
-            "optional piecewise-linear throttle scales thrust and all streams",
-            "constant system specific impulse over L1 schedules",
-            "one-dimensional ideal velocity increment",
-            "no gravity, drag, steering, attitude, or orbital propagation",
-        ),
-        units={
-            "*_kg": "kg",
-            "*_kg_s": "kg/s",
-            "*_n": "N",
-            "*_n_s": "N s",
-            "*_m_s": "m/s",
-            "*_pa": "Pa",
-            "*_s": "s",
-        },
-        references=("NASA SP-125", "Tsiolkovsky ideal rocket equation"),
-    ),
-    "/api/v1/engine-operating-point": ModelMetadata(
-        model="constant propulsion operating-point provider",
-        version="1.0",
-        assumptions=(
-            "constant delivered thrust and system specific impulse",
-            "constant total oxidizer/fuel ratio for bipropellant mode",
-        ),
-        units={"*_n": "N", "*_s": "s", "*_kg_s": "kg/s", "*_pa": "Pa"},
-        references=("NASA-ISP", "SUTTON-BIBLARZ-2017"),
-    ),
-    "/api/v1/burn/report": ModelMetadata(
-        model="standalone propulsion-burn HTML report",
-        version="1.0",
-        assumptions=("source artifact passes hash and physical reproduction checks",),
-        units={},
-    ),
-    "/api/v1/burn/export/sidera": ModelMetadata(
-        model="exact or explicitly reduced constant-burn Sidera adapter",
-        version="1.1",
-        assumptions=(
-            "source is a verified rocket_propulsion_burn_v1 or v2 result",
-            "delivered thrust is already throttle-resolved",
-            "system Isp represents total tank drain",
-            "equivalent_constant mode preserves duration, impulse, and propellant only",
-        ),
-        units={"t_start_s": "s", "duration_s": "s", "thrust_n": "N", "isp_s": "s"},
-        references=("NASA-ISP", "CCSDS 502.0-B-3"),
-    ),
-    "/api/v1/integrations/sidera/capabilities": ModelMetadata(
-        model="Sidera public finite-burn capability probe",
-        version="1.1",
-        assumptions=("only installed public modules are inspected",
-                     "checking means unknown; flags are omitted until inspection completes",
-                     "process-local snapshot; restart server after installation changes"),
-        units={},
-        references=("Python 3.12 threading",),
-    ),
-    "/api/v1/loss-budget": ModelMetadata(
-        model="declared operating-basis factor ratios and first-order covariance proxy",
-        version="2.0",
-        assumptions=(
-            "default fixed-mass-flow-lumped mode retains legacy multipliers; discharge is not a mass-flow coefficient",
-            "fixed-pressure-area mode separates intrinsic cstar, mass-flow Cd and net thrust-coefficient factors",
-            "factor correlation matrix order: combustion, discharge, boundary_layer, divergence",
-            "first-order signed covariance propagation; ideal reference fixed; no qualified coverage",
-            "sequential attribution does not prove nonoverlapping physical losses; no coupled gas/nozzle closure",
-        ),
-        units={"*_n": "N", "*_s": "s", "*_efficiency": "1", "*_residual_*": "varies"},
-        references=(
-            "SUTTON-BIBLARZ-2017",
-            "NASA-SP8120-DISCHARGE",
-            "ROCKETISP-CSTAR-CD-CONVENTION",
-            "NIST-TN1297-COVARIANCE",
-        ),
-    ),
-    "/api/v1/nozzle-thermal": ModelMetadata(
-        model="prescribed signed Bartz profile and optional experimental bulk coolant balance",
-        version="2.0",
-        assumptions=(
-            "steady turbulent hot-gas boundary layer",
-            "user-supplied frozen gas properties",
-            "single-phase constant-property coolant when cooling is enabled",
-            "nested coolant model 2.0: exact temperature-limit/Reynolds decisions; default laminar Darcy f*Re=64 assumes a circular equivalent",
-            "coolant cross-section/transition/friction domain and boiling applicability are unqualified",
-            "prescribed uniform wall temperature; wall/coolant coupling, radiation and physical applicability are unqualified",
-            "piecewise linear heat-flux/radius reconstruction; no continuous-profile error bound",
-            "zero gas-side residual is an integral ledger identity, not measured energy closure",
-        ),
-        units={"*_w_m2": "W/m2", "*_w": "W", "*_k": "K", "*_pa": "Pa", "*_m": "m"},
-        references=("Bartz correlation, NASA SP-125", "NASA-GFSSP6-NONCIRCULAR",
-                    "SWAMEE-JAIN-1976-IDENTITY"),
-    ),
-    "/api/v1/two-phase-band": ModelMetadata(
-        model="conditional gas/particle exit-state scenarios with separated pressure thrust",
-        version="2.0",
-        assumptions=("fixed total mass flow and prescribed exit gas state; gas response is not solved",
-            "particle/gas exit velocity ratio, or explicitly selected per-unit-mass kinetic-energy ratio",
-            "reference pressure thrust is separate; default zero is an assumption",
-            "scenario endpoints are not validated physical bounds or statistical coverage",
-            "nonpositive conditional thrust is retained; actual nozzle compatibility is not solved"),
-        units={"*_n": "N", "*_s": "s", "*_fraction": "1", "*_efficiency*": "1", "*_ratio*": "1"},
-        references=("DREWNIAK-TWO-PHASE-2022", "KIBBEY-TWO-PHASE-2012"),
-    ),
-    "/api/v1/staging": ModelMetadata(
-        model="conditional finite-grid multi-stage initial-mass optimizer",
-        version="2.0",
-        assumptions=(
-            "Tsiolkovsky equation per stage",
-            "constant stage Isp and structural fraction",
-            "instantaneous staging without gravity or drag loss",
-            "global optimum on the declared grid; exact grid increments and certified cost comparisons",
-            "two-grid mass difference is diagnostic; no continuous-optimum or physical qualification",
-        ),
-        units={"*_m_s": "m/s", "*_kg": "kg", "*_s": "s", "*_fraction": "1"},
-        references=("NASA-ROCKET", "SUTTON-BIBLARZ-2017"),
-    ),
-    "/api/v1/engine-cycle": ModelMetadata(
-        model="preliminary engine-cycle component energy balance",
-        version="2.0",
-        assumptions=(
-            "single equivalent propellant density",
-            "constant component efficiencies",
-            "no turbomachinery maps or cavitation model",
-            "shared-pump GG includes generator flow; external GG feed is explicitly excluded",
-            "pressure-fed requirements sizing; hot-gas pressure and hardware feasibility not closed",
-        ),
-        units={"*_pa": "Pa", "*_w": "W", "*_kg_s": "kg/s", "*_j_kg": "J/kg", "*_fraction": "1"},
-        references=("NASA-TMX64749-CYCLE", "NASA-ENGINESIM-THEORY"),
-    ),
-    "/api/v1/uncertainty": ModelMetadata(
-        model="seeded bounded uncertainty propagation",
-        version="2.0",
-        assumptions=("declared independent uniform input marginals; LHS rows dependent",
-                     "empirical sample summaries; no qualified confidence coverage",
-                     "Pearson linear screening; undefined for constant vectors",
-                     "ideal Tsiolkovsky relation; platform math.log and checked product"),
-        units={"output_*": "m/s", "specific_impulse_s": "s", "mass_ratio": "1"},
-        references=(
-            "MCKAY-1979",
-            "NASA-ROCKET",
-            "NIST-PEARSON",
-            "SAND2001-0417",
-            "SALTELLI-2010-CPC",
-        ),
-    ),
-    "/api/v1/workspace": ModelMetadata(
-        model="versioned Rocket Propulsion Lab workspace schema",
-        version="2",
-        assumptions=("JSON finite-number contract", "deterministic sorted serialization"),
-        units={},
-        references=("IETF RFC 8259",),
-    ),
-    "/api/v1/case-comparison": ModelMetadata(
-        model="workspace scalar result comparison",
-        version="1.0",
-        assumptions=("shared finite scalar metrics", "baseline-relative difference"),
-        units={"relative_difference": "1"},
-    ),
-    "/api/v1/propellants": ModelMetadata(
-        model="preliminary propellant screening catalog",
-        version="1.0",
-        assumptions=("representative performance ranges", "not an equilibrium calculation"),
-        units={"vacuum_isp_*_s": "s"},
-        references=("KSC-2010-233", "SUTTON-BIBLARZ-2017", "TX01 Propulsion Systems"),
-    ),
-    "/api/v1/species": ModelMetadata(
-        model="NASA Glenn thermodynamic species catalog",
-        version="1.0",
-        assumptions=("ideal-gas standard state", "no polynomial extrapolation"),
-        units={"molecular_mass_kg_mol": "kg/mol", "*_temperature_k": "K"},
-        references=("NASA/TP-2002-211556",),
-    ),
-    "/api/v1/thermal-properties": ModelMetadata(
-        model="NASA Glenn variable-property ideal gas",
-        version="1.0",
-        assumptions=(
-            "ideal gas",
-            "frozen composition",
-            "NASA Glenn piecewise polynomial properties",
-        ),
-        units={
-            "temperature_k": "K",
-            "pressure_pa": "Pa",
-            "*_j_kg_k": "J/kg/K",
-            "enthalpy_j_kg": "J/kg",
-            "molecular_mass_kg_mol": "kg/mol",
-        },
-        validity=(ValidityRange("temperature", minimum=200.0, maximum=6000.0, unit="K"),),
-        references=("NASA/TP-2002-211556",),
-    ),
-    "/api/v1/frozen-gas-state": ModelMetadata(
-        model="NASA9 frozen ideal-gas state and response",
-        version="1.0",
-        assumptions=("fixed composition", "single ideal-gas phase", "common species temperature range"),
-        units={
-            "temperature_k": "K", "pressure_pa": "Pa", "density_kg_m3": "kg/m³",
-            "specific_volume_m3_kg": "m³/kg", "*_j_kg": "J/kg", "*_j_kg_k": "J/(kg K)",
-            "chemical_potential_j_mol": "J/mol",
-        },
-        references=("NASA/TP-2002-211556",),
-    ),
-    "/api/v1/frozen-gas-process": ModelMetadata(
-        model="variable-cp adiabatic frozen ideal-gas process",
-        version="1.0",
-        assumptions=("fixed composition", "steady adiabatic pressure change",
-                     "isentropic efficiency based on enthalpy"),
-        units={"*_pressure_pa": "Pa", "specific_work_input_j_kg": "J/kg",
-               "entropy_generation_j_kg_k": "J/(kg K)"},
-        references=("NASA/TP-2002-211556",),
-    ),
-    "/api/v1/equilibrium": ModelMetadata(
-        model="provider-neutral ideal-gas chemical equilibrium",
-        version="0.2-experimental",
-        assumptions=(
-            "element conservation",
-            "ideal-gas products",
-            "gas-phase bundled species",
-        ),
-        units={
-            "temperature_k": "K",
-            "pressure_pa": "Pa",
-            "volume_m3": "m³",
-            "*_j": "J",
-            "*_j_k": "J/K",
-            "*_j_kg_k": "J/(kg K)",
-            "molecular_mass_kg_mol": "kg/mol",
-        },
-        validity=(ValidityRange("local_temperature", minimum=200.0, maximum=6000.0, unit="K"),),
-        references=("NASA RP-1311 Part I", "NASA/TP-2002-211556"),
-    ),
-    "/api/v1/combustion": ModelMetadata(
-        model="multi-inlet gas-phase equilibrium combustion",
-        version="1.0",
-        assumptions=(
-            "ideal-gas reactants and equilibrium products",
-            "prescribed outlet pressure or rigid vessel volume",
-            "no shaft work or kinetic and potential energy changes",
-        ),
-        units={
-            "mass_kg": "kg", "inlet_mass_kg": "kg", "inlet_moles": "mol",
-            "temperature_k": "K", "outlet_temperature_k": "K",
-            "pressure_pa": "Pa", "volume_m3": "m³",
-            "*_j": "J", "heat_transfer_j_kg_inlet": "J/kg",
-        },
-        references=("NASA RP-1311 Part I", "NASA/TP-2002-211556"),
-    ),
-    "/api/v1/combustion/finite-rate": ModelMetadata(
-        model="homogeneous closed finite-rate ideal-gas reactor",
-        version="1.0",
-        assumptions=(
-            "GRI-Mech 3.0 gas-phase reaction mechanism",
-            "spatially uniform temperature and composition",
-            "closed system at constant pressure or constant volume",
-            "adiabatic or ideal isothermal temperature control",
-        ),
-        units={
-            "time_s": "s", "temperature_k": "K", "pressure_pa": "Pa",
-            "specific_volume_m3_kg": "m³/kg", "*_j_kg": "J/kg", "mass_fractions": "1",
-        },
-        validity=(ValidityRange("temperature_k", minimum=300.0, maximum=3000.0, unit="K"),),
-        references=("Cantera 3.2 homogeneous ideal-gas reactors", "GRI-Mech 3.0"),
-    ),
-    "/api/v1/chemistry-capabilities": ModelMetadata(
-        model="chemistry provider capability registry",
-        version="1.0",
-        assumptions=("CEA availability reflects executable and configured library paths",),
-        units={},
-        references=("NASA RP-1311 Part II",),
-    ),
-    "/api/v1/of-sweep": ModelMetadata(
-        model="experimental equilibrium chamber with frozen/equilibrium nozzle comparison",
-        version="0.2-experimental",
-        assumptions=(
-            "gas reactants at 298.15 K for local provider",
-            "ideal-gas equilibrium chamber",
-            "frozen chamber-property throat mass flux",
-            "one-dimensional inviscid nozzle",
-        ),
-        units={
-            "chamber_pressure_pa": "Pa",
-            "adiabatic_flame_temperature_k": "K",
-            "characteristic_velocity_m_s": "m/s",
-            "*_specific_impulse_s": "s",
-        },
-        references=("NASA RP-1311", "NASA/TP-2002-211556"),
-    ),
-}
-
-
 def calculation_metadata(path: str) -> dict[str, Any]:
     """Return the model metadata registered for an API path.
 
@@ -3992,23 +3428,16 @@ def calculation_metadata(path: str) -> dict[str, Any]:
         raise KeyError(path) from error
 
 ROUTES.update(CHEMISTRY_ROUTES)
-ROUTE_METADATA.update(CHEMISTRY_ROUTE_METADATA)
 ROUTES.update(AERO_ROUTES)
-ROUTE_METADATA.update(AERO_ROUTE_METADATA)
 ROUTES.update(THERMAL_ROUTES)
-ROUTE_METADATA.update(THERMAL_ROUTE_METADATA)
 ROUTES.update(COMBUSTION_DYNAMICS_ROUTES)
-ROUTE_METADATA.update(COMBUSTION_DYNAMICS_ROUTE_METADATA)
 ROUTES.update(DESIGN_ROUTES)
-ROUTE_METADATA.update(DESIGN_ROUTE_METADATA)
 ROUTES.update(ACOUSTICS_ROUTES)
-ROUTE_METADATA.update(ACOUSTICS_ROUTE_METADATA)
 ROUTES.update(INJECTION_ROUTES)
-ROUTE_METADATA.update(INJECTION_ROUTE_METADATA)
 
 
-def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:
-    """Dispatch a versioned API path to its calculation adapter.
+def run_request(path: str, payload: dict[str, Any]) -> tuple[dict[str, Any], Request, list[dict[str, Any]]]:
+    """Check a request against the declared ranges of its model and run the route.
 
     Parameters
     ----------
@@ -4022,15 +3451,18 @@ def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:
 
     Returns
     -------
-    dict
-        JSON-ready result of the route.
+    tuple
+        JSON-ready result of the route, the request with a note of what was read, and a warning for
+        each input outside a range that is not enforced.
 
     Raises
     ------
     KeyError
         If the path is not registered.
+    DomainError
+        ``outside_declared_range`` for an input outside an enforced range of the model.
     RocketPropulsionError
-        Any input, domain, convergence or availability error raised by the
+        Any other input, domain, convergence or availability error raised by the
         route.
     """
 
@@ -4039,22 +3471,30 @@ def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:
         raise KeyError(path)
     if not isinstance(payload, dict):
         raise InputError("Request payload must be a JSON object.", field="payload")
+    values: dict[str, float] = {}
     for key in sorted(NUMBER_FIELDS[path]):
         if key in payload:
             raw = payload[key]
             if raw is None or (isinstance(raw, str) and raw == ""):
                 continue
-            _number(payload, key)
+            values[key] = _number(payload, key)
     for key in sorted(EXACT_INTEGER_FIELDS[path]):
         if key in payload:
-            _study_request_integer(payload, key, 0)
-    return route(payload)
+            values[key] = _study_request_integer(payload, key, 0)
+    notes = check_declared_ranges(model_for_route(path), values)
+    request = Request(payload)
+    return route(request), request, notes
+
+
+def dispatch_calculation(path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    """Result of one route without metadata and record; see :func:`run_request`."""
+    return run_request(path, payload)[0]
 
 
 # --- Transient-core and SASS routes (defined in transient_routes.py) ---------
-from .transient_routes import TRANSIENT_ROUTE_METADATA, TRANSIENT_ROUTES
+from .transient_routes import TRANSIENT_ROUTES
 
 ROUTES.update(TRANSIENT_ROUTES)
-ROUTE_METADATA.update(TRANSIENT_ROUTE_METADATA)
+ROUTE_METADATA: dict[str, ModelMetadata] = {path: model_for_route(path).metadata for path in ROUTES}
 # --- End of transient-core and SASS routes -----------------------------------
 

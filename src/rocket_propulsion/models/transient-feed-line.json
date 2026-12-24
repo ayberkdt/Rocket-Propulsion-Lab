@@ -1,0 +1,532 @@
+{
+ "id": "transient-feed-line",
+ "revision": 1,
+ "title": "lumped inertance/compliance feed line with regulated feed and engine",
+ "level": "lumped",
+ "capability": "C-49",
+ "guide": "DYNAMIC_FEED_LINE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/transient/feed-line"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.feed_system.RegulatedFeedSystem",
+  "rocket_propulsion.propulsion.burns.feed_system.RegulatedFeedConfiguration",
+  "rocket_propulsion.propulsion.burns.feed_system.IdealPressurantGas",
+  "rocket_propulsion.propulsion.burns.feed_line.DynamicFeedLine",
+  "rocket_propulsion.propulsion.burns.feed_line.DynamicFeedLineState",
+  "rocket_propulsion.propulsion.burns.performance_surface.RectilinearPerformanceSurface",
+  "rocket_propulsion.propulsion.burns.tabulated.TabulatedBurnArtifact",
+  "rocket_propulsion.propulsion.burns.propagator.PropagatorPropulsionBridge",
+  "rocket_propulsion.propulsion.burns.performance_surface.PerformanceAxis",
+  "rocket_propulsion.propulsion.burns.performance_surface.PerformanceScalePoint",
+  "rocket_propulsion.propulsion.burns.tabulated.TabulatedBurnSegment",
+  "rocket_propulsion.propulsion.burns.feed_line.evaluate_dynamic_feed_propulsion",
+  "rocket_propulsion.propulsion.burns.feed_line.DynamicFeedLineConfiguration"
+ ],
+ "equations": [
+  {
+   "statement": "L dm/dt = p_tank - p_line - R m |m|, C dp/dt = m_in - m_out",
+   "source": "NASA-19740028545",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "regulated tank pressure upstream; engine pressure map downstream"
+ ],
+ "initial_conditions": [
+  "stated flow and line pressure"
+ ],
+ "constitutive_relations": [
+  "constant inertance, compliance and resistance"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "first-inertance-compliance-mode-only-not": "first inertance/compliance mode only; not a water-hammer solver",
+  "coefficients-require-calibration-against-plumbing-nodal": "coefficients require calibration against plumbing or a nodal model",
+  "state-evaluation-sweeps-only-no-time": "state evaluation and sweeps only; no time integration",
+  "fixed-synthetic-performance-grid-500-n": "fixed synthetic performance grid and 500 N profile from the example"
+ },
+ "range": [
+  {
+   "quantity": "pressurant_gamma",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "regulator_discharge_coefficient",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "regulator_opening",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "sweep_points",
+   "lower": 2.0,
+   "upper": 400.0,
+   "unit": "1",
+   "basis": "cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "wave propagation in the line",
+   "behaviour": "not represented; the water-hammer model has it"
+  }
+ ],
+ "units": {
+  "*_s": "s",
+  "*_n": "N",
+  "*_n_s": "N s",
+  "*_kg": "kg",
+  "*_kg_s": "kg/s",
+  "*_pa": "Pa",
+  "*_m3": "m3",
+  "*_kg_s2": "kg/s2",
+  "*_pa_s": "Pa/s",
+  "*_rad_s": "rad/s",
+  "damping_ratio": "1"
+ },
+ "inputs": [
+  {
+   "name": "ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  },
+  {
+   "name": "bottle_gas_temperature_k",
+   "unit": "K",
+   "meaning": "Positive bottle gas temperature, K"
+  },
+  {
+   "name": "bottle_heat_transfer_w_k",
+   "unit": "K",
+   "meaning": "Non-negative bottle wall-to-gas conductance, W/K"
+  },
+  {
+   "name": "bottle_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ideal-gas bottle pressure, Pa"
+  },
+  {
+   "name": "bottle_volume_m3",
+   "unit": "m^3",
+   "meaning": "Positive rigid pressurant-bottle volume, m^3"
+  },
+  {
+   "name": "bottle_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Positive bottle wall temperature, K"
+  },
+  {
+   "name": "feed_line_resistance_pa_s2_kg2",
+   "unit": "1",
+   "meaning": "Non-negative quadratic liquid-line resistance, Pa s^2/kg^2"
+  },
+  {
+   "name": "line_compliance_kg_pa",
+   "unit": "Pa",
+   "meaning": "line compliance kg"
+  },
+  {
+   "name": "line_inertance_pa_s2_kg",
+   "unit": "kg",
+   "meaning": "line inertance pa s2"
+  },
+  {
+   "name": "line_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Line mass flow rate"
+  },
+  {
+   "name": "line_resistance_pa_s2_kg2",
+   "unit": "1",
+   "meaning": "line resistance pa s2 kg2"
+  },
+  {
+   "name": "manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Manifold pressure"
+  },
+  {
+   "name": "maximum_absolute_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive limit on abs(q), kg/s"
+  },
+  {
+   "name": "maximum_manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper manifold-pressure limit, Pa"
+  },
+  {
+   "name": "maximum_tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Optional tank overpressure cutoff, Pa"
+  },
+  {
+   "name": "minimum_bottle_pressure_margin_pa",
+   "unit": "Pa",
+   "meaning": "Non-negative bottle-minus-tank pressure margin cutoff, Pa"
+  },
+  {
+   "name": "minimum_injector_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Non-negative injector-pressure cutoff, Pa"
+  },
+  {
+   "name": "minimum_manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Positive lower manifold-pressure limit, Pa"
+  },
+  {
+   "name": "minimum_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant-reserve cutoff, kg"
+  },
+  {
+   "name": "pressurant_gamma",
+   "unit": "1",
+   "meaning": "pressurant gamma"
+  },
+  {
+   "name": "pressurant_gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "pressurant gas constant"
+  },
+  {
+   "name": "pressurant_name",
+   "unit": "1",
+   "meaning": "pressurant name"
+  },
+  {
+   "name": "propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage propellant mass, kg"
+  },
+  {
+   "name": "regulator_discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient in (0, 1]"
+  },
+  {
+   "name": "regulator_full_open_error_pa",
+   "unit": "Pa",
+   "meaning": "Positive tank-pressure error at which the command saturates, Pa"
+  },
+  {
+   "name": "regulator_maximum_area_m2",
+   "unit": "m^2",
+   "meaning": "Positive fully open regulator flow area, m^2"
+  },
+  {
+   "name": "regulator_opening",
+   "unit": "1",
+   "meaning": "Regulator opening fraction in [0, 1]"
+  },
+  {
+   "name": "regulator_set_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Positive regulated tank pressure, Pa"
+  },
+  {
+   "name": "relative_time_s",
+   "unit": "s",
+   "meaning": "Time from burn start, s"
+  },
+  {
+   "name": "sweep_points",
+   "unit": "1",
+   "meaning": "sweep points"
+  },
+  {
+   "name": "tank_gas_temperature_k",
+   "unit": "K",
+   "meaning": "Positive ullage gas temperature, K"
+  },
+  {
+   "name": "tank_heat_transfer_w_k",
+   "unit": "K",
+   "meaning": "Non-negative tank wall-to-gas conductance, W/K"
+  },
+  {
+   "name": "tank_internal_volume_m3",
+   "unit": "m^3",
+   "meaning": "Positive rigid internal tank volume, m^3"
+  },
+  {
+   "name": "tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ideal-gas ullage pressure, Pa"
+  },
+  {
+   "name": "tank_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Positive tank wall temperature, K"
+  },
+  {
+   "name": "valve_time_constant_s",
+   "unit": "s",
+   "meaning": "Positive first-order regulator time constant, s"
+  },
+  {
+   "name": "vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Current vehicle mass, kg"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inputs/pressurant_gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "pressurant gas constant"
+  },
+  {
+   "name": "inputs/pressurant_gamma",
+   "unit": "1",
+   "meaning": "pressurant gamma"
+  },
+  {
+   "name": "inputs/tank_internal_volume_m3",
+   "unit": "m^3",
+   "meaning": "Positive rigid internal tank volume, m^3"
+  },
+  {
+   "name": "inputs/propellant_density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Single equivalent liquid density of the pumped propellant, kg/m^3"
+  },
+  {
+   "name": "inputs/bottle_volume_m3",
+   "unit": "m^3",
+   "meaning": "Positive rigid pressurant-bottle volume, m^3"
+  },
+  {
+   "name": "inputs/regulator_set_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Positive regulated tank pressure, Pa"
+  },
+  {
+   "name": "inputs/regulator_full_open_error_pa",
+   "unit": "Pa",
+   "meaning": "Positive tank-pressure error at which the command saturates, Pa"
+  },
+  {
+   "name": "inputs/regulator_maximum_area_m2",
+   "unit": "m^2",
+   "meaning": "Positive fully open regulator flow area, m^2"
+  },
+  {
+   "name": "inputs/regulator_discharge_coefficient",
+   "unit": "1",
+   "meaning": "Discharge coefficient in (0, 1]"
+  },
+  {
+   "name": "inputs/valve_time_constant_s",
+   "unit": "s",
+   "meaning": "Positive first-order regulator time constant, s"
+  },
+  {
+   "name": "inputs/feed_line_resistance_pa_s2_kg2",
+   "unit": "1",
+   "meaning": "Non-negative quadratic liquid-line resistance, Pa s^2/kg^2"
+  },
+  {
+   "name": "inputs/tank_heat_transfer_w_k",
+   "unit": "K",
+   "meaning": "Non-negative tank wall-to-gas conductance, W/K"
+  },
+  {
+   "name": "inputs/tank_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Positive tank wall temperature, K"
+  },
+  {
+   "name": "inputs/bottle_heat_transfer_w_k",
+   "unit": "K",
+   "meaning": "Non-negative bottle wall-to-gas conductance, W/K"
+  },
+  {
+   "name": "inputs/bottle_wall_temperature_k",
+   "unit": "K",
+   "meaning": "Positive bottle wall temperature, K"
+  },
+  {
+   "name": "inputs/minimum_propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Non-negative propellant-reserve cutoff, kg"
+  },
+  {
+   "name": "inputs/minimum_injector_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Non-negative injector-pressure cutoff, Pa"
+  },
+  {
+   "name": "inputs/minimum_bottle_pressure_margin_pa",
+   "unit": "Pa",
+   "meaning": "Non-negative bottle-minus-tank pressure margin cutoff, Pa"
+  },
+  {
+   "name": "inputs/maximum_tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Optional tank overpressure cutoff, Pa"
+  },
+  {
+   "name": "inputs/propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage propellant mass, kg"
+  },
+  {
+   "name": "inputs/tank_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ideal-gas ullage pressure, Pa"
+  },
+  {
+   "name": "inputs/tank_gas_temperature_k",
+   "unit": "K",
+   "meaning": "Positive ullage gas temperature, K"
+  },
+  {
+   "name": "inputs/bottle_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ideal-gas bottle pressure, Pa"
+  },
+  {
+   "name": "inputs/bottle_gas_temperature_k",
+   "unit": "K",
+   "meaning": "Positive bottle gas temperature, K"
+  },
+  {
+   "name": "inputs/regulator_opening",
+   "unit": "1",
+   "meaning": "Regulator opening fraction in [0, 1]"
+  },
+  {
+   "name": "inputs/relative_time_s",
+   "unit": "s",
+   "meaning": "Time from burn start, s"
+  },
+  {
+   "name": "inputs/vehicle_mass_kg",
+   "unit": "kg",
+   "meaning": "Current vehicle mass, kg"
+  },
+  {
+   "name": "inputs/ambient_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Ambient pressure, Pa"
+  },
+  {
+   "name": "inputs/line_inertance_pa_s2_kg",
+   "unit": "kg",
+   "meaning": "line inertance pa s2"
+  },
+  {
+   "name": "inputs/line_compliance_kg_pa",
+   "unit": "Pa",
+   "meaning": "line compliance kg"
+  },
+  {
+   "name": "inputs/line_resistance_pa_s2_kg2",
+   "unit": "1",
+   "meaning": "line resistance pa s2 kg2"
+  },
+  {
+   "name": "inputs/minimum_manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Positive lower manifold-pressure limit, Pa"
+  },
+  {
+   "name": "inputs/maximum_manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Upper manifold-pressure limit, Pa"
+  },
+  {
+   "name": "inputs/maximum_absolute_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "Positive limit on abs(q), kg/s"
+  },
+  {
+   "name": "inputs/line_mass_flow_kg_s",
+   "unit": "kg/s",
+   "meaning": "line mass flow"
+  },
+  {
+   "name": "inputs/manifold_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Positive engine-manifold pressure p_m, Pa"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "steady point, stored mass and derivatives against differences",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_feed_line.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-19740028545",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-20220006583",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-20240003493",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closure of feed and engine",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "parameter": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients are inputs of the user"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "transient-regulated-feed"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

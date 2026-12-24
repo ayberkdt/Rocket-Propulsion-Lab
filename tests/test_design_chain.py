@@ -258,6 +258,10 @@ class TankGeometryTests(unittest.TestCase):
         self.assertAlmostEqual(geometry.radius_m, 2.0, places=12)
         self.assertAlmostEqual(geometry.barrel_length_m, 0.0, places=12)
 
+    def test_a_very_flat_dome_has_the_area_of_its_base(self):
+        for ratio in (1e-300, 1e-12, 1e-8):
+            self.assertAlmostEqual(dome_area(2.0, ratio) / (pi * 4.0), 1.0, delta=1e-14)
+
     def test_dome_area_matches_quadrature(self):
         for k in (1.0, 0.75, 0.5, 0.2, 1.0 - 1.0e-9):  # the last one takes the series branch
             radius, height = 1.3, 1.3 * k

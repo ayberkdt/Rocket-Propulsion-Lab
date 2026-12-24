@@ -1,0 +1,102 @@
+{
+ "id": "nozzle-separation",
+ "revision": 1,
+ "title": "criteria for flow separation in an overexpanded nozzle",
+ "level": "correlation",
+ "capability": "C-05",
+ "guide": "VALIDATION_REPORT.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.compressible.off_design_nozzle.schmucker_separation_point"
+ ],
+ "equations": [
+  {
+   "statement": "p_sep/p_a = (1.88 M_sep - 1)^(-0.64)",
+   "source": "NASA-TM-77396-SCHMUCKER",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "stated ambient pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "fit to measurements of several nozzles"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "wall-pressure-of-one-dimensional-flow": "wall pressure of the one-dimensional flow",
+  "turbulent-boundary-layer": "turbulent boundary layer"
+ },
+ "range": [
+  {
+   "quantity": "separation_mach",
+   "lower": 1.0,
+   "upper": 5.0,
+   "unit": "1",
+   "basis": "NASA-TM-77396-SCHMUCKER",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "separation Mach number above 5",
+   "behaviour": "reported as not assessed"
+  }
+ ],
+ "units": {
+  "*_pa": "Pa"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "separation_mach",
+   "kind": "independent_code",
+   "statement": "equation solved again with SciPy to 1e-10",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_separation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TM-77396-SCHMUCKER",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root search",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "scatter of the correlation not carried into the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "nozzle-off-design"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

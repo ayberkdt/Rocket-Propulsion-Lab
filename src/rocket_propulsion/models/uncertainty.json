@@ -1,0 +1,223 @@
+{
+ "id": "uncertainty",
+ "revision": 1,
+ "title": "seeded bounded uncertainty propagation",
+ "level": "statistical",
+ "capability": "C-55",
+ "guide": "PROPULSION_UNCERTAINTY.md",
+ "reviews": [
+  "STUDY_SAMPLING_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/uncertainty"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.sampling.propagate_uncertainty",
+  "rocket_propulsion.studies.sampling.ParameterRange",
+  "rocket_propulsion.studies.global_sensitivity.rank_sensitivity",
+  "rocket_propulsion.studies.global_sensitivity.sobol_indices"
+ ],
+ "equations": [
+  {
+   "statement": "Latin hypercube or Monte Carlo sample of the rocket equation",
+   "source": "MCKAY-1979",
+   "locator": null
+  },
+  {
+   "statement": "first-order and total indices with the estimators of Saltelli",
+   "source": "SALTELLI-2010-CPC",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "independent inputs in stated ranges"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "uniform or triangular marginals"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "declared-independent-uniform-input-marginals-lhs": "declared independent uniform input marginals; LHS rows dependent",
+  "empirical-sample-summaries-no-qualified-confidence": "empirical sample summaries; no qualified confidence coverage",
+  "pearson-linear-screening-undefined-constant-vectors": "Pearson linear screening; undefined for constant vectors",
+  "ideal-tsiolkovsky-relation-platform-math-log": "ideal Tsiolkovsky relation; platform math.log and checked product"
+ },
+ "range": [
+  {
+   "quantity": "sample_count",
+   "lower": 2.0,
+   "upper": 100000.0,
+   "unit": "1",
+   "basis": "at least two for a spread; cost of the sample above",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "dependent inputs",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "output_*": "m/s",
+  "specific_impulse_s": "s",
+  "mass_ratio": "1"
+ },
+ "inputs": [
+  {
+   "name": "method",
+   "unit": "1",
+   "meaning": "Sampling"
+  },
+  {
+   "name": "sample_count",
+   "unit": "1",
+   "meaning": "Sample count"
+  },
+  {
+   "name": "seed",
+   "unit": "1",
+   "meaning": "Seed"
+  },
+  {
+   "name": "maximum_mass_ratio",
+   "unit": "1",
+   "meaning": "Mass ratio upper"
+  },
+  {
+   "name": "maximum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Isp upper"
+  },
+  {
+   "name": "minimum_mass_ratio",
+   "unit": "1",
+   "meaning": "Mass ratio lower"
+  },
+  {
+   "name": "minimum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Isp lower"
+  },
+  {
+   "name": "sobol_base_samples",
+   "unit": "1",
+   "meaning": "sobol base samples"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "seed",
+   "unit": "1",
+   "meaning": "Seed of the pseudo-random generator"
+  },
+  {
+   "name": "sample_count",
+   "unit": "1",
+   "meaning": "Number of samples, in [2, 100000]"
+  },
+  {
+   "name": "output_mean",
+   "unit": "1",
+   "meaning": "Mean Δv"
+  },
+  {
+   "name": "output_standard_deviation",
+   "unit": "1",
+   "meaning": "Standard deviation"
+  },
+  {
+   "name": "output_percentiles/p05",
+   "unit": "1",
+   "meaning": "p05"
+  },
+  {
+   "name": "output_percentiles/p50",
+   "unit": "1",
+   "meaning": "p50"
+  },
+  {
+   "name": "output_percentiles/p95",
+   "unit": "1",
+   "meaning": "p95"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "sobol_indices",
+   "kind": "exact_solution",
+   "statement": "Ishigami function and rocket equation inside 99 % bootstrap intervals",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_global_sensitivity.py"
+  },
+  {
+   "output": "rank_measures",
+   "kind": "independent_code",
+   "statement": "SciPy and OpenTURNS to 1.3e-15",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_global_sensitivity.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "MCKAY-1979",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-ROCKET",
+   "role": "source of the method"
+  },
+  {
+   "key": "NIST-PEARSON",
+   "role": "source of the method"
+  },
+  {
+   "key": "SAND2001-0417",
+   "role": "source of the method"
+  },
+  {
+   "key": "SALTELLI-2010-CPC",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "sobol_indices": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "bootstrap intervals of the indices",
+    "form": "interval",
+    "see": "global_sensitivity/sobol/indices"
+   }
+  },
+  "output_mean": {
+   "parameter": {
+    "status": "quantified",
+    "basis": "spread that follows from the stated ranges",
+    "form": "standard_uncertainty",
+    "from": "output_standard_deviation"
+   }
+  },
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-equation"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

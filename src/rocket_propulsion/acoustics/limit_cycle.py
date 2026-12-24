@@ -46,24 +46,15 @@ from dataclasses import dataclass
 from math import cos, fsum, isfinite, pi, sin
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange, WarningMessage
+from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.validation import numeric_range_guard, real_tuple
 
 from ._checks import counting, positive
 
 __all__ = ["LIMIT_CYCLE_METADATA", "LimitCycle", "longitudinal_limit_cycle", "wave_steepening_rate"]
 
-LIMIT_CYCLE_METADATA = ModelMetadata(
-    model="longitudinal limit cycle from second-order gas dynamics", version="1.0",
-    assumptions=(
-        "Longitudinal modes with nearly harmonic frequencies in a closed uniform chamber",
-        "Quadratic gas dynamics is the only nonlinearity",
-        "Growth rates change little over one period",
-    ),
-    units={"amplitude": "p'/p_mean", "growth_rate": "1/s", "frequency": "Hz"},
-    validity=(ValidityRange("amplitude", 0.0, 0.3, "1"),),
-    references=("CULICK-1976", "AWAD-CULICK-1986"),
-)
+LIMIT_CYCLE_METADATA = model_metadata("acoustics-limit-cycle")
 
 
 @dataclass(frozen=True, slots=True)

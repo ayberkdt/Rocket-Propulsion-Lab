@@ -77,7 +77,7 @@ from math import atan2, cos, exp, fsum, pi, sin, sqrt, tanh
 from typing import Literal, NamedTuple
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
-from rocket_propulsion.core.metadata import ModelMetadata, ValidityRange
+from rocket_propulsion.core.model_registry import model_metadata
 from rocket_propulsion.core.numerics import complex_sum
 from rocket_propulsion.core.validation import numeric_range_guard, real, records
 from rocket_propulsion.thermochemistry.combustion_instability import transverse_eigenvalue
@@ -107,19 +107,7 @@ __all__ = [
     "neutral_curve",
 ]
 
-CHAMBER_MODES_METADATA = ModelMetadata(
-    model="linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers", version="1.2",
-    assumptions=(
-        "Circular cylinder; gas uniform, or uniform over the section between two combustion planes",
-        "Mean velocity rises in steps at the combustion planes; accurate to first order in the Mach number",
-        "Homentropic waves; vorticity and entropy waves are not followed to the nozzle",
-        "Burning rate follows the pressure at the flame (time lag) or at the injector face (injection coupling)",
-        "No droplet drag, wall friction or baffles",
-    ),
-    units={"frequency": "Hz", "growth_rate": "1/s", "length": "m", "time": "s"},
-    validity=(ValidityRange("mean_mach_number", 0.0, 0.4, "1"),),
-    references=("NASA-SP-194-1972", "NASA-CR-121129-BELL-ZINN-1973", "CANTRELL-HART-1964"),
-)
+CHAMBER_MODES_METADATA = model_metadata("acoustics-chamber-modes")
 
 GasInjection = Literal["normal", "irrotational"]
 

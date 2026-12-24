@@ -1,0 +1,227 @@
+{
+ "id": "thermal-properties",
+ "revision": 1,
+ "title": "NASA Glenn variable-property ideal gas",
+ "level": "analytical",
+ "capability": "C-11",
+ "guide": "NASA9_CATALOGUE_REVIEW.md",
+ "reviews": [
+  "MIXTURE_FORWARD_REVIEW.md",
+  "NASA_THERMOCHEMICAL_BASIS_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/thermal-properties"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.species.get_species",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "cp/R = a1 T^-2 + a2 T^-1 + a3 + a4 T + a5 T^2 + a6 T^3 + a7 T^4; h and s by integration",
+   "source": "NASA-TP-2002-211556",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas; composition frozen"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas": "ideal gas",
+  "frozen-composition": "frozen composition",
+  "nasa-glenn-piecewise-polynomial-properties": "NASA Glenn piecewise polynomial properties"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "minimum_temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "maximum_temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "point_count",
+   "lower": 21.0,
+   "upper": 401.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "temperature outside the range of the coefficients",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "*_j_kg_k": "J/kg/K",
+  "enthalpy_j_kg": "J/kg",
+  "molecular_mass_kg_mol": "kg/mol"
+ },
+ "inputs": [
+  {
+   "name": "maximum_temperature_k",
+   "unit": "K",
+   "meaning": "Interval bounds in K; the minimum is positive and below the maximum"
+  },
+  {
+   "name": "minimum_temperature_k",
+   "unit": "K",
+   "meaning": "Interval bounds in K; the minimum is positive and below the maximum"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure, p"
+  },
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "point_count",
+   "unit": "1",
+   "meaning": "Number of evenly spaced O/F points, between 3 and 41"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Temperature, T"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "properties/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "properties/pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "properties/molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "properties/gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "properties/cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "properties/cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "properties/gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "properties/enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "properties/entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Mass-specific entropy including mixing and pressure terms"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "heat_capacity",
+   "kind": "published_table",
+   "statement": "64 rows evaluated again with 60 digits",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  },
+  {
+   "output": "heat_capacity",
+   "kind": "published_table",
+   "statement": "109 rows of the NIST-JANAF tables up to 2000 K",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact rational evaluation, rounded once",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients carry no uncertainty; methane differs from JANAF by 38 % at 6000 K"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -8,12 +8,18 @@ All calculations use `POST /api/v1/...` with a JSON object. There are
   "data": {"mach": 2.0},
   "meta": {
     "model": "perfect-gas isentropic relations",
-    "version": "1.0",
+    "version": "1",
     "assumptions": ["calorically perfect gas"],
     "units": {"mach": "1"}
-  }
+  },
+  "record": {"record_key": "5c1f…", "model": {"id": "isentropic", "revision": 1}}
 }
 ```
+
+`meta.version` is the revision of the model. The [record](RESULT_RECORDS.md) identifies the calculation, and
+[the registry](MODEL_REGISTRY.md) describes every model. An input outside an enforced range of its model is refused with the code
+`outside_declared_range`; the message names the limit and its basis. A name the model does not know is ignored and gives the
+warning `unknown_input` in the record.
 
 Failures use a stable `error` object. Input/domain errors are HTTP 400,
 optional feature errors HTTP 501, and convergence failures HTTP 422.

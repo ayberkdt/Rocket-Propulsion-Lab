@@ -1,0 +1,169 @@
+{
+ "id": "water-equilibrium",
+ "revision": 1,
+ "title": "IAPWS-95 ordinary-water liquid-vapor equilibrium",
+ "level": "analytical",
+ "capability": "C-19",
+ "guide": "WATER_EQUILIBRIUM.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/water-equilibrium"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.water_equilibrium.water_equilibrium"
+ ],
+ "equations": [
+  {
+   "statement": "Helmholtz energy of ordinary water; equal pressure and Gibbs energy of liquid and vapour",
+   "source": "IAPWS-R6-95-2018",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "IAPWS-95 formulation"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "pure-ordinary-water-between-triple-point": "pure ordinary water between the triple point and the critical point",
+  "common-temperature-pressure-specific-gibbs-energy": "common temperature, pressure and specific Gibbs energy at coexistence",
+  "mixture-specific-volume-caloric-properties-mass": "mixture specific volume and caloric properties are mass-weighted by phase"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 273.16,
+   "upper": 647.096,
+   "open_upper": true,
+   "unit": "K",
+   "basis": "IAPWS-R6-95-2018",
+   "enforced": true
+  },
+  {
+   "quantity": "vapor_mass_fraction",
+   "lower": 0.0,
+   "upper": 1.0,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "outside the triple point and the critical point",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "density_kg_m3": "kg/m³",
+  "specific_volume_m3_kg": "m³/kg",
+  "*_j_kg": "J/kg",
+  "*_j_kg_k": "J/(kg·K)",
+  "vapor_mass_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Known state input Temperature Pressure Specific volume and internal energy Pressure and specific enthalpy Pressure and specific entropy Temperature"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "Pressure"
+  },
+  {
+   "name": "vapor_mass_fraction",
+   "unit": "1",
+   "meaning": "Mixture input Vapor mass fraction Specific enthalpy Specific entropy Specific volume Specific internal energy Saturation endpoints only Vapor mass fraction"
+  },
+  {
+   "name": "specific_enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific enthalpy"
+  },
+  {
+   "name": "specific_entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific entropy (J/(kg·K))"
+  },
+  {
+   "name": "specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "Specific volume"
+  },
+  {
+   "name": "specific_internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Specific internal energy"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "saturation/temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "saturation/pressure_pa",
+   "unit": "Pa",
+   "meaning": "Absolute static pressure, Pa"
+  },
+  {
+   "name": "saturation/latent_heat_j_kg",
+   "unit": "J/kg",
+   "meaning": "Latent heat"
+  },
+  {
+   "name": "saturation/gibbs_difference_j_kg",
+   "unit": "J/kg",
+   "meaning": "gibbs difference"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "published_table",
+   "statement": "check values of the release, Tables 7 and 8",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_water_equilibrium.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "IAPWS-R6-95-2018",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "coexistence solved to the residuals in the answer",
+    "form": "difference",
+    "value": 2e-09,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the release states uncertainties by region; they are not carried into the answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

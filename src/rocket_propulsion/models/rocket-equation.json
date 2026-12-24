@@ -1,0 +1,199 @@
+{
+ "id": "rocket-equation",
+ "revision": 1,
+ "title": "Tsiolkovsky ideal rocket equation",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [
+  "PERFORMANCE_ARITHMETIC_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/rocket-equation"
+ ],
+ "implementation": [
+  "rocket_propulsion.propulsion.performance.calculate_rocket_equation"
+ ],
+ "equations": [
+  {
+   "statement": "delta v = g0 Isp ln(m0/m_f)",
+   "source": "NASA-GRC-IDEAL-ROCKET-EQUATION",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "no gravity, drag or steering"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "constant specific impulse"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "constant-effective-exhaust-velocity": "constant effective exhaust velocity",
+  "no-gravity-drag-losses": "no gravity or drag losses",
+  "retained-solve-mode-performance-input-independent": "retained solve mode and performance input; independent checked exports",
+  "finite-precision-directed-log-exp-enclosures": "finite precision directed log/exp enclosures; no hardware validation"
+ },
+ "range": [
+  {
+   "quantity": "specific_impulse_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "s",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "initial_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  },
+  {
+   "quantity": "final_mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "*_kg": "kg",
+  "*_m_s": "m/s",
+  "specific_impulse_s": "s",
+  "*_ratio": "1",
+  "propellant_mass_fraction": "1"
+ },
+ "inputs": [
+  {
+   "name": "final_mass_kg",
+   "unit": "kg",
+   "meaning": "Final mass, mₓ"
+  },
+  {
+   "name": "initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Initial mass, m₀"
+  },
+  {
+   "name": "specific_impulse_s",
+   "unit": "s",
+   "meaning": "Isp"
+  },
+  {
+   "name": "delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Target Δv (m/s) — for inverse solution"
+  },
+  {
+   "name": "effective_exhaust_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "or vₑ,eff"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "initial_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage initial mass including the upper stack, kg"
+  },
+  {
+   "name": "final_mass_kg",
+   "unit": "kg",
+   "meaning": "Final mass"
+  },
+  {
+   "name": "propellant_mass_kg",
+   "unit": "kg",
+   "meaning": "Stage propellant mass, kg"
+  },
+  {
+   "name": "mass_ratio",
+   "unit": "1",
+   "meaning": "m₀ / mₓ"
+  },
+  {
+   "name": "propellant_mass_fraction",
+   "unit": "1",
+   "meaning": "Consumed fraction (m0 - mf) / m0"
+  },
+  {
+   "name": "specific_impulse_s",
+   "unit": "s",
+   "meaning": "Constant stage specific impulse, s"
+  },
+  {
+   "name": "effective_exhaust_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Effective exhaust velocity c = g0 * Isp, m/s"
+  },
+  {
+   "name": "delta_v_m_s",
+   "unit": "m/s",
+   "meaning": "Delta-v allocated to this stage, m/s"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "exact ledger of the inputs and inverse mode",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_performance_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-ROCKET",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-ISP",
+   "role": "source of the method"
+  },
+  {
+   "key": "NASA-GRC-IDEAL-ROCKET-EQUATION",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "rounded once from exact arithmetic",
+    "form": "difference",
+    "value": 1e-15,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "ideal by definition; losses belong to the trajectory"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

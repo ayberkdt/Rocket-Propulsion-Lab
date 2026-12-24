@@ -1,0 +1,111 @@
+{
+ "id": "propagator-bridge",
+ "revision": 1,
+ "title": "force, mass flow and partial derivatives for orbit propagators",
+ "level": "analytical",
+ "capability": "C-48",
+ "guide": "PROPAGATOR_PROPULSION_BRIDGE.md",
+ "reviews": [
+  "BRIDGE_FLOW_NUMERICS_REVIEW.md",
+  "DIRECTION_NUMERICS_REVIEW.md"
+ ],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.propagator.PropagatorPropulsionBridge"
+ ],
+ "equations": [
+  {
+   "statement": "acceleration F d/m and dm/dt = -mdot with left and right limits at events",
+   "source": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "mass and direction from the propagator"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "tabulated-history": "thrust and flow from a tabulated history",
+  "stated-direction": "direction supplied by the propagator",
+  "no-orbit-mechanics": "no orbit mechanics"
+ },
+ "range": [
+  {
+   "quantity": "mass_kg",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "kg",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "mass below the dry mass or an empty tank",
+   "behaviour": "event surface"
+  }
+ ],
+ "units": {
+  "*_n": "N",
+  "*_kg_s": "kg/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "force_n",
+   "kind": "conservation",
+   "statement": "closure of total, tank and channel flows",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_propagator.py"
+  },
+  {
+   "output": "final_mass_kg",
+   "kind": "independent_code",
+   "statement": "propagation in Sidera within 1e-10 kg and 1e-8 m/s",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_sidera_native.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "OREKIT-13.1.5-PROPULSION-MODEL",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "exact ledgers",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  }
+ },
+ "depends_on": [
+  "burn-simulate"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

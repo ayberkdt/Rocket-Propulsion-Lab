@@ -624,8 +624,34 @@ function renderUncertainty(data, inputs) {
   latestUncertaintyResult = { ...data, submittedInputs: inputs };
 }
 
+// Last answer of every form that was solved, by the id of the form.
+const solvedCalculations = new Map();
+
+// Numbers of an answer by name; one level of nesting is written as outer/inner.
+function scalarResults(data) {
+  const numbers = {};
+  for (const [name, value] of Object.entries(data ?? {})) {
+    if (typeof value === "number") numbers[name] = value;
+    else if (value && typeof value === "object" && !Array.isArray(value)) {
+      for (const [inner, item] of Object.entries(value)) if (typeof item === "number") numbers[`${name}/${inner}`] = item;
+    }
+  }
+  return numbers;
+}
+
+function solvedCase(formId, { data, meta, record }) {
+  const form = document.getElementById(formId);
+  const title = form.closest(".module")?.querySelector("h2")?.textContent.trim() || meta.model;
+  return {
+    case_id: formId.replace(/-form$/, ""), name: title, model: record.model.id, inputs: { ...record.defaults, ...record.inputs },
+    results: scalarResults(data), model_versions: { [record.model.id]: String(record.model.revision) },
+    warnings: record.warnings.map(({ message, code }) => message || code), record,
+  };
+}
+
 function analysisWorkspace() {
   const cases = [];
+  const recordOf = (formId) => solvedCalculations.get(formId)?.record ?? null;
   if (latestStagingResult) cases.push({
     case_id: "staging",
     name: "Stage optimization",
@@ -638,6 +664,7 @@ function analysisWorkspace() {
       artifact: latestStagingResult,
     },
     model_versions: { "staging-optimizer": "2.0" },
+    record: recordOf("staging-form"),
     warnings: [...(latestStagingResult.active_constraints || []), "Conditional finite-grid optimum; continuous optimum and hardware are unqualified."],
   });
   if (latestCycleResult) cases.push({
@@ -651,6 +678,7 @@ function analysisWorkspace() {
       delivered_mass_fraction: latestCycleResult.delivered_mass_fraction,
     },
     model_versions: { "engine-cycle": "2.0", "cycle-numerics": latestCycleResult.numerical_policy },
+    record: recordOf("engine-cycle-form"),
     warnings: (latestCycleResult.warnings || []).map((warning) => warning.message),
   });
   if (latestUncertaintyResult) cases.push({
@@ -666,6 +694,7 @@ function analysisWorkspace() {
     },
     model_versions: { "uncertainty": "2.0", "sampling-numerics": latestUncertaintyResult.sampling_numerics,
       "summary-numerics": latestUncertaintyResult.summary_numerics },
+    record: recordOf("uncertainty-form"),
     warnings: latestUncertaintyResult.warnings,
   });
   if (latestBurnResult && latestBurnInput) cases.push({
@@ -682,13 +711,16 @@ function analysisWorkspace() {
       result_hash: latestBurnResult.result_hash,
     },
     model_versions: { "standalone-constant-burn": "analytic_constant_binary_ledgers_decimal1100_v2" },
+    record: recordOf("burn-form"),
     warnings: latestBurnResult.warnings || [],
   });
+  const own = new Set(["staging-form", "engine-cycle-form", "uncertainty-form", "burn-form"]);
+  for (const [formId, payload] of solvedCalculations) if (!own.has(formId)) cases.push(solvedCase(formId, payload));
   return {
-    schema_version: 2,
+    schema_version: 3,
     name: "Rocket Propulsion Lab workspace",
     cases,
-    dataset_versions: { thermochemistry: "NASA-Glenn-2002" },
+    dataset_versions: Object.fromEntries(cases.flatMap(({ record }) => (record?.data ?? []).map(({ id, sha256 }) => [id, sha256]))),
     notes: "Generated in the browser.",
   };
 }
@@ -974,7 +1006,32 @@ function bound(range) {
   return name;
 }
 
-async function renderSources(form, meta, isCurrent) {
+const ERROR_SOURCES = { numerical: "Solution method", parameter: "Inputs", measurement: "Measurements", data: "Property data", model: "Equations" };
+
+// One line of the error statement: what is known about one source of error.
+function errorStatement(item) {
+  const share = (value) => (item.relative ? `${formatValue(100 * value, "percent")} %` : `${formatValue(value, "value")}${item.unit ? ` ${item.unit}` : ""}`);
+  const known = item.lower !== undefined ? `${share(item.lower)} to ${share(item.upper)}` : item.value !== undefined ? share(item.value) : "stated in the result";
+  const state = { quantified: known, unknown: "unknown", not_applicable: "does not apply", not_stated_by_source: "not stated by the source" }[item.status];
+  return `${ERROR_SOURCES[item.source]}: ${state} (${item.basis})`;
+}
+
+function recordSection(record) {
+  const line = Object.assign(document.createElement("p"), { className: "model-note" });
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn-secondary", textContent: "Copy record" });
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(record, null, 1));
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Copying is blocked";
+    }
+  });
+  line.append(`Record ${record.record_key.slice(0, 12)} names the inputs, the sources and the data behind this result. `, button);
+  return line;
+}
+
+async function renderSources(form, meta, isCurrent, record = null) {
   let panel = form.querySelector(":scope > .model-sources");
   if (!meta?.model) {
     panel?.querySelector(".model-body").replaceChildren();
@@ -1025,12 +1082,17 @@ async function renderSources(form, meta, isCurrent) {
     return li;
   });
   body.replaceChildren(
-    Object.assign(document.createElement("p"), { className: "model-name", textContent: `${meta.model} · v${meta.version}` }),
+    Object.assign(document.createElement("p"), { className: "model-name", textContent: `${meta.model} · revision ${meta.version}` }),
+    ...section("Check these inputs", (record?.warnings ?? []).filter(({ code }) => code === "unknown_input" || code === "outside_declared_range").map(({ message }) => item(message))),
     ...section("Assumptions", (meta.assumptions ?? []).map(item)),
     ...section("Valid for", (meta.validity ?? []).map((range) => item(bound(range)))),
+    ...section("What is known about the error", Object.entries(record?.uncertainty ?? {}).flatMap(([output, items]) => items
+      .filter(({ source }) => output === "*" || record.uncertainty["*"].find((known) => known.source === source).basis !== items.find((own) => own.source === source).basis)
+      .map((own) => item((output === "*" ? "" : `${output.replaceAll("_", " ")} – `) + errorStatement(own))))),
     ...(sources.length
       ? section("Sources", sources)
       : [Object.assign(document.createElement("p"), { className: "model-note", textContent: "No source is registered for this model yet." })]),
+    ...(record ? [recordSection(record)] : []),
   );
 }
 
@@ -1126,7 +1188,8 @@ async function runCalculation(form, progress, request, render) {
     state.hasResult = true;
     setCalculationState(state, "current", outcome.message ?? "Solved.", outcome.tone ?? "success");
     announceResult(form, payload.data);
-    renderSources(form, payload.meta, currentCalculation(form)).catch(() => {
+    if (payload.record) solvedCalculations.set(form.id, payload);
+    renderSources(form, payload.meta, currentCalculation(form), payload.record).catch(() => {
       if (isLatest()) state.message.textContent += " Model notes are unavailable.";
     });
   } catch (error) {
@@ -1409,7 +1472,9 @@ document.getElementById("workspace-open").addEventListener("change", async (even
       (item) => item.model === "standalone-constant-burn" && item.results?.artifact,
     );
     if (burnCase) renderBurn(burnCase.results.artifact, burnCase.inputs);
-    message.textContent = `${loadedWorkspace.name}: ${loadedWorkspace.cases.length} case opened.`;
+    const changed = loadedWorkspace.cases.filter((item) => data.case_states[item.case_id] === "other_revision");
+    message.textContent = `${loadedWorkspace.name}: ${loadedWorkspace.cases.length} case opened.`
+      + (changed.length ? ` Solve again, the model has changed since: ${changed.map((item) => item.name).join(", ")}.` : "");
   } catch (error) {
     message.textContent = error.message;
   }

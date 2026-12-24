@@ -1,0 +1,271 @@
+{
+ "id": "frozen-gas-state",
+ "revision": 1,
+ "title": "NASA9 frozen ideal-gas state and response",
+ "level": "analytical",
+ "capability": "C-11",
+ "guide": "NASA9_CATALOGUE_REVIEW.md",
+ "reviews": [
+  "MIXTURE_FORWARD_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/frozen-gas-state"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermodynamics.frozen_gas.complete_frozen_gas_state",
+  "rocket_propulsion.thermochemistry.mixtures.Mixture"
+ ],
+ "equations": [
+  {
+   "statement": "state from two of T, p, rho, h, s, u with p = rho R T and cp(T) of the mixture",
+   "source": "NASA-TP-2002-211556",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "ideal gas; composition frozen"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "fixed-composition": "fixed composition",
+  "single-ideal-gas-phase": "single ideal-gas phase",
+  "common-species-temperature-range": "common species temperature range"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "pressure_pa",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "no temperature in the data range satisfies the two properties",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "density_kg_m3": "kg/m³",
+  "specific_volume_m3_kg": "m³/kg",
+  "*_j_kg": "J/kg",
+  "*_j_kg_k": "J/(kg K)",
+  "chemical_potential_j_mol": "J/mol"
+ },
+ "inputs": [
+  {
+   "name": "basis",
+   "unit": "1",
+   "meaning": "\"mole\" or \"mass\" (case-insensitive)"
+  },
+  {
+   "name": "input_pair",
+   "unit": "1",
+   "meaning": "input pair"
+  },
+  {
+   "name": "composition",
+   "unit": "1",
+   "meaning": "composition"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "State at which the properties are evaluated"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "density_kg_m3",
+   "unit": "kg/m^3",
+   "meaning": "Density"
+  },
+  {
+   "name": "specific_volume_m3_kg",
+   "unit": "kg",
+   "meaning": "R T / p, m^3/kg"
+  },
+  {
+   "name": "molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "enthalpy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Enthalpy h"
+  },
+  {
+   "name": "internal_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "Sensible internal energy cv T referenced to 0 K, J/kg"
+  },
+  {
+   "name": "entropy_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Mass-specific entropy including mixing and pressure terms"
+  },
+  {
+   "name": "gibbs_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "gibbs energy"
+  },
+  {
+   "name": "helmholtz_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "helmholtz energy"
+  },
+  {
+   "name": "cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "dcp_dt_j_kg_k2",
+   "unit": "1",
+   "meaning": "dcp dt j kg k2"
+  },
+  {
+   "name": "dp_drho_at_t_pa_m3_kg",
+   "unit": "kg",
+   "meaning": "dp drho at t pa m3"
+  },
+  {
+   "name": "dp_dt_at_rho_pa_k",
+   "unit": "K",
+   "meaning": "dp dt at rho pa"
+  },
+  {
+   "name": "ds_dp_at_t_j_kg_k_pa",
+   "unit": "Pa",
+   "meaning": "ds dp at t j kg k"
+  },
+  {
+   "name": "ds_dt_at_rho_j_kg_k2",
+   "unit": "1",
+   "meaning": "ds dt at rho j kg k2"
+  },
+  {
+   "name": "isothermal_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isothermal compressibility 1"
+  },
+  {
+   "name": "isentropic_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isentropic compressibility 1"
+  },
+  {
+   "name": "thermal_expansion_1_k",
+   "unit": "K",
+   "meaning": "thermal expansion 1"
+  },
+  {
+   "name": "fundamental_derivative",
+   "unit": "1",
+   "meaning": "fundamental derivative"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "round trips over the whole range of the data",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_frozen_gas.py"
+  },
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "150 states of Cantera 3.2 with the same data",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_mixture_contract.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the temperature search",
+    "form": "difference",
+    "value": 1e-09,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients carry no uncertainty"
+   }
+  }
+ },
+ "depends_on": [
+  "thermal-properties"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

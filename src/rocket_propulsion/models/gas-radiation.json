@@ -1,0 +1,98 @@
+{
+ "id": "gas-radiation",
+ "revision": 1,
+ "title": "gas radiation of water, carbon dioxide and soot by weighted grey gases",
+ "level": "correlation",
+ "capability": "C-31",
+ "guide": "HEAT_RADIATION.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.radiation.wsgg_mixture_emissivity",
+  "rocket_propulsion.heat_transfer.radiation.wsgg_mixture_absorptivity",
+  "rocket_propulsion.heat_transfer.radiation.gas_to_black_wall_heat_flux"
+ ],
+ "equations": [
+  {
+   "statement": "eps = sum_i a_i(T) (1 - exp(-kappa_i p L))",
+   "source": "BORDBAR-FRAGA-HOSTIKKA-2020",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "black wall at a stated temperature"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "published coefficients for a total pressure of 1 atm"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "uniform-gas": "uniform gas over the mean beam length",
+  "fits-at-one-atmosphere": "coefficients fitted at 1 atm"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 300.0,
+   "upper": 3000.0,
+   "unit": "K",
+   "basis": "BORDBAR-FRAGA-HOSTIKKA-2020",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "another pressure",
+   "behaviour": "refused unless the caller accepts a critical warning"
+  }
+ ],
+ "units": {
+  "*_w_m2": "W/m^2"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "emissivity",
+   "kind": "published_table",
+   "statement": "tables of the sources",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_heat_radiation.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "BORDBAR-FRAGA-HOSTIKKA-2020",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "closed form",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "model": {
+    "status": "unknown",
+    "basis": "no model exists for the pressure of a rocket chamber"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

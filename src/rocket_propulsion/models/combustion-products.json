@@ -1,0 +1,195 @@
+{
+ "id": "combustion-products",
+ "revision": 1,
+ "title": "equilibrium product composition and dissociation",
+ "level": "quasi_1d",
+ "capability": "C-14",
+ "guide": "COMBUSTION_EFFICIENCY.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/combustion-products"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.rocket_equilibrium.get_propellant_pair",
+  "rocket_propulsion.thermochemistry.combustion_efficiency.combustion_product_report"
+ ],
+ "equations": [
+  {
+   "statement": "equilibrium composition at chamber, throat and exit; dissociation energy from the enthalpies of formation",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "infinite-area combustor"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "mixture of ideal gases from NASA-9 species data"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "shifting-equilibrium-gas-phase": "Shifting equilibrium, gas phase",
+  "gated-against-nasa-cea-3-3": "Gated against NASA CEA 3.3.4"
+ },
+ "range": [
+  {
+   "quantity": "chamber_pressure_pa",
+   "lower": 0.0,
+   "upper": 1000000000.0,
+   "open_lower": true,
+   "unit": "Pa",
+   "basis": "above 0 by definition; the ideal-gas model of the library ends at the upper limit",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "mole_fraction": "1",
+  "temperature": "K"
+ },
+ "inputs": [
+  {
+   "name": "area_ratio",
+   "unit": "1",
+   "meaning": "Area ratio"
+  },
+  {
+   "name": "chamber_pressure_pa",
+   "unit": "Pa",
+   "meaning": "Chamber pressure"
+  },
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "propellant_pair",
+   "unit": "1",
+   "meaning": "Propellant pair"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Injected O/F"
+  },
+  {
+   "name": "stoichiometry/stoichiometric_oxidizer_fuel_ratio",
+   "unit": "1",
+   "meaning": "Stoichiometric O/F"
+  },
+  {
+   "name": "stoichiometry/chemical_equivalence_ratio",
+   "unit": "1",
+   "meaning": "r of RP-1311 eq"
+  },
+  {
+   "name": "stoichiometry/equivalence_ratio",
+   "unit": "1",
+   "meaning": "phi of RP-1311 eq"
+  },
+  {
+   "name": "stoichiometry/fuel_mass_fraction",
+   "unit": "1",
+   "meaning": "1 / (1 + o/f)"
+  },
+  {
+   "name": "characteristic_velocity_m_s",
+   "unit": "m/s",
+   "meaning": "Delivered c*"
+  },
+  {
+   "name": "vacuum_specific_impulse_s",
+   "unit": "s",
+   "meaning": "Delivered vacuum Isp"
+  },
+  {
+   "name": "dissociation/reference_temperature_k",
+   "unit": "K",
+   "meaning": "Temperature of the recombined reference state (equilibrium at the chamber pressure)"
+  },
+  {
+   "name": "dissociation/available_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "h_c - h_ref: energy released from reactants to recombined products at the reference temperature"
+  },
+  {
+   "name": "dissociation/dissociation_energy_j_kg",
+   "unit": "J/kg",
+   "meaning": "h_f,c - h_f,ref: chemical energy still held in the chamber composition"
+  },
+  {
+   "name": "dissociation/dissociation_fraction",
+   "unit": "1",
+   "meaning": "Dissociation fraction"
+  },
+  {
+   "name": "dissociation/sensible_fraction",
+   "unit": "1",
+   "meaning": "(h_s,c - h_s,ref) / available_energy; with dissociation_fraction it sums to one by construction"
+  },
+  {
+   "name": "dissociation/throat_recombination_j_kg",
+   "unit": "J/kg",
+   "meaning": "Heat of recombination up to the throat"
+  },
+  {
+   "name": "dissociation/exit_recombination_j_kg",
+   "unit": "J/kg",
+   "meaning": "Recombination heat up to the exit"
+  },
+  {
+   "name": "dissociation/exit_recovered_fraction",
+   "unit": "1",
+   "meaning": "exit_recombination / dissociation_energy"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "mole_fractions",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4: fractions above 1e-2 within 4.6e-6, down to 1e-10 within 2.5e-4",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_combustion_efficiency.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference to NASA CEA with the same data",
+    "form": "difference",
+    "value": 2e-05,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the coefficients carry no uncertainty"
+   }
+  }
+ },
+ "depends_on": [
+  "rocket-performance"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

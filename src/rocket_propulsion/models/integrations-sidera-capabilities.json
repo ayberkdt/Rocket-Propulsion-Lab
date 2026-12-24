@@ -1,0 +1,82 @@
+{
+ "id": "integrations-sidera-capabilities",
+ "revision": 1,
+ "title": "Sidera public finite-burn capability probe",
+ "level": "service",
+ "capability": "C-66",
+ "guide": "HTTP_CAPABILITY_PROBE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/integrations/sidera/capabilities"
+ ],
+ "implementation": [],
+ "equations": [
+  {
+   "statement": "which interfaces of an installed Sidera are available",
+   "source": "PYTHON-THREADING",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "only-installed-public-modules-inspected": "only installed public modules are inspected",
+  "checking-means-unknown-flags-omitted-until": "checking means unknown; flags are omitted until inspection completes",
+  "process-local-snapshot-restart-server-after": "process-local snapshot; restart server after installation changes"
+ },
+ "range": [],
+ "failure_modes": [],
+ "units": {},
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "conservation",
+   "statement": "states for present, absent and broken installations",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_http_server.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "PYTHON-THREADING",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "the route reports an installation"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -25,12 +25,6 @@ from rocket_propulsion.api.combustion_dynamics_routes import _chamber_state
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.validation import numeric_range_guard
 from rocket_propulsion.design import (
-    CHAMBER_GEOMETRY_METADATA,
-    FEED_NETWORK_METADATA,
-    INJECTOR_ORIFICE_METADATA,
-    PROPELLANT_BUDGET_METADATA,
-    TANK_GEOMETRY_METADATA,
-    THRUST_CHAMBER_METADATA,
     FeedComponent,
     ResidualStatement,
     StatedTerm,
@@ -454,13 +448,4 @@ DESIGN_ROUTES = {
     "/api/v1/design/tank-geometry": tank_geometry_route,
     "/api/v1/design/propellant-budget": propellant_budget_route,
     "/api/v1/design/feed-network": feed_network_route,
-}
-
-DESIGN_ROUTE_METADATA = {
-    "/api/v1/design/thrust-chamber": THRUST_CHAMBER_METADATA,
-    "/api/v1/design/injector-orifice": INJECTOR_ORIFICE_METADATA,
-    "/api/v1/design/chamber-geometry": CHAMBER_GEOMETRY_METADATA,
-    "/api/v1/design/tank-geometry": TANK_GEOMETRY_METADATA,
-    "/api/v1/design/propellant-budget": PROPELLANT_BUDGET_METADATA,
-    "/api/v1/design/feed-network": FEED_NETWORK_METADATA,
 }

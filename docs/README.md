@@ -1,6 +1,9 @@
 # Documentation
 
 - [Capabilities](CAPABILITIES.md): what the library can do and how well that is shown, for every capability.
+- [Registry of the models](MODEL_REGISTRY.md): equations, ranges, evidence and revision of every model in one
+  machine-readable form.
+- [Records of results](RESULT_RECORDS.md): what identifies a result and what is known about its error.
 - [When two results are equal](NUMERICAL_POLICY.md): the classes of equality for tests, stored results and
   different machines.
 - [Acoustic stability of the chamber](ACOUSTIC_STABILITY.md): modes with nozzle admittance, cold propellant

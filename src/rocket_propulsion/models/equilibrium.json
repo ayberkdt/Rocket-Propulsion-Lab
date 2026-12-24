@@ -1,0 +1,345 @@
+{
+ "id": "equilibrium",
+ "revision": 1,
+ "title": "provider-neutral ideal-gas chemical equilibrium",
+ "level": "lumped",
+ "capability": "C-12",
+ "guide": "TOLERANCES.md",
+ "reviews": [
+  "EQUILIBRIUM_JACOBIAN_REVIEW.md"
+ ],
+ "routes": [
+  "/api/v1/equilibrium"
+ ],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.equilibrium.LocalEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.cea.CeaEquilibriumProvider",
+  "rocket_propulsion.thermochemistry.cea.CeaSubprocessAdapter",
+  "rocket_propulsion.thermochemistry.cea_inputs.CeaEquilibriumProblem",
+  "rocket_propulsion.thermochemistry.cea_inputs.CeaReactantAmount",
+  "rocket_propulsion.thermochemistry.cea_inputs.CeaSpeciesDefinition"
+ ],
+ "equations": [
+  {
+   "statement": "minimum of the Gibbs energy with element balances, solved with element potentials",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "two of temperature, pressure, enthalpy, internal energy and volume are given; closed system"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "mixture of ideal gases from NASA-9 species data"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "element-conservation": "element conservation",
+  "ideal-gas-products": "ideal-gas products",
+  "gas-phase-bundled-species": "gas-phase bundled species"
+ },
+ "range": [
+  {
+   "quantity": "local_temperature",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  },
+  {
+   "quantity": "temperature_k",
+   "lower": 0.0,
+   "upper": 6000.0,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "NASA-TP-2002-211556",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "temperature outside 200 to 6000 K",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "products that condense",
+   "behaviour": "not represented; the condensed solver has to be chosen in Python"
+  }
+ ],
+ "units": {
+  "temperature_k": "K",
+  "pressure_pa": "Pa",
+  "volume_m3": "m³",
+  "*_j": "J",
+  "*_j_k": "J/K",
+  "*_j_kg_k": "J/(kg K)",
+  "molecular_mass_kg_mol": "kg/mol"
+ },
+ "inputs": [
+  {
+   "name": "provider",
+   "unit": "1",
+   "meaning": "Equilibrium provider used"
+  },
+  {
+   "name": "problem_type",
+   "unit": "1",
+   "meaning": "Assigned temperature, enthalpy or entropy, each with pressure, as in RP-1311 Part I eqs"
+  },
+  {
+   "name": "reactants",
+   "unit": "1",
+   "meaning": "Reactant keys and amounts in mol"
+  },
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "volume_m3",
+   "unit": "m^3",
+   "meaning": "Enclosed volume, m^3"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "temperature_k",
+   "unit": "K",
+   "meaning": "Inlet temperature"
+  },
+  {
+   "name": "pressure_pa",
+   "unit": "Pa",
+   "meaning": "State at which the properties are evaluated"
+  },
+  {
+   "name": "total_moles",
+   "unit": "1",
+   "meaning": "total moles"
+  },
+  {
+   "name": "total_mass_kg",
+   "unit": "kg",
+   "meaning": "total mass"
+  },
+  {
+   "name": "molecular_mass_kg_mol",
+   "unit": "1",
+   "meaning": "Mixture molar mass"
+  },
+  {
+   "name": "gas_constant_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Specific gas constant R/M"
+  },
+  {
+   "name": "cp_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "cv_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "Frozen-composition specific heats"
+  },
+  {
+   "name": "gamma",
+   "unit": "1",
+   "meaning": "Specific heat ratio"
+  },
+  {
+   "name": "enthalpy_j",
+   "unit": "J",
+   "meaning": "enthalpy"
+  },
+  {
+   "name": "internal_energy_j",
+   "unit": "J",
+   "meaning": "internal energy"
+  },
+  {
+   "name": "entropy_j_k",
+   "unit": "K",
+   "meaning": "entropy j"
+  },
+  {
+   "name": "residuals/maximum_element_relative",
+   "unit": "1",
+   "meaning": "maximum element relative"
+  },
+  {
+   "name": "residuals/mole_fraction_sum",
+   "unit": "1",
+   "meaning": "mole fraction sum"
+  },
+  {
+   "name": "residuals/volume_relative",
+   "unit": "1",
+   "meaning": "volume relative"
+  },
+  {
+   "name": "residuals/mass_relative",
+   "unit": "1",
+   "meaning": "mass relative"
+  },
+  {
+   "name": "convergence/composition_iterations",
+   "unit": "1",
+   "meaning": "composition iterations"
+  },
+  {
+   "name": "convergence/temperature_iterations",
+   "unit": "1",
+   "meaning": "temperature iterations"
+  },
+  {
+   "name": "convergence/pressure_iterations",
+   "unit": "1",
+   "meaning": "pressure iterations"
+  },
+  {
+   "name": "convergence/maximum_residual",
+   "unit": "1",
+   "meaning": "maximum residual"
+  },
+  {
+   "name": "volume_m3",
+   "unit": "m^3",
+   "meaning": "Enclosed volume, m^3"
+  },
+  {
+   "name": "gibbs_energy_j",
+   "unit": "J",
+   "meaning": "gibbs energy"
+  },
+  {
+   "name": "helmholtz_energy_j",
+   "unit": "J",
+   "meaning": "helmholtz energy"
+  },
+  {
+   "name": "optimality/log_balance_residual",
+   "unit": "1",
+   "meaning": "log balance residual"
+  },
+  {
+   "name": "optimality/chemical_stationarity_rt",
+   "unit": "1",
+   "meaning": "chemical stationarity rt"
+  },
+  {
+   "name": "thermal_response/cp_equilibrium_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "cp equilibrium"
+  },
+  {
+   "name": "thermal_response/cv_equilibrium_j_kg_k",
+   "unit": "J/(kg*K)",
+   "meaning": "cv equilibrium"
+  },
+  {
+   "name": "thermal_response/thermal_expansion_1_k",
+   "unit": "K",
+   "meaning": "thermal expansion 1"
+  },
+  {
+   "name": "thermal_response/isothermal_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isothermal compressibility 1"
+  },
+  {
+   "name": "thermal_response/isentropic_compressibility_1_pa",
+   "unit": "Pa",
+   "meaning": "isentropic compressibility 1"
+  },
+  {
+   "name": "thermal_response/isentropic_exponent",
+   "unit": "1",
+   "meaning": "isentropic exponent"
+  },
+  {
+   "name": "thermal_response/speed_of_sound_m_s",
+   "unit": "m/s",
+   "meaning": "Speed of sound"
+  },
+  {
+   "name": "thermal_response/joule_thomson_k_pa",
+   "unit": "Pa",
+   "meaning": "Joule-Thomson coefficient (dT/dp)_h"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "temperature_k",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4 at 9 points within 2e-5",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_cea_gate.py"
+  },
+  {
+   "output": "temperature_k",
+   "kind": "independent_code",
+   "statement": "Cantera with the same data within 1e-4 K; live CEA cases of the reference catalogue",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_vv_reference.py"
+  },
+  {
+   "output": "mole_fractions",
+   "kind": "exact_solution",
+   "statement": "Karush-Kuhn-Tucker conditions of the minimum",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_equilibrium.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TP-2002-211556",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "tolerance of the element balance and of the temperature",
+    "form": "difference",
+    "value": 1e-08,
+    "relative": true
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "temperature_k": {
+   "data": {
+    "status": "quantified",
+    "basis": "flame temperature with another published data set (GRI-Mech 3.0 against NASA CEA)",
+    "unit": "K",
+    "form": "interval",
+    "lower": 1.4,
+    "upper": 4.7
+   }
+  }
+ },
+ "depends_on": [
+  "thermal-properties"
+ ],
+ "optional_packages": [
+  "cea"
+ ],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "equilibrium-transport",
+ "revision": 1,
+ "title": "transport properties and thermodynamic derivatives of an equilibrium gas",
+ "level": "correlation",
+ "capability": "C-15",
+ "guide": "TRANSPORT_AND_DERIVATIVES.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.thermochemistry.transport.equilibrium_transport_properties",
+  "rocket_propulsion.thermochemistry.transport.mixture_transport_properties",
+  "rocket_propulsion.thermochemistry.equilibrium_derivatives.equilibrium_derivatives"
+ ],
+ "equations": [
+  {
+   "statement": "ln eta = A ln T + B/T + C/T^2 + D for every species; mixture rules of RP-1311",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": "(5.1)"
+  },
+  {
+   "statement": "derivatives of volume and heat capacity from the linearised equilibrium conditions",
+   "source": "NASA-RP-1311-PART-1",
+   "locator": "(2.50)"
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "trans.inp of NASA CEA"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "ideal-gas-mixture": "mixture of ideal gases",
+  "local-equilibrium": "composition follows temperature and pressure at once",
+  "omitted-species": "species without a transport record are left out and named"
+ },
+ "range": [
+  {
+   "quantity": "temperature_k",
+   "lower": 200.0,
+   "upper": 6000.0,
+   "unit": "K",
+   "basis": "NASA-CEA-TRANS",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "viscosity_pa_s": "Pa*s",
+  "*_w_m_k": "W/(m*K)"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "independent_code",
+   "statement": "NASA CEA 3.3.4 output for 17 species, 4 mixtures and 18 states",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_transport_and_derivatives.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-RP-1311-PART-1",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "agreement with the printed output of NASA CEA",
+    "form": "difference",
+    "value": 0.0001,
+    "relative": true
+   },
+   "data": {
+    "status": "not_stated_by_source",
+    "basis": "the fits carry no uncertainty"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

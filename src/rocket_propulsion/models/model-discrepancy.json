@@ -1,0 +1,104 @@
+{
+ "id": "model-discrepancy",
+ "revision": 1,
+ "title": "model and flight discrepancy as a constant factor",
+ "level": "statistical",
+ "capability": "C-57",
+ "guide": "MODEL_DISCREPANCY_TRANSFER.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.propulsion.burns.discrepancy.calibrate_scale_discrepancy",
+  "rocket_propulsion.propulsion.burns.discrepancy.build_layered_calibration_plan"
+ ],
+ "equations": [
+  {
+   "statement": "random effects over validation ratios with Mandel-Paule weights",
+   "source": "PAULE-MANDEL-1982",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "ratios of measured to predicted values with their uncertainty"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "constant-in-domain": "constant factor inside the declared domain",
+  "independent-ratios": "independent validation ratios",
+  "normal-effects": "normally distributed effects"
+ },
+ "range": [
+  {
+   "quantity": "observation_count",
+   "lower": 2.0,
+   "upper": null,
+   "unit": "1",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "evidence that was used for the calibration",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "application outside the declared domain",
+   "behaviour": "refused"
+  }
+ ],
+ "units": {
+  "*_scale": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "scale",
+   "kind": "exact_solution",
+   "statement": "consensus and predictive variance of small sets",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_burn_discrepancy.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "PAULE-MANDEL-1982",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "root of the Mandel-Paule equation",
+    "form": "difference",
+    "value": 1e-12,
+    "relative": true
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  },
+  "scale": {
+   "parameter": {
+    "status": "unknown",
+    "basis": "the same small-sample problem as the hot-fire calibration"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

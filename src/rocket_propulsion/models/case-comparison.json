@@ -1,0 +1,113 @@
+{
+ "id": "case-comparison",
+ "revision": 1,
+ "title": "workspace scalar result comparison",
+ "level": "service",
+ "capability": "C-69",
+ "guide": "USER_GUIDE.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/case-comparison"
+ ],
+ "implementation": [
+  "rocket_propulsion.studies.workspace.workspace_from_json",
+  "rocket_propulsion.studies.comparison.compare_cases"
+ ],
+ "equations": [
+  {
+   "statement": "difference and ratio of equal names in two stored results",
+   "source": "RFC-8259",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [],
+ "initial_conditions": [],
+ "constitutive_relations": [],
+ "numerical_limits": [],
+ "assumptions": {
+  "shared-finite-scalar-metrics": "shared finite scalar metrics",
+  "baseline-relative-difference": "baseline-relative difference"
+ },
+ "range": [
+  {
+   "quantity": "schema_version",
+   "lower": 1.0,
+   "upper": 3.0,
+   "unit": "1",
+   "basis": "versions the library can read",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [],
+ "units": {
+  "relative_difference": "1"
+ },
+ "inputs": [
+  {
+   "name": "baseline_case_id",
+   "unit": "1",
+   "meaning": "Identifiers of the compared cases"
+  },
+  {
+   "name": "candidate_case_id",
+   "unit": "1",
+   "meaning": "Identifiers of the compared cases"
+  },
+  {
+   "name": "workspace_json",
+   "unit": "1",
+   "meaning": "workspace json"
+  }
+ ],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "*",
+   "kind": "exact_solution",
+   "statement": "shared and missing names",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_studies_systems.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "RFC-8259",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "differences of stored numbers"
+   },
+   "parameter": {
+    "status": "not_applicable",
+    "basis": "no input of its own"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   },
+   "model": {
+    "status": "not_applicable",
+    "basis": "no model is run"
+   }
+  }
+ },
+ "depends_on": [
+  "workspace"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

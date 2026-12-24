@@ -1,0 +1,251 @@
+{
+ "id": "airfoil",
+ "revision": 1,
+ "title": "thin airfoil theory and lifting panel method",
+ "level": "reduced_order",
+ "capability": "C-61",
+ "guide": "AERODYNAMICS_SUBSONIC.md",
+ "reviews": [],
+ "routes": [
+  "/api/v1/airfoil"
+ ],
+ "implementation": [
+  "rocket_propulsion.aerodynamics.airfoil_geometry.naca_section",
+  "rocket_propulsion.aerodynamics.thin_airfoil.thin_airfoil_naca",
+  "rocket_propulsion.aerodynamics.panel_methods.solve_lifting_panels"
+ ],
+ "equations": [
+  {
+   "statement": "vortex sheet on the chord line in Glauert's series",
+   "source": "ANDERSON-FOA-2017",
+   "locator": null
+  },
+  {
+   "statement": "linear vortex panels with the Kutta condition on the section",
+   "source": "ANDERSON-FOA-2017",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "flow tangent to the surface; undisturbed flow far away"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "inviscid, incompressible flow"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "inviscid-incompressible-flow": "Inviscid incompressible flow",
+  "kutta-condition-trailing-edge": "Kutta condition at the trailing edge"
+ },
+ "range": [
+  {
+   "quantity": "panels_per_surface",
+   "lower": 20.0,
+   "upper": 120.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "angle_of_attack_deg",
+   "lower": -8.6,
+   "upper": 8.6,
+   "unit": "deg",
+   "basis": "linear theory of thin sections, 0.15 rad",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "stall and drag",
+   "behaviour": "not represented"
+  }
+ ],
+ "units": {
+  "angle": "deg",
+  "coefficients": "1"
+ },
+ "inputs": [
+  {
+   "name": "angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Angle of attack α"
+  },
+  {
+   "name": "designation",
+   "unit": "1",
+   "meaning": "NACA airfoil"
+  },
+  {
+   "name": "panels_per_surface",
+   "unit": "1",
+   "meaning": "Panels per surface"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "section/thickness_ratio",
+   "unit": "1",
+   "meaning": "Maximum thickness t as a fraction of chord"
+  },
+  {
+   "name": "section/max_camber",
+   "unit": "1",
+   "meaning": "Mean-line maximum ordinate: four-digit m; for five-digit lines the ordinate y_c(p) at the tabulated position of maximum camber"
+  },
+  {
+   "name": "section/camber_position",
+   "unit": "1",
+   "meaning": "Four-digit p; five-digit position of maximum camber p"
+  },
+  {
+   "name": "section/junction",
+   "unit": "1",
+   "meaning": "Abscissa where the two mean-line arcs meet (p for four-digit, m for five-digit)"
+  },
+  {
+   "name": "section/k1",
+   "unit": "1",
+   "meaning": "Five-digit constants (k1 already scaled with the first digit)"
+  },
+  {
+   "name": "angle_of_attack_deg",
+   "unit": "deg",
+   "meaning": "Lambda and alpha in degrees"
+  },
+  {
+   "name": "thin/angle_of_attack_rad",
+   "unit": "rad",
+   "meaning": "Geometric incidence of the chord line"
+  },
+  {
+   "name": "thin/fourier_a0",
+   "unit": "1",
+   "meaning": "A0 of Eq"
+  },
+  {
+   "name": "thin/lift_coefficient",
+   "unit": "1",
+   "meaning": "C_L = pi AR A_1 (5.53)"
+  },
+  {
+   "name": "thin/lift_slope_per_rad",
+   "unit": "rad",
+   "meaning": "a = d C_L / d alpha"
+  },
+  {
+   "name": "thin/zero_lift_angle_rad",
+   "unit": "rad",
+   "meaning": "Section zero-lift angle, uniform"
+  },
+  {
+   "name": "thin/moment_coefficient_leading_edge",
+   "unit": "1",
+   "meaning": "c_m,le (4.62), nose-up positive"
+  },
+  {
+   "name": "thin/moment_coefficient_quarter_chord",
+   "unit": "1",
+   "meaning": "c_m,c/4 (4.64)"
+  },
+  {
+   "name": "thin/center_of_pressure",
+   "unit": "1",
+   "meaning": "xcp/c"
+  },
+  {
+   "name": "thin/ideal_angle_of_attack_rad",
+   "unit": "rad",
+   "meaning": "Incidence with A0 = 0"
+  },
+  {
+   "name": "thin/ideal_lift_coefficient",
+   "unit": "1",
+   "meaning": "pi A1"
+  },
+  {
+   "name": "panel/pressure_lift_coefficient",
+   "unit": "1",
+   "meaning": "From integrating Cp over the panels (Eqs"
+  },
+  {
+   "name": "panel/pressure_drag_coefficient",
+   "unit": "1",
+   "meaning": "From integrating Cp over the panels (Eqs"
+  },
+  {
+   "name": "panel/moment_coefficient",
+   "unit": "1",
+   "meaning": "Pitching moment about moment_reference on c^2, nose-up positive (pressure terms of Eq"
+  },
+  {
+   "name": "panel/panel_count",
+   "unit": "1",
+   "meaning": "Panel count"
+  }
+ ],
+ "evidence": [
+  {
+   "output": "lift_coefficient",
+   "kind": "exact_solution",
+   "statement": "circular cylinder and Joukowski sections",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_aero_subsonic.py"
+  },
+  {
+   "output": "lift_coefficient",
+   "kind": "independent_code",
+   "statement": "separate Hess-Smith code: NACA 4412 at zero incidence 0.5172",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_oracle_aerodynamics.py"
+  },
+  {
+   "output": "lift_coefficient",
+   "kind": "experiment",
+   "statement": "panel lift at 4 degrees 14 % above the measured values that Anderson quotes for NACA 2412 and 23012",
+   "outcome": "no_limit_declared",
+   "artifact": "docs/AERODYNAMICS_SUBSONIC.md"
+  }
+ ],
+ "references": [
+  {
+   "key": "ANDERSON-FOA-2017",
+   "role": "equations"
+  },
+  {
+   "key": "NACA-TR-824",
+   "role": "source of the method"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "unknown",
+    "basis": "one panel count per answer"
+   },
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "lift_coefficient": {
+   "model": {
+    "status": "quantified",
+    "basis": "panel lift above the measured values that Anderson quotes for NACA 2412 and 23012 at 4 degrees",
+    "form": "difference",
+    "value": 0.14,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

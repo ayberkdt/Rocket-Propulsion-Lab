@@ -1,0 +1,110 @@
+{
+ "id": "flame-transfer-function",
+ "revision": 1,
+ "title": "combustion response from a table of gain and phase",
+ "level": "reduced_order",
+ "capability": "C-43",
+ "guide": "ACOUSTIC_STABILITY.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.acoustics.transfer_function.fit_transfer_function",
+  "rocket_propulsion.acoustics.transfer_function.TransferFunctionResponse"
+ ],
+ "equations": [
+  {
+   "statement": "R(s) = sum_k a_k exp(-s k d), fitted with a smoothness condition",
+   "source": "GOLUB-HEATH-WAHBA-1979",
+   "locator": null
+  },
+  {
+   "statement": "intervals from the residuals",
+   "source": "WAHBA-1983-INTERVALS",
+   "locator": null
+  }
+ ],
+ "boundary_conditions": [
+  "table of gain and phase at real frequencies"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "none"
+ ],
+ "numerical_limits": [],
+ "assumptions": {
+  "finite-memory": "the flame forgets pressure changes after a stated time",
+  "linear-response": "linear response to pressure",
+  "scatter-only": "the stated error holds the scatter of the rows and no error common to all rows"
+ },
+ "range": [
+  {
+   "quantity": "frequencies_hz",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "Hz",
+   "basis": "definition",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "growth rates far from the real axis of the table",
+   "behaviour": "warning through a growing standard error"
+  }
+ ],
+ "units": {
+  "standard_error": "1"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "response",
+   "kind": "exact_solution",
+   "statement": "known flames with 0 to 8 % scatter: true error below twice the stated one in 98 of 100 tables of 14 rows and more",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_transfer_function.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "GOLUB-HEATH-WAHBA-1979",
+   "role": "equations"
+  },
+  {
+   "key": "WAHBA-1983-INTERVALS",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "numerical": {
+    "status": "quantified",
+    "basis": "least squares",
+    "form": "difference",
+    "value": 1e-10,
+    "relative": true
+   },
+   "data": {
+    "status": "not_applicable",
+    "basis": "no property data enter"
+   }
+  },
+  "response": {
+   "measurement": {
+    "status": "not_stated_by_source",
+    "basis": "errors common to all rows of a table are unknown unless the user states them"
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.10.0",
+   "change": "first revision in the registry"
+  }
+ ]
+}

@@ -75,7 +75,8 @@ class WorkspaceTests(unittest.TestCase):
             {"thrust_n": 110.0},
         )
         comparison = compare_cases(workspace.cases[0], changed)
-        self.assertEqual(workspace.schema_version, 2)
+        self.assertEqual(workspace.schema_version, 3)
+        self.assertIsNone(workspace.cases[0].record)
         self.assertAlmostEqual(comparison.differences[0].relative_difference or 0.0, 0.1)
 
     def test_report_bundle_carries_versions_and_warnings(self) -> None:
