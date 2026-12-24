@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from rocket_propulsion.api.answers import answer
 from rocket_propulsion.api.numeric_contracts import EXACT_INTEGER_FIELDS, NUMBER_FIELDS
 from rocket_propulsion.api.routes import ROUTE_METADATA, ROUTES, dispatch_calculation
 from rocket_propulsion.core import model_registry as registry
@@ -171,6 +172,33 @@ class Comparison(unittest.TestCase):
             self.assertFalse({"rank", "score", "quality", "best"} & set(row))
             self.assertEqual(row["resolves"], registry.LEVELS[row["level"]])
             self.assertTrue(row["evidence"])
+
+    def test_values_that_differ_by_more_than_their_errors_show_a_spread_and_no_winner(self) -> None:
+        case = {"area_ratio": 10.0, "gamma": 1.2, "chamber_pressure_pa": 7e6, "chamber_temperature_k": 3400.0, "throat_area_m2": 0.01}
+        routes = ("/api/v1/nozzle", "/api/v1/nozzle-off-design")
+        full, shocked = ([answer(route, {**case, "ambient_pressure_pa": ambient}) for route in routes] for ambient in (1e5, 1.1e6))
+        same = registry.compare_answers(full, "thrust_n")
+        self.assertEqual(same["model_spread"], [])
+        apart = registry.compare_answers(shocked, ["thrust_n", "thrust_n"])
+        (spread,), (first, second) = apart["model_spread"], apart["models"]
+        self.assertEqual(spread["models"], ["nozzle", "nozzle-off-design"])  # a shock stands in the nozzle, which the first model leaves out
+        self.assertEqual(spread["difference"], second["value"] - first["value"])
+        self.assertGreater(abs(spread["difference"]), 1e5 * spread["stated_errors"])
+        self.assertEqual(spread["unknown_errors"], ["data"])
+        self.assertGreater(second["stated_error"], 0.0)
+        for row in apart["models"]:
+            self.assertFalse({"rank", "score", "quality", "best"} & set(row))
+        self.assertTrue(first["own_assumptions"])
+
+    def test_what_cannot_be_compared_is_refused(self) -> None:
+        one = answer("/api/v1/nozzle", {"area_ratio": 10.0, "gamma": 1.2, "chamber_pressure_pa": 7e6, "chamber_temperature_k": 3400.0,
+                                        "throat_area_m2": 0.01, "ambient_pressure_pa": 1e5})
+        with self.assertRaises(InputError):
+            registry.compare_answers([one], "thrust_n")
+        for place in ("thrust", "pressure_regime", "thrust_n/value"):
+            with self.subTest(place), self.assertRaises(InputError) as caught:
+                registry.compare_answers([one, one], place)
+            self.assertEqual(caught.exception.code, "unknown_output")
 
 
 class SourceLock(unittest.TestCase):

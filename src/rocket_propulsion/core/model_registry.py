@@ -18,6 +18,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from hashlib import sha256
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -25,8 +26,8 @@ from .errors import DomainError, InputError
 from .metadata import ModelMetadata, ValidityRange
 from .records import digest, uncertainty_statement
 
-__all__ = ["LEVELS", "Model", "check_declared_ranges", "compare_models", "file_digest", "model", "model_for_route",
-           "model_ids", "model_metadata", "package_version", "source_state"]
+__all__ = ["LEVELS", "Model", "check_declared_ranges", "compare_answers", "compare_models", "file_digest", "model",
+           "model_for_route", "model_ids", "model_metadata", "package_version", "source_state"]
 
 PACKAGE = Path(__file__).resolve().parents[1]
 FOLDER = PACKAGE / "models"
@@ -310,3 +311,78 @@ def compare_models(names: Sequence[str]) -> list[dict[str, Any]]:
         "inputs": [entry["name"] for entry in item.inputs],
         "evidence": [{key: entry[key] for key in ("output", "kind", "outcome", "statement")} for entry in item.evidence],
     } for item in described]
+
+
+#: Sources of error that belong to one model. The error of the inputs is the same for all models that share them.
+_OWN_SOURCES = ("numerical", "measurement", "data")
+
+
+def _value(data: Any, path: str) -> float:
+    for step in path.split("/"):
+        data = data[int(step)] if isinstance(data, Sequence) and not isinstance(data, str) else data[step]
+    return float(data)
+
+
+def _stated_error(statement: Sequence[Mapping[str, Any]], value: float) -> tuple[float, list[str]]:
+    """Sum of the errors that a model states for a value, and the sources for which it has no number."""
+    total, unknown = 0.0, []
+    for item in statement:
+        if item["source"] not in _OWN_SOURCES or item["status"] == "not_applicable":
+            continue
+        size = max((abs(item[key]) for key in ("value", "lower", "upper") if isinstance(item.get(key), (int, float))), default=None)
+        if item["status"] != "quantified" or size is None:
+            unknown.append(item["source"])
+        else:
+            total += size * (abs(value) if item.get("relative") else 1.0)
+    return total, unknown
+
+
+def compare_answers(answers: Sequence[Mapping[str, Any]], output: str | Sequence[str]) -> dict[str, Any]:
+    """Put the values that several models give for one quantity side by side, without a winner.
+
+    Parameters
+    ----------
+    answers : sequence of mapping
+        Answers with ``data`` and ``record`` for the same case, as ``rocket_propulsion.api.answers.answer`` returns them.
+    output : str or sequence of str
+        Place of the quantity in ``data``, with ``/`` between the levels: one for all answers or one for each.
+
+    Returns
+    -------
+    dict
+        ``models`` has one entry for each answer: ``value``, ``stated_error`` (the sum of what the model states for its
+        numerical method, for measured data that enter and for property data), ``unknown_errors`` (those of them
+        without a number), warnings on ``ranges``, the ``evidence`` for this output and the ``own_assumptions``.
+        ``model_spread`` lists each pair of models whose values differ by more than both stated errors together. Such
+        a difference comes from the models and says nothing about the inputs. Where an error is unknown it is
+        listed, and the spread may be smaller than it looks.
+
+    Raises
+    ------
+    InputError
+        For fewer than two answers, or for a place that holds no number.
+    """
+    if len(answers) < 2:
+        raise InputError("A comparison needs at least two answers.", code="too_few_models", field="answers")
+    places = [output] * len(answers) if isinstance(output, str) else list(output)
+    rows = []
+    for facts, answer, place in zip(compare_models([item["record"]["model"]["id"] for item in answers]), answers, places, strict=True):
+        try:
+            value = _value(answer["data"], place)
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise InputError(f"{facts['model']} has no number at {place!r}.", code="unknown_output", field="output") from None
+        record, name = answer["record"], place.rpartition("/")[2]
+        statement = record["uncertainty"].get(name, record["uncertainty"]["*"])
+        error, unknown = _stated_error(statement, value)
+        rows.append({"model": facts["model"], "revision": record["model"]["revision"], "level": facts["level"], "output": place, "value": value,
+                     "stated_error": error, "unknown_errors": unknown,
+                     "ranges": [item["message"] for item in record["warnings"] if item["code"] == "outside_declared_range"],
+                     "evidence": [item for item in facts["evidence"] if item["output"] in (name, "*")],
+                     "own_assumptions": facts["own_assumptions"]})
+    spread = []
+    for first, second in combinations(rows, 2):
+        difference, limit = second["value"] - first["value"], first["stated_error"] + second["stated_error"]
+        if abs(difference) > limit:
+            spread.append({"models": [first["model"], second["model"]], "difference": difference, "stated_errors": limit,
+                           "unknown_errors": sorted({*first["unknown_errors"], *second["unknown_errors"]})})
+    return {"models": rows, "model_spread": spread}

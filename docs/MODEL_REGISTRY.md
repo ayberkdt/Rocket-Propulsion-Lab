@@ -5,14 +5,25 @@ is the only place where a statement about the model is written down. The metadat
 ranges, the [records](RESULT_RECORDS.md) and the table below read it.
 
 ```python
-from rocket_propulsion.core.model_registry import compare_models, model
+from rocket_propulsion.api.answers import answer
+from rocket_propulsion.core.model_registry import compare_answers, compare_models, model
 
 model("regen-chamber").ranges
 compare_models(["nozzle", "nozzle-off-design", "nozzle-contour"])
+
+case = {"area_ratio": 10, "gamma": 1.2, "chamber_pressure_pa": 7e6, "chamber_temperature_k": 3400,
+        "throat_area_m2": 0.01, "ambient_pressure_pa": 1.1e6}
+compare_answers([answer(f"/api/v1/{name}", case) for name in ("nozzle", "nozzle-off-design")], "thrust_n")
 ```
 
 `compare_models` puts what the models resolve, their assumptions, ranges and evidence side by side. It gives no ranking: whether a
 one-dimensional nozzle or a computed flow field is the better choice depends on the question.
+
+`compare_answers` does the same with calculated values. For each model it gives the value, the errors that the model
+states, the inputs outside its range, the evidence for this output and the assumptions that the other models do not share. Two
+values that differ by more than the stated errors are reported as a `model_spread`. That is evidence of an error in at
+least one of the models, not of uncertain inputs. In the example above a shock stands inside the nozzle, which only the second
+model knows. Again there is no winner.
 
 ## A description
 
@@ -53,10 +64,10 @@ stored in [`revisions.json`](../verification/revisions.json).
 <!-- evidence:models -->
 | Model | What it is | Resolves | Revision | Capability |
 |---|---|---|---|---|
-| [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 5 | C-40 |
+| [`acoustics-chamber-modes`](../src/rocket_propulsion/models/acoustics-chamber-modes.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 6 | C-40 |
 | [`acoustics-limit-cycle`](../src/rocket_propulsion/models/acoustics-limit-cycle.json) | [longitudinal limit cycle from second-order gas dynamics](ACOUSTIC_STABILITY.md) | reduced order | 1 | C-45 |
-| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 6 | C-41 |
-| [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 1 | C-39 |
+| [`acoustics-neutral-curve`](../src/rocket_propulsion/models/acoustics-neutral-curve.json) | [linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers](ACOUSTIC_STABILITY.md) | reduced order | 7 | C-41 |
+| [`acoustics-nozzle-admittance`](../src/rocket_propulsion/models/acoustics-nozzle-admittance.json) | [irrotational admittance of a choked converging nozzle](ACOUSTIC_STABILITY.md) | quasi 1d | 2 | C-39 |
 | [`airfoil`](../src/rocket_propulsion/models/airfoil.json) | [thin airfoil theory and lifting panel method](AERODYNAMICS_SUBSONIC.md) | reduced order | 1 | C-61 |
 | [`burn-export-sidera`](../src/rocket_propulsion/models/burn-export-sidera.json) | [exact or explicitly reduced constant-burn Sidera adapter](SIDERA_PROPULSION_PROVIDER.md) | service | 2 | C-48 |
 | [`burn-report`](../src/rocket_propulsion/models/burn-report.json) | [standalone propulsion-burn HTML report](PROPAGATOR_PROPULSION_BRIDGE.md) | service | 1 | C-48 |
@@ -108,7 +119,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`kit-water-transient`](../src/rocket_propulsion/models/kit-water-transient.json) | [Worked example: KIT water tube, water advection and modal finite-volume nickel wall in time](KIT_WATER_RIG.md) | quasi 1d | 8 | C-27 |
 | [`launch-vehicle-aero`](../src/rocket_propulsion/models/launch-vehicle-aero.json) | [slender-body, viscous crossflow and Barrowman drag build-up](LAUNCH_VEHICLE_AERODYNAMICS.md) | correlation | 1 | C-63 |
 | [`loss-budget`](../src/rocket_propulsion/models/loss-budget.json) | [declared operating-basis factor ratios and first-order covariance proxy](COMBUSTION_EFFICIENCY.md) | lumped | 2 | C-51 |
-| [`model-discrepancy`](../src/rocket_propulsion/models/model-discrepancy.json) | [model and flight discrepancy as a constant factor](MODEL_DISCREPANCY_TRANSFER.md) | statistical | 1 | C-57 |
+| [`model-discrepancy`](../src/rocket_propulsion/models/model-discrepancy.json) | [model and flight discrepancy as a constant factor](MODEL_DISCREPANCY_TRANSFER.md) | statistical | 2 | C-57 |
 | [`normal-shock`](../src/rocket_propulsion/models/normal-shock.json) | [perfect-gas normal shock](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle`](../src/rocket_propulsion/models/nozzle.json) | [ideal choked converging-diverging nozzle](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
@@ -136,7 +147,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`thermo-process`](../src/rocket_propulsion/models/thermo-process.json) | [efficiency-corrected compression or expansion](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
 | [`thrust`](../src/rocket_propulsion/models/thrust.json) | [steady rocket thrust equation](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 2 | C-48 |
 | [`transient-blowdown`](../src/rocket_propulsion/models/transient-blowdown.json) | [pressure-fed blowdown with mesh-converged tabulation](BLOWDOWN_MODEL.md) | lumped | 1 | C-49 |
-| [`transient-calibration`](../src/rocket_propulsion/models/transient-calibration.json) | [one-way random-effects hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | statistical | 2 | C-56 |
+| [`transient-calibration`](../src/rocket_propulsion/models/transient-calibration.json) | [one-way random-effects hot-fire scale calibration](HOT_FIRE_CALIBRATION.md) | statistical | 3 | C-56 |
 | [`transient-electric`](../src/rocket_propulsion/models/transient-electric.json) | [power-limited electric propulsion with a discrete throttle path](ELECTRIC_PROPULSION.md) | lumped | 1 | C-52 |
 | [`transient-feed-line`](../src/rocket_propulsion/models/transient-feed-line.json) | [lumped inertance/compliance feed line with regulated feed and engine](DYNAMIC_FEED_LINE.md) | lumped | 1 | C-49 |
 | [`transient-pulse-mode`](../src/rocket_propulsion/models/transient-pulse-mode.json) | [pulse-mode thruster impulse-bit table with minimum-impulse-bit quantization](PULSE_MODE.md) | lumped | 1 | C-52 |
