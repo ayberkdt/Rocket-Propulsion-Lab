@@ -123,8 +123,7 @@
    "view": "nozzle",
    "state": "solved",
    "routes": [
-    "/api/v1/nozzle-chemistry",
-    "/api/v1/health"
+    "/api/v1/nozzle-chemistry"
    ]
   },
   {
@@ -301,7 +300,8 @@
    "view": "real-fluids",
    "state": "solved",
    "routes": [
-    "/api/v1/water-equilibrium"
+    "/api/v1/water-equilibrium",
+    "/api/v1/health"
    ]
   },
   {
@@ -419,8 +419,7 @@
    "view": "combustion",
    "state": "solved",
    "routes": [
-    "/api/v1/combustion-products",
-    "/api/v1/health"
+    "/api/v1/combustion-products"
    ]
   },
   {
