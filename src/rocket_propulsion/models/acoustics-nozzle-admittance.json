@@ -1,6 +1,6 @@
 {
  "id": "acoustics-nozzle-admittance",
- "revision": 1,
+ "revision": 2,
  "title": "irrotational admittance of a choked converging nozzle",
  "level": "quasi_1d",
  "capability": "C-39",
@@ -242,6 +242,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "For abs(s) L_nozzle/c above 10 the integration takes steps in proportion to the frequency. The error of the admittance had reached 0.1 % up to 30 and 7 % up to 100. Results below 10 are the same."
   }
  ]
 }

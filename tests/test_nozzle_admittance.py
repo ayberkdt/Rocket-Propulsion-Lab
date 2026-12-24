@@ -271,6 +271,34 @@ class Physics(unittest.TestCase):
         coarse = SupercriticalNozzle(cone(), 1.2, 1200.0, 4)
         self.assertGreater(coarse.refinement_error(25000j, T1), 5.0 * self.nozzle.refinement_error(25000j, T1))
 
+    def test_short_waves_get_more_steps(self) -> None:
+        """Up to 0.10.0 every wave had about thirty steps, and between ``|s| L/c = 30`` and 100 errors reached 7 %."""
+        chance = random.Random(5)
+        errors: list[float] = []
+        while len(errors) < 60:
+            contraction, reach = 10.0 ** chance.uniform(0.15, 1.1), 10.0 ** chance.uniform(1.0, 2.0)
+            try:
+                contour = conical_convergent(throat_radius_m=0.05, contraction_ratio=contraction, half_angle_deg=chance.uniform(15.0, 60.0),
+                                             throat_curvature_ratio=chance.uniform(0.4, 2.0), entrance_curvature_ratio=chance.uniform(0.2, 2.0))
+            except RocketPropulsionError:
+                continue
+            nozzle, fine = (SupercriticalNozzle(contour, 1.2, 1200.0, steps) for steps in (10, 40))
+            omega = reach * 1200.0 / contour.length_m
+            if -0.05 * omega < 0.5 * nozzle.minimum_growth_rate_s:
+                continue
+            s = omega * complex(chance.uniform(-0.05, 0.05), 1.0)
+            eigenvalue = chance.uniform(0.0, 1.2) * omega * contour.entrance_radius_m / 1200.0
+            exact = fine.evaluate(s, eigenvalue).specific_admittance
+            errors.append(abs(nozzle.evaluate(s, eigenvalue).specific_admittance - exact) / (1.0 + abs(exact)))
+        self.assertLess(max(errors), 5e-5)
+
+    def test_frequencies_beyond_the_largest_number_of_steps_are_refused(self) -> None:
+        top = 1200.0 / self.nozzle.contour.length_m
+        self.nozzle.evaluate(399.0j * top, T1)
+        with self.assertRaises(DomainError) as caught:
+            self.nozzle.evaluate(401.0j * top, T1)
+        self.assertEqual(caught.exception.code, "nozzle_frequency_limit")
+
     def test_decay_beyond_the_regular_solution_is_refused(self) -> None:
         limit = self.nozzle.minimum_growth_rate_s
         self.assertLess(limit, 0.0)
