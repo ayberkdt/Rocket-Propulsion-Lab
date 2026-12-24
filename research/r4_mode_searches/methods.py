@@ -8,7 +8,8 @@
     A root finder from 50 x 50 starting points and the removal of duplicates, after ``OSCILOS_lite`` (commit 6f4b7e2,
     BSD licence): solutions are rounded down to 10 1/s and 10 rad/s and one is kept per cell, then solutions closer than
     1 1/s to the next one are dropped. The program uses ``fsolve`` of MATLAB; here it is the hybrid method of MINPACK
-    with the same tolerance.
+    with the same tolerance. ``fsolve`` reports a solution only if the sum of the squares is below the root of its
+    tolerance, and MINPACK stops at other points too, so that rule is applied here.
 ``counted search``
     The argument principle of this library, which counts the zeros before it locates them.
 """
@@ -86,7 +87,7 @@ def start_grid(network: Network, counts: tuple[int, int] = (50, 50)) -> list[com
     for rate in np.linspace(left, right, counts[0]) * UNIT:
         for frequency in np.linspace(bottom, top, counts[1]) * UNIT:
             answer = root(equations, [rate or 1.0, frequency or 10.0], method="hybr", tol=1e-6)
-            if answer.success:
+            if answer.success and float(answer.fun @ answer.fun) < 1e-3:
                 x, y = float(answer.x[0]), float(answer.x[1])
                 if math.isfinite(x) and math.isfinite(y):
                     solutions.setdefault((math.floor(x / 10.0), math.floor(y / 10.0)), complex(x, y))

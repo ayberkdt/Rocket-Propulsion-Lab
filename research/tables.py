@@ -73,6 +73,15 @@ def parameters() -> str:
     return _table(("Left out", "From", "Interaction index", "Time lag, ms", "Gas, K"), rows)
 
 
+def lags() -> str:
+    rows = []
+    for row in result("r1_transfer")["afterwards"]["ranges_of_the_lag"]:
+        (n0, n1), (t0, t1), (g0, g1) = row["interaction_index"], row["lag_s"], row["temperature_k"]
+        rows.append(("model" if row["model"] == "without" else "model and its error", f"{1e3 * t0:.2f} … {1e3 * t1:.2f}", f"{100.0 * row['share']:.0f} %",
+                     f"{n0:.1f} … {n1:.1f}", f"{g0:.0f} … {g1:.0f}"))
+    return _table(("From", "Time lag, ms", "Probability", "Interaction index", "Gas, K"), rows)
+
+
 def synthetic() -> str:
     return _table(("Invented combustors", "Index held", "Lag held", "Temperature held", "Rates covered by the model, %", "with its error, %", "Rule says 'supported'"),
                   [(row["name"], *(f"{row['parameters_held'][name]} of {row['combustors']}" for name in ("interaction_index", "lag_s", "temperature_k")),
@@ -127,6 +136,11 @@ def searches() -> str:
         rows.append((name, *cells))
     head = [f"{family}, {found['modes']} modes" for family, found in data.items()]
     return _table(("Missed modes, % (95 % interval)", *head), rows)
+
+
+def decided() -> str:
+    found = result("r4_mode_searches")["decision"]
+    return f"{found['missed']} of {found['modes']} modes, {100.0 * found['share']:.1f} % ({100.0 * found['low']:.1f} to {100.0 * found['high']:.1f} %)"
 
 
 def search_details() -> str:
@@ -200,7 +214,8 @@ def packages_needed() -> str:
 
 SECTIONS: dict[str, Callable[[], str]] = {
     "r1-left-out": left_out, "r1-scores": scores, "r1-scatter": scatter_given, "r1-parameters": parameters, "r1-synthetic": synthetic, "r1-third": third_combustor,
-    "r3-tuning": tuning, "r3-best": best_tuning, "r4-searches": searches, "r4-details": search_details, "r4-proofs": proofs,
+    "r1-lags": lags,
+    "r3-tuning": tuning, "r3-best": best_tuning, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-proofs": proofs,
     "r5-numbers": printed_numbers, "r5-causes": why_they_fail, "r5-packages": packages, "r5-drawn": drawn, "r5-hold": half_that_hold,
     "r5-size": packages_needed,
 }

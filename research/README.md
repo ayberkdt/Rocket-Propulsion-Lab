@@ -9,8 +9,8 @@ and SciPy, the proofs also python-flint (`pip install -e .[dev]`).
 
 | Question | Folder | State |
 |---|---|---|
-| R-1 How far does a calibrated low-order stability model carry? | [`r1_transfer`](r1_transfer/declaration.json) | declared |
+| R-1 How far does a calibrated low-order stability model carry? | [`r1_transfer`](r1_transfer/REPORT.md) | Hypothesis refuted, by a test that turned out to be nearly blind. The model beats rules without physics; the time lag and the flame length of another combustor stay open. |
 | R-2 Do cold streams and hot gas move together in a transverse sound wave? | [`r2_common_motion`](r2_common_motion/NOTE.md) | The simplest closure is dropped: it needs twice the measured damping. Line widths of higher modes would reopen the question. |
 | R-3 How should absorbers be tuned when the flame length is unknown? | [`r3_absorber_tuning`](r3_absorber_tuning/declaration.json) | declared |
-| R-4 How often do common searches miss modes of acoustic networks? | [`r4_mode_searches`](r4_mode_searches/declaration.json) | declared |
+| R-4 How often do common searches miss modes of acoustic networks? | [`r4_mode_searches`](r4_mode_searches/REPORT.md) | Hypothesis supported: defaults of a contour-integral search miss more than half of the modes of hard networks, a counted search none. All modes are proven. |
 | R-5 How fast do the numbers in the documentation of research software age? | [`r5_ageing`](r5_ageing/REPORT.md) | Pilot done: half of the printed numbers of ten packages still come out, and most others cannot be run from the page. A main study needs about 60 packages and a second reader. |

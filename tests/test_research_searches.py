@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import unittest
 from importlib.util import find_spec
@@ -78,6 +79,33 @@ class Judgement(unittest.TestCase):
     def test_rule(self) -> None:
         for low, high, outcome in ((0.012, 0.05, "supported"), (0.0, 0.009, "refuted"), (0.004, 0.02, "open")):
             self.assertEqual(study.decide({"low": low, "high": high}), outcome)
+
+
+class Stored(unittest.TestCase):
+    """The result in the repository, and what the report says about it."""
+
+    DATA = json.loads(study.RESULT.read_text("utf-8"))
+
+    def missed(self, method: str) -> list[int]:
+        return [family["methods"][method]["all"]["missed"] for family in self.DATA["families"].values()]
+
+    def test_it_belongs_to_declaration_and_code(self) -> None:
+        self.assertEqual(study.problems_with_the_result(), [])
+        self.assertEqual(self.DATA["decision"]["outcome"], "supported")
+
+    def test_every_network_is_proven_twice(self) -> None:
+        for name, family in self.DATA["families"].items():
+            with self.subTest(family=name):
+                self.assertEqual((family["problems"], family["proven"], family["same_with_320_bits"]), (300, 300, 300))
+                self.assertTrue(13.5 < family["proof_over_search"] < 23.5)
+
+    def test_what_the_report_says_about_each_method(self) -> None:
+        self.assertEqual(self.missed("counted search"), [0, 0, 0])
+        self.assertEqual(self.missed("contour integral, tutorials")[:2], [1, 0])
+        self.assertAlmostEqual(self.DATA["families"]["two cans"]["methods"]["contour integral, tutorials"]["all"]["share"], 0.05, delta=0.005)
+        self.assertGreater(self.missed("contour integral, known count")[0], 0.5 * self.missed("contour integral, defaults")[0])
+        self.assertTrue(all(family["methods"]["start grid"]["isolated"]["missed"] == 0 for family in self.DATA["families"].values()))
+        self.assertTrue(all(method["refused"] == 0 for family in self.DATA["families"].values() for method in family["methods"].values()))
 
 
 if __name__ == "__main__":

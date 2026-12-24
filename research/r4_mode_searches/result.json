@@ -3,7 +3,7 @@
   "research/r4_mode_searches/declaration.json": "fd82a20b2e62a9977a1dd89db4131b4a0235218301b56c0afa51d09ea8d8a7df",
   "research/r4_mode_searches/problems.py": "e3d3ac0d5632f531528dd913a2d8d71ddae3cadc728a505b3be46b8006301537",
   "research/r4_mode_searches/proof.py": "3dbf13b2188af426f5c510932494851bc9b78315a06f7e19f094db5d89497bdc",
-  "research/r4_mode_searches/methods.py": "3c2b74be320308ab4fd2a7090b44e3c335f83d98646bb88a62bcdbeebbb1f3f3",
+  "research/r4_mode_searches/methods.py": "0be5e31d51ac579f6d5886b7c098a43457c4243e838b982a3fc69f8777764f05",
   "src/rocket_propulsion/acoustics/contour_roots.py": "c2e0579a06803a4c974af59e8582ab2c711b88aa6b7c826f227d172a1edb9a40"
  },
  "count": 300,
@@ -24,7 +24,7 @@
    "proven": 300,
    "modes": 1650,
    "same_with_320_bits": 300,
-   "proof_over_search": 22.4412,
+   "proof_over_search": 21.2283,
    "methods": {
     "contour integral, defaults": {
      "all": {
@@ -115,7 +115,7 @@
       "problems_with_a_miss": 0
      },
      "fastest_growing_missed": 0,
-     "spurious": 5134,
+     "spurious": 0,
      "refused": 0
     },
     "counted search": {
@@ -148,7 +148,7 @@
    "proven": 300,
    "modes": 600,
    "same_with_320_bits": 300,
-   "proof_over_search": 14.3892,
+   "proof_over_search": 14.2507,
    "methods": {
     "contour integral, defaults": {
      "all": {
@@ -239,7 +239,7 @@
       "problems_with_a_miss": 0
      },
      "fastest_growing_missed": 119,
-     "spurious": 54,
+     "spurious": 5,
      "refused": 0
     },
     "counted search": {
@@ -272,7 +272,7 @@
    "proven": 300,
    "modes": 1721,
    "same_with_320_bits": 300,
-   "proof_over_search": 23.6102,
+   "proof_over_search": 23.0429,
    "methods": {
     "contour integral, defaults": {
      "all": {
@@ -362,8 +362,8 @@
       "problems": 300,
       "problems_with_a_miss": 0
      },
-     "fastest_growing_missed": 149,
-     "spurious": 460,
+     "fastest_growing_missed": 153,
+     "spurious": 1,
      "refused": 0
     },
     "counted search": {
