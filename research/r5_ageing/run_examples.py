@@ -19,11 +19,33 @@ import warnings
 from pathlib import Path
 
 FENCE = re.compile(r"^\s*(```|~~~).*$", re.MULTILINE)
+#: Options that extensions of doctest add; the parser refuses a name that it does not know.
+OPTION = re.compile(r"doctest:.*")
+#: Blocks that the authors take out of their own tests, in the form of ``pytest-doctestplus``.
+NOT_TESTED = re.compile(r"^(\s*)\.\. doctest-(skip-all|skip|remote-data)\b")
+
+
+def without_untested(text: str) -> str:
+    """Mark the examples in blocks that the authors do not test, as if each carried ``+SKIP``."""
+    lines, indent, everything = [], None, False
+    for line in text.split("\n"):
+        found = NOT_TESTED.match(line)
+        if found:
+            indent, everything = len(found[1]), everything or found[2] == "skip-all"
+        elif indent is not None and line.strip() and len(line) - len(line.lstrip()) <= indent:
+            indent = None
+        if (everything or indent is not None) and line.lstrip().startswith(">>> ") and "doctest:" not in line:
+            line += "  # doctest: +SKIP"
+        lines.append(line)
+    return "\n".join(lines)
 
 
 def examples(text: str) -> list[doctest.Example]:
     """Examples of a file; the fences of Markdown end a printed result."""
-    return doctest.DocTestParser().get_examples(FENCE.sub("", text.replace("\t", "    ")))
+    for comment in OPTION.findall(text):
+        for name in re.findall(r"[+-](\w+)", comment):
+            doctest.register_optionflag(name)
+    return doctest.DocTestParser().get_examples(without_untested(FENCE.sub("", text.replace("\t", "    "))))
 
 
 def main() -> None:

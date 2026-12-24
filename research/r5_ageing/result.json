@@ -1,6 +1,6 @@
 {
  "list_updated": "2026-12-01 06:58:41",
- "visited": 5793,
+ "visited": 6215,
  "of_the_fields": [
   {
    "package": "spgrep",
@@ -275,7 +275,8 @@
   },
   {
    "package": "igraph",
-   "taken": true
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
   },
   {
    "package": "pdb2pqr",
@@ -325,6 +326,35 @@
   },
   {
    "package": "silx",
+   "taken": true
+  },
+  {
+   "package": "janaf",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "lsst-sphgeom",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "gstools",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "sep",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "metpy",
+   "taken": false,
+   "reason": "fewer than five printed numbers or no archive"
+  },
+  {
+   "package": "sunpy",
    "taken": true
   }
  ],
@@ -521,19 +551,6 @@
        }
       },
       {
-       "file": "tblite-0.8.0/subprojects/tblite/subprojects/dftd4/python/README.rst",
-       "line": 240,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'get_api_version' is not defined",
-       "first_failure_of_the_file": {
-        "line": 12,
-        "kind": "ModuleNotFoundError",
-        "message": "No module named 'dftd4'",
-        "source": "from dftd4.interface import DampingParam, DispersionModel\n"
-       }
-      },
-      {
        "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
        "line": 84,
        "outcome": "error",
@@ -662,19 +679,6 @@
         "message": "No module named 'ase'",
         "source": "from ase.build import molecule\n"
        }
-      },
-      {
-       "file": "tblite-0.8.0/subprojects/tblite/subprojects/s-dftd3/python/README.rst",
-       "line": 223,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'get_api_version' is not defined",
-       "first_failure_of_the_file": {
-        "line": 80,
-        "kind": "ModuleNotFoundError",
-        "message": "No module named 'ase'",
-        "source": "from ase.build import molecule\n"
-       }
       }
      ],
      "files_without_an_answer": []
@@ -710,21 +714,21 @@
        "line": 144,
        "outcome": "other numbers",
        "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-       "got": "array([[0.39890372, 0.11826584, 0.52670065, 0.83368907],\n       [0.34946596, 0.12886711, 0.20357495, 0.66662076],\n       [0.15136888, 0.82238781, 0.73831704, 0."
+       "got": "array([[0.52055889, 0.1869292 , 0.54139698, 0.63453842],\n       [0.34037571, 0.94346039, 0.62600197, 0.78794079],\n       [0.96350728, 0.90605054, 0.93129805, 0."
       },
       {
        "file": "numpy_quaternion-2024.0.13/README.md",
        "line": 153,
        "outcome": "other numbers",
        "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
-       "got": "array([quaternion(0.398903715790807, 0.118265844201581, 0.526700647452233, 0.833689068917019),\n       quaternion(0.34946595834931, 0.128867106035057, 0.20357495"
+       "got": "array([quaternion(0.520558893276232, 0.186929200229322, 0.541396977043556, 0.634538419051256),\n       quaternion(0.340375709752473, 0.94346039137766, 0.62600196"
       },
       {
        "file": "numpy_quaternion-2024.0.13/README.md",
        "line": 168,
        "outcome": "other numbers",
        "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-       "got": "array([[0.39890372, 0.11826584, 0.52670065, 0.83368907],\n       [0.34946596, 0.12886711, 0.20357495, 0.66662076],\n       [0.15136888, 0.82238781, 0.73831704, 0."
+       "got": "array([[0.52055889, 0.1869292 , 0.54139698, 0.63453842],\n       [0.34037571, 0.94346039, 0.62600197, 0.78794079],\n       [0.96350728, 0.90605054, 0.93129805, 0."
       }
      ],
      "files_without_an_answer": []
@@ -747,21 +751,21 @@
        "line": 184,
        "outcome": "other numbers",
        "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-       "got": "array([[0.78796143, 0.38520273, 0.97232241, 0.3512276 ],\n       [0.16414469, 0.02780633, 0.39022862, 0.50810001],\n       [0.03581753, 0.33640903, 0.27547218, 0."
+       "got": "array([[0.65825987, 0.60608503, 0.69602855, 0.06422208],\n       [0.21156277, 0.6960678 , 0.85770344, 0.79102172],\n       [0.00792102, 0.21603742, 0.9118136 , 0."
       },
       {
        "file": "numpy-quaternion-2023.0.2/README.md",
        "line": 193,
        "outcome": "other numbers",
        "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
-       "got": "array([quaternion(0.787961431856312, 0.38520272535215, 0.972322414014121, 0.351227598168197),\n       quaternion(0.164144690450115, 0.0278063337220534, 0.3902286"
+       "got": "array([quaternion(0.658259869937501, 0.606085032486785, 0.696028548913782, 0.0642220759955903),\n       quaternion(0.211562766278517, 0.696067798213207, 0.857703"
       },
       {
        "file": "numpy-quaternion-2023.0.2/README.md",
        "line": 208,
        "outcome": "other numbers",
        "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-       "got": "array([[0.78796143, 0.38520273, 0.97232241, 0.3512276 ],\n       [0.16414469, 0.02780633, 0.39022862, 0.50810001],\n       [0.03581753, 0.33640903, 0.27547218, 0."
+       "got": "array([[0.65825987, 0.60608503, 0.69602855, 0.06422208],\n       [0.21156277, 0.6960678 , 0.85770344, 0.79102172],\n       [0.00792102, 0.21603742, 0.9118136 , 0."
       }
      ],
      "files_without_an_answer": []
@@ -1711,86 +1715,6 @@
    }
   },
   {
-   "package": "igraph",
-   "version": "1.0.0",
-   "uploaded": "2025-10-23",
-   "installed": true,
-   "ages": {
-    "today": {
-     "version": "1.0.0",
-     "claims": [
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.es.rst",
-       "line": 29,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.es.rst",
-       "line": 271,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.es.rst",
-       "line": 286,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.rst",
-       "line": 29,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.rst",
-       "line": 317,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-1.0.0/doc/source/tutorial.rst",
-       "line": 335,
-       "outcome": "same numbers"
-      }
-     ],
-     "files_without_an_answer": []
-    },
-    "three years": {
-     "version": "0.11.3",
-     "claims": [
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-       "line": 29,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-       "line": 271,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-       "line": 286,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.rst",
-       "line": 29,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.rst",
-       "line": 318,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "igraph-0.11.3/doc/source/tutorial.rst",
-       "line": 336,
-       "outcome": "same numbers"
-      }
-     ],
-     "files_without_an_answer": []
-    }
-   }
-  },
-  {
    "package": "pennylane-lightning",
    "version": "0.45.0",
    "uploaded": "2026-05-12",
@@ -1897,6 +1821,31 @@
      "version": "0.13",
      "claims": [
       {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 146,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 167,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 176,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 213,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/getting_started/overview.rst",
+       "line": 260,
+       "outcome": "same text"
+      },
+      {
        "file": "regions-0.13/docs/user_guide/compound.rst",
        "line": 27,
        "outcome": "same text"
@@ -1937,6 +1886,19 @@
        "outcome": "same text"
       },
       {
+       "file": "regions-0.13/docs/user_guide/masks.rst",
+       "line": 258,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'np' is not defined",
+       "first_failure_of_the_file": {
+        "line": 140,
+        "kind": "NameError",
+        "message": "name 'get_pkg_data_filename' is not defined",
+        "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
        "file": "regions-0.13/docs/user_guide/region_io.rst",
        "line": 115,
        "outcome": "same text"
@@ -1950,15 +1912,103 @@
        "file": "regions-0.13/docs/user_guide/region_io.rst",
        "line": 155,
        "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 319,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 331,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 379,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 401,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 418,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 426,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 442,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 526,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 533,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/shapes.rst",
+       "line": 537,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 45,
+       "outcome": "other numbers",
+       "want": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (0., 16.32494994)>\nradius: 47.2657903991002 deg",
+       "got": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (0., 16.32494994)>\nradius: 47.2658 deg"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 60,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 63,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
+       "line": 65,
+       "outcome": "other numbers",
+       "want": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (ICRS): (ra, dec) in deg\n    (251.64674219, -19.64298539)>\nradius: 47.26579039910021 deg",
+       "got": "Region: CircleSphericalSkyRegion\ncenter: <SkyCoord (ICRS): (ra, dec) in deg\n    (251.64674219, -19.64298539)>\nradius: 47.2658 deg"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 47,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.13/docs/user_guide/spherical_frame_transform.rst",
+       "line": 52,
+       "outcome": "same text"
       }
      ],
-     "files_without_an_answer": [
-      "regions-0.13/docs/getting_started/overview.rst",
-      "regions-0.13/docs/user_guide/masks.rst",
-      "regions-0.13/docs/user_guide/shapes.rst",
-      "regions-0.13/docs/user_guide/spherical_bounding_regions.rst",
-      "regions-0.13/docs/user_guide/spherical_frame_transform.rst"
-     ]
+     "files_without_an_answer": []
     },
     "three years": {
      "version": "0.8",
@@ -1999,6 +2049,39 @@
        "outcome": "same text"
       },
       {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 140,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 165,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 176,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/getting_started.rst",
+       "line": 219,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/masks.rst",
+       "line": 281,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'np' is not defined",
+       "first_failure_of_the_file": {
+        "line": 150,
+        "kind": "NameError",
+        "message": "name 'get_pkg_data_filename' is not defined",
+        "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
        "file": "regions-0.8/docs/region_io.rst",
        "line": 115,
        "outcome": "same numbers"
@@ -2012,13 +2095,38 @@
        "file": "regions-0.8/docs/region_io.rst",
        "line": 155,
        "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 259,
+       "outcome": "other numbers",
+       "want": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.35205711214607, y=40.0958313892697)\nradius: 0.010259141135043101",
+       "got": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.3521, y=40.0958)\nradius: 0.0083"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 271,
+       "outcome": "other numbers",
+       "want": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.55481729935556 arcsec",
+       "got": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 30.0 arcsec"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 356,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 363,
+       "outcome": "same text"
+      },
+      {
+       "file": "regions-0.8/docs/shapes.rst",
+       "line": 367,
+       "outcome": "same text"
       }
      ],
-     "files_without_an_answer": [
-      "regions-0.8/docs/getting_started.rst",
-      "regions-0.8/docs/masks.rst",
-      "regions-0.8/docs/shapes.rst"
-     ]
+     "files_without_an_answer": []
     }
    }
   },
@@ -2210,7 +2318,7 @@
        "first_failure_of_the_file": {
         "line": 11,
         "kind": "FileNotFoundError",
-        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run2/uproot/today/uproot-5.7.9/docs-sphinx/path/to/dataset.root'",
+        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run4/uproot/today/uproot-5.7.9/docs-sphinx/path/to/dataset.root'",
         "source": "file = uproot.open(\"path/to/dataset.root\")\n"
        }
       },
@@ -2454,7 +2562,7 @@
        "first_failure_of_the_file": {
         "line": 11,
         "kind": "FileNotFoundError",
-        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run2/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
+        "message": "[Errno 2] No such file or directory: '/tmp/pilot_run4/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
         "source": "file = uproot.open(\"path/to/dataset.root\")\n"
        }
       },
@@ -2543,45 +2651,473 @@
       {
        "file": "astroquery-0.4.12/docs/atomic/atomic.rst",
        "line": 31,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/casda/casda.rst",
+       "line": 27,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result_table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 27,
+        "kind": "NameError",
+        "message": "name 'result_table' is not defined",
+        "source": "print(result_table['obs_publisher_did','s_ra', 's_dec', 'obs_release_date'][:5])  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/casda/casda.rst",
+       "line": 47,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'public_results' is not defined",
+       "first_failure_of_the_file": {
+        "line": 27,
+        "kind": "NameError",
+        "message": "name 'result_table' is not defined",
+        "source": "print(result_table['obs_publisher_did','s_ra', 's_dec', 'obs_release_date'][:5])  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 123,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 200,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 225,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
+       "line": 250,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'epsa' is not defined",
+       "first_failure_of_the_file": {
+        "line": 173,
+        "kind": "NameError",
+        "message": "name 'epsa' is not defined",
+        "source": "epsa.get_observations(get_metadata=True)  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 115,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 177,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'emds' is not defined",
+       "first_failure_of_the_file": {
+        "line": 46,
+        "kind": "NameError",
+        "message": "name 'emds' is not defined",
+        "source": "emds.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 202,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 230,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/emds/emds.rst",
+       "line": 375,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'emds' is not defined",
+       "first_failure_of_the_file": {
+        "line": 46,
+        "kind": "NameError",
+        "message": "name 'emds' is not defined",
+        "source": "emds.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 150,
        "outcome": "not decidable here"
       },
       {
-       "file": "astroquery-0.4.12/docs/besancon/besancon.rst",
-       "line": 84,
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 170,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 199,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 260,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 283,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
+       "line": 466,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hsa/hsa.rst",
+       "line": 100,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hsa/hsa.rst",
+       "line": 162,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 133,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'tbl' is not defined",
+       "message": "name 'result' is not defined",
        "first_failure_of_the_file": {
-        "line": 83,
-        "kind": "FileNotFoundError",
-        "message": "[Errno 2] No such file or directory: 'file.resu'",
-        "source": "tbl = parse_besancon_model_file('file.resu')\n"
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/cosmosim/cosmosim.rst",
-       "line": 341,
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 182,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'data' is not defined",
+       "message": "name 'result' is not defined",
        "first_failure_of_the_file": {
-        "line": 37,
-        "kind": "EOFError",
-        "message": "",
-        "source": "CS.login(username=\"uname\")\n"
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/cosmosim/cosmosim.rst",
-       "line": 366,
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 264,
        "outcome": "error",
-       "kind": "AttributeError",
-       "message": "'CosmoSimClass' object has no attribute 'password'",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
        "first_failure_of_the_file": {
-        "line": 37,
-        "kind": "EOFError",
-        "message": "",
-        "source": "CS.login(username=\"uname\")\n"
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
+       "line": 308,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 55,
+        "kind": "NameError",
+        "message": "name 'esahubble' is not defined",
+        "source": "table = esahubble.query_target(name=\"m31\", filename=\"m31_query.xml.gz\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 28,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'isla' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 57,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 76,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'metadata' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 92,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'isla' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/integral/integral.rst",
+       "line": 145,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'timeline' is not defined",
+       "first_failure_of_the_file": {
+        "line": 28,
+        "kind": "NameError",
+        "message": "name 'isla' is not defined",
+        "source": "isla.query_tap(query='select * from ivoa.obscore')  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 104,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 126,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 167,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 204,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 104,
+        "kind": "NameError",
+        "message": "name 'result' is not defined",
+        "source": "result  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 455,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
+       "line": 478,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 79,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 145,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 160,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 175,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 244,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/plato/plato.rst",
+       "line": 261,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'plato' is not defined",
+       "first_failure_of_the_file": {
+        "line": 60,
+        "kind": "NameError",
+        "message": "name 'plato' is not defined",
+        "source": "tables = plato.get_tables() # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 28,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 96,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 76,
+        "kind": "NameError",
+        "message": "name 'XMMNewton' is not defined",
+        "source": "XMMNewton.get_postcard('0505720401')        # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
+       "line": 155,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'XMMNewton' is not defined",
+       "first_failure_of_the_file": {
+        "line": 76,
+        "kind": "NameError",
+        "message": "name 'XMMNewton' is not defined",
+        "source": "XMMNewton.get_postcard('0505720401')        # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esasky/esasky.rst",
+       "line": 144,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'interesting_table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 33,
+        "kind": "NameError",
+        "message": "name 'catalog_list' is not defined",
+        "source": "print(catalog_list) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/esasky/esasky.rst",
+       "line": 363,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_cat_query.rst",
+       "line": 129,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 22,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_catalogs(all_versions=False) # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_cat_query.rst",
+       "line": 157,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 22,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_catalogs(all_versions=False) # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
@@ -2595,428 +3131,132 @@
        "outcome": "skipped by the authors"
       },
       {
-       "file": "astroquery-0.4.12/docs/eso/eso_obs_download.rst",
-       "line": 14,
-       "outcome": "skipped by the authors"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/eso/eso_obs_download.rst",
-       "line": 25,
-       "outcome": "skipped by the authors"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
-       "line": 16,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
-       "line": 44,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
-       "line": 46,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
-       "line": 48,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 106,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 127,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 147,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 177,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 228,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 295,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 383,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 415,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/gaia/gaia.rst",
-       "line": 796,
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_header_info.rst",
+       "line": 31,
        "outcome": "error",
-       "kind": "SyntaxError",
-       "message": "'(' was never closed (<example>, line 1)",
+       "kind": "NameError",
+       "message": "name 'table_headers' is not defined",
        "first_failure_of_the_file": {
-        "line": 104,
-        "kind": "gaierror",
-        "message": "[Errno -2] Name or service not known",
-        "source": "r = Gaia.query_object_async(coordinate=coord, width=width, height=height)\n"
+        "line": 31,
+        "kind": "NameError",
+        "message": "name 'table_headers' is not defined",
+        "source": "table_headers # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/gama/gama.rst",
-       "line": 25,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/hitran/hitran.rst",
-       "line": 32,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 40,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 65,
-       "outcome": "same numbers"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 114,
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 86,
        "outcome": "error",
-       "kind": "KeyError",
-       "message": "('FREQ', 'ERR', 'ELO')",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
        "first_failure_of_the_file": {
-        "line": 35,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='cdms.astro.uni-koeln.de', port=443): Max retries exceeded with url: /cgi-bin/cdmssearch (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))",
-        "source": "response = CDMS.query_lines(min_frequency=100 * u.GHz,\n                            max_frequency=1000 * u.GHz,\n                            min_strength=-500,\n  "
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
        "line": 126,
        "outcome": "error",
-       "kind": "KeyError",
-       "message": "'FREQ'",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
        "first_failure_of_the_file": {
-        "line": 35,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='cdms.astro.uni-koeln.de', port=443): Max retries exceeded with url: /cgi-bin/cdmssearch (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))",
-        "source": "response = CDMS.query_lines(min_frequency=100 * u.GHz,\n                            max_frequency=1000 * u.GHz,\n                            min_strength=-500,\n  "
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 129,
-       "outcome": "error",
-       "kind": "KeyError",
-       "message": "'FREQ'",
-       "first_failure_of_the_file": {
-        "line": 35,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='cdms.astro.uni-koeln.de', port=443): Max retries exceeded with url: /cgi-bin/cdmssearch (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))",
-        "source": "response = CDMS.query_lines(min_frequency=100 * u.GHz,\n                            max_frequency=1000 * u.GHz,\n                            min_strength=-500,\n  "
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 153,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 190,
-       "outcome": "same text"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 246,
-       "outcome": "error",
-       "kind": "IndentationError",
-       "message": "expected an indented block after function definition on line 1 (<example>, line 1)",
-       "first_failure_of_the_file": {
-        "line": 35,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='cdms.astro.uni-koeln.de', port=443): Max retries exceeded with url: /cgi-bin/cdmssearch (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refused\"))",
-        "source": "response = CDMS.query_lines(min_frequency=100 * u.GHz,\n                            max_frequency=1000 * u.GHz,\n                            min_strength=-500,\n  "
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/cdms/cdms.rst",
-       "line": 257,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 47,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 58,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 104,
-       "outcome": "error",
-       "kind": "TypeError",
-       "message": "list indices must be integers or slices, not tuple",
-       "first_failure_of_the_file": {
-        "line": 42,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='spec.jpl.nasa.gov', port=443): Max retries exceeded with url: /ftp/pub/catalog//c028001.cat (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refuse",
-        "source": "response = JPLSpec.query_lines(min_frequency=100 * u.GHz,\n                               max_frequency=1000 * u.GHz,\n                               min_strength"
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 115,
-       "outcome": "error",
-       "kind": "TypeError",
-       "message": "list indices must be integers or slices, not str",
-       "first_failure_of_the_file": {
-        "line": 42,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='spec.jpl.nasa.gov', port=443): Max retries exceeded with url: /ftp/pub/catalog//c028001.cat (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refuse",
-        "source": "response = JPLSpec.query_lines(min_frequency=100 * u.GHz,\n                               max_frequency=1000 * u.GHz,\n                               min_strength"
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 119,
-       "outcome": "error",
-       "kind": "TypeError",
-       "message": "list indices must be integers or slices, not str",
-       "first_failure_of_the_file": {
-        "line": 42,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='spec.jpl.nasa.gov', port=443): Max retries exceeded with url: /ftp/pub/catalog//c028001.cat (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refuse",
-        "source": "response = JPLSpec.query_lines(min_frequency=100 * u.GHz,\n                               max_frequency=1000 * u.GHz,\n                               min_strength"
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 142,
-       "outcome": "same text"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 154,
-       "outcome": "same text"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 189,
-       "outcome": "error",
-       "kind": "IndentationError",
-       "message": "expected an indented block after function definition on line 1 (<example>, line 1)",
-       "first_failure_of_the_file": {
-        "line": 42,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='spec.jpl.nasa.gov', port=443): Max retries exceeded with url: /ftp/pub/catalog//c028001.cat (Caused by ProxyError('Unable to connect to proxy', NewConnectionError(\"HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refuse",
-        "source": "response = JPLSpec.query_lines(min_frequency=100 * u.GHz,\n                               max_frequency=1000 * u.GHz,\n                               min_strength"
-       }
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 192,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 227,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/linelists/jplspec/jplspec.rst",
-       "line": 273,
-       "outcome": "other shape",
-       "want": "FREQ      ERR    LGINT    DR    ELO    GUP  TAG  QNFMT QN'1 QN\"1 QN'2 QN\"2 QN'3 QN\"3 QN'4 QN\"4  Lab\n    MHz       MHz   nm2 MHz        1 / cm\n------------ -----",
-       "got": "TAG    NAME  NLINE QLOG1  QLOG2  QLOG3  QLOG4  QLOG5  QLOG6  QLOG7  VER\n------ ------ ----- ------ ------ ------ ------ ------ ------ ------ ---\n  1001 H-atom  "
-      },
-      {
-       "file": "astroquery-0.4.12/docs/noirlab/noirlab.rst",
-       "line": 73,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/solarsystem/pds/pds.rst",
-       "line": 28,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/solarsystem/pds/pds.rst",
-       "line": 85,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/splatalogue/splatalogue.rst",
-       "line": 141,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/splatalogue/splatalogue.rst",
-       "line": 233,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/svo_fps/svo_fps.rst",
-       "line": 131,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/svo_fps/svo_fps.rst",
-       "line": 184,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/svo_fps/svo_fps.rst",
-       "line": 186,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/vamdc/vamdc.rst",
-       "line": 34,
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 157,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'partition_func' is not defined",
+       "message": "name 'table' is not defined",
        "first_failure_of_the_file": {
-        "line": 30,
-        "kind": "ModuleNotFoundError",
-        "message": "No module named 'vamdclib'",
-        "source": "ch3oh = Vamdc.query_molecule('CH3OH')\n"
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/validator.rst",
-       "line": 170,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/validator.rst",
-       "line": 196,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/validator.rst",
-       "line": 299,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/vo_conesearch.rst",
-       "line": 89,
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
+       "line": 201,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'c' is not defined",
+       "message": "name 'table' is not defined",
        "first_failure_of_the_file": {
-        "line": 88,
-        "kind": "NameResolveError",
-        "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-        "source": "c = SkyCoord.from_name('M31')\n"
+        "line": 38,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.query_main(help=True) # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/vo_conesearch.rst",
-       "line": 93,
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_raw_instrument.rst",
+       "line": 108,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'result' is not defined",
+       "message": "name 'table' is not defined",
        "first_failure_of_the_file": {
-        "line": 88,
-        "kind": "NameResolveError",
-        "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-        "source": "c = SkyCoord.from_name('M31')\n"
+        "line": 24,
+        "kind": "NameError",
+        "message": "name 'eso' is not defined",
+        "source": "eso.list_instruments() # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/vo_conesearch.rst",
-       "line": 118,
-       "outcome": "not decidable here"
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 77,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
       },
       {
-       "file": "astroquery-0.4.12/docs/vo_conesearch/vo_conesearch.rst",
-       "line": 134,
-       "outcome": "not decidable here"
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 94,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
+       "line": 113,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'table' is not defined",
+       "first_failure_of_the_file": {
+        "line": 20,
+        "kind": "NameError",
+        "message": "name 'surveys' is not defined",
+        "source": "surveys # doctest: +IGNORE_OUTPUT\n"
+       }
       }
      ],
      "files_without_an_answer": [
       "astroquery-0.4.12/docs/alma/alma.rst",
+      "astroquery-0.4.12/docs/besancon/besancon.rst",
       "astroquery-0.4.12/docs/cadc/cadc.rst",
-      "astroquery-0.4.12/docs/casda/casda.rst",
-      "astroquery-0.4.12/docs/esa/emds/einsteinprobe/einsteinprobe.rst",
-      "astroquery-0.4.12/docs/esa/emds/emds.rst",
-      "astroquery-0.4.12/docs/esa/euclid/euclid.rst",
-      "astroquery-0.4.12/docs/esa/hsa/hsa.rst",
-      "astroquery-0.4.12/docs/esa/hubble/hubble.rst",
-      "astroquery-0.4.12/docs/esa/integral/integral.rst",
+      "astroquery-0.4.12/docs/cosmosim/cosmosim.rst",
       "astroquery-0.4.12/docs/esa/iso/iso.rst",
-      "astroquery-0.4.12/docs/esa/jwst/jwst.rst",
-      "astroquery-0.4.12/docs/esa/plato/plato.rst",
-      "astroquery-0.4.12/docs/esa/xmm_newton/xmm_newton.rst",
-      "astroquery-0.4.12/docs/esasky/esasky.rst",
-      "astroquery-0.4.12/docs/eso/eso.rst",
       "astroquery-0.4.12/docs/eso/eso_cat_cone_search.rst",
-      "astroquery-0.4.12/docs/eso/eso_cat_query.rst",
-      "astroquery-0.4.12/docs/eso/eso_cat_tap.rst",
       "astroquery-0.4.12/docs/eso/eso_obs_apex.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_cone_search.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_header_info.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_raw_general.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_raw_instrument.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_reduced.rst",
-      "astroquery-0.4.12/docs/eso/eso_obs_tap.rst",
-      "astroquery-0.4.12/docs/fermi/fermi.rst",
-      "astroquery-0.4.12/docs/gemini/gemini.rst",
-      "astroquery-0.4.12/docs/heasarc/heasarc.rst",
-      "astroquery-0.4.12/docs/imcce/imcce.rst",
-      "astroquery-0.4.12/docs/index.rst",
-      "astroquery-0.4.12/docs/ipac/irsa/irsa.rst",
-      "astroquery-0.4.12/docs/ipac/irsa/irsa_dust/irsa_dust.rst",
-      "astroquery-0.4.12/docs/ipac/irsa/most.rst",
-      "astroquery-0.4.12/docs/ipac/ned/ned.rst",
-      "astroquery-0.4.12/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
-      "astroquery-0.4.12/docs/jplhorizons/jplhorizons.rst",
-      "astroquery-0.4.12/docs/jplsbdb/jplsbdb.rst",
-      "astroquery-0.4.12/docs/lamda/lamda.rst",
-      "astroquery-0.4.12/docs/magpis/magpis.rst",
-      "astroquery-0.4.12/docs/mast/mast.rst",
-      "astroquery-0.4.12/docs/mast/mast_catalog.rst",
-      "astroquery-0.4.12/docs/mast/mast_cut.rst",
-      "astroquery-0.4.12/docs/mast/mast_mastquery.rst",
-      "astroquery-0.4.12/docs/mast/mast_missions.rst",
-      "astroquery-0.4.12/docs/mast/mast_obsquery.rst",
-      "astroquery-0.4.12/docs/mocserver/mocserver.rst",
-      "astroquery-0.4.12/docs/mpc/mpc.rst",
-      "astroquery-0.4.12/docs/nist/nist.rst",
-      "astroquery-0.4.12/docs/nrao/nrao.rst",
-      "astroquery-0.4.12/docs/nvas/nvas.rst",
-      "astroquery-0.4.12/docs/sdss/sdss.rst",
-      "astroquery-0.4.12/docs/simbad/query_tap.rst",
-      "astroquery-0.4.12/docs/simbad/simbad.rst",
-      "astroquery-0.4.12/docs/simbad/simbad_evolution.rst",
-      "astroquery-0.4.12/docs/skyview/skyview.rst",
-      "astroquery-0.4.12/docs/solarsystem/neodys/neodys.rst",
-      "astroquery-0.4.12/docs/vizier/vizier.rst",
-      "astroquery-0.4.12/docs/vo_conesearch/client.rst"
+      "astroquery-0.4.12/docs/eso/eso_obs_download.rst"
      ]
     },
     "three years": {
@@ -3038,317 +3278,112 @@
       {
        "file": "astroquery-0.4.6/docs/atomic/atomic.rst",
        "line": 33,
-       "outcome": "error",
-       "kind": "TypeError",
-       "message": "AtomicLineListClass.query_object() takes 1 positional argument but 2 positional arguments (and 3 keyword-only arguments) were given",
-       "first_failure_of_the_file": {
-        "line": 33,
-        "kind": "TypeError",
-        "message": "AtomicLineListClass.query_object() takes 1 positional argument but 2 positional arguments (and 3 keyword-only arguments) were given",
-        "source": "AtomicLineList.query_object(wavelength_range, wavelength_type='Air', wavelength_accuracy=20, element_spectrum='C II-IV')\n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/besancon/besancon.rst",
-       "line": 84,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'tbl' is not defined",
-       "first_failure_of_the_file": {
-        "line": 83,
-        "kind": "FileNotFoundError",
-        "message": "[Errno 2] No such file or directory: 'file.resu'",
-        "source": "tbl = parse_besancon_model_file('file.resu')\n"
-       }
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
        "line": 79,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
        "line": 147,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
        "line": 186,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
        "line": 216,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/casda/casda.rst",
        "line": 29,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'result_table' is not defined",
-       "first_failure_of_the_file": {
-        "line": 27,
-        "kind": "NameResolveError",
-        "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-        "source": "centre = SkyCoord.from_name('NGC 7232')\n"
-       }
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/casda/casda.rst",
        "line": 66,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'public_results' is not defined",
-       "first_failure_of_the_file": {
-        "line": 27,
-        "kind": "NameResolveError",
-        "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-        "source": "centre = SkyCoord.from_name('NGC 7232')\n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cds/cds.rst",
-       "line": 83,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cds/cds.rst",
-       "line": 170,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cds/cds.rst",
-       "line": 247,
-       "outcome": "error",
-       "kind": "TypeError",
-       "message": "MOCServerClass.query_region() got an unexpected keyword argument 'meta_data'",
-       "first_failure_of_the_file": {
-        "line": 83,
-        "kind": "ProxyError",
-        "message": "HTTPSConnectionPool(host='alasky.unistra.fr', port=443): Max retries exceeded with url: /MocServer/query?casesensitive=false&fmt=json&get=record&fields=ID%2C+obs_title%2C+obs_description%2C+nb_rows%2C+obs_regime%2C+bib_reference%2C+dataproduct_type&intersect=overlaps&DEC=32.2&RA=10.8&SR=1.5 (Caused ",
-        "source": "cds.query_region(region=cone)\n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cds/cds.rst",
-       "line": 385,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
-       "line": 341,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'data' is not defined",
-       "first_failure_of_the_file": {
-        "line": 37,
-        "kind": "EOFError",
-        "message": "",
-        "source": "CS.login(username=\"uname\") \n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
-       "line": 366,
-       "outcome": "error",
-       "kind": "AttributeError",
-       "message": "'CosmoSimClass' object has no attribute 'password'",
-       "first_failure_of_the_file": {
-        "line": 37,
-        "kind": "EOFError",
-        "message": "",
-        "source": "CS.login(username=\"uname\") \n"
-       }
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/dace/dace.rst",
        "line": 22,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'radial_velocities_table' is not defined",
-       "first_failure_of_the_file": {
-        "line": 20,
-        "kind": "ImportError",
-        "message": "The DACE module has been removed from astroquery due to server-side changes. Use the standalone dace-query package to access DACE data.",
-        "source": "from astroquery.dace import Dace\n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 35,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 88,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 138,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 286,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 376,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/esa/iso.rst",
-       "line": 401,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
        "line": 92,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
        "line": 159,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/esasky/esasky.rst",
        "line": 128,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'interesting_table' is not defined",
-       "first_failure_of_the_file": {
-        "line": 27,
-        "kind": "DALServiceError",
-        "message": "Cannot find TAP service at 'https://sky.esa.int/esasky-tap/tap'.",
-        "source": "catalog_list = ESASky.list_catalogs()\n"
-       }
-      },
-      {
-       "file": "astroquery-0.4.6/docs/eso/eso.rst",
-       "line": 184,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/eso/eso.rst",
-       "line": 237,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/eso/eso.rst",
-       "line": 291,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/eso/eso.rst",
-       "line": 333,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
        "line": 16,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
        "line": 44,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
        "line": 46,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
        "line": 48,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 97,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 119,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 139,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 171,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 237,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 308,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 388,
-       "outcome": "not decidable here"
-      },
-      {
-       "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-       "line": 419,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/gama/gama.rst",
        "line": 25,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 30,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'table' is not defined",
-       "first_failure_of_the_file": {
-        "line": 29,
-        "kind": "NameResolveError",
-        "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-        "source": "table = heasarc.query_object(object_name, mission=mission)\n"
-       }
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 49,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 78,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 137,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 161,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
        "line": 235,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
@@ -3358,15 +3393,7 @@
       {
        "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
        "line": 146,
-       "outcome": "error",
-       "kind": "NameError",
-       "message": "name 'Miriade' is not defined",
-       "first_failure_of_the_file": {
-        "line": 145,
-        "kind": "ModuleNotFoundError",
-        "message": "No module named 'astroquery.miriade'",
-        "source": "from astroquery.miriade import Miriade\n"
-       }
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
@@ -3374,76 +3401,229 @@
        "outcome": "skipped by the authors"
       },
       {
-       "file": "astroquery-0.4.6/docs/index.rst",
-       "line": 132,
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 70,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 96,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 125,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 158,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 178,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 208,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+       "line": 235,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 27,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 51,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 79,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 111,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 138,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 163,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'result_table' is not defined",
+       "message": "name 'Ned' is not defined",
        "first_failure_of_the_file": {
-        "line": 131,
-        "kind": "DALServiceError",
-        "message": "Unable to access the capabilities endpoint at:",
-        "source": "result_table = Simbad.query_object(\"m1\")\n"
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
        }
       },
       {
-       "file": "astroquery-0.4.6/docs/index.rst",
-       "line": 150,
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 187,
        "outcome": "error",
        "kind": "NameError",
-       "message": "name 'result_table' is not defined",
+       "message": "name 'image_list' is not defined",
        "first_failure_of_the_file": {
-        "line": 131,
-        "kind": "DALServiceError",
-        "message": "Unable to access the capabilities endpoint at:",
-        "source": "result_table = Simbad.query_object(\"m1\")\n"
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
        }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+       "line": 200,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Ned' is not defined",
+       "first_failure_of_the_file": {
+        "line": 163,
+        "kind": "NameError",
+        "message": "name 'Ned' is not defined",
+        "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 29,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'NasaExoplanetArchive' is not defined",
+       "first_failure_of_the_file": {
+        "line": 29,
+        "kind": "NameError",
+        "message": "name 'NasaExoplanetArchive' is not defined",
+        "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 55,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 73,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'NasaExoplanetArchive' is not defined",
+       "first_failure_of_the_file": {
+        "line": 29,
+        "kind": "NameError",
+        "message": "name 'NasaExoplanetArchive' is not defined",
+        "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+       }
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 114,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 133,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+       "line": 156,
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 41,
-       "outcome": "same text"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 68,
-       "outcome": "other shape",
-       "want": "JPLHorizons instance \"Ceres\"; location={'lon': -74.0466891, 'lat': 40.6892534, 'elevation': 0.093}, epochs=[2458133.33546], id_type=None",
-       "got": ""
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 120,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 150,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 222,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 266,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
       },
       {
        "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
        "line": 329,
-       "outcome": "not decidable here"
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 366,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 387,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 410,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 438,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 460,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+       "line": 516,
+       "outcome": "skipped by the authors"
       }
      ],
      "files_without_an_answer": [
       "astroquery-0.4.6/docs/alma/alma.rst",
+      "astroquery-0.4.6/docs/besancon/besancon.rst",
+      "astroquery-0.4.6/docs/cds/cds.rst",
+      "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
+      "astroquery-0.4.6/docs/esa/iso.rst",
+      "astroquery-0.4.6/docs/eso/eso.rst",
+      "astroquery-0.4.6/docs/gaia/gaia.rst",
       "astroquery-0.4.6/docs/gemini/gemini.rst",
-      "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+      "astroquery-0.4.6/docs/hips2fits/hips2fits.rst",
+      "astroquery-0.4.6/docs/index.rst",
       "astroquery-0.4.6/docs/ipac/irsa/irsa_dust/irsa_dust.rst",
-      "astroquery-0.4.6/docs/ipac/ned/ned.rst",
-      "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst"
+      "astroquery-0.4.6/docs/ipac/irsa/sha/sha.rst"
      ]
     }
    }
@@ -3649,128 +3829,836 @@
      "files_without_an_answer": []
     }
    }
+  },
+  {
+   "package": "sunpy",
+   "version": "8.0.2",
+   "uploaded": "2026-12-17",
+   "installed": true,
+   "ages": {
+    "today": {
+     "version": "8.0.2",
+     "claims": [
+      {
+       "file": "sunpy-8.0.2/docs/dev_guide/contents/soar/query.rst",
+       "line": 29,
+       "outcome": "other shape",
+       "want": "<sunpy.net.fido_factory.UnifiedResponse object at ...>\nResults from 1 Provider:\n<BLANKLINE>\n... Results from the SOARClient:\n<BLANKLINE>\nInstrument     Data pro",
+       "got": "<sunpy.net.fido_factory.UnifiedResponse object at 0x7fd04a2db5c0>\nResults from 1 Provider:\n\n0 Results from the SOARClient:\nErrors: HTTPConnectionPool(host='127."
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 36,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 65,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/coord_components.rst",
+       "line": 67,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 17,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 28,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 39,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_coords.rst",
+       "line": 42,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 31,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 72,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 114,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/create_custom_map.rst",
+       "line": 155,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 24,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 33,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/observer_by_coordinate.rst",
+       "line": 44,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 23,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 48,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 58,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 68,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 90,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 101,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 113,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/parse_time.rst",
+       "line": 123,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/read_asdf_file.rst",
+       "line": 31,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 21,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 44,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 79,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'aia_search' is not defined",
+       "first_failure_of_the_file": {
+        "line": 21,
+        "kind": "NameError",
+        "message": "name 'aia_search' is not defined",
+        "source": "aia_search  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 19,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'result' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 45,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 64,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 93,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 113,
+       "outcome": "skipped by the authors"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/search_vso.rst",
+       "line": 146,
+       "outcome": "error",
+       "kind": "NameError",
+       "message": "name 'Fido' is not defined",
+       "first_failure_of_the_file": {
+        "line": 18,
+        "kind": "NameError",
+        "message": "name 'Fido' is not defined",
+        "source": "result = Fido.search(time_range, a.Instrument.aia)  # doctest: +REMOTE_DATA\n"
+       }
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/soar_wavelength.rst",
+       "line": 27,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/soar_wavelength.rst",
+       "line": 49,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 19,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 22,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/how_to/transform_coords.rst",
+       "line": 38,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+       "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.5303196656, -4833386.583916271, 3992696.622115747) m, pressure=0.0 hPa, temperature=0.0 deg"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 30,
+       "outcome": "other numbers",
+       "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+       "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 37,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 40,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 79,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 96,
+       "outcome": "other numbers",
+       "want": "<Longitude 14.32632838 deg>",
+       "got": "<Longitude 14.326328 deg>"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 108,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 116,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 129,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 144,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 178,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 206,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 230,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 240,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 266,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-8.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 295,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      }
+     ],
+     "files_without_an_answer": []
+    },
+    "three years": {
+     "version": "5.0.2",
+     "claims": [
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 36,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 65,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+       "line": 67,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 17,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 28,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 39,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+       "line": 42,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 31,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 72,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 114,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+       "line": 155,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 23,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 30,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 38,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 40,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 48,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 58,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 68,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 90,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 101,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 113,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+       "line": 123,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 19,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 42,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+       "line": 77,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 17,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 43,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 62,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 91,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 111,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+       "line": 144,
+       "outcome": "not decidable here"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 19,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 22,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+       "line": 38,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+       "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.5303196656, -4833386.583916271, 3992696.622115747) m, pressure=0.0 hPa, temperature=0.0 deg"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/reference/io.rst",
+       "line": 50,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 30,
+       "outcome": "other numbers",
+       "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+       "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 37,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 40,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+       "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 79,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 88,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 96,
+       "outcome": "other numbers",
+       "want": "<Longitude 14.32632838 deg>",
+       "got": "<Longitude 14.326328 deg>"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 108,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 116,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 129,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 144,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 155,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 178,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 206,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 230,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 240,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 266,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 295,
+       "outcome": "other numbers",
+       "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+       "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 306,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 310,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+       "line": 321,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 26,
+       "outcome": "same text"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 44,
+       "outcome": "same numbers"
+      },
+      {
+       "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+       "line": 67,
+       "outcome": "other numbers",
+       "want": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc",
+       "got": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc"
+      }
+     ],
+     "files_without_an_answer": []
+    }
+   }
   }
  ],
  "summary": {
   "today": {
    "packages": 10,
-   "claims": 161,
-   "held": 80,
-   "share": 0.4968944099378882,
-   "low": 0.14193548387096774,
-   "high": 0.7737226277372263,
+   "claims": 252,
+   "held": 131,
+   "share": 0.5198412698412699,
+   "low": 0.1232876712328767,
+   "high": 0.7567567567567568,
    "by_package": [
     0.0,
     0.0,
     0.0,
     0.0,
-    0.19,
+    0.0,
     0.286,
     0.4,
+    0.702,
     0.895,
-    1.0,
-    1.0
+    0.914
    ],
    "outcomes": {
-    "not decidable here": 80,
-    "same text": 67,
-    "error": 58,
-    "other numbers": 20,
-    "same numbers": 13,
-    "skipped by the authors": 7,
+    "same text": 122,
+    "error": 88,
+    "not decidable here": 52,
+    "other numbers": 30,
+    "skipped by the authors": 20,
+    "same numbers": 9,
     "other shape": 3
    },
    "causes": {
-    "needs a package that it does not name as an extra": 29,
-    "needs a service or a login": 13,
-    "needs a file that is not there": 9,
-    "uses a name that the page sets up in another form": 6,
-    "fails for another reason": 1
+    "uses a name that the page sets up in another form": 53,
+    "needs a package that it does not name as an extra": 26,
+    "needs a file that is not there": 8,
+    "needs a service or a login": 1
    },
    "kinds_of_error": {
-    "NameError": 47,
-    "KeyError": 3,
-    "TypeError": 3,
-    "IndentationError": 2,
-    "FileNotFoundError": 1,
-    "AttributeError": 1,
-    "SyntaxError": 1
+    "NameError": 87,
+    "FileNotFoundError": 1
    }
   },
   "three years": {
    "packages": 8,
-   "claims": 120,
-   "held": 78,
-   "share": 0.65,
-   "low": 0.20652173913043478,
-   "high": 0.9162790697674419,
+   "claims": 165,
+   "held": 120,
+   "share": 0.7272727272727273,
+   "low": 0.3108108108108108,
+   "high": 0.888135593220339,
    "by_package": [
     0.0,
     0.0,
-    0.062,
+    0.0,
     0.286,
     0.4,
-    0.981,
-    1.0,
-    1.0
+    0.824,
+    0.85,
+    0.981
    ],
    "outcomes": {
-    "not decidable here": 87,
-    "same text": 65,
-    "error": 23,
-    "other numbers": 18,
-    "same numbers": 13,
-    "skipped by the authors": 8,
-    "other shape": 1
+    "same text": 109,
+    "skipped by the authors": 60,
+    "not decidable here": 54,
+    "other numbers": 29,
+    "error": 16,
+    "same numbers": 11
    },
    "causes": {
-    "needs a service or a login": 10,
-    "needs a file that is not there": 9,
-    "fails for another reason": 2,
-    "needs a package that it does not name as an extra": 2
+    "needs a file that is not there": 8,
+    "uses a name that the page sets up in another form": 6,
+    "fails for another reason": 1,
+    "needs a service or a login": 1
    },
    "kinds_of_error": {
-    "NameError": 19,
-    "TypeError": 2,
-    "FileNotFoundError": 1,
-    "AttributeError": 1
+    "NameError": 15,
+    "FileNotFoundError": 1
    }
   },
   "three years, with the releases of that day": {
    "packages": 7,
-   "claims": 105,
-   "held": 76,
-   "share": 0.7238095238095238,
-   "low": 0.28,
-   "high": 0.9381443298969072,
+   "claims": 157,
+   "held": 120,
+   "share": 0.7643312101910829,
+   "low": 0.3974358974358974,
+   "high": 0.9090909090909091,
    "by_package": [
     0.0,
-    0.125,
+    0.0,
     0.286,
     0.4,
-    0.667,
-    0.981,
-    1.0
+    0.824,
+    0.85,
+    0.981
    ],
    "outcomes": {
-    "not decidable here": 95,
-    "same text": 66,
-    "other numbers": 20,
-    "same numbers": 10,
-    "skipped by the authors": 8,
-    "error": 8,
-    "other shape": 1
+    "same text": 111,
+    "skipped by the authors": 60,
+    "not decidable here": 55,
+    "other numbers": 29,
+    "same numbers": 9,
+    "error": 8
    },
    "causes": {
-    "needs a service or a login": 4,
-    "needs a file that is not there": 2,
+    "uses a name that the page sets up in another form": 6,
     "fails for another reason": 1,
-    "needs a package that it does not name as an extra": 1
+    "needs a file that is not there": 1
    },
    "kinds_of_error": {
-    "NameError": 6,
-    "FileNotFoundError": 1,
-    "AttributeError": 1
+    "NameError": 7,
+    "FileNotFoundError": 1
    }
   }
  },
@@ -3801,21 +4689,21 @@
      "line": 184,
      "outcome": "other numbers",
      "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-     "got": "array([[0.57634864, 0.9762532 , 0.19708871, 0.07637851],\n       [0.33558787, 0.4515317 , 0.68666446, 0.9576811 ],\n       [0.45695396, 0.77777666, 0.32683614, 0."
+     "got": "array([[0.977918  , 0.22467349, 0.92018494, 0.04183501],\n       [0.38801521, 0.60265275, 0.44632749, 0.45375794],\n       [0.07053004, 0.31123633, 0.17289679, 0."
     },
     {
      "file": "numpy-quaternion-2023.0.2/README.md",
      "line": 193,
      "outcome": "other numbers",
      "want": "array([ quaternion(0.931387262880247, 0.469722787598354, 0.187063852060487, 0.866050210100621),\n       quaternion(0.706335233363319, 0.69982740767353, 0.9330355",
-     "got": "array([quaternion(0.576348637176, 0.976253203950924, 0.197088706521539, 0.0763785099137417),\n       quaternion(0.335587866530697, 0.4515317031249, 0.68666445991"
+     "got": "array([quaternion(0.977918001256563, 0.224673488350915, 0.920184941345095, 0.0418350129111464),\n       quaternion(0.388015208949948, 0.60265275382659, 0.4463274"
     },
     {
      "file": "numpy-quaternion-2023.0.2/README.md",
      "line": 208,
      "outcome": "other numbers",
      "want": "array([[ 0.93138726,  0.46972279,  0.18706385,  0.86605021],\n       [ 0.70633523,  0.69982741,  0.93303559,  0.61440879],\n       [ 0.79334456,  0.65912598,  0.0",
-     "got": "array([[0.57634864, 0.9762532 , 0.19708871, 0.07637851],\n       [0.33558787, 0.4515317 , 0.68666446, 0.9576811 ],\n       [0.45695396, 0.77777666, 0.32683614, 0."
+     "got": "array([[0.977918  , 0.22467349, 0.92018494, 0.04183501],\n       [0.38801521, 0.60265275, 0.44632749, 0.45375794],\n       [0.07053004, 0.31123633, 0.17289679, 0."
     }
    ]
   },
@@ -4277,47 +5165,6 @@
    ]
   },
   {
-   "package": "igraph",
-   "version": "0.11.3",
-   "installed": true,
-   "claims": [
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-     "line": 29,
-     "outcome": "other numbers",
-     "want": "0.9.8",
-     "got": "0.11.3"
-    },
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-     "line": 271,
-     "outcome": "same numbers"
-    },
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.es.rst",
-     "line": 286,
-     "outcome": "same numbers"
-    },
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.rst",
-     "line": 29,
-     "outcome": "other numbers",
-     "want": "0.9.8",
-     "got": "0.11.3"
-    },
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.rst",
-     "line": 318,
-     "outcome": "same numbers"
-    },
-    {
-     "file": "igraph-0.11.3/doc/source/tutorial.rst",
-     "line": 336,
-     "outcome": "same numbers"
-    }
-   ]
-  },
-  {
    "package": "pennylane-lightning",
    "version": "0.33.1",
    "installed": true,
@@ -4364,6 +5211,39 @@
      "outcome": "same text"
     },
     {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 140,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 165,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 176,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/getting_started.rst",
+     "line": 219,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/masks.rst",
+     "line": 281,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'np' is not defined",
+     "first_failure_of_the_file": {
+      "line": 150,
+      "kind": "NameError",
+      "message": "name 'get_pkg_data_filename' is not defined",
+      "source": "filename = get_pkg_data_filename('photometry/M6707HH.fits')  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
      "file": "regions-0.8/docs/region_io.rst",
      "line": 115,
      "outcome": "same text"
@@ -4376,6 +5256,35 @@
     {
      "file": "regions-0.8/docs/region_io.rst",
      "line": 155,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 259,
+     "outcome": "other numbers",
+     "want": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.35205711214607, y=40.0958313892697)\nradius: 0.010259141135043101",
+     "got": "Region: CirclePixelRegion\ncenter: PixCoord(x=55.352057112146014, y=40.09583138926971)\nradius: 0.010259141135431695"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 271,
+     "outcome": "other numbers",
+     "want": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.55481729935556 arcsec",
+     "got": "Region: CircleSkyRegion\ncenter: <SkyCoord (Galactic): (l, b) in deg\n    (172.17231545, -38.27972337)>\nradius: 18.554817300189992 arcsec"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 356,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 363,
+     "outcome": "same text"
+    },
+    {
+     "file": "regions-0.8/docs/shapes.rst",
+     "line": 367,
      "outcome": "same text"
     }
    ]
@@ -4564,7 +5473,7 @@
      "first_failure_of_the_file": {
       "line": 11,
       "kind": "FileNotFoundError",
-      "message": "[Errno 2] No such file or directory: '/tmp/pilot_run3/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
+      "message": "[Errno 2] No such file or directory: '/tmp/pilot_run5/uproot/before/uproot-5.2.0/docs-sphinx/path/to/dataset.root'",
       "source": "file = uproot.open(\"path/to/dataset.root\")\n"
      }
     },
@@ -4638,277 +5547,112 @@
     {
      "file": "astroquery-0.4.6/docs/atomic/atomic.rst",
      "line": 33,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/besancon/besancon.rst",
-     "line": 84,
-     "outcome": "error",
-     "kind": "NameError",
-     "message": "name 'tbl' is not defined",
-     "first_failure_of_the_file": {
-      "line": 83,
-      "kind": "FileNotFoundError",
-      "message": "[Errno 2] No such file or directory: 'file.resu'",
-      "source": "tbl = parse_besancon_model_file('file.resu')\n"
-     }
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
      "line": 79,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
      "line": 147,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
      "line": 186,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/cadc/cadc.rst",
      "line": 216,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/casda/casda.rst",
      "line": 29,
-     "outcome": "error",
-     "kind": "NameError",
-     "message": "name 'result_table' is not defined",
-     "first_failure_of_the_file": {
-      "line": 27,
-      "kind": "NameResolveError",
-      "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-      "source": "centre = SkyCoord.from_name('NGC 7232')\n"
-     }
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/casda/casda.rst",
      "line": 66,
-     "outcome": "error",
-     "kind": "NameError",
-     "message": "name 'public_results' is not defined",
-     "first_failure_of_the_file": {
-      "line": 27,
-      "kind": "NameResolveError",
-      "message": "All Sesame queries failed. Unable to retrieve coordinates. See errors per URL below: ",
-      "source": "centre = SkyCoord.from_name('NGC 7232')\n"
-     }
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cds/cds.rst",
-     "line": 83,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cds/cds.rst",
-     "line": 170,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cds/cds.rst",
-     "line": 247,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cds/cds.rst",
-     "line": 385,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
-     "line": 341,
-     "outcome": "error",
-     "kind": "NameError",
-     "message": "name 'data' is not defined",
-     "first_failure_of_the_file": {
-      "line": 37,
-      "kind": "EOFError",
-      "message": "",
-      "source": "CS.login(username=\"uname\") \n"
-     }
-    },
-    {
-     "file": "astroquery-0.4.6/docs/cosmosim/cosmosim.rst",
-     "line": 366,
-     "outcome": "error",
-     "kind": "AttributeError",
-     "message": "'CosmoSimClass' object has no attribute 'password'",
-     "first_failure_of_the_file": {
-      "line": 37,
-      "kind": "EOFError",
-      "message": "",
-      "source": "CS.login(username=\"uname\") \n"
-     }
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/dace/dace.rst",
      "line": 22,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 35,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 88,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 138,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 286,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 376,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/esa/iso.rst",
-     "line": 401,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
      "line": 92,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/esa/xmm_newton.rst",
      "line": 159,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/esasky/esasky.rst",
      "line": 128,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/eso/eso.rst",
-     "line": 184,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/eso/eso.rst",
-     "line": 237,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/eso/eso.rst",
-     "line": 291,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/eso/eso.rst",
-     "line": 333,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
      "line": 16,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
      "line": 44,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
      "line": 46,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/exoplanet_orbit_database/exoplanet_orbit_database.rst",
      "line": 48,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 97,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 119,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 139,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 171,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 237,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 308,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 388,
-     "outcome": "not decidable here"
-    },
-    {
-     "file": "astroquery-0.4.6/docs/gaia/gaia.rst",
-     "line": 419,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/gama/gama.rst",
      "line": 25,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 30,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 49,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 78,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 137,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 161,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/heasarc/heasarc.rst",
      "line": 235,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
@@ -4918,15 +5662,7 @@
     {
      "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
      "line": 146,
-     "outcome": "error",
-     "kind": "NameError",
-     "message": "name 'Miriade' is not defined",
-     "first_failure_of_the_file": {
-      "line": 145,
-      "kind": "ModuleNotFoundError",
-      "message": "No module named 'astroquery.miriade'",
-      "source": "from astroquery.miriade import Miriade\n"
-     }
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/imcce/imcce.rst",
@@ -4934,51 +5670,214 @@
      "outcome": "skipped by the authors"
     },
     {
-     "file": "astroquery-0.4.6/docs/index.rst",
-     "line": 132,
-     "outcome": "not decidable here"
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 70,
+     "outcome": "skipped by the authors"
     },
     {
-     "file": "astroquery-0.4.6/docs/index.rst",
-     "line": 150,
-     "outcome": "not decidable here"
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 96,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 125,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 158,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 178,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 208,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/irsa/irsa.rst",
+     "line": 235,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 27,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 51,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 79,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 111,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 138,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 163,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'Ned' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 187,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'image_list' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/ned/ned.rst",
+     "line": 200,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'Ned' is not defined",
+     "first_failure_of_the_file": {
+      "line": 163,
+      "kind": "NameError",
+      "message": "name 'Ned' is not defined",
+      "source": "images = Ned.get_images(\"m1\")  # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 29,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'NasaExoplanetArchive' is not defined",
+     "first_failure_of_the_file": {
+      "line": 29,
+      "kind": "NameError",
+      "message": "name 'NasaExoplanetArchive' is not defined",
+      "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 55,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 73,
+     "outcome": "error",
+     "kind": "NameError",
+     "message": "name 'NasaExoplanetArchive' is not defined",
+     "first_failure_of_the_file": {
+      "line": 29,
+      "kind": "NameError",
+      "message": "name 'NasaExoplanetArchive' is not defined",
+      "source": "NasaExoplanetArchive.query_object(\"K2-18 b\") # doctest: +IGNORE_OUTPUT\n"
+     }
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 114,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 133,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/ipac/nexsci/nasa_exoplanet_archive.rst",
+     "line": 156,
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 41,
-     "outcome": "same text"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 68,
-     "outcome": "other shape",
-     "want": "JPLHorizons instance \"Ceres\"; location={'lon': -74.0466891, 'lat': 40.6892534, 'elevation': 0.093}, epochs=[2458133.33546], id_type=None",
-     "got": ""
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 120,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 150,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 222,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 266,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
     },
     {
      "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
      "line": 329,
-     "outcome": "not decidable here"
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 366,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 387,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 410,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 438,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 460,
+     "outcome": "skipped by the authors"
+    },
+    {
+     "file": "astroquery-0.4.6/docs/jplhorizons/jplhorizons.rst",
+     "line": 516,
+     "outcome": "skipped by the authors"
     }
    ]
   },
@@ -4987,6 +5886,331 @@
    "version": "1.1.2",
    "installed": false,
    "claims": []
+  },
+  {
+   "package": "sunpy",
+   "version": "5.0.2",
+   "installed": true,
+   "claims": [
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 36,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 38,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 65,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/coord_components.rst",
+     "line": 67,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 17,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 28,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 39,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_coords.rst",
+     "line": 42,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 31,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 72,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 114,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/create_custom_map.rst",
+     "line": 155,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 23,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 30,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 38,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 40,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 48,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 58,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 68,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 88,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 90,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 101,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 113,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/parse_time.rst",
+     "line": 123,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 19,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 42,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_multiple_wavelengths.rst",
+     "line": 77,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 17,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 43,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 62,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 91,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 111,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/search_vso.rst",
+     "line": 144,
+     "outcome": "not decidable here"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 19,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 22,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/how_to/transform_coords.rst",
+     "line": 38,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, ",
+     "got": "<SkyCoord (AltAz: obstime=2017-07-11 15:00:00.000, location=(1126916.53031967, -4833386.58391627, 3992696.62211575) m, pressure=0.0 hPa, temperature=0.0 deg_C, "
+    },
+    {
+     "file": "sunpy-5.0.2/docs/reference/io.rst",
+     "line": 50,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 30,
+     "outcome": "other numbers",
+     "want": "(<Longitude 0. deg>, <Longitude -1.01372559 deg>)",
+     "got": "(<Longitude 0. deg>, <Longitude -1.013726 deg>)"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 37,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+     "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 40,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.79107615, 26.05004621, 0.99601156)>",
+     "got": "<SkyCoord (ICRS): (ra, dec, distance) in (deg, deg, AU)\n    (101.791076, 26.050046, 0.996012)>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 79,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 88,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 96,
+     "outcome": "other numbers",
+     "want": "<Longitude 14.32632838 deg>",
+     "got": "<Longitude 14.326328 deg>"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 108,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 116,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 129,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 144,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 155,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 178,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2001-01-02T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 206,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 230,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 240,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 266,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 295,
+     "outcome": "other numbers",
+     "want": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad",
+     "got": "<HeliographicCarrington Coordinate (obstime=2020-03-04T00:00:00.000, rsun=695700.0 km, observer=<HeliographicStonyhurst Coordinate for 'earth'>): (lon, lat, rad"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 306,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 310,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/rotatedsunframe.rst",
+     "line": 321,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 26,
+     "outcome": "same text"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 44,
+     "outcome": "same numbers"
+    },
+    {
+     "file": "sunpy-5.0.2/docs/topic_guide/coordinates/velocities.rst",
+     "line": 67,
+     "outcome": "other numbers",
+     "want": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc",
+     "got": "<SkyCoord (HCRS: obstime=2021-01-01T00:00:00.000): (ra, dec, distance) in (deg, deg, AU)\n    (80.95428245, 44.31500877, 1.)\n (pm_ra_cosdec, pm_dec, radial_veloc"
+    }
+   ]
   }
  ]
 }

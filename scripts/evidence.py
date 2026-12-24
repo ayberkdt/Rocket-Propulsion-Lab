@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from research import tables as research
 from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core import model_registry
 from validation import tables as validation
@@ -37,7 +38,8 @@ from . import knowledge
 ROOT = Path(__file__).resolve().parents[1]
 SECTION = re.compile(r"<!-- evidence:([\w-]+) -->(.*?)<!-- /evidence -->", re.DOTALL)
 DOCUMENTS = ("README.md", *(path.relative_to(ROOT).as_posix()
-                            for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md", "verification/*/*.md")
+                            for pattern in ("docs/*.md", "validation/*.md", "validation/*/*.md", "benchmarks/*.md", "verification/*/*.md",
+                                            "research/*.md", "research/*/*.md")
                             for path in sorted(ROOT.glob(pattern))))
 
 
@@ -398,7 +400,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "bounded-states": bounded_states, "benchmark-times": benchmark_times,
     "forms": form_count, "browser-check": browser_check, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "traceability": traceability, "claim-count": claim_count,
-    **validation.SECTIONS, **euler_modes.SECTIONS,
+    **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
 }
 
 

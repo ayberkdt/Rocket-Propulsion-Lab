@@ -34,7 +34,9 @@ LIST = "https://raw.githubusercontent.com/hugovk/top-pypi-packages/main/top-pypi
 SEED, PACKAGES, LARGEST_BYTES, CLAIMS, BEFORE = 20261224, 10, 50_000_000, 60, "2023-12-24"
 FIELDS = ("Physics", "Chemistry", "Astronomy", "Atmospheric Science", "Hydrology")
 NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?(?![\w])")
-DECIMAL = re.compile(r"\d\.\d")
+#: A decimal number, but neither a version (1.2.3) nor an address.
+DECIMAL = re.compile(r"(?<![\w.])[-+]?\d*\.\d+(?![\w]*\.\d)")
+VERSION = re.compile(r"\b\d+(?:\.\d+){2,}\b")
 NETWORK = re.compile(r"URLError|HTTPError|ConnectionError|ProxyError|MaxRetryError|Temporary failure|getaddrinfo|Network is unreachable|"
                      r"urlopen|SSLError|ConnectTimeout|403 Forbidden|407 |RemoteDisconnected|socket.timeout", re.IGNORECASE)
 
@@ -43,7 +45,7 @@ NETWORK = re.compile(r"URLError|HTTPError|ConnectionError|ProxyError|MaxRetryErr
 def numbers(text: str) -> list[tuple[float, float]]:
     """Numbers of a printed text with one unit of their last digit."""
     found = []
-    for match in NUMBER.finditer(text.replace(",", " ")):
+    for match in NUMBER.finditer(VERSION.sub(" ", text.replace(",", " "))):
         written = match.group()
         digits, _, power = written.lower().partition("e")
         places = len(digits.partition(".")[2])

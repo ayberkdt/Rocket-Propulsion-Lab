@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import doctest
 import json
 import subprocess
 import sys
@@ -32,6 +33,39 @@ class Comparison(unittest.TestCase):
 
     def test_numbers_and_their_last_digit(self) -> None:
         self.assertEqual(pilot.numbers("x1 = -2.50 m, 3e-3"), [(-2.5, 0.01), (0.003, 0.001)])
+
+    def test_a_version_is_no_number(self) -> None:
+        self.assertIsNone(pilot.DECIMAL.search("'0.9.8'"))
+        self.assertEqual(pilot.numbers("0.9.8 and 6.5"), [(6.5, 0.1)])
+        for text in ("2.5", "[0.5, 1.5]", "x + 0.25", "1.5e-3", ".5", "3.0. 4.0", "np.float64(2.5)"):
+            with self.subTest(text=text):
+                self.assertIsNotNone(pilot.DECIMAL.search(text))
+
+
+class Marks(unittest.TestCase):
+    """What authors write for their own test tools."""
+
+    def test_unknown_options_are_read(self) -> None:
+        found = examples(">>> 1.0 / 3  # doctest: +FLOAT_CMP\n0.33333\n")
+        self.assertEqual([item.want for item in found], ["0.33333\n"])
+
+    def test_blocks_that_the_authors_do_not_test(self) -> None:
+        text = """
+.. doctest-skip::
+
+    >>> slow()
+    1.5
+
+>>> 1.0 + 1.5
+2.5
+
+.. doctest-remote-data::
+
+  >>> fetch()
+  3.5
+"""
+        self.assertEqual([item.options.get(doctest.SKIP, False) for item in examples(text)], [True, False, True])
+        self.assertTrue(all(item.options.get(doctest.SKIP) for item in examples(".. doctest-skip-all\n\n>>> 1.5\n1.5\n")))
 
 
 class Files(unittest.TestCase):
@@ -89,6 +123,40 @@ Later:
         self.assertEqual((found["packages"], found["claims"], found["held"]), (2, 4, 3))
         self.assertLessEqual(found["low"], found["share"])
         self.assertGreaterEqual(found["high"], found["share"])
+
+
+class Stored(unittest.TestCase):
+    """The result in the repository and what the report says about it."""
+
+    DATA = json.loads(pilot.RESULT.read_text("utf-8"))
+
+    def claims(self, *packages: str) -> list[dict]:
+        return [claim for item in self.DATA["packages"] if item["package"] in packages for claim in item["ages"]["today"]["claims"]]
+
+    def test_the_summary_adds_up_the_claims(self) -> None:
+        self.assertEqual(pilot.summary(self.DATA["packages"], self.DATA["then"]), self.DATA["summary"])
+        self.assertEqual(len(self.DATA["packages"]), pilot.PACKAGES)
+
+    def test_old_numbers_in_thermo(self) -> None:
+        rows = self.claims("thermo")
+        largest = [max(abs(got - want) / abs(want) for (want, _), (got, _) in zip(pilot.numbers(row["want"]), pilot.numbers(row["got"]), strict=True))
+                   for row in rows if row["outcome"] == "other numbers"]
+        self.assertEqual((len(largest), len(rows)), (15, 21))
+        self.assertLess(min(largest), 2e-4)
+        self.assertAlmostEqual(max(largest), 0.14, delta=0.005)
+
+    def test_seven_of_twelve_are_only_printed_with_fewer_digits(self) -> None:
+        """Texts of more than 160 characters are stored in part; for them nothing is said."""
+        rows = [row for row in self.claims("sunpy", "regions", "sympy") if row["outcome"] == "other numbers"]
+        same = 0
+        for row in rows:
+            pairs = list(zip(pilot.numbers(row["want"]), pilot.numbers(row["got"]), strict=False))
+            whole = max(len(row["want"]), len(row["got"])) < 160
+            same += whole and all(abs(a - b) <= 1.0001 * max(one, two) for (a, one), (b, two) in pairs)
+        self.assertEqual((same, len(rows)), (7, 12))
+
+    def test_five_packages_in_which_nothing_runs(self) -> None:
+        self.assertEqual(self.DATA["summary"]["today"]["by_package"].count(0.0), 5)
 
 
 if __name__ == "__main__":
