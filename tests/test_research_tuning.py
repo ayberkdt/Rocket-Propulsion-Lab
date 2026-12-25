@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import json
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from typing import ClassVar
 
+from research import repeated
 from research.r3_absorber_tuning import study
 from research.r3_absorber_tuning.engines import Engine, engines, first_tangential, needed_index
 
@@ -47,6 +51,27 @@ class Rule(unittest.TestCase):
         for locked, free, supported in ((95, 95, True), (100, 94, False), (94, 100, False)):
             rows = {name: [good] * count + [bad] * (100 - count) for name, count in (("locked", locked), ("free", free))}
             self.assertEqual(study.decide(rows)["supported"], supported)
+
+
+class RepeatedPart(unittest.TestCase):
+    """``research/repeated.py``: a result goes over to changed code only if a repeated part gives the same numbers."""
+
+    STORED: ClassVar = {"digests": {"src/a.py": "1", "research/study.py": "2"}, "decision": {"supported": True}}
+
+    def test_a_change_of_the_library_is_confirmed_by_the_same_numbers(self) -> None:
+        before, after = {"rows": [{"x": 1.0, "held": True}]}, {"rows": [{"x": 1.00005, "held": True}]}
+        with redirect_stdout(StringIO()):
+            found = repeated.confirmed(self.STORED, {"src/a.py": "9", "research/study.py": "2"}, "one row", before, after)
+        self.assertEqual(found["digests"]["src/a.py"], "9")
+        self.assertEqual((found["confirmed"]["part"], found["confirmed"]["changed"]), ("one row", ["src/a.py"]))
+        self.assertEqual(found["decision"], self.STORED["decision"])
+
+    def test_other_numbers_or_a_change_of_the_study_are_refused(self) -> None:
+        library, own = {"src/a.py": "9", "research/study.py": "2"}, {"src/a.py": "1", "research/study.py": "9"}
+        for digests, before, after in ((library, [1.0], [1.001]), (library, [True], [False]), (library, [1.0], [1.0, 2.0]),
+                                       (library, {"n": 3}, {"n": 4}), (own, [1.0], [1.0])):
+            with self.subTest(digests=digests, after=after), self.assertRaises(SystemExit):
+                repeated.confirmed(self.STORED, digests, "part", before, after)
 
 
 class Stored(unittest.TestCase):

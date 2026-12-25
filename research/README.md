@@ -4,6 +4,9 @@ Studies whose outcome was open when they were declared. Each folder holds a `dec
 hypothesis, the rule that decides and what was known before. It is committed before the calculation; the history of the
 folder shows the order. A refuted hypothesis is reported like a supported one.
 
+A stored result belongs to the files it was calculated with. `study check` fails when one of them has changed, and after a change of the
+library `study confirm` repeats a part ([`repeated.py`](repeated.py)). A change of a declaration or of the code of a study needs a new run.
+
 These are not validations of the library ([validation](../validation/README.md)) and no features of it. The code needs NumPy
 and SciPy, the proofs also python-flint (`pip install -e .[dev]`).
 

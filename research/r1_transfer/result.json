@@ -4,7 +4,7 @@
   "research/r1_transfer/inference.py": "cf7e4f52187405501d44f15ee749da9d2ff97e2c86fdefc4993b87c89dc979f6",
   "research/r1_transfer/model.py": "b4eb2130cc95256ce6f4f90cdcadac849cbc28a07ee59e2cc4a7c530abcd65fc",
   "tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e",
-  "src/rocket_propulsion/acoustics/chamber_modes.py": "6f7c2542a070c70a7fa96346227261ea97086be92e09942cd998cf9ca149a342",
+  "src/rocket_propulsion/acoustics/chamber_modes.py": "3e58b5caf785c993d5aaa293fba8624788774804655be4fb815b74f08b58b130",
   "validation/cvrc/comparison.py": "1d68fc0a44900e9bd565910a51ba95f80636deb24c3e3610267fdf2fe3dda118"
  },
  "against_the_library": {
@@ -832,6 +832,13 @@
     "score": 76.142,
     "probability_of_no_growth": 0.0237705
    }
+  ]
+ },
+ "confirmed": {
+  "part": "the modes of all parameter sets and the ten declared predictions",
+  "largest_change": 0.0,
+  "changed": [
+   "src/rocket_propulsion/acoustics/chamber_modes.py"
   ]
  }
 }

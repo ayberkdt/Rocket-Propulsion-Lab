@@ -2,9 +2,11 @@
 
     PYTHONPATH=src python -m research.r3_absorber_tuning.study run [--engines N]
     PYTHONPATH=src python -m research.r3_absorber_tuning.study check
+    PYTHONPATH=src python -m research.r3_absorber_tuning.study confirm
 
 ``run`` takes about an hour and a half on two cores. ``check`` calculates one engine again and repeats the decision from
-the stored numbers.
+the stored numbers. After a change of the library ``confirm`` calculates every tenth engine again, in about a quarter of an hour, and
+stores the new digests if the numbers are the same.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
+from ..repeated import confirmed
 from .engines import ASSUMPTIONS, Drawn, Engine, engines, first_tangential, needed_index
 
 HERE = Path(__file__).resolve().parent
@@ -125,6 +128,16 @@ def afterwards(engines_of_the_study: Sequence[dict[str, Any]]) -> dict[str, Any]
     return {"known_flame": found, "groups": groups}
 
 
+def confirm(stored: dict[str, Any]) -> dict[str, Any]:
+    """The stored result with the digests of the present code, if every tenth engine gives the same numbers."""
+    numbers = range(0, len(stored["engines"]), 10)
+    jobs = [(number, name) for number in numbers for name in ASSUMPTIONS]
+    with Pool() as pool:
+        again = pool.map(factors, [(Drawn(**stored["engines"][number]["drawn"]), name, (1.0, 1.14)) for number, name in jobs], chunksize=1)
+    return confirmed(stored, digests(), f"engines {', '.join(map(str, numbers))} under both assumptions",
+                     [stored["engines"][number][name] for number, name in jobs], again)
+
+
 def problems() -> list[str]:
     """What no longer agrees with the stored result."""
     if not RESULT.exists():
@@ -148,7 +161,11 @@ def main() -> None:
     order.add_argument("--engines", type=int, default=declaration()["engines"]["count"])
     order.add_argument("--many", type=int, default=20, help="engines with eight tunings")
     commands.add_parser("afterwards", help="add the calculations that the declaration does not hold")
+    commands.add_parser("confirm", help="repeat a part after a change of the library, and store the new digests")
     arguments = parser.parse_args()
+    if arguments.command == "confirm":
+        RESULT.write_text(json.dumps(confirm(json.loads(RESULT.read_text("utf-8"))), indent=1) + "\n", "utf-8")
+        return
     if arguments.command == "afterwards":
         result = json.loads(RESULT.read_text("utf-8"))
         result["afterwards"] = json.loads(json.dumps(afterwards(result["engines"])), parse_float=lambda x: float(f"{float(x):.10g}"))

@@ -2,10 +2,12 @@
 
     PYTHONPATH=src python -m research.r1_transfer.study run [--cache FILE]
     PYTHONPATH=src python -m research.r1_transfer.study check
+    PYTHONPATH=src python -m research.r1_transfer.study confirm
 
 ``run`` takes about 40 minutes on two cores: four for the modes of 535 080 parameter sets at five lengths, ten for the
 calibrations, the rest for the synthetic combustors. ``check`` compares the declaration, the data and the code with what
-the stored result names and repeats the decision from its numbers.
+the stored result names and repeats the decision from its numbers. After a change of the library ``confirm`` calculates the modes of all
+parameter sets and the declared predictions again, in about ten minutes, and stores the new digests if the numbers are the same.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from scipy.ndimage import map_coordinates, spline_filter
 from rocket_propulsion.api.routes import dispatch_calculation
 from validation.cvrc import comparison as cvrc
 
+from ..repeated import confirmed
 from . import inference as inf
 from . import model
 
@@ -416,6 +419,17 @@ def afterwards(grid: Grid) -> dict[str, Any]:
     return {"ranges_of_the_lag": ranges, "finer_grids_at_101_6_mm": finer}
 
 
+def confirm(stored: dict[str, Any], cache: Path) -> dict[str, Any]:
+    """The stored result with the digests of the present code, if modes and declared predictions are the same."""
+    cache.unlink(missing_ok=True)
+    grid = Grid(cache)
+    with Pool(initializer=_start, initargs=(cache,)) as pool:
+        again = leave_one_out(grid, experiment(), laws(), pool=pool)
+    before = {"left_out": {name: stored["left_out"][name] for name in again}, "decision": stored["decision"]}
+    return confirmed(stored, digests(), "the modes of all parameter sets and the ten declared predictions", before,
+                     _rounded({"left_out": again, "decision": decide(again)}))
+
+
 def problems() -> list[str]:
     """What no longer agrees with the stored result."""
     if not RESULT.exists():
@@ -444,7 +458,12 @@ def main() -> None:
     order.add_argument("--combustors", type=int, default=100)
     more = commands.add_parser("afterwards", help="add the calculations that the declaration does not hold")
     more.add_argument("--cache", type=Path, default=Path("/tmp/r1_transfer_modes.npz"))
+    again = commands.add_parser("confirm", help="repeat a part after a change of the library, and store the new digests")
+    again.add_argument("--cache", type=Path, default=Path("/tmp/r1_transfer_confirm.npz"), help="file for the modes, which is written anew")
     arguments = parser.parse_args()
+    if arguments.command == "confirm":
+        RESULT.write_text(json.dumps(confirm(json.loads(RESULT.read_text("utf-8")), arguments.cache), indent=1) + "\n", "utf-8")
+        return
     if arguments.command == "check":
         found = problems()
         print("\n".join(found) if found else "Declaration, data, code and result agree.")

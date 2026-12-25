@@ -158,5 +158,6 @@ The measured frequency lies above all three and below uniform gas. This flame is
 - Five lengths allow no test of significance between the scores.
 - The third combustor was added after the first version of the declaration and before any calculation. Its chamber pressure, mixture ratio and contraction ratio are not stated in the source.
 
-Repeat with `PYTHONPATH=src python -m research.r1_transfer.study run` (about an hour on two cores), then `… study afterwards`. `… study check` compares the stored result with declaration, data and code.
+Repeat with `PYTHONPATH=src python -m research.r1_transfer.study run` (about an hour on two cores), then `… study afterwards`. `… study check` compares the stored result with declaration, data and code. After a change of the library `… study confirm` calculates
+the modes of all parameter sets and the ten declared predictions again (ten minutes); if the numbers are the same, `result.json` belongs to the new code and names the part that was repeated (`confirmed`).
 `tests/test_research_transfer.py` checks the closed forms of the calibration against sums.

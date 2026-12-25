@@ -90,4 +90,4 @@ It is not shown for other propellants, for tubes away from the injector or for r
 - Only first tangential modes are looked at. What the tubes do to other modes was not calculated.
 
 Repeat with `PYTHONPATH=src python -m research.r3_absorber_tuning.study run` (about two hours on two cores), `… study afterwards` (ten minutes) and `python -m research.r3_absorber_tuning.second_solver`. `… study check` compares the stored
-result with declaration and code.
+result with declaration and code. After a change of the library `… study confirm` calculates every tenth engine again; if the numbers are the same, `result.json` belongs to the new code and names the part that was repeated (`confirmed`).
