@@ -67,7 +67,7 @@ nozzle answers the irrotational and isentropic part of the oscillation. A switch
 - Axial direction: Gauss collocation with three stages, of sixth order. The drifting waves have at least five elements in a wave length, which can be a thousand times shorter than the chamber
   where the gas is dense. The elements are fine next to the edges of a slot.
 - A mode is a value of `s` at which the matrix `T(s)` of all stations is singular. Newton's method for `T(s) v = 0` finds it from the value of the library. The turns of the determinant around
-  a window count all modes in it, after the poles of the absorbers have been removed.
+  a window count all modes in it, after the poles of the absorbers and those of single elements next to the throat have been removed.
 
 The program checks itself (`tests/test_euler_modes.py`): closed cylinders against zeros of Bessel functions, a chamber with a known admittance against its closed form, and the order of the
 error. Stored with each mode is the change from a coarser solution, at most <!-- evidence:euler-own-error -->4e-5<!-- /evidence --> of `abs(s)`.
@@ -103,7 +103,8 @@ With the correction the energy budget of a chamber with absorbers closes to roun
 
 - **Dense unburned gas.** In chamber 15 the unburned gas is 7.6 times as dense as the burned gas. Its growth rates differ by up to 14 % at a Mach number of 0.16, 4 % at half and 3 % at a quarter of it. The difference
   changes its sign with the Mach number and falls roughly in proportion to it. The density there falls to one half within 0.05 chamber radii. The library assumes that this distance is long against the way
-  `U/omega` that the gas drifts during an oscillation, and the ratio is only about ten. The frequency of 3L in chamber 1 swings in the same way, by 0.2 % and less.
+  `U/omega` that the gas drifts during an oscillation, and the ratio is only about ten. The frequency of 3L in chamber 1 swings in the same way, by 0.2 % and less. The weekly comparison with new chambers
+  (`scripts/new_cases.py`) prints such differences where the unburned gas is more than 6.5 times as dense, and does not fail.
 - **Flames next to a slot.** The near field is that of a uniform flow. Combustion planes close to the edge of a slot change it, which leaves up to 2 % of the growth rate.
 - **Terms with the squared Mach number**, which the library does not have completely.
 

@@ -464,17 +464,22 @@ class EulerModes:
 
     # The matrix.
 
+    def _elements(self, s: complex, local: complex) -> tuple[np.ndarray, np.ndarray]:
+        """Collocation ``E_i k_i - h sum_j A_ij B_i k_j = B_i q + loads`` for every element and radial function: the left side, and ``B_i``."""
+        c = self.coefficients
+        right = (c.b0 + s * c.b1 + local * c.b3)[:, None] + self.squares[None, :, None, None, None] * c.b2[:, None]
+        system = -self.step[:, None, None, None, None, None] * _A[None, None, :, None, :, None] * right[:, :, :, :, None, :]
+        for i in range(3):
+            system[:, :, i, :, i, :] += c.e[:, None, i]
+        return system.reshape(len(self.step), self.modes, 12, 12), right
+
     def matrix(self, s: complex) -> csc_matrix:
         """``T(s)``."""
         c, n, k = self.coefficients, len(self.step), self.modes
         step = self.step[:, None, None, None]
         local = self.chamber.response(s) if self.chamber.response else 0.0
         face = self.chamber.face_response(s) if self.chamber.face_response else 0.0
-        right = (c.b0 + s * c.b1 + local * c.b3)[:, None] + self.squares[None, :, None, None, None] * c.b2[:, None]
-        # Collocation: E_i k_i - h sum_j A_ij B_i k_j = B_i q + loads, for every element and radial function.
-        system = -step[..., None, None] * _A[None, None, :, None, :, None] * right[:, :, :, :, None, :]
-        for i in range(3):
-            system[:, :, i, :, i, :] += c.e[:, None, i]
+        system, right = self._elements(s, local)
         width = 4 + 1 + (3 if len(self.open) else 0)
         load = np.zeros((n, k, 3, 4, width), complex)
         load[..., :4] = right
@@ -484,7 +489,7 @@ class EulerModes:
                 pull = 2.0 * complex(slot.admittance(s))
                 for i in range(3):
                     load[elements, :, i, :, 5 + i] = pull * c.b4[elements][:, None, i, :, P]
-        solved = np.linalg.solve(system.reshape(n, k, 12, 12), load.reshape(n, k, 12, width)).reshape(n, k, 3, 4, width)
+        solved = np.linalg.solve(system, load.reshape(n, k, 12, width)).reshape(n, k, 3, 4, width)
         moved = step * np.einsum("i,ekijl->ekjl", _B, solved)
         transfer = np.eye(4) + moved[..., :4]
         if self.ends and not self.chamber.echo:
@@ -594,31 +599,35 @@ class EulerModes:
             last = abs(step)
         raise ArithmeticError("Newton's method did not settle")
 
-    def phase(self, s: complex) -> float:
-        """Argument of the determinant of ``T(s)``, cleared of the poles of the slots.
+    def phases(self, s: complex) -> np.ndarray:
+        """Arguments of the factors whose product has a zero at every mode and no pole.
 
-        The admittance of an absorber has a pole at each of its resonances, which would hide a mode from a count. It stands in
-        one column of the matrix, so one factor removes it.
+        The first is that of the determinant of ``T(s)``. The admittance of an absorber has a pole at each of its resonances; it stands in one
+        column of the matrix, so that one factor removes the pole. And ``T`` has a pole wherever the values inside an element do not follow
+        from those at its ends, which happens next to the throat. The determinants of the elements remove these: with them the product is the
+        determinant of the equations before the values inside were eliminated. A pole that is left would hide a mode from a count.
         """
         factors = splu(self.matrix(s), permc_spec="COLAMD")
         total = float(np.sum(np.angle(factors.U.diagonal()))) + pi * (_odd(factors.perm_r) + _odd(factors.perm_c))
-        return total + sum(float(np.angle(slot.clearing(s))) for slot in self.chamber.slots if slot.clearing)
+        total += sum(float(np.angle(slot.clearing(s))) for slot in self.chamber.slots if slot.clearing)
+        signs, _ = np.linalg.slogdet(self._elements(s, self.chamber.response(s) if self.chamber.response else 0.0)[0])
+        return np.append(total, np.angle(signs))
 
     def count(self, corner: complex, opposite: complex, samples: int = 40) -> int:
-        """Number of modes in a rectangle, from the turns of the determinant around its edge. Not for slots that answer locally."""
+        """Number of modes in a rectangle, from the turns of :meth:`phases` around its edge. Not for slots that answer locally."""
         corners = [corner, complex(opposite.real, corner.imag), opposite, complex(corner.real, opposite.imag), corner]
         total = 0.0
         for one, two in itertools.pairwise(corners):
-            points = [(t, self.phase(one + t * (two - one))) for t in np.linspace(0.0, 1.0, samples + 1)]
+            points = [(t, self.phases(one + t * (two - one))) for t in np.linspace(0.0, 1.0, samples + 1)]
             stack = list(itertools.pairwise(points))
             while stack:
                 (t1, a1), (t2, a2) = stack.pop()
-                turn = (a2 - a1 + pi) % (2.0 * pi) - pi
-                if abs(turn) > 0.6 and t2 - t1 > 1e-7:
-                    middle = (0.5 * (t1 + t2), self.phase(one + 0.5 * (t1 + t2) * (two - one)))
+                turns = (a2 - a1 + pi) % (2.0 * pi) - pi
+                if np.max(np.abs(turns)) > 0.6 and t2 - t1 > 1e-7:
+                    middle = (0.5 * (t1 + t2), self.phases(one + 0.5 * (t1 + t2) * (two - one)))
                     stack += [((t1, a1), middle), (middle, (t2, a2))]
                 else:
-                    total += turn
+                    total += float(np.sum(turns))
         return round(total / (2.0 * pi))
 
 

@@ -9,6 +9,7 @@ import unittest
 from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pytest
@@ -108,6 +109,17 @@ class TheProgramItself(unittest.TestCase):
         quarter = half_wave / 2.0
         self.assertEqual(turns(lambda s: tube_impedance(s, **tube), quarter, 4000.0), 1)
         self.assertEqual(turns(lambda s: tube_clearing(s, **tube), quarter, 4000.0), 1)
+
+
+    def test_an_element_next_to_the_throat_has_no_pole_in_the_count(self) -> None:
+        """Chamber 7 of a weekly run: at ``0.468 + 4.426i`` the values inside the last element do not follow from those at its ends."""
+        case = compare.cases(202652)[7]
+        refinement, functions = compare.grids(case)[1]
+        problem = EulerModes(compare.by_euler(case, 2.0), case.order, 2.7j, refinement=refinement, functions=functions)
+        ends = 0.4628 + 4.4210j, 0.4730 + 4.4315j
+        self.assertEqual(problem.count(*ends, samples=6), 0)
+        with mock.patch.object(problem, "phases", lambda s, phases=problem.phases: phases(s)[:1]):
+            self.assertEqual(problem.count(*ends, samples=6), -1)
 
 
 def turns(function: Callable[[complex], complex], centre: complex, radius: float) -> int:

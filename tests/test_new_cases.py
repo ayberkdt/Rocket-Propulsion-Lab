@@ -38,10 +38,12 @@ class Limits(unittest.TestCase):
             self.assertEqual([line.split(":")[0] for line in found], ["chamber 1", "chamber 1, 2T"])
 
             solved = [{"number": 3, "count": {"library": 5, "euler": 6}}]
-            pool.return_value.__enter__.return_value.map.side_effect = [solved]
             modes = [{"chamber": 3, "mode": "1T", "limit": (0.5 * tables.FREQUENCY_LIMIT, 4.0 * tables.GROWTH_LIMIT)}]
-            with mock.patch.object(new_cases.tables, "limits", return_value=modes):
-                self.assertEqual(len(new_cases.chambers(1, 1, 1)), 2)
+            for density, reported in ((3.0, 2), (7.0, 0)):  # the programs are known to differ in very dense gas
+                pool.return_value.__enter__.return_value.map.side_effect = [solved]
+                cases = [mock.Mock(unburned=((0.1, density, 0.4),))] * 4
+                with mock.patch.object(new_cases.tables, "limits", return_value=modes), mock.patch.object(new_cases.compare, "cases", return_value=cases):
+                    self.assertEqual(len(new_cases.chambers(4, 1, 1)), reported)
 
     def test_a_chamber_of_another_seed(self) -> None:
         pytest.importorskip("flint", reason="python-flint is not installed")
