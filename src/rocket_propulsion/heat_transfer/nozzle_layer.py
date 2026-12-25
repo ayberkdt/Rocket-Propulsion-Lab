@@ -560,7 +560,8 @@ class _March:
         for k in range(1, last + 1):
             y, rho, mu = 0.5 * (distance[k] + distance[k - 1]), 0.5 * (density[k] + density[k - 1]), 0.5 * (viscosity[k] + viscosity[k - 1])
             steep = abs(velocity[k] - velocity[k - 1]) / (nodes[k] - nodes[k - 1])
-            length = k1 * y * (1.0 - exp(-y * friction * rho / mu / TWO_LAYER_SUBLAYER))
+            # Here the friction velocity has the local density, in the first closure that at the wall.
+            length = k1 * y * (1.0 - exp(-y * sqrt(max(shear, 0.0) * rho) / mu / TWO_LAYER_SUBLAYER))
             inner = rho * rho * length * length * factor
             wake = rho * k2 * place.velocity * displacement * 0.5 * (1.0 - erf(k3 * (y / thickness - k4)))
             # The inner law holds up to the first cell where it exceeds the outer one.

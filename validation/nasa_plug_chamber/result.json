@@ -1,0 +1,462 @@
+{
+ "case": "nasa_plug_chamber",
+ "declaration": {
+  "revision": 1,
+  "sha256": "866d50e47ac4aaca227d416adf30b097a3db9714c7185cad1ff3953a1b08ce89",
+  "commit": "bb1266e33086a3503d2b4bb3ee35eea77351a4ce"
+ },
+ "data": {
+  "data/measured.json": "ad1c6711f5c16185c1d828746ad8468b236518c96d7329c8db2874776bd51b0d"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.11.0",
+  "models": {
+   "nozzle-layer": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [
+  {
+   "name": "contraction ratio of the drawing against the printed one",
+   "passed": true,
+   "found": "1.7871"
+  },
+  {
+   "name": "the centre body meets itself",
+   "passed": true,
+   "found": "2.6650 cm at the throat"
+  },
+  {
+   "name": "printed heat fluxes at the throat against the reading",
+   "passed": true,
+   "found": "53.6 and 52.5 MW/m^2"
+  }
+ ],
+ "summary": [
+  {
+   "quantity": "heat flux",
+   "model": "two_layer",
+   "group": "burning",
+   "split": "all",
+   "points": 16,
+   "not_decidable": 16,
+   "relative_difference": {
+    "smallest": -0.1633746604,
+    "median": 1.019918542,
+    "largest": 11.6516146
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "mixing_length",
+   "group": "burning",
+   "split": "all",
+   "points": 16,
+   "not_decidable": 16,
+   "relative_difference": {
+    "smallest": -0.3653099565,
+    "median": 0.5341769812,
+    "largest": 9.262131563
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "pipe flow",
+   "group": "burning",
+   "split": "all",
+   "points": 12,
+   "not_decidable": 12,
+   "relative_difference": {
+    "smallest": 0.2742817226,
+    "median": 3.06475666,
+    "largest": 9.707638064
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "two_layer",
+   "group": "chamber",
+   "split": "all",
+   "points": 16,
+   "not_decidable": 16,
+   "relative_difference": {
+    "smallest": -0.3471724362,
+    "median": -0.2577131092,
+    "largest": -0.08338907634
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "mixing_length",
+   "group": "chamber",
+   "split": "all",
+   "points": 16,
+   "not_decidable": 16,
+   "relative_difference": {
+    "smallest": -0.4922476245,
+    "median": -0.4227908571,
+    "largest": -0.308519642
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "pipe flow",
+   "group": "chamber",
+   "split": "all",
+   "points": 8,
+   "not_decidable": 8,
+   "relative_difference": {
+    "smallest": 0.03966925015,
+    "median": 0.1306426222,
+    "largest": 0.1934465856
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "two_layer",
+   "group": "convergent",
+   "split": "all",
+   "points": 20,
+   "not_decidable": 20,
+   "relative_difference": {
+    "smallest": -0.4060986126,
+    "median": -0.3044574912,
+    "largest": -0.2344615749
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "mixing_length",
+   "group": "convergent",
+   "split": "all",
+   "points": 20,
+   "not_decidable": 20,
+   "relative_difference": {
+    "smallest": -0.5266758471,
+    "median": -0.4523381769,
+    "largest": -0.3837709649
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "pipe flow",
+   "group": "convergent",
+   "split": "all",
+   "points": 10,
+   "not_decidable": 10,
+   "relative_difference": {
+    "smallest": -0.04155432859,
+    "median": 0.05751582972,
+    "largest": 0.1634169362
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "two_layer",
+   "group": "throat",
+   "split": "all",
+   "points": 4,
+   "not_decidable": 4,
+   "relative_difference": {
+    "smallest": -0.3843400434,
+    "median": -0.3493283613,
+    "largest": -0.3133973243
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "mixing_length",
+   "group": "throat",
+   "split": "all",
+   "points": 4,
+   "not_decidable": 4,
+   "relative_difference": {
+    "smallest": -0.472817633,
+    "median": -0.4497000862,
+    "largest": -0.4260516647
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "pipe flow",
+   "group": "throat",
+   "split": "all",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.02802693841,
+    "median": 0.02040655056,
+    "largest": 0.06884003954
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "two_layer",
+   "group": "divergent",
+   "split": "all",
+   "points": 24,
+   "not_decidable": 24,
+   "relative_difference": {
+    "smallest": -0.4027939982,
+    "median": -0.2906758262,
+    "largest": -0.1817178857
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "mixing_length",
+   "group": "divergent",
+   "split": "all",
+   "points": 24,
+   "not_decidable": 24,
+   "relative_difference": {
+    "smallest": -0.4780258553,
+    "median": -0.3995924794,
+    "largest": -0.3222532514
+   }
+  },
+  {
+   "quantity": "heat flux",
+   "model": "pipe flow",
+   "group": "divergent",
+   "split": "all",
+   "points": 12,
+   "not_decidable": 12,
+   "relative_difference": {
+    "smallest": -0.04482244665,
+    "median": 0.1744968976,
+    "largest": 0.3881211141
+   }
+  }
+ ],
+ "extra": {
+  "rigimesh": {
+   "gas_temperature_k": 3216.4,
+   "total_pressure_mpa": 3.8849
+  },
+  "platelet": {
+   "gas_temperature_k": 3110.1,
+   "total_pressure_mpa": 3.8838
+  },
+  "median_distance": {
+   "two_layer, injector face": 0.3134,
+   "two_layer, jump of the heat flux": 0.2755,
+   "mixing_length, injector face": 0.4347,
+   "mixing_length, jump of the heat flux": 0.4135
+  },
+  "contour_cm": {
+   "arcs_of_the_convergence": 9.375,
+   "cone": 0.942,
+   "arc_behind_the_throat": 3.602
+  }
+ },
+ "rows": [
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 5.2, "computed": 43.16668478, "numerical_error": 0.4316668478, "relative_difference": 7.301285534, "beyond_band": 7.218272679, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 5.2, "computed": 35.28150373, "numerical_error": 0.3528150373, "relative_difference": 5.784904563, "beyond_band": 5.717055518, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 5.2, "computed": 36.41263101, "band": [32.21117359, 36.41263101], "relative_difference": 6.00242904, "beyond_band": 5.194456459, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 7.9, "computed": 28.49787267, "numerical_error": 0.2849787267, "relative_difference": 2.607325654, "beyond_band": 2.571252397, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 7.9, "computed": 19.77604929, "numerical_error": 0.1977604929, "relative_difference": 1.503297379, "beyond_band": 1.478264405, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 7.9, "computed": 36.38619266, "band": [32.18778582, 36.38619266], "relative_difference": 3.605847173, "beyond_band": 3.074403268, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 12.1, "computed": 26.11027087, "numerical_error": 0.2611027087, "relative_difference": 1.157873626, "beyond_band": 1.136294889, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 12.1, "computed": 18.13538247, "numerical_error": 0.1813538247, "relative_difference": 0.49879194, "beyond_band": 0.4838040206, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 12.1, "computed": 35.89822051, "band": [31.75611814, 35.89822051], "relative_difference": 1.966795084, "beyond_band": 1.624472574, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 10.0, "computed": 24.53507736, "numerical_error": 0.2453507736, "relative_difference": 1.453507736, "beyond_band": 1.428972658, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 10.0, "computed": 17.62889563, "numerical_error": 0.1762889563, "relative_difference": 0.7628895628, "beyond_band": 0.7452606671, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 10.0, "computed": 35.23666147, "band": [31.17089284, 35.23666147], "relative_difference": 2.523666147, "beyond_band": 2.117089284, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 25.3, "computed": 23.35562955, "numerical_error": 0.2335562955, "relative_difference": -0.07685258689, "beyond_band": 0.06762111276, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 25.3, "computed": 43.38557152, "numerical_error": 0.4338557152, "relative_difference": 0.7148447243, "beyond_band": 0.697696277, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 25.3, "computed": 17.41055694, "numerical_error": 0.1741055694, "relative_difference": -0.3118356942, "beyond_band": 0.3049540511, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 25.3, "computed": 36.5499907, "numerical_error": 0.365499907, "relative_difference": 0.4446636639, "beyond_band": 0.4302170273, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 25.3, "computed": 34.63248207, "band": [30.63642645, 34.63248207], "relative_difference": 0.368872809, "beyond_band": 0.2109259464, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 27.0, "computed": 22.58888417, "numerical_error": 0.2258888417, "relative_difference": -0.1633746604, "beyond_band": 0.155008407, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 27.0, "computed": 29.52817648, "numerical_error": 0.2952817648, "relative_difference": 0.09363616593, "beyond_band": 0.08269980427, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 27.0, "computed": 17.13663117, "numerical_error": 0.1713663117, "relative_difference": -0.3653099565, "beyond_band": 0.3589630561, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 27.0, "computed": 22.38981872, "numerical_error": 0.2238981872, "relative_difference": -0.1707474547, "beyond_band": 0.1624549293, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 27.0, "computed": 34.40560651, "band": [30.43572884, 34.40560651], "relative_difference": 0.2742817226, "beyond_band": 0.1272492161, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 28.9, "computed": 21.96969746, "numerical_error": 0.2196969746, "relative_difference": -0.239802856, "beyond_band": 0.2322008845, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 28.9, "computed": 26.49005569, "numerical_error": 0.2649005569, "relative_difference": -0.08338907634, "beyond_band": 0.0742229671, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 28.9, "computed": 16.84467509, "numerical_error": 0.1684467509, "relative_difference": -0.4171392703, "beyond_band": 0.411310663, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 28.9, "computed": 19.98378235, "numerical_error": 0.1998378235, "relative_difference": -0.308519642, "beyond_band": 0.3016048384, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 28.9, "computed": 34.22783766, "band": [30.27847178, 34.22783766], "relative_difference": 0.1843542443, "beyond_band": 0.04769798536, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 29.8, "computed": 21.45428692, "numerical_error": 0.2145428692, "relative_difference": -0.2800574858, "beyond_band": 0.2728580606, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 29.8, "computed": 24.750417, "numerical_error": 0.24750417, "relative_difference": -0.169449094, "beyond_band": 0.161143585, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 29.8, "computed": 16.60983772, "numerical_error": 0.1660983772, "relative_difference": -0.4426228953, "beyond_band": 0.4370491243, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 29.8, "computed": 18.77047466, "numerical_error": 0.1877047466, "relative_difference": -0.3701182999, "beyond_band": 0.3638194829, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 29.8, "computed": 34.08810176, "band": [30.15485925, 34.08810176], "relative_difference": 0.1438960322, "beyond_band": 0.01190802847, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 28.6, "computed": 21.14871142, "numerical_error": 0.2114871142, "relative_difference": -0.2605345658, "beyond_band": 0.2531399115, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 28.6, "computed": 23.80015618, "numerical_error": 0.2380015618, "relative_difference": -0.1678267071, "beyond_band": 0.1595049742, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 28.6, "computed": 16.38083776, "numerical_error": 0.1638083776, "relative_difference": -0.4272434351, "beyond_band": 0.4215158695, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 28.6, "computed": 18.0713723, "numerical_error": 0.180713723, "relative_difference": -0.3681338357, "beyond_band": 0.3618151741, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 28.6, "computed": 34.13257235, "band": [30.19419861, 34.13257235], "relative_difference": 0.1934465856, "beyond_band": 0.0557412103, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 31.7, "computed": 20.80775093, "numerical_error": 0.2080775093, "relative_difference": -0.3436040717, "beyond_band": 0.3370401124, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 31.7, "computed": 22.97132058, "numerical_error": 0.2297132058, "relative_difference": -0.275352663, "beyond_band": 0.2681061896, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 31.7, "computed": 16.0957503, "numerical_error": 0.160957503, "relative_difference": -0.4922476245, "beyond_band": 0.4871701007, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 31.7, "computed": 17.44231526, "numerical_error": 0.1744231526, "relative_difference": -0.4497692347, "beyond_band": 0.4442669271, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 31.7, "computed": 34.15598134, "band": [30.21490657, 34.15598134], "relative_difference": 0.0774757521, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 31.9, "computed": 21.06822004, "numerical_error": 0.2106822004, "relative_difference": -0.3395542306, "beyond_band": 0.3329497729, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 31.9, "computed": 22.91164721, "numerical_error": 0.2291164721, "relative_difference": -0.2817665451, "beyond_band": 0.2745842106, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 31.9, "computed": 16.2778608, "numerical_error": 0.162778608, "relative_difference": -0.4897222321, "beyond_band": 0.4846194544, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 31.9, "computed": 17.4138669, "numerical_error": 0.174138669, "relative_difference": -0.4541107553, "beyond_band": 0.4486518629, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 31.9, "computed": 34.48671157, "band": [30.50747562, 34.48671157], "relative_difference": 0.08108813705, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.9, "computed": 23.44358537, "numerical_error": 0.2344358537, "relative_difference": -0.3282640296, "beyond_band": 0.3215466699, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.9, "computed": 25.05217988, "numerical_error": 0.2505217988, "relative_difference": -0.2821724964, "beyond_band": 0.2749942213, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.9, "computed": 17.9214773, "numerical_error": 0.179214773, "relative_difference": -0.4864906217, "beyond_band": 0.4813555279, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.9, "computed": 18.9032668, "numerical_error": 0.189032668, "relative_difference": -0.4583591175, "beyond_band": 0.4529427086, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.9, "computed": 37.13323989, "band": [32.84863529, 37.13323989], "relative_difference": 0.06398968177, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 38.2, "computed": 27.39823358, "numerical_error": 0.2739823358, "relative_difference": -0.2827687544, "beyond_band": 0.275596442, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 38.2, "computed": 28.84369148, "numerical_error": 0.2884369148, "relative_difference": -0.2449295424, "beyond_band": 0.2373788378, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 38.2, "computed": 20.98839414, "numerical_error": 0.2098839414, "relative_difference": -0.4505655984, "beyond_band": 0.4450712544, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 38.2, "computed": 21.86715665, "numerical_error": 0.2186715665, "relative_difference": -0.4275613443, "beyond_band": 0.4218369577, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 38.2, "computed": 42.32462445, "band": [37.44101393, 42.32462445], "relative_difference": 0.1079744619, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.9, "computed": 32.78484661, "numerical_error": 0.3278484661, "relative_difference": -0.2698252426, "beyond_band": 0.262523495, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.9, "computed": 34.06269838, "numerical_error": 0.3406269838, "relative_difference": -0.2413652922, "beyond_band": 0.2337789451, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.9, "computed": 25.66398489, "numerical_error": 0.2566398489, "relative_difference": -0.4284190447, "beyond_band": 0.4227032352, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.9, "computed": 26.44848254, "numerical_error": 0.2644848254, "relative_difference": -0.4109469367, "beyond_band": 0.4050564061, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.9, "computed": 50.45754703, "band": [44.63552237, 50.45754703], "relative_difference": 0.1237761031, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 48.1, "computed": 35.69985868, "numerical_error": 0.3569985868, "relative_difference": -0.2577991958, "beyond_band": 0.2503771878, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 48.1, "computed": 36.82239825, "numerical_error": 0.3682239825, "relative_difference": -0.2344615749, "beyond_band": 0.2268061906, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 48.1, "computed": 28.95679654, "numerical_error": 0.2895679654, "relative_difference": -0.397987598, "beyond_band": 0.391967474, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 48.1, "computed": 29.64061659, "numerical_error": 0.2964061659, "relative_difference": -0.3837709649, "beyond_band": 0.3776086746, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 48.1, "computed": 55.96035463, "band": [49.50339063, 55.96035463], "relative_difference": 0.1634169362, "beyond_band": 0.02917652047, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 52.5, "computed": 35.09842658, "numerical_error": 0.3509842658, "relative_difference": -0.3314585412, "beyond_band": 0.3247731267, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 52.5, "computed": 36.04664047, "numerical_error": 0.3604664047, "relative_difference": -0.3133973243, "beyond_band": 0.3065312975, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 52.5, "computed": 29.59986231, "numerical_error": 0.2959986231, "relative_difference": -0.4361930988, "beyond_band": 0.4305550298, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 52.5, "computed": 30.13228761, "numerical_error": 0.3013228761, "relative_difference": -0.4260516647, "beyond_band": 0.4203121813, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 52.5, "computed": 56.11410208, "band": [49.63939799, 56.11410208], "relative_difference": 0.06884003954, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 48.0, "computed": 31.11231035, "numerical_error": 0.3111231035, "relative_difference": -0.3518268678, "beyond_band": 0.3453451365, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 48.0, "computed": 31.85471318, "numerical_error": 0.3185471318, "relative_difference": -0.336360142, "beyond_band": 0.3297237434, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 48.0, "computed": 26.88131245, "numerical_error": 0.2688131245, "relative_difference": -0.4399726572, "beyond_band": 0.4343723838, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 48.0, "computed": 27.26398289, "numerical_error": 0.2726398289, "relative_difference": -0.4320003565, "beyond_band": 0.4263203601, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 48.0, "computed": 50.39098415, "band": [44.57663983, 50.39098415], "relative_difference": 0.04981216983, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 39.3, "computed": 27.89226417, "numerical_error": 0.2789226417, "relative_difference": -0.2902731762, "beyond_band": 0.283175908, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 39.3, "computed": 28.46991178, "numerical_error": 0.2846991178, "relative_difference": -0.2755747638, "beyond_band": 0.2683305115, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 39.3, "computed": 23.80365755, "numerical_error": 0.2380365755, "relative_difference": -0.3943089682, "beyond_band": 0.3882520578, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 39.3, "computed": 24.07400101, "numerical_error": 0.2407400101, "relative_difference": -0.3874299996, "beyond_band": 0.3813042996, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 39.3, "computed": 45.93875389, "band": [40.63812844, 45.93875389], "relative_difference": 0.1689250354, "beyond_band": 0.03404906974, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 34.2, "computed": 24.99820596, "numerical_error": 0.2499820596, "relative_difference": -0.2690583052, "beyond_band": 0.2617488882, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 34.2, "computed": 25.47364474, "numerical_error": 0.2547364474, "relative_difference": -0.2551565867, "beyond_band": 0.2477081525, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 34.2, "computed": 21.15418105, "numerical_error": 0.2115418105, "relative_difference": -0.3814566943, "beyond_band": 0.3752712613, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 34.2, "computed": 21.35967438, "numerical_error": 0.2135967438, "relative_difference": -0.3754481176, "beyond_band": 0.3692025988, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 34.2, "computed": 41.91287321, "band": [37.07677246, 41.91287321], "relative_difference": 0.2255226085, "beyond_band": 0.08411615368, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 32.9, "computed": 22.91023678, "numerical_error": 0.2291023678, "relative_difference": -0.3036402194, "beyond_band": 0.2966766216, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 32.9, "computed": 23.32351814, "numerical_error": 0.2332351814, "relative_difference": -0.2910784761, "beyond_band": 0.2839892609, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 32.9, "computed": 19.26955103, "numerical_error": 0.1926955103, "relative_difference": -0.4142993609, "beyond_band": 0.4084423545, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 32.9, "computed": 19.44026296, "numerical_error": 0.1944026296, "relative_difference": -0.4091105485, "beyond_band": 0.4032016539, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 32.9, "computed": 38.8242622, "band": [34.34453964, 38.8242622], "relative_difference": 0.1800687598, "beyond_band": 0.04390697982, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 27.8, "computed": 21.00467745, "numerical_error": 0.2100467745, "relative_difference": -0.244436063, "beyond_band": 0.2368804236, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 27.8, "computed": 21.36516867, "numerical_error": 0.2136516867, "relative_difference": -0.2314687529, "beyond_band": 0.2237834405, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 27.8, "computed": 17.52359875, "numerical_error": 0.1752359875, "relative_difference": -0.3696547212, "beyond_band": 0.3633512684, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 27.8, "computed": 17.66881044, "numerical_error": 0.1766881044, "relative_difference": -0.3644312791, "beyond_band": 0.3580755919, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 27.8, "computed": 35.94837061, "band": [31.8004817, 35.94837061], "relative_difference": 0.2931068566, "beyond_band": 0.1439022193, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "rigimesh", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 24.2, "computed": 19.47836623, "numerical_error": 0.1947836623, "relative_difference": -0.1951088335, "beyond_band": 0.1870599218, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 24.2, "computed": 19.80242717, "numerical_error": 0.1980242717, "relative_difference": -0.1817178857, "beyond_band": 0.1735350645, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "rigimesh", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 24.2, "computed": 16.27081098, "numerical_error": 0.1627081098, "relative_difference": -0.3276524387, "beyond_band": 0.3209289631, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "rigimesh", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 24.2, "computed": 16.40147132, "numerical_error": 0.1640147132, "relative_difference": -0.3222532514, "beyond_band": 0.3154757839, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "rigimesh", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 24.2, "computed": 33.59253096, "band": [29.7164697, 33.59253096], "relative_difference": 0.3881211141, "beyond_band": 0.2279532932, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 3.2, "computed": 40.48516673, "numerical_error": 0.4048516673, "relative_difference": 11.6516146, "beyond_band": 11.52509846, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 3.2, "computed": 32.838821, "numerical_error": 0.32838821, "relative_difference": 9.262131563, "beyond_band": 9.159510247, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 1, "axial_position_cm": -9.81, "group": "burning"}, "measured": 3.2, "computed": 34.2644418, "band": [30.31085237, 34.2644418], "relative_difference": 9.707638064, "beyond_band": 8.472141364, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 4.2, "computed": 27.02524638, "numerical_error": 0.2702524638, "relative_difference": 5.434582471, "beyond_band": 5.370236646, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 4.2, "computed": 18.81216814, "numerical_error": 0.1881216814, "relative_difference": 3.479087652, "beyond_band": 3.434296775, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 2, "axial_position_cm": -8.86, "group": "burning"}, "measured": 4.2, "computed": 34.2644418, "band": [30.31085237, 34.2644418], "relative_difference": 7.15820043, "beyond_band": 6.216869611, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 6.5, "computed": 24.91737052, "numerical_error": 0.2491737052, "relative_difference": 2.833441619, "beyond_band": 2.795107203, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 6.5, "computed": 17.17237852, "numerical_error": 0.1717237852, "relative_difference": 1.641904388, "beyond_band": 1.615485344, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 3, "axial_position_cm": -8.23, "group": "burning"}, "measured": 6.5, "computed": 34.10333782, "band": [30.1683373, 34.10333782], "relative_difference": 4.246667356, "beyond_band": 3.641282661, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 5.0, "computed": 23.4174802, "numerical_error": 0.234174802, "relative_difference": 3.683496039, "beyond_band": 3.636661079, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 5.0, "computed": 16.62640556, "numerical_error": 0.1662640556, "relative_difference": 2.325281112, "beyond_band": 2.292028301, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 4, "axial_position_cm": -7.59, "group": "burning"}, "measured": 5.0, "computed": 33.49297832, "band": [29.6284039, 33.49297832], "relative_difference": 5.698595665, "beyond_band": 4.92568078, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 21.7, "computed": 22.27271885, "numerical_error": 0.2227271885, "relative_difference": 0.02639257368, "beyond_band": 0.01612864794, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 21.7, "computed": 40.83860704, "numerical_error": 0.4083860704, "relative_difference": 0.8819634581, "beyond_band": 0.8631438235, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 21.7, "computed": 16.446538, "numerical_error": 0.16446538, "relative_difference": -0.2420950231, "beyond_band": 0.2345159733, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 21.7, "computed": 34.05949589, "numerical_error": 0.3405949589, "relative_difference": 0.5695620224, "beyond_band": 0.5538664021, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 5, "axial_position_cm": -6.92, "group": "burning"}, "measured": 21.7, "computed": 32.86689465, "band": [29.07456066, 32.86689465], "relative_difference": 0.5146034403, "beyond_band": 0.3398415049, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 23.4, "computed": 21.41757856, "numerical_error": 0.2141757856, "relative_difference": -0.08471886477, "beyond_band": 0.07556605341, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 23.4, "computed": 27.88283487, "numerical_error": 0.2788283487, "relative_difference": 0.1915741397, "beyond_band": 0.1796583983, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 23.4, "computed": 16.2958125, "numerical_error": 0.162958125, "relative_difference": -0.3035977565, "beyond_band": 0.296633734, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 23.4, "computed": 21.10452115, "numerical_error": 0.2110452115, "relative_difference": -0.09809738693, "beyond_band": 0.0890783608, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 6, "axial_position_cm": -6.26, "group": "burning"}, "measured": 23.4, "computed": 32.40575892, "band": [28.66663289, 32.40575892], "relative_difference": 0.3848614925, "beyond_band": 0.2250697818, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 27.8, "computed": 20.71401206, "numerical_error": 0.2071401206, "relative_difference": -0.2548916526, "beyond_band": 0.2474405691, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 27.8, "computed": 24.93419969, "numerical_error": 0.2493419969, "relative_difference": -0.1030863422, "beyond_band": 0.09411720563, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 27.8, "computed": 16.14734373, "numerical_error": 0.1614734373, "relative_difference": -0.4191602976, "beyond_band": 0.4133519006, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 27.8, "computed": 19.02392697, "numerical_error": 0.1902392697, "relative_difference": -0.3156860801, "beyond_band": 0.3088429409, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 7, "axial_position_cm": -5.63, "group": "chamber"}, "measured": 27.8, "computed": 31.98285041, "band": [28.29252151, 31.98285041], "relative_difference": 0.1504622448, "beyond_band": 0.01771660118, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 28.3, "computed": 20.13455861, "numerical_error": 0.2013455861, "relative_difference": -0.288531498, "beyond_band": 0.2814168129, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 28.3, "computed": 23.21731578, "numerical_error": 0.2321731578, "relative_difference": -0.1796001492, "beyond_band": 0.1713961507, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 28.3, "computed": 16.03804189, "numerical_error": 0.1603804189, "relative_difference": -0.433284739, "beyond_band": 0.4276175863, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 28.3, "computed": 18.03177664, "numerical_error": 0.1803177664, "relative_difference": -0.3628347477, "beyond_band": 0.3564630951, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 8, "axial_position_cm": -4.96, "group": "chamber"}, "measured": 28.3, "computed": 31.6221147, "band": [27.97340916, 31.6221147], "relative_difference": 0.1173892122, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 30.4, "computed": 19.84595794, "numerical_error": 0.1984595794, "relative_difference": -0.3471724362, "beyond_band": 0.3406441606, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 30.4, "computed": 22.33056324, "numerical_error": 0.2233056324, "relative_difference": -0.2654419988, "beyond_band": 0.2580964188, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 30.4, "computed": 15.87279144, "numerical_error": 0.1587279144, "relative_difference": -0.4778687027, "beyond_band": 0.4726473898, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 30.4, "computed": 17.43678893, "numerical_error": 0.1743678893, "relative_difference": -0.4264214166, "beyond_band": 0.4206856308, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 9, "axial_position_cm": -4.37, "group": "chamber"}, "measured": 30.4, "computed": 31.6059452, "band": [27.95910537, 31.6059452], "relative_difference": 0.03966925015, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 28.9, "computed": 19.52367422, "numerical_error": 0.1952367422, "relative_difference": -0.3244403383, "beyond_band": 0.3176847417, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 28.9, "computed": 21.55571325, "numerical_error": 0.2155571325, "relative_difference": -0.2541275692, "beyond_band": 0.2466688449, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 28.9, "computed": 15.6239742, "numerical_error": 0.156239742, "relative_difference": -0.4593780555, "beyond_band": 0.4539718361, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 28.9, "computed": 16.87387246, "numerical_error": 0.1687387246, "relative_difference": -0.4161289805, "beyond_band": 0.4102902703, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 10, "axial_position_cm": -3.71, "group": "chamber"}, "measured": 28.9, "computed": 31.59227623, "band": [27.94701358, 31.59227623], "relative_difference": 0.09315834692, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 33.3, "computed": 19.7769162, "numerical_error": 0.197769162, "relative_difference": -0.4060986126, "beyond_band": 0.4001595987, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 33.3, "computed": 21.51461999, "numerical_error": 0.2151461999, "relative_difference": -0.3539153155, "beyond_band": 0.3474544687, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 33.3, "computed": 15.76169429, "numerical_error": 0.1576169429, "relative_difference": -0.5266758471, "beyond_band": 0.5219426055, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 33.3, "computed": 16.81940776, "numerical_error": 0.1681940776, "relative_difference": -0.49491268, "beyond_band": 0.4898618068, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 11, "axial_position_cm": -3.08, "group": "convergent"}, "measured": 33.3, "computed": 31.91624086, "band": [28.23359768, 31.91624086], "relative_difference": -0.04155432859, "beyond_band": 0.04155432859, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.6, "computed": 21.98509633, "numerical_error": 0.2198509633, "relative_difference": -0.3645925915, "beyond_band": 0.3582385174, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.6, "computed": 23.51300974, "numerical_error": 0.2351300974, "relative_difference": -0.3204332446, "beyond_band": 0.3136375771, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.6, "computed": 17.25099077, "numerical_error": 0.1725099077, "relative_difference": -0.5014164516, "beyond_band": 0.4964306161, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.6, "computed": 18.16984696, "numerical_error": 0.1816984696, "relative_difference": -0.4748599145, "beyond_band": 0.4696085136, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 12, "axial_position_cm": -2.39, "group": "convergent"}, "measured": 34.6, "computed": 34.38231825, "band": [30.41512768, 34.38231825], "relative_difference": -0.00629138019, "beyond_band": 0.00629138019, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 39.6, "computed": 25.63419585, "numerical_error": 0.2563419585, "relative_difference": -0.3526718219, "beyond_band": 0.3461985401, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 39.6, "computed": 27.01943057, "numerical_error": 0.2701943057, "relative_difference": -0.3176911473, "beyond_band": 0.3108680588, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 39.6, "computed": 20.13226358, "numerical_error": 0.2013226358, "relative_difference": -0.4916095055, "beyond_band": 0.4865256005, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 39.6, "computed": 20.9616269, "numerical_error": 0.209616269, "relative_difference": -0.4706659873, "beyond_band": 0.4653726471, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 13, "axial_position_cm": -1.77, "group": "convergent"}, "measured": 39.6, "computed": 39.14418487, "band": [34.62754815, 39.14418487], "relative_difference": -0.01151048313, "beyond_band": 0.01151048313, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.4, "computed": 30.64820514, "numerical_error": 0.3064820514, "relative_difference": -0.3097251095, "beyond_band": 0.3028223606, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.4, "computed": 31.88595889, "numerical_error": 0.3188595889, "relative_difference": -0.2818477727, "beyond_band": 0.2746662504, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.4, "computed": 24.57846716, "numerical_error": 0.2457846716, "relative_difference": -0.4464309198, "beyond_band": 0.440895229, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.4, "computed": 25.32656616, "numerical_error": 0.2532656616, "relative_difference": -0.4295818431, "beyond_band": 0.4238776616, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 14, "axial_position_cm": -1.09, "group": "convergent"}, "measured": 44.4, "computed": 46.63158718, "band": [41.25101943, 46.63158718], "relative_difference": 0.05026097256, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 49.3, "computed": 33.45735633, "numerical_error": 0.3345735633, "relative_difference": -0.3213517985, "beyond_band": 0.3145653165, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 49.3, "computed": 34.54993926, "numerical_error": 0.3454993926, "relative_difference": -0.299189873, "beyond_band": 0.2921817717, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 49.3, "computed": 27.70934137, "numerical_error": 0.2770934137, "relative_difference": -0.4379443942, "beyond_band": 0.4323238382, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 49.3, "computed": 28.36626317, "numerical_error": 0.2836626317, "relative_difference": -0.4246194083, "beyond_band": 0.4188656023, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 15, "axial_position_cm": -0.52, "group": "convergent"}, "measured": 49.3, "computed": 51.8163695, "band": [45.83755763, 51.8163695], "relative_difference": 0.05104197766, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 53.6, "computed": 32.99937367, "numerical_error": 0.3299937367, "relative_difference": -0.3843400434, "beyond_band": 0.3781834438, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 53.6, "computed": 33.91817748, "numerical_error": 0.3391817748, "relative_difference": -0.3671981814, "beyond_band": 0.3608701632, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 53.6, "computed": 28.25697487, "numerical_error": 0.2825697487, "relative_difference": -0.472817633, "beyond_band": 0.4675458093, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 53.6, "computed": 28.77210085, "numerical_error": 0.2877210085, "relative_difference": -0.4632070737, "beyond_band": 0.4578391445, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 16, "axial_position_cm": 0.16, "group": "throat"}, "measured": 53.6, "computed": 52.0977561, "band": [46.08647655, 52.0977561], "relative_difference": -0.02802693841, "beyond_band": 0.02802693841, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 49.1, "computed": 29.32281469, "numerical_error": 0.2932281469, "relative_difference": -0.4027939982, "beyond_band": 0.3968219382, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 49.1, "computed": 30.03790974, "numerical_error": 0.3003790974, "relative_difference": -0.3882299443, "beyond_band": 0.3821122437, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 49.1, "computed": 25.62893051, "numerical_error": 0.2562893051, "relative_difference": -0.4780258553, "beyond_band": 0.4728061138, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 49.1, "computed": 26.00169845, "numerical_error": 0.2600169845, "relative_difference": -0.4704338401, "beyond_band": 0.4651381785, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 17, "axial_position_cm": 0.81, "group": "divergent"}, "measured": 49.1, "computed": 46.89921787, "band": [41.48776965, 46.89921787], "relative_difference": -0.04482244665, "beyond_band": 0.04482244665, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 38.6, "computed": 26.24492851, "numerical_error": 0.2624492851, "relative_difference": -0.3200795723, "beyond_band": 0.313280368, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 38.6, "computed": 26.79987569, "numerical_error": 0.2679987569, "relative_difference": -0.3057027024, "beyond_band": 0.2987597294, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 38.6, "computed": 22.70538136, "numerical_error": 0.2270538136, "relative_difference": -0.4117776851, "beyond_band": 0.4058954619, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 38.6, "computed": 22.97178676, "numerical_error": 0.2297178676, "relative_difference": -0.4048759907, "beyond_band": 0.3989247506, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 18, "axial_position_cm": 1.44, "group": "divergent"}, "measured": 38.6, "computed": 42.72728306, "band": [37.79721194, 42.72728306], "relative_difference": 0.1069244316, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 35.0, "computed": 23.49492994, "numerical_error": 0.2349492994, "relative_difference": -0.3287162875, "beyond_band": 0.3220034503, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 35.0, "computed": 23.95224804, "numerical_error": 0.2395224804, "relative_difference": -0.315650056, "beyond_band": 0.3088065565, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 35.0, "computed": 20.20473385, "numerical_error": 0.2020473385, "relative_difference": -0.42272189, "beyond_band": 0.4169491089, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 35.0, "computed": 20.40892128, "numerical_error": 0.2040892128, "relative_difference": -0.4168879633, "beyond_band": 0.4110568429, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 19, "axial_position_cm": 2.08, "group": "divergent"}, "measured": 35.0, "computed": 38.94237428, "band": [34.44902341, 38.94237428], "relative_difference": 0.1126392653, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 31.5, "computed": 21.51330369, "numerical_error": 0.2151330369, "relative_difference": -0.3170379781, "beyond_band": 0.3102083579, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 31.5, "computed": 21.91061771, "numerical_error": 0.2191061771, "relative_difference": -0.3044248345, "beyond_band": 0.2974690828, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 31.5, "computed": 18.41481731, "numerical_error": 0.1841481731, "relative_difference": -0.415402625, "beyond_band": 0.4095566513, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 31.5, "computed": 18.58561861, "numerical_error": 0.1858561861, "relative_difference": -0.4099803617, "beyond_band": 0.4040801653, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 20, "axial_position_cm": 2.67, "group": "divergent"}, "measured": 31.5, "computed": 36.04289784, "band": [31.88410193, 36.04289784], "relative_difference": 0.144218979, "beyond_band": 0.01219371221, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 26.7, "computed": 19.70864648, "numerical_error": 0.1970864648, "relative_difference": -0.2618484465, "beyond_band": 0.254466931, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 26.7, "computed": 20.05453064, "numerical_error": 0.2005453064, "relative_difference": -0.2488939834, "beyond_band": 0.2413829233, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 26.7, "computed": 16.76087829, "numerical_error": 0.1676087829, "relative_difference": -0.3722517494, "beyond_band": 0.3659742668, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 26.7, "computed": 16.90654863, "numerical_error": 0.1690654863, "relative_difference": -0.3667959315, "beyond_band": 0.3604638909, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 21, "axial_position_cm": 3.33, "group": "divergent"}, "measured": 26.7, "computed": 33.34468058, "band": [29.49721743, 33.34468058], "relative_difference": 0.2488644411, "beyond_band": 0.1047646979, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "injector face", "faceplate": "platelet", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 25.2, "computed": 18.26463279, "numerical_error": 0.1826463279, "relative_difference": -0.2752129845, "beyond_band": 0.2679651144, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "two_layer", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 25.2, "computed": 18.57486768, "numerical_error": 0.1857486768, "relative_difference": -0.2629020763, "beyond_band": 0.2555310971, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "injector face", "faceplate": "platelet", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 25.2, "computed": 15.56070074, "numerical_error": 0.1556070074, "relative_difference": -0.3825118755, "beyond_band": 0.3763369943, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "mixing_length", "origin": "jump of the heat flux", "faceplate": "platelet", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 25.2, "computed": 15.69190183, "numerical_error": 0.1569190183, "relative_difference": -0.377305483, "beyond_band": 0.3710785379, "outcome": "not_decidable"},
+  {"quantity": "heat flux", "condition": {"model": "pipe flow", "origin": "none", "faceplate": "platelet", "station": 22, "axial_position_cm": 3.92, "group": "divergent"}, "measured": 25.2, "computed": 31.14062792, "band": [27.54747855, 31.14062792], "relative_difference": 0.2357392034, "beyond_band": 0.09315391067, "outcome": "not_decidable"}
+ ]
+}

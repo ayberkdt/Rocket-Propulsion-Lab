@@ -183,6 +183,34 @@ class TurbulentPlates(unittest.TestCase):
                     ratio = item.wall_shear_pa / dynamic / karman_schoenherr(item.momentum_reynolds_number)
                     self.assertTrue(low < ratio < high, ratio)
 
+    def test_friction_of_a_cold_plate_at_low_speed(self):
+        """What a very cold wall does, at the same ``Re_theta`` as the theory of Van Driest.
+
+        Neither closure follows the theory: at 0.2 times the temperature of the gas the friction is 30 to 37 % and 19 to 25 % lower.
+        The closures differ in the density of the friction velocity in the sublayer, that at the wall or the local one. A chamber tells
+        which one is right there (``validation/nasa_plug_chamber``).
+        """
+        for closure, wall, low, high in (("mixing_length", 0.6, 0.89, 0.96), ("two_layer", 0.6, 0.85, 0.92), ("mixing_length", 0.3, 0.72, 0.82),
+                                         ("two_layer", 0.3, 0.79, 0.88), ("mixing_length", 0.2, 0.62, 0.73), ("two_layer", 0.2, 0.75, 0.85)):
+            outer, velocity = 1000.0, 0.2 * math.sqrt(1.4 * 287.0 * 1000.0)
+            edge = plate(air(1100.0, 0.72, 0.76, lowest=0.9 * wall * outer), outer, velocity, 1.0e6, [0.0] + [2.0e-3 * 10.0 ** (k / 25) for k in range(80)])
+            layer = solve_nozzle_layer(air(1100.0, 0.72, 0.76, lowest=0.9 * wall * outer), edge, wall * outer, closure=closure)
+            dynamic = 0.5 * edge.density_kg_m3[0] * velocity**2
+            places = [item for item in layer.stations if 3000.0 < item.momentum_reynolds_number < 15000.0]
+            self.assertGreater(len(places), 5)
+            for item in places[::5]:
+                def far(reynolds, wall=wall, item=item):
+                    return self.theory(math.exp(reynolds), wall).momentum_reynolds - item.momentum_reynolds_number
+
+                ratio = item.wall_shear_pa / dynamic / self.theory(math.exp(brentq(far, 8.0, 22.0)), wall).local_skin_friction
+                with self.subTest(closure=closure, wall=wall, reynolds=round(item.momentum_reynolds_number)):
+                    self.assertTrue(low < ratio < high, ratio)
+
+    @staticmethod
+    def theory(reynolds_x: float, wall: float):
+        return van_driest_ii(mach=0.2, edge_temperature_k=1000.0, reynolds_x=reynolds_x, wall_temperature_k=1000.0 * wall,
+                             viscosity_law="power", viscosity_exponent=0.76)
+
     def test_heat_of_a_plate_at_low_speed(self):
         """Stanton number within 5 % of ``0.0287 Pr^-0.4 Re_x^-0.2`` (Kays and Crawford's form of the measurements)."""
         edge, layer = self.run_plate(0.3, 1.2)

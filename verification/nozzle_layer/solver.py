@@ -99,7 +99,7 @@ class Layer:
             below = np.clip((outer / 0.41 - y[:-1]) / dy, 0.0, 1.0)
             eddy = rm * (below * inner**2 + (1.0 - below) * outer**2) * np.abs(bend)
         elif self.closure == "two_layer":
-            inner = rm * (0.4 * ym * -np.expm1(-ym * friction * rm / mm / 26.0)) ** 2 * np.abs(bend)
+            inner = rm * (0.4 * ym * -np.expm1(-ym / (26.0 * (mm / rm) * np.sqrt(rm / shear)))) ** 2 * np.abs(bend)
             defect = np.sum(dy * middle(1.0 - share))
             wake = rm * 0.0168 * ue * defect * 0.5 * (1.0 - erf(5.0 * (ym / thickness - 0.78)))
             crossed = np.cumsum(inner > wake) > 0
