@@ -278,13 +278,13 @@ packages correct outputs, state errors, and let others repeat and question a res
 | B2 Numerical error of grid-based results | six kinds of results: [NUMERICAL_ERRORS.md](NUMERICAL_ERRORS.md) |
 | B3 Uncertainty record and honest intervals | [UNCERTAINTY_OF_RESULTS.md](UNCERTAINTY_OF_RESULTS.md), [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md) |
 | B4 Protocol for calibration and prediction | rules before the calculation. Six earlier comparisons follow it, but their outcome was known: [validation](../validation/README.md) |
-| B5 Derivatives and dependent inputs | derivatives of cooling agree with differences within 1.5e-6 in place of the planned 1e-6; dependent inputs through the package Uncertis |
+| B5 Derivatives and dependent inputs | derivatives of cooling agree with differences within 1.5e-6 in place of the planned 1e-6; those of the chamber gas come from NASA CEA; dependent inputs through the package Uncertis. The comparison with the CVRC uses the derivatives, no study of phase D does |
 | B6 One numerical kernel | `core.linalg`; three special solvers stay next to their equations, and one import goes against the order of the packages: [ARCHITECTURE.md](ARCHITECTURE.md) |
 | B7 Independent solver for chamber modes | two errors of the library found and corrected: [report](../verification/euler_modes/REPORT.md) |
 | C1 Model registry | <!-- evidence:model-count -->106<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
 | C2 Computation graph | one declared chain for browser and Python, and a command that repeats a result: [DESIGN_CHAIN.md](DESIGN_CHAIN.md) |
 | C3 Knowledge that can be queried | <!-- evidence:claim-count -->36<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
-| C4 Performance | counted work in the pipeline, two accelerations with the same numbers: [benchmarks](../benchmarks/README.md) |
+| C4 Performance | counted work in the pipeline, three accelerations with the same numbers: [benchmarks](../benchmarks/README.md). With its example every calculator takes less than the planned 4 s; the cooling march takes about 0.7 s in place of 0.6 s |
 | C5 Releases that can be cited | check, build and verification are ready: `scripts/release.py`. There is no tag yet |
 | C6 Code of one rig | moved to `rocket_propulsion.examples.kit_water` |
 | D1 to D5 Research studies | two hypotheses refuted, one closure dropped, one hypothesis supported, one pilot: [research](../research/README.md) |
@@ -297,7 +297,8 @@ packages correct outputs, state errors, and let others repeat and question a res
   behind the evaporation response, and firing series with absorbers and stated uncertainty.
 - A second person: a check of the transcribed tables of the nozzle tests, a review of the independent solver and of the certificates, and a second reader for the
   main study on the ageing of documentation.
-- Reading of the sources that [REFERENCES.md](REFERENCES.md) marks as not read or not recorded, before a publication.
+- Reading of the sources that [REFERENCES.md](REFERENCES.md) marks as not read or not recorded, and of the closest earlier work to each study
+  ([list](../research/README.md#before-a-publication)), before a publication.
 
 ### Phase 7, `1.0.0`: verification and a stable release (8–12 days)
 

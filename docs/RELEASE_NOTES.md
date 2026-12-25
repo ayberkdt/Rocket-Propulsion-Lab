@@ -32,12 +32,20 @@ and of five firings are proven, most of them in about a second. `certify_interac
 in its range. Both need the optional package `python-flint` (extra `certificates`).
 [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list)
 
+**A pole that hides a mode is noticed.** The search for modes counts zeros less poles, so a pole that nobody thought of would leave one mode out without a trace.
+The same contour also gives the sum of the modes, and it is now compared with the modes found. A list that does not fit is refused (`contour_pole`), unless the pole is closer to the hidden mode than 1 % of
+the window. In 4500 functions with known zeros this never refused a right answer. From Python each mode also states its distance from the exact zero (`root_error_s`), which is at the level of rounding.
+
 **One chain for the workbench and Python.** What **Carry on with** hands from one calculator to the next is declared once, in `api/chain.py`. The browser evaluates a copy, and `run_chain` runs an engine
 from a thrust to its limit cycle in one call. Units are checked, unknown values are asked for by name, and assumptions that do not fit together are reported. On 51 recorded inputs
 the old and the new hand-over fill the same fields. One case is corrected: a passage for kerosene kept the oxygen of the engine before it.
 [DESIGN_CHAIN.md](DESIGN_CHAIN.md#the-same-chain-from-python)
 
 **Repeat a result.** `python -m scripts.replay` takes the record of an earlier answer, finds the commit with the same source files, and calculates again. [RESULT_RECORDS.md](RESULT_RECORDS.md#repeating-a-calculation)
+
+**Where a number comes from.** The records of an answer or a workspace can be written as one document in the terms of W3C PROV, which other programs read:
+`python -m scripts.replay answer.json --provenance origin.jsonld`. A release holds this document for the examples of all routes. YKN receives every model of the registry as a method
+in its own format, with ranges, limits and what was read of the sources. [RESULT_RECORDS.md](RESULT_RECORDS.md#where-a-number-comes-from)
 
 **Tests that say what they prove.** <!-- evidence:claim-count -->36<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
 it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
@@ -106,7 +114,7 @@ parameters, and none gives the growth at both of the shortest posts. No table sh
 
 **Faster, with the same numbers.** Species records are computed with 50-digit numbers and an error radius before the exact evaluation is needed; a
 million random states gave the same bits. The cooling march starts each density of the coolant from the last one and takes a quarter of the
-time; its results move by less than 1e-14 of the density. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
+time; its results move by less than 1e-14 of the density. A search for a density in a real fluid now needs half the time for each step, with the same bits. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
 of eleven calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
 
 **One numerical kernel.** Seven separate eliminations are one, in `core.linalg`, with an estimate of the condition number; the answers of all routes kept
@@ -138,6 +146,9 @@ about numerical, parameter, measurement, data and model error, and how dependent
 each numerical input. The derivatives come from the equations at the solution, so nothing is searched again: with ten to thirteen inputs a request takes two to three times as long
 in place of twenty times. They agree with differences of complete solutions within 1e-6 (modes) and 1.5e-6 (cooling). The answer names a second mode that lies close, and an input at whose
 value the mode jumps. The workbench shows them as a table of what 1 % more of each input does.
+
+**What an input does to the chamber gas.** `cea_chamber_derivatives` gives temperature and molecular mass of the chamber with their derivatives with respect to mixture ratio, pressure and
+enthalpy of the propellants, from one solution of NASA CEA. Differences of the local solver, another program, agree within 1e-5. [TRANSPORT_AND_DERIVATIVES.md](TRANSPORT_AND_DERIVATIVES.md#derivatives-of-the-chamber-gas)
 
 **Releases that can be repeated.** `python -m scripts.release` checks a version, builds it with an archive of its evidence, and lets anyone compare the
 answers of all routes with the archived ones. `CITATION.cff` states how to cite a version, and [CONTRIBUTING.md](../CONTRIBUTING.md) what a change needs.
