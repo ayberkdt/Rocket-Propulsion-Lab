@@ -6,10 +6,10 @@
 
 ``check`` lists everything that keeps this state from being released. ``build`` runs it, builds wheel and source
 distribution and writes an archive with the evidence of the version: the stored results, the revision of every
-model, the answers of all routes and a digest of each file. With a clone of YKN it first runs the tests behind every
-claim and adds the claims with this evidence as JSON, PROV and RO-Crate. ``verify`` is for somebody else: it calculates the answers
-of all routes with the installed version and compares them with those in the archive by the classes of
-``docs/NUMERICAL_POLICY.md``.
+model, the answers of all routes, their origin as a document of W3C PROV and a digest of each file. With a clone of YKN it
+first runs the tests behind every claim and adds the claims with this evidence as JSON, PROV and RO-Crate. ``verify`` is for
+somebody else: it calculates the answers of all routes with the installed version and compares them with those in the archive
+by the classes of ``docs/NUMERICAL_POLICY.md``.
 
 Tagging and uploading are left to a person.
 """
@@ -34,7 +34,9 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from rocket_propulsion import __version__
+from rocket_propulsion.api.answers import answer
 from rocket_propulsion.core import model_registry
+from rocket_propulsion.core.provenance import provenance
 
 from . import knowledge, platform_fingerprint
 
@@ -123,13 +125,21 @@ def _answers(left_out: list[str] | None = None) -> dict[str, Any]:
             "answers": platform_fingerprint.answers(left_out)}
 
 
+def origin(answers: Mapping[str, Any]) -> bytes:
+    """Where the answers of these routes to their examples come from, in the terms of W3C PROV."""
+    examples = json.loads(platform_fingerprint.EXAMPLES.read_text("utf-8"))
+    document = provenance(answer(route, dict(examples[route]))["record"] for route in sorted(answers))
+    return (json.dumps(document, indent=0) + "\n").encode()
+
+
 def build(output: Path, ykn: Path | None = None) -> list[Path]:
     """Packages and evidence of this version."""
-    more = research_object(ykn) if ykn is not None else None
+    more, answers = research_object(ykn) if ykn is not None else {}, _answers()
+    more["provenance.jsonld"] = origin(answers["answers"])
     output.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-m", "build", "--outdir", str(output), str(ROOT)], check=True)
     target = output / f"rocket-propulsion-lab-{__version__}-evidence.zip"
-    target.write_bytes(archive(_answers(), _git("rev-parse", "HEAD"), more))
+    target.write_bytes(archive(answers, _git("rev-parse", "HEAD"), more))
     return sorted(output.glob(f"*{__version__}*"))
 
 

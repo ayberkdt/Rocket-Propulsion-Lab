@@ -8,7 +8,7 @@ says what was read of a source:
 | read | read, or the passages that are used were read | 37 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
-| not read | cited for its origin; the text was not read | 64 |
+| not read | cited for its origin; the text was not read | 65 |
 | reading not recorded | nobody noted what was read | 147 |
 
 ## Laboratory water and wall transport
@@ -109,6 +109,7 @@ Registered with value, unit and source in `rocket_propulsion.core.constants`; `t
 - **LAWSON-HANSON-1974**: C. L. Lawson and R. J. Hanson, **Solving Least Squares Problems**, 1974; P. B. Stark and R. L. Parker, **Bounded-Variable Least-Squares**, Comput. Stat. 10, 1995 — bounded thrust allocation (bibliographic citations). [not read]
 - **RFC-8259**: IETF RFC 8259, **The JavaScript Object Notation (JSON) Data Interchange Format** — the document grammar the readers enforce (no NaN/Infinity): <https://www.rfc-editor.org/rfc/rfc8259> [reading not recorded]
 - **RFC-8785**: IETF RFC 8785, **JSON Canonicalization Scheme (JCS)**, 2020: order of names, number text and escapes used for digests; the sample numbers of its Appendix B are in `tests/test_records.py`: <https://www.rfc-editor.org/rfc/rfc8785> [passage named]
+- **W3C-PROV-O-2013**: T. Lebo, S. Sahoo and D. McGuinness (eds.), *PROV-O: The PROV Ontology*, W3C Recommendation, 30 April 2013: classes and properties of the provenance document of a result. <https://www.w3.org/TR/prov-o/> [not read]
 - **GOLDBERG-1991**: D. Goldberg, **What Every Computer Scientist Should Know About Floating-Point Arithmetic**, ACM Computing Surveys 23(1), 1991 — the cancellation-free quadratic root (bibliographic citation). [not read]
 
 ## Finite-burn, transient, and blowdown references

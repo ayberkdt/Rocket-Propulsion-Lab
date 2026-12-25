@@ -96,6 +96,10 @@ class Archive(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(content)) as source:
             self.assertTrue(any(name.endswith("/research_object/ro-crate-metadata.json") for name in source.namelist()))
 
+    def test_the_origin_of_the_answers(self):
+        found = json.loads(release.origin(ANSWERS["answers"]))
+        self.assertEqual([node["rdfs:label"] for node in found["@graph"] if node["@type"][1] == "rpl:Model"], ["isentropic"])
+
     def test_it_holds_the_evidence_and_no_program(self):
         with zipfile.ZipFile(io.BytesIO(self.content)) as source:
             names = {name.split("/", 1)[1] for name in source.namelist()}

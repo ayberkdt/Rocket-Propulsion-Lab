@@ -682,6 +682,14 @@
      }
     },
     {
+     "key": "W3C-PROV-O-2013",
+     "text": "T. Lebo, S. Sahoo and D. McGuinness (eds.), *PROV-O: The PROV Ontology*, W3C Recommendation, 30 April 2013: classes and properties of the provenance document of a result. <https://www.w3.org/TR/prov-o/>",
+     "reading": {
+      "status": "not_read",
+      "basis": "the terms are those that the project YKN uses and checks"
+     }
+    },
+    {
      "key": "GOLDBERG-1991",
      "text": "D. Goldberg, **What Every Computer Scientist Should Know About Floating-Point Arithmetic**, ACM Computing Surveys 23(1), 1991 — the cancellation-free quadratic root (bibliographic citation).",
      "reading": {

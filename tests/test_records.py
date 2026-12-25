@@ -15,6 +15,7 @@ from rocket_propulsion.api.answers import answer
 from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core.errors import InputError
 from rocket_propulsion.core.model_registry import FOLDER, model
+from rocket_propulsion.core.provenance import provenance
 from rocket_propulsion.core.records import UNCERTAINTY_SOURCES, canonical_json, contribution, digest
 from rocket_propulsion.studies import (
     StudyCase,
@@ -24,6 +25,7 @@ from rocket_propulsion.studies import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+YKN = Path(os.environ.get("YKN_SOURCE", ROOT.parent / "ykn"))
 EXAMPLES = json.loads((ROOT / "tests" / "reference_data" / "route_examples.json").read_text("utf-8"))
 
 
@@ -101,6 +103,51 @@ class Records(unittest.TestCase):
         found = {subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True, capture_output=True, text=True,
                                 env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONPATH": "src"}).stdout for seed in "012"}
         self.assertEqual(len(found), 1)
+
+
+#: Terms and rules of PROV-O: the class of each kind, and which classes each property connects.
+KINDS = {"prov:Entity": "prov:Entity", "prov:Activity": "prov:Activity", "prov:SoftwareAgent": "prov:Agent"}
+PROPERTIES = {"prov:used": ("prov:Activity", "prov:Entity"), "prov:wasGeneratedBy": ("prov:Entity", "prov:Activity"),
+              "prov:wasDerivedFrom": ("prov:Entity", "prov:Entity"), "prov:wasAssociatedWith": ("prov:Activity", "prov:Agent")}
+
+
+class Provenance(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        first = answer("/api/v1/rocket-performance", dict(EXAMPLES["/api/v1/rocket-performance"]))["record"]
+        second = answer("/api/v1/stagnation", dict(EXAMPLES["/api/v1/stagnation"]), upstream=[first["record_key"], "0" * 64])["record"]
+        cls.first, cls.second, cls.found = first, second, provenance([second, first, second])
+
+    def test_every_connection_joins_the_classes_it_is_made_for(self) -> None:
+        self.assertEqual(set(self.found), {"@context", "@graph"})
+        nodes = {node["@id"]: node for node in self.found["@graph"]}
+        self.assertEqual(len(nodes), len(self.found["@graph"]), "two calculations, written once")
+        for node in nodes.values():
+            for name, value in node.items():
+                self.assertRegex(name, r"^(@id|@type|(prov|rdfs|rpl):[A-Za-z]+)$")
+                if name in PROPERTIES:
+                    here, there = PROPERTIES[name]
+                    self.assertEqual(KINDS[node["@type"][0]], here, name)
+                    self.assertEqual({KINDS[nodes[item["@id"]]["@type"][0]] for item in value}, {there}, name)
+
+    def test_the_chain_leads_from_a_number_to_what_is_behind_it(self) -> None:
+        nodes = {node["@id"]: node for node in self.found["@graph"]}
+        result = nodes[f"rpl:result/{self.second['record_key']}"]
+        behind = [nodes[item["@id"]] for item in result["prov:wasDerivedFrom"]]
+        self.assertEqual(json.loads(behind[0]["prov:value"]), {**self.second["defaults"], **self.second["inputs"]})
+        self.assertEqual([node.get("rdfs:label") for node in behind[1:]], [*(item["id"] for item in self.second["data"]), "rocket-performance", None])
+        self.assertIn("not part of this document", behind[-1]["rdfs:comment"])
+        data = {node["rdfs:label"] for node in nodes.values() if node["@type"][1] == "rpl:DataSet"}
+        self.assertEqual(data, {item["id"] for record in (self.first, self.second) for item in record["data"]})
+
+    @unittest.skipUnless((YKN / "src" / "ykn").is_dir(), "no clone of YKN beside this repository or in YKN_SOURCE")
+    def test_the_rules_of_another_program_hold(self) -> None:
+        """YKN checks documents of this kind, with its own prefix for further names."""
+        text = json.dumps(self.found).replace('"rpl', '"ykn')
+        code = "import json, sys; from ykn.adapters.prov import check_prov; print(check_prov(json.load(sys.stdin)))"
+        done = subprocess.run([sys.executable, "-c", code], input=text, capture_output=True, text=True, check=True,
+                              env={**os.environ, "PYTHONPATH": str(YKN / "src")})
+        self.assertEqual(done.stdout.strip(), "[]")
 
 
 class WorkspaceRecords(unittest.TestCase):

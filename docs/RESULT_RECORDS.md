@@ -71,6 +71,17 @@ in a temporary worktree. It needs a clone with its history.
 | `changed_record` | the key does not belong to the content of the record |
 | `no_source` | no commit has the source files; the result came from a changed copy of the library |
 
+## Where a number comes from
+
+```
+python -m scripts.replay answer.json --provenance origin.jsonld
+```
+
+writes the records of an answer or a workspace as one document in the terms of
+[PROV](https://www.w3.org/TR/prov-o/), a recommendation of the World Wide Web Consortium [W3C-PROV-O-2013]. Programs that know nothing about this library can follow it
+from a result to its inputs, data sets, model and the results behind them. From Python the same is `rocket_propulsion.core.provenance.provenance(records)`.
+A result whose record is missing appears with its key alone and says so. No vocabulary is published for the names that start with `rpl:`.
+
 ## Workspaces
 
 A workspace file (schema version 3) keeps the record of every case. When a file is opened, `case_states` tells for each
