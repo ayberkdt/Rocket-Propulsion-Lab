@@ -355,9 +355,9 @@
    "file": "acoustics/chamber_modes.py",
    "function": "neutral_curve",
    "fault": "1.0 becomes 2 % more",
-   "before": "            frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))",
-   "after": "            frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.02))",
-   "found_by": "test_chamber_modes::NeutralStability::test_a_curve_that_the_secant_loses_is_found_by_the_complete_search",
+   "before": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "after": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.02)) for index in range(number)]",
+   "found_by": "test_chamber_modes::NeutralStability::test_neutral_points_are_neutral",
    "shows_as": "failure"
   },
   {
@@ -366,9 +366,9 @@
    "file": "acoustics/chamber_modes.py",
    "function": "neutral_curve",
    "fault": "+ becomes -",
-   "before": "    for index in sorted(found):\n        frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))",
-   "after": "    for index in sorted(found):\n        frequency = mode.frequency_hz * (1.0 - span * (2.0 * index / (number - 1) - 1.0))",
-   "found_by": "test_chamber_modes::NeutralStability::test_a_curve_that_the_secant_loses_is_found_by_the_complete_search",
+   "before": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "after": "    frequencies = [mode.frequency_hz * (1.0 - span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "found_by": "test_chamber_modes::NeutralStability::test_a_mode_takes_the_solution_that_needs_least",
    "shows_as": "failure"
   },
   {
@@ -377,9 +377,9 @@
    "file": "acoustics/chamber_modes.py",
    "function": "neutral_curve",
    "fault": "1 becomes 2 % more",
-   "before": "    for index in sorted(found):\n        frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))",
-   "after": "    for index in sorted(found):\n        frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1.02) - 1.0))",
-   "found_by": "test_chamber_modes::NeutralStability::test_a_curve_that_the_secant_loses_is_found_by_the_complete_search",
+   "before": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]",
+   "after": "    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1.02) - 1.0)) for index in range(number)]",
+   "found_by": "test_chamber_modes::NeutralStability::test_neutral_points_are_neutral",
    "shows_as": "failure"
   },
   {
@@ -2144,8 +2144,8 @@
    "file": "acoustics/chamber_modes.py",
    "function": "neutral_curve",
    "fault": "2 becomes 2 % more",
-   "before": "    middle = number // 2",
-   "after": "    middle = number // 2.04",
+   "before": "    results = _follow_response(family, frequencies, number // 2, None)",
+   "after": "    results = _follow_response(family, frequencies, number // 2.04, None)",
    "found_by": "test_chamber_modes::ClosedForm::test_crocco_minimum_interaction_index",
    "shows_as": "failure"
   },

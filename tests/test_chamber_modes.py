@@ -587,6 +587,8 @@ class NeutralStability(unittest.TestCase):
         mode = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=3900.0)[0]
         curve = neutral_curve(chamber, mode, relative_span=0.06, points=25)
         self.assertEqual(len(curve.points), 25)
+        for place, share in ((0, 0.94), (12, 1.0), (24, 1.06)):
+            self.assertAlmostEqual(curve.points[place].frequency_hz / mode.frequency_hz, share, places=12)
         for point in curve.points[4:21:4]:
             lag = point.time_lag
             found = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=1.02 * point.frequency_hz,
