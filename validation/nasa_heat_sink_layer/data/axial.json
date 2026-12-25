@@ -1,0 +1,23 @@
+{
+ "source": {"key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971", "report": "NASA TN D-6396", "address": "https://ntrs.nasa.gov/citations/19710021262"},
+ "pages": {"contour": "station table in Fig. 1(a) and dimensions in Fig. 1(b), p. 3", "constant": "Fig. 4, p. 8", "definitions": "p. 7 and appendix, p. 27", "printed_constants": "Table I, pp. 10-11"},
+ "remarks": ["Fig. 4(b): mean of four readings of thrust chamber 1 at twelve stations, read from the page image at four times its size; reading error about 0.0002.",
+             "Station 4 prints a diameter of 16.46 cm beside 6.67 in and an area ratio of 1.784, which both give 16.94 cm.",
+             "Fig. 4(a) prints a mixture ratio of 2.697 for reading 12, which contradicts its 20.48 % hydrogen (3.883). The share of hydrogen is used, as for reading 24 of Table I."],
+ "injector_face_cm": -36.83, "exit_cm": 28.09, "throat_wall_radius_cm": 6.35, "inlet_wall_radius_cm": 29.21, "inlet_wall_radius_basis": "not printed; 11.5 in joins the cylinder at station 2 and passes station 3", "convergent_half_angle_deg": 30, "divergent_half_angle_deg": 15,
+ "contour": {"columns": ["station", "axial_distance_cm", "diameter_cm"],
+  "rows": [[1, -29.49, 27.35], [2, -22.21, 27.35], [3, -13.82, 24.89], [4, -5.398, 16.46], [5, -3.597, 14.90], [6, -1.798, 13.22],
+           [7, 0.0, 12.70], [9, 1.270, 12.96], [10, 2.540, 13.61], [11, 3.810, 14.29], [12, 12.10, 18.74], [13, 20.39, 23.18]]},
+ "readings": {"columns": ["reading", "chamber_pressure_mpa", "percent_hydrogen"],
+  "rows": [[7, 2.001, 15.18], [12, 2.007, 20.48], [18, 2.119, 27.57], [21, 2.108, 15.47]]},
+ "constant": {"definition": "St* Pr*^0.7 = C Re_d*^-0.2 with properties at the enthalpy H_s + 0.5 (H_w - H_s) + 0.22 Pr*^(1/3) (H_c - H_s) and the static pressure",
+  "columns": ["station", "constant", "low_95", "high_95"],
+  "statement": "The ranges are the 95 % probability of the earlier tests of the same chamber (NASA TN D-2832), read from the same figure.",
+  "rows": [[1, 0.02673, null, null], [2, 0.02228, 0.0203, 0.0312], [3, 0.01913, null, null], [4, 0.02065, 0.0164, 0.0317], [5, 0.0198, null, null],
+           [6, 0.0171, null, null], [7, 0.01587, 0.0113, 0.0190], [9, 0.01522, null, null], [10, 0.01451, null, null], [11, 0.0148, 0.0121, 0.0184],
+           [12, 0.01632, null, null], [13, 0.01713, 0.0159, 0.0218]]},
+ "printed_constants": {"columns": ["reading", "place", "coefficient_kw_m2_k", "wall_k", "constant"],
+  "rows": [["24", "chamber", 2.537, 567.9, 0.02459], ["24", "chamber", 2.024, 510.7, 0.01968], ["24", "throat", 6.406, 924.5, 0.01589], ["24", "throat", 8.461, 1082.5, 0.02058],
+           ["27", "chamber", 2.962, 640.9, 0.02856], ["27", "throat", 8.026, 1088.7, 0.01942],
+           ["37", "chamber", 3.062, 622.4, 0.02728], ["37", "chamber", 2.130, 527.4, 0.01889], ["37", "throat", 7.239, 961.7, 0.01729], ["37", "throat", 7.699, 993.2, 0.01840]]}
+}

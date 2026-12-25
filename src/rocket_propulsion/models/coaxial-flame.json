@@ -1,0 +1,144 @@
+{
+ "id": "coaxial-flame",
+ "revision": 1,
+ "title": "length of the flame of a coaxial element from the entrainment of the outer stream",
+ "level": "reduced_order",
+ "capability": "C-76",
+ "guide": "COAXIAL_FLAME.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.injection.coaxial_flame.coaxial_flame",
+  "rocket_propulsion.injection.coaxial_flame.gas_stream",
+  "rocket_propulsion.injection.coaxial_flame.injected_stream"
+ ],
+ "equations": [
+  {
+   "statement": "the flame closes where the inner stream has drawn in the stoichiometric amount of the outer one, L/d = C/(X M^(1/2))",
+   "source": "SCHUMAKER-2008-COAX",
+   "locator": "Eqs. (3)-(6), pp. 2-4"
+  },
+  {
+   "statement": "equivalent outer stream that mixes without reaction to the temperature and molar mass of the flame",
+   "source": "SCHUMAKER-2008-COAX",
+   "locator": "Eqs. (7)-(9), pp. 4-6; here on the line through the stoichiometric state"
+  }
+ ],
+ "boundary_conditions": [
+  "two streams with uniform velocity at the exit of the element",
+  "chamber pressure"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "density of the streams from an equation of state or as ideal gas",
+  "chemical equilibrium of the stoichiometric mixture with the enthalpy at injection"
+ ],
+ "numerical_limits": [
+  "a formula; one equilibrium"
+ ],
+ "assumptions": {
+  "single-element": "each element burns alone, without neighbours, wall, recess and swirl",
+  "steady-flame": "steady flame; an oscillation can shorten it to a fraction",
+  "even-burning": "the inner fluid burns evenly between injector and tip",
+  "constant-from-gases": "constant from flames of oxygen or air inside hydrogen, all gases, at 4 to 8 atm"
+ },
+ "range": [
+  {
+   "quantity": "outer_velocity_over_inner_velocity",
+   "lower": 1.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "the outer stream must be drawn in",
+   "enforced": true
+  },
+  {
+   "quantity": "inner_excess",
+   "lower": 0.0,
+   "upper": 1.0,
+   "open_lower": true,
+   "open_upper": true,
+   "unit": "1",
+   "basis": "the outer stream must be able to burn the inner one",
+   "enforced": true
+  },
+  {
+   "quantity": "velocity_ratio_of_the_measured_flames",
+   "lower": 2.1,
+   "upper": 8.2,
+   "unit": "1",
+   "basis": "flames behind the constant; a warning outside",
+   "enforced": false
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "slower outer stream, or more inner fluid than the outer one can burn",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "velocity ratio, density ratio or pressure outside the measured flames",
+   "behaviour": "warning"
+  }
+ ],
+ "units": {
+  "*_m": "m",
+  "*_m_s": "m/s",
+  "*_kg_m3": "kg/m^3",
+  "*_k": "K"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "twelve laboratory flames give the constant: 5.4, from 4.6 to 6.5; five slower flames at 1 atm are 1.3 to 2.1 times shorter than computed",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_coaxial_flame.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "SCHUMAKER-2008-COAX",
+   "role": "equations"
+  },
+  {
+   "key": "MARTIN-2022-BKN",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "length_m": {
+   "model": {
+    "status": "quantified",
+    "basis": "range of the constant over the twelve flames it comes from; not the error in a rocket combustor",
+    "form": "interval",
+    "lower": -0.15,
+    "upper": 0.2,
+    "relative": true
+   },
+   "numerical": {
+    "status": "not_applicable",
+    "basis": "a formula"
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

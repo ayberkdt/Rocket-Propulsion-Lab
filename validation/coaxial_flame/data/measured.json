@@ -1,0 +1,23 @@
+{
+ "source": "J. Martin, W. Armbruster, R. Stuetzer, D. Suslov, J. Hardi, M. Oschwald, Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access, 9th EUCASS, 2022",
+ "reference": "MARTIN-2022-BKN",
+ "url": "https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf",
+ "locators": "definition p. 6; Fig. 7(c), p. 10; text p. 11; Table 3, p. 12",
+ "read_on": "2026-12-26, after registration.json had been committed (607b1a8). Fig. 7(c) read by eye from an enlargement by 4; reading error about 3 mm and 0.5 in the momentum flux ratio.",
+ "definition": "Place behind the peak where the mean intensity of a column of the time-averaged image has fallen to 75 % of the peak. It lies in front of the tip of the flame.",
+ "natural_gas": {
+  "LNG 1": {"length_mm": 101.5, "momentum_flux_ratio": 6.8, "oscillation_over_chamber_pressure": 0.127, "flame": "shortened by a limit cycle"},
+  "LNG 2": {"length_mm": 101.5, "momentum_flux_ratio": 8.2, "oscillation_over_chamber_pressure": 0.113, "flame": "shortened by a limit cycle"},
+  "LNG 3": {"length_mm": 142.6, "momentum_flux_ratio": 10.4, "oscillation_over_chamber_pressure": 0.104, "flame": "shortened by a limit cycle"},
+  "LNG 4": {"longer_than_mm": 253.5, "momentum_flux_ratio": 33.8, "oscillation_over_chamber_pressure": 0.002, "flame": "longer than the window"}
+ },
+ "hydrogen": {
+  "comment": "The same element with hydrogen. Pressure and mixture ratio from Table 3, momentum flux ratio from Fig. 7(c); the source refers to an earlier paper for the rest. Fig. 7 does not name the load points. The mixture ratio and the density that the momentum flux ratio asks for give this order: hydrogen then has about 150 K in all three.",
+  "oxygen_temperature_k": {"assumed": 110, "band": [100, 120]},
+  "points": {
+   "H2 1": {"chamber_pressure_bar": 64.3, "mixture_ratio": 4.0, "momentum_flux_ratio": 47.0, "length_oh_mm": 201, "length_blue_mm": 223},
+   "H2 2": {"chamber_pressure_bar": 67.6, "mixture_ratio": 5.8, "momentum_flux_ratio": 21.9, "length_oh_mm": 195, "length_blue_mm": 211},
+   "H2 3": {"chamber_pressure_bar": 43.0, "mixture_ratio": 3.4, "momentum_flux_ratio": 95.1, "length_oh_mm": 219, "length_blue_mm": 238}
+  }
+ }
+}

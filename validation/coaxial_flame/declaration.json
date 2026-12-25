@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "id": "coaxial_flame",
+ "title": "Length of the flame of a coaxial element with liquid oxygen and hydrogen or natural gas",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {"key": "MARTIN-2022-BKN", "locator": "pp. 2-4, 6, 10-12"},
+  {"key": "MARTIN-2025-BKN-FTF", "locator": "window p. 2"},
+  {"key": "URBANO-2016-BKD", "locator": "Fig. 1(c) and Table 1, p. 131"}
+ ],
+ "data": ["data/conditions.json", "data/measured.json", "registration.json", "../../tests/reference_data/injector_chamber_acoustics.json"],
+ "transcription": "Tables copied and Fig. 7(c) read by eye on the page images on 2026-12-26. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {"id": "coaxial-flame", "role": "length of the flame from the entrainment of the outer stream"},
+  {"id": "acoustics-chamber-modes", "role": "frequency of 1T of the combustor BKD with a flame of that length"}
+ ],
+ "inputs": {
+  "statement": "Each element burns alone. Lengths count from the end of the oxygen post; the camera of BKN sees the flame from the faceplate on, 4 mm behind it, which is not corrected. Natural gas is computed as methane.",
+  "band": "smallest and largest constant of the laboratory flames, 4.6 and 6.5; for hydrogen in BKN also 100 to 120 K for the oxygen"
+ },
+ "quantities": [
+  {
+   "name": "flame length",
+   "unit": "mm",
+   "points": "BKN: three load points with natural gas and three with hydrogen, the latter from two wavelengths",
+   "model": ["coaxial-flame"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "The source states none. Its length ends where the intensity has fallen to 75 % of the peak, in front of the tip. Light of OH and blue light differ by 8 to 11 %.", "locator": "pp. 6, 10"}
+  },
+  {
+   "name": "frequency of 1T",
+   "unit": "Hz",
+   "points": "BKD: LP1 and LP4 with hydrogen",
+   "model": ["coaxial-flame", "acoustics-chamber-modes"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "As in the case bkd.", "locator": "validation/bkd"}
+  }
+ ],
+ "splits": [{"name": "all", "fitted": "nothing", "predicted": "everything"}],
+ "unknown_inputs": [
+  {"name": "constant of the length", "treatment": "band"},
+  {"name": "temperature of the oxygen of the tests with hydrogen", "treatment": "band"},
+  {"name": "effect of the oscillation on the flames LNG 1 to 3", "treatment": "none; the source says that the oscillation shortened them"}
+ ],
+ "numerical_error": "None for the length, a formula. For 1T the error that the mode solver states.",
+ "judgement": "Outcome of each value by validation/protocol.py. No error is stated, so the outcome is not decided. Reported are the ratios and the four criteria of registration.json, whose predictions were committed before the results of the source had been read. LNG 4 is longer than the window and gives only a bound.",
+ "known_before": [
+  "The registered lengths of LNG 1 to 4 and of LP1 and LP4 (607b1a8).",
+  "The measured lengths, when this declaration was written. After reading them an estimate by hand gave 227, 323 and 231 mm for H2 1 to 3. Hydrogen was not part of the registration, because its conditions stand next to its results; the model had been committed before.",
+  "The fits of the case bkd: 0.52 chamber lengths at LP1 and 0.64 at LP4."
+ ]
+}

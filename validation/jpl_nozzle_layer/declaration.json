@@ -1,0 +1,102 @@
+{
+ "schema": 1,
+ "id": "jpl_nozzle_layer",
+ "title": "Heat transfer in a cooled nozzle with heated air, from the boundary layer",
+ "revision": 1,
+ "declared_on": "2026-12-26",
+ "source": [
+  {"key": "BACK-MASSIER-GIER-1965", "locator": "Tables B-1 to B-3, pp. 29-54; Figs. 1, 3, 5, 8 and 9, pp. 1-9; Eqs. (4)-(6), p. 7; Appendix A, p. 28"}
+ ],
+ "data": ["../jpl_nozzle/data/nozzle.json", "../jpl_nozzle/data/tests.json", "../jpl_nozzle/data/wall_pressure.json", "../jpl_nozzle/data/heat_transfer.json", "data/inlet_profiles.json"],
+ "transcription": "The tables are those of the case jpl_nozzle. The table in Fig. 9 was read once on the page image. The owner of the repository has not confirmed them yet.",
+ "models": [
+  {"id": "nozzle-layer", "role": "heat flux, friction and thicknesses from the differential boundary layer"},
+  {"id": "regen-chamber", "role": "Bartz's coefficient of the cooling model, calculated in the case jpl_nozzle, as the rival"}
+ ],
+ "variants": {
+  "mixing_length": "closure mixing_length, flow outside the layer from the measured wall pressure. The main result: it judges the layer alone.",
+  "mixing_length_area": "closure mixing_length, flow outside the layer from the area ratio. This is what a design calculation without a flow solver has.",
+  "two_layer": "closure two_layer, flow from the measured wall pressure"
+ },
+ "inputs": {
+  "air": {"N2": 0.7905, "O2": 0.2095},
+  "lowest_temperature_k": 200.0,
+  "statement": "Frozen air from the species data of the library, argon counted as nitrogen. Stagnation pressure and temperature of each test from Table B-1; wall temperature linear between the plugs of the same test, constant beyond the first and the last one, two plugs at one place averaged.",
+  "wall": "Drawing of Fig. 5: inlet arc 1.420 in, cone, throat arc 1.800 in, cone of 15 degrees, throat at 0.603 of 5.925 in, inlet radius from the contraction ratio 7.75. The convergent cone gets the angle with which the arcs fit into the length (30.95 degrees; the drawing says 30). The approach tube has the radius of the inlet. The wall ends at z/L = 0.96.",
+  "wall_pressure": {"tests": "median over the tests of one stagnation temperature at every tap in front of the separation, as in jpl_nozzle; the source finds the distribution the same for all pressures (p. 6)",
+                    "first_tap": 2, "statement": "Upstream of tap 2 the one-dimensional pressure is used up to tap 1, because three digits do not resolve the slow flow."},
+  "approach": {"probe_in": -1.25, "smallest_share": 0.05,
+               "statement": "The layer grows along the tube without heat transfer until the cooled approach section begins (0, 6, 12 or 18 in upstream of the nozzle), and is cooled from there on at the wall temperature of the first plug, which is not printed for the tube. Its thickness at the beginning of the cooled section is chosen so that the momentum thickness at the traverse equals the measured one, but not below 5 % of the measured one. A test without a traverse takes the momentum thickness of the test with the nearest pressure among those with the same approach length and stagnation temperature.",
+               "definition": "The thicknesses of the source satisfy t (R - t/2) = integral over (R - y) dy; those of the library have the weight 1 - y/R, so t - t^2/(2R) is compared."},
+  "grid": {"nodes": 60, "spacing": 0.1, "approach_spacing": 0.25}
+ },
+ "quantities": [
+  {
+   "name": "heat_transfer_coefficient",
+   "unit": "W/(m^2 K)",
+   "points": "every plug and test with a printed coefficient; the computed heat flux is divided by the same temperature difference as the measured one",
+   "model": ["mixing_length", "mixing_length_area", "two_layer"],
+   "measurement_uncertainty": {
+    "status": "stated",
+    "statement": "Largest total error about 8 % in the throat region at the higher pressures and temperatures, and up to 21 % at low pressure and temperature near the inlet; the accuracy is said to be probably much better",
+    "locator": "p. 28",
+    "smallest": 0.08,
+    "largest": 0.21,
+    "applies_directly": {"largest_area_ratio": 1.3, "smallest_stagnation_pressure_psia": 150, "smallest_stagnation_temperature_rankine": 1400,
+                         "statement": "Here 8 % is both the smallest and the largest bound. Everywhere else the source allows anything from 8 to 21 %."}
+   }
+  },
+  {
+   "name": "heat_load",
+   "unit": "W",
+   "points": "one value for each test, integrated over the wall between the first and the last plug with a printed coefficient, both sides with the same trapezoidal rule",
+   "model": ["mixing_length", "mixing_length_area", "two_layer"],
+   "measurement_uncertainty": {"status": "stated", "statement": "The heat load from the plugs agreed within 5 % with the one from the cooling water; no single value is worse than 21 %",
+                               "locator": "p. 5 and p. 28", "smallest": 0.05, "largest": 0.21}
+  },
+  {
+   "name": "half_friction_coefficient",
+   "unit": "1",
+   "points": "four traverses in the approach tube",
+   "model": ["mixing_length", "two_layer"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "Deduced by the authors from the law of the wall; no error is given", "locator": "p. 8"}
+  },
+  {
+   "name": "displacement_thickness",
+   "unit": "in",
+   "points": "every test with a traverse, except 246, whose value is a misprint",
+   "model": ["mixing_length"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "No error is given", "locator": "p. 7"}
+  },
+  {
+   "name": "energy_thickness",
+   "unit": "in",
+   "points": "every test with a traverse and a cooled approach section",
+   "model": ["mixing_length"],
+   "measurement_uncertainty": {"status": "not_stated", "statement": "No error is given", "locator": "p. 7"}
+  }
+ ],
+ "groups": {"turbulent_throat_reynolds": 800000, "turbulent_stagnation_pressure_psia": 74,
+            "statement": "The groups of jpl_nozzle: a test below either limit is called laminarising.",
+            "stagnation_temperature_rankine": [
+             {"name": "1030 R", "nominal": 1030, "from": 1000, "to": 1100},
+             {"name": "1500 R", "nominal": 1500, "from": 1400, "to": 1600},
+             {"name": "2000 R", "nominal": 2000, "from": 1900, "to": 2100}]},
+ "splits": [{"name": "all", "fitted": "nothing", "predicted": "everything"}],
+ "unknown_inputs": [],
+ "numerical_error": "1 % of every computed coefficient and load: the grid of this comparison against twice the cells and half the steps on a made-up nozzle.",
+ "relative_numerical_error": 0.01,
+ "judgement": "Outcome of each value by validation/protocol.py, with the bounds of the source as in jpl_nozzle.",
+ "criteria": {
+  "statement": "Set before the calculation. The layer model is recommended for the gas side of the cooling model if all three hold for the variant mixing_length in the turbulent tests. If one fails, the report says so and Bartz's formula stays the default.",
+  "film_coefficient": "median of |difference| over all plugs smaller than half of that of Bartz's formula",
+  "heat_load": "median difference within 15 %, and no test beyond 30 %",
+  "laminarising": "reported without a criterion; a closure that knows the acceleration should be closer than Bartz's formula, whose median heat load is 99 % too high"
+ },
+ "known_before": [
+  "All measured values and their ratio to Bartz's formula were known from the case jpl_nozzle: 46 % too high in the median of the turbulent tests, 36 % in the heat load.",
+  "On a made-up rocket nozzle Bartz's formula gives 1.42 to 1.44 times the heat flux of the layer model at the throat, 1.3 to 1.57 times in the cylinder and up to 1.86 times at the exit. If that ratio carried over, the layer model would be close to the measurements.",
+  "On flat plates the closure two_layer gives 6 to 10 % less friction than the usual formula, the closure mixing_length agrees with it within 3.5 %.",
+  "No heat flux, friction or thickness of this nozzle had been calculated with the layer model when this declaration was committed. The program of the comparison was tried with measured values replaced by invented ones."
+ ]
+}
