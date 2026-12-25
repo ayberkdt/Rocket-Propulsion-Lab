@@ -1,8 +1,8 @@
 """Proof that a time lag needs at least a certain interaction index to sustain an oscillation.
 
-:func:`.chamber_modes.neutral_curve` follows the response that a mode needs from one frequency to the next, and returns the
-smallest interaction index that it meets. Another response at the same frequency could need a smaller one. This module
-proves in the ball arithmetic of :mod:`.certify` that none does.
+:func:`.chamber_modes.neutral_curve` follows the response that a mode needs from one frequency to the next, looks for others
+at some of them, and returns the smallest interaction index that it meets. This module proves in the ball arithmetic of
+:mod:`.certify` that no smaller one sustains an oscillation in the range.
 
 For all time lags and all interaction indices up to ``n_0`` the responses ``n (1 - exp(-i omega tau))`` fill the disc
 ``|R - n_0| <= n_0``. At a given frequency the dispersion function is a polynomial in ``R``. With ``R = n_0 (1 - z)`` the

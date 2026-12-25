@@ -478,8 +478,8 @@ Between the points the function is bounded by following the wave in two solution
 <!-- evidence:certified-modes -->
 | Chambers | Lists proven | Modes | Smallest `nozzle_margin` | Processor time of a chamber, median / largest (s) |
 |---|---|---|---|---|
-| random, 200, layered gas | 200 | 970 | 4e-05 | 1.3 / 4.0 |
-| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.4 / 2.0 |
+| random, 200, layered gas | 200 | 970 | 4e-05 | 0.9 / 3.2 |
+| firings of the BKD, 5 | 5 | 27 | 1e-04 | 0.3 / 1.8 |
 <!-- /evidence -->
 
 ## The energy budget
@@ -507,7 +507,12 @@ secant method from the first-order estimate. Where that fails, which happens nea
 absorber, it finds every root of the polynomial inside a square with the argument
 principle and takes the smallest. The lowest point of the curve is sought between its frequencies as
 well, so it does not depend on their number. A mode whose pressure node lies in the flame needs a
-response without limit; there the curve ends. SP-194
+response without limit; there the curve ends.
+
+A flame over several planes has as many solutions at each frequency. The one that needs least at the frequency of the mode is
+followed. If another one needs less somewhere in the range, its index is lowered to zero with the lag held. The solution replaces
+the first one if the oscillation then becomes this mode; otherwise it belongs to the curve of another mode. This concerns strongly
+damped modes that need an index above two: 3 of 777 curves in random chambers, whose smallest index had been 11 to 99 % too high. SP-194
 Eq. (4.2.2-23) gives the same curve once a damping factor is supplied; here the
 chamber supplies it. For a LOX/CH4 chamber (the defaults of the HTTP route) 1T
 needs `n > 0.429` in uniform hot gas and `n > 0.384` with cold methane near the
@@ -518,9 +523,8 @@ chamber pressure.
 
 ### Proving the smallest index
 
-`neutral_curve` follows one solution from frequency to frequency. With distributed combustion there are as many solutions as
-combustion planes, and another one could need less. `certify_interaction_index` proves in ball arithmetic that none does: up to
-0.999 times the smallest index of the curve no time lag sustains an oscillation of the transverse pattern in the range of the
+`neutral_curve` looks for other solutions at some frequencies only. `certify_interaction_index` proves in ball arithmetic that none
+needs less: up to 0.999 times the smallest index of the curve no time lag sustains an oscillation of the transverse pattern in the range of the
 curve. It also proves that the smallest index itself does. Absorbers are not covered.
 
 ```python
@@ -541,14 +545,14 @@ print(f"{curve.mode.name}: the smallest index is between {proof.insufficient_ind
 ```
 
 The range of a curve can hold a part of the curve of the next mode. If that mode needs less there, the proof stops with the code
-`smaller_index` and names the frequency; a smaller `relative_span` of the curve then separates the two. For the first four modes of
-the random chambers above and of the five firings:
+`smaller_index` and names the frequency; a smaller `relative_span` of the curve then separates the two. In the table such cases were
+traced back to the mode they belong to. It holds the first four modes of the random chambers above and of the five firings:
 
 <!-- evidence:certified-indices -->
 | Chambers | Curves | Index proven | Next mode needs less at the end of the range | Undecided | Processor time of a curve, median / largest (s) |
 |---|---|---|---|---|---|
-| random, 200 | 777 | 765 | 12 | 0 | 1.4 / 12.3 |
-| firings of the BKD, 5 | 15 | 13 | 2 | 0 | 3.6 / 13.3 |
+| random, 200 | 777 | 768 | 9 | 0 | 1.4 / 9.1 |
+| firings of the BKD, 5 | 15 | 13 | 2 | 0 | 2.8 / 8.4 |
 <!-- /evidence -->
 
 ## Derivatives

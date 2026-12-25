@@ -8,7 +8,7 @@
    "pieces": 7,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0008279512894232792,
-   "seconds": 0.28
+   "seconds": 0.21
   },
   {
    "firing": "LP4",
@@ -17,7 +17,7 @@
    "pieces": 9,
    "radius": 4e-16,
    "nozzle_margin": 0.0007397403913280642,
-   "seconds": 0.44
+   "seconds": 0.26
   },
   {
    "firing": "77.6 bar",
@@ -26,7 +26,7 @@
    "pieces": 9,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000876476006738934,
-   "seconds": 0.22
+   "seconds": 0.21
   },
   {
    "firing": "C",
@@ -35,7 +35,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00012148929989904546,
-   "seconds": 2.04
+   "seconds": 1.8
   },
   {
    "firing": "A",
@@ -44,7 +44,7 @@
    "pieces": 42,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0001354623427162333,
-   "seconds": 1.76
+   "seconds": 1.45
   }
  ],
  "discs": [
@@ -4756,7 +4756,7 @@
    "pieces": 27,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0002680738926423126,
-   "seconds": 1.07
+   "seconds": 0.69
   },
   {
    "number": 1,
@@ -4766,7 +4766,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002807911259076413,
-   "seconds": 1.37
+   "seconds": 0.93
   },
   {
    "number": 2,
@@ -4776,7 +4776,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00021187072406031275,
-   "seconds": 1.26
+   "seconds": 0.78
   },
   {
    "number": 3,
@@ -4786,7 +4786,7 @@
    "pieces": 39,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0011538037943932423,
-   "seconds": 1.39
+   "seconds": 1.11
   },
   {
    "number": 4,
@@ -4796,7 +4796,7 @@
    "pieces": 25,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00040548343727640985,
-   "seconds": 0.76
+   "seconds": 0.53
   },
   {
    "number": 5,
@@ -4806,7 +4806,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00024919802355027746,
-   "seconds": 1.43
+   "seconds": 1.05
   },
   {
    "number": 6,
@@ -4816,7 +4816,7 @@
    "pieces": 28,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00019108329860791627,
-   "seconds": 1.05
+   "seconds": 0.76
   },
   {
    "number": 7,
@@ -4826,7 +4826,7 @@
    "pieces": 78,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00048156236376865766,
-   "seconds": 2.72
+   "seconds": 2.26
   },
   {
    "number": 8,
@@ -4836,7 +4836,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 9.377347899152443e-05,
-   "seconds": 0.64
+   "seconds": 0.48
   },
   {
    "number": 9,
@@ -4846,7 +4846,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00042227722549875214,
-   "seconds": 1.42
+   "seconds": 1.03
   },
   {
    "number": 10,
@@ -4856,7 +4856,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00035669247448523954,
-   "seconds": 0.99
+   "seconds": 0.74
   },
   {
    "number": 11,
@@ -4866,7 +4866,7 @@
    "pieces": 39,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0005836837208253395,
-   "seconds": 1.24
+   "seconds": 1.14
   },
   {
    "number": 12,
@@ -4876,7 +4876,7 @@
    "pieces": 49,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003169413965037694,
-   "seconds": 1.56
+   "seconds": 1.1
   },
   {
    "number": 13,
@@ -4886,7 +4886,7 @@
    "pieces": 39,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00038035692753432906,
-   "seconds": 2.15
+   "seconds": 1.25
   },
   {
    "number": 14,
@@ -4896,7 +4896,7 @@
    "pieces": 28,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 5.450995446147849e-05,
-   "seconds": 0.92
+   "seconds": 0.54
   },
   {
    "number": 15,
@@ -4906,7 +4906,7 @@
    "pieces": 49,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00022436724062780173,
-   "seconds": 2.12
+   "seconds": 1.41
   },
   {
    "number": 16,
@@ -4916,7 +4916,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.000278050933876924,
-   "seconds": 0.94
+   "seconds": 0.75
   },
   {
    "number": 17,
@@ -4926,7 +4926,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00032621056500302273,
-   "seconds": 1.28
+   "seconds": 1.01
   },
   {
    "number": 18,
@@ -4936,7 +4936,7 @@
    "pieces": 41,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 9.633923905439999e-05,
-   "seconds": 1.23
+   "seconds": 0.85
   },
   {
    "number": 19,
@@ -4946,7 +4946,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005063475204814511,
-   "seconds": 0.91
+   "seconds": 0.56
   },
   {
    "number": 20,
@@ -4956,7 +4956,7 @@
    "pieces": 34,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0005081183925143052,
-   "seconds": 0.92
+   "seconds": 0.8
   },
   {
    "number": 21,
@@ -4966,7 +4966,7 @@
    "pieces": 65,
    "radius": 6.4e-15,
    "nozzle_margin": 0.0002650044553779238,
-   "seconds": 2.72
+   "seconds": 1.66
   },
   {
    "number": 22,
@@ -4976,7 +4976,7 @@
    "pieces": 31,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00019375611407168627,
-   "seconds": 1.19
+   "seconds": 0.86
   },
   {
    "number": 23,
@@ -4986,7 +4986,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003102651666380663,
-   "seconds": 1.41
+   "seconds": 0.95
   },
   {
    "number": 24,
@@ -4996,7 +4996,7 @@
    "pieces": 35,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00038236894535469986,
-   "seconds": 1.12
+   "seconds": 0.77
   },
   {
    "number": 25,
@@ -5006,7 +5006,7 @@
    "pieces": 32,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0006295387153333877,
-   "seconds": 1.43
+   "seconds": 1.07
   },
   {
    "number": 26,
@@ -5016,7 +5016,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00023822299691908156,
-   "seconds": 1.15
+   "seconds": 0.95
   },
   {
    "number": 27,
@@ -5026,7 +5026,7 @@
    "pieces": 32,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00034255017003278826,
-   "seconds": 1.85
+   "seconds": 1.05
   },
   {
    "number": 28,
@@ -5036,7 +5036,7 @@
    "pieces": 25,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0003162130922665894,
-   "seconds": 1.0
+   "seconds": 0.64
   },
   {
    "number": 29,
@@ -5046,7 +5046,7 @@
    "pieces": 63,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003492993339581953,
-   "seconds": 3.0
+   "seconds": 1.74
   },
   {
    "number": 30,
@@ -5056,7 +5056,7 @@
    "pieces": 27,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.0003458653094104768,
-   "seconds": 0.83
+   "seconds": 0.56
   },
   {
    "number": 31,
@@ -5066,7 +5066,7 @@
    "pieces": 33,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00046749691284974834,
-   "seconds": 1.58
+   "seconds": 0.99
   },
   {
    "number": 32,
@@ -5076,7 +5076,7 @@
    "pieces": 32,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000648960459502151,
-   "seconds": 1.63
+   "seconds": 0.91
   },
   {
    "number": 33,
@@ -5086,7 +5086,7 @@
    "pieces": 39,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0003323454219781747,
-   "seconds": 2.22
+   "seconds": 1.17
   },
   {
    "number": 34,
@@ -5096,7 +5096,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003580014911358725,
-   "seconds": 1.27
+   "seconds": 0.74
   },
   {
    "number": 35,
@@ -5106,7 +5106,7 @@
    "pieces": 49,
    "radius": 3.2e-15,
    "nozzle_margin": 0.0008113212432623192,
-   "seconds": 1.72
+   "seconds": 1.17
   },
   {
    "number": 36,
@@ -5116,7 +5116,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00020468437841461847,
-   "seconds": 1.24
+   "seconds": 0.7
   },
   {
    "number": 37,
@@ -5126,7 +5126,7 @@
    "pieces": 74,
    "radius": 3.2e-15,
    "nozzle_margin": 0.0008113998969189779,
-   "seconds": 3.54
+   "seconds": 2.05
   },
   {
    "number": 38,
@@ -5136,7 +5136,7 @@
    "pieces": 55,
    "radius": 8e-16,
    "nozzle_margin": 0.00031201261490755485,
-   "seconds": 2.53
+   "seconds": 1.5
   },
   {
    "number": 39,
@@ -5146,7 +5146,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00018568586156936871,
-   "seconds": 1.25
+   "seconds": 0.78
   },
   {
    "number": 40,
@@ -5156,7 +5156,7 @@
    "pieces": 42,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004890887719352466,
-   "seconds": 1.48
+   "seconds": 1.05
   },
   {
    "number": 41,
@@ -5166,7 +5166,7 @@
    "pieces": 16,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004926291109266694,
-   "seconds": 1.07
+   "seconds": 0.64
   },
   {
    "number": 42,
@@ -5176,7 +5176,7 @@
    "pieces": 28,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002531706274907904,
-   "seconds": 1.27
+   "seconds": 0.75
   },
   {
    "number": 43,
@@ -5186,7 +5186,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00011483710663292272,
-   "seconds": 1.23
+   "seconds": 1.0
   },
   {
    "number": 44,
@@ -5196,7 +5196,7 @@
    "pieces": 26,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00037218366297143556,
-   "seconds": 0.89
+   "seconds": 0.55
   },
   {
    "number": 45,
@@ -5206,7 +5206,7 @@
    "pieces": 44,
    "radius": 8e-16,
    "nozzle_margin": 0.00014866792154172474,
-   "seconds": 1.41
+   "seconds": 1.32
   },
   {
    "number": 46,
@@ -5216,7 +5216,7 @@
    "pieces": 46,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00034859167880474325,
-   "seconds": 1.09
+   "seconds": 0.94
   },
   {
    "number": 47,
@@ -5226,7 +5226,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003620167874034849,
-   "seconds": 1.11
+   "seconds": 0.92
   },
   {
    "number": 48,
@@ -5236,7 +5236,7 @@
    "pieces": 26,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028406482872362303,
-   "seconds": 1.23
+   "seconds": 0.7
   },
   {
    "number": 49,
@@ -5246,7 +5246,7 @@
    "pieces": 15,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0005674475549688509,
-   "seconds": 0.76
+   "seconds": 0.46
   },
   {
    "number": 50,
@@ -5256,7 +5256,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.000315922288004427,
-   "seconds": 1.1
+   "seconds": 0.66
   },
   {
    "number": 51,
@@ -5266,7 +5266,7 @@
    "pieces": 79,
    "radius": 6.4e-15,
    "nozzle_margin": 0.0007103149986247176,
-   "seconds": 3.37
+   "seconds": 2.0
   },
   {
    "number": 52,
@@ -5276,7 +5276,7 @@
    "pieces": 47,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00047043775751629913,
-   "seconds": 1.87
+   "seconds": 1.16
   },
   {
    "number": 53,
@@ -5286,7 +5286,7 @@
    "pieces": 17,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0004451771663819073,
-   "seconds": 1.06
+   "seconds": 0.66
   },
   {
    "number": 54,
@@ -5296,7 +5296,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00024089490776994275,
-   "seconds": 1.27
+   "seconds": 0.76
   },
   {
    "number": 55,
@@ -5306,7 +5306,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004785873173165991,
-   "seconds": 0.96
+   "seconds": 0.57
   },
   {
    "number": 56,
@@ -5316,7 +5316,7 @@
    "pieces": 45,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 7.762084816124402e-05,
-   "seconds": 1.99
+   "seconds": 1.07
   },
   {
    "number": 57,
@@ -5326,7 +5326,7 @@
    "pieces": 15,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00036621921333432236,
-   "seconds": 1.16
+   "seconds": 0.54
   },
   {
    "number": 58,
@@ -5336,7 +5336,7 @@
    "pieces": 28,
    "radius": 3.2e-15,
    "nozzle_margin": 5.279874946214533e-05,
-   "seconds": 0.84
+   "seconds": 0.64
   },
   {
    "number": 59,
@@ -5346,7 +5346,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00015629161546048897,
-   "seconds": 1.2
+   "seconds": 0.73
   },
   {
    "number": 60,
@@ -5356,7 +5356,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00016496001274177041,
-   "seconds": 1.19
+   "seconds": 0.62
   },
   {
    "number": 61,
@@ -5366,7 +5366,7 @@
    "pieces": 37,
    "radius": 8e-16,
    "nozzle_margin": 0.004091911328868356,
-   "seconds": 1.75
+   "seconds": 0.86
   },
   {
    "number": 62,
@@ -5376,7 +5376,7 @@
    "pieces": 48,
    "radius": 8e-16,
    "nozzle_margin": 0.0003053923511942838,
-   "seconds": 2.07
+   "seconds": 1.2
   },
   {
    "number": 63,
@@ -5386,7 +5386,7 @@
    "pieces": 43,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0006316938743113511,
-   "seconds": 2.62
+   "seconds": 1.43
   },
   {
    "number": 64,
@@ -5396,7 +5396,7 @@
    "pieces": 51,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00022173522683602309,
-   "seconds": 2.32
+   "seconds": 1.27
   },
   {
    "number": 65,
@@ -5406,7 +5406,7 @@
    "pieces": 76,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0001528408081578747,
-   "seconds": 3.98
+   "seconds": 2.26
   },
   {
    "number": 66,
@@ -5416,7 +5416,7 @@
    "pieces": 60,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00012920146976332252,
-   "seconds": 2.46
+   "seconds": 1.42
   },
   {
    "number": 67,
@@ -5426,7 +5426,7 @@
    "pieces": 26,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.000156265563611873,
-   "seconds": 1.59
+   "seconds": 0.87
   },
   {
    "number": 68,
@@ -5436,7 +5436,7 @@
    "pieces": 34,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0005532062102858237,
-   "seconds": 1.62
+   "seconds": 0.9
   },
   {
    "number": 69,
@@ -5446,7 +5446,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00029425263471077385,
-   "seconds": 1.22
+   "seconds": 0.69
   },
   {
    "number": 70,
@@ -5456,7 +5456,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00033260398978175086,
-   "seconds": 1.02
+   "seconds": 0.56
   },
   {
    "number": 71,
@@ -5466,7 +5466,7 @@
    "pieces": 53,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0006942291254427417,
-   "seconds": 2.53
+   "seconds": 1.51
   },
   {
    "number": 72,
@@ -5476,7 +5476,7 @@
    "pieces": 56,
    "radius": 8e-16,
    "nozzle_margin": 0.00019591064991330494,
-   "seconds": 2.87
+   "seconds": 1.67
   },
   {
    "number": 73,
@@ -5486,7 +5486,7 @@
    "pieces": 48,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.000209250845427015,
-   "seconds": 1.93
+   "seconds": 1.47
   },
   {
    "number": 74,
@@ -5496,7 +5496,7 @@
    "pieces": 17,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0004035986014685189,
-   "seconds": 0.68
+   "seconds": 0.5
   },
   {
    "number": 75,
@@ -5506,7 +5506,7 @@
    "pieces": 37,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0020101943537519143,
-   "seconds": 1.69
+   "seconds": 1.02
   },
   {
    "number": 76,
@@ -5516,7 +5516,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00015271709090727107,
-   "seconds": 1.29
+   "seconds": 0.77
   },
   {
    "number": 77,
@@ -5526,7 +5526,7 @@
    "pieces": 31,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00017282139649429207,
-   "seconds": 1.25
+   "seconds": 0.98
   },
   {
    "number": 78,
@@ -5536,7 +5536,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002306911139069471,
-   "seconds": 0.98
+   "seconds": 0.61
   },
   {
    "number": 79,
@@ -5546,7 +5546,7 @@
    "pieces": 48,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.00019726574556265026,
-   "seconds": 2.21
+   "seconds": 1.47
   },
   {
    "number": 80,
@@ -5556,7 +5556,7 @@
    "pieces": 27,
    "radius": 8e-16,
    "nozzle_margin": 0.00015214821336448955,
-   "seconds": 0.84
+   "seconds": 0.75
   },
   {
    "number": 81,
@@ -5566,7 +5566,7 @@
    "pieces": 51,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0005523027428457161,
-   "seconds": 2.23
+   "seconds": 1.54
   },
   {
    "number": 82,
@@ -5576,7 +5576,7 @@
    "pieces": 16,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00032306754834652115,
-   "seconds": 1.02
+   "seconds": 0.6
   },
   {
    "number": 83,
@@ -5586,7 +5586,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.0003512392513417601,
-   "seconds": 1.57
+   "seconds": 1.12
   },
   {
    "number": 84,
@@ -5596,7 +5596,7 @@
    "pieces": 27,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 4.666814942783299e-05,
-   "seconds": 0.61
+   "seconds": 0.57
   },
   {
    "number": 85,
@@ -5606,7 +5606,7 @@
    "pieces": 26,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0005865792304910318,
-   "seconds": 0.94
+   "seconds": 0.8
   },
   {
    "number": 86,
@@ -5616,7 +5616,7 @@
    "pieces": 74,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 5.470505688626688e-05,
-   "seconds": 3.12
+   "seconds": 1.87
   },
   {
    "number": 87,
@@ -5626,7 +5626,7 @@
    "pieces": 56,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 0.0003805743498012388,
-   "seconds": 2.36
+   "seconds": 1.51
   },
   {
    "number": 88,
@@ -5636,7 +5636,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00024920414731521325,
-   "seconds": 1.38
+   "seconds": 0.86
   },
   {
    "number": 89,
@@ -5646,7 +5646,7 @@
    "pieces": 31,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00014709679590970123,
-   "seconds": 1.37
+   "seconds": 0.95
   },
   {
    "number": 90,
@@ -5656,7 +5656,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005003648407621413,
-   "seconds": 0.82
+   "seconds": 0.81
   },
   {
    "number": 91,
@@ -5666,7 +5666,7 @@
    "pieces": 16,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0001740274421118406,
-   "seconds": 0.94
+   "seconds": 0.71
   },
   {
    "number": 92,
@@ -5676,7 +5676,7 @@
    "pieces": 28,
    "radius": 8e-16,
    "nozzle_margin": 0.00032463831726096016,
-   "seconds": 1.17
+   "seconds": 0.82
   },
   {
    "number": 93,
@@ -5686,7 +5686,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0014500056950328235,
-   "seconds": 0.91
+   "seconds": 0.85
   },
   {
    "number": 94,
@@ -5696,7 +5696,7 @@
    "pieces": 27,
    "radius": 1.6e-15,
    "nozzle_margin": 4.092641781047908e-05,
-   "seconds": 0.8
+   "seconds": 0.58
   },
   {
    "number": 95,
@@ -5706,7 +5706,7 @@
    "pieces": 73,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00022005209526458532,
-   "seconds": 2.91
+   "seconds": 2.46
   },
   {
    "number": 96,
@@ -5716,7 +5716,7 @@
    "pieces": 26,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002465982680228565,
-   "seconds": 1.4
+   "seconds": 0.87
   },
   {
    "number": 97,
@@ -5726,7 +5726,7 @@
    "pieces": 42,
    "radius": 8e-16,
    "nozzle_margin": 0.00015738015844512016,
-   "seconds": 1.42
+   "seconds": 1.29
   },
   {
    "number": 98,
@@ -5736,7 +5736,7 @@
    "pieces": 46,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003076689486987652,
-   "seconds": 1.26
+   "seconds": 1.14
   },
   {
    "number": 99,
@@ -5746,7 +5746,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00021343597262142184,
-   "seconds": 1.47
+   "seconds": 1.05
   },
   {
    "number": 100,
@@ -5756,7 +5756,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002739393063957081,
-   "seconds": 0.92
+   "seconds": 0.82
   },
   {
    "number": 101,
@@ -5766,7 +5766,7 @@
    "pieces": 39,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00032518206736568815,
-   "seconds": 1.94
+   "seconds": 1.37
   },
   {
    "number": 102,
@@ -5776,7 +5776,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00011293491204531103,
-   "seconds": 1.05
+   "seconds": 0.71
   },
   {
    "number": 103,
@@ -5786,7 +5786,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0006000407897722535,
-   "seconds": 1.08
+   "seconds": 0.92
   },
   {
    "number": 104,
@@ -5796,7 +5796,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005472823187524249,
-   "seconds": 1.13
+   "seconds": 0.79
   },
   {
    "number": 105,
@@ -5806,7 +5806,7 @@
    "pieces": 51,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00024474212526202514,
-   "seconds": 2.07
+   "seconds": 1.46
   },
   {
    "number": 106,
@@ -5816,7 +5816,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00014774512442145663,
-   "seconds": 1.11
+   "seconds": 0.77
   },
   {
    "number": 107,
@@ -5826,7 +5826,7 @@
    "pieces": 15,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0004252965122067746,
-   "seconds": 0.64
+   "seconds": 0.46
   },
   {
    "number": 108,
@@ -5836,7 +5836,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00034487868837694243,
-   "seconds": 0.83
+   "seconds": 0.74
   },
   {
    "number": 109,
@@ -5846,7 +5846,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00023834592502067366,
-   "seconds": 1.05
+   "seconds": 0.91
   },
   {
    "number": 110,
@@ -5856,7 +5856,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003171550745988873,
-   "seconds": 0.65
+   "seconds": 0.58
   },
   {
    "number": 111,
@@ -5866,7 +5866,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00041813508467113765,
-   "seconds": 1.31
+   "seconds": 0.82
   },
   {
    "number": 112,
@@ -5876,7 +5876,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00032051637053987983,
-   "seconds": 1.04
+   "seconds": 0.75
   },
   {
    "number": 113,
@@ -5886,7 +5886,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003973605127985892,
-   "seconds": 1.39
+   "seconds": 0.97
   },
   {
    "number": 114,
@@ -5896,7 +5896,7 @@
    "pieces": 17,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00022227558322110124,
-   "seconds": 0.72
+   "seconds": 0.48
   },
   {
    "number": 115,
@@ -5906,7 +5906,7 @@
    "pieces": 28,
    "radius": 4e-16,
    "nozzle_margin": 0.000343352661947837,
-   "seconds": 1.28
+   "seconds": 0.87
   },
   {
    "number": 116,
@@ -5916,7 +5916,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00035903867019494495,
-   "seconds": 1.34
+   "seconds": 0.79
   },
   {
    "number": 117,
@@ -5926,7 +5926,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004775580972251076,
-   "seconds": 1.45
+   "seconds": 0.9
   },
   {
    "number": 118,
@@ -5936,7 +5936,7 @@
    "pieces": 71,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0004984260831422504,
-   "seconds": 2.87
+   "seconds": 1.69
   },
   {
    "number": 119,
@@ -5946,7 +5946,7 @@
    "pieces": 56,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.0001875182577081283,
-   "seconds": 2.75
+   "seconds": 1.64
   },
   {
    "number": 120,
@@ -5956,7 +5956,7 @@
    "pieces": 46,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002933575057595146,
-   "seconds": 1.81
+   "seconds": 1.33
   },
   {
    "number": 121,
@@ -5966,7 +5966,7 @@
    "pieces": 59,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00034751512656628253,
-   "seconds": 2.4
+   "seconds": 1.7
   },
   {
    "number": 122,
@@ -5976,7 +5976,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 9.904901610245924e-05,
-   "seconds": 1.06
+   "seconds": 0.75
   },
   {
    "number": 123,
@@ -5986,7 +5986,7 @@
    "pieces": 35,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0007255038389170658,
-   "seconds": 1.68
+   "seconds": 1.13
   },
   {
    "number": 124,
@@ -5996,7 +5996,7 @@
    "pieces": 30,
    "radius": 4e-16,
    "nozzle_margin": 0.0003579822481613113,
-   "seconds": 1.34
+   "seconds": 0.81
   },
   {
    "number": 125,
@@ -6006,7 +6006,7 @@
    "pieces": 32,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0006069861994207156,
-   "seconds": 1.54
+   "seconds": 0.97
   },
   {
    "number": 126,
@@ -6016,7 +6016,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00021315824338950248,
-   "seconds": 1.3
+   "seconds": 0.79
   },
   {
    "number": 127,
@@ -6026,7 +6026,7 @@
    "pieces": 25,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005301853601840885,
-   "seconds": 1.45
+   "seconds": 0.89
   },
   {
    "number": 128,
@@ -6036,7 +6036,7 @@
    "pieces": 41,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00011072910109698457,
-   "seconds": 1.38
+   "seconds": 0.97
   },
   {
    "number": 129,
@@ -6046,7 +6046,7 @@
    "pieces": 50,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0003666073558682004,
-   "seconds": 2.26
+   "seconds": 1.6
   },
   {
    "number": 130,
@@ -6056,7 +6056,7 @@
    "pieces": 31,
    "radius": 4e-16,
    "nozzle_margin": 0.0003028863338433748,
-   "seconds": 1.04
+   "seconds": 0.73
   },
   {
    "number": 131,
@@ -6066,7 +6066,7 @@
    "pieces": 110,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0006622679237067976,
-   "seconds": 3.97
+   "seconds": 3.16
   },
   {
    "number": 132,
@@ -6076,7 +6076,7 @@
    "pieces": 70,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 7.112756694210452e-05,
-   "seconds": 2.45
+   "seconds": 1.53
   },
   {
    "number": 133,
@@ -6086,7 +6086,7 @@
    "pieces": 29,
    "radius": 6.4e-15,
    "nozzle_margin": 9.323388480292852e-05,
-   "seconds": 0.95
+   "seconds": 0.8
   },
   {
    "number": 134,
@@ -6096,7 +6096,7 @@
    "pieces": 32,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00017733836428614655,
-   "seconds": 1.0
+   "seconds": 0.75
   },
   {
    "number": 135,
@@ -6106,7 +6106,7 @@
    "pieces": 45,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005795648797250543,
-   "seconds": 1.44
+   "seconds": 1.31
   },
   {
    "number": 136,
@@ -6116,7 +6116,7 @@
    "pieces": 43,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00021218380647266432,
-   "seconds": 1.33
+   "seconds": 1.16
   },
   {
    "number": 137,
@@ -6126,7 +6126,7 @@
    "pieces": 28,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.002027722592888252,
-   "seconds": 0.77
+   "seconds": 0.76
   },
   {
    "number": 138,
@@ -6136,7 +6136,7 @@
    "pieces": 42,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00018076187771530133,
-   "seconds": 0.92
+   "seconds": 0.91
   },
   {
    "number": 139,
@@ -6146,7 +6146,7 @@
    "pieces": 47,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.0001099309736231919,
-   "seconds": 1.73
+   "seconds": 1.27
   },
   {
    "number": 140,
@@ -6156,7 +6156,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.00024702772481602657,
-   "seconds": 0.9
+   "seconds": 0.86
   },
   {
    "number": 141,
@@ -6166,7 +6166,7 @@
    "pieces": 32,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00043617573093225766,
-   "seconds": 0.99
+   "seconds": 0.98
   },
   {
    "number": 142,
@@ -6176,7 +6176,7 @@
    "pieces": 39,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 9.669751203657801e-05,
-   "seconds": 1.11
+   "seconds": 0.9
   },
   {
    "number": 143,
@@ -6186,7 +6186,7 @@
    "pieces": 38,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0010144797030525853,
-   "seconds": 1.82
+   "seconds": 1.19
   },
   {
    "number": 144,
@@ -6196,7 +6196,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002443309876510031,
-   "seconds": 1.31
+   "seconds": 0.9
   },
   {
    "number": 145,
@@ -6206,7 +6206,7 @@
    "pieces": 32,
    "radius": 8e-16,
    "nozzle_margin": 0.00029196629295352174,
-   "seconds": 1.82
+   "seconds": 1.21
   },
   {
    "number": 146,
@@ -6216,7 +6216,7 @@
    "pieces": 29,
    "radius": 8e-16,
    "nozzle_margin": 0.00036703660647163176,
-   "seconds": 1.12
+   "seconds": 0.77
   },
   {
    "number": 147,
@@ -6226,7 +6226,7 @@
    "pieces": 43,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.00044335153821531745,
-   "seconds": 1.58
+   "seconds": 1.19
   },
   {
    "number": 148,
@@ -6236,7 +6236,7 @@
    "pieces": 64,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00015516594972121486,
-   "seconds": 2.35
+   "seconds": 1.57
   },
   {
    "number": 149,
@@ -6246,7 +6246,7 @@
    "pieces": 34,
    "radius": 6.400000000000001e-15,
    "nozzle_margin": 0.0001932722234573483,
-   "seconds": 1.31
+   "seconds": 0.94
   },
   {
    "number": 150,
@@ -6256,7 +6256,7 @@
    "pieces": 27,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00025958745973252747,
-   "seconds": 1.05
+   "seconds": 0.63
   },
   {
    "number": 151,
@@ -6266,7 +6266,7 @@
    "pieces": 29,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00036837893634509417,
-   "seconds": 1.6
+   "seconds": 1.05
   },
   {
    "number": 152,
@@ -6276,7 +6276,7 @@
    "pieces": 45,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00023858082208910549,
-   "seconds": 1.79
+   "seconds": 1.09
   },
   {
    "number": 153,
@@ -6286,7 +6286,7 @@
    "pieces": 29,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002913475982364068,
-   "seconds": 1.55
+   "seconds": 0.89
   },
   {
    "number": 154,
@@ -6296,7 +6296,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002689899567877486,
-   "seconds": 1.2
+   "seconds": 0.7
   },
   {
    "number": 155,
@@ -6306,7 +6306,7 @@
    "pieces": 70,
    "radius": 8e-16,
    "nozzle_margin": 0.0005269470294688973,
-   "seconds": 2.98
+   "seconds": 2.13
   },
   {
    "number": 156,
@@ -6316,7 +6316,7 @@
    "pieces": 44,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.0002644642021214128,
-   "seconds": 1.68
+   "seconds": 1.04
   },
   {
    "number": 157,
@@ -6326,7 +6326,7 @@
    "pieces": 18,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003888335015550608,
-   "seconds": 0.91
+   "seconds": 0.69
   },
   {
    "number": 158,
@@ -6336,7 +6336,7 @@
    "pieces": 73,
    "radius": 1.6000000000000004e-15,
    "nozzle_margin": 0.00020880604272078437,
-   "seconds": 2.65
+   "seconds": 1.62
   },
   {
    "number": 159,
@@ -6346,7 +6346,7 @@
    "pieces": 45,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00015346356585693515,
-   "seconds": 2.03
+   "seconds": 1.13
   },
   {
    "number": 160,
@@ -6356,7 +6356,7 @@
    "pieces": 27,
    "radius": 3.2e-15,
    "nozzle_margin": 8.86753896732704e-05,
-   "seconds": 0.82
+   "seconds": 0.64
   },
   {
    "number": 161,
@@ -6366,7 +6366,7 @@
    "pieces": 45,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0004464241809989007,
-   "seconds": 1.47
+   "seconds": 1.21
   },
   {
    "number": 162,
@@ -6376,7 +6376,7 @@
    "pieces": 44,
    "radius": 8e-16,
    "nozzle_margin": 0.0004582776228646083,
-   "seconds": 1.28
+   "seconds": 1.12
   },
   {
    "number": 163,
@@ -6386,7 +6386,7 @@
    "pieces": 43,
    "radius": 8e-16,
    "nozzle_margin": 0.0003053373002321646,
-   "seconds": 1.57
+   "seconds": 1.31
   },
   {
    "number": 164,
@@ -6396,7 +6396,7 @@
    "pieces": 30,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00030733902703317,
-   "seconds": 1.45
+   "seconds": 0.84
   },
   {
    "number": 165,
@@ -6406,7 +6406,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0003792641749985523,
-   "seconds": 0.88
+   "seconds": 0.56
   },
   {
    "number": 166,
@@ -6416,7 +6416,7 @@
    "pieces": 28,
    "radius": 1.6e-15,
    "nozzle_margin": 0.00024762792069703857,
-   "seconds": 1.01
+   "seconds": 0.59
   },
   {
    "number": 167,
@@ -6426,7 +6426,7 @@
    "pieces": 49,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0015281445787875142,
-   "seconds": 2.18
+   "seconds": 1.36
   },
   {
    "number": 168,
@@ -6436,7 +6436,7 @@
    "pieces": 38,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00020259291251896257,
-   "seconds": 1.53
+   "seconds": 1.15
   },
   {
    "number": 169,
@@ -6446,7 +6446,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0002960509364783761,
-   "seconds": 0.9
+   "seconds": 0.88
   },
   {
    "number": 170,
@@ -6456,7 +6456,7 @@
    "pieces": 29,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00046755965504402487,
-   "seconds": 0.74
+   "seconds": 0.69
   },
   {
    "number": 171,
@@ -6466,7 +6466,7 @@
    "pieces": 41,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 0.000255739871793698,
-   "seconds": 1.07
+   "seconds": 1.03
   },
   {
    "number": 172,
@@ -6476,7 +6476,7 @@
    "pieces": 30,
    "radius": 8e-16,
    "nozzle_margin": 0.000332055183470401,
-   "seconds": 1.25
+   "seconds": 0.73
   },
   {
    "number": 173,
@@ -6486,7 +6486,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00035877695015039526,
-   "seconds": 1.43
+   "seconds": 0.89
   },
   {
    "number": 174,
@@ -6496,7 +6496,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028838874205648857,
-   "seconds": 1.3
+   "seconds": 0.75
   },
   {
    "number": 175,
@@ -6506,7 +6506,7 @@
    "pieces": 30,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005870573342773887,
-   "seconds": 1.56
+   "seconds": 0.9
   },
   {
    "number": 176,
@@ -6516,7 +6516,7 @@
    "pieces": 31,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0001243588701286275,
-   "seconds": 0.79
+   "seconds": 0.75
   },
   {
    "number": 177,
@@ -6526,7 +6526,7 @@
    "pieces": 31,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0006498132300143644,
-   "seconds": 1.26
+   "seconds": 1.13
   },
   {
    "number": 178,
@@ -6536,7 +6536,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.00025675230694825524,
-   "seconds": 1.01
+   "seconds": 0.7
   },
   {
    "number": 179,
@@ -6546,7 +6546,7 @@
    "pieces": 29,
    "radius": 4.000000000000001e-16,
    "nozzle_margin": 0.00044192666750742226,
-   "seconds": 1.37
+   "seconds": 1.1
   },
   {
    "number": 180,
@@ -6556,7 +6556,7 @@
    "pieces": 33,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0002537425259538212,
-   "seconds": 1.33
+   "seconds": 0.81
   },
   {
    "number": 181,
@@ -6566,7 +6566,7 @@
    "pieces": 44,
    "radius": 8.000000000000002e-16,
    "nozzle_margin": 0.00039324114216822306,
-   "seconds": 1.46
+   "seconds": 1.33
   },
   {
    "number": 182,
@@ -6576,7 +6576,7 @@
    "pieces": 54,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.0002847499304107733,
-   "seconds": 1.28
+   "seconds": 1.14
   },
   {
    "number": 183,
@@ -6586,7 +6586,7 @@
    "pieces": 43,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005896202660901215,
-   "seconds": 1.28
+   "seconds": 1.24
   },
   {
    "number": 184,
@@ -6596,7 +6596,7 @@
    "pieces": 42,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003378985603184614,
-   "seconds": 1.9
+   "seconds": 1.13
   },
   {
    "number": 185,
@@ -6606,7 +6606,7 @@
    "pieces": 52,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.002581001452785295,
-   "seconds": 1.58
+   "seconds": 1.24
   },
   {
    "number": 186,
@@ -6616,7 +6616,7 @@
    "pieces": 31,
    "radius": 8e-16,
    "nozzle_margin": 6.886093804002423e-05,
-   "seconds": 1.49
+   "seconds": 0.89
   },
   {
    "number": 187,
@@ -6626,7 +6626,7 @@
    "pieces": 57,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00030131657098784597,
-   "seconds": 2.98
+   "seconds": 1.82
   },
   {
    "number": 188,
@@ -6636,7 +6636,7 @@
    "pieces": 43,
    "radius": 3.2e-15,
    "nozzle_margin": 9.688647369753344e-05,
-   "seconds": 0.93
+   "seconds": 0.86
   },
   {
    "number": 189,
@@ -6646,7 +6646,7 @@
    "pieces": 27,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0003764084770615962,
-   "seconds": 0.75
+   "seconds": 0.73
   },
   {
    "number": 190,
@@ -6656,7 +6656,7 @@
    "pieces": 49,
    "radius": 8.000000000000001e-16,
    "nozzle_margin": 0.0004399086956027856,
-   "seconds": 1.25
+   "seconds": 1.23
   },
   {
    "number": 191,
@@ -6666,7 +6666,7 @@
    "pieces": 60,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0003473393612611842,
-   "seconds": 1.79
+   "seconds": 1.8
   },
   {
    "number": 192,
@@ -6676,7 +6676,7 @@
    "pieces": 29,
    "radius": 3.2000000000000003e-15,
    "nozzle_margin": 6.215707388955847e-05,
-   "seconds": 1.04
+   "seconds": 0.62
   },
   {
    "number": 193,
@@ -6686,7 +6686,7 @@
    "pieces": 29,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0011209277591629134,
-   "seconds": 1.26
+   "seconds": 0.73
   },
   {
    "number": 194,
@@ -6696,7 +6696,7 @@
    "pieces": 32,
    "radius": 8e-16,
    "nozzle_margin": 0.0004162915982881689,
-   "seconds": 1.5
+   "seconds": 0.79
   },
   {
    "number": 195,
@@ -6706,7 +6706,7 @@
    "pieces": 27,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0001398568592374231,
-   "seconds": 1.62
+   "seconds": 0.89
   },
   {
    "number": 196,
@@ -6716,7 +6716,7 @@
    "pieces": 28,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.00028315281009092495,
-   "seconds": 0.77
+   "seconds": 0.79
   },
   {
    "number": 197,
@@ -6726,7 +6726,7 @@
    "pieces": 36,
    "radius": 1.6e-15,
    "nozzle_margin": 0.0002538031687164044,
-   "seconds": 1.19
+   "seconds": 1.21
   },
   {
    "number": 198,
@@ -6736,7 +6736,7 @@
    "pieces": 14,
    "radius": 4.0000000000000004e-16,
    "nozzle_margin": 0.0005016603829136116,
-   "seconds": 0.44
+   "seconds": 0.39
   },
   {
    "number": 199,
@@ -6746,7 +6746,7 @@
    "pieces": 57,
    "radius": 1.6000000000000002e-15,
    "nozzle_margin": 0.00021790007596935836,
-   "seconds": 1.87
+   "seconds": 1.49
   }
  ],
  "firing_indices": [
@@ -6757,7 +6757,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 5.05
+   "seconds": 2.96
   },
   {
    "firing": "LP1",
@@ -6766,7 +6766,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-15,
-   "seconds": 1.5
+   "seconds": 1.33
   },
   {
    "firing": "LP4",
@@ -6775,7 +6775,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 3.55
+   "seconds": 2.89
   },
   {
    "firing": "LP4",
@@ -6784,7 +6784,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.7763568394002505e-15,
-   "seconds": 1.05
+   "seconds": 0.97
   },
   {
    "firing": "LP4",
@@ -6793,7 +6793,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 0.74
+   "seconds": 0.64
   },
   {
    "firing": "77.6 bar",
@@ -6802,7 +6802,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 4.03
+   "seconds": 2.49
   },
   {
    "firing": "77.6 bar",
@@ -6811,7 +6811,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.15
+   "seconds": 1.2
   },
   {
    "firing": "C",
@@ -6820,7 +6820,7 @@
    "outcome": "proven",
    "pieces": 12,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 7.33
+   "seconds": 7.39
   },
   {
    "firing": "C",
@@ -6829,7 +6829,7 @@
    "outcome": "proven",
    "pieces": 12,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 13.3
+   "seconds": 8.38
   },
   {
    "firing": "C",
@@ -6838,7 +6838,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": -3.6637359812630166e-15,
-   "seconds": 5.58
+   "seconds": 3.35
   },
   {
    "firing": "C",
@@ -6846,7 +6846,7 @@
    "interaction_index": 0.5819857177431262,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 1.21
+   "seconds": 1.0
   },
   {
    "firing": "A",
@@ -6855,7 +6855,7 @@
    "outcome": "proven",
    "pieces": 12,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 8.3
+   "seconds": 7.94
   },
   {
    "firing": "A",
@@ -6864,7 +6864,7 @@
    "outcome": "proven",
    "pieces": 12,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 8.39
+   "seconds": 7.75
   },
   {
    "firing": "A",
@@ -6873,7 +6873,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 3.63
+   "seconds": 2.83
   },
   {
    "firing": "A",
@@ -6881,7 +6881,7 @@
    "interaction_index": 0.5589967009726288,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 1.64
+   "seconds": 0.99
   }
  ],
  "indices": [
@@ -6892,7 +6892,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 0.73
+   "seconds": 0.68
   },
   {
    "number": 0,
@@ -6910,7 +6910,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 1.28
+   "seconds": 0.78
   },
   {
    "number": 0,
@@ -6919,7 +6919,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 3.29
+   "seconds": 1.88
   },
   {
    "number": 1,
@@ -6928,7 +6928,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 2.9
+   "seconds": 1.65
   },
   {
    "number": 1,
@@ -6937,7 +6937,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.9984014443252818e-15,
-   "seconds": 1.18
+   "seconds": 0.68
   },
   {
    "number": 1,
@@ -6946,7 +6946,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 1.19
+   "seconds": 0.71
   },
   {
    "number": 1,
@@ -6955,7 +6955,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -8.992806499463768e-15,
-   "seconds": 1.24
+   "seconds": 0.73
   },
   {
    "number": 2,
@@ -6964,7 +6964,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.05
+   "seconds": 1.95
   },
   {
    "number": 2,
@@ -6973,7 +6973,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-15,
-   "seconds": 1.68
+   "seconds": 1.45
   },
   {
    "number": 2,
@@ -6982,7 +6982,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.55
+   "seconds": 1.44
   },
   {
    "number": 2,
@@ -6991,7 +6991,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.48
+   "seconds": 1.41
   },
   {
    "number": 3,
@@ -7000,7 +7000,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.7
+   "seconds": 0.69
   },
   {
    "number": 3,
@@ -7009,7 +7009,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.17
+   "seconds": 0.78
   },
   {
    "number": 3,
@@ -7018,7 +7018,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9317880628477724e-14,
-   "seconds": 0.94
+   "seconds": 0.78
   },
   {
    "number": 3,
@@ -7027,7 +7027,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 1.02
+   "seconds": 0.65
   },
   {
    "number": 4,
@@ -7036,7 +7036,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.1316282072803006e-14,
-   "seconds": 0.78
+   "seconds": 0.63
   },
   {
    "number": 4,
@@ -7045,7 +7045,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-15,
-   "seconds": 0.74
+   "seconds": 0.65
   },
   {
    "number": 4,
@@ -7054,7 +7054,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 0.79
+   "seconds": 0.7
   },
   {
    "number": 5,
@@ -7063,7 +7063,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 3.82
+   "seconds": 3.31
   },
   {
    "number": 5,
@@ -7071,7 +7071,7 @@
    "interaction_index": 0.4766009456612794,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.42
+   "seconds": 0.4
   },
   {
    "number": 5,
@@ -7080,7 +7080,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.6645352591003757e-15,
-   "seconds": 1.05
+   "seconds": 0.96
   },
   {
    "number": 5,
@@ -7089,7 +7089,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 5.551115123125783e-15,
-   "seconds": 2.29
+   "seconds": 2.3
   },
   {
    "number": 6,
@@ -7098,7 +7098,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 5.01
+   "seconds": 2.65
   },
   {
    "number": 6,
@@ -7107,7 +7107,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 1.47
+   "seconds": 1.39
   },
   {
    "number": 6,
@@ -7116,7 +7116,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -8.881784197001252e-16,
-   "seconds": 2.15
+   "seconds": 1.31
   },
   {
    "number": 6,
@@ -7125,7 +7125,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.0658141036401503e-14,
-   "seconds": 2.03
+   "seconds": 1.4
   },
   {
    "number": 7,
@@ -7134,7 +7134,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.215650382226158e-15,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 7,
@@ -7143,7 +7143,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.03
+   "seconds": 1.05
   },
   {
    "number": 7,
@@ -7152,7 +7152,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3988810110276972e-14,
-   "seconds": 0.73
+   "seconds": 0.72
   },
   {
    "number": 7,
@@ -7161,7 +7161,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 3.22
+   "seconds": 2.87
   },
   {
    "number": 8,
@@ -7170,7 +7170,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 3.78
+   "seconds": 3.66
   },
   {
    "number": 8,
@@ -7179,7 +7179,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 1.53
+   "seconds": 1.46
   },
   {
    "number": 8,
@@ -7188,7 +7188,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 1.48
+   "seconds": 1.43
   },
   {
    "number": 8,
@@ -7197,7 +7197,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.993605777301127e-15,
-   "seconds": 1.46
+   "seconds": 1.37
   },
   {
    "number": 9,
@@ -7206,7 +7206,7 @@
    "outcome": "proven",
    "pieces": 12,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 5.64
+   "seconds": 5.54
   },
   {
    "number": 9,
@@ -7215,7 +7215,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.55
+   "seconds": 1.54
   },
   {
    "number": 9,
@@ -7224,7 +7224,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 1.06
+   "seconds": 1.03
   },
   {
    "number": 9,
@@ -7233,7 +7233,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.27
+   "seconds": 1.21
   },
   {
    "number": 10,
@@ -7242,7 +7242,7 @@
    "outcome": "proven",
    "pieces": 8,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 3.95
+   "seconds": 3.68
   },
   {
    "number": 10,
@@ -7251,7 +7251,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.74
+   "seconds": 1.72
   },
   {
    "number": 10,
@@ -7260,7 +7260,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.26
+   "seconds": 1.0
   },
   {
    "number": 10,
@@ -7269,7 +7269,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.15
+   "seconds": 1.12
   },
   {
    "number": 11,
@@ -7278,7 +7278,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 0.8
+   "seconds": 0.73
   },
   {
    "number": 11,
@@ -7287,7 +7287,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 1.17
+   "seconds": 0.74
   },
   {
    "number": 11,
@@ -7296,7 +7296,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.551115123125783e-16,
-   "seconds": 1.78
+   "seconds": 1.54
   },
   {
    "number": 11,
@@ -7305,7 +7305,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.329070518200751e-15,
-   "seconds": 1.93
+   "seconds": 1.5
   },
   {
    "number": 12,
@@ -7314,7 +7314,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.97
+   "seconds": 1.02
   },
   {
    "number": 12,
@@ -7323,7 +7323,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 0.68
+   "seconds": 0.7
   },
   {
    "number": 12,
@@ -7332,7 +7332,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.71
+   "seconds": 0.73
   },
   {
    "number": 12,
@@ -7341,7 +7341,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.887379141862766e-15,
-   "seconds": 1.37
+   "seconds": 1.54
   },
   {
    "number": 13,
@@ -7350,7 +7350,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 3.66
+   "seconds": 3.14
   },
   {
    "number": 13,
@@ -7359,7 +7359,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.10702591327572e-15,
-   "seconds": 1.71
+   "seconds": 1.1
   },
   {
    "number": 13,
@@ -7368,7 +7368,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.65
+   "seconds": 1.37
   },
   {
    "number": 13,
@@ -7377,7 +7377,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.4
+   "seconds": 1.41
   },
   {
    "number": 14,
@@ -7386,7 +7386,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.176836406102666e-14,
-   "seconds": 0.71
+   "seconds": 0.7
   },
   {
    "number": 14,
@@ -7395,7 +7395,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.0436096431476471e-14,
-   "seconds": 0.78
+   "seconds": 0.74
   },
   {
    "number": 14,
@@ -7404,7 +7404,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.85
+   "seconds": 0.9
   },
   {
    "number": 15,
@@ -7413,7 +7413,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.97
+   "seconds": 0.98
   },
   {
    "number": 15,
@@ -7422,7 +7422,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.3306690738754696e-15,
-   "seconds": 0.72
+   "seconds": 0.68
   },
   {
    "number": 15,
@@ -7431,7 +7431,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -9.992007221626409e-16,
-   "seconds": 0.75
+   "seconds": 0.7
   },
   {
    "number": 15,
@@ -7440,7 +7440,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.7763568394002505e-15,
-   "seconds": 1.45
+   "seconds": 1.47
   },
   {
    "number": 16,
@@ -7449,7 +7449,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.22
+   "seconds": 2.02
   },
   {
    "number": 16,
@@ -7458,7 +7458,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.57
+   "seconds": 1.46
   },
   {
    "number": 16,
@@ -7467,7 +7467,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.217248937900877e-15,
-   "seconds": 1.39
+   "seconds": 1.43
   },
   {
    "number": 16,
@@ -7476,7 +7476,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.4
+   "seconds": 1.38
   },
   {
    "number": 17,
@@ -7485,7 +7485,7 @@
    "outcome": "proven",
    "pieces": 8,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 4.56
+   "seconds": 4.35
   },
   {
    "number": 17,
@@ -7494,7 +7494,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 2.28
+   "seconds": 2.11
   },
   {
    "number": 17,
@@ -7503,7 +7503,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 2.3
+   "seconds": 2.29
   },
   {
    "number": 17,
@@ -7512,7 +7512,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 1.58
+   "seconds": 1.2
   },
   {
    "number": 18,
@@ -7521,7 +7521,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.354472090042691e-14,
-   "seconds": 0.68
+   "seconds": 0.7
   },
   {
    "number": 18,
@@ -7530,7 +7530,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 0.79
+   "seconds": 0.75
   },
   {
    "number": 18,
@@ -7539,7 +7539,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 1.06
+   "seconds": 0.71
   },
   {
    "number": 19,
@@ -7548,7 +7548,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 3.91
+   "seconds": 3.21
   },
   {
    "number": 19,
@@ -7557,7 +7557,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.51
+   "seconds": 1.48
   },
   {
    "number": 19,
@@ -7566,7 +7566,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.3322676295501878e-15,
-   "seconds": 1.42
+   "seconds": 1.41
   },
   {
    "number": 19,
@@ -7575,7 +7575,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.42
+   "seconds": 1.39
   },
   {
    "number": 20,
@@ -7584,7 +7584,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.03
+   "seconds": 1.06
   },
   {
    "number": 20,
@@ -7593,7 +7593,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.73
+   "seconds": 0.72
   },
   {
    "number": 20,
@@ -7611,7 +7611,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 1.76
+   "seconds": 1.47
   },
   {
    "number": 21,
@@ -7620,7 +7620,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.91
+   "seconds": 0.73
   },
   {
    "number": 21,
@@ -7629,7 +7629,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.74
+   "seconds": 0.96
   },
   {
    "number": 21,
@@ -7638,7 +7638,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 1.6
+   "seconds": 1.52
   },
   {
    "number": 21,
@@ -7647,7 +7647,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 1.51
+   "seconds": 1.52
   },
   {
    "number": 22,
@@ -7656,7 +7656,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.17
+   "seconds": 1.04
   },
   {
    "number": 22,
@@ -7665,7 +7665,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -8.881784197001252e-15,
-   "seconds": 0.68
+   "seconds": 0.69
   },
   {
    "number": 22,
@@ -7674,7 +7674,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.66
+   "seconds": 0.7
   },
   {
    "number": 22,
@@ -7683,7 +7683,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.551115123125783e-15,
-   "seconds": 1.39
+   "seconds": 1.58
   },
   {
    "number": 23,
@@ -7692,7 +7692,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.91
+   "seconds": 1.83
   },
   {
    "number": 23,
@@ -7701,7 +7701,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.329070518200751e-15,
-   "seconds": 0.97
+   "seconds": 1.03
   },
   {
    "number": 23,
@@ -7710,7 +7710,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.36
+   "seconds": 1.39
   },
   {
    "number": 23,
@@ -7719,7 +7719,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 2.75
+   "seconds": 2.29
   },
   {
    "number": 24,
@@ -7737,7 +7737,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.72
+   "seconds": 0.73
   },
   {
    "number": 24,
@@ -7746,7 +7746,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.48
+   "seconds": 1.47
   },
   {
    "number": 24,
@@ -7755,7 +7755,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.329070518200751e-15,
-   "seconds": 1.47
+   "seconds": 1.43
   },
   {
    "number": 25,
@@ -7764,7 +7764,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.3
+   "seconds": 1.36
   },
   {
    "number": 25,
@@ -7773,7 +7773,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 0.69
+   "seconds": 0.7
   },
   {
    "number": 25,
@@ -7782,7 +7782,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 0.68
+   "seconds": 0.69
   },
   {
    "number": 25,
@@ -7791,7 +7791,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 0.67
+   "seconds": 0.71
   },
   {
    "number": 26,
@@ -7800,7 +7800,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.439293542825908e-15,
-   "seconds": 0.78
+   "seconds": 0.76
   },
   {
    "number": 26,
@@ -7809,7 +7809,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.1086244689504383e-15,
-   "seconds": 0.74
+   "seconds": 0.79
   },
   {
    "number": 26,
@@ -7818,7 +7818,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.993605777301127e-15,
-   "seconds": 0.86
+   "seconds": 0.88
   },
   {
    "number": 26,
@@ -7827,7 +7827,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.18
+   "seconds": 2.22
   },
   {
    "number": 27,
@@ -7845,7 +7845,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.7
+   "seconds": 0.71
   },
   {
    "number": 27,
@@ -7854,7 +7854,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.78
+   "seconds": 0.77
   },
   {
    "number": 27,
@@ -7863,7 +7863,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 1.45
+   "seconds": 1.44
   },
   {
    "number": 28,
@@ -7872,7 +7872,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.020605904817785e-14,
-   "seconds": 0.7
+   "seconds": 0.74
   },
   {
    "number": 28,
@@ -7881,7 +7881,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 0.68
+   "seconds": 0.71
   },
   {
    "number": 28,
@@ -7890,7 +7890,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.0658141036401503e-14,
-   "seconds": 0.79
+   "seconds": 0.83
   },
   {
    "number": 28,
@@ -7899,7 +7899,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7319479184152442e-14,
-   "seconds": 0.77
+   "seconds": 0.78
   },
   {
    "number": 29,
@@ -7908,7 +7908,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.75
+   "seconds": 0.7
   },
   {
    "number": 29,
@@ -7917,7 +7917,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 29,
@@ -7926,7 +7926,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.63
+   "seconds": 1.59
   },
   {
    "number": 29,
@@ -7935,7 +7935,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.769962616701378e-15,
-   "seconds": 1.6
+   "seconds": 1.58
   },
   {
    "number": 30,
@@ -7944,7 +7944,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 0.78
+   "seconds": 0.69
   },
   {
    "number": 30,
@@ -7953,7 +7953,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.551115123125783e-15,
-   "seconds": 0.76
+   "seconds": 0.74
   },
   {
    "number": 30,
@@ -7962,7 +7962,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3100631690576847e-14,
-   "seconds": 1.6
+   "seconds": 1.56
   },
   {
    "number": 31,
@@ -7971,7 +7971,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 0.71
+   "seconds": 0.69
   },
   {
    "number": 31,
@@ -7980,7 +7980,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.84
+   "seconds": 0.79
   },
   {
    "number": 31,
@@ -7989,7 +7989,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.105427357601002e-15,
-   "seconds": 2.9
+   "seconds": 2.14
   },
   {
    "number": 31,
@@ -7998,7 +7998,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.0436096431476471e-14,
-   "seconds": 2.27
+   "seconds": 2.07
   },
   {
    "number": 32,
@@ -8007,7 +8007,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 1.19
+   "seconds": 1.13
   },
   {
    "number": 32,
@@ -8025,7 +8025,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 0.71
+   "seconds": 0.7
   },
   {
    "number": 32,
@@ -8043,7 +8043,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.87
+   "seconds": 0.69
   },
   {
    "number": 33,
@@ -8052,7 +8052,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.78
+   "seconds": 0.65
   },
   {
    "number": 33,
@@ -8061,7 +8061,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 1.59
+   "seconds": 1.41
   },
   {
    "number": 33,
@@ -8070,7 +8070,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 1.79
+   "seconds": 1.51
   },
   {
    "number": 34,
@@ -8079,7 +8079,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -1.1102230246251565e-15,
-   "seconds": 2.12
+   "seconds": 1.94
   },
   {
    "number": 34,
@@ -8088,7 +8088,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.4424906541753444e-15,
-   "seconds": 1.72
+   "seconds": 1.53
   },
   {
    "number": 34,
@@ -8097,7 +8097,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.55
+   "seconds": 1.41
   },
   {
    "number": 34,
@@ -8106,7 +8106,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 1.46
+   "seconds": 1.41
   },
   {
    "number": 35,
@@ -8124,7 +8124,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 0.76
+   "seconds": 0.75
   },
   {
    "number": 35,
@@ -8133,7 +8133,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.769962616701378e-15,
-   "seconds": 0.91
+   "seconds": 0.92
   },
   {
    "number": 36,
@@ -8142,7 +8142,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 3.46
+   "seconds": 3.37
   },
   {
    "number": 36,
@@ -8151,7 +8151,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.659739592076221e-15,
-   "seconds": 1.45
+   "seconds": 1.39
   },
   {
    "number": 36,
@@ -8160,7 +8160,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.552713678800501e-15,
-   "seconds": 1.3
+   "seconds": 1.2
   },
   {
    "number": 36,
@@ -8169,7 +8169,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.08
+   "seconds": 1.06
   },
   {
    "number": 37,
@@ -8178,7 +8178,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 37,
@@ -8187,7 +8187,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -9.992007221626409e-16,
-   "seconds": 0.71
+   "seconds": 0.72
   },
   {
    "number": 37,
@@ -8205,7 +8205,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.551115123125783e-16,
-   "seconds": 1.87
+   "seconds": 1.74
   },
   {
    "number": 38,
@@ -8214,7 +8214,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 3.84
+   "seconds": 3.63
   },
   {
    "number": 38,
@@ -8223,7 +8223,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 2.11
+   "seconds": 2.12
   },
   {
    "number": 38,
@@ -8232,7 +8232,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.67
+   "seconds": 1.41
   },
   {
    "number": 38,
@@ -8241,7 +8241,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 1.27
+   "seconds": 1.3
   },
   {
    "number": 39,
@@ -8250,7 +8250,7 @@
    "outcome": "proven",
    "pieces": 8,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 4.04
+   "seconds": 3.72
   },
   {
    "number": 39,
@@ -8259,7 +8259,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 3.11
+   "seconds": 2.13
   },
   {
    "number": 39,
@@ -8268,7 +8268,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -3.3306690738754696e-15,
-   "seconds": 3.69
+   "seconds": 2.08
   },
   {
    "number": 39,
@@ -8277,7 +8277,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.97
+   "seconds": 1.62
   },
   {
    "number": 40,
@@ -8286,7 +8286,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 3.06
+   "seconds": 3.12
   },
   {
    "number": 40,
@@ -8295,7 +8295,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.33
+   "seconds": 1.38
   },
   {
    "number": 40,
@@ -8304,7 +8304,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.42
+   "seconds": 1.35
   },
   {
    "number": 40,
@@ -8313,7 +8313,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.33
+   "seconds": 1.28
   },
   {
    "number": 41,
@@ -8322,7 +8322,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.4
+   "seconds": 2.37
   },
   {
    "number": 41,
@@ -8331,7 +8331,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 1.49
+   "seconds": 1.41
   },
   {
    "number": 41,
@@ -8340,7 +8340,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.62
+   "seconds": 1.39
   },
   {
    "number": 41,
@@ -8349,7 +8349,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -8.881784197001252e-16,
-   "seconds": 1.38
+   "seconds": 1.4
   },
   {
    "number": 42,
@@ -8358,7 +8358,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 2.05
+   "seconds": 2.06
   },
   {
    "number": 42,
@@ -8367,7 +8367,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 0.0,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 42,
@@ -8376,7 +8376,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 42,
@@ -8385,7 +8385,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.549516567451064e-15,
-   "seconds": 1.46
+   "seconds": 1.38
   },
   {
    "number": 43,
@@ -8394,7 +8394,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 3.26
+   "seconds": 2.89
   },
   {
    "number": 43,
@@ -8403,7 +8403,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.107825191113079e-15,
-   "seconds": 1.42
+   "seconds": 1.41
   },
   {
    "number": 43,
@@ -8412,7 +8412,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.42
+   "seconds": 1.32
   },
   {
    "number": 43,
@@ -8421,7 +8421,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.46
+   "seconds": 1.37
   },
   {
    "number": 44,
@@ -8430,7 +8430,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7985612998927536e-14,
-   "seconds": 0.71
+   "seconds": 0.7
   },
   {
    "number": 44,
@@ -8448,7 +8448,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 0.87
+   "seconds": 0.86
   },
   {
    "number": 44,
@@ -8457,7 +8457,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 3.73
+   "seconds": 3.39
   },
   {
    "number": 45,
@@ -8466,7 +8466,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 2.37
+   "seconds": 2.32
   },
   {
    "number": 45,
@@ -8475,7 +8475,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.47
+   "seconds": 1.45
   },
   {
    "number": 45,
@@ -8484,7 +8484,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.16
+   "seconds": 1.39
   },
   {
    "number": 45,
@@ -8493,7 +8493,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 2.19
+   "seconds": 1.45
   },
   {
    "number": 46,
@@ -8502,7 +8502,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 0.75
+   "seconds": 0.68
   },
   {
    "number": 46,
@@ -8511,7 +8511,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.885780586188048e-15,
-   "seconds": 0.96
+   "seconds": 0.77
   },
   {
    "number": 46,
@@ -8520,7 +8520,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.01
+   "seconds": 0.72
   },
   {
    "number": 46,
@@ -8529,7 +8529,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 7.19
+   "seconds": 4.55
   },
   {
    "number": 47,
@@ -8538,15 +8538,16 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 4.42
+   "seconds": 3.45
   },
   {
    "number": 47,
    "mode": "1T1L",
-   "interaction_index": 2.7879338726248286,
-   "outcome": "smaller_index",
-   "of_a_neighbour": true,
-   "seconds": 0.77
+   "interaction_index": 2.5067358300240365,
+   "outcome": "proven",
+   "pieces": 4,
+   "sufficient": 3.3306690738754696e-15,
+   "seconds": 2.61
   },
   {
    "number": 47,
@@ -8555,7 +8556,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 1.44
+   "seconds": 1.43
   },
   {
    "number": 47,
@@ -8564,7 +8565,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.68
+   "seconds": 1.6
   },
   {
    "number": 48,
@@ -8573,7 +8574,7 @@
    "outcome": "proven",
    "pieces": 11,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 7.61
+   "seconds": 5.33
   },
   {
    "number": 48,
@@ -8582,7 +8583,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 1.92
+   "seconds": 1.77
   },
   {
    "number": 48,
@@ -8591,7 +8592,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 2.21
+   "seconds": 2.07
   },
   {
    "number": 48,
@@ -8600,7 +8601,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 2.54
+   "seconds": 2.19
   },
   {
    "number": 49,
@@ -8609,7 +8610,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9761969838327786e-14,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 49,
@@ -8618,7 +8619,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 0.76
+   "seconds": 0.73
   },
   {
    "number": 49,
@@ -8627,7 +8628,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 0.93
+   "seconds": 0.84
   },
   {
    "number": 50,
@@ -8654,7 +8655,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.769962616701378e-15,
-   "seconds": 0.83
+   "seconds": 0.79
   },
   {
    "number": 51,
@@ -8663,7 +8664,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.773159728050814e-15,
-   "seconds": 1.04
+   "seconds": 0.7
   },
   {
    "number": 51,
@@ -8672,7 +8673,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.547918011776346e-15,
-   "seconds": 1.25
+   "seconds": 0.82
   },
   {
    "number": 51,
@@ -8681,7 +8682,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 3.0
+   "seconds": 2.57
   },
   {
    "number": 51,
@@ -8690,7 +8691,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.44
+   "seconds": 0.88
   },
   {
    "number": 52,
@@ -8699,7 +8700,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 2.87
+   "seconds": 2.19
   },
   {
    "number": 52,
@@ -8708,7 +8709,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.887379141862766e-15,
-   "seconds": 1.58
+   "seconds": 1.41
   },
   {
    "number": 52,
@@ -8717,7 +8718,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-15,
-   "seconds": 1.42
+   "seconds": 1.41
   },
   {
    "number": 52,
@@ -8735,7 +8736,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.37
+   "seconds": 2.36
   },
   {
    "number": 53,
@@ -8744,7 +8745,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.47
+   "seconds": 1.42
   },
   {
    "number": 53,
@@ -8753,7 +8754,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 0.74
+   "seconds": 0.7
   },
   {
    "number": 53,
@@ -8762,7 +8763,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.1102230246251565e-15,
-   "seconds": 1.54
+   "seconds": 1.39
   },
   {
    "number": 54,
@@ -8771,7 +8772,7 @@
    "outcome": "proven",
    "pieces": 9,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 4.0
+   "seconds": 3.92
   },
   {
    "number": 54,
@@ -8780,7 +8781,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 2.17
+   "seconds": 1.97
   },
   {
    "number": 54,
@@ -8789,7 +8790,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 8.881784197001252e-15,
-   "seconds": 2.08
+   "seconds": 2.06
   },
   {
    "number": 54,
@@ -8798,7 +8799,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 5.551115123125783e-15,
-   "seconds": 2.18
+   "seconds": 2.15
   },
   {
    "number": 55,
@@ -8807,7 +8808,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 3.55
+   "seconds": 3.5
   },
   {
    "number": 55,
@@ -8816,7 +8817,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.659739592076221e-15,
-   "seconds": 1.4
+   "seconds": 1.41
   },
   {
    "number": 55,
@@ -8825,7 +8826,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 1.34
+   "seconds": 1.43
   },
   {
    "number": 55,
@@ -8834,7 +8835,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.36
+   "seconds": 1.38
   },
   {
    "number": 56,
@@ -8843,7 +8844,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.509903313490213e-14,
-   "seconds": 0.68
+   "seconds": 0.6
   },
   {
    "number": 56,
@@ -8852,7 +8853,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 0.77
+   "seconds": 0.72
   },
   {
    "number": 56,
@@ -8861,7 +8862,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.76
+   "seconds": 0.74
   },
   {
    "number": 56,
@@ -8870,7 +8871,7 @@
    "outcome": "proven",
    "pieces": 8,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 4.92
+   "seconds": 4.18
   },
   {
    "number": 57,
@@ -8879,7 +8880,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 2.58
+   "seconds": 2.54
   },
   {
    "number": 57,
@@ -8897,7 +8898,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.39
+   "seconds": 1.42
   },
   {
    "number": 57,
@@ -8915,7 +8916,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 0.7
+   "seconds": 0.71
   },
   {
    "number": 58,
@@ -8924,7 +8925,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 0.75
+   "seconds": 0.74
   },
   {
    "number": 58,
@@ -8933,7 +8934,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 0.87
+   "seconds": 0.89
   },
   {
    "number": 58,
@@ -8942,7 +8943,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-14,
-   "seconds": 5.24
+   "seconds": 5.25
   },
   {
    "number": 59,
@@ -8951,7 +8952,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 3.07
+   "seconds": 3.12
   },
   {
    "number": 59,
@@ -8960,7 +8961,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -9.992007221626409e-16,
-   "seconds": 1.33
+   "seconds": 1.37
   },
   {
    "number": 59,
@@ -8969,7 +8970,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 0.99
+   "seconds": 1.09
   },
   {
    "number": 59,
@@ -8978,7 +8979,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.43
+   "seconds": 1.41
   },
   {
    "number": 60,
@@ -8987,7 +8988,7 @@
    "outcome": "proven",
    "pieces": 10,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 5.24
+   "seconds": 5.05
   },
   {
    "number": 60,
@@ -8996,7 +8997,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 3.34
+   "seconds": 3.37
   },
   {
    "number": 60,
@@ -9004,7 +9005,7 @@
    "interaction_index": 0.48561375522381944,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.51
+   "seconds": 0.42
   },
   {
    "number": 60,
@@ -9013,7 +9014,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.5
+   "seconds": 1.47
   },
   {
    "number": 61,
@@ -9022,7 +9023,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.042810365310288e-14,
-   "seconds": 0.67
+   "seconds": 0.68
   },
   {
    "number": 61,
@@ -9031,7 +9032,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 0.67
+   "seconds": 0.73
   },
   {
    "number": 61,
@@ -9040,7 +9041,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.4424906541753444e-15,
-   "seconds": 1.52
+   "seconds": 1.6
   },
   {
    "number": 62,
@@ -9049,7 +9050,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 3.1
+   "seconds": 2.16
   },
   {
    "number": 62,
@@ -9067,7 +9068,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.65
+   "seconds": 0.68
   },
   {
    "number": 62,
@@ -9076,7 +9077,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 1.39
+   "seconds": 1.4
   },
   {
    "number": 63,
@@ -9085,7 +9086,7 @@
    "outcome": "proven",
    "pieces": 10,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 5.0
+   "seconds": 4.52
   },
   {
    "number": 63,
@@ -9094,7 +9095,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.72
+   "seconds": 1.49
   },
   {
    "number": 63,
@@ -9103,7 +9104,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.7763568394002505e-15,
-   "seconds": 1.02
+   "seconds": 0.99
   },
   {
    "number": 63,
@@ -9112,7 +9113,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.04
+   "seconds": 1.08
   },
   {
    "number": 64,
@@ -9121,7 +9122,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.97
+   "seconds": 0.99
   },
   {
    "number": 64,
@@ -9130,7 +9131,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -4.440892098500626e-15,
-   "seconds": 0.66
+   "seconds": 0.67
   },
   {
    "number": 64,
@@ -9148,7 +9149,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.4424906541753444e-15,
-   "seconds": 1.68
+   "seconds": 1.49
   },
   {
    "number": 65,
@@ -9157,7 +9158,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 0.78
+   "seconds": 0.65
   },
   {
    "number": 65,
@@ -9166,7 +9167,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.552713678800501e-15,
-   "seconds": 0.72
+   "seconds": 0.68
   },
   {
    "number": 65,
@@ -9175,7 +9176,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 1.51
+   "seconds": 1.5
   },
   {
    "number": 65,
@@ -9184,7 +9185,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.51
+   "seconds": 1.49
   },
   {
    "number": 66,
@@ -9193,7 +9194,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.551115123125783e-15,
-   "seconds": 0.93
+   "seconds": 0.67
   },
   {
    "number": 66,
@@ -9202,15 +9203,16 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 1.25
+   "seconds": 0.72
   },
   {
    "number": 66,
    "mode": "3L",
-   "interaction_index": 8.03723979545059,
-   "outcome": "smaller_index",
-   "of_a_neighbour": true,
-   "seconds": 3.47
+   "interaction_index": 7.0823317041393965,
+   "outcome": "proven",
+   "pieces": 3,
+   "sufficient": 3.064215547965432e-14,
+   "seconds": 1.81
   },
   {
    "number": 66,
@@ -9219,7 +9221,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 0.0,
-   "seconds": 3.2
+   "seconds": 2.64
   },
   {
    "number": 67,
@@ -9228,7 +9230,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 3.26
+   "seconds": 2.8
   },
   {
    "number": 67,
@@ -9237,7 +9239,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 1.84
+   "seconds": 1.78
   },
   {
    "number": 67,
@@ -9246,7 +9248,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.885780586188048e-15,
-   "seconds": 1.24
+   "seconds": 1.1
   },
   {
    "number": 67,
@@ -9255,7 +9257,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.85
+   "seconds": 0.97
   },
   {
    "number": 68,
@@ -9273,7 +9275,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.886579864025407e-15,
-   "seconds": 1.6
+   "seconds": 1.43
   },
   {
    "number": 68,
@@ -9282,7 +9284,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.44
+   "seconds": 1.25
   },
   {
    "number": 68,
@@ -9291,7 +9293,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.74
+   "seconds": 0.65
   },
   {
    "number": 69,
@@ -9300,7 +9302,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.709743457922741e-14,
-   "seconds": 0.73
+   "seconds": 0.7
   },
   {
    "number": 69,
@@ -9309,7 +9311,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 0.76
+   "seconds": 0.82
   },
   {
    "number": 69,
@@ -9318,7 +9320,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.215650382226158e-15,
-   "seconds": 1.04
+   "seconds": 1.02
   },
   {
    "number": 70,
@@ -9327,7 +9329,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 0.73
+   "seconds": 0.71
   },
   {
    "number": 70,
@@ -9336,7 +9338,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 0.81
+   "seconds": 0.68
   },
   {
    "number": 70,
@@ -9345,7 +9347,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.551115123125783e-15,
-   "seconds": 0.87
+   "seconds": 0.65
   },
   {
    "number": 71,
@@ -9354,7 +9356,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.549516567451064e-15,
-   "seconds": 0.71
+   "seconds": 0.64
   },
   {
    "number": 71,
@@ -9363,7 +9365,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 1.02
+   "seconds": 0.71
   },
   {
    "number": 71,
@@ -9372,7 +9374,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.6629367034256575e-15,
-   "seconds": 1.52
+   "seconds": 0.84
   },
   {
    "number": 71,
@@ -9381,7 +9383,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 1.95
+   "seconds": 1.63
   },
   {
    "number": 72,
@@ -9390,7 +9392,7 @@
    "outcome": "proven",
    "pieces": 19,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 12.29
+   "seconds": 9.13
   },
   {
    "number": 72,
@@ -9398,7 +9400,7 @@
    "interaction_index": 0.4510506761965288,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 1.9
+   "seconds": 1.75
   },
   {
    "number": 72,
@@ -9407,7 +9409,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.81
+   "seconds": 1.59
   },
   {
    "number": 72,
@@ -9416,7 +9418,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 2.36
+   "seconds": 1.87
   },
   {
    "number": 73,
@@ -9425,7 +9427,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 0.69
+   "seconds": 0.61
   },
   {
    "number": 73,
@@ -9434,7 +9436,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3100631690576847e-14,
-   "seconds": 0.83
+   "seconds": 0.72
   },
   {
    "number": 73,
@@ -9443,7 +9445,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 2.49
+   "seconds": 1.71
   },
   {
    "number": 73,
@@ -9452,7 +9454,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 2.0
+   "seconds": 1.94
   },
   {
    "number": 74,
@@ -9461,7 +9463,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 4.51
+   "seconds": 3.66
   },
   {
    "number": 74,
@@ -9470,7 +9472,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 3.22
+   "seconds": 2.15
   },
   {
    "number": 74,
@@ -9479,7 +9481,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.64
+   "seconds": 1.25
   },
   {
    "number": 74,
@@ -9488,7 +9490,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.69
+   "seconds": 0.6
   },
   {
    "number": 75,
@@ -9497,7 +9499,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.8207657603852567e-14,
-   "seconds": 0.71
+   "seconds": 0.62
   },
   {
    "number": 75,
@@ -9506,7 +9508,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 0.73
+   "seconds": 0.67
   },
   {
    "number": 75,
@@ -9515,7 +9517,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.551115123125783e-16,
-   "seconds": 0.75
+   "seconds": 0.68
   },
   {
    "number": 75,
@@ -9524,7 +9526,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 0.7
+   "seconds": 0.63
   },
   {
    "number": 76,
@@ -9533,7 +9535,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.86
+   "seconds": 2.6
   },
   {
    "number": 76,
@@ -9542,7 +9544,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 2.15
+   "seconds": 1.91
   },
   {
    "number": 76,
@@ -9551,7 +9553,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 1.45
+   "seconds": 1.4
   },
   {
    "number": 76,
@@ -9560,7 +9562,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.439293542825908e-15,
-   "seconds": 1.42
+   "seconds": 1.4
   },
   {
    "number": 77,
@@ -9569,7 +9571,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.51
+   "seconds": 1.46
   },
   {
    "number": 77,
@@ -9578,7 +9580,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 0.0,
-   "seconds": 1.57
+   "seconds": 1.49
   },
   {
    "number": 77,
@@ -9587,7 +9589,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 1.51
+   "seconds": 1.47
   },
   {
    "number": 77,
@@ -9596,7 +9598,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 1.54
+   "seconds": 1.43
   },
   {
    "number": 78,
@@ -9605,7 +9607,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.2656542480726785e-14,
-   "seconds": 0.74
+   "seconds": 0.67
   },
   {
    "number": 78,
@@ -9614,7 +9616,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 0.77
+   "seconds": 0.84
   },
   {
    "number": 78,
@@ -9623,7 +9625,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 0.75
+   "seconds": 0.7
   },
   {
    "number": 79,
@@ -9632,7 +9634,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.547918011776346e-15,
-   "seconds": 0.71
+   "seconds": 0.67
   },
   {
    "number": 79,
@@ -9650,7 +9652,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.4416913763379853e-15,
-   "seconds": 1.15
+   "seconds": 1.2
   },
   {
    "number": 79,
@@ -9659,7 +9661,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 2.61
+   "seconds": 2.3
   },
   {
    "number": 80,
@@ -9668,7 +9670,7 @@
    "outcome": "proven",
    "pieces": 11,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 5.55
+   "seconds": 4.62
   },
   {
    "number": 80,
@@ -9677,7 +9679,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.3
+   "seconds": 1.88
   },
   {
    "number": 80,
@@ -9685,7 +9687,7 @@
    "interaction_index": 0.44548457694325755,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.47
+   "seconds": 0.4
   },
   {
    "number": 80,
@@ -9694,7 +9696,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -7.66053886991358e-15,
-   "seconds": 2.5
+   "seconds": 2.26
   },
   {
    "number": 81,
@@ -9703,7 +9705,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.76
+   "seconds": 0.69
   },
   {
    "number": 81,
@@ -9712,7 +9714,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.10702591327572e-15,
-   "seconds": 1.23
+   "seconds": 1.17
   },
   {
    "number": 81,
@@ -9721,7 +9723,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3100631690576847e-14,
-   "seconds": 2.83
+   "seconds": 1.91
   },
   {
    "number": 81,
@@ -9730,7 +9732,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.0436096431476471e-14,
-   "seconds": 2.24
+   "seconds": 1.81
   },
   {
    "number": 82,
@@ -9739,7 +9741,7 @@
    "outcome": "proven",
    "pieces": 8,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 4.02
+   "seconds": 3.39
   },
   {
    "number": 82,
@@ -9747,7 +9749,7 @@
    "interaction_index": 0.7382369615218992,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.94
+   "seconds": 0.47
   },
   {
    "number": 82,
@@ -9756,7 +9758,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.76
+   "seconds": 1.02
   },
   {
    "number": 82,
@@ -9765,7 +9767,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 2.06
+   "seconds": 2.05
   },
   {
    "number": 83,
@@ -9774,7 +9776,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 3.56
+   "seconds": 1.65
   },
   {
    "number": 83,
@@ -9783,7 +9785,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.86
+   "seconds": 0.84
   },
   {
    "number": 83,
@@ -9792,7 +9794,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 2.62
+   "seconds": 1.19
   },
   {
    "number": 83,
@@ -9801,7 +9803,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.73
+   "seconds": 1.34
   },
   {
    "number": 84,
@@ -9810,7 +9812,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 0.94
+   "seconds": 0.64
   },
   {
    "number": 84,
@@ -9819,7 +9821,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.773159728050814e-15,
-   "seconds": 0.82
+   "seconds": 0.67
   },
   {
    "number": 84,
@@ -9828,7 +9830,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.94
+   "seconds": 0.72
   },
   {
    "number": 85,
@@ -9837,7 +9839,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.0872192862952943e-14,
-   "seconds": 0.74
+   "seconds": 0.68
   },
   {
    "number": 85,
@@ -9846,7 +9848,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 0.74
+   "seconds": 0.69
   },
   {
    "number": 85,
@@ -9855,7 +9857,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.3306690738754696e-15,
-   "seconds": 0.77
+   "seconds": 0.66
   },
   {
    "number": 86,
@@ -9864,7 +9866,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.176836406102666e-14,
-   "seconds": 1.18
+   "seconds": 0.59
   },
   {
    "number": 86,
@@ -9873,7 +9875,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 1.25
+   "seconds": 0.67
   },
   {
    "number": 86,
@@ -9882,7 +9884,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 2.56
+   "seconds": 1.51
   },
   {
    "number": 86,
@@ -9891,7 +9893,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.97
+   "seconds": 1.03
   },
   {
    "number": 87,
@@ -9900,7 +9902,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 1.0
+   "seconds": 0.61
   },
   {
    "number": 87,
@@ -9918,7 +9920,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1324274851176597e-14,
-   "seconds": 2.0
+   "seconds": 1.82
   },
   {
    "number": 87,
@@ -9927,7 +9929,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 3.74
+   "seconds": 3.57
   },
   {
    "number": 88,
@@ -9936,7 +9938,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.72
+   "seconds": 0.65
   },
   {
    "number": 88,
@@ -9945,7 +9947,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.73
+   "seconds": 0.72
   },
   {
    "number": 88,
@@ -9954,7 +9956,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.886579864025407e-15,
-   "seconds": 0.7
+   "seconds": 0.67
   },
   {
    "number": 88,
@@ -9963,7 +9965,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 0.68
+   "seconds": 0.63
   },
   {
    "number": 89,
@@ -9972,7 +9974,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.7
+   "seconds": 0.64
   },
   {
    "number": 89,
@@ -9981,7 +9983,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 0.69
+   "seconds": 0.65
   },
   {
    "number": 89,
@@ -9990,7 +9992,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.220446049250313e-15,
-   "seconds": 0.75
+   "seconds": 0.72
   },
   {
    "number": 89,
@@ -10008,7 +10010,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.4
+   "seconds": 1.36
   },
   {
    "number": 90,
@@ -10017,7 +10019,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 90,
@@ -10026,7 +10028,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 0.65
+   "seconds": 0.68
   },
   {
    "number": 90,
@@ -10035,7 +10037,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.68
+   "seconds": 0.69
   },
   {
    "number": 91,
@@ -10044,7 +10046,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 3.98
+   "seconds": 4.01
   },
   {
    "number": 91,
@@ -10052,7 +10054,7 @@
    "interaction_index": 0.4299565163484048,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.83
+   "seconds": 0.79
   },
   {
    "number": 91,
@@ -10061,7 +10063,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -1.6653345369377348e-15,
-   "seconds": 2.1
+   "seconds": 2.07
   },
   {
    "number": 91,
@@ -10070,7 +10072,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 2.19
+   "seconds": 2.28
   },
   {
    "number": 92,
@@ -10079,7 +10081,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.09
+   "seconds": 1.08
   },
   {
    "number": 92,
@@ -10088,7 +10090,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -7.993605777301127e-15,
-   "seconds": 0.72
+   "seconds": 0.7
   },
   {
    "number": 92,
@@ -10106,7 +10108,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.46
+   "seconds": 1.43
   },
   {
    "number": 93,
@@ -10115,7 +10117,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.84297022087776e-14,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 93,
@@ -10124,7 +10126,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 0.73
+   "seconds": 0.65
   },
   {
    "number": 93,
@@ -10133,7 +10135,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 0.81
+   "seconds": 0.76
   },
   {
    "number": 93,
@@ -10142,7 +10144,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.4210854715202004e-14,
-   "seconds": 0.95
+   "seconds": 0.9
   },
   {
    "number": 94,
@@ -10160,7 +10162,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-15,
-   "seconds": 3.12
+   "seconds": 3.08
   },
   {
    "number": 94,
@@ -10169,7 +10171,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 0.85
+   "seconds": 0.79
   },
   {
    "number": 95,
@@ -10178,7 +10180,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.68
+   "seconds": 0.71
   },
   {
    "number": 95,
@@ -10187,7 +10189,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.886579864025407e-15,
-   "seconds": 0.65
+   "seconds": 0.63
   },
   {
    "number": 95,
@@ -10196,7 +10198,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.7
+   "seconds": 0.64
   },
   {
    "number": 95,
@@ -10205,7 +10207,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 1.53
+   "seconds": 1.38
   },
   {
    "number": 96,
@@ -10214,7 +10216,7 @@
    "outcome": "proven",
    "pieces": 11,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 5.1
+   "seconds": 5.15
   },
   {
    "number": 96,
@@ -10223,7 +10225,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.33
+   "seconds": 1.36
   },
   {
    "number": 96,
@@ -10240,7 +10242,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.0
+   "seconds": 1.02
   },
   {
    "number": 97,
@@ -10249,7 +10251,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 2.53
+   "seconds": 2.61
   },
   {
    "number": 97,
@@ -10267,7 +10269,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.57
+   "seconds": 1.35
   },
   {
    "number": 97,
@@ -10276,7 +10278,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 1.42
+   "seconds": 1.36
   },
   {
    "number": 98,
@@ -10285,7 +10287,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 0.71
+   "seconds": 0.59
   },
   {
    "number": 98,
@@ -10294,7 +10296,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.217248937900877e-15,
-   "seconds": 0.67
+   "seconds": 0.62
   },
   {
    "number": 98,
@@ -10303,7 +10305,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -4.440892098500626e-15,
-   "seconds": 0.69
+   "seconds": 0.61
   },
   {
    "number": 98,
@@ -10312,7 +10314,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.39
+   "seconds": 1.26
   },
   {
    "number": 99,
@@ -10321,7 +10323,7 @@
    "outcome": "proven",
    "pieces": 10,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 4.74
+   "seconds": 4.24
   },
   {
    "number": 99,
@@ -10330,7 +10332,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.32
+   "seconds": 1.21
   },
   {
    "number": 99,
@@ -10338,7 +10340,7 @@
    "interaction_index": 0.42441129295759916,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.41
+   "seconds": 0.37
   },
   {
    "number": 99,
@@ -10347,7 +10349,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.15
+   "seconds": 1.11
   },
   {
    "number": 100,
@@ -10356,7 +10358,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 3.7
+   "seconds": 3.5
   },
   {
    "number": 100,
@@ -10365,7 +10367,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.94
+   "seconds": 1.41
   },
   {
    "number": 100,
@@ -10374,7 +10376,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.44
+   "seconds": 1.41
   },
   {
    "number": 100,
@@ -10383,7 +10385,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.74
+   "seconds": 0.73
   },
   {
    "number": 101,
@@ -10392,7 +10394,7 @@
    "outcome": "proven",
    "pieces": 11,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 4.29
+   "seconds": 4.14
   },
   {
    "number": 101,
@@ -10401,7 +10403,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 1.58
+   "seconds": 1.52
   },
   {
    "number": 101,
@@ -10410,7 +10412,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.03
+   "seconds": 0.91
   },
   {
    "number": 101,
@@ -10419,7 +10421,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.17
+   "seconds": 1.03
   },
   {
    "number": 102,
@@ -10437,7 +10439,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -6.5503158452884236e-15,
-   "seconds": 0.68
+   "seconds": 0.7
   },
   {
    "number": 102,
@@ -10446,7 +10448,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.48
+   "seconds": 1.51
   },
   {
    "number": 102,
@@ -10455,7 +10457,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.43
+   "seconds": 1.39
   },
   {
    "number": 103,
@@ -10464,7 +10466,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 2.2
+   "seconds": 2.18
   },
   {
    "number": 103,
@@ -10473,7 +10475,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.993605777301127e-15,
-   "seconds": 1.58
+   "seconds": 1.54
   },
   {
    "number": 103,
@@ -10491,7 +10493,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -4.3298697960381105e-15,
-   "seconds": 2.38
+   "seconds": 2.37
   },
   {
    "number": 104,
@@ -10500,7 +10502,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 3.97
+   "seconds": 3.76
   },
   {
    "number": 104,
@@ -10509,7 +10511,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 2.49
+   "seconds": 2.36
   },
   {
    "number": 104,
@@ -10518,7 +10520,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.42
+   "seconds": 1.36
   },
   {
    "number": 104,
@@ -10527,7 +10529,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.62
+   "seconds": 1.2
   },
   {
    "number": 105,
@@ -10536,7 +10538,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 0.71
+   "seconds": 0.59
   },
   {
    "number": 105,
@@ -10545,7 +10547,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.79
+   "seconds": 0.61
   },
   {
    "number": 105,
@@ -10554,7 +10556,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.887379141862766e-15,
-   "seconds": 1.49
+   "seconds": 1.34
   },
   {
    "number": 105,
@@ -10563,7 +10565,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 0.0,
-   "seconds": 1.56
+   "seconds": 1.57
   },
   {
    "number": 106,
@@ -10572,7 +10574,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.51
+   "seconds": 2.45
   },
   {
    "number": 106,
@@ -10581,7 +10583,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.218847493575595e-15,
-   "seconds": 1.41
+   "seconds": 1.38
   },
   {
    "number": 106,
@@ -10590,7 +10592,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.3306690738754696e-15,
-   "seconds": 1.42
+   "seconds": 1.39
   },
   {
    "number": 106,
@@ -10599,7 +10601,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 1.57
+   "seconds": 1.39
   },
   {
    "number": 107,
@@ -10608,7 +10610,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.709743457922741e-14,
-   "seconds": 0.98
+   "seconds": 0.69
   },
   {
    "number": 107,
@@ -10617,7 +10619,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 1.14
+   "seconds": 0.71
   },
   {
    "number": 107,
@@ -10626,7 +10628,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.2
+   "seconds": 1.78
   },
   {
    "number": 107,
@@ -10635,7 +10637,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 0.82
+   "seconds": 0.74
   },
   {
    "number": 108,
@@ -10644,7 +10646,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 3.12
+   "seconds": 2.54
   },
   {
    "number": 108,
@@ -10653,7 +10655,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 1.46
+   "seconds": 1.28
   },
   {
    "number": 108,
@@ -10662,7 +10664,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 1.41
+   "seconds": 1.31
   },
   {
    "number": 108,
@@ -10671,7 +10673,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.6645352591003757e-15,
-   "seconds": 0.7
+   "seconds": 0.68
   },
   {
    "number": 109,
@@ -10680,7 +10682,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.52
+   "seconds": 1.44
   },
   {
    "number": 109,
@@ -10689,7 +10691,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 2.3
+   "seconds": 1.59
   },
   {
    "number": 109,
@@ -10698,7 +10700,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.1102230246251565e-15,
-   "seconds": 1.46
+   "seconds": 1.44
   },
   {
    "number": 109,
@@ -10707,7 +10709,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.5
+   "seconds": 1.45
   },
   {
    "number": 110,
@@ -10716,7 +10718,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 0.7
+   "seconds": 0.69
   },
   {
    "number": 110,
@@ -10725,7 +10727,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.354472090042691e-14,
-   "seconds": 0.73
+   "seconds": 0.65
   },
   {
    "number": 110,
@@ -10734,7 +10736,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 0.84
+   "seconds": 0.8
   },
   {
    "number": 110,
@@ -10743,7 +10745,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.2434497875801753e-14,
-   "seconds": 1.15
+   "seconds": 1.07
   },
   {
    "number": 111,
@@ -10752,7 +10754,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.57
+   "seconds": 1.55
   },
   {
    "number": 111,
@@ -10761,7 +10763,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.219646771412954e-15,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 111,
@@ -10779,7 +10781,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 1.42
+   "seconds": 1.37
   },
   {
    "number": 112,
@@ -10788,7 +10790,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.06
+   "seconds": 1.03
   },
   {
    "number": 112,
@@ -10797,7 +10799,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.2878587085651816e-14,
-   "seconds": 0.83
+   "seconds": 0.68
   },
   {
    "number": 112,
@@ -10824,7 +10826,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.66
+   "seconds": 1.71
   },
   {
    "number": 113,
@@ -10833,7 +10835,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -4.773959005888173e-15,
-   "seconds": 0.9
+   "seconds": 0.71
   },
   {
    "number": 113,
@@ -10842,7 +10844,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 1.24
+   "seconds": 0.74
   },
   {
    "number": 113,
@@ -10851,7 +10853,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.4432899320127035e-14,
-   "seconds": 2.42
+   "seconds": 1.37
   },
   {
    "number": 114,
@@ -10860,7 +10862,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 2.86
+   "seconds": 2.73
   },
   {
    "number": 114,
@@ -10878,7 +10880,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.46
+   "seconds": 1.37
   },
   {
    "number": 114,
@@ -10887,7 +10889,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 2.08
+   "seconds": 1.95
   },
   {
    "number": 115,
@@ -10896,7 +10898,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.68
+   "seconds": 1.7
   },
   {
    "number": 115,
@@ -10905,7 +10907,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 1.47
+   "seconds": 1.45
   },
   {
    "number": 115,
@@ -10914,7 +10916,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 1.44
+   "seconds": 1.39
   },
   {
    "number": 115,
@@ -10923,7 +10925,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.661338147750939e-15,
-   "seconds": 1.42
+   "seconds": 1.3
   },
   {
    "number": 116,
@@ -10932,7 +10934,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 4.16
+   "seconds": 2.51
   },
   {
    "number": 116,
@@ -10941,7 +10943,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 1.62
+   "seconds": 1.63
   },
   {
    "number": 116,
@@ -10950,7 +10952,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.219646771412954e-15,
-   "seconds": 1.43
+   "seconds": 1.37
   },
   {
    "number": 116,
@@ -10959,7 +10961,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 1.59
+   "seconds": 1.32
   },
   {
    "number": 117,
@@ -10968,7 +10970,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 3.26
+   "seconds": 2.71
   },
   {
    "number": 117,
@@ -10977,7 +10979,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.440092820663267e-15,
-   "seconds": 1.41
+   "seconds": 1.4
   },
   {
    "number": 117,
@@ -10986,7 +10988,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 0.0,
-   "seconds": 1.77
+   "seconds": 1.48
   },
   {
    "number": 117,
@@ -10995,7 +10997,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 2.09
+   "seconds": 1.39
   },
   {
    "number": 118,
@@ -11004,7 +11006,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.99
+   "seconds": 0.7
   },
   {
    "number": 118,
@@ -11013,7 +11015,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 1.07
+   "seconds": 0.7
   },
   {
    "number": 118,
@@ -11022,7 +11024,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 1.14
+   "seconds": 0.72
   },
   {
    "number": 118,
@@ -11031,7 +11033,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.107825191113079e-15,
-   "seconds": 2.36
+   "seconds": 1.51
   },
   {
    "number": 119,
@@ -11040,7 +11042,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.11
+   "seconds": 0.74
   },
   {
    "number": 119,
@@ -11049,7 +11051,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 1.13
+   "seconds": 0.7
   },
   {
    "number": 119,
@@ -11058,7 +11060,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.72
+   "seconds": 0.68
   },
   {
    "number": 119,
@@ -11067,7 +11069,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 1.61
+   "seconds": 1.45
   },
   {
    "number": 120,
@@ -11076,7 +11078,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 3.62
+   "seconds": 2.35
   },
   {
    "number": 120,
@@ -11085,7 +11087,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.22
+   "seconds": 1.46
   },
   {
    "number": 120,
@@ -11094,7 +11096,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.81
+   "seconds": 1.46
   },
   {
    "number": 120,
@@ -11103,7 +11105,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.3322676295501878e-15,
-   "seconds": 1.48
+   "seconds": 1.43
   },
   {
    "number": 121,
@@ -11112,7 +11114,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.71
+   "seconds": 0.7
   },
   {
    "number": 121,
@@ -11121,7 +11123,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 121,
@@ -11130,7 +11132,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-15,
-   "seconds": 0.81
+   "seconds": 0.74
   },
   {
    "number": 121,
@@ -11139,7 +11141,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.85
+   "seconds": 1.57
   },
   {
    "number": 122,
@@ -11148,7 +11150,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 4.24
+   "seconds": 3.01
   },
   {
    "number": 122,
@@ -11157,7 +11159,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.4424906541753444e-15,
-   "seconds": 1.44
+   "seconds": 1.42
   },
   {
    "number": 122,
@@ -11166,7 +11168,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.9
+   "seconds": 1.4
   },
   {
    "number": 122,
@@ -11175,7 +11177,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 2.39
+   "seconds": 1.39
   },
   {
    "number": 123,
@@ -11184,7 +11186,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.31
+   "seconds": 0.75
   },
   {
    "number": 123,
@@ -11193,7 +11195,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 1.3
+   "seconds": 0.73
   },
   {
    "number": 123,
@@ -11202,7 +11204,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 2.53
+   "seconds": 1.48
   },
   {
    "number": 123,
@@ -11211,7 +11213,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.4432899320127035e-15,
-   "seconds": 2.64
+   "seconds": 1.48
   },
   {
    "number": 124,
@@ -11220,7 +11222,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 2.88
+   "seconds": 2.56
   },
   {
    "number": 124,
@@ -11229,7 +11231,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.66
+   "seconds": 1.36
   },
   {
    "number": 124,
@@ -11238,7 +11240,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.4424906541753444e-15,
-   "seconds": 1.93
+   "seconds": 1.44
   },
   {
    "number": 124,
@@ -11247,7 +11249,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.3298697960381105e-15,
-   "seconds": 2.35
+   "seconds": 1.42
   },
   {
    "number": 125,
@@ -11256,7 +11258,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.06
+   "seconds": 1.05
   },
   {
    "number": 125,
@@ -11265,7 +11267,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 0.69
+   "seconds": 0.7
   },
   {
    "number": 125,
@@ -11274,7 +11276,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.4416913763379853e-15,
-   "seconds": 0.7
+   "seconds": 0.69
   },
   {
    "number": 125,
@@ -11283,7 +11285,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.215650382226158e-15,
-   "seconds": 1.42
+   "seconds": 1.35
   },
   {
    "number": 126,
@@ -11292,7 +11294,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 4.82
+   "seconds": 2.83
   },
   {
    "number": 126,
@@ -11301,7 +11303,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 2.48
+   "seconds": 1.43
   },
   {
    "number": 126,
@@ -11310,7 +11312,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.3306690738754696e-15,
-   "seconds": 2.47
+   "seconds": 1.41
   },
   {
    "number": 126,
@@ -11319,7 +11321,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 2.45
+   "seconds": 1.37
   },
   {
    "number": 127,
@@ -11328,7 +11330,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.27
+   "seconds": 2.1
   },
   {
    "number": 127,
@@ -11337,7 +11339,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.01
+   "seconds": 1.0
   },
   {
    "number": 127,
@@ -11346,7 +11348,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.36
+   "seconds": 1.34
   },
   {
    "number": 127,
@@ -11355,7 +11357,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 2.18
+   "seconds": 1.4
   },
   {
    "number": 128,
@@ -11364,7 +11366,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 0.67
+   "seconds": 0.68
   },
   {
    "number": 128,
@@ -11373,7 +11375,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 0.76
+   "seconds": 0.7
   },
   {
    "number": 128,
@@ -11382,7 +11384,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.17
+   "seconds": 1.05
   },
   {
    "number": 128,
@@ -11391,7 +11393,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 4.47
+   "seconds": 3.62
   },
   {
    "number": 129,
@@ -11400,7 +11402,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.69
+   "seconds": 0.68
   },
   {
    "number": 129,
@@ -11409,7 +11411,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 0.67
+   "seconds": 0.72
   },
   {
    "number": 129,
@@ -11427,7 +11429,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.6
+   "seconds": 1.52
   },
   {
    "number": 130,
@@ -11436,7 +11438,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.64
+   "seconds": 1.56
   },
   {
    "number": 130,
@@ -11454,7 +11456,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.886579864025407e-15,
-   "seconds": 1.6
+   "seconds": 1.59
   },
   {
    "number": 130,
@@ -11463,7 +11465,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 0.0,
-   "seconds": 1.88
+   "seconds": 1.42
   },
   {
    "number": 131,
@@ -11472,7 +11474,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.16
+   "seconds": 0.72
   },
   {
    "number": 131,
@@ -11481,7 +11483,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.19
+   "seconds": 0.73
   },
   {
    "number": 131,
@@ -11490,7 +11492,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.886579864025407e-15,
-   "seconds": 1.15
+   "seconds": 0.73
   },
   {
    "number": 131,
@@ -11499,7 +11501,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.547918011776346e-15,
-   "seconds": 2.47
+   "seconds": 1.55
   },
   {
    "number": 132,
@@ -11508,7 +11510,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.2212453270876722e-15,
-   "seconds": 1.18
+   "seconds": 0.7
   },
   {
    "number": 132,
@@ -11517,7 +11519,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.662137425588298e-15,
-   "seconds": 1.43
+   "seconds": 0.9
   },
   {
    "number": 132,
@@ -11526,7 +11528,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 4.21
+   "seconds": 2.65
   },
   {
    "number": 132,
@@ -11535,7 +11537,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.3306690738754696e-15,
-   "seconds": 2.27
+   "seconds": 1.39
   },
   {
    "number": 133,
@@ -11544,7 +11546,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 1.16
+   "seconds": 0.77
   },
   {
    "number": 133,
@@ -11553,7 +11555,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.17
+   "seconds": 0.76
   },
   {
    "number": 133,
@@ -11562,7 +11564,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.0880185641326534e-14,
-   "seconds": 1.19
+   "seconds": 0.73
   },
   {
    "number": 134,
@@ -11571,7 +11573,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 4.3
+   "seconds": 2.57
   },
   {
    "number": 134,
@@ -11580,7 +11582,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.6645352591003757e-15,
-   "seconds": 2.32
+   "seconds": 1.39
   },
   {
    "number": 134,
@@ -11589,7 +11591,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 2.4
+   "seconds": 1.39
   },
   {
    "number": 134,
@@ -11598,7 +11600,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.15
+   "seconds": 0.7
   },
   {
    "number": 135,
@@ -11607,7 +11609,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 4.45
+   "seconds": 2.79
   },
   {
    "number": 135,
@@ -11616,7 +11618,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -8.881784197001252e-16,
-   "seconds": 2.63
+   "seconds": 2.15
   },
   {
    "number": 135,
@@ -11625,7 +11627,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.41
+   "seconds": 1.36
   },
   {
    "number": 135,
@@ -11634,7 +11636,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.67
+   "seconds": 0.69
   },
   {
    "number": 136,
@@ -11643,7 +11645,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 4.41
+   "seconds": 3.64
   },
   {
    "number": 136,
@@ -11652,7 +11654,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.432187701766452e-14,
-   "seconds": 2.25
+   "seconds": 1.4
   },
   {
    "number": 136,
@@ -11661,7 +11663,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.887379141862766e-15,
-   "seconds": 1.21
+   "seconds": 0.69
   },
   {
    "number": 136,
@@ -11670,7 +11672,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 2.33
+   "seconds": 1.38
   },
   {
    "number": 137,
@@ -11679,7 +11681,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-14,
-   "seconds": 1.14
+   "seconds": 0.66
   },
   {
    "number": 137,
@@ -11688,7 +11690,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.8833827526759706e-15,
-   "seconds": 1.12
+   "seconds": 0.7
   },
   {
    "number": 137,
@@ -11697,7 +11699,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.17
+   "seconds": 0.76
   },
   {
    "number": 138,
@@ -11706,7 +11708,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.84
+   "seconds": 0.7
   },
   {
    "number": 138,
@@ -11715,7 +11717,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.66
+   "seconds": 0.69
   },
   {
    "number": 138,
@@ -11724,7 +11726,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 0.77
+   "seconds": 0.78
   },
   {
    "number": 138,
@@ -11733,7 +11735,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.52
+   "seconds": 1.55
   },
   {
    "number": 139,
@@ -11742,7 +11744,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.0
+   "seconds": 0.71
   },
   {
    "number": 139,
@@ -11751,7 +11753,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.771561172376096e-15,
-   "seconds": 0.83
+   "seconds": 0.8
   },
   {
    "number": 139,
@@ -11760,7 +11762,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 3.44
+   "seconds": 2.55
   },
   {
    "number": 139,
@@ -11769,7 +11771,7 @@
    "outcome": "proven",
    "pieces": 11,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 5.85
+   "seconds": 5.27
   },
   {
    "number": 140,
@@ -11787,7 +11789,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 0.71
+   "seconds": 0.75
   },
   {
    "number": 140,
@@ -11796,7 +11798,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.57
+   "seconds": 1.42
   },
   {
    "number": 140,
@@ -11805,7 +11807,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.44
+   "seconds": 1.51
   },
   {
    "number": 141,
@@ -11814,7 +11816,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.74
+   "seconds": 1.47
   },
   {
    "number": 141,
@@ -11823,7 +11825,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.04
+   "seconds": 0.75
   },
   {
    "number": 141,
@@ -11832,7 +11834,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.43
+   "seconds": 1.58
   },
   {
    "number": 141,
@@ -11850,7 +11852,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.042810365310288e-14,
-   "seconds": 1.12
+   "seconds": 0.7
   },
   {
    "number": 142,
@@ -11859,7 +11861,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.215650382226158e-15,
-   "seconds": 1.13
+   "seconds": 0.77
   },
   {
    "number": 142,
@@ -11868,7 +11870,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 1.26
+   "seconds": 0.85
   },
   {
    "number": 143,
@@ -11877,7 +11879,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.71
+   "seconds": 0.99
   },
   {
    "number": 143,
@@ -11886,7 +11888,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.79
+   "seconds": 0.72
   },
   {
    "number": 143,
@@ -11895,7 +11897,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.215650382226158e-15,
-   "seconds": 0.86
+   "seconds": 0.7
   },
   {
    "number": 143,
@@ -11904,7 +11906,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.1094237467877974e-15,
-   "seconds": 1.53
+   "seconds": 1.43
   },
   {
    "number": 144,
@@ -11913,7 +11915,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.65
+   "seconds": 1.52
   },
   {
    "number": 144,
@@ -11922,7 +11924,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 1.66
+   "seconds": 1.54
   },
   {
    "number": 144,
@@ -11931,7 +11933,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 1.54
+   "seconds": 1.44
   },
   {
    "number": 144,
@@ -11940,7 +11942,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.329070518200751e-15,
-   "seconds": 0.7
+   "seconds": 0.65
   },
   {
    "number": 145,
@@ -11949,7 +11951,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.62
+   "seconds": 1.61
   },
   {
    "number": 145,
@@ -11958,7 +11960,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.14
+   "seconds": 1.01
   },
   {
    "number": 145,
@@ -11967,7 +11969,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.03
+   "seconds": 0.7
   },
   {
    "number": 145,
@@ -11976,7 +11978,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 5.773159728050814e-15,
-   "seconds": 3.26
+   "seconds": 2.38
   },
   {
    "number": 146,
@@ -11985,7 +11987,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 3.72
+   "seconds": 2.55
   },
   {
    "number": 146,
@@ -11994,7 +11996,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.43
+   "seconds": 1.41
   },
   {
    "number": 146,
@@ -12003,7 +12005,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -8.881784197001252e-16,
-   "seconds": 1.45
+   "seconds": 1.36
   },
   {
    "number": 146,
@@ -12012,7 +12014,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.63
+   "seconds": 1.41
   },
   {
    "number": 147,
@@ -12021,7 +12023,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 0.82
+   "seconds": 0.69
   },
   {
    "number": 147,
@@ -12030,7 +12032,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.07
+   "seconds": 0.72
   },
   {
    "number": 147,
@@ -12039,7 +12041,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 7.327471962526033e-15,
-   "seconds": 9.76
+   "seconds": 6.85
   },
   {
    "number": 147,
@@ -12048,7 +12050,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 3.6
+   "seconds": 2.87
   },
   {
    "number": 148,
@@ -12057,7 +12059,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.7
+   "seconds": 0.71
   },
   {
    "number": 148,
@@ -12066,7 +12068,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.440092820663267e-15,
-   "seconds": 0.84
+   "seconds": 0.7
   },
   {
    "number": 148,
@@ -12075,7 +12077,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 0.86
+   "seconds": 0.7
   },
   {
    "number": 148,
@@ -12084,7 +12086,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.1102230246251565e-15,
-   "seconds": 1.09
+   "seconds": 0.67
   },
   {
    "number": 149,
@@ -12093,7 +12095,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1324274851176597e-14,
-   "seconds": 1.15
+   "seconds": 0.7
   },
   {
    "number": 149,
@@ -12102,7 +12104,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.34
+   "seconds": 0.81
   },
   {
    "number": 149,
@@ -12111,7 +12113,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.31
+   "seconds": 0.81
   },
   {
    "number": 149,
@@ -12120,7 +12122,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 6.37
+   "seconds": 3.72
   },
   {
    "number": 150,
@@ -12129,7 +12131,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.509903313490213e-14,
-   "seconds": 1.14
+   "seconds": 0.66
   },
   {
    "number": 150,
@@ -12138,7 +12140,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 0.8
+   "seconds": 0.69
   },
   {
    "number": 150,
@@ -12147,7 +12149,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.2212453270876722e-15,
-   "seconds": 0.97
+   "seconds": 0.91
   },
   {
    "number": 150,
@@ -12156,7 +12158,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.662137425588298e-15,
-   "seconds": 2.77
+   "seconds": 1.82
   },
   {
    "number": 151,
@@ -12165,7 +12167,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 2.17
+   "seconds": 2.12
   },
   {
    "number": 151,
@@ -12174,7 +12176,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.43
+   "seconds": 1.34
   },
   {
    "number": 151,
@@ -12183,7 +12185,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 2.3
+   "seconds": 1.39
   },
   {
    "number": 151,
@@ -12192,7 +12194,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.3298697960381105e-15,
-   "seconds": 1.94
+   "seconds": 1.41
   },
   {
    "number": 152,
@@ -12201,7 +12203,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.24
+   "seconds": 1.92
   },
   {
    "number": 152,
@@ -12210,7 +12212,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 1.52
+   "seconds": 1.42
   },
   {
    "number": 152,
@@ -12219,7 +12221,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.42
+   "seconds": 1.4
   },
   {
    "number": 152,
@@ -12228,7 +12230,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.7763568394002505e-15,
-   "seconds": 1.99
+   "seconds": 1.36
   },
   {
    "number": 153,
@@ -12237,7 +12239,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 5.45
+   "seconds": 4.77
   },
   {
    "number": 153,
@@ -12246,7 +12248,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.773159728050814e-15,
-   "seconds": 2.46
+   "seconds": 1.52
   },
   {
    "number": 153,
@@ -12255,7 +12257,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.55
+   "seconds": 1.42
   },
   {
    "number": 153,
@@ -12264,7 +12266,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.3314683517128287e-15,
-   "seconds": 1.51
+   "seconds": 1.42
   },
   {
    "number": 154,
@@ -12273,7 +12275,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.81
+   "seconds": 0.71
   },
   {
    "number": 154,
@@ -12282,7 +12284,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 0.74
+   "seconds": 0.7
   },
   {
    "number": 154,
@@ -12291,7 +12293,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 0.74
+   "seconds": 0.7
   },
   {
    "number": 154,
@@ -12300,7 +12302,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 0.77
+   "seconds": 0.71
   },
   {
    "number": 155,
@@ -12309,7 +12311,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 2.49
+   "seconds": 2.54
   },
   {
    "number": 155,
@@ -12318,7 +12320,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.36
+   "seconds": 1.4
   },
   {
    "number": 155,
@@ -12327,7 +12329,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.31
+   "seconds": 1.35
   },
   {
    "number": 155,
@@ -12345,7 +12347,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 2.92
+   "seconds": 2.77
   },
   {
    "number": 156,
@@ -12363,7 +12365,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.440092820663267e-15,
-   "seconds": 0.7
+   "seconds": 0.67
   },
   {
    "number": 156,
@@ -12372,7 +12374,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.0658141036401503e-14,
-   "seconds": 1.43
+   "seconds": 1.4
   },
   {
    "number": 157,
@@ -12381,7 +12383,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 2.43
+   "seconds": 2.22
   },
   {
    "number": 157,
@@ -12390,7 +12392,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.75
+   "seconds": 1.43
   },
   {
    "number": 157,
@@ -12399,7 +12401,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.82
+   "seconds": 1.43
   },
   {
    "number": 157,
@@ -12408,7 +12410,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.7755575615628914e-15,
-   "seconds": 1.54
+   "seconds": 1.44
   },
   {
    "number": 158,
@@ -12417,7 +12419,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.7
+   "seconds": 0.72
   },
   {
    "number": 158,
@@ -12426,7 +12428,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -1.4432899320127035e-15,
-   "seconds": 0.75
+   "seconds": 0.73
   },
   {
    "number": 158,
@@ -12435,7 +12437,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 1.68
+   "seconds": 1.63
   },
   {
    "number": 158,
@@ -12444,7 +12446,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 8.881784197001252e-15,
-   "seconds": 1.51
+   "seconds": 1.44
   },
   {
    "number": 159,
@@ -12453,7 +12455,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.021405182655144e-14,
-   "seconds": 0.71
+   "seconds": 0.7
   },
   {
    "number": 159,
@@ -12462,7 +12464,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.4432899320127035e-14,
-   "seconds": 0.79
+   "seconds": 0.73
   },
   {
    "number": 159,
@@ -12471,7 +12473,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 7.549516567451064e-15,
-   "seconds": 0.77
+   "seconds": 0.73
   },
   {
    "number": 159,
@@ -12480,7 +12482,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 0.73
+   "seconds": 0.72
   },
   {
    "number": 160,
@@ -12489,7 +12491,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 0.75
+   "seconds": 0.71
   },
   {
    "number": 160,
@@ -12498,7 +12500,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 1.24
+   "seconds": 0.74
   },
   {
    "number": 160,
@@ -12507,7 +12509,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.354472090042691e-14,
-   "seconds": 4.11
+   "seconds": 2.56
   },
   {
    "number": 161,
@@ -12516,7 +12518,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 3.12
+   "seconds": 2.16
   },
   {
    "number": 161,
@@ -12525,7 +12527,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 1.53
+   "seconds": 1.34
   },
   {
    "number": 161,
@@ -12534,7 +12536,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 1.58
+   "seconds": 1.39
   },
   {
    "number": 161,
@@ -12543,7 +12545,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 1.44
+   "seconds": 1.39
   },
   {
    "number": 162,
@@ -12552,7 +12554,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.42
+   "seconds": 1.03
   },
   {
    "number": 162,
@@ -12561,7 +12563,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.77
+   "seconds": 0.72
   },
   {
    "number": 162,
@@ -12570,7 +12572,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -7.105427357601002e-15,
-   "seconds": 0.74
+   "seconds": 0.68
   },
   {
    "number": 162,
@@ -12579,7 +12581,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.551115123125783e-16,
-   "seconds": 1.54
+   "seconds": 1.41
   },
   {
    "number": 163,
@@ -12588,7 +12590,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 3.39
+   "seconds": 3.41
   },
   {
    "number": 163,
@@ -12597,7 +12599,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -1.7763568394002505e-15,
-   "seconds": 2.24
+   "seconds": 2.16
   },
   {
    "number": 163,
@@ -12606,7 +12608,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.51
+   "seconds": 1.45
   },
   {
    "number": 163,
@@ -12615,7 +12617,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.6629367034256575e-15,
-   "seconds": 2.48
+   "seconds": 2.4
   },
   {
    "number": 164,
@@ -12624,7 +12626,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 4.18
+   "seconds": 3.75
   },
   {
    "number": 164,
@@ -12633,7 +12635,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 2.13
+   "seconds": 2.07
   },
   {
    "number": 164,
@@ -12642,7 +12644,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 2.27
+   "seconds": 2.21
   },
   {
    "number": 164,
@@ -12651,7 +12653,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 2.29
+   "seconds": 2.25
   },
   {
    "number": 165,
@@ -12660,7 +12662,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 2.12
+   "seconds": 2.03
   },
   {
    "number": 165,
@@ -12669,7 +12671,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 0.74
+   "seconds": 0.66
   },
   {
    "number": 165,
@@ -12678,7 +12680,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 0.79
+   "seconds": 0.68
   },
   {
    "number": 165,
@@ -12696,7 +12698,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 0.0,
-   "seconds": 0.82
+   "seconds": 0.81
   },
   {
    "number": 166,
@@ -12705,7 +12707,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.769962616701378e-15,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 166,
@@ -12714,7 +12716,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.0
+   "seconds": 0.96
   },
   {
    "number": 166,
@@ -12723,7 +12725,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.4432899320127035e-14,
-   "seconds": 1.95
+   "seconds": 1.73
   },
   {
    "number": 167,
@@ -12732,7 +12734,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.56
+   "seconds": 1.92
   },
   {
    "number": 167,
@@ -12741,7 +12743,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.220446049250313e-15,
-   "seconds": 1.03
+   "seconds": 0.65
   },
   {
    "number": 167,
@@ -12750,7 +12752,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 2.21
+   "seconds": 1.32
   },
   {
    "number": 167,
@@ -12759,7 +12761,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 1.59
+   "seconds": 1.41
   },
   {
    "number": 168,
@@ -12768,7 +12770,7 @@
    "outcome": "proven",
    "pieces": 14,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 6.09
+   "seconds": 5.79
   },
   {
    "number": 168,
@@ -12777,7 +12779,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 3.29
+   "seconds": 2.4
   },
   {
    "number": 168,
@@ -12785,7 +12787,7 @@
    "interaction_index": 0.4410911913147559,
    "outcome": "smaller_index",
    "of_a_neighbour": true,
-   "seconds": 0.49
+   "seconds": 0.38
   },
   {
    "number": 168,
@@ -12794,7 +12796,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 3.19
+   "seconds": 1.86
   },
   {
    "number": 169,
@@ -12803,7 +12805,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.39
+   "seconds": 1.18
   },
   {
    "number": 169,
@@ -12812,7 +12814,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -5.551115123125783e-15,
-   "seconds": 1.4
+   "seconds": 1.33
   },
   {
    "number": 169,
@@ -12821,7 +12823,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.35
+   "seconds": 1.4
   },
   {
    "number": 169,
@@ -12830,7 +12832,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 1.35
+   "seconds": 1.4
   },
   {
    "number": 170,
@@ -12839,7 +12841,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.354472090042691e-14,
-   "seconds": 0.98
+   "seconds": 0.7
   },
   {
    "number": 170,
@@ -12848,7 +12850,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 1.0
+   "seconds": 0.74
   },
   {
    "number": 170,
@@ -12857,7 +12859,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.85
+   "seconds": 0.62
   },
   {
    "number": 171,
@@ -12866,7 +12868,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.2656542480726785e-14,
-   "seconds": 0.81
+   "seconds": 0.62
   },
   {
    "number": 171,
@@ -12875,7 +12877,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 0.83
+   "seconds": 0.86
   },
   {
    "number": 171,
@@ -12884,7 +12886,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.103828801926284e-15,
-   "seconds": 1.93
+   "seconds": 1.91
   },
   {
    "number": 172,
@@ -12893,7 +12895,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -2.220446049250313e-16,
-   "seconds": 0.74
+   "seconds": 0.68
   },
   {
    "number": 172,
@@ -12902,7 +12904,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.176836406102666e-14,
-   "seconds": 0.79
+   "seconds": 0.57
   },
   {
    "number": 172,
@@ -12911,7 +12913,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 0.76
+   "seconds": 0.62
   },
   {
    "number": 172,
@@ -12920,7 +12922,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.13
+   "seconds": 0.61
   },
   {
    "number": 173,
@@ -12929,7 +12931,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.68
+   "seconds": 1.29
   },
   {
    "number": 173,
@@ -12938,7 +12940,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 0.68
+   "seconds": 0.57
   },
   {
    "number": 173,
@@ -12947,7 +12949,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 0.68
+   "seconds": 0.6
   },
   {
    "number": 173,
@@ -12956,7 +12958,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-14,
-   "seconds": 0.77
+   "seconds": 0.68
   },
   {
    "number": 174,
@@ -12965,7 +12967,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.85
+   "seconds": 2.65
   },
   {
    "number": 174,
@@ -12974,7 +12976,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.43
+   "seconds": 1.39
   },
   {
    "number": 174,
@@ -12983,7 +12985,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.01
+   "seconds": 0.98
   },
   {
    "number": 174,
@@ -12992,7 +12994,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.4
+   "seconds": 1.36
   },
   {
    "number": 175,
@@ -13001,7 +13003,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 3.59
+   "seconds": 3.37
   },
   {
    "number": 175,
@@ -13010,7 +13012,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 1.58
+   "seconds": 1.45
   },
   {
    "number": 175,
@@ -13019,7 +13021,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.552713678800501e-15,
-   "seconds": 1.4
+   "seconds": 1.32
   },
   {
    "number": 175,
@@ -13028,7 +13030,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.218847493575595e-15,
-   "seconds": 1.44
+   "seconds": 1.38
   },
   {
    "number": 176,
@@ -13037,7 +13039,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 1.18
+   "seconds": 1.03
   },
   {
    "number": 176,
@@ -13046,7 +13048,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -5.440092820663267e-15,
-   "seconds": 0.78
+   "seconds": 0.71
   },
   {
    "number": 176,
@@ -13055,7 +13057,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 1.45
+   "seconds": 1.41
   },
   {
    "number": 176,
@@ -13064,7 +13066,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.176836406102666e-14,
-   "seconds": 1.48
+   "seconds": 1.43
   },
   {
    "number": 177,
@@ -13073,7 +13075,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 2.83
+   "seconds": 2.1
   },
   {
    "number": 177,
@@ -13082,7 +13084,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.46
+   "seconds": 1.4
   },
   {
    "number": 177,
@@ -13091,7 +13093,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -2.1094237467877974e-15,
-   "seconds": 1.44
+   "seconds": 1.38
   },
   {
    "number": 177,
@@ -13100,7 +13102,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 5.10702591327572e-15,
-   "seconds": 1.46
+   "seconds": 1.41
   },
   {
    "number": 178,
@@ -13109,7 +13111,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3766765505351941e-14,
-   "seconds": 0.76
+   "seconds": 0.73
   },
   {
    "number": 178,
@@ -13118,7 +13120,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 0.73
+   "seconds": 0.71
   },
   {
    "number": 178,
@@ -13127,7 +13129,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.992007221626409e-15,
-   "seconds": 1.92
+   "seconds": 1.65
   },
   {
    "number": 178,
@@ -13136,7 +13138,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.217248937900877e-15,
-   "seconds": 1.87
+   "seconds": 1.64
   },
   {
    "number": 179,
@@ -13145,7 +13147,7 @@
    "outcome": "proven",
    "pieces": 6,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 3.29
+   "seconds": 3.06
   },
   {
    "number": 179,
@@ -13154,7 +13156,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 1.0
+   "seconds": 0.7
   },
   {
    "number": 179,
@@ -13163,7 +13165,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.66
+   "seconds": 0.67
   },
   {
    "number": 179,
@@ -13172,7 +13174,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.3322676295501878e-15,
-   "seconds": 2.06
+   "seconds": 1.35
   },
   {
    "number": 180,
@@ -13181,7 +13183,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 6.661338147750939e-16,
-   "seconds": 0.73
+   "seconds": 0.7
   },
   {
    "number": 180,
@@ -13190,7 +13192,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 0.0,
-   "seconds": 0.71
+   "seconds": 0.69
   },
   {
    "number": 180,
@@ -13199,7 +13201,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 0.75
+   "seconds": 0.67
   },
   {
    "number": 180,
@@ -13208,7 +13210,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 1.51
+   "seconds": 1.44
   },
   {
    "number": 181,
@@ -13217,7 +13219,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.54
+   "seconds": 1.41
   },
   {
    "number": 181,
@@ -13226,7 +13228,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 0.73
+   "seconds": 0.65
   },
   {
    "number": 181,
@@ -13235,7 +13237,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 0.87
+   "seconds": 0.74
   },
   {
    "number": 181,
@@ -13244,7 +13246,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.217248937900877e-15,
-   "seconds": 1.51
+   "seconds": 1.44
   },
   {
    "number": 182,
@@ -13253,7 +13255,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.72
+   "seconds": 0.68
   },
   {
    "number": 182,
@@ -13262,7 +13264,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.71
+   "seconds": 0.67
   },
   {
    "number": 182,
@@ -13271,7 +13273,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -8.881784197001252e-16,
-   "seconds": 0.92
+   "seconds": 0.71
   },
   {
    "number": 182,
@@ -13280,7 +13282,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -1.2212453270876722e-15,
-   "seconds": 1.88
+   "seconds": 1.46
   },
   {
    "number": 183,
@@ -13289,7 +13291,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.86
+   "seconds": 1.72
   },
   {
    "number": 183,
@@ -13298,7 +13300,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.0436096431476471e-14,
-   "seconds": 0.74
+   "seconds": 0.69
   },
   {
    "number": 183,
@@ -13316,7 +13318,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.63
+   "seconds": 1.39
   },
   {
    "number": 184,
@@ -13325,7 +13327,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 5.14
+   "seconds": 4.63
   },
   {
    "number": 184,
@@ -13334,7 +13336,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1324274851176597e-14,
-   "seconds": 1.47
+   "seconds": 1.43
   },
   {
    "number": 184,
@@ -13343,7 +13345,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 1.42
+   "seconds": 1.39
   },
   {
    "number": 184,
@@ -13352,7 +13354,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 6.217248937900877e-15,
-   "seconds": 1.42
+   "seconds": 1.4
   },
   {
    "number": 185,
@@ -13361,7 +13363,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.398081733190338e-14,
-   "seconds": 0.72
+   "seconds": 0.7
   },
   {
    "number": 185,
@@ -13370,7 +13372,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.769962616701378e-15,
-   "seconds": 0.75
+   "seconds": 0.76
   },
   {
    "number": 185,
@@ -13379,7 +13381,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 0.74
+   "seconds": 0.73
   },
   {
    "number": 186,
@@ -13388,7 +13390,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 1.98
+   "seconds": 1.92
   },
   {
    "number": 186,
@@ -13397,7 +13399,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 1.55
+   "seconds": 1.56
   },
   {
    "number": 186,
@@ -13415,7 +13417,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.773959005888173e-15,
-   "seconds": 1.49
+   "seconds": 1.47
   },
   {
    "number": 187,
@@ -13424,7 +13426,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 0.72
+   "seconds": 0.7
   },
   {
    "number": 187,
@@ -13433,7 +13435,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.72
+   "seconds": 0.69
   },
   {
    "number": 187,
@@ -13442,7 +13444,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 0.68
+   "seconds": 0.67
   },
   {
    "number": 187,
@@ -13451,7 +13453,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -9.992007221626409e-16,
-   "seconds": 1.48
+   "seconds": 1.41
   },
   {
    "number": 188,
@@ -13460,7 +13462,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -3.3306690738754696e-16,
-   "seconds": 1.58
+   "seconds": 1.44
   },
   {
    "number": 188,
@@ -13469,7 +13471,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.85
+   "seconds": 0.83
   },
   {
    "number": 188,
@@ -13478,7 +13480,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-16,
-   "seconds": 0.82
+   "seconds": 0.78
   },
   {
    "number": 188,
@@ -13487,7 +13489,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 2.31
+   "seconds": 2.38
   },
   {
    "number": 189,
@@ -13496,7 +13498,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.731148640577885e-14,
-   "seconds": 0.67
+   "seconds": 0.7
   },
   {
    "number": 189,
@@ -13505,7 +13507,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 5.995204332975845e-15,
-   "seconds": 0.74
+   "seconds": 0.77
   },
   {
    "number": 189,
@@ -13514,7 +13516,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 9.547918011776346e-15,
-   "seconds": 0.71
+   "seconds": 0.72
   },
   {
    "number": 190,
@@ -13523,7 +13525,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.4424906541753444e-15,
-   "seconds": 0.7
+   "seconds": 0.68
   },
   {
    "number": 190,
@@ -13541,7 +13543,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1546319456101628e-14,
-   "seconds": 0.64
+   "seconds": 0.67
   },
   {
    "number": 190,
@@ -13550,7 +13552,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.43
+   "seconds": 1.39
   },
   {
    "number": 191,
@@ -13559,7 +13561,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 1.03
+   "seconds": 1.01
   },
   {
    "number": 191,
@@ -13568,7 +13570,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 0.73
+   "seconds": 0.7
   },
   {
    "number": 191,
@@ -13577,15 +13579,16 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.56
+   "seconds": 1.57
   },
   {
    "number": 191,
    "mode": "1T3L",
-   "interaction_index": 13.044337822095086,
-   "outcome": "smaller_index",
-   "of_a_neighbour": true,
-   "seconds": 0.42
+   "interaction_index": 6.555762949751734,
+   "outcome": "proven",
+   "pieces": 3,
+   "sufficient": 3.1086244689504383e-15,
+   "seconds": 2.24
   },
   {
    "number": 192,
@@ -13594,7 +13597,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.9968028886505635e-15,
-   "seconds": 0.71
+   "seconds": 0.68
   },
   {
    "number": 192,
@@ -13603,7 +13606,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.552713678800501e-15,
-   "seconds": 0.71
+   "seconds": 0.69
   },
   {
    "number": 192,
@@ -13612,7 +13615,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.43769498715119e-15,
-   "seconds": 0.79
+   "seconds": 0.8
   },
   {
    "number": 193,
@@ -13621,7 +13624,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 2.220446049250313e-14,
-   "seconds": 0.71
+   "seconds": 0.69
   },
   {
    "number": 193,
@@ -13630,7 +13633,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.440892098500626e-15,
-   "seconds": 0.73
+   "seconds": 0.74
   },
   {
    "number": 193,
@@ -13639,7 +13642,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 8.881784197001252e-15,
-   "seconds": 0.81
+   "seconds": 0.78
   },
   {
    "number": 193,
@@ -13648,7 +13651,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3100631690576847e-14,
-   "seconds": 1.51
+   "seconds": 1.23
   },
   {
    "number": 194,
@@ -13657,7 +13660,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 1.07
+   "seconds": 1.06
   },
   {
    "number": 194,
@@ -13666,7 +13669,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.7763568394002505e-15,
-   "seconds": 0.73
+   "seconds": 0.72
   },
   {
    "number": 194,
@@ -13675,7 +13678,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.9984014443252818e-15,
-   "seconds": 1.52
+   "seconds": 1.49
   },
   {
    "number": 194,
@@ -13684,7 +13687,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 1.5543122344752192e-15,
-   "seconds": 1.38
+   "seconds": 1.4
   },
   {
    "number": 195,
@@ -13693,7 +13696,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 2.220446049250313e-16,
-   "seconds": 3.79
+   "seconds": 3.84
   },
   {
    "number": 195,
@@ -13702,7 +13705,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 4.440892098500626e-16,
-   "seconds": 2.14
+   "seconds": 2.12
   },
   {
    "number": 195,
@@ -13711,7 +13714,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 2.6645352591003757e-15,
-   "seconds": 2.13
+   "seconds": 2.1
   },
   {
    "number": 195,
@@ -13720,7 +13723,7 @@
    "outcome": "proven",
    "pieces": 4,
    "sufficient": 1.1102230246251565e-15,
-   "seconds": 2.45
+   "seconds": 2.19
   },
   {
    "number": 196,
@@ -13729,7 +13732,7 @@
    "outcome": "proven",
    "pieces": 7,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 3.14
+   "seconds": 3.09
   },
   {
    "number": 196,
@@ -13738,7 +13741,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 2.220446049250313e-15,
-   "seconds": 1.42
+   "seconds": 1.44
   },
   {
    "number": 196,
@@ -13747,7 +13750,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 4.884981308350689e-15,
-   "seconds": 1.02
+   "seconds": 0.99
   },
   {
    "number": 196,
@@ -13756,7 +13759,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 4.6629367034256575e-15,
-   "seconds": 0.68
+   "seconds": 0.64
   },
   {
    "number": 197,
@@ -13765,7 +13768,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.1086244689504383e-15,
-   "seconds": 0.67
+   "seconds": 0.65
   },
   {
    "number": 197,
@@ -13774,7 +13777,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": -6.661338147750939e-16,
-   "seconds": 0.66
+   "seconds": 0.63
   },
   {
    "number": 197,
@@ -13783,7 +13786,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 3.774758283725532e-15,
-   "seconds": 0.68
+   "seconds": 0.62
   },
   {
    "number": 197,
@@ -13792,7 +13795,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.218847493575595e-15,
-   "seconds": 1.42
+   "seconds": 1.41
   },
   {
    "number": 198,
@@ -13801,7 +13804,7 @@
    "outcome": "proven",
    "pieces": 5,
    "sufficient": -1.1102230246251565e-16,
-   "seconds": 2.78
+   "seconds": 2.38
   },
   {
    "number": 198,
@@ -13810,7 +13813,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -4.440892098500626e-16,
-   "seconds": 1.86
+   "seconds": 1.37
   },
   {
    "number": 198,
@@ -13828,7 +13831,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": -7.771561172376096e-16,
-   "seconds": 1.36
+   "seconds": 1.32
   },
   {
    "number": 199,
@@ -13855,7 +13858,7 @@
    "outcome": "proven",
    "pieces": 2,
    "sufficient": 1.3322676295501878e-15,
-   "seconds": 0.72
+   "seconds": 0.71
   },
   {
    "number": 199,
@@ -13864,7 +13867,7 @@
    "outcome": "proven",
    "pieces": 3,
    "sufficient": 9.325873406851315e-15,
-   "seconds": 1.64
+   "seconds": 1.59
   }
  ]
 }

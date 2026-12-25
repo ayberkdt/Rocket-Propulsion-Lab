@@ -60,6 +60,9 @@ Addresses and answers of the routes are the same bit for bit. Python imports cha
 **Neutral curves end without a refusal.** In 13 of 1156 random cases the search stopped with an
 error. A complete search now takes over where the secant method fails.
 
+**Strongly damped modes need less than the neutral curve said.** A flame over several planes has several solutions at each frequency, and only one was followed. For 3 of 777 modes of random chambers another
+one sustains the same mode with 10 to 50 % less; all three need an interaction index above two. The certificates found this. The curve now looks for the other solutions and takes the one that needs least.
+
 **Error labels.** `growth_rate_error_s` contains the scatter of a flame table and nothing else; the
 answer and the workbench say so.
 

@@ -30,7 +30,8 @@ from rocket_propulsion.acoustics.chamber_modes import (
     ChamberMode,
     _Family,
     _family_of,
-    _required_response,
+    _responses_below,
+    _without_response,
     chamber_modes,
     neutral_curve,
 )
@@ -78,18 +79,13 @@ def chamber(number: int, seed: int = SEED) -> dict[str, Any]:
         built, tangential_order=case.order, minimum_frequency_hz=lowest * unit, maximum_frequency_hz=highest * unit, response=response))}
 
 
-def _index_at(chamber: AcousticChamber, mode: ChamberMode, frequency: float) -> float | None:
-    """Interaction index of the neutral curve of a mode at one frequency."""
-    family = _family_of(chamber, mode, 1.0)
-    response: complex | None = None
-    for k in range(9):  # from the frequency of the mode to the wanted one
-        place = mode.frequency_hz + (frequency - mode.frequency_hz) * k / 8.0
-        response = _required_response(family, 2j * math.pi * place, response)
-        if response is None:
-            return None
-    assert response is not None
-    lag = time_lag_parameters(response, frequency)
-    return None if lag is None else lag.interaction_index
+def _of_another_mode(chamber: AcousticChamber, mode: ChamberMode, frequency: float, index: float) -> bool:
+    """Whether the oscillation that this small index sustains becomes another mode when the index falls to zero."""
+    family = _family_of(chamber, mode, 1.05)
+    lags = (time_lag_parameters(response, frequency) for response in _responses_below(family, frequency, 1.001 * index))
+    lag = min((item for item in lags if item is not None), key=lambda item: item.interaction_index)
+    origin, own = _without_response(family, frequency, lag, mode.frequency_hz), complex(mode.growth_rate_s, 2.0 * math.pi * mode.frequency_hz)
+    return origin is not None and abs(origin - own) > 1e-3 * abs(own)
 
 
 def _index_rows(chamber: AcousticChamber, modes: tuple[ChamberMode, ...], wanted: int) -> list[dict[str, Any]]:
@@ -107,9 +103,7 @@ def _index_rows(chamber: AcousticChamber, modes: tuple[ChamberMode, ...], wanted
             row["outcome"] = error.code
             if error.code == "smaller_index":
                 # The range of a curve can hold a part of the curve of the next mode.
-                at, needed = error.details["frequency_hz"], error.details["interaction_index"]
-                others = [_index_at(chamber, other, at) for other in modes if other.radial_index == mode.radial_index and other is not mode]
-                row["of_a_neighbour"] = needed is not None and any(item is not None and abs(item / needed - 1.0) < 1e-6 for item in others)
+                row["of_a_neighbour"] = _of_another_mode(chamber, mode, error.details["frequency_hz"], error.details["interaction_index"])
         rows.append({**row, "seconds": round(time.process_time() - begin, 2)})
     return rows
 

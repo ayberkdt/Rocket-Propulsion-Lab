@@ -78,7 +78,7 @@ is written in Python. The function has to belong to a module, or other processes
 | chamber modes, uniform gas | 31,005 | 0.10 |
 | chamber modes, layered gas | 176,764 | 0.27 |
 | chamber modes with absorbers | 2,255,811 | 2.34 |
-| neutral curve | 30,251 | 0.09 |
+| neutral curve | 31,423 | 0.09 |
 | vaporising spray | 395,548 | 0.92 |
 
 Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches.

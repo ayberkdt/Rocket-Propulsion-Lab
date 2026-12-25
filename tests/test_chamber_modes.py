@@ -44,9 +44,12 @@ from rocket_propulsion.acoustics.combustion_response import (
     InjectionStream,
     SensitiveTimeLag,
 )
+from rocket_propulsion.acoustics.contour_roots import Rectangle, refine_zero, zeros_in_rectangle
 from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flame
 from rocket_propulsion.acoustics.nozzle_admittance import ConvergentContour, conical_convergent
 from rocket_propulsion.core.errors import ConvergenceError, RocketPropulsionError
+from scripts import certified_modes
+from verification.euler_modes import compare
 
 R, L, C, RHO, GAMMA = 0.1, 0.3, 1200.0, 3.0, 1.2
 T1 = 1.8411837813406593
@@ -612,6 +615,60 @@ class NeutralStability(unittest.TestCase):
             self.assertAlmostEqual(nearest.growth_rate_s, 0.0, places=5)
             found.append(curve.minimum_interaction_index)
         self.assertAlmostEqual(found[0] / found[1], 1.0, places=6)
+
+    def test_a_mode_takes_the_solution_that_needs_least(self) -> None:
+        """Up to here the solution was followed that needs least at the frequency of the mode; it needed 11 to 99 % more in these chambers.
+
+        They are three of the 200 random chambers of ``scripts/certified_modes.py``. The oscillation has to become the same mode when the
+        interaction index falls to zero, and with a little less than the smallest index the mode is damped for the same lag.
+        """
+        for number, name, needed in ((47, "1T1L", 2.507), (66, "3L", 7.082), (191, "1T3L", 6.556)):
+            case = certified_modes.cases()[number]
+            chamber, _ = compare.library_chamber(case, 1.0, certified_modes.PLANES)
+            mode = next(item for item in chamber_modes(chamber, tangential_order=case.order, maximum_frequency_hz=7000.0) if item.name == name)
+            curve = neutral_curve(chamber, mode)
+            with self.subTest(chamber=number, mode=name):
+                self.assertAlmostEqual(curve.minimum_interaction_index, needed, delta=0.002)
+                self.assertTrue(curve.minimum_inside_range)
+                best = min((point for point in curve.points if point.time_lag), key=lambda point: point.time_lag.interaction_index)
+                self.assertAlmostEqual(best.time_lag.interaction_index / needed, 1.0, delta=0.01)
+                growth = [self.followed(chamber, mode, share * curve.minimum_interaction_index, curve.critical_time_lag_s) for share in (0.99, 1.01)]
+                self.assertLess(growth[0].real, 0.0)
+                self.assertGreater(growth[1].real, 0.0)
+                self.assertAlmostEqual(growth[1].imag / (2.0 * math.pi * curve.critical_frequency_hz), 1.0, delta=0.02)
+
+    @staticmethod
+    def followed(chamber: AcousticChamber, mode: solver.ChamberMode, index: float, lag: float) -> complex:
+        """The mode when the interaction index grows from zero in small steps."""
+        family = solver._family_of(chamber, mode, 1.05)
+        s = complex(mode.growth_rate_s, 2.0 * math.pi * mode.frequency_hz)
+        for k in range(1, 201):
+            def function(z: complex, share: float = k / 200.0) -> complex:
+                return family.dispersion(z, family.quiet._replace(local=share * index * (1.0 - cmath.exp(-z * lag))))
+
+            s = refine_zero(function, s, 0.02 * abs(s))
+        return s
+
+    def test_all_responses_below_an_index_are_found(self) -> None:
+        """Against the zeros of the dispersion function itself in a square, with one plane and with many, and with absorbers."""
+        flame = stratified_flame(planes=12, burned_density_kg_m3=RHO, burned_sound_speed_m_s=C, position_of=lambda b: 0.2 * b,
+                                 unburned=[UnburnedGas(0.1, 9.0, 700.0)])
+        layered = engine(combustion=flame.combustion, layers=flame.layers)
+        ring = AbsorberRing(tuned_resonator(3520.0, 0.006, 1.5), 24, 0.22, 0.010)
+        for name, chamber in (("face", engine()), ("layered", layered), ("absorbers", replace(layered, absorbers=(ring,)))):
+            mode = chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=3900.0)[0]
+            family = solver._family_of(chamber, mode, 1.05)
+            for share, largest in ((0.96, 0.8), (1.0, 1.5), (1.04, 6.0)):
+                frequency = share * mode.frequency_hz
+                found = solver._responses_below(family, frequency, largest)
+                s = 2j * math.pi * frequency
+                zeros = zeros_in_rectangle(lambda value, family=family, s=s: family.dispersion(s, family.quiet._replace(local=value)),
+                                           Rectangle(-0.01 * largest, 2.01 * largest, -1.01 * largest, 1.01 * largest), maximum_evaluations=40000)
+                expected = [zero.value for zero in zeros if abs(zero.value - largest) < largest]
+                with self.subTest(chamber=name, share=share, largest=largest):
+                    self.assertEqual(len(found), len(expected))
+                    for value in expected:
+                        self.assertLess(min(abs(other - value) for other in found), 1e-6 * largest)
 
     def test_neutral_points_with_absorbers_are_neutral_at_the_same_amplitude(self) -> None:
         ring = AbsorberRing(tuned_resonator(3520.0, 0.003, 1.5), 24, 0.005, 0.010)

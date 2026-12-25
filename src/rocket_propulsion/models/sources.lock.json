@@ -293,7 +293,7 @@
     219,
     220
    ],
-   "digest": "112461779555b4e214824158f16afcd9cbcbd92456ce1dca419bedd9b30e4a52"
+   "digest": "f74130a878cd427d663dd546314c01fa33020536f7d428957a1adf45711c4118"
   },
   "acoustics-limit-cycle": {
    "revision": 1,
@@ -308,7 +308,7 @@
    "digest": "ecb0b53418cad334bf2c273f449541a00e0dfeab3934316122552a65cbee5092"
   },
   "acoustics-neutral-curve": {
-   "revision": 7,
+   "revision": 8,
    "files": [
     0,
     1,
@@ -357,7 +357,7 @@
     219,
     220
    ],
-   "digest": "0e1707daf63bb5a75b448dc3ac0c849d18d550da93ed52dba4b76166f9f01007"
+   "digest": "79862d85541b37a3453ecd4a4899ade7318dec2865254355e6f10bc32b7dcef2"
   },
   "acoustics-nozzle-admittance": {
    "revision": 2,
@@ -1179,7 +1179,7 @@
     206,
     208
    ],
-   "digest": "399bdace51d3744f0f2711711ff4ea65d288c4e17439b14722c1387552afbb1f"
+   "digest": "ee363d2c55e56e51602b46dcd5d22a630761f311bcf9427991a9f85c462a0479"
   },
   "injection-passage": {
    "revision": 1,

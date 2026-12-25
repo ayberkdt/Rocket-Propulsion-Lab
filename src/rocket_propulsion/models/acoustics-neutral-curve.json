@@ -1,6 +1,6 @@
 {
  "id": "acoustics-neutral-curve",
- "revision": 7,
+ "revision": 8,
  "title": "linear chamber modes with mean flow, layered gas, combustion, nozzle and absorbers",
  "level": "reduced_order",
  "capability": "C-41",
@@ -453,7 +453,7 @@
   {
    "output": "minimum_interaction_index",
    "kind": "independent_code",
-   "statement": "ball arithmetic proves the smallest index of 765 of 777 curves in 200 random chambers and of 13 of 15 curves in five firings; in the other 14 the next mode needs less at the end of the range of the curve",
+   "statement": "ball arithmetic proves the smallest index of 768 of 777 curves in 200 random chambers and of 13 of 15 curves in five firings; in the other 11 the next mode needs less at the end of the range of the curve",
    "outcome": "inside_declared_limit",
    "artifact": "verification/certified_modes.json"
   },
@@ -533,6 +533,11 @@
    "revision": 7,
    "release": "0.11.0",
    "change": "The nozzle of a mode with abs(s) L_nozzle/c above 10 is integrated with more steps, as in acoustics-nozzle-admittance. Results below 10 are the same."
+  },
+  {
+   "revision": 8,
+   "release": "0.11.0",
+   "change": "The other solutions of the equations are looked at too. A strongly damped mode that needs an interaction index above two can be sustained by another solution with less, by 10 to 50 % in three of 777 random cases; the curve is now that of the solution that needs least."
   }
  ]
 }

@@ -94,7 +94,7 @@
    }
   },
   "neutral curve": {
-   "calls": 30251,
+   "calls": 31423,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,

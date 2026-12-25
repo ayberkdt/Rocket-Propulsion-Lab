@@ -575,5 +575,22 @@
    "transient-uncertainty",
    "uncertainty"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "The other solutions of the equations are looked at too. A strongly damped mode that needs an interaction index above two can be sustained by another solution with less, by 10 to 50 % in three of 777 random cases; the curve is now that of the solution that needs least.",
+  "models": [
+   "acoustics-neutral-curve"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "The change concerns the neutral curve only; the answers of the examples are the same.",
+  "models": [
+   "acoustics-chamber-modes",
+   "injection-impinging"
+  ]
  }
 ]

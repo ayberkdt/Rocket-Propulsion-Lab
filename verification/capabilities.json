@@ -415,7 +415,7 @@
    "group": "Combustion stability",
    "name": "Neutral curve and stability margin",
    "class": 1,
-   "evidence": "Smallest index of 778 of 792 curves proven in ball arithmetic, and in the other 14 the next mode needs less at the end of the range; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error",
+   "evidence": "Smallest index of 781 of 792 curves proven in ball arithmetic, and in the other 11 the next mode needs less at the end of the range; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error",
    "measured": "not compared",
    "limit": "as for the chamber modes",
    "guide": "ACOUSTIC_STABILITY.md"

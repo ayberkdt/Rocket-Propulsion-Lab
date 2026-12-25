@@ -1680,11 +1680,11 @@ class NeutralCurve:
     mode : ChamberMode
         The mode with a constant burning rate.
     points : tuple of NeutralPoint
-        Ordered by frequency.
+        Ordered by frequency. One solution of the equations, followed from one to the next.
     minimum_interaction_index, critical_time_lag_s : float or None
         Smallest ``n`` that can sustain the mode and its lag, sought between the
-        points as well. None when the mode is already unstable without a
-        response, or no point has one.
+        points as well and among the other solutions. None when the mode is
+        already unstable without a response, or no point has one.
     minimum_inside_range : bool or None
         False when the smallest ``n`` lies at an end of the curve, so that a
         wider range of frequencies may hold a smaller one.
@@ -1710,6 +1710,12 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     flame; written as ``n (1 - exp(-i omega tau))`` it is the neutral curve of the
     sensitive time lag, which SP-194 Eq. (4.2.2-23) gives with a supplied damping
     factor.
+
+    A flame over several planes has as many solutions at each frequency. The one that
+    needs least at the frequency of the mode is followed. If another one needs less
+    somewhere in the range, its ``n`` is lowered to zero with the lag held. It replaces
+    the first one if the oscillation then becomes this mode, and is left to the curve of
+    another mode otherwise. This happens to strongly damped modes that need ``n`` above 2.
 
     Parameters
     ----------
@@ -1749,37 +1755,149 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
         raise DomainError("relative_span must be at most 0.3.", field="relative_span")
     number = counting(points, "points", 5, 2001)
     family = _family_of(chamber, mode, 1.0 + span)
-    middle = number // 2
-    found: dict[int, complex] = {}
-    for direction in (range(middle, number), range(middle - 1, -1, -1)):
-        guess = found.get(middle)
-        for index in direction:
-            frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))
-            _freeze_velocities(family, frequency)
-            guess = _required_response(family, 2j * pi * frequency, guess)
-            if guess is None:
-                break
-            found[index] = guess
-    if not found:
+    frequencies = [mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0)) for index in range(number)]
+    results = _follow_response(family, frequencies, number // 2, None)
+    if not results:
         raise ConvergenceError("No response of the flame sustains this mode.", code="neutral_response_not_found",
                                field="mode", details={"name": mode.name, "frequency_hz": mode.frequency_hz})
-    results = []
-    for index in sorted(found):
-        frequency = mode.frequency_hz * (1.0 + span * (2.0 * index / (number - 1) - 1.0))
-        results.append(NeutralPoint(frequency, found[index], time_lag_parameters(found[index], frequency)))
     if mode.growth_rate_s >= 0.0 or all(point.time_lag is None for point in results):
         return NeutralCurve(mode, tuple(results), None, None)
     frequency, lowest, inside = _lowest_point(family, results)
+    for _ in range(4):
+        better = _other_solution(family, mode, frequencies, lowest.interaction_index)
+        if better is None:
+            break
+        results = _follow_response(family, frequencies, *better)
+        frequency, lowest, inside = _lowest_point(family, results, frequencies[better[0]])
+        if not _belongs_to(family, mode, frequency, lowest):
+            point = next(item for item in results if item.frequency_hz == frequencies[better[0]])
+            assert point.time_lag is not None
+            frequency, lowest, inside = point.frequency_hz, point.time_lag, False
     return NeutralCurve(mode, tuple(results), lowest.interaction_index, lowest.time_lag_s, inside, frequency)
 
 
-def _lowest_point(family: _Family, points: Sequence[NeutralPoint]) -> tuple[float, TimeLagParameters, bool]:
+def _follow_response(family: _Family, frequencies: Sequence[float], start: int, guess: complex | None) -> list[NeutralPoint]:
+    """Response needed at each frequency, followed from one of them in both directions until it is lost."""
+    found: dict[int, complex] = {}
+    for direction in (range(start, len(frequencies)), range(start - 1, -1, -1)):
+        response = found.get(start, guess)
+        for index in direction:
+            _freeze_velocities(family, frequencies[index])
+            response = _required_response(family, 2j * pi * frequencies[index], response)
+            if response is None:
+                break
+            found[index] = response
+    return [NeutralPoint(frequencies[index], found[index], time_lag_parameters(found[index], frequencies[index])) for index in sorted(found)]
+
+
+def _other_solution(family: _Family, mode: ChamberMode, frequencies: Sequence[float], largest: float) -> tuple[int, complex] | None:
+    """Place and response of the solution that sustains this mode with the smallest interaction index, None if none needs less than ``largest``.
+
+    The distance between the places that are tried doubles from the middle to both ends, because a weakly damped mode has all its solutions near its frequency.
+    """
+    middle, found = len(frequencies) // 2, []
+    places, distance = {0, middle, len(frequencies) - 1}, 1
+    while distance < middle:
+        places |= {middle - distance, middle + distance}
+        distance *= 2
+    for place in sorted(places):
+        for response in _responses_below(family, frequencies[place], (1.0 - 1.0e-6) * largest):
+            lag = time_lag_parameters(response, frequencies[place])
+            if lag is not None:
+                found.append((lag.interaction_index, place, response, lag))
+    for _, place, response, lag in sorted(found, key=lambda item: item[0]):
+        if _belongs_to(family, mode, frequencies[place], lag):
+            return place, response
+    return None
+
+
+def _responses_below(family: _Family, frequency_hz: float, largest: float) -> list[complex]:
+    """Responses that sustain an oscillation at a frequency with an interaction index below ``largest``.
+
+    They lie in the disc ``|R - n| < n`` around the largest index ``n``. The values of the dispersion function on its edge
+    give the coefficients of its polynomial in ``z = 1 - R/n``. Eight values are enough where the terms of high order are
+    negligible, as they are for a small index; otherwise more are taken.
+    """
+    _freeze_velocities(family, frequency_hz)
+    s, count = 2j * pi * frequency_hz, 8
+    while True:
+        roots = [cmath.exp(2j * pi * k / count) for k in range(count)]
+        values = [family.dispersion(s, family.quiet._replace(local=largest * (1.0 - root))) for root in roots]
+        terms = [complex_sum(value * roots[-j * k % count] for k, value in enumerate(values)) / count for j in range(count)]
+        size = max(map(abs, terms))
+        if max(abs(terms[-1]), abs(terms[-2])) <= 1e-9 * size or count >= 256:
+            break
+        count *= 2
+    while len(terms) > 1 and abs(terms[-1]) <= 1e-13 * size:
+        terms.pop()
+    left = list(terms)
+    while len(left) > 1 and abs(left[0]) > abs(left[-1]):  # the same number of zeros in the disc, with a lower degree each time
+        share = left[-1] / left[0].conjugate()
+        left = [one - share * two.conjugate() for one, two in zip(left[:-1], left[:0:-1])]
+    if len(left) <= 1:
+        return []
+
+    def polynomial(z: complex) -> complex:
+        value = 0j
+        for term in reversed(terms):
+            value = value * z + term
+        return value
+
+    try:
+        zeros = zeros_in_rectangle(polynomial, Rectangle(-1.001, 1.0013, -1.0007, 1.0009), maximum_evaluations=_RESPONSE_EVALUATIONS)
+    except ConvergenceError:
+        return []
+    return [largest * (1.0 - zero.value) for zero in zeros if abs(zero.value) < 1.0]
+
+
+def _belongs_to(family: _Family, mode: ChamberMode, frequency_hz: float, lag: TimeLagParameters) -> bool:
+    """Whether the oscillation that a time lag sustains becomes this mode when the interaction index falls to zero."""
+    own = complex(mode.growth_rate_s, 2.0 * pi * mode.frequency_hz)
+    origin = _without_response(family, frequency_hz, lag, mode.frequency_hz)
+    return origin is not None and abs(origin - own) < 1e-6 * abs(own)
+
+
+def _without_response(family: _Family, frequency_hz: float, lag: TimeLagParameters, passive_hz: float) -> complex | None:
+    """What the oscillation that a time lag sustains becomes when the interaction index falls to zero, None if it is lost on the way.
+
+    ``passive_hz`` is the frequency at which the jet loss of absorbers is taken in the end.
+    """
+    s, index, step = 2j * pi * frequency_hz, lag.interaction_index, 0.05 * lag.interaction_index
+    _freeze_velocities(family, frequency_hz)
+
+    def moved_to(lower: float, start: complex) -> complex | None:
+        def function(z: complex) -> complex:
+            return family.dispersion(z, family.quiet._replace(local=lower * (1.0 - cmath.exp(-z * lag.time_lag_s))))
+
+        found = refine_zero(function, start, 0.02 * abs(start))
+        return found if found is not None and abs(found - start) <= 0.02 * abs(start) else None
+
+    while index > 0.0:
+        lower = max(index - step, 0.0)
+        following = moved_to(lower, s)
+        if following is None:
+            step *= 0.5
+            if step < 1e-4 * lag.interaction_index:
+                return None
+            continue
+        s, index = following, lower
+    _freeze_velocities(family, passive_hz)
+    return moved_to(0.0, s)
+
+
+def _lowest_point(family: _Family, points: Sequence[NeutralPoint], start_hz: float | None = None) -> tuple[float, TimeLagParameters, bool]:
     """Frequency and lag of the smallest interaction index, and whether the curve has points on both sides of it.
 
-    The lowest point is improved between its neighbours, so that the result does not depend on their distance.
+    With ``start_hz`` the curve is followed downward from there. The lowest point is improved between its neighbours, so that the
+    result does not depend on their distance.
     """
     lags = {index: point.time_lag for index, point in enumerate(points) if point.time_lag is not None}
     lowest = min(lags, key=lambda index: lags[index].interaction_index)
+    if start_hz is not None:
+        here = next(index for index in lags if points[index].frequency_hz == start_hz)
+        while (lowest := min((index for index in (here - 1, here, here + 1) if index in lags),
+                             key=lambda index: lags[index].interaction_index)) != here:
+            here = lowest
     if lowest - 1 not in lags or lowest + 1 not in lags:
         return points[lowest].frequency_hz, lags[lowest], False
     tried: dict[float, TimeLagParameters] = {}
