@@ -10,7 +10,6 @@ problems again and repeats the decision from the stored numbers.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import sys
@@ -23,6 +22,8 @@ from typing import Any
 
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+
+from rocket_propulsion.core.records import text_digest
 
 from . import methods, proof
 from .problems import FAMILIES, Network, draw
@@ -47,7 +48,7 @@ def declaration() -> dict[str, Any]:
 
 
 def digests() -> dict[str, str]:
-    return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in SOURCES}
+    return {name: text_digest(ROOT / name) for name in SOURCES}
 
 
 def judge(zeros: Sequence[complex], values: Sequence[complex]) -> dict[str, Any]:

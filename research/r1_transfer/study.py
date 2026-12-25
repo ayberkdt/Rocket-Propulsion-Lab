@@ -13,7 +13,6 @@ parameter sets and the declared predictions again, in about ten minutes, and sto
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import sys
@@ -29,6 +28,7 @@ from numpy.typing import NDArray
 from scipy.ndimage import map_coordinates, spline_filter
 
 from rocket_propulsion.api.routes import dispatch_calculation
+from rocket_propulsion.core.records import text_digest
 from validation.cvrc import comparison as cvrc
 
 from ..repeated import confirmed
@@ -52,7 +52,7 @@ def declaration() -> dict[str, Any]:
 
 
 def digests() -> dict[str, str]:
-    return {name: hashlib.sha256((model.ROOT / name).read_bytes()).hexdigest() for name in SOURCES}
+    return {name: text_digest(model.ROOT / name) for name in SOURCES}
 
 
 # ------------------------------------------------------------------ parameters

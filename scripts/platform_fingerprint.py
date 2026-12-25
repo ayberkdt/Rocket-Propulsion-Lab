@@ -4,10 +4,9 @@
     PYTHONPATH=src python -m scripts.platform_fingerprint compare FILE FILE [FILE ...]
 
 ``write`` sends the example request of every route (``tests/reference_data/route_examples.json``)
-twice, checks that both answers have the same bits, and stores them. ``compare`` holds each file
-against the first by the classes of ``rocket_propulsion.core.equality``: ``rounding``, or
-``tolerance`` for the routes listed below, whose solvers stop at a tolerance. It ends with exit
-code 1 when a difference exceeds its class. ``docs/NUMERICAL_POLICY.md`` has the rules.
+twice, checks that both answers have the same bits, and stores them. A route whose optional package is not
+installed is left out. ``compare`` holds each file against the first and ends with exit code 1 when two answers
+differ by more than two machines may. ``docs/NUMERICAL_POLICY.md`` describes the rules.
 """
 
 from __future__ import annotations
@@ -15,20 +14,29 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import re
 import sys
+from math import inf
 from pathlib import Path
 from typing import Any
 
 from rocket_propulsion.api.routes import ROUTES, dispatch_calculation
-from rocket_propulsion.core.equality import differences, same
+from rocket_propulsion.core.equality import TOLERANCE_FACTOR, Difference, differences, same
 from rocket_propulsion.core.errors import FeatureUnavailableError
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "route_examples.json"
 
-#: Solver tolerance of the routes whose answers are not closed-form.
-TOLERANCES: dict[str, float] = {}
-#: Values below this magnitude are residuals and count as zero.
-FLOOR = 1e-9
+#: Accuracy that two machines share, relative to the largest number of a column: for a formula, and for the routes that integrate a
+#: reacting flow, look for the largest flux of a flashing liquid or for the throat of a nozzle with equilibrium. The numbers are the
+#: largest differences of seven imitated machines (``scripts/other_machine``), rounded up. Ten times as much counts as equal.
+FORMULA = 1e-12
+SEARCH = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6, "/api/v1/combustion-products": 1e-10,
+          "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10, "/api/v1/rocket-performance": 1e-10}
+#: Numbers that are the difference of two larger ones or the slope of a steady state. They have the absolute accuracy of what they
+#: were calculated from, and are compared by it.
+LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|evidence/.*_change|/derivative/"), 1e-6
+#: Digests that also cover calculated numbers.
+DIGEST = re.compile(r"(?<!input)_hash$")
 #: What two answers say about the optional packages of an installation. It is no result and is not compared.
 INSTALLED = {"/api/v1/chemistry-capabilities": ("/providers/1/", "/providers/2/", "/combustion/finite_rate/"),
              "/api/v1/rocket-performance": ("/cea/",)}
@@ -55,15 +63,27 @@ def answers(left_out: list[str] | None = None) -> dict[str, Any]:
     return found
 
 
+def unequal(route: str, first: Any, second: Any, *, accepted: float = 0.0) -> list[Difference]:
+    """Where two answers of a route differ by more than two machines may, and by more than the fraction ``accepted``."""
+    limit = TOLERANCE_FACTOR * SEARCH.get(route, FORMULA)
+    found = []
+    for item in differences(first, second, "physical", tolerance=limit, columns=True):
+        if DIGEST.search(item.path) or item.path.startswith(INSTALLED.get(route, ())):
+            continue
+        if item.relative < inf:
+            one, two = float(item.first), float(item.second)  # type: ignore[arg-type]
+            most = max(accepted * max(abs(one), abs(two)), SMALL if LEFT_OVER.search(item.path) else 0.0)
+            if abs(one - two) <= most:
+                continue
+        found.append(item)
+    return found
+
+
 def compare(first: dict[str, Any], second: dict[str, Any]) -> list[str]:
-    """One line per route whose answers differ by more than their class allows."""
+    """One line per route whose answers differ by more than two machines may."""
     lines = []
-    for route in sorted(first["answers"].keys() | second["answers"].keys()):
-        tolerance = TOLERANCES.get(route)
-        found = differences(first["answers"].get(route), second["answers"].get(route),
-                            "rounding" if tolerance is None else "tolerance", tolerance=tolerance, floor=FLOOR)
-        found = [item for item in found if not item.path.startswith(INSTALLED.get(route, ()))]
-        if found:
+    for route in sorted(first["answers"].keys() & second["answers"].keys()):
+        if found := unequal(route, first["answers"][route], second["answers"][route]):
             worst = max(found, key=lambda item: item.relative)
             lines.append(f"{route}: {len(found)} values, largest at {worst.path}: "
                          f"{worst.first!r} against {worst.second!r} ({worst.relative:.1e})")
@@ -76,17 +96,23 @@ def main() -> None:
     parser.add_argument("files", nargs="+", type=Path)
     arguments = parser.parse_args()
     if arguments.action == "write":
+        left_out: list[str] = []
         document = {"python": platform.python_version(), "system": platform.system(), "machine": platform.machine(),
-                    "answers": answers()}
+                    "answers": answers(left_out), "left_out": left_out}
+        arguments.files[0].parent.mkdir(parents=True, exist_ok=True)
         arguments.files[0].write_text(json.dumps(document), encoding="utf-8")
         return
     documents = [json.loads(path.read_text("utf-8")) for path in arguments.files]
     names = [f"Python {d['python']} on {d['system']} {d['machine']}" for d in documents]
+    for document, name in zip(documents, names, strict=True):
+        if document["left_out"]:
+            print(f"{name}: a package is missing for {', '.join(document['left_out'])}")
     failed = False
     for document, name in zip(documents[1:], names[1:], strict=True):
         lines = compare(documents[0], document)
         failed = failed or bool(lines)
-        print(f"{name} against {names[0]}: {'equal in all routes' if not lines else ''}")
+        both = len(documents[0]["answers"].keys() & document["answers"].keys())
+        print(f"{name} against {names[0]}: {len(lines) or 'none'} of {both} routes differ")
         print("".join(f"  {line}\n" for line in lines), end="")
     sys.exit(int(failed))
 

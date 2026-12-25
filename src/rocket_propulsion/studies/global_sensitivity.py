@@ -49,6 +49,7 @@ from random import Random
 
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
+from rocket_propulsion.core.numerics import differ_by_rounding_only
 
 from .sampling import ParameterRange
 
@@ -315,10 +316,10 @@ def rank_sensitivity(inputs: Mapping[str, Sequence[float]], output: Sequence[flo
     for name in sorted(constant):
         warnings.append(WarningMessage(code="constant_input", field=name,
                                        message=f"Input {name!r} is constant; its sensitivities are undefined."))
-    output_constant = not any(rank_output)
+    output_constant = differ_by_rounding_only(values)
     if output_constant:
         warnings.append(WarningMessage(code="constant_output",
-                                       message="The output is constant; every sensitivity is undefined."))
+                                       message="The output is constant up to rounding; every sensitivity is undefined."))
     active = [index for index, name in enumerate(names) if name not in constant]
 
     # SRRC and R^2: regression of centred output ranks on all centred input ranks (QR by MGS).
@@ -489,8 +490,8 @@ def sobol_indices(model: Callable[[Mapping[str, float]], float], parameters: Seq
     # square or sum can overflow even for outputs near the double range.
     every = (*f_a, *f_b, *(y for column in f_ab for y in column))
     magnitude = max(abs(y) for y in every)
-    if magnitude == 0.0:
-        raise DomainError("The model output is constant; Sobol indices are undefined.", code="constant_output")
+    if differ_by_rounding_only(every):
+        raise DomainError("The model output is constant up to rounding; Sobol indices are undefined.", code="constant_output")
     centre = fsum(y / magnitude for y in every) / len(every)
     spread = max(abs(y / magnitude - centre) for y in every)
     if spread == 0.0:

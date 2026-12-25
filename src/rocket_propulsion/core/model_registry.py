@@ -17,14 +17,13 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
-from hashlib import sha256
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 from .errors import DomainError, InputError
 from .metadata import ModelMetadata, ValidityRange
-from .records import digest, uncertainty_statement
+from .records import digest, text_digest, uncertainty_statement
 
 __all__ = ["LEVELS", "Model", "check_declared_ranges", "compare_answers", "compare_models", "file_digest", "model",
            "model_for_route", "model_ids", "model_metadata", "package_version", "source_state"]
@@ -258,8 +257,8 @@ def _lock() -> Mapping[str, Any]:
 
 @cache
 def file_digest(name: str) -> str:
-    """SHA-256 of a file of the package, with line ends counted as one character."""
-    return sha256((PACKAGE / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    """Digest of a text file of the package (:func:`~rocket_propulsion.core.records.text_digest`)."""
+    return text_digest(PACKAGE / name)
 
 
 @cache

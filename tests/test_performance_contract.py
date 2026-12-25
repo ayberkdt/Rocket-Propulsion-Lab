@@ -125,7 +125,7 @@ class PerformanceAttacks(unittest.TestCase):
         self.assertEqual(result.propellant_mass_fraction,TINY)
 
     def test_inverse_mass_ratio_overflow_boundary_is_not_an_arbitrary_input_cap(self):
-        delta=log(MAX)
+        delta=709.782712893384  # the largest number whose exponential is not beyond the range
         self.check_rocket({'initial_mass_kg': MAX,'delta_v_m_s': delta,'effective_exhaust_velocity_m_s': 1.},2200)
         with self.assertRaises(DomainError) as caught:
             calculate_rocket_equation(initial_mass_kg=MAX,delta_v_m_s=nextafter(delta,float('inf')),

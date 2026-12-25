@@ -37,6 +37,7 @@ from statistics import NormalDist
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError
 from rocket_propulsion.core.exact import exact_fraction, finite_rational, sqrt_output
+from rocket_propulsion.core.numerics import differ_by_rounding_only
 from rocket_propulsion.core.validation import (
     coerce_fields,
     integer,
@@ -1055,7 +1056,9 @@ def _sensitivity_records(samples,parameters):
     """Rank Pearson screening sensitivities [1]_ of every metric to every input.
 
     Within each metric, inputs are ranked by absolute correlation; undefined
-    coefficients (constant input or output) are listed last with no rank.
+    coefficients (constant input or output) are listed last with no rank. A
+    metric whose values differ by rounding only counts as constant: the end
+    pressure of a tank that every sample empties to its limit, for example.
 
     References
     ----------
@@ -1064,7 +1067,8 @@ def _sensitivity_records(samples,parameters):
     result=[]
     for metric in _BLOWDOWN_METRICS:
         output=[getattr(row,metric) for row in samples]
-        ranked=[(p.name,_correlation([dict(row.inputs)[p.name] for row in samples],output)) for p in parameters]
+        constant=differ_by_rounding_only(output)
+        ranked=[(p.name,None if constant else _correlation([dict(row.inputs)[p.name] for row in samples],output)) for p in parameters]
         ranked.sort(key=lambda item:abs(item[1]) if item[1] is not None else -1,reverse=True)
         for rank,(name,value) in enumerate(ranked,start=1):
             result.append(PropulsionSensitivity(metric,name,value,None if value is None else abs(value),

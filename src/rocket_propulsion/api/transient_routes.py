@@ -34,6 +34,7 @@ from math import ceil, fsum
 from typing import Any
 
 from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.core.numerics import differ_by_rounding_only
 from rocket_propulsion.propulsion.burns import (
     BlowdownTankModel,
     CalibrationScope,
@@ -262,10 +263,10 @@ def _artifact_summary(artifact: TabulatedBurnArtifact) -> dict[str, Any]:
 
 
 def _histogram(values: list[float], bins: int) -> dict[str, list[float] | list[int]]:
-    """Equal-width histogram of sample values; a constant sample gives one bin."""
+    """Equal-width histogram of sample values; a sample that is constant up to rounding gives one bin."""
 
     low, high = min(values), max(values)
-    if high <= low:
+    if differ_by_rounding_only(values):
         return {"edges": [low, high], "counts": [len(values)]}
     edges = _linspace(low, high, bins + 1)
     counts = [0] * bins

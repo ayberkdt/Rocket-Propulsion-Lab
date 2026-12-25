@@ -4,7 +4,7 @@ Continuity and monotonicity are caller preconditions, not proved by samples.
 The residual rule is abs(f(x)-target) <= tol*max(1,abs(target)), evaluated on
 exact normalized binary values. No root/physical qualification is conferred.
 """
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from fractions import Fraction as F
@@ -204,6 +204,15 @@ def complex_sum(values: Iterable[complex]) -> complex:
         return complex(fsum(item.real for item in items), fsum(item.imag for item in items))
     except (ValueError, OverflowError):  # infinite terms of both signs, or a sum beyond the range
         return sum(items, 0j)
+
+
+def differ_by_rounding_only(values: Sequence[float]) -> bool:
+    """Whether calculated values are one number up to rounding, 1e-12 of its magnitude.
+
+    A trend or a correlation in such values would be one of the rounding errors, and another machine would find another one.
+    """
+    low, high = min(values), max(values)
+    return high - low <= 1.0e-12 * max(abs(low), abs(high))
 
 
 def positive_log_ratio(numerator: float, denominator: float) -> float:

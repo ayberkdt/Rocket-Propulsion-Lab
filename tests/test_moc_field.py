@@ -5,7 +5,7 @@ from collections import Counter
 from dataclasses import asdict, replace
 from decimal import ROUND_DOWN, Inexact, localcontext
 from fractions import Fraction
-from math import ldexp, nextafter, sqrt
+from math import ldexp, nextafter, sqrt, ulp
 
 import mpmath as mp
 
@@ -121,7 +121,8 @@ class MocFieldAttacks(MocFieldChecks, unittest.TestCase):
             for step, row in enumerate(result.fronts):
                 for j, point in enumerate(row):
                     self.assertAlmostEqual(point.x_m - args['axis_result'].point.x_m, step * .5 * sqrt(3), places=13)
-                    self.assertEqual((point.radius_m, point.mach, point.flow_angle_deg), (j * .5, 2., 0.))
+                    self.assertAlmostEqual(point.radius_m, j * .5, delta=4 * ulp(1.))
+                    self.assertEqual((point.mach, point.flow_angle_deg), (2., 0.))
             self.assertEqual(result.relative_mass_flux, (1.,) * 4)
             self.assertEqual((result.max_relative_mass_drift, result.max_cell_relative_mass_imbalance, result.wall_mass_leakage_relative), (0., 0., 0.))
 

@@ -24,9 +24,9 @@ the outcome before the change stays in the history of the result.
 from __future__ import annotations
 
 import datetime
-import hashlib
 import importlib
 import json
+import math
 import platform
 import statistics
 import subprocess
@@ -37,8 +37,8 @@ from typing import Any, Literal
 
 from rocket_propulsion import __version__
 from rocket_propulsion.core import model_registry
-from rocket_propulsion.core.equality import differences
-from rocket_propulsion.core.records import digest
+from rocket_propulsion.core.equality import Difference, differences
+from rocket_propulsion.core.records import digest, text_digest
 
 FOLDER = Path(__file__).resolve().parent
 ROOT = FOLDER.parent
@@ -46,6 +46,8 @@ REQUIRED = ("schema", "id", "title", "revision", "declared_on", "source", "data"
             "unknown_inputs", "numerical_error", "judgement", "known_before")
 #: Significant digits of stored values, and the relative difference up to which a repeated value is the same.
 DIGITS, REPEAT = 10, 1e-8
+#: Numbers of a row or a summary that are a fraction of the measured value. They are as accurate as numbers of the size one.
+FRACTIONS = ("relative_difference", "beyond_band", "model_error_at_least", "least_model_error")
 
 
 class ProtocolError(Exception):
@@ -86,11 +88,15 @@ class Check:
 
 @dataclass(frozen=True, slots=True)
 class Comparison:
-    """What ``compare`` returns: rows, checks of the data and further numbers for the report."""
+    """What ``compare`` returns: rows, checks of the data and further numbers for the report.
+
+    ``repeat`` is the relative difference up to which a computed value counts as the same when it is calculated again.
+    """
 
     rows: Sequence[Row]
     checks: Sequence[Check] = ()
     extra: Mapping[str, Any] = field(default_factory=dict)
+    repeat: float = REPEAT
 
 
 def judge(row: Row) -> dict[str, Any]:
@@ -144,11 +150,6 @@ def declaration(case: str, folder: Path | None = None) -> dict[str, Any]:
     if missing:
         raise ProtocolError(f"{case}: the declaration lacks {', '.join(missing)}.")
     return text
-
-
-def _sha(path: Path) -> str:
-    """Digest of a text file that does not depend on the line ends of the platform."""
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _data(case: str, folder: Path) -> dict[str, Any]:
@@ -250,19 +251,20 @@ def run(case: str, *, reason: str | None = None, folder: Path | None = None, com
         declared = _git("log", "-1", "--format=%H", "--", str(where / "declaration.json"))
         if not declared:
             raise ProtocolError(f"{case}: git does not know the declaration.")
+    found = compare(case, where)
     result = {
         "case": case,
         "declaration": {"revision": text["revision"], "sha256": digest(text), "commit": declared},
-        "data": {name: _sha(where / name) for name in text["data"]},
+        "data": {name: text_digest(where / name) for name in text["data"]},
         "calculated": {"on": datetime.date.today().isoformat(), "library": __version__,
                        "models": {item["id"]: model_registry.model(item["id"]).revision for item in text["models"]},
                        "python": platform.python_version(), "system": platform.system()},
-        "history": [], **_content(compare(case, where))}
+        "history": [], **_content(found)}
     path = where / "result.json"
     if path.exists():
         before = json.loads(path.read_text("utf-8"))
         changed = [name for name in ("declaration", "data") if before[name] != result[name]]
-        if differences(before["rows"], json.loads(json.dumps(result["rows"])), "physical", tolerance=REPEAT, floor=1e-6):
+        if _moved(before["rows"], result["rows"], found.repeat):
             changed.append("computed values")
         result["history"] = before["history"]
         if changed:
@@ -278,6 +280,13 @@ def run(case: str, *, reason: str | None = None, folder: Path | None = None, com
     return result
 
 
+def _moved(stored: Any, new: Any, repeat: float) -> list[Difference]:
+    """Where numbers calculated again are not the stored ones."""
+    return [item for item in differences(stored, json.loads(json.dumps(new)), "physical", tolerance=repeat, floor=1e-6)
+            if not (item.relative < math.inf and any(name in item.path for name in FRACTIONS)
+                    and abs(item.first - item.second) <= repeat)]  # type: ignore[operator]
+
+
 def problems(case: str, folder: Path | None = None, *, recalculate: bool = True) -> list[str]:
     """Everything that breaks the protocol in a stored case; an empty list if nothing does."""
     where = _folder(case, folder)
@@ -289,12 +298,13 @@ def problems(case: str, folder: Path | None = None, *, recalculate: bool = True)
     if stored["declaration"]["sha256"] != digest(text):
         found.append(f"{case}: the declaration changed after the calculation.")
     for name in text["data"]:
-        if stored["data"].get(name) != _sha(where / name):
+        if stored["data"].get(name) != text_digest(where / name):
             found.append(f"{case}: {name} changed after the calculation.")
     if recalculate and not found:
-        new = json.loads(json.dumps(_content(compare(case, where))))
+        again = compare(case, where)
+        new = _content(again)
         for part in ("checks", "summary", "extra", "rows"):
-            moved = differences(stored[part], new[part], "physical", tolerance=REPEAT, floor=1e-6)
+            moved = _moved(stored[part], new[part], again.repeat)
             if moved:
                 found.append(f"{case}: {part} give other values now, first at {moved[0].path}: "
                              f"{moved[0].first} became {moved[0].second}.")

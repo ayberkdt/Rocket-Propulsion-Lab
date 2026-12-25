@@ -61,7 +61,7 @@ class Difference:
 
 
 def differences(first: object, second: object, kind: EqualityClass, *, tolerance: float | None = None,
-                floor: float = 0.0) -> tuple[Difference, ...]:
+                floor: float = 0.0, columns: bool = False) -> tuple[Difference, ...]:
     """Every place where two results differ by more than their class allows.
 
     Parameters
@@ -76,6 +76,10 @@ def differences(first: object, second: object, kind: EqualityClass, *, tolerance
         Magnitude below which the size of a number has no meaning, such as the
         residual of a solver. Differences are taken relative to at least this
         value.
+    columns : bool, default False
+        Take a difference relative to the largest number that has the same place
+        in any item of a list, that is, in the column of a table. A value near
+        zero is only as accurate as the others from the same formula.
 
     Returns
     -------
@@ -97,26 +101,44 @@ def differences(first: object, second: object, kind: EqualityClass, *, tolerance
     if not isfinite(floor) or floor < 0.0:
         raise InputError("floor must be finite and not negative.", field="floor")
     found: list[Difference] = []
-    _compare(first, second, "", limit, floor, found)
+    sizes: dict[str, float] = {}
+    if columns:
+        _measure(first, "", sizes)
+        _measure(second, "", sizes)
+    _compare(first, second, "", "", limit, floor, sizes, found)
     return tuple(found)
 
 
 def same(first: object, second: object, kind: EqualityClass, *, tolerance: float | None = None,
-         floor: float = 0.0) -> bool:
+         floor: float = 0.0, columns: bool = False) -> bool:
     """Whether two results count as equal; the parameters are those of :func:`differences`."""
-    return not differences(first, second, kind, tolerance=tolerance, floor=floor)
+    return not differences(first, second, kind, tolerance=tolerance, floor=floor, columns=columns)
 
 
 def _is_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def _compare(first: object, second: object, path: str, limit: float, floor: float, found: list[Difference]) -> None:
+def _measure(part: object, column: str, sizes: dict[str, float]) -> None:
+    """Largest finite magnitude in every column, whose name has ``*`` for a place in a list."""
+    if isinstance(part, Mapping):
+        for key, value in part.items():
+            _measure(value, f"{column}/{key}", sizes)
+    elif _is_sequence(part):
+        assert isinstance(part, Sequence)
+        for value in part:
+            _measure(value, f"{column}/*", sizes)
+    elif _is_number(part) and isfinite(part):  # type: ignore[arg-type]
+        sizes[column] = max(sizes.get(column, 0.0), abs(part))  # type: ignore[arg-type]
+
+
+def _compare(first: object, second: object, path: str, column: str, limit: float, floor: float, sizes: Mapping[str, float],
+             found: list[Difference]) -> None:
     if isinstance(first, Mapping) and isinstance(second, Mapping):
         for key in sorted(first.keys() | second.keys(), key=str):
             place = f"{path}/{key}"
             if key in first and key in second:
-                _compare(first[key], second[key], place, limit, floor, found)
+                _compare(first[key], second[key], place, f"{column}/{key}", limit, floor, sizes, found)
             else:
                 found.append(Difference(place, "present" if key in first else "absent",
                                         "present" if key in second else "absent", inf))
@@ -125,9 +147,9 @@ def _compare(first: object, second: object, path: str, limit: float, floor: floa
         if len(first) != len(second):
             found.append(Difference(path, f"{len(first)} items", f"{len(second)} items", inf))
         for index, (one, two) in enumerate(zip(first, second)):
-            _compare(one, two, f"{path}/{index}", limit, floor, found)
+            _compare(one, two, f"{path}/{index}", f"{column}/*", limit, floor, sizes, found)
     elif _is_number(first) and _is_number(second):
-        size = _relative(first, second, limit, floor)  # type: ignore[arg-type]
+        size = _relative(first, second, limit, max(floor, sizes.get(column, 0.0)))  # type: ignore[arg-type]
         if size > limit:
             found.append(Difference(path, first, second, size))
     elif type(first) is not type(second) or first != second:

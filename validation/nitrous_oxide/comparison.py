@@ -46,4 +46,5 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
             ("critical pressure drop", "homogeneous equilibrium", fall, drop, drop_error)):
         band = [value(item) for item in others]
         rows.append(Row(quantity, {"model": model}, measured, value(nominal), (error, error), (min(band), max(band))))
-    return Comparison(rows)
+    # The critical pressure is where a flow is largest. Such a place is known to about the square root of the error of the flow.
+    return Comparison(rows, repeat=1e-5)

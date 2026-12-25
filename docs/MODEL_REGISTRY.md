@@ -154,10 +154,10 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`transient-regulated-feed`](../src/rocket_propulsion/models/transient-regulated-feed.json) | [regulated single-node feed coupled to a pressure-dependent engine](REGULATED_FEED_DYNAMICS.md) | lumped | 1 | C-49 |
 | [`transient-scenarios`](../src/rocket_propulsion/models/transient-scenarios.json) | [probability-weighted discrete engine-cluster scenarios](PROPULSION_SCENARIOS.md) | statistical | 1 | C-52 |
 | [`transient-timeline`](../src/rocket_propulsion/models/transient-timeline.json) | [multi-burn propulsion timeline with discrete mass jettison](PROPULSION_TIMELINE.md) | analytical | 1 | C-48 |
-| [`transient-uncertainty`](../src/rocket_propulsion/models/transient-uncertainty.json) | [seeded pressure-fed blowdown uncertainty ensemble](PROPULSION_UNCERTAINTY.md) | statistical | 1 | C-55 |
+| [`transient-uncertainty`](../src/rocket_propulsion/models/transient-uncertainty.json) | [seeded pressure-fed blowdown uncertainty ensemble](PROPULSION_UNCERTAINTY.md) | statistical | 2 | C-55 |
 | [`transpiration-cooling`](../src/rocket_propulsion/models/transpiration-cooling.json) | [film-theory transpiration cooling with wall energy balance](TRANSPIRATION_COOLING.md) | correlation | 1 | C-28 |
 | [`two-phase-band`](../src/rocket_propulsion/models/two-phase-band.json) | [conditional gas/particle exit-state scenarios with separated pressure thrust](COMBUSTION_EFFICIENCY.md) | lumped | 2 | C-51 |
-| [`uncertainty`](../src/rocket_propulsion/models/uncertainty.json) | [seeded bounded uncertainty propagation](PROPULSION_UNCERTAINTY.md) | statistical | 2 | C-55 |
+| [`uncertainty`](../src/rocket_propulsion/models/uncertainty.json) | [seeded bounded uncertainty propagation](PROPULSION_UNCERTAINTY.md) | statistical | 3 | C-55 |
 | [`variable-wall-layer`](../src/rocket_propulsion/models/variable-wall-layer.json) | [coupled variable-property laminar wall layer](WALL_TRANSPORT.md) | quasi 1d | 1 | C-18 |
 | [`variable-wall-tube`](../src/rocket_propulsion/models/variable-wall-tube.json) | [smooth-tube momentum and energy march with local wall properties](WALL_TRANSPORT.md) | quasi 1d | 1 | C-18 |
 | [`verification-cavity`](../src/rocket_propulsion/models/verification-cavity.json) | [2D incompressible square lid-driven cavity](CFD_CAVITY_BENCHMARK.md) | multidimensional | 9 | C-64 |

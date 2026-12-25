@@ -10,7 +10,7 @@ from pathlib import Path
 
 from rocket_propulsion.core.equality import ROUNDING_LIMIT, differences, same
 from rocket_propulsion.core.errors import InputError
-from rocket_propulsion.core.numerics import complex_sum
+from rocket_propulsion.core.numerics import complex_sum, differ_by_rounding_only
 
 LIBRARY = Path(__file__).resolve().parents[1] / "src" / "rocket_propulsion"
 
@@ -54,6 +54,17 @@ class EqualityClasses(unittest.TestCase):
         self.assertFalse(same(1e-17, 3e-17, "rounding"))
         self.assertTrue(same(1e-17, 3e-17, "rounding", floor=1.0))
 
+    def test_a_place_in_a_table_is_judged_by_its_column(self) -> None:
+        first = {"sweep": [{"lift": 0.0, "drag": 1e-9}, {"lift": -50.0, "drag": 2e-9}], "lift": 0.0}
+        second = {"sweep": [{"lift": 1.4e-17, "drag": 1e-9}, {"lift": -50.0, "drag": 2e-9}], "lift": 1.4e-17}
+        self.assertEqual([item.path for item in differences(first, second, "rounding")], ["/lift", "/sweep/0/lift"])
+        self.assertEqual([item.path for item in differences(first, second, "rounding", columns=True)], ["/lift"])
+        other = {"sweep": [{"lift": 0.0, "drag": 1e-9}, {"lift": -50.0, "drag": 2.1e-9}], "lift": 0.0}
+        (found,) = differences(first, other, "rounding", columns=True)
+        self.assertEqual(found.path, "/sweep/1/drag")
+        self.assertAlmostEqual(found.relative, 0.1 / 2.1)
+        self.assertTrue(same([1.0, math.inf, None, 1e-14], [1.0, math.inf, None, 0.0], "rounding", columns=True))
+
     def test_every_difference_is_named(self) -> None:
         first = {"a": {"b": [1.0, 2.0]}, "only": 1, "text": "x", "flag": True}
         second = {"a": {"b": [1.0, 2.5]}, "text": "y", "flag": 1}
@@ -68,6 +79,14 @@ class EqualityClasses(unittest.TestCase):
                        {"kind": "rounding", "floor": -1.0}):
             with self.subTest(fields=fields), self.assertRaises(InputError):
                 same(1.0, 1.0, **fields)
+
+
+class OneNumberUpToRounding(unittest.TestCase):
+    def test_it_is_a_matter_of_the_magnitude(self) -> None:
+        for values, expected in (([5.0] * 3, True), ([0.0, 0.0], True), ([1e6, 1e6 + 1e-7, 1e6 - 1e-7], True), ([1e6, 1e6 + 1e-5], False),
+                                 ([-1e-20, 1e-20], False), ([-3.0, -3.0 - 1e-13], True), ([0.0, 1e-300], False)):
+            with self.subTest(values=values):
+                self.assertEqual(differ_by_rounding_only(values), expected)
 
 
 class Sums(unittest.TestCase):

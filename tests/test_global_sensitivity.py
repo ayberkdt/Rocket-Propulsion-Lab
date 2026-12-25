@@ -154,6 +154,11 @@ class RankMeasuresKnowTheirLimits(unittest.TestCase):
         flat = rank_sensitivity({"x": x}, [5.0] * 50)
         self.assertIsNone(flat.rank_r_squared)
         self.assertIn("constant_output", {w.code for w in flat.warnings})
+        # the same number with other last digits is no output that an input could explain
+        noise = rank_sensitivity({"x": x}, [5.0e5 + 1e-10 * v for v in y])
+        self.assertIsNone(noise.rank_r_squared)
+        self.assertTrue(all((r.spearman, r.prcc, r.srrc) == (None, None, None) for r in noise.coefficients))
+        self.assertIn("constant_output", {w.code for w in noise.warnings})
         with self.assertRaises(DomainError):
             rank_sensitivity({"x": x[:3]}, y[:3])
         with self.assertRaises(DomainError):
@@ -264,6 +269,9 @@ class SobolAgainstClosedForms(unittest.TestCase):
             sobol_indices(lambda p: p["x"], [*params, ParameterRange("x", 0.0, 2.0)])
         with self.assertRaises(DomainError):
             sobol_indices(lambda p: 3.0, params)
+        with self.assertRaises(DomainError) as caught:
+            sobol_indices(lambda p: 3.0e5 + 1e-10 * p["x"], params)
+        self.assertEqual(caught.exception.code, "constant_output")
         with self.assertRaises(DomainError):
             sobol_indices(lambda p: math.nan if p["x"] > 0.5 else 1.0, params)
 
@@ -282,6 +290,10 @@ class BlowdownUncertaintyRoute(unittest.TestCase):
         for record in out["global_sensitivity"]:
             metric = record["output"]
             self.assertNotIn("unavailable", record, record)
+            if metric == "final_supply_pressure_pa":  # every sample empties the tank to its lower limit
+                self.assertIsNone(record["rank_r_squared"])
+                self.assertEqual({w["code"] for w in record["warnings"]}, {"constant_output"})
+                continue
             expected, r2 = numpy_rank_measures(inputs, np.array(columns[metric], dtype=float))
             with self.subTest(metric=metric):
                 self.assertAlmostEqual(record["rank_r_squared"], r2, delta=1e-9)
