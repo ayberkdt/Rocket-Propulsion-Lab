@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 44 |
+| read | read, or the passages that are used were read | 46 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
 | not read | cited for its origin; the text was not read | 65 |
@@ -460,6 +460,7 @@ Read but not used for equations: NESC Technical Bulletin 22-03 (names the Joukow
 - **NASA-CR-76367-KELLEY-LECUYER-1966**: J. B. Kelley and M. R. L'Ecuyer, *Transpiration Cooling - Its Theory and Application*, Purdue University JPC TM-66-5 / NASA CR-76367, June 1966. Used: Eqs. (2.14)-(2.17) (pp. 16-17, Rannie's analysis as restated), notation (Appendix A, pp. 143-146), sample calculations and Table B.1 (Appendix B, pp. 147-152). Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19660021566> [passage named]
 - **NASA-CR-107268-PWA-1969**: Pratt & Whitney Aircraft, *Investigation of Methods for Transpiration Cooling Liquid Rocket Chambers*, PWA FR-3390 / NASA CR-107268, 1969. Used: Eq. (III-9) (p. III-12) and the two-temperature porous-wall solution Eqs. (III-11)-(III-29) (pp. III-13 to III-16). Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19700004126> [passage named]
 - **NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971**: R. L. Schacht and R. J. Quentmeyer, *Axial and Circumferential Variations of Hot-Gas-Side Heat-Transfer Rates in a Hydrogen-Oxygen Rocket*, NASA TN D-6396, July 1971. Used: Fig. 1 geometry (p. 3), Table I measured coefficients, wall and adiabatic-wall temperatures (pp. 10-11). Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19710021262> [passage named]
+- **NASA-TP-3380-QUENTMEYER-RONCACE-1993**: R. J. Quentmeyer and E. A. Roncace, *Hot-Gas-Side Heat Transfer Characteristics of Subscale, Plug-Nozzle Rocket Calorimeter Chamber*, NASA TP-3380, 1993. Used: geometry (pp. 2-4), operating points (Fig. 9, p. 6), heat flux and wall temperature along the tube (Figs. 10 and 11, p. 7). <https://ntrs.nasa.gov/citations/19940008097> [read]
 - **NASA-TN-D-2832-SCHACHT-1965**: R. L. Schacht, R. J. Quentmeyer and W. L. Jones, *Experimental Investigation of Hot-Gas Side Heat-Transfer Rates for a Hydrogen-Oxygen Rocket*, NASA TN D-2832, 1965. Used: correlation constants by station (table, p. 17). Accessed 2026-10-25. <https://ntrs.nasa.gov/citations/19650016811> [passage named]
 
 ## Combustion instability and propellant vaporization (verified 2026-10-25)
@@ -646,8 +647,9 @@ These entries index sources linked in the two pages. Each entry repeats the page
 
 ## Boundary layers, coaxial flames and pogo (added 2026-12-26)
 
-- **NASA-TM-83207**: J. E. Harris and D. K. Blanchard, *Computer Program for Solving Laminar, Transitional, or Turbulent Compressible Boundary-Layer Equations for Two-Dimensional and Axisymmetric Flow*, NASA TM 83207, 1982: equations pp. 8-12, eddy viscosity and its constants p. 13, turbulent Prandtl number p. 14. <https://ntrs.nasa.gov/citations/19830024829> [read]
-- **NASA-CR-2742-STAN5**: M. E. Crawford and W. M. Kays, *STAN5 - A Program for Numerical Computation of Two-Dimensional Internal and External Boundary Layer Flows*, NASA CR-2742, 1976: energy equation p. 10, mixing length and sublayer pp. 12-16, turbulent Prandtl number pp. 19-20, wall units p. 24. <https://ntrs.nasa.gov/citations/19770009347> [read]
+- **NASA-TM-83207**: J. E. Harris and D. K. Blanchard, *Computer Program for Solving Laminar, Transitional, or Turbulent Compressible Boundary-Layer Equations for Two-Dimensional and Axisymmetric Flow*, NASA TM 83207, 1982: damping length and friction velocity in the list of symbols, pp. 2 and 4, equations pp. 8-12, eddy viscosity and its constants p. 13, turbulent Prandtl number p. 14. <https://ntrs.nasa.gov/citations/19830024829> [read]
+- **NASA-TR-R-368-HARRIS-1971**: J. E. Harris, *Numerical Solution of the Equations for Compressible Laminar, Transitional, and Turbulent Boundary Layers and Comparisons With Experimental Data*, NASA TR R-368, 1971: damping length `26 nu (tau_w/rho)^(-1/2)` with density and viscosity "evaluated locally across the sublayer", Eq. (38), p. 20. <https://ntrs.nasa.gov/citations/19710022688> [read]
+- **NASA-CR-2742-STAN5**: M. E. Crawford and W. M. Kays, *STAN5 - A Program for Numerical Computation of Two-Dimensional Internal and External Boundary Layer Flows*, NASA CR-2742, 1976: energy equation p. 10, mixing length and sublayer pp. 12-16, turbulent Prandtl number pp. 19-20, wall units pp. 23-24. <https://ntrs.nasa.gov/citations/19770009347> [read]
 - **NASA-TN-D-5394**: W. Lewis, *Simplified Analytical Model for Use in Design of Pump-Inlet Accumulators for the Prevention of Liquid-Rocket Longitudinal Oscillation (Pogo)*, NASA TN D-5394, 1969: equations (1)-(42) pp. 4-20, accumulators pp. 23-27, worked example pp. 28-34. <https://ntrs.nasa.gov/citations/19690023941> [read]
 - **BRENNEN-2013-PUMPS**: C. E. Brennen, *A Review of the Dynamics of Cavitating Pumps*, Journal of Fluids Engineering 135, 061301, 2013: transfer matrix of a cavitating pump with cavitation compliance and mass flow gain factor, Eqs. (1)-(3). <https://authors.library.caltech.edu/records/pay03-6qt22> [read]
 - **SCHUMAKER-2008-COAX**: S. A. Schumaker and J. F. Driscoll, *Mixing Lengths of Reacting and Nonreacting Coaxial Injectors in a Laboratory Rocket Combustor*, AIAA 2008-5022, 2008: entrainment model Eqs. (3)-(9) pp. 2-6, conditions Table 1 p. 6, measured lengths Fig. 6 p. 8. <https://deepblue.lib.umich.edu> [read]
