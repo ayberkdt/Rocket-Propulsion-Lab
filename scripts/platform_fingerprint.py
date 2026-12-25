@@ -6,7 +6,7 @@
 ``write`` sends the example request of every route (``tests/reference_data/route_examples.json``)
 twice, checks that both answers have the same bits, and stores them. A route whose optional package is not
 installed is left out. ``compare`` holds each file against the first and ends with exit code 1 when two answers
-differ by more than two machines may. ``docs/NUMERICAL_POLICY.md`` describes the rules.
+differ by more than two machines may (``docs/NUMERICAL_POLICY.md``). It also names the routes that come closest to that.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import json
 import platform
 import re
 import sys
+from collections.abc import Iterator
 from math import inf
 from pathlib import Path
 from typing import Any
@@ -26,16 +27,20 @@ from rocket_propulsion.core.errors import FeatureUnavailableError
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "route_examples.json"
 
-#: Accuracy that two machines share, relative to the largest number of a column. Ten times as much counts as equal.
-#: The first group integrates a reacting flow, or looks for the largest flux of a flashing liquid or the throat of a nozzle with
-#: equilibrium; its numbers are the largest differences of seven imitated machines (``scripts/other_machine``), rounded up. The second
-#: group calls Cantera, CoolProp, NumPy or SciPy, whose compiled code the imitation does not reach; its numbers are what their solvers keep.
+#: Accuracy that two machines share, relative to the largest number of a column, for a route or for one number of its answer. Ten
+#: times as much counts as equal. The first group integrates a reacting flow, or looks for the largest flux of a flashing liquid or
+#: the throat of a nozzle with equilibrium; its numbers are the largest differences of seven imitated machines
+#: (``scripts/other_machine``), rounded up. The second group calls Cantera, CoolProp, NumPy or SciPy, whose compiled code the imitation
+#: does not reach; its numbers are what their solvers keep. The pressure that belongs to the density of liquid water is known least:
+#: ``water_equilibrium`` accepts 2e-4 Pa, which is 2e-9 at the 1 bar of the examples.
 FORMULA = 1e-12
 SHARED = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6, "/api/v1/combustion-products": 1e-10,
           "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10, "/api/v1/rocket-performance": 1e-10,
           "/api/v1/combustion/finite-rate": 1e-8, "/api/v1/water-equilibrium": 1e-10, "/api/v1/water-pressure-enthalpy": 1e-10,
           "/api/v1/water-pressure-entropy": 1e-10, "/api/v1/water-volume-energy": 1e-10, "/api/v1/kit-water-replay": 1e-10,
-          "/api/v1/kit-water-transient": 1e-10, "/api/v1/variable-wall-layer": 1e-10, "/api/v1/verification/cavity": 1e-10}
+          "/api/v1/kit-water-transient": 1e-10, "/api/v1/variable-wall-layer": 1e-10, "/api/v1/verification/cavity": 1e-10,
+          "/api/v1/water-pressure-enthalpy/single_phase/pressure_pa": 2e-9,
+          "/api/v1/water-pressure-entropy/single_phase/pressure_pa": 2e-9}
 #: Numbers that are the difference of two larger ones or the slope of a steady state. They have the absolute accuracy of what they
 #: were calculated from, and are compared by it.
 LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|evidence/.*_change|/derivative/"), 1e-6
@@ -67,20 +72,24 @@ def answers(left_out: list[str] | None = None) -> dict[str, Any]:
     return found
 
 
-def unequal(route: str, first: Any, second: Any, *, accepted: float = 0.0) -> list[Difference]:
-    """Where two answers of a route differ by more than two machines may, and by more than the fraction ``accepted``."""
-    limit = TOLERANCE_FACTOR * SHARED.get(route, FORMULA)
-    found = []
-    for item in differences(first, second, "physical", tolerance=limit, columns=True):
+def compared(route: str, first: Any, second: Any) -> Iterator[tuple[Difference, float]]:
+    """Every difference between two answers of a route, and its size as a multiple of what counts as equal."""
+    for item in differences(first, second, "physical", tolerance=1e-15, columns=True):
         if DIGEST.search(item.path) or item.path.startswith(INSTALLED.get(route, ())):
             continue
-        if item.relative < inf:
-            one, two = float(item.first), float(item.second)  # type: ignore[arg-type]
-            most = max(accepted * max(abs(one), abs(two)), SMALL if LEFT_OVER.search(item.path) else 0.0)
-            if abs(one - two) <= most:
-                continue
-        found.append(item)
-    return found
+        place = route + item.path
+        shared = max((accuracy for start, accuracy in SHARED.items() if place.startswith(start)), default=FORMULA)
+        size = item.relative / (TOLERANCE_FACTOR * shared)
+        if item.relative < inf and LEFT_OVER.search(item.path):
+            size = min(size, abs(item.first - item.second) / SMALL)  # type: ignore[operator]
+        yield item, size
+
+
+def unequal(route: str, first: Any, second: Any, *, accepted: float = 0.0) -> list[Difference]:
+    """Where two answers of a route differ by more than two machines may, and by more than ``accepted`` of the number itself."""
+    return [item for item, size in compared(route, first, second) if size > 1.0 and not (
+        item.relative < inf and abs(item.first - item.second)  # type: ignore[operator]
+        <= accepted * max(abs(item.first), abs(item.second)))]  # type: ignore[arg-type]
 
 
 def compare(first: dict[str, Any], second: dict[str, Any]) -> list[str]:
@@ -92,6 +101,15 @@ def compare(first: dict[str, Any], second: dict[str, Any]) -> list[str]:
             lines.append(f"{route}: {len(found)} values, largest at {worst.path}: "
                          f"{worst.first!r} against {worst.second!r} ({worst.relative:.1e})")
     return lines
+
+
+def closest(first: dict[str, Any], second: dict[str, Any], count: int = 5) -> list[str]:
+    """The routes whose largest difference comes closest to what counts as equal, or goes beyond it."""
+    found = []
+    for route in first["answers"].keys() & second["answers"].keys():
+        sizes = ((size, route + item.path) for item, size in compared(route, first["answers"][route], second["answers"][route]))
+        found.append(max(sizes, default=(0.0, route)))
+    return [f"{size:.1%} of the limit at {place}" for size, place in sorted(found, reverse=True)[:count]]
 
 
 def main() -> None:
@@ -117,7 +135,7 @@ def main() -> None:
         failed = failed or bool(lines)
         both = len(documents[0]["answers"].keys() & document["answers"].keys())
         print(f"{name} against {names[0]}: {len(lines) or 'none'} of {both} routes differ")
-        print("".join(f"  {line}\n" for line in lines), end="")
+        print("".join(f"  {line}\n" for line in (*lines, *closest(documents[0], document))), end="")
     sys.exit(int(failed))
 
 

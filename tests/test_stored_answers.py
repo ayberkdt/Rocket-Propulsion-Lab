@@ -99,6 +99,22 @@ class RulesForTwoMachines(unittest.TestCase):
         self.assertEqual(unequal(self.SOLVER, self.ANSWER, near), [])
         self.assertEqual(len(unequal(self.SOLVER, self.ANSWER, far)), 1)
 
+    def test_one_number_of_a_route_can_be_less_accurate(self) -> None:
+        """The pressure of a liquid follows from its density with 20,000 times the relative error."""
+        route, state = "/api/v1/water-pressure-enthalpy", {"pressure_pa": 1e5, "temperature_k": 293.0}
+        for name, count in (("pressure_pa", 0), ("temperature_k", 1)):
+            with self.subTest(name=name):
+                other = {"single_phase": {**state, name: state[name] * (1.0 + 4e-9)}}
+                self.assertEqual(len(unequal(route, {"single_phase": state}, other)), count)
+
+    def test_the_routes_closest_to_the_limit_are_named(self) -> None:
+        def document(temperature: float) -> dict:
+            return {"answers": {"/api/v1/nozzle": {"temperature_k": temperature}, "/api/v1/isentropic": {"mach": 2.0}}}
+
+        (first, second) = platform_fingerprint.closest(document(1000.0), document(1000.0 * (1.0 + 4e-12)))
+        self.assertRegex(first, r"^(39|40)\.\d% of the limit at /api/v1/nozzle/temperature_k$")
+        self.assertEqual(second, "0.0% of the limit at /api/v1/isentropic")
+
     def test_an_accepted_fraction_belongs_to_the_number_itself(self) -> None:
         """A trace species that doubles is a change of the model, however small it is beside the others."""
         gas = {"species": [{"mole_fraction": 0.7}, {"mole_fraction": 1e-10}]}
