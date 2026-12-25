@@ -1715,7 +1715,8 @@ def neutral_curve(chamber: AcousticChamber, mode: ChamberMode, *, relative_span:
     needs least at the frequency of the mode is followed. If another one needs less
     somewhere in the range, its ``n`` is lowered to zero with the lag held. It replaces
     the first one if the oscillation then becomes this mode, and is left to the curve of
-    another mode otherwise. This happens to strongly damped modes that need ``n`` above 2.
+    another mode otherwise. It happens to modes that need ``n`` above 2, because they are
+    strongly damped or have a pressure node in the flame.
 
     Parameters
     ----------

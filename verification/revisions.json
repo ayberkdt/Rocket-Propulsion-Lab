@@ -592,5 +592,15 @@
    "acoustics-chamber-modes",
    "injection-impinging"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "The texts on the neutral curve only; the answers of the examples are the same.",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve",
+   "injection-impinging"
+  ]
  }
 ]

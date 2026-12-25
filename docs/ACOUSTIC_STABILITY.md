@@ -511,8 +511,9 @@ response without limit; there the curve ends.
 
 A flame over several planes has as many solutions at each frequency. The one that needs least at the frequency of the mode is
 followed. If another one needs less somewhere in the range, its index is lowered to zero with the lag held. The solution replaces
-the first one if the oscillation then becomes this mode; otherwise it belongs to the curve of another mode. This concerns strongly
-damped modes that need an index above two: 3 of 777 curves in random chambers, whose smallest index had been 11 to 99 % too high. SP-194
+the first one if the oscillation then becomes this mode; otherwise it belongs to the curve of another mode. This concerns modes that need
+an index above two, because they are strongly damped or have a pressure node in the flame: 3 of 777 curves in random chambers, whose smallest
+index had been 11 to 99 % too high. SP-194
 Eq. (4.2.2-23) gives the same curve once a damping factor is supplied; here the
 chamber supplies it. For a LOX/CH4 chamber (the defaults of the HTTP route) 1T
 needs `n > 0.429` in uniform hot gas and `n > 0.384` with cold methane near the

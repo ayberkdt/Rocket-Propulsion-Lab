@@ -2,7 +2,7 @@
  "digests": {
   "research/r3_absorber_tuning/declaration.json": "b5de833c4188d737b438109300cc4042017a36700c1f040b75b7f30c52b82500",
   "research/r3_absorber_tuning/engines.py": "e676026277f0a8c50e615b25ca260826e5b0c644a0181c2a566806cee387907c",
-  "src/rocket_propulsion/acoustics/chamber_modes.py": "3e58b5caf785c993d5aaa293fba8624788774804655be4fb815b74f08b58b130",
+  "src/rocket_propulsion/acoustics/chamber_modes.py": "5e875492b1ca8b510a3064c1425356716c6e9f6e88336aecb86333fcd161bca4",
   "src/rocket_propulsion/acoustics/absorbers.py": "b19ebc002a26d8f6d021b2d3703b82e66cc95454dc94a33d1768c6bd60c74b27"
  },
  "decision": {

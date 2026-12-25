@@ -537,7 +537,7 @@
   {
    "revision": 8,
    "release": "0.11.0",
-   "change": "The other solutions of the equations are looked at too. A strongly damped mode that needs an interaction index above two can be sustained by another solution with less, by 10 to 50 % in three of 777 random cases; the curve is now that of the solution that needs least."
+   "change": "The other solutions of the equations are looked at too. A mode that needs an interaction index above two, because it is strongly damped or has a pressure node in the flame, can be sustained by another solution with less, by 10 to 50 % in three of 777 random cases; the curve is now that of the solution that needs least."
   }
  ]
 }
