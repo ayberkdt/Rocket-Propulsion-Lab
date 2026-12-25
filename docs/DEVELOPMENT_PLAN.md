@@ -295,6 +295,8 @@ packages correct outputs, state errors, and let others repeat and question a res
 - Line widths of the modes 1T to 4T at one load point of the BKD, and the scatter of repeated firings of the CVRC, from the two laboratories.
 - Data that could not be opened: a single tube on a cold chamber, repeated measurements of a flame response, the error statement of NASA TN D-3532, the original report
   behind the evaporation response, and firing series with absorbers and stated uncertainty.
+- Measurements for what has none: burnout of ethanol from another laboratory, the discharge of plain orifices with cavitation, the dynamic response of a swirl
+  element, a blowdown in cold flow, a firing with transpiration or film cooling and stated uncertainty.
 - A second person: a check of the transcribed tables of the nozzle tests, a review of the independent solver and of the certificates, and a second reader for the
   main study on the ageing of documentation.
 - Reading of the sources that [REFERENCES.md](REFERENCES.md) marks as not read or not recorded, and of the closest earlier work to each study
