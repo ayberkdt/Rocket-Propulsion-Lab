@@ -293,6 +293,16 @@
    ]
   },
   {
+   "id": "rpl.nozzle_off_design#internal_shock",
+   "model": "nozzle-off-design",
+   "output": "exit_mach",
+   "statement": "A normal shock inside the nozzle stands where closed-form relations put it within 1e-8 of the area, and within one and a half cells of where the unsteady Euler equations put it on 300 cells.",
+   "requires": "code_test",
+   "references": [
+    "NACA-TR-1135"
+   ]
+  },
+  {
    "id": "rpl.nozzle_contour#exact_flows",
    "model": "nozzle-contour",
    "output": "exit_flow/divergence_efficiency",

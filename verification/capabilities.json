@@ -45,7 +45,7 @@
    "group": "Compressible flow and nozzles",
    "name": "Off-design nozzle with an internal shock, chemistry-calibrated nozzle",
    "class": 3,
-   "evidence": "Regime order, mass conservation to 1e-8, own equilibrium mass flow reproduced to 1e-9",
+   "evidence": "Internal shock from closed-form relations to 1e-8 and from the unsteady Euler equations to one and a half of 300 cells; own equilibrium mass flow reproduced to 1e-9",
    "measured": "not compared",
    "limit": "vacuum impulse residual of 0.4-1.3 % away from the design ratio",
    "guide": "VALIDATION_REPORT.md"

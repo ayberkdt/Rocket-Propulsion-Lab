@@ -302,6 +302,13 @@
    "artifact": "tests/test_off_design_nozzle.py"
   },
   {
+   "output": "exit_mach",
+   "kind": "exact_solution",
+   "statement": "internal shock, its strength and the exit state from closed-form relations that start at the exit, to 1e-8; unsteady Euler equations on 300 cells put the shock within one and a half cells",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_shock.py"
+  },
+  {
    "output": "separation",
    "kind": "independent_code",
    "statement": "equation of Schmucker solved again with SciPy to 1e-10",

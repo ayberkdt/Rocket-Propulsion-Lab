@@ -47,7 +47,7 @@ the old and the new hand-over fill the same fields. One case is corrected: a pas
 `python -m scripts.replay answer.json --provenance origin.jsonld`. A release holds this document for the examples of all routes. YKN receives every model of the registry as a method
 in its own format, with ranges, limits and what was read of the sources. [RESULT_RECORDS.md](RESULT_RECORDS.md#where-a-number-comes-from)
 
-**Tests that say what they prove.** <!-- evidence:claim-count -->36<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
+**Tests that say what they prove.** <!-- evidence:claim-count -->37<!-- /evidence --> claims about results name the tests that show them. `python -m scripts.knowledge ask MODEL` answers seven questions about a model, among them which evidence contradicts
 it, and `affected` lists what to look at when an equation changes. [TRACEABILITY.md](TRACEABILITY.md)
 
 **Five questions with an open outcome.** The folder [`research/`](../research/README.md) holds studies whose question and rule were fixed before the calculation. No feature comes from them.

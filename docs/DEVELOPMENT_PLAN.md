@@ -283,7 +283,7 @@ packages correct outputs, state errors, and let others repeat and question a res
 | B7 Independent solver for chamber modes | two errors of the library found and corrected: [report](../verification/euler_modes/REPORT.md) |
 | C1 Model registry | <!-- evidence:model-count -->106<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
 | C2 Computation graph | one declared chain for browser and Python, and a command that repeats a result: [DESIGN_CHAIN.md](DESIGN_CHAIN.md) |
-| C3 Knowledge that can be queried | <!-- evidence:claim-count -->36<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
+| C3 Knowledge that can be queried | <!-- evidence:claim-count -->37<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
 | C4 Performance | counted work in the pipeline, three accelerations with the same numbers: [benchmarks](../benchmarks/README.md). With its example every calculator takes less than the planned 4 s; the cooling march takes about 0.7 s in place of 0.6 s |
 | C5 Releases that can be cited | check, build and verification are ready: `scripts/release.py`. There is no tag yet |
 | C6 Code of one rig | moved to `rocket_propulsion.examples.kit_water` |
