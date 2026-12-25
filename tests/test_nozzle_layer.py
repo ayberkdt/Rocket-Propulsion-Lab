@@ -1,0 +1,505 @@
+"""Boundary layer along a nozzle against exact solutions, plates and a second solver.
+
+Independent references, written here or in ``verification`` and sharing no code with the package:
+
+* similar laminar layers by collocation: flat plates and accelerated flow with cold and hot walls, up to Mach 3;
+* a laminar cone in supersonic flow, which is a plate with a third of the length (Mangler);
+* measured friction of turbulent plates in the form of Karman and Schoenherr, and its transformation by Van Driest;
+* ``verification/nozzle_layer``: the same nozzle in the coordinates of von Mises, integrated by SciPy;
+* the forces on the walls of a nozzle against the thrust that the layer leaves at its exit.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import statistics
+import unittest
+from itertools import pairwise
+
+import numpy as np
+import pytest
+from scipy.integrate import solve_bvp
+from scipy.optimize import brentq
+
+from rocket_propulsion.aerodynamics.boundary_layer import van_driest_ii
+from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
+from rocket_propulsion.core.errors import DomainError, InputError
+from rocket_propulsion.heat_transfer.layer_gas import (
+    equilibrium_layer_gas,
+    expand,
+    frozen_layer_gas,
+    perfect_layer_gas,
+)
+from rocket_propulsion.heat_transfer.nozzle_layer import (
+    LayerEdge,
+    damping,
+    layer_loss,
+    nozzle_edge,
+    solve_nozzle_layer,
+    turbulent_prandtl,
+)
+from rocket_propulsion.thermochemistry.species import get_species
+from rocket_propulsion.thermochemistry.transport import mixture_transport_properties
+from verification.nozzle_layer import compare
+
+GAMMA, R = 1.2, 370.0
+CP = GAMMA * R / (GAMMA - 1.0)
+ENGINE = perfect_layer_gas(specific_heat_j_kg_k=CP, gas_constant_j_kg_k=R, chamber_temperature_k=3500.0,
+                           viscosity_pa_s=1.0e-4, prandtl_number=0.6, lowest_temperature_k=250.0)
+
+
+def plate(gas, temperature: float, velocity: float, pressure: float, distances: list[float], *, power: float = 0.0,
+          origin: float = 0.0, radius=lambda s: 1.0e6, cosine: float = 1.0) -> LayerEdge:
+    """Outer flow ``u ~ (origin + s)^power`` at one temperature, for walls that are no nozzle."""
+    table = gas.tables[0]
+    enthalpy = table.enthalpy(temperature)
+    density = pressure / table.value(table.flow_energy_j_kg, enthalpy)
+    viscosity = table.value(table.viscosity_pa_s, enthalpy)
+    count, places = len(distances), [origin + s for s in distances]
+    return LayerEdge(tuple(distances), tuple(distances), tuple(radius(s) for s in places), (cosine,) * count,
+                     (pressure,) * count, (enthalpy,) * count,
+                     tuple(velocity * (s**power if power else 1.0) for s in places), (density,) * count,
+                     (viscosity,) * count, tuple(power / s if power else 0.0 for s in places), expand(gas, 1.1 * pressure))
+
+
+def air(chamber: float, prandtl: float, exponent: float, viscosity: float = 1.0e-5, lowest: float = 100.0):
+    """Perfect gas with a given viscosity at 300 K."""
+    return perfect_layer_gas(specific_heat_j_kg_k=1004.5, gas_constant_j_kg_k=287.0, chamber_temperature_k=chamber,
+                             viscosity_pa_s=viscosity * (chamber / 300.0) ** exponent, viscosity_exponent=exponent,
+                             prandtl_number=prandtl, lowest_temperature_k=lowest)
+
+
+def similar_layer(beta: float, wall: float, prandtl: float, exponent: float, eckert: float) -> tuple[float, float]:
+    """Wall values ``l f''`` and ``l g' / Pr`` of a similar compressible layer, by collocation.
+
+    ``(l f'')' + f f'' + beta (T/T_e - f'^2) = 0`` and ``(l/Pr g')' + f g' + [2 e/(1+e) l (1 - 1/Pr) f' f'']' = 0`` with
+    ``g = I/I_e``, ``e = u^2 / (2 h_e)`` and ``l = (T/T_e)^(exponent - 1)``.
+    """
+    cold = wall / (1.0 + eckert)
+
+    def rates(_, y):
+        f, slope, shear, g, heat = y
+        warmth = np.maximum((1.0 + eckert) * g - eckert * slope**2, 0.01)
+        ell = warmth ** (exponent - 1.0)
+        steep = shear / ell
+        rise = prandtl / ell * (heat - (1.0 - 1.0 / prandtl) * 2.0 * eckert / (1.0 + eckert) * slope * shear)
+        return np.array([slope, steep, -f * steep - beta * (warmth - slope**2), rise, -f * rise])
+
+    def ends(a, b):
+        return np.array([a[0], a[1], a[3] - cold, b[1] - 1.0, b[3] - 1.0])
+
+    eta = np.linspace(0.0, 9.0, 91)
+    share = np.tanh(0.8 * eta)
+    guess = np.array([eta - share, share, 0.8 * (1.0 - share**2), cold + (1.0 - cold) * share, (1.0 - cold) * (1.0 - share**2)])
+    found = solve_bvp(rates, ends, eta, guess, tol=1e-9, max_nodes=20000)
+    assert found.success
+    return float(found.y[2][0]), float(found.y[4][0])
+
+
+class LaminarLayers(unittest.TestCase):
+    CASES = ((0.0, 1.01, 0.7, 1.0, 0.0), (0.0, 0.5, 0.7, 0.7, 0.0), (1.0 / 3.0, 0.5, 0.7, 0.7, 0.0),
+             (1.0, 0.3, 0.7, 0.7, 0.0), (1.0, 1.5, 0.72, 1.0, 0.0), (0.0, 0.4, 0.72, 0.76, 1.8),
+             (0.0, 1.0, 0.72, 0.76, 0.8))
+
+    def march(self, case, nodes: int, steps: int) -> tuple[float, float]:
+        power, wall, prandtl, exponent, eckert = case
+        outer = 300.0
+        velocity = math.sqrt(2.0 * eckert * 1004.5 * outer) if eckert else 1.0
+        rest = outer * (1.0 + eckert)
+        gas = air(1.3 * max(rest, wall * outer), prandtl, exponent, lowest=0.4 * outer * min(1.0, wall))
+        origin = 1.0e-3 if power else 0.0
+        places = [1.0e-3 * 1.0e3 ** (k / steps) for k in range(steps + 1)]
+        distances = [s - origin for s in places] if power else [0.0, *places]
+        edge = plate(gas, outer, velocity, 1.0e5, distances, power=power, origin=origin)
+        density, viscosity = edge.density_kg_m3[0], edge.viscosity_pa_s[0]
+        first = 0.4 * math.sqrt(viscosity * origin / (density * edge.velocity_m_s[0])) if power else None
+        layer = solve_nozzle_layer(gas, edge, wall * outer, closure="laminar", nodes=nodes, inlet_momentum_thickness_m=first)
+        end = layer.stations[-1]
+        xi = density * velocity * viscosity / (power + 1.0)
+        unit = math.sqrt(2.0 * xi) / (density * velocity * viscosity)
+        return end.wall_shear_pa * unit / velocity, end.heat_flux_w_m2 * unit / (1004.5 * outer * (1.0 + eckert))
+
+    def test_similar_layers(self):
+        """Shear and heat flux of every family within a thousandth."""
+        for case in self.CASES:
+            with self.subTest(case=case):
+                exact = similar_layer(2.0 * case[0] / (case[0] + 1.0), *case[1:4], case[4])
+                coarse, fine = (self.march(case, n, n) for n in (60, 120))
+                for k in range(2):
+                    self.assertAlmostEqual(fine[k] / exact[k], 1.0, delta=1e-3)
+                    self.assertAlmostEqual(coarse[k] / exact[k], 1.0, delta=2.5e-3)
+
+    def test_the_closed_forms_of_blasius_and_pohlhausen(self):
+        shear, heat = similar_layer(0.0, 0.999, 0.7, 1.0, 0.0)
+        self.assertAlmostEqual(shear, 0.469600, places=5)
+        self.assertAlmostEqual(heat / 0.001, 0.292680 * math.sqrt(2.0) / 0.7, places=2)
+
+    def test_a_cone_is_a_plate_of_a_third_of_the_length(self):
+        """Mangler: with ``r ~ s`` and constant edge conditions, shear and heat are ``sqrt(3)`` times those of a plate."""
+        gas = air(900.0, 0.72, 0.76)
+        distances = [0.0] + [1.0e-3 * 1.0e3 ** (k / 120) for k in range(121)]
+        flat = plate(gas, 300.0, 900.0, 1.0e5, distances)
+        # The cone begins with the radius that keeps the first station out of its tip.
+        cone = plate(gas, 300.0, 900.0, 1.0e5, distances, radius=lambda s: 50.0 * (s + 1.0e-5))
+        ends = [solve_nozzle_layer(gas, edge, 250.0, closure="laminar", nodes=120).stations[-1] for edge in (flat, cone)]
+        for name in ("wall_shear_pa", "heat_flux_w_m2"):
+            self.assertAlmostEqual(getattr(ends[1], name) / getattr(ends[0], name), math.sqrt(3.0), delta=2e-3)
+        self.assertAlmostEqual(ends[1].momentum_thickness_m / ends[0].momentum_thickness_m, 1.0 / math.sqrt(3.0), delta=1e-3)
+
+
+def karman_schoenherr(momentum_reynolds: float) -> float:
+    """Local friction of a smooth plate: Hopkins (NASA TN D-6945), Eqs. (1), (2) and (5) solved for ``Re_theta``."""
+    def average(reynolds):
+        return brentq(lambda c: 0.242 / math.sqrt(c) - math.log10(reynolds * c), 1e-5, 0.05)
+    reynolds = math.exp(brentq(lambda t: 0.5 * average(math.exp(t)) * math.exp(t) - momentum_reynolds, 8.0, 23.0))
+    mean = average(reynolds)
+    return 0.242 * mean / (0.242 + 0.8686 * math.sqrt(mean))
+
+
+class TurbulentPlates(unittest.TestCase):
+    def run_plate(self, mach: float, wall: float, closure: str = "mixing_length", nodes: int = 100):
+        outer = 220.0
+        velocity = mach * math.sqrt(1.4 * 287.0 * outer)
+        rest = outer * (1.0 + 0.2 * mach**2)
+        gas = air(1.1 * max(rest, wall * outer), 0.72, 0.76, lowest=100.0)
+        distances = [0.0] + [2.0e-3 * 1.0e3 ** (k / 100) for k in range(101)]
+        edge = plate(gas, outer, velocity, 5.0e4, distances)
+        return edge, solve_nozzle_layer(gas, edge, wall * outer, closure=closure, nodes=nodes)
+
+    def test_friction_of_a_plate_at_low_speed(self):
+        """Against the formula through the measurements from ``Re_theta`` 2000 on.
+
+        The mixing length stays within 3.5 %. The two-layer viscosity with the constants of its report gives 6 to 10 % less
+        friction; a separate program for a plate without heat found the same 6 to 9 %.
+        """
+        for closure, low, high in (("mixing_length", 0.965, 1.035), ("two_layer", 0.89, 0.95)):
+            edge, layer = self.run_plate(0.3, 1.05, closure)
+            dynamic = 0.5 * edge.density_kg_m3[0] * edge.velocity_m_s[0] ** 2
+            places = [item for item in layer.stations if item.momentum_reynolds_number > 2000.0]
+            self.assertGreater(places[-1].momentum_reynolds_number, 1.0e4)
+            for item in places[::8]:
+                with self.subTest(closure=closure, reynolds=round(item.momentum_reynolds_number)):
+                    ratio = item.wall_shear_pa / dynamic / karman_schoenherr(item.momentum_reynolds_number)
+                    self.assertTrue(low < ratio < high, ratio)
+
+    def test_heat_of_a_plate_at_low_speed(self):
+        """Stanton number within 5 % of ``0.0287 Pr^-0.4 Re_x^-0.2`` (Kays and Crawford's form of the measurements)."""
+        edge, layer = self.run_plate(0.3, 1.2)
+        flow = edge.density_kg_m3[0] * edge.velocity_m_s[0] * 1004.5
+        for item in layer.stations[60::10]:
+            reynolds = item.distance_m * edge.density_kg_m3[0] * edge.velocity_m_s[0] / edge.viscosity_pa_s[0]
+            self.assertAlmostEqual(item.heat_transfer_coefficient_w_m2_k / flow / (0.0287 * 0.72**-0.4 * reynolds**-0.2),
+                                   1.0, delta=0.05)
+
+    def test_friction_at_supersonic_speed_against_van_driest(self):
+        """Mach 2 to 4 with walls from cold to nearly adiabatic, compared at the same ``Re_theta``."""
+        for mach, share in ((2.0, 1.0), (3.0, 0.5), (4.0, 0.4)):
+            adiabatic = 1.0 + 0.88 * 0.2 * mach**2
+            edge, layer = self.run_plate(mach, share * adiabatic)
+            dynamic = 0.5 * edge.density_kg_m3[0] * edge.velocity_m_s[0] ** 2
+            for item in layer.stations[70::10]:
+                def far(reynolds, mach=mach, share=share, item=item, adiabatic=adiabatic):
+                    return van_driest_ii(mach=mach, edge_temperature_k=220.0, reynolds_x=math.exp(reynolds),
+                                         wall_temperature_k=share * adiabatic * 220.0, viscosity_law="power",
+                                         viscosity_exponent=0.76).momentum_reynolds - item.momentum_reynolds_number
+                x = math.exp(brentq(far, 10.0, 22.0))
+                theory = van_driest_ii(mach=mach, edge_temperature_k=220.0, reynolds_x=x,
+                                       wall_temperature_k=share * adiabatic * 220.0, viscosity_law="power",
+                                       viscosity_exponent=0.76).local_skin_friction
+                with self.subTest(mach=mach, share=share, reynolds=round(item.momentum_reynolds_number)):
+                    self.assertAlmostEqual(item.wall_shear_pa / dynamic / theory, 1.0, delta=0.08)
+
+
+class WallsThatTakeNoHeat(unittest.TestCase):
+    """The temperature that an uncooled wall takes, and a wall that is cooled from some place on."""
+
+    def plate(self, closure: str, wall, mach: float, prandtl: float = 0.72):
+        outer = 250.0
+        gas = air(1.3 * outer * (1.0 + 0.2 * mach**2), prandtl, 0.76)
+        distances = [0.0] + [2.0e-3 * 1.0e3 ** (k / 150) for k in range(151)]
+        edge = plate(gas, outer, mach * math.sqrt(1.4 * 287.0 * outer), 1.0e5, distances)
+        return edge, solve_nozzle_layer(gas, edge, wall, closure=closure, nodes=100)
+
+    def test_recovery_factor(self):
+        """``Pr^(1/2)`` in laminar flow within half a per cent.
+
+        In turbulent flow of air 0.88 to 0.90 are measured. The mixing length gives 0.91, and the constant turbulent
+        Prandtl number of 0.95 of the other closure 0.94.
+        """
+        for mach in (0.8, 2.0):
+            for closure, low, high in (("laminar", 0.844, 0.853), ("mixing_length", 0.90, 0.92), ("two_layer", 0.93, 0.95)):
+                _, layer = self.plate(closure, lambda x: None, mach)
+                end = layer.stations[-1]
+                found = (end.wall_temperature_k / 250.0 - 1.0) / (0.2 * mach**2)
+                with self.subTest(mach=mach, closure=closure):
+                    self.assertTrue(low < found < high, found)
+                    self.assertEqual((end.heat_flux_w_m2, layer.heat_load_w), (0.0, 0.0))
+
+    def test_cooling_that_begins_later(self):
+        """An unheated length ``a`` multiplies the heat flux at ``x`` by ``(1 - (a/x)^n)^-m``.
+
+        The exponents 3/4 and 1/3 of laminar flow come from the integral method, 9/10 and 1/9 from measurements in
+        turbulent flow (Kays and Crawford). Both are approximations; far behind the place the ratio must be one.
+        """
+        begin = 0.2
+        for closure, n, m, error in (("laminar", 0.75, 1.0 / 3.0, 0.025), ("mixing_length", 0.9, 1.0 / 9.0, 0.06)):
+            _, whole = self.plate(closure, 200.0, 0.3)
+            _, late = self.plate(closure, lambda x: None if x < begin else 200.0, 0.3)
+            first = max(item.x_m for item in late.stations if item.heat_flux_w_m2 == 0.0)
+            for x in (0.3, 0.5, 1.0, 1.9):
+                expected = (1.0 - (first / x) ** n) ** -m
+                with self.subTest(closure=closure, x=x):
+                    self.assertAlmostEqual(late.along(x, "heat_flux_w_m2") / whole.along(x, "heat_flux_w_m2") / expected, 1.0,
+                                           delta=error if x < 1.5 else 0.15 * error)
+            self.assertLess(late.energy_error, 0.01)
+
+
+class Closure(unittest.TestCase):
+    def test_damping(self):
+        """Eq. (2.24) of CR-2742: 25 without pressure gradient, thicker in accelerated flow, never negative."""
+        self.assertAlmostEqual(1.0 / damping(0.0), 25.0)
+        self.assertAlmostEqual(1.0 / damping(-0.01), 25.0 / (1.0 - 7.1 * 4.25 * 0.01))
+        self.assertAlmostEqual(1.0 / damping(0.01), 25.0 / (1.0 + 7.1 * 2.9 * 0.01))
+        self.assertEqual(damping(-1.0), 0.0)
+
+    def test_turbulent_prandtl_number(self):
+        """Eq. (2.37): 0.86 far from the wall, twice that next to it."""
+        self.assertAlmostEqual(turbulent_prandtl(1.0e7), 0.86, places=4)
+        self.assertAlmostEqual(turbulent_prandtl(0.0), 1.72)
+        self.assertAlmostEqual(turbulent_prandtl(1.0e-6), 1.72, places=5)
+        a, x = math.sqrt(1.0 / 0.86), 0.2 * 30.0
+        self.assertAlmostEqual(turbulent_prandtl(30.0), 1.0 / (0.5 * a**2 + a * x - x**2 * (1.0 - math.exp(-a / x))))
+
+
+class Gas(unittest.TestCase):
+    def test_expansion_of_a_perfect_gas(self):
+        flow = expand(ENGINE, 7.0e6)
+        for mach in (0.1, 0.5, 1.5, 3.0):
+            ratio = 1.0 + 0.1 * mach**2
+            place = math.log(ratio) * GAMMA / (GAMMA - 1.0)
+            pressure, enthalpy, velocity, density = flow.state(place)
+            self.assertAlmostEqual(enthalpy / (CP * 3500.0 / ratio), 1.0, delta=1e-10)
+            self.assertAlmostEqual(velocity / (mach * math.sqrt(GAMMA * R * 3500.0 / ratio)), 1.0, delta=1e-9)
+            self.assertAlmostEqual(density / (pressure * ratio / (R * 3500.0)), 1.0, delta=1e-9)
+            area = (2.0 / 2.2 * ratio) ** 5.5 / mach
+            self.assertAlmostEqual(flow.place_of_area_ratio(area, mach > 1.0), place, delta=1e-8)
+        self.assertAlmostEqual(flow.throat_mass_flux_kg_m2_s,
+                               7.0e6 * math.sqrt(GAMMA / (R * 3500.0)) * (2.0 / 2.2) ** 5.5, delta=1e-6)
+
+    def test_frozen_gas(self):
+        """The table gives back enthalpy, viscosity and Prandtl number, and the expansion keeps the entropy."""
+        shares = {"H2O": 0.6, "H2": 0.35, "OH": 0.05}
+        gas = frozen_layer_gas(shares, chamber_temperature_k=3200.0)
+        table = gas.tables[0]
+        mass = sum(share * get_species(name).molecular_mass_kg_mol for name, share in shares.items())
+        for temperature in (450.0, 777.0, 1501.0, 2900.0):
+            enthalpy = sum(x * get_species(n).properties(temperature).enthalpy_molar_j_mol for n, x in shares.items()) / mass
+            self.assertAlmostEqual(table.value(table.temperature_k, enthalpy) / temperature, 1.0, delta=2e-5)
+            direct = mixture_transport_properties(shares, temperature, reacting=False, allow_extrapolation=True)
+            self.assertAlmostEqual(table.value(table.viscosity_pa_s, enthalpy) / direct.viscosity_pa_s, 1.0, delta=2e-4)
+            self.assertAlmostEqual(table.value(table.prandtl_number, enthalpy) / direct.frozen_prandtl, 1.0, delta=2e-4)
+
+        def entropy(temperature, pressure):
+            molar = sum(x * get_species(n).properties(temperature).entropy_molar_j_mol_k for n, x in shares.items())
+            return (molar - MOLAR_GAS_CONSTANT_J_MOL_K * math.log(pressure / 1.0e5)) / mass
+
+        flow = expand(gas, 5.0e6)
+        start = entropy(3200.0, 5.0e6)
+        for place in (0.3, 1.5, 4.0):
+            pressure, enthalpy, _, _ = flow.state(place)
+            temperature = table.value(table.temperature_k, enthalpy)
+            self.assertAlmostEqual(entropy(temperature, pressure) / start, 1.0, delta=1e-6)
+
+    @pytest.mark.filterwarnings("ignore")
+    def test_equilibrium_gas_against_the_solver_for_nozzles(self):
+        """Characteristic velocity and exit velocity of the equilibrium expansion, solved without the table."""
+        from rocket_propulsion.thermochemistry.equilibrium import (
+            EquilibriumProblem,
+            LocalEquilibriumProvider,
+        )
+
+        reactants = {"H2": 1.0, "O2": 0.35}
+        gas = equilibrium_layer_gas(reactants, chamber_pressure_pa=5.0e6, lowest_pressure_pa=5.0e4)
+        solver = LocalEquilibriumProvider()
+        chamber = solver.solve(EquilibriumProblem.hp(reactants, pressure_pa=5.0e6))
+        flow = expand(gas, 5.0e6)
+        for place in (0.5, 1.5, 3.5):
+            state = solver.solve(EquilibriumProblem.sp(reactants, pressure_pa=5.0e6 * math.exp(-place),
+                                                       target_entropy_j_k=chamber.entropy_j_k))
+            velocity = math.sqrt(2.0 * (chamber.enthalpy_j - state.enthalpy_j) / chamber.total_mass_kg)
+            density = state.pressure_pa / (state.gas_constant_j_kg_k * state.temperature_k)
+            _, _, found, dense = flow.state(place)
+            self.assertAlmostEqual(found / velocity, 1.0, delta=1e-4)
+            self.assertAlmostEqual(dense / density, 1.0, delta=2e-4)
+
+
+class Nozzle(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.x, cls.r = compare.wall()
+        cls.edge = nozzle_edge(ENGINE, 7.0e6, cls.x, cls.r)
+        cls.layer = solve_nozzle_layer(ENGINE, cls.edge, 800.0)
+
+    def test_the_second_solver_agrees(self):
+        """Seven nozzles, solved in the coordinates of von Mises and stored: heat flux, shear and momentum thickness."""
+        stored = json.loads(compare.OUTPUT.read_text("utf-8"))
+        self.assertEqual([item["name"] for item in stored["cases"]], [case.name for case in compare.CASES])
+        for case, other in zip(compare.CASES, stored["cases"], strict=True):
+            _, _, layer = compare.by_library(case)
+            chosen = layer.stations[compare.EVERY::compare.EVERY]
+            for name, field in compare.NAMES.items():
+                ratios = [getattr(item, field) / value for item, value in zip(chosen, other[name]["second_solver"], strict=True)]
+                with self.subTest(case=case.name, quantity=name):
+                    self.assertLess(statistics.median(abs(value - 1.0) for value in ratios), 0.004)
+                    self.assertLess(max(abs(value - 1.0) for value in ratios), 0.02)
+
+    def test_the_second_solver_again(self):
+        """The laminar nozzle is solved anew, so that the stored numbers cannot be stale."""
+        case = next(item for item in compare.CASES if item.closure == "laminar")
+        stored = next(item for item in json.loads(compare.OUTPUT.read_text("utf-8"))["cases"] if item["name"] == case.name)
+        _, edge, layer = compare.by_library(case)
+        places = np.array([item.distance_m for item in layer.stations[compare.EVERY::compare.EVERY]])
+        found = compare.by_second_solver(case, edge, places)
+        for name in compare.NAMES:
+            np.testing.assert_allclose(found[name], stored[name]["second_solver"], rtol=2e-3)
+
+    def test_grid(self):
+        """Half the steps and more cells change load, loss and heat flux at the throat by less than half a per cent."""
+        edge = nozzle_edge(ENGINE, 7.0e6, self.x, self.r, spacing=0.03)
+        fine = solve_nozzle_layer(ENGINE, edge, 800.0, nodes=160)
+        self.assertAlmostEqual(self.layer.heat_load_w / fine.heat_load_w, 1.0, delta=3e-3)
+        self.assertAlmostEqual(self.layer.along(0.0, "heat_flux_w_m2") / fine.along(0.0, "heat_flux_w_m2"), 1.0, delta=5e-3)
+        self.assertAlmostEqual(layer_loss(self.layer, self.edge).loss_s / layer_loss(fine, edge).loss_s, 1.0, delta=5e-3)
+        self.assertLess(fine.energy_error, 1e-3)
+
+    def test_energy(self):
+        """What the wall takes is missing in the layer at the exit."""
+        end = self.layer.stations[-1]
+        density = end.pressure_pa / (R * (CP * 3500.0 - 0.5 * end.velocity_m_s**2) / CP)
+        missing = 2.0 * math.pi * end.radius_m * density * end.velocity_m_s * end.energy_thickness_m * CP * (3500.0 - 800.0)
+        self.assertAlmostEqual(missing / self.layer.heat_load_w, 1.0, delta=5e-3)
+        self.assertLess(self.layer.energy_error, 5e-3)
+
+    def test_thrust_is_the_sum_of_the_forces(self):
+        """Stream thrust at the exit against pressure and friction on the walls.
+
+        The flow outside the layer passes the area that the displacement thickness leaves. Its pressure on the wall and the
+        shear of the layer must add up to the thrust that :func:`layer_loss` takes from the profiles at the exit.
+        """
+        edge = nozzle_edge(ENGINE, 7.0e6, self.x, self.r, spacing=0.03)
+        layer = solve_nozzle_layer(ENGINE, edge, 800.0)
+        flow, stations = edge.expansion, layer.stations
+        throat = min(stations, key=lambda item: item.radius_m)
+
+        def area(item):
+            return math.pi * item.radius_m**2
+
+        def open_area(item):
+            return area(item) - 2.0 * math.pi * item.radius_m * item.displacement_thickness_m
+
+        mass_flow = flow.throat_mass_flux_kg_m2_s * open_area(throat)
+        pressures = [flow.state(flow.place_of_area_ratio(max(open_area(item) / open_area(throat), 1.0), item.x_m > throat.x_m))[0]
+                     for item in stations]
+        ideal = [flow.state(flow.place_of_area_ratio(area(item) / area(throat), item.x_m > throat.x_m))[0] for item in stations]
+
+        def push(levels):
+            return math.fsum(0.5 * (a + b) * (area(two) - area(one)) for (a, one), (b, two)
+                             in pairwise(zip(levels, stations, strict=True)))
+
+        friction = math.fsum(math.pi * (two.distance_m - one.distance_m)
+                             * (one.radius_m * one.wall_shear_pa * edge.cosine[k]
+                                + two.radius_m * two.wall_shear_pa * edge.cosine[k + 1])
+                             for k, (one, two) in enumerate(pairwise(stations)))
+
+        def entering(item, opening):
+            pressure, _, velocity, density = flow.state(flow.place_of_area_ratio(opening, False))
+            slow = 2.0 * math.pi * item.radius_m * item.momentum_thickness_m
+            return pressure * area(item) + density * velocity**2 * (open_area(item) - slow)
+
+        first = stations[0]
+        real = entering(first, open_area(first) / open_area(throat)) + push(pressures) - friction
+        pressure, _, velocity, density = flow.state(flow.place_of_area_ratio(area(first) / area(throat), False))
+        without = (pressure + density * velocity**2) * area(first) + push(ideal)
+        loss = layer_loss(layer, edge)
+        ideal_flow = flow.throat_mass_flux_kg_m2_s * area(throat)
+        by_forces = (without / ideal_flow - real / mass_flow) / 9.80665
+        self.assertAlmostEqual(by_forces / loss.loss_s, 1.0, delta=0.03)
+        self.assertAlmostEqual(loss.ideal_vacuum_specific_impulse_s * 9.80665 * ideal_flow / without, 1.0, delta=2e-4)
+
+    def test_thickness_at_the_inlet(self):
+        given = 5.0e-4
+        cooled = solve_nozzle_layer(ENGINE, self.edge, 800.0, inlet_momentum_thickness_m=given)
+        bare = solve_nozzle_layer(ENGINE, self.edge, lambda x: None if x < -0.349999 else 800.0,
+                                  inlet_momentum_thickness_m=given)
+        self.assertAlmostEqual(cooled.stations[0].momentum_thickness_m / given, 1.0, delta=1e-6)
+        self.assertAlmostEqual(bare.stations[0].momentum_thickness_m / given, 1.0, delta=1e-6)
+        self.assertGreater(cooled.stations[0].energy_thickness_m, 0.5 * given)
+        self.assertEqual(bare.stations[0].heat_flux_w_m2, 0.0)
+        # Without cooling in front of the inlet the thermal layer is young, and more heat flows.
+        self.assertGreater(bare.along(-0.33, "heat_flux_w_m2"), 1.1 * cooled.along(-0.33, "heat_flux_w_m2"))
+        self.assertLess(cooled.along(-0.33, "heat_flux_w_m2"), self.layer.along(-0.33, "heat_flux_w_m2"))
+        self.assertAlmostEqual(bare.along(0.3, "heat_flux_w_m2") / cooled.along(0.3, "heat_flux_w_m2"), 1.0, delta=0.05)
+
+    def test_wall_pressure_in_place_of_the_area(self):
+        """The pressure of the one-dimensional flow, given as a measurement, leads to the same layer."""
+        table = [(x, p / 7.0e6) for x, p in zip(self.edge.x_m, self.edge.pressure_pa, strict=True)]
+        falling = [table[0]]
+        for item in table[1:]:
+            if item[1] < falling[-1][1]:
+                falling.append(item)
+        falling[-1] = (table[-1][0], falling[-1][1])
+        edge = nozzle_edge(ENGINE, 7.0e6, self.x[20:], self.r[20:], wall_pressure=[(self.x[20], 0.99), *falling[1:]])
+        whole = nozzle_edge(ENGINE, 7.0e6, self.x[20:], self.r[20:])
+        one, two = (solve_nozzle_layer(ENGINE, item, 800.0) for item in (edge, whole))
+        for x in (-0.03, 0.0, 0.1, 0.35):
+            self.assertAlmostEqual(one.along(x, "heat_flux_w_m2") / two.along(x, "heat_flux_w_m2"), 1.0, delta=0.02)
+
+    def test_closures(self):
+        """The acceleration in front of the throat thickens the sublayer of one closure only."""
+        other = solve_nozzle_layer(ENGINE, self.edge, 800.0, closure="two_layer")
+        slow = solve_nozzle_layer(ENGINE, self.edge, 800.0, closure="laminar")
+        for x in (-0.2, 0.0, 0.2):
+            self.assertAlmostEqual(other.along(x, "heat_flux_w_m2") / self.layer.along(x, "heat_flux_w_m2"), 1.0, delta=0.15)
+            self.assertLess(slow.along(x, "heat_flux_w_m2"), 0.25 * self.layer.along(x, "heat_flux_w_m2"))
+
+    def test_hotter_wall_takes_less_heat(self):
+        warm = solve_nozzle_layer(ENGINE, self.edge, lambda x: 800.0 if x < -0.1 else 1200.0)
+        pairs = solve_nozzle_layer(ENGINE, self.edge, [(-0.35, 1000.0), (0.4, 1000.0)])
+        self.assertLess(warm.along(0.1, "heat_flux_w_m2"), self.layer.along(0.1, "heat_flux_w_m2"))
+        self.assertLess(pairs.heat_load_w, self.layer.heat_load_w)
+        self.assertEqual({item.wall_temperature_k for item in pairs.stations}, {pairs.stations[0].wall_temperature_k})
+
+    def test_strong_acceleration_is_reported(self):
+        """A small thruster at low pressure: the layer is accelerated so strongly that it may turn laminar."""
+        edge = nozzle_edge(ENGINE, 2.0e5, [0.1 * x for x in self.x], [0.1 * r for r in self.r])
+        layer = solve_nozzle_layer(ENGINE, edge, 800.0)
+        self.assertIn("strong_acceleration", {note.code for note in layer.warnings})
+        self.assertGreater(max(item.acceleration for item in layer.stations), 3e-6)
+        self.assertEqual(self.layer.warnings, ())
+
+    def test_refusals(self):
+        with self.assertRaises(DomainError):
+            solve_nozzle_layer(ENGINE, self.edge, 100.0)
+        with self.assertRaises(InputError):
+            solve_nozzle_layer(ENGINE, self.edge, 800.0, closure="k-epsilon")
+        with self.assertRaises(InputError):
+            solve_nozzle_layer(ENGINE, self.edge, "warm")
+        with self.assertRaises(DomainError):
+            solve_nozzle_layer(ENGINE, self.edge, 800.0, nodes=5)
+        with self.assertRaises(DomainError):
+            solve_nozzle_layer(ENGINE, self.edge, 800.0, inlet_momentum_thickness_m=-1.0)
+        with self.assertRaises(DomainError):
+            nozzle_edge(ENGINE, 7.0e6, self.x, self.r[:-1])
+        with self.assertRaises(DomainError):
+            nozzle_edge(ENGINE, 7.0e6, self.x, self.r, spacing=0.0)
+        with self.assertRaises(DomainError):
+            nozzle_edge(ENGINE, 7.0e6, self.x, self.r, wall_pressure=[(-0.35, 0.99), (0.0, 0.5), (0.1, 0.6), (0.4, 0.1)])
+        with self.assertRaises(DomainError):
+            nozzle_edge(ENGINE, 7.0e6, self.x, self.r, wall_pressure=[(-0.1, 0.99), (0.0, 0.5), (0.1, 0.2), (0.4, 0.1)])
+        with self.assertRaises(DomainError):
+            layer_loss(solve_nozzle_layer(ENGINE, nozzle_edge(ENGINE, 7.0e6, self.x[:61], self.r[:61]), 800.0), self.edge)
+
+
+if __name__ == "__main__":
+    unittest.main()

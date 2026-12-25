@@ -30,6 +30,7 @@ from rocket_propulsion.api.routes import ROUTES
 from rocket_propulsion.core import model_registry
 from validation import tables as validation
 from verification.euler_modes import tables as euler_modes
+from verification.nozzle_layer import tables as nozzle_layer
 
 from . import certified_modes as certificates
 from . import firing_comparison as firing
@@ -531,7 +532,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "benchmark-many": benchmark_many, "benchmark-ideas": benchmark_ideas, "benchmark-densities": benchmark_densities, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
     "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "changed-faults": changed_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
-    **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
+    **validation.SECTIONS, **euler_modes.SECTIONS, **nozzle_layer.SECTIONS, **research.SECTIONS,
 }
 
 

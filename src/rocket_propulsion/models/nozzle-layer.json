@@ -1,0 +1,201 @@
+{
+ "id": "nozzle-layer",
+ "revision": 1,
+ "title": "turbulent boundary layer along a cooled chamber and nozzle, from its differential equations",
+ "level": "multidimensional",
+ "capability": "C-75",
+ "guide": "NOZZLE_BOUNDARY_LAYER.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.heat_transfer.nozzle_layer.solve_nozzle_layer",
+  "rocket_propulsion.heat_transfer.nozzle_layer.nozzle_edge",
+  "rocket_propulsion.heat_transfer.nozzle_layer.layer_loss",
+  "rocket_propulsion.heat_transfer.layer_gas.perfect_layer_gas",
+  "rocket_propulsion.heat_transfer.layer_gas.frozen_layer_gas",
+  "rocket_propulsion.heat_transfer.layer_gas.equilibrium_layer_gas"
+ ],
+ "equations": [
+  {
+   "statement": "momentum and continuity of a thin axisymmetric compressible layer with transverse curvature and an eddy viscosity",
+   "source": "NASA-TM-83207",
+   "locator": "Eqs. (4a)-(5b), p. 8"
+  },
+  {
+   "statement": "energy equation for the total enthalpy with a turbulent Prandtl number",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eq. (2.15), p. 10"
+  },
+  {
+   "statement": "mixing length with a sublayer that thickens in accelerated flow, l = kappa y [1 - exp(-y+/A+)] and l = lambda delta_99",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eqs. (2.19)-(2.27), pp. 12-16"
+  },
+  {
+   "statement": "turbulent Prandtl number over the turbulent Peclet number",
+   "source": "NASA-CR-2742-STAN5",
+   "locator": "Eq. (2.37), p. 20"
+  },
+  {
+   "statement": "two-layer eddy viscosity with an intermittency factor",
+   "source": "NASA-TM-83207",
+   "locator": "Eqs. (16a)-(18), p. 13"
+  }
+ ],
+ "boundary_conditions": [
+  "given wall temperature, or no heat flux where the wall is not cooled; no slip, no flow through the wall",
+  "outer flow at constant entropy from the area ratio or from a given wall pressure"
+ ],
+ "initial_conditions": [
+  "laminar profile of Pohlhausen with a momentum Reynolds number of 60 where the layer begins; a given momentum thickness is reached along a tube"
+ ],
+ "constitutive_relations": [
+  "constant properties, frozen composition or chemical equilibrium with Lewis number one"
+ ],
+ "numerical_limits": [
+  "second order along and across the wall; 80 cells and 0.06 radii between stations leave 0.3 % in the heat flux",
+  "the error of the energy balance is reported"
+ ],
+ "assumptions": {
+  "thin-layer": "layer thin against the radius of curvature of the wall, constant pressure across it",
+  "no-feedback": "the layer does not change the outer flow",
+  "smooth-wall": "smooth wall",
+  "no-injector-effect": "no combustion, no wakes of the injector and no film in the layer",
+  "turbulent-from-start": "turbulent from the first station on, without a law of transition"
+ },
+ "range": [
+  {
+   "quantity": "nodes",
+   "lower": 20.0,
+   "upper": 400.0,
+   "unit": "1",
+   "basis": "resolution and cost",
+   "enforced": true
+  },
+  {
+   "quantity": "spacing",
+   "lower": 0.0,
+   "upper": 0.5,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "resolution of the throat",
+   "enforced": true
+  },
+  {
+   "quantity": "wall_temperature_k",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "K",
+   "basis": "inside the table of the gas",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the layer fills the nozzle",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "a temperature leaves the table of the gas",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "acceleration parameter above 3e-6",
+   "behaviour": "warning: the layer may become laminar"
+  }
+ ],
+ "units": {
+  "*_k": "K",
+  "*_m": "m",
+  "*_w_m2": "W/m^2",
+  "*_pa": "Pa"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "exact_solution",
+   "statement": "seven similar laminar layers with cold and hot walls up to Mach 3 within 1e-3; cone against plate within 2e-3",
+   "outcome": "inside_declared_limit",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "independent_code",
+   "statement": "seven nozzles solved in the coordinates of von Mises with SciPy: median difference below 0.3 %, largest 0.9 % in the heat flux and 1.5 % in the shear",
+   "outcome": "no_limit_declared",
+   "artifact": "verification/nozzle_layer/comparison.json"
+  },
+  {
+   "output": "wall_shear_pa",
+   "kind": "published_table",
+   "statement": "friction of a plate against Karman and Schoenherr: mixing length within 3.5 %, two layers 6 to 10 % low; Van Driest II at Mach 2 to 4 within 8 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "loss_s",
+   "kind": "conservation",
+   "statement": "thrust from the profiles at the exit against pressure and friction on the walls, within 3 % of the loss",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_load_w",
+   "kind": "conservation",
+   "statement": "heat into the wall against the enthalpy that is missing at the exit, within 0.5 %",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_nozzle_layer.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-CR-2742-STAN5",
+   "role": "equations"
+  },
+  {
+   "key": "NASA-TM-83207",
+   "role": "equations"
+  },
+  {
+   "key": "HOPKINS-1972-TND6945",
+   "role": "comparison"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "heat_flux_w_m2": {
+   "model": {
+    "status": "unknown",
+    "basis": "no comparison with a measured nozzle yet"
+   },
+   "numerical": {
+    "status": "quantified",
+    "basis": "change from 80 to 240 cells and from 0.06 to 0.03 radii between stations in one nozzle",
+    "form": "interval",
+    "lower": -0.001,
+    "upper": 0.005,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [
+  "equilibrium",
+  "equilibrium-transport"
+ ],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

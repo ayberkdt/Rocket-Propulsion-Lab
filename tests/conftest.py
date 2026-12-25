@@ -27,7 +27,7 @@ SLOW_FILES = frozenset([
     "test_global_sensitivity", "test_grid_error", "test_injector_to_stability_example", "test_isentropic_area_angle_inverse",
     "test_isentropic_ratio_inverse", "test_kit_water_replay", "test_kit_water_rig", "test_kit_water_transient",
     "test_layered_gas", "test_moc_field_axisymmetric", "test_moc_field_planar", "test_mutation_lists", "test_nasa_cea_data",
-    "test_nozzle_kinetics_cantera", "test_oracle_aerodynamics", "test_oracle_kinetics", "test_oracle_rocket_performance",
+    "test_nozzle_kinetics_cantera", "test_nozzle_layer", "test_oracle_aerodynamics", "test_oracle_kinetics", "test_oracle_rocket_performance",
     "test_prandtl_meyer_precision", "test_properties", "test_regen_chamber", "test_regen_channel_geometry",
     "test_regen_conjugate", "test_regen_contour_contract", "test_regulated_feed_trajectory", "test_reported_numbers",
     "test_research_searches", "test_research_tuning", "test_sass_adversarial", "test_sensitivity", "test_sonic_complete_stage",

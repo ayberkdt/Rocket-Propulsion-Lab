@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: What the archive keeps: stored results, declarations with their data, and the texts that state them.
 KEPT = ("README.md", "CITATION.cff", "docs/RELEASE_NOTES.md", "docs/VALIDATION_REPORT.md", "docs/CAPABILITIES.md",
         "docs/references.json", "verification/*.json", "verification/euler_modes/*.json", "verification/euler_modes/*.md",
+        "verification/nozzle_layer/*.json", "verification/nozzle_layer/*.md",
         "validation/*/*.json", "validation/*/*.md", "validation/*/*.png", "validation/*/data/*.json",
         "research/*.md", "research/*/*.json", "research/*/*.md", "benchmarks/*.json", "tests/reference_data/route_examples.json",
         "src/rocket_propulsion/models/*.json")

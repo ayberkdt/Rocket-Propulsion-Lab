@@ -271,6 +271,16 @@
    "guide": "REGENERATIVE_COOLING.md"
   },
   {
+   "id": "C-75",
+   "group": "Heat transfer",
+   "name": "Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust",
+   "class": 1,
+   "evidence": "Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II",
+   "measured": "not compared yet",
+   "limit": "smooth wall, no injector effect, no transition law",
+   "guide": "NOZZLE_BOUNDARY_LAYER.md"
+  },
+  {
    "id": "C-27",
    "group": "Heat transfer",
    "name": "Worked example: heated-water tube of KIT",
@@ -379,6 +389,16 @@
    "measured": "",
    "limit": "no source that can be read freely was found",
    "guide": ""
+  },
+  {
+   "id": "C-76",
+   "group": "Injection",
+   "name": "Length of the flame of a coaxial element",
+   "class": 3,
+   "evidence": "Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen",
+   "measured": "to be filled",
+   "limit": "one element without neighbours; steady flame; not confirmed for natural gas",
+   "guide": "COAXIAL_FLAME.md"
   },
   {
    "id": "C-38",
@@ -749,6 +769,16 @@
    "measured": "not applicable",
    "limit": "no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint",
    "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-77",
+   "group": "Combustion stability",
+   "name": "Pogo: structure, feed lines, pumps, accumulators and chamber",
+   "class": 1,
+   "evidence": "Worked example of NASA TN D-5394; roots of random vehicles within 1e-4 of eigenvalues of the system cut into cells, none missing; passive systems never grow",
+   "measured": "not compared",
+   "limit": "linear; one-dimensional lines; the compliance and the mass flow gain of the pump must be known",
+   "guide": "POGO.md"
   }
  ]
 }
