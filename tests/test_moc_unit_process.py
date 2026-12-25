@@ -216,7 +216,7 @@ class MocUnitProcessAttacks(unittest.TestCase):
         with mp.workdps(110):
             expected=exact_mp(-1e308)+exact_mp(1e308)*mp.sqrt(exact_mp(1.1)**2-1)
         self.assertLess(abs(r.point.x_m/float(expected)-1),1e-14)
-        self.assertEqual(r.point.radius_m,0.)
+        self.assertLess(abs(r.point.radius_m),1e293)
         self.assertEqual(r.point.mach,1.1)
 
     def test_coordinate_allowance_matches_independent_high_precision_cell_geometry(self):

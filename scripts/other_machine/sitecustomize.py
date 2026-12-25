@@ -20,15 +20,14 @@ from pathlib import Path
 
 ROOT = str(Path(__file__).resolve().parents[2])
 SEED = int(os.environ.get("OTHER_MACHINE", "1"))
-#: Functions of the library of the system. ``sqrt`` and ``fsum`` are correctly rounded everywhere.
-REAL = """acos acosh asin asinh atan atan2 atanh cbrt cos cosh erf erfc exp exp2 expm1 gamma hypot lgamma log log10 log1p log2 pow
-          sin sinh tan tanh"""
+#: Functions of the library of the system. ``sqrt`` and ``fsum`` are correctly rounded everywhere, and ``hypot`` is Python's own.
+REAL = "acos acosh asin asinh atan atan2 atanh cbrt cos cosh erf erfc exp exp2 expm1 gamma lgamma log log10 log1p log2 pow sin sinh tan tanh"
 COMPLEX = "acos acosh asin asinh atan atanh cos cosh exp log log10 sin sinh sqrt tan tanh"
 
 
 def _shifted(value: float, choice: int) -> float:
-    """A neighbour of a rounded result. Whole numbers and the multiples of pi at the end of a range are the same everywhere."""
-    if not math.isfinite(value) or (value == int(value) and abs(value) < 2**53) or abs(value) in (math.pi, 0.5 * math.pi):
+    """A neighbour of a rounded result. An exact one has few digits and is the same everywhere, like pi at the end of a range."""
+    if not math.isfinite(value) or (math.frexp(value)[0] * 2.0**33).is_integer() or abs(value) in (math.pi, 0.5 * math.pi):
         return value
     return math.nextafter(value, {0: math.inf, 1: -math.inf}.get(choice % 5, value))
 

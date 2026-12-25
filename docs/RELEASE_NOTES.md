@@ -84,6 +84,8 @@ macOS every night and compares the answers of all routes. [NUMERICAL_POLICY.md](
 defines four classes of equality, and `core.equality` contains them as code. It also says what two machines
 with different mathematical libraries share, and how to try another machine without having one: the folder
 `scripts/other_machine` moves two of five results of `exp`, `sin` and the others to the neighbouring number.
+This showed that the heat-transfer calculators could refuse a contour whose area ratios came from another
+library, for a difference in the last digit. They now allow four units in the last place.
 
 **Results that identify themselves.** Every answer now carries a [record](RESULT_RECORDS.md): model and revision, digests of the source
 files and data sets, inputs with all defaults that were used, warnings, and for each output what is known about five sources of

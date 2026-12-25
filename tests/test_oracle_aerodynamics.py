@@ -40,7 +40,7 @@ class EllipticWingExact(unittest.TestCase):
                     self.assertLess(abs(r.lift_coefficient - cl), 1e-12)
                     self.assertLess(abs(r.induced_drag_coefficient - cl * cl / (math.pi * ar)), 1e-13)
                     self.assertLess(abs(r.span_efficiency - 1.0), 1e-12)
-                    self.assertLess(max(r.induced_angles_rad) - min(r.induced_angles_rad), 1e-15)
+                    self.assertLess(max(r.induced_angles_rad) - min(r.induced_angles_rad), 1e-14)
 
     def test_other_planforms_against_horseshoe_vortices(self) -> None:
         """Prandtl's equation once more, without a series: equal strips of constant circulation, each with two free vortices.

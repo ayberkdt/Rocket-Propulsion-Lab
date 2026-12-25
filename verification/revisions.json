@@ -795,5 +795,14 @@
    "transient-uncertainty",
    "uncertainty"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "The check that area ratio and radius agree allows four units in the last place, so that a contour from another machine passes",
+  "models": [
+   "nozzle-thermal",
+   "regen-chamber"
+  ]
  }
 ]
