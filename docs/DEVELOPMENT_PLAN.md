@@ -261,6 +261,44 @@ the formula for a cone.
 Misses: the assumed cold layer is too strong near the injector, and the frequency ratios of the higher tangential modes
 are 2 to 6 % low. For the 101.6 mm post of the Purdue chamber the computed growth rate is about half the measured one.
 
+### Phase 6c, `0.11.0`: results that can be checked
+
+**State:** done (2026-12-25), except for what needs data, a text or a person from outside (below). No physical model was added. The
+packages correct outputs, state errors, and let others repeat and question a result.
+
+| Package | Result |
+|---|---|
+| A1 Outputs that could mislead | exit Mach number at several radii, neutral curves without a refusal, enthalpy of the injected propellants, labels of errors: [release notes](RELEASE_NOTES.md) |
+| A2 Evidence that cannot go stale | numbers about evidence are generated from stored results and checked: `scripts/evidence.py` |
+| A3 Platforms and equality of numbers | four classes of equality: [NUMERICAL_POLICY.md](NUMERICAL_POLICY.md). Windows and macOS run in the pipeline only |
+| A4 Results that identify themselves | a record with every answer, from the model registry and one central function in place of a decorator: [RESULT_RECORDS.md](RESULT_RECORDS.md) |
+| A5 Nozzle heat transfer | 44 tests with stated uncertainty: [report](../validation/jpl_nozzle/REPORT.md) |
+| A6 Absorbers without a flame | a ring of tubes and a liner: [ring](../validation/cold_absorber/REPORT.md), [liner](../validation/ct57/REPORT.md) |
+| B1 Certified mode counts | lists of modes and smallest interaction indices, without absorbers and with the nozzle in its discrete form: [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md#proving-the-list) |
+| B2 Numerical error of grid-based results | six kinds of results: [NUMERICAL_ERRORS.md](NUMERICAL_ERRORS.md) |
+| B3 Uncertainty record and honest intervals | [UNCERTAINTY_OF_RESULTS.md](UNCERTAINTY_OF_RESULTS.md), [HOT_FIRE_CALIBRATION.md](HOT_FIRE_CALIBRATION.md) |
+| B4 Protocol for calibration and prediction | rules before the calculation. Six earlier comparisons follow it, but their outcome was known: [validation](../validation/README.md) |
+| B5 Derivatives and dependent inputs | derivatives of cooling agree with differences within 1.5e-6 in place of the planned 1e-6; dependent inputs through the package Uncertis |
+| B6 One numerical kernel | `core.linalg`; three special solvers stay next to their equations, and one import goes against the order of the packages: [ARCHITECTURE.md](ARCHITECTURE.md) |
+| B7 Independent solver for chamber modes | two errors of the library found and corrected: [report](../verification/euler_modes/REPORT.md) |
+| C1 Model registry | <!-- evidence:model-count -->106<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
+| C2 Computation graph | one declared chain for browser and Python, and a command that repeats a result: [DESIGN_CHAIN.md](DESIGN_CHAIN.md) |
+| C3 Knowledge that can be queried | <!-- evidence:claim-count -->36<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
+| C4 Performance | counted work in the pipeline, two accelerations with the same numbers: [benchmarks](../benchmarks/README.md) |
+| C5 Releases that can be cited | check, build and verification are ready: `scripts/release.py`. There is no tag yet |
+| C6 Code of one rig | moved to `rocket_propulsion.examples.kit_water` |
+| D1 to D5 Research studies | two hypotheses refuted, one closure dropped, one hypothesis supported, one pilot: [research](../research/README.md) |
+
+**Open, and what it needs**
+
+- The first run of the pipeline on Windows and macOS, then the first tag and upload, by the owner.
+- Line widths of the modes 1T to 4T at one load point of the BKD, and the scatter of repeated firings of the CVRC, from the two laboratories.
+- Data that could not be opened: a single tube on a cold chamber, repeated measurements of a flame response, the error statement of NASA TN D-3532, the original report
+  behind the evaporation response, and firing series with absorbers and stated uncertainty.
+- A second person: a check of the transcribed tables of the nozzle tests, a review of the independent solver and of the certificates, and a second reader for the
+  main study on the ageing of documentation.
+- Reading of the sources that [REFERENCES.md](REFERENCES.md) marks as not read or not recorded, before a publication.
+
 ### Phase 7, `1.0.0`: verification and a stable release (8–12 days)
 
 **State:** the local gates and the CEA gate with nine points are closed. Tolerance matrix, user and API guide, example
