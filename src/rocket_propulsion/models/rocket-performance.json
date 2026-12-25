@@ -47,7 +47,7 @@
   "assigned-enthalpy-chamber-equilibrium": "Assigned-enthalpy chamber equilibrium",
   "one-dimensional-isentropic-expansion-shifting-frozen": "One-dimensional isentropic expansion, shifting or frozen chemistry",
   "throat-maximum-mass-flux-ideal-gas": "Throat at maximum mass flux; ideal gas products",
-  "gated-against-nasa-cea-3-3": "Gated against NASA CEA 3.3.4 at nine points and 0.5-25 MPa"
+  "gated-against-nasa-cea-at-nine-points": "Gated against NASA CEA 3.3.4 at nine points and 0.5-25 MPa"
  },
  "range": [
   {

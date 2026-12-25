@@ -31,7 +31,7 @@
  ],
  "numerical_limits": [],
  "assumptions": {
-  "ordinary-pure-water-fixed-pressure-specific": "ordinary pure water at a fixed pressure and specific entropy",
+  "ordinary-pure-water-fixed-pressure-entropy": "ordinary pure water at a fixed pressure and specific entropy",
   "stable-fluid-states-above-melting-boundary": "stable fluid states above the melting boundary",
   "liquid-vapor-coexist-common-temperature-pressure": "liquid and vapor coexist at a common temperature, pressure and Gibbs energy"
  },

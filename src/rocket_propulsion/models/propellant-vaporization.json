@@ -180,6 +180,32 @@
     "status": "not_stated_by_source",
     "basis": "the drop size is an input"
    }
+  },
+  "oxidizer_percent_vaporized": {
+   "data": {
+    "status": "quantified",
+    "basis": "the source joins 35 points by straight lines; a smooth monotone curve through them differs by up to 0.5 percentage points, most near half the mass; it states no error of the points",
+    "form": "difference",
+    "value": 0.5,
+    "relative": false,
+    "unit": "percentage points",
+    "evidence": [
+     "tests/test_vaporization.py"
+    ]
+   }
+  },
+  "fuel_percent_vaporized": {
+   "data": {
+    "status": "quantified",
+    "basis": "the source joins 35 points by straight lines; a smooth monotone curve through them differs by up to 0.5 percentage points, most near half the mass; it states no error of the points",
+    "form": "difference",
+    "value": 0.5,
+    "relative": false,
+    "unit": "percentage points",
+    "evidence": [
+     "tests/test_vaporization.py"
+    ]
+   }
   }
  },
  "depends_on": [

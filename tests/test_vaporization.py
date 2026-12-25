@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import unittest
 
+import pytest
+
 from rocket_propulsion.core.errors import DomainError
+from rocket_propulsion.core.model_registry import model
 from rocket_propulsion.thermochemistry import vaporization as vp
 
 INCH = 0.0254
@@ -44,6 +47,16 @@ class Curve(unittest.TestCase):
         self.assertLess(abs(vp.percent_vaporized(2.5 * INCH) - (41.5 + 52.2) / 2), 1e-12)
         values = [vp.percent_vaporized(x * INCH) for x in (0.01, 0.3, 1.2, 7.7, 33.0, 99.0)]
         self.assertEqual(values, sorted(values))
+
+    def test_the_straight_lines_differ_from_a_smooth_curve_as_the_registry_states(self) -> None:
+        interpolate, numpy = pytest.importorskip("scipy.interpolate"), pytest.importorskip("numpy")
+        for output in ("oxidizer_percent_vaporized", "fuel_percent_vaporized"):
+            stated = model("propellant-vaporization").uncertainty[output]["data"]
+            smooth = interpolate.PchipInterpolator(numpy.log(LG), EV)
+            places = numpy.exp(numpy.linspace(numpy.log(LG[0]), numpy.log(LG[-1]), 2001))[1:-1]
+            largest = max(abs(vp.percent_vaporized(float(x) * INCH) - float(smooth(numpy.log(x)))) for x in places)
+            self.assertLessEqual(largest, stated["value"])
+            self.assertGreater(largest, 0.9 * stated["value"])
 
     def test_outside_the_table(self) -> None:
         for x in (0.005, 150.0):

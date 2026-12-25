@@ -27,7 +27,7 @@
  ],
  "numerical_limits": [],
  "assumptions": {
-  "ideal-gas-mixture": "ideal gas mixture beside pure condensed phases",
+  "ideal-gas-mixture-beside-condensed-phases": "ideal gas mixture beside pure condensed phases",
   "common-temperature": "gas and condensed products share temperature and velocity",
   "phase-changes-at-equilibrium": "melting and boiling happen at equilibrium"
  },

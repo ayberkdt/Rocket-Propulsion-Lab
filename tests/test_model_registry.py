@@ -99,6 +99,14 @@ class Descriptions(unittest.TestCase):
             if item["class"] in (1, 2, 3, 4)} - described - platform
         self.assertEqual(open_items, {"C-07", "C-09", "C-10", "C-71"} & open_items)
 
+    def test_equal_codes_mean_the_same_assumption(self) -> None:
+        """A comparison of two models leaves out the codes that they share."""
+        said: dict[str, str] = {}
+        for name in registry.model_ids():
+            for code, sentence in registry.model(name).assumptions.items():
+                with self.subTest(code=code, model=name):
+                    self.assertEqual(said.setdefault(code, sentence), sentence)
+
     def test_an_unknown_name_is_refused(self) -> None:
         with self.assertRaises(InputError):
             registry.model("no-such-model")
