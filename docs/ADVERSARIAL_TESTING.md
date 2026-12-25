@@ -43,6 +43,8 @@ that it works. Four rules apply:
 | `test_metamorphic.py` | 35 pairs of similar problems over the whole answer of 32 calculators; problems cut into parts, turned round or named in another order | Exact relations: twice the size has twice the flows and the same pressures, a longer chamber has lower frequencies, an interrupted burn ends with the same mass |
 | `test_helmholtz_precision.py` | Ten properties of six fluids in 120 random states | One free energy as a function of temperature and density, differentiated by `mpmath` with fifty digits |
 | `test_convection_formulas.py` | Every correlation of convection at random points, and both ends of every range | The formula written a second time |
+| `test_reported_numbers.py` | Numbers that an answer gives beside its main result | Definitions, balances, sums over the listed parts |
+| `test_exact.py` | Exact arithmetic with one rounding at the end | Rational numbers, sixty digits |
 | `test_acoustic_parts.py`, `test_cooling_parts.py` | Parts of the models for sound and cooling that random faults showed to be untested | Series, quadrature, forty-digit arithmetic, analytic functions |
 | `test_openturns.py` | Rank measures with ties and correlated inputs, total indices | OpenTURNS on the same samples (weekly run) |
 
@@ -109,6 +111,8 @@ All of the following were fixed, and each has a regression test.
 - **A chain that only missed a mass flow.** Random engines with warm oxygen ended with "Missing required field: mass_flow_kg_s",
   because holes are sized for liquids and the step from the thrust chamber did not apply. The refusal now names the step and the
   condition.
+- **Bessel functions of high order.** The number of points in the sum for `J_n(x)` did not depend on the order, so `bessel_jn(45, 1.0)` was 0.77 in
+  place of 2·10⁻⁷⁰. No calculator uses orders above 28 at such small arguments.
 
 ## Known limits (deliberate)
 
@@ -223,6 +227,10 @@ Again most gaps were numbers that are only reported: the scatter of a fitted lin
 oxygen, the error of a flame table that all its lines share. New tests also hold what other tests had only used: exact arithmetic with one rounding
 ([`test_exact.py`](../tests/test_exact.py)), the search for a minimum step by step against SciPy, the Bessel functions over their whole range, and
 the defaults of the HTTP routes against those of the library.
+
+Because every draw found such numbers, a list was made of all numbers in the answers of the routes whose name no test used: about 230 of 2,170.
+[`test_reported_numbers.py`](../tests/test_reported_numbers.py) holds about 170 of them against a definition, a balance or a sum written for this
+purpose. All of them were right. The others are counters, limits and settings that an answer repeats.
 
 A fault that changed nothing led to an error of the library. The number of points in the sum for `bessel_jn` did not grow with the order, so
 `bessel_jn(45, 1.0)` returned 0.77 in place of a number next to zero. Orders up to 28 were right, and no calculator uses higher ones at such
