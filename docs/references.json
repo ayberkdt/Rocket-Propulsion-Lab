@@ -3568,7 +3568,7 @@
     },
     {
      "key": "ARMBRUSTER-2020-BKD",
-     "text": "W. Armbruster, J. S. Hardi and M. Oschwald, *Flame-Acoustic Response Measurements in a High-Pressure, 42-Injector, Cryogenic Rocket Thrust Chamber*, Proceedings of the Combustion Institute, 2020, doi:10.1016/j.proci.2020.05.020, open copy. Used: balance of driving and damping at LP1, p. 5. Accessed 2026-12-22. <https://elib.dlr.de/137686/1/Armbruster2020_PROCI_BKD_RI.pdf>",
+     "text": "W. Armbruster, J. S. Hardi and M. Oschwald, *Flame-Acoustic Response Measurements in a High-Pressure, 42-Injector, Cryogenic Rocket Thrust Chamber*, Proceedings of the Combustion Institute, 2020, doi:10.1016/j.proci.2020.05.020, open copy. Used: balance of driving and damping at LP1, p. 5; load points Table 1 and gains of the light of OH. Accessed 2026-12-22. <https://elib.dlr.de/137686/1/Armbruster2020_PROCI_BKD_RI.pdf>",
      "reading": {
       "status": "locator_given",
       "basis": "page, table or equation named in the entry"

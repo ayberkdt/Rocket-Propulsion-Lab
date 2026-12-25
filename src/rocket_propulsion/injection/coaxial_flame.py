@@ -259,9 +259,11 @@ def coaxial_flame(element: CoaxialElement, inner: CoaxialStream, outer: CoaxialS
     ----------
     .. [1] SCHUMAKER-2008-COAX. Schumaker and Driscoll, AIAA 2008-5022, 2008, Eqs. (3)-(9).
     """
-    for value, kind, field in ((element, CoaxialElement, "element"), (inner, CoaxialStream, "inner"), (outer, CoaxialStream, "outer")):
-        if not isinstance(value, kind):
-            raise InputError(f"{field} must be a {kind.__name__}.", field=field)
+    if not isinstance(element, CoaxialElement):
+        raise InputError("element must be a CoaxialElement.", field="element")
+    for stream, field in ((inner, "inner"), (outer, "outer")):
+        if not isinstance(stream, CoaxialStream):
+            raise InputError(f"{field} must be a CoaxialStream.", field=field)
     pressure = positive(pressure_pa, "pressure_pa")
     flow_in = positive(inner_mass_flow_kg_s, "inner_mass_flow_kg_s")
     flow_out = positive(outer_mass_flow_kg_s, "outer_mass_flow_kg_s")
