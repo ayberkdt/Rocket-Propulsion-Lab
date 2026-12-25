@@ -6,8 +6,8 @@ sources: :mod:`.conduction` (steady and transient walls, fins),
 rocket coolant correlations), :mod:`.nozzle_layer` with :mod:`.layer_gas` (boundary layer
 solved along a nozzle: heat flux and thrust loss), :mod:`.radiation` (black-body, view factors,
 gray enclosures, gas radiation), :mod:`.regen_chamber` (coupled
-gas-wall-coolant regenerative cooling), :mod:`.cooling_sensitivity` (its derivatives) and :mod:`.transpiration`
-(porous-wall cooling).
+gas-wall-coolant regenerative cooling), :mod:`.layer_cooling` (the same with the solved boundary layer),
+:mod:`.cooling_sensitivity` (its derivatives) and :mod:`.transpiration` (porous-wall cooling).
 """
 
 from . import (
@@ -15,6 +15,7 @@ from . import (
     conduction,
     convection,
     cooling_sensitivity,
+    layer_cooling,
     layer_gas,
     nozzle_layer,
     radiation,
@@ -25,6 +26,6 @@ from . import (
 )
 
 __all__ = [
-    "annular_wall", "conduction", "convection", "cooling_sensitivity", "layer_gas", "nozzle_layer", "radiation", "regen_chamber",
-    "transpiration", "wall_layer", "wall_tube",
+    "annular_wall", "conduction", "convection", "cooling_sensitivity", "layer_cooling", "layer_gas", "nozzle_layer", "radiation",
+    "regen_chamber", "transpiration", "wall_layer", "wall_tube",
 ]

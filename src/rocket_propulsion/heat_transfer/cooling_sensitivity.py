@@ -44,6 +44,7 @@ from .regen_chamber import (
     RegenChamberResult,
     _Bulk,
     _Equations,
+    _film_factors,
     _Place,
     _places,
     _wall_property_use,
@@ -128,7 +129,8 @@ def _system(arguments: Mapping[str, Any]) -> _System:
     conductivity = _wall_property_use(arguments.get("wall_material", "grcop-84"),
                                       arguments.get("wall_thermal_conductivity_w_m_k"))[0]
     equations = _Equations(gas, coolant.fluid, coolant.mass_flow_kg_s, contour.throat_radius_m, conductivity, correlation,
-                           arguments.get("gas_radiation", "none"), roughness)
+                           arguments.get("gas_radiation", "none"), roughness,
+                           _film_factors(arguments.get("film_factors"), len(contour.stations)))
     segments = [place.distance_to(following) for place, following in pairwise(places)]
     paths = [segment / cos(radians(channels.helix_angle_deg)) for segment in segments]
     distances = [0.0]

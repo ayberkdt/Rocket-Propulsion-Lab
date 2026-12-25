@@ -822,5 +822,13 @@
   "models": [
    "coaxial-flame"
   ]
+ },
+ {
+  "date": "2026-12-26",
+  "decision": "kept",
+  "reason": "optional factors on the film coefficient; without them every bit is the same",
+  "models": [
+   "regen-chamber"
+  ]
  }
 ]
