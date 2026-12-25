@@ -16,6 +16,7 @@ import json
 import platform
 import re
 import sys
+import time
 from collections.abc import Iterator
 from math import inf
 from pathlib import Path
@@ -48,11 +49,23 @@ LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|evidence/.*_
 DIGEST = re.compile(r"(?<!input)_hash$")
 #: What two answers say about the optional packages of an installation. It is no result and is not compared.
 INSTALLED = {"/api/v1/chemistry-capabilities": ("/providers/1/", "/providers/2/", "/combustion/finite_rate/"),
-             "/api/v1/rocket-performance": ("/cea/",)}
+             "/api/v1/integrations/sidera/capabilities": ("/",), "/api/v1/rocket-performance": ("/cea/",)}
+#: Seconds to wait for a route that looks at the installation in the background.
+PATIENCE = 60.0
+
+
+def ask(route: str, request: dict[str, Any]) -> Any:
+    """The answer of a route, through JSON as a client receives it. A route that is still looking is asked again."""
+    end = time.monotonic() + PATIENCE
+    while True:
+        answer = json.loads(json.dumps(dispatch_calculation(route, dict(request))))
+        if not isinstance(answer, dict) or answer.get("probe_complete", True) or time.monotonic() > end:
+            return answer
+        time.sleep(0.05)
 
 
 def answers(left_out: list[str] | None = None) -> dict[str, Any]:
-    """The answer of every route to its example, through JSON as a client receives it.
+    """The answer of every route to its example.
 
     A route whose optional package is not installed goes to the list ``left_out``; without such a list it is an error.
     """
@@ -60,7 +73,7 @@ def answers(left_out: list[str] | None = None) -> dict[str, Any]:
     found = {}
     for route in sorted(ROUTES):
         try:
-            first, second = (json.loads(json.dumps(dispatch_calculation(route, dict(examples[route])))) for _ in range(2))
+            first, second = (ask(route, examples[route]) for _ in range(2))
         except FeatureUnavailableError:
             if left_out is None:
                 raise
@@ -124,6 +137,8 @@ def main() -> None:
         arguments.files[0].parent.mkdir(parents=True, exist_ok=True)
         arguments.files[0].write_text(json.dumps(document), encoding="utf-8")
         return
+    if len(arguments.files) < 2:
+        parser.error("A comparison needs the answers of two platforms.")
     documents = [json.loads(path.read_text("utf-8")) for path in arguments.files]
     names = [f"Python {d['python']} on {d['system']} {d['machine']}" for d in documents]
     for document, name in zip(documents, names, strict=True):

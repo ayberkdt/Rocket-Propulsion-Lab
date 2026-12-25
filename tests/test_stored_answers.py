@@ -5,14 +5,17 @@ The rules for two machines are those of ``docs/NUMERICAL_POLICY.md``.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
 import sys
 import unittest
 from collections.abc import Mapping
+from contextlib import redirect_stderr
 from pathlib import Path
 from types import MappingProxyType
+from unittest.mock import patch
 
 from scripts import model_revisions, platform_fingerprint
 from scripts.platform_fingerprint import unequal
@@ -128,6 +131,24 @@ class RulesForTwoMachines(unittest.TestCase):
 
         self.assertEqual(platform_fingerprint.compare(document(True, 3500.0), document(False, 3500.0)), [])
         self.assertEqual(len(platform_fingerprint.compare(document(True, 3500.0), document(False, 3501.0))), 1)
+
+
+class StoringAndComparing(unittest.TestCase):
+    def test_a_route_that_is_still_looking_is_asked_again(self) -> None:
+        """The inspection of Sidera runs in the background, and two answers can be given before and after its end."""
+        replies = iter([{"probe_complete": False}, {"probe_complete": False}, {"probe_complete": True, "status": "unavailable"}])
+        with patch.object(platform_fingerprint, "dispatch_calculation", lambda route, request: next(replies)):
+            self.assertEqual(platform_fingerprint.ask("/api/v1/any", {}), {"probe_complete": True, "status": "unavailable"})
+        with patch.object(platform_fingerprint, "PATIENCE", 0.1), \
+                patch.object(platform_fingerprint, "dispatch_calculation", lambda route, request: {"probe_complete": False}):
+            self.assertEqual(platform_fingerprint.ask("/api/v1/any", {}), {"probe_complete": False})
+
+    def test_the_answers_of_one_platform_are_no_comparison(self) -> None:
+        with patch.object(sys, "argv", ["platform_fingerprint", "compare", "one.json"]), redirect_stderr(io.StringIO()) as said, \
+                self.assertRaises(SystemExit) as caught:
+            platform_fingerprint.main()
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("two platforms", said.getvalue())
 
 
 if __name__ == "__main__":
