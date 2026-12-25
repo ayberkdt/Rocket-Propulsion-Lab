@@ -26,12 +26,16 @@ from rocket_propulsion.core.errors import FeatureUnavailableError
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "tests" / "reference_data" / "route_examples.json"
 
-#: Accuracy that two machines share, relative to the largest number of a column: for a formula, and for the routes that integrate a
-#: reacting flow, look for the largest flux of a flashing liquid or for the throat of a nozzle with equilibrium. The numbers are the
-#: largest differences of seven imitated machines (``scripts/other_machine``), rounded up. Ten times as much counts as equal.
+#: Accuracy that two machines share, relative to the largest number of a column. Ten times as much counts as equal.
+#: The first group integrates a reacting flow, or looks for the largest flux of a flashing liquid or the throat of a nozzle with
+#: equilibrium; its numbers are the largest differences of seven imitated machines (``scripts/other_machine``), rounded up. The second
+#: group calls Cantera, CoolProp, NumPy or SciPy, whose compiled code the imitation does not reach; its numbers are what their solvers keep.
 FORMULA = 1e-12
-SEARCH = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6, "/api/v1/combustion-products": 1e-10,
-          "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10, "/api/v1/rocket-performance": 1e-10}
+SHARED = {"/api/v1/combustion-losses": 1e-7, "/api/v1/injection/flashing": 1e-6, "/api/v1/combustion-products": 1e-10,
+          "/api/v1/combustion-stability": 1e-10, "/api/v1/nozzle-chemistry": 1e-10, "/api/v1/rocket-performance": 1e-10,
+          "/api/v1/combustion/finite-rate": 1e-8, "/api/v1/water-equilibrium": 1e-10, "/api/v1/water-pressure-enthalpy": 1e-10,
+          "/api/v1/water-pressure-entropy": 1e-10, "/api/v1/water-volume-energy": 1e-10, "/api/v1/kit-water-replay": 1e-10,
+          "/api/v1/kit-water-transient": 1e-10, "/api/v1/variable-wall-layer": 1e-10, "/api/v1/verification/cavity": 1e-10}
 #: Numbers that are the difference of two larger ones or the slope of a steady state. They have the absolute accuracy of what they
 #: were calculated from, and are compared by it.
 LEFT_OVER, SMALL = re.compile(r"residual|closure|error|stationarity|evidence/.*_change|/derivative/"), 1e-6
@@ -65,7 +69,7 @@ def answers(left_out: list[str] | None = None) -> dict[str, Any]:
 
 def unequal(route: str, first: Any, second: Any, *, accepted: float = 0.0) -> list[Difference]:
     """Where two answers of a route differ by more than two machines may, and by more than the fraction ``accepted``."""
-    limit = TOLERANCE_FACTOR * SEARCH.get(route, FORMULA)
+    limit = TOLERANCE_FACTOR * SHARED.get(route, FORMULA)
     found = []
     for item in differences(first, second, "physical", tolerance=limit, columns=True):
         if DIGEST.search(item.path) or item.path.startswith(INSTALLED.get(route, ())):

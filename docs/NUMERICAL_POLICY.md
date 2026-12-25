@@ -52,7 +52,7 @@ last digit of some results, and the difference grows on the way to an answer.
 | Kind of number | Counts as equal |
 |---|---|
 | Result of a formula | difference up to 1e-11 of the largest number in its column |
-| Result of an integration or a search, listed in the script | ten times the accuracy that is stated there |
+| Result of an integration, a search or a compiled package, listed in the script | ten times the accuracy that is stated there |
 | What is left of two larger numbers: a residual, a closure, an error, the change between two solutions, the slope of a steady state | difference up to 1e-6, in the unit of the number |
 | Digest that covers calculated numbers | always |
 | What the answer says about installed packages | always |
