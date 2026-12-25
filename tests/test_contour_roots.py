@@ -91,6 +91,48 @@ class Refusals(unittest.TestCase):
             zeros_in_rectangle(lambda z: 1.0 / (z - 0.1), Rectangle(-1.0, 1.0, -1.0, 1.0))
         self.assertEqual(caught.exception.code, "contour_winding")
 
+    def test_a_pole_cannot_hide_a_zero(self) -> None:
+        """Two zeros and a pole have the count of one zero. The sum of the zeros, from the same contour, tells them apart."""
+        window = Rectangle(-1.0, 1.0, -1.0, 1.0)
+        for zeros, poles, count, apart in (((0.3, -0.4j), (0.5 + 0.5j,), 1, abs(0.3 - 0.5 - 0.5j)), ((0.3,), (-0.5,), 0, 0.8),
+                                           ((0.3, -0.4j, -0.6), (0.5 + 0.5j, 0.5 - 0.5j), 1, abs(0.3 - 0.4j - 1.0))):
+            def function(z: complex, zeros: tuple[complex, ...] = zeros, poles: tuple[complex, ...] = poles) -> complex:
+                return math.prod((z - zero for zero in zeros), start=1.0 + 0j) / math.prod((z - pole for pole in poles), start=1.0 + 0j)
+
+            with self.subTest(zeros=zeros, poles=poles):
+                self.assertEqual(count_zeros(function, window), count, "the count alone says nothing")
+                with self.assertRaises(ConvergenceError) as caught:
+                    zeros_in_rectangle(function, window)
+                self.assertEqual(caught.exception.code, "contour_pole")
+                self.assertAlmostEqual(caught.exception.details["distance"], apart, places=5)
+
+    def test_a_pole_next_to_the_zero_it_hides_is_not_seen(self) -> None:
+        """The limit of that comparison: 2 % of half the window."""
+        window = Rectangle(-1.0, 1.0, -1.0, 1.0)
+        self.assertEqual(len(zeros_in_rectangle(lambda z: (z - 0.3) * (z + 0.31j) / (z + 0.32j), window)), 1)
+        with self.assertRaises(ConvergenceError):
+            zeros_in_rectangle(lambda z: (z - 0.3) * (z + 0.31j) / (z + 0.35j), window)
+
+    def test_the_sum_is_exact_enough_for_any_window(self) -> None:
+        """Five zeros in windows of three sizes: a pole at 3.5 % of half the window from one of them is seen every time, and nothing is refused without a pole."""
+        generator = random.Random(29)
+        for number in range(45):
+            size, middle = (1e-3, 1.0, 4e3)[number % 3], complex(generator.uniform(-5, 5), generator.uniform(-5, 5))
+            window = Rectangle(size * (middle.real - 1.0), size * (middle.real + 1.0), size * (middle.imag - 0.6), size * (middle.imag + 0.6))
+            zeros = [size * (middle + complex(generator.uniform(-0.9, 0.9), generator.uniform(-0.5, 0.5))) for _ in range(5)]
+            pole = zeros[0] + 0.035 * size * cmath.exp(1j * generator.uniform(-math.pi, math.pi))
+            growth = generator.uniform(-6.0, 6.0) / size
+
+            def function(z: complex, zeros: list[complex] = zeros, growth: float = growth, size: float = size) -> complex:
+                return math.prod(((z - zero) / size for zero in zeros), start=cmath.exp(growth * (z - zeros[0])))
+
+            with self.subTest(number=number):
+                found = zeros_in_rectangle(function, window)
+                self.assertEqual(sum(zero.multiplicity for zero in found), 5)
+                with self.assertRaises(ConvergenceError) as caught:
+                    zeros_in_rectangle(lambda z, pole=pole, function=function: function(z) / (z - pole), window)
+                self.assertEqual(caught.exception.code, "contour_pole")
+
     def test_budget(self) -> None:
         with self.assertRaises(ConvergenceError) as caught:
             zeros_in_rectangle(lambda z: cmath.sin(40.0 * z), Rectangle(-5.0, 5.0, -1.0, 1.1),

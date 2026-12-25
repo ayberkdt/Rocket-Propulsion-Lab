@@ -14,8 +14,8 @@ square around each one holds exactly one.
 <!-- evidence:r4-proofs -->
 | Family | Networks | Proven | Modes | The same with 320 bits | Time of a proof over that of the counted search |
 |---|---|---|---|---|---|
-| long delays | 300 | 300 | 1650 | 300 | 21 |
-| absorbers | 300 | 300 | 600 | 300 | 14 |
+| long delays | 300 | 300 | 1650 | 300 | 22 |
+| absorbers | 300 | 300 | 600 | 300 | 15 |
 | two cans | 300 | 300 | 1721 | 300 | 23 |
 <!-- /evidence -->
 

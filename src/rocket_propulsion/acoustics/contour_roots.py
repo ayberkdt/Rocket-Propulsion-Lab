@@ -8,8 +8,13 @@ change of phase of the function around the rectangle (argument principle
 Lyness [2]_) and polished by Newton's method, and the result is returned only
 when the zeros found, counted with their multiplicity, equal the count.
 
-The function must be analytic inside and on the rectangle; a pole would lower
-the count. The phase is followed on a contour that is refined until both halves
+The function must be analytic inside and on the rectangle. A pole lowers the
+count, and a list with one zero too few would look complete. It also shifts the
+sum of the zeros, which the same contour gives. The zeros found are therefore
+held against that sum, and a function with a pole is refused, unless the pole
+and the zero that it hides lie within 2 % of half the window of each other.
+
+The phase is followed on a contour that is refined until both halves
 of every sub-interval turn the function by less than 0.8 rad and the slope of
 its logarithm at the midpoint predicts the change over the interval. Values
 alone would not do: a function with a delay can turn by whole turns between two
@@ -29,7 +34,7 @@ References
 from __future__ import annotations
 
 import cmath
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from math import pi
@@ -46,6 +51,10 @@ _MAXIMUM_PHASE_STEP = 0.8
 #: Largest difference between the change of the logarithm and its prediction from the midpoint slope.
 _MAXIMUM_SLOPE_ERROR = 1.0
 _MAXIMUM_MOMENT_ZEROS = 6
+#: Largest distance between the sum of the zeros found and that of the contour, in units of half the window.
+_MAXIMUM_SUM_ERROR = 0.02
+#: Phase step of the contour that has the last word when they differ.
+_FINE_PHASE_STEP = 0.15
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,10 +129,10 @@ class _Budget:
 
 
 def _contour(function: _Budget, vertices: list[complex], centre: complex, scale: float,
-             moments: int) -> tuple[int, list[complex]]:
-    """Winding number along a closed polygon and the scaled power moments of its zeros."""
+             moments: int, phase_step: float = _MAXIMUM_PHASE_STEP) -> tuple[int, list[complex], complex]:
+    """Winding number along a closed polygon, scaled power moments of its zeros for a first guess, and their scaled sum."""
     total = 0.0
-    sums = [0j] * moments
+    sums, place = [0j] * moments, 0j
     minimum = 1e-9 * scale
     stack = list(pairwise([*vertices, vertices[0]]))
     while stack:
@@ -134,7 +143,7 @@ def _contour(function: _Budget, vertices: list[complex], centre: complex, scale:
             raise ConvergenceError("A zero lies on the counting contour.", code="zero_on_contour",
                                    details={"re": middle.real, "im": middle.imag})
         first, second = cmath.log(fm / fa), cmath.log(fb / fm)
-        if max(abs(first.imag), abs(second.imag), abs(first.real) / 2.0, abs(second.real) / 2.0) > _MAXIMUM_PHASE_STEP:
+        if max(abs(first.imag), abs(second.imag), abs(first.real) / 2.0, abs(second.real) / 2.0) > phase_step:
             stack.append((middle, b))
             stack.append((a, middle))
             continue
@@ -144,6 +153,8 @@ def _contour(function: _Budget, vertices: list[complex], centre: complex, scale:
             stack.append((a, middle))
             continue
         total += first.imag + second.imag
+        # Integral of z d(log f) by parts, with Simpson's rule for that of log f dz.
+        place += (b - centre) / scale * (first + second) - (b - a) / (6.0 * scale) * (5.0 * first + second)
         for k in range(moments):
             sums[k] += (first * ((0.5 * (a + middle) - centre) / scale) ** (k + 1)
                         + second * ((0.5 * (middle + b) - centre) / scale) ** (k + 1))
@@ -153,7 +164,7 @@ def _contour(function: _Budget, vertices: list[complex], centre: complex, scale:
         raise ConvergenceError("The phase change is not a whole number of turns; the function has a "
                                "pole in the rectangle or is not analytic.", code="contour_winding",
                                details={"turns": turns})
-    return count, [value / (2j * pi) for value in sums]
+    return count, [value / (2j * pi) for value in sums], place / (2j * pi)
 
 
 def _vertices(rectangle: Rectangle, per_side: int) -> list[complex]:
@@ -241,12 +252,33 @@ def _scale(rectangle: Rectangle) -> float:
                      rectangle.imag_maximum - rectangle.imag_minimum)
 
 
+def _refuse_poles(function: _Budget, rectangle: Rectangle, zeros: Sequence[ContourZero], place: complex) -> None:
+    """Refuse a function whose zeros do not have the sum that the contour gives.
+
+    With a pole ``p`` that hides a zero ``z`` the two sums differ by ``z - p``.
+    """
+    centre, scale = 0.5 * (rectangle.corners[0] + rectangle.corners[2]), _scale(rectangle)
+    own = complex_sum(zero.multiplicity * (zero.value - centre) / scale for zero in zeros)
+    if abs(own - place) > _MAXIMUM_SUM_ERROR:
+        place = _contour(function, _vertices(rectangle, 24), centre, scale, 0, _FINE_PHASE_STEP)[2]
+        if abs(own - place) > _MAXIMUM_SUM_ERROR:
+            raise ConvergenceError("The function has a pole in the rectangle, which hides a zero from the count.",
+                                   code="contour_pole", details={"distance": abs(own - place) * scale})
+
+
 def _locate(function: _Budget, rectangle: Rectangle, depth: int) -> list[ContourZero]:
     centre = 0.5 * (rectangle.corners[0] + rectangle.corners[2])
     scale = _scale(rectangle)
-    count, moments = _contour(function, _vertices(rectangle, 6), centre, scale, _MAXIMUM_MOMENT_ZEROS)
-    if count == 0:
-        return []
+    count, moments, place = _contour(function, _vertices(rectangle, 6), centre, scale, _MAXIMUM_MOMENT_ZEROS)
+    zeros = _separate(function, rectangle, count, moments, depth) if count else []
+    _refuse_poles(function, rectangle, zeros, place)
+    return zeros
+
+
+def _separate(function: _Budget, rectangle: Rectangle, count: int, moments: list[complex], depth: int) -> list[ContourZero]:
+    """The zeros behind a count: from the moments, or from the two parts of a split window."""
+    centre = 0.5 * (rectangle.corners[0] + rectangle.corners[2])
+    scale = _scale(rectangle)
     if count <= _MAXIMUM_MOMENT_ZEROS:
         distinct: list[complex] = []
         for guess in _roots_from_moments(moments, count):
@@ -263,7 +295,7 @@ def _locate(function: _Budget, rectangle: Rectangle, depth: int) -> list[Contour
             for root in distinct:
                 gap = min((abs(root - other) for other in distinct if other != root), default=scale)
                 radius = min(1e-3 * scale, 0.3 * gap)
-                turns, _ = _contour(function, _circle(root, radius), root, radius, 0)
+                turns = _contour(function, _circle(root, radius), root, radius, 0)[0]
                 zeros.append(ContourZero(root, max(turns, 1)))
             if sum(zero.multiplicity for zero in zeros) == count:
                 return zeros
@@ -334,8 +366,9 @@ def zeros_in_rectangle(function: Callable[[complex], complex], rectangle: Rectan
     Raises
     ------
     ConvergenceError
-        If the zeros cannot be separated or do not add up to the count; no
-        partial list is returned.
+        If the zeros cannot be separated or do not add up to the count
+        (``contour_unresolved``), or if a pole hides one of them
+        (``contour_pole``); no partial list is returned.
     """
     budget = _Budget(function, counting(maximum_evaluations, "maximum_evaluations", 100, 1_000_000))
     zeros = _locate(budget, rectangle, 12)

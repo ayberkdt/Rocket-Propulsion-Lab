@@ -4,7 +4,7 @@
   "research/r1_transfer/inference.py": "cf7e4f52187405501d44f15ee749da9d2ff97e2c86fdefc4993b87c89dc979f6",
   "research/r1_transfer/model.py": "b4eb2130cc95256ce6f4f90cdcadac849cbc28a07ee59e2cc4a7c530abcd65fc",
   "tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e",
-  "src/rocket_propulsion/acoustics/chamber_modes.py": "5e875492b1ca8b510a3064c1425356716c6e9f6e88336aecb86333fcd161bca4",
+  "src/rocket_propulsion/acoustics/chamber_modes.py": "61974fb50f189bcdcf528f54ece8681c945d2d201f34e297773546048c52dc1a",
   "validation/cvrc/comparison.py": "1d68fc0a44900e9bd565910a51ba95f80636deb24c3e3610267fdf2fe3dda118"
  },
  "against_the_library": {
@@ -832,7 +832,155 @@
     "score": 76.142,
     "probability_of_no_growth": 0.0237705
    }
-  ]
+  ],
+  "fit_to_all": {
+   "without": {
+    "new_tests": [
+     {
+      "post_length_mm": 190.5,
+      "tests": [],
+      "median": 30.2045,
+      "low": -172.656,
+      "high": 224.516,
+      "covered": true,
+      "score": 20.0829,
+      "probability_of_no_growth": 0.362722
+     },
+     {
+      "post_length_mm": 165.1,
+      "tests": [
+       164.8,
+       148.2
+      ],
+      "median": 144.678,
+      "low": -55.2333,
+      "high": 335.909,
+      "covered": true,
+      "score": 21.0105,
+      "probability_of_no_growth": 0.062072
+     },
+     {
+      "post_length_mm": 139.7,
+      "tests": [
+       270.0,
+       246.6
+      ],
+      "median": 239.569,
+      "low": 41.3003,
+      "high": 428.422,
+      "covered": true,
+      "score": 22.1222,
+      "probability_of_no_growth": 0.0129632
+     },
+     {
+      "post_length_mm": 101.6,
+      "tests": [
+       318.3,
+       178.7
+      ],
+      "median": 195.667,
+      "low": -6.75658,
+      "high": 397.067,
+      "covered": true,
+      "score": 50.8145,
+      "probability_of_no_growth": 0.0278707
+     },
+     {
+      "post_length_mm": 95.3,
+      "tests": [
+       36.6
+      ],
+      "median": 135.622,
+      "low": -67.4912,
+      "high": 342.292,
+      "covered": true,
+      "score": 61.2308,
+      "probability_of_no_growth": 0.075627
+     }
+    ],
+    "fall": {
+     "lengths_mm": [
+      101.6,
+      95.3
+     ],
+     "measured_1_s": 211.9,
+     "share_at_least_as_large": 0.0638512
+    }
+   },
+   "with": {
+    "new_tests": [
+     {
+      "post_length_mm": 190.5,
+      "tests": [],
+      "median": -0.534228,
+      "low": -269.507,
+      "high": 199.021,
+      "covered": true,
+      "score": 10.8242,
+      "probability_of_no_growth": 0.502255
+     },
+     {
+      "post_length_mm": 165.1,
+      "tests": [
+       164.8,
+       148.2
+      ],
+      "median": 143.972,
+      "low": -50.2843,
+      "high": 328.411,
+      "covered": true,
+      "score": 20.4716,
+      "probability_of_no_growth": 0.0585021
+     },
+     {
+      "post_length_mm": 139.7,
+      "tests": [
+       270.0,
+       246.6
+      ],
+      "median": 246.839,
+      "low": 53.8072,
+      "high": 431.178,
+      "covered": true,
+      "score": 20.631,
+      "probability_of_no_growth": 0.0103945
+     },
+     {
+      "post_length_mm": 101.6,
+      "tests": [
+       318.3,
+       178.7
+      ],
+      "median": 202.919,
+      "low": 8.22665,
+      "high": 391.855,
+      "covered": true,
+      "score": 48.7399,
+      "probability_of_no_growth": 0.0217736
+     },
+     {
+      "post_length_mm": 95.3,
+      "tests": [
+       36.6
+      ],
+      "median": 123.666,
+      "low": -74.0991,
+      "high": 327.378,
+      "covered": true,
+      "score": 52.8205,
+      "probability_of_no_growth": 0.0900526
+     }
+    ],
+    "fall": {
+     "lengths_mm": [
+      101.6,
+      95.3
+     ],
+     "measured_1_s": 211.9,
+     "share_at_least_as_large": 0.0939781
+    }
+   }
+  }
  },
  "confirmed": {
   "part": "the modes of all parameter sets and the ten declared predictions",

@@ -82,6 +82,19 @@ def lags() -> str:
     return _table(("From", "Time lag, ms", "Probability", "Interaction index", "Gas, K"), rows)
 
 
+def fit_to_all() -> str:
+    checks = result("r1_transfer")["afterwards"]["fit_to_all"]
+    return _table(("Length", "Measured", "New test, model", "New test, model and its error"),
+                  [(f"{pair[0]['post_length_mm']:.1f} mm", MEASURED[pair[0]["post_length_mm"]], *(f"{row['median']:.0f} ({row['low']:.0f} … {row['high']:.0f})" for row in pair))
+                   for pair in zip(checks["without"]["new_tests"], checks["with"]["new_tests"], strict=True)])
+
+
+def fall_of_the_rate() -> str:
+    checks = result("r1_transfer")["afterwards"]["fit_to_all"]
+    plain, more = (100.0 * checks[name]["fall"]["share_at_least_as_large"] for name in ("without", "with"))
+    return f"{checks['without']['fall']['measured_1_s']:.0f} 1/s between the means, comes out at least as large in {plain:.0f} % of repeated campaigns, {more:.0f} % with the error of the model"
+
+
 def synthetic() -> str:
     return _table(("Invented combustors", "Index held", "Lag held", "Temperature held", "Rates covered by the model, %", "with its error, %", "Rule says 'supported'"),
                   [(row["name"], *(f"{row['parameters_held'][name]} of {row['combustors']}" for name in ("interaction_index", "lag_s", "temperature_k")),
@@ -250,7 +263,7 @@ def packages_needed() -> str:
 
 SECTIONS: dict[str, Callable[[], str]] = {
     "r1-left-out": left_out, "r1-scores": scores, "r1-scatter": scatter_given, "r1-parameters": parameters, "r1-synthetic": synthetic, "r1-third": third_combustor,
-    "r1-lags": lags,
+    "r1-lags": lags, "r1-fit-to-all": fit_to_all, "r1-fall": fall_of_the_rate,
     "r3-tuning": tuning, "r3-best": best_tuning, "r3-second": second_program, "r3-known": known_flame, "r3-groups": engine_groups, "r3-met": factors_met, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-modes": proven_modes, "r4-proofs": proofs,
     "r5-numbers": printed_numbers, "r5-causes": why_they_fail, "r5-packages": packages, "r5-drawn": drawn, "r5-hold": half_that_hold,
     "r5-size": packages_needed,

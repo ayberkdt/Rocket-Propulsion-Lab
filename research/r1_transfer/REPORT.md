@@ -50,6 +50,23 @@ Continuous ranked probability score, lower is better:
 
 The model wins at four of five lengths. The term for its error makes it slightly worse. At 95.3 mm, where the measured rate drops, the mean of the other lengths is closer than any model.
 
+## Fitted to all tests
+
+This was added when the result was known. A model that is fitted to all eight tests says what a new test at each length would give, in 1/s:
+
+<!-- evidence:r1-fit-to-all -->
+| Length | Measured | New test, model | New test, model and its error |
+|---|---|---|---|
+| 190.5 mm | no growth seen | 30 (-173 … 225) | -1 (-270 … 199) |
+| 165.1 mm | 148, 165 | 145 (-55 … 336) | 144 (-50 … 328) |
+| 139.7 mm | 247, 270 | 240 (41 … 428) | 247 (54 … 431) |
+| 101.6 mm | 179, 318 | 196 (-7 … 397) | 203 (8 … 392) |
+| 95.3 mm | 37 | 136 (-67 … 342) | 124 (-74 … 327) |
+<!-- /evidence -->
+
+Every test lies inside its interval: what the model cannot follow, the calibration takes for scatter. The tension is between two neighbours. The fall of the rate from 101.6 to 95.3 mm,
+<!-- evidence:r1-fall -->212 1/s between the means, comes out at least as large in 6 % of repeated campaigns, 9 % with the error of the model<!-- /evidence -->. That is unusual and no contradiction. So this check does not reject the model either, and it would take the scatter of repeated firings to do so.
+
 ## Why the answer hangs on the scatter
 
 The source does not say how much two equal tests differ. Three pairs of tests differ by 17, 23 and 140 1/s, and the calibration has to infer the scatter from them. If it were known:

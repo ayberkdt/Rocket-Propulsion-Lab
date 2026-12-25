@@ -48,6 +48,7 @@ from rocket_propulsion.acoustics.contour_roots import Rectangle, refine_zero, ze
 from rocket_propulsion.acoustics.gas_profile import UnburnedGas, stratified_flame
 from rocket_propulsion.acoustics.nozzle_admittance import ConvergentContour, conical_convergent
 from rocket_propulsion.core.errors import ConvergenceError, RocketPropulsionError
+from rocket_propulsion.core.model_registry import model
 from scripts import certified_modes
 from verification.euler_modes import compare
 
@@ -116,6 +117,20 @@ class RigidChamber(unittest.TestCase):
         self.assertEqual([mode.name for mode in edge], ["1L", "2L"])
         above = chamber_modes(chamber, tangential_order=0, minimum_frequency_hz=2500.0, maximum_frequency_hz=6000.0)
         self.assertEqual([mode.name for mode in above], ["2L", "3L"])
+
+    def test_the_distance_to_the_zero_is_estimated(self) -> None:
+        """One more step of Newton's method: far below what the registry states, and equal to a displacement that is put in."""
+        stated = model("acoustics-chamber-modes").uncertainty["*"]["numerical"]
+        self.assertTrue(stated["relative"])
+        chamber = engine()
+        for response in (None, SensitiveTimeLag(1.2, 3e-4)):
+            for mode in chamber_modes(chamber, tangential_order=1, maximum_frequency_hz=5000.0, response=response):
+                s = complex(mode.growth_rate_s, 2.0 * math.pi * mode.frequency_hz)
+                with self.subTest(mode=mode.name, response=response):
+                    self.assertLess(mode.root_error_s, 1e-3 * stated["value"] * abs(s))
+                    away = 1e-4 * abs(s) * cmath.exp(1j)
+                    found = solver._newton_step(solver._Family(chamber, 1, (mode.radial_index,)), s + away, solver._Response(response, [0.0]))
+                    self.assertAlmostEqual(found / abs(away), 1.0, delta=2e-3)
 
     def test_size_and_sound_speed_scaling(self) -> None:
         """Twice the size at the same Mach number halves frequencies and growth rates."""

@@ -404,11 +404,40 @@ def run(cache: Path, combustors: int = 100) -> dict[str, Any]:
         "half_the_points_move_an_end_by": moved, "third_combustor": third_combustor(), "synthetic": invented}
 
 
+def fit_to_all(tests: Mapping[str, inf.Tests], fitted: Posterior, law: inf.Law) -> dict[str, Any]:
+    """Would a model fitted to all tests give them again? The law of a new test at every length, and of the fall between two neighbours.
+
+    The growth rate falls from 101.6 to 95.3 mm, which the best fit of the plain model does not follow. For the fall both lengths are
+    fired again as often as in the source. That no growth was seen at 190.5 mm enters through the weights of the parameters.
+    """
+    rates, pair = tests["rate"], (0.1016, 0.0953)
+    rows = [{"post_length_mm": round(1e3 * length, 1), "tests": list(observed), **inf.record(
+        inf.predict(rates, fitted.models["rate"], law, fitted.weights, length, VALUES), observed)} for length, observed in rates.values.items()]
+    held = fitted.weights > 1e-9 * fitted.weights.max()
+    computed = {length: column[held] for length, column in fitted.models["rate"].items()}
+    logarithms = np.array(list(inf._rows(rates, computed, law)))
+    weights = np.exp(logarithms - logarithms.max(axis=0))
+    weights *= fitted.weights[held] / weights.sum(axis=0)
+    means, inside, count = inf._spread(rates)
+    residuals = np.array([mean - computed[length] for length, mean in zip(rates.measured, means, strict=True)])
+    before, after = (means[rates.measured.index(length)] for length in pair)
+    share = 0.0
+    for node, weight in zip(inf._nodes(rates, pair, law), weights, strict=True):
+        centre = computed[pair[0]] - computed[pair[1]] + (node.weights[0] - node.weights[1]) @ residuals
+        firings = node.shape - np.eye(2) + np.diag([1.0 / len(rates.values[length]) for length in pair])
+        variance = law.variance(inside + ((node.root @ residuals) ** 2).sum(axis=0), count)
+        scale = np.sqrt((firings[0, 0] - firings[0, 1] - firings[1, 0] + firings[1, 1]) * variance)
+        share += float(weight @ law.share_below((centre - (before - after)) / scale, count))
+    return {"new_tests": rows, "fall": {"lengths_mm": [round(1e3 * length, 1) for length in pair], "measured_1_s": float(before - after),
+                                        "share_at_least_as_large": share / float(weights.sum())}}
+
+
 def afterwards(grid: Grid) -> dict[str, Any]:
-    """Two calculations that were added when the result was known; the declaration does not hold them."""
-    tests, ranges = experiment(), []
+    """Calculations that were added when the result was known; the declaration does not hold them."""
+    tests, ranges, checks = experiment(), [], {}
     for name, law in laws().items():
         fitted = Posterior(grid, tests, law, rounds=ROUNDS[name])
+        checks[name] = fit_to_all(tests, fitted, law["rate"])
         for low, high in ((0.0, 6e-4), (6e-4, 1e-3)):
             part = (fitted.columns[1] > low) & (fitted.columns[1] <= high)
             weights = fitted.weights[part]
@@ -416,7 +445,7 @@ def afterwards(grid: Grid) -> dict[str, Any]:
                            **{key: list(inf.interval(column[part], weights / weights.sum())) for key, column in zip(NAMES, fitted.columns, strict=True)}})
     finer = [{"points": list(counts), **left_out(grid, (tests, 0.1016, "without", laws()["without"], counts, 1))}
              for counts in ((30, 45, 20), (60, 90, 40), (90, 135, 60), (120, 180, 80))]
-    return {"ranges_of_the_lag": ranges, "finer_grids_at_101_6_mm": finer}
+    return {"ranges_of_the_lag": ranges, "finer_grids_at_101_6_mm": finer, "fit_to_all": checks}
 
 
 def confirm(stored: dict[str, Any], cache: Path) -> dict[str, Any]:

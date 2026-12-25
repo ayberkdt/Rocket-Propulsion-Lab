@@ -6,6 +6,7 @@ import json
 import math
 import unittest
 from importlib.util import find_spec
+from types import SimpleNamespace
 from typing import ClassVar
 
 if not (find_spec("numpy") and find_spec("scipy")):
@@ -13,7 +14,7 @@ if not (find_spec("numpy") and find_spec("scipy")):
 
 import numpy as np
 from scipy.ndimage import map_coordinates
-from scipy.special import ndtr
+from scipy.special import ndtr, stdtr
 
 from research.r1_transfer import inference as inf
 from research.r1_transfer import study
@@ -91,6 +92,41 @@ class ClosedForms(unittest.TestCase):
         self.assertAlmostEqual(normal.quantile(0.975), 100.0 + 1.959964 * 50.0, delta=1e-2)
         self.assertGreater(normal.score(None), 0.0)
         self.assertLess(inf.Prediction(values, np.exp(-0.5 * ((values + 300.0) / 50.0) ** 2)).score(None), 1e-6)
+
+
+class FitToAll(unittest.TestCase):
+    """The fall of the growth rate between two lengths that are fired again."""
+
+    TESTS = inf.Tests({0.1397: (270.0, 247.0), 0.1016: (318.0, 179.0), 0.0953: (37.0,)})
+    MODEL: ClassVar = {0.1397: (240.0, 180.0), 0.1016: (190.0, 260.0), 0.0953: (170.0, 120.0)}
+
+    def direct(self, law: inf.Law, model: tuple[float, ...]) -> float:
+        """From the covariance of the eight single firings instead of the means of the lengths."""
+        owner = [length for length, values in self.TESTS.values.items() for _ in values]
+        residual = np.array([value - model[list(self.MODEL).index(length)] for length, values in self.TESTS.values.items() for value in values])
+        again, contrast = [0.1016, 0.1016, 0.0953], np.array([0.5, 0.5, -1.0])
+        centre = float(contrast @ np.array([model[list(self.MODEL).index(length)] for length in again]))
+        densities, shares = [], []
+        for ratio, length in law.nodes:
+            matrix = ratio ** 2 * inf.correlation(owner, owner, length) + np.eye(5)
+            cross = ratio ** 2 * inf.correlation(again, owner, length)
+            shape = ratio ** 2 * inf.correlation(again, again, length) + np.eye(3) - cross @ np.linalg.solve(matrix, cross.T)
+            squares = float(residual @ np.linalg.solve(matrix, residual))
+            place = centre + float(contrast @ cross @ np.linalg.solve(matrix, residual))
+            densities.append(np.linalg.det(matrix) ** -0.5 * squares ** -2.5)
+            shares.append(stdtr(5, (place - (248.5 - 37.0)) / math.sqrt(contrast @ shape @ contrast * squares / 5.0)))
+        return float(np.average(shares, weights=densities))
+
+    def test_the_share_is_that_of_the_single_firings(self) -> None:
+        models = {length: np.array(values) for length, values in self.MODEL.items()}
+        fitted = SimpleNamespace(weights=np.array([0.3, 0.7]), models={"rate": models})
+        for name, law in (("no error", inf.Law.none()), ("error", inf.Law(((0.6, 0.03), (1.7, 0.012))))):
+            with self.subTest(name):
+                found = study.fit_to_all({"rate": self.TESTS}, fitted, law)
+                expected = sum(weight * self.direct(law, tuple(values[k] for values in self.MODEL.values())) for k, weight in enumerate((0.3, 0.7)))
+                self.assertAlmostEqual(found["fall"]["share_at_least_as_large"], expected, places=12)
+                self.assertAlmostEqual(found["fall"]["measured_1_s"], 211.5)
+                self.assertEqual([row["post_length_mm"] for row in found["new_tests"]], [139.7, 101.6, 95.3])
 
 
 class Interpolation(unittest.TestCase):

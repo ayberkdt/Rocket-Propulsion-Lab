@@ -444,6 +444,9 @@ class ChamberMode:
     multiplicity : int
         2 for a pair of equal frequencies counted together.
     budget : GrowthBudget
+    root_error_s : float
+        Distance of ``alpha + i omega`` from the zero of the dispersion function, 1/s, estimated by one more step of
+        Newton's method. It says nothing about the planes of heat release or the model.
     """
 
     name: str
@@ -456,6 +459,7 @@ class ChamberMode:
     rigid_frequency_hz: float
     multiplicity: int
     budget: GrowthBudget
+    root_error_s: float
 
     @property
     def stable(self) -> bool:
@@ -1625,7 +1629,17 @@ def _describe(family: _Family, s: complex, multiplicity: int, response: _Respons
     else:
         budget = GrowthBudget(0.0, 0.0, 0.0, 0.0, s.real)
     return ChamberMode(_label(*label), *label, frequency, s.real, -s.real / frequency,
-                       chamber.rigid_frequency_hz(*label), multiplicity, budget)
+                       chamber.rigid_frequency_hz(*label), multiplicity, budget, _newton_step(family, s, response))
+
+
+def _newton_step(family: _Family, s: complex, response: _Response) -> float:
+    """Size of one more step of Newton's method from ``s``."""
+    h = 1e-6 * abs(s)
+    value = family.dispersion(s, response(s))
+    slope = (family.dispersion(s + h, response(s + h)) - family.dispersion(s - h, response(s - h))) / (2.0 * h)
+    if value == 0:
+        return 0.0
+    return abs(value / slope) if slope else float("inf")
 
 
 def _nearest_rigid(chamber: AcousticChamber, orders: Sequence[int], frequency_hz: float) -> tuple[int, int, int]:

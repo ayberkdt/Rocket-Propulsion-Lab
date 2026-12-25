@@ -424,7 +424,10 @@ Three things could spoil such a count, and each is dealt with:
   third were wrong.
 - *Resonant injectors.* An element that resonates puts poles into `R(s)`, and a
   pole hides one mode from the count. The poles are located first and divided
-  out, with the degree the dispersion function has in that part of `R`.
+  out, with the degree the dispersion function has in that part of `R`. The contour
+  also gives the sum of the modes, and a pole that was not thought of would shift it.
+  If the modes found have another sum, the list is refused (`contour_pole`). Only a pole
+  closer to the mode it hides than 1 % of the window would stay unseen.
 - *Modes on the edge.* The window is moved slightly and the extra modes are
   dropped.
 
@@ -432,6 +435,10 @@ Modes that decay faster than the damping window (10 % of `omega_max` by default)
 not listed. The count is a floating-point result. It missed none of the <!-- evidence:r4-modes -->3971<!-- /evidence --> proven modes of
 900 acoustic networks on which other common searches fail ([study R-4](../research/r4_mode_searches/REPORT.md)). For a
 chamber without absorbers it can be [proven](#proving-the-list) itself.
+
+From Python every mode also says how far it is from the exact zero of these equations, estimated by one more step of Newton's method
+(`root_error_s`). That is at the level of rounding. The error of the planes of heat release is far larger, and that of the
+model larger still.
 
 **Names.** `1T1L` is the first tangential, first longitudinal mode. When an
 absorber or injector adds modes, those nearest to the same mode carry letters

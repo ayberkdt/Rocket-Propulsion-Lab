@@ -4,7 +4,7 @@
   "research/r4_mode_searches/problems.py": "e3d3ac0d5632f531528dd913a2d8d71ddae3cadc728a505b3be46b8006301537",
   "research/r4_mode_searches/proof.py": "3dbf13b2188af426f5c510932494851bc9b78315a06f7e19f094db5d89497bdc",
   "research/r4_mode_searches/methods.py": "0be5e31d51ac579f6d5886b7c098a43457c4243e838b982a3fc69f8777764f05",
-  "src/rocket_propulsion/acoustics/contour_roots.py": "c2e0579a06803a4c974af59e8582ab2c711b88aa6b7c826f227d172a1edb9a40"
+  "src/rocket_propulsion/acoustics/contour_roots.py": "9eb2cead25096c38ef64612f141fdecc5ddbdf4185afb76580852479cd797c62"
  },
  "count": 300,
  "decision": {
@@ -24,7 +24,7 @@
    "proven": 300,
    "modes": 1650,
    "same_with_320_bits": 300,
-   "proof_over_search": 21.2283,
+   "proof_over_search": 21.9568,
    "methods": {
     "contour integral, defaults": {
      "all": {
@@ -148,7 +148,7 @@
    "proven": 300,
    "modes": 600,
    "same_with_320_bits": 300,
-   "proof_over_search": 14.2507,
+   "proof_over_search": 14.7751,
    "methods": {
     "contour integral, defaults": {
      "all": {
@@ -272,7 +272,7 @@
    "proven": 300,
    "modes": 1721,
    "same_with_320_bits": 300,
-   "proof_over_search": 23.0429,
+   "proof_over_search": 22.911,
    "methods": {
     "contour integral, defaults": {
      "all": {
