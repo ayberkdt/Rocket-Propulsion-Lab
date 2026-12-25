@@ -498,9 +498,11 @@ def changed_faults() -> str:
     for seed in sorted({item["seed"] for item in document["faults"]}):
         items = [item for item in document["faults"] if item["seed"] == seed]
         added, harmless = sum(bool(item.get("new_test")) for item in items), sum(bool(item.get("reason")) for item in items)
-        rows.append((("first", "second", "third")[seed - 1], len(items), len(items) - added - harmless, added, harmless))
+        seen = len(items) - added - harmless
+        rows.append((("first", "second", "third")[seed - 1], len(items), seen, added, harmless, f"{seen / (seen + added):.0%}"))
     return (f"{len(document['faults'])} faults at random places among the {document['places']:,} in {document['modules']} modules:\n\n"
-            + _table(("Draw", "Faults", "Found by the tests that existed", "Found by tests written for them", "Change nothing that matters"), rows))
+            + _table(("Draw", "Faults", "Found by the tests that existed", "Found by tests written for them", "Change nothing that matters",
+                      "Found at once, of those that matter"), rows))
 
 
 def browser_check() -> str:

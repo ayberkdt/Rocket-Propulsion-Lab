@@ -11,7 +11,7 @@ from unittest import mock
 
 from rocket_propulsion.api.routes import dispatch_calculation
 from rocket_propulsion.core.errors import FeatureUnavailableError, InputError
-from rocket_propulsion.integrations.uncertis import as_model, dependent_sensitivity
+from rocket_propulsion.integrations.uncertis import _LogUniform, as_model, dependent_sensitivity
 from rocket_propulsion.propulsion.burns import (
     CorrelationModel,
     DistributionKind,
@@ -36,6 +36,20 @@ class WithoutUncertis(unittest.TestCase):
             as_model(lambda request: request, (normal("a", 1.0, 0.1),), outputs={"y": "a"})
         self.assertEqual(caught.exception.code, "uncertis_not_installed")
         self.assertIn("Uncertis", str(caught.exception))
+
+
+class LogUniform(unittest.TestCase):
+    def test_moments_and_quantiles_are_those_of_the_density(self) -> None:
+        law, steps = _LogUniform(0.5, 8.0), 20_000
+        width = (law.upper - law.lower) / steps
+        middle = [law.lower + (k + 0.5) * width for k in range(steps)]
+        for name, found, expected in (("one", sum(map(law.pdf, middle)) * width, 1.0), ("mean", sum(x * law.pdf(x) for x in middle) * width, law.mean),
+                                      ("variance", sum((x - law.mean) ** 2 * law.pdf(x) for x in middle) * width, law.variance)):
+            with self.subTest(name):
+                self.assertAlmostEqual(found / expected, 1.0, delta=1e-6)
+        for probability in (0.0, 0.1, 0.5, 1.0):
+            self.assertAlmostEqual(law.cdf(law.quantile(probability)), probability, places=12)
+        self.assertEqual((law.pdf(0.4), law.pdf(9.0), law.cdf(0.4), law.cdf(9.0)), (0.0, 0.0, 0.0, 1.0))
 
 
 @unittest.skipUnless(INSTALLED, "Uncertis is not installed (UNCERTIS_SOURCE may name its source folder)")

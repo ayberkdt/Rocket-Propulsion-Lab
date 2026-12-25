@@ -215,12 +215,13 @@ python -m scripts.physics_faults changed COMMIT --again
 
 The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
 For 0.11.0 these were <!-- evidence:changed-faults -->
-160 faults at random places among the 3,690 in 114 modules:
+240 faults at random places among the 3,682 in 114 modules:
 
-| Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters |
-|---|---|---|---|---|
-| first | 80 | 60 | 10 | 10 |
-| second | 80 | 59 | 8 | 13 |
+| Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters | Found at once, of those that matter |
+|---|---|---|---|---|---|
+| first | 80 | 60 | 10 | 10 | 86% |
+| second | 80 | 59 | 8 | 13 | 88% |
+| third | 80 | 69 | 4 | 7 | 95% |
 <!-- /evidence -->
 
 Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
@@ -230,7 +231,7 @@ the defaults of the HTTP routes against those of the library.
 
 Because every draw found such numbers, a list was made of all numbers in the answers of the routes whose name no test used: about 230 of 2,170.
 [`test_reported_numbers.py`](../tests/test_reported_numbers.py) holds about 170 of them against a definition, a balance or a sum written for this
-purpose. All of them were right. The others are counters, limits and settings that an answer repeats.
+purpose. All of them were right. The others are counters, limits and settings that an answer repeats. The third draw was made after that.
 
 A fault that changed nothing led to an error of the library. The number of points in the sum for `bessel_jn` did not grow with the order, so
 `bessel_jn(45, 1.0)` returned 0.77 in place of a number next to zero. Orders up to 28 were right, and no calculator uses higher ones at such

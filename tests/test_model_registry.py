@@ -198,6 +198,14 @@ class Comparison(unittest.TestCase):
             self.assertFalse({"rank", "score", "quality", "best"} & set(row))
         self.assertTrue(first["own_assumptions"])
 
+    def test_the_errors_of_a_value_are_the_larger_ends_and_add_up(self) -> None:
+        statement = [{"source": "numerical", "status": "quantified", "relative": True, "lower": -0.02, "upper": 0.05},
+                     {"source": "measurement", "status": "quantified", "value": -3.0}, {"source": "data", "status": "unknown"},
+                     {"source": "numerical", "status": "not_applicable", "value": 1e9}, {"source": "inputs", "status": "quantified", "value": 1e9}]
+        total, unknown = registry._stated_error(statement, -200.0)
+        self.assertAlmostEqual(total, 0.05 * 200.0 + 3.0, places=12)
+        self.assertEqual(unknown, ["data"])
+
     def test_what_cannot_be_compared_is_refused(self) -> None:
         one = answer("/api/v1/nozzle", {"area_ratio": 10.0, "gamma": 1.2, "chamber_pressure_pa": 7e6, "chamber_temperature_k": 3400.0,
                                         "throat_area_m2": 0.01, "ambient_pressure_pa": 1e5})
