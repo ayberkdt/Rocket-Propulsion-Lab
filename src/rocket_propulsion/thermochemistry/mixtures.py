@@ -496,38 +496,6 @@ def _binary64_mixing(entries, temperature_k, pressure_pa):
                           enthalpy_molar / molecular_mass, entropy_molar / molecular_mass)
 
 
-def _binary64_frozen(mole_fractions, temperature_k, pressure_pa):
-    """Return (mass fractions, binary64 state) of a frozen mole composition for solvers.
-
-    Reproduces main's original binary64 composition steps (alias combination,
-    1e-9 sum admission and normalization, the direct constructor's second
-    normalization) and mixing, without building owned records. Exported
-    mixtures use :meth:`Mixture.from_fractions` and :meth:`Mixture.properties`.
-    """
-    amounts: dict[str, list[float]] = {}
-    species_by_key: dict[str, Species] = {}
-    for key, value in mole_fractions.items():
-        species = get_species(key)
-        fraction = real(value, 'fractions')
-        if fraction <= 0.0:
-            raise DomainError(f"Fraction for {species.key} must be greater than zero.", field="fractions")
-        species_by_key[_canonical(species)] = species
-        amounts.setdefault(_canonical(species), []).append(fraction)
-    coalesced = tuple((species_by_key[key], fsum(values)) for key, values in amounts.items())
-    total = fsum(fraction for _, fraction in coalesced)
-    if not isclose(total, 1.0, rel_tol=0.0, abs_tol=1.0e-9):
-        raise DomainError("Composition fractions must sum to one.", code="composition_sum",
-                          field="fractions", details={"sum": total})
-    entries = tuple((species, fraction / total) for species, fraction in coalesced)
-    mole_total = fsum(fraction for _, fraction in entries)
-    entries = tuple((species, fraction / mole_total) for species, fraction in entries)
-    molar_mass = fsum(fraction * species.molecular_mass_kg_mol for species, fraction in entries)
-    mass_fractions = {species.key: fraction * species.molecular_mass_kg_mol / molar_mass
-                      for species, fraction in entries}
-    return mass_fractions, _binary64_mixing(entries, real(temperature_k, 'temperature_k'),
-                                            real(pressure_pa, 'pressure_pa'))
-
-
 @dataclass(frozen=True, slots=True)
 class MixtureProperties:
     """Temperature-dependent properties of an ideal gas mixture.

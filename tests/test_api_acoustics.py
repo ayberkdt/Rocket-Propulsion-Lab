@@ -347,6 +347,39 @@ class Responses(unittest.TestCase):
                     self.assertGreater(mode["growth_rate_error_s"], 2.0)
                     self.assertLess(abs(mode["growth_rate_s"] - true["growth_rate_s"]), 3.0 * mode["growth_rate_error_s"])
 
+    def test_common_errors_are_what_a_changed_table_does(self) -> None:
+        """A gain, an angle or a delay that is wrong in every line moves the growth rates by the stated errors.
+
+        The changed table is fitted again, and the fit of a turned table differs a little from the turned fit. The comparison is therefore
+        with the largest effect that a change of this size can have, not with the part of it that reaches the growth rate.
+        """
+        def rows(gain: float = 0.0, phase: float = 0.0, delay: float = 0.0) -> list[list[float]]:
+            found = []
+            for frequency in range(500, 6001, 50):
+                turn = 2j * math.pi * frequency
+                value = 0.45 * (1.0 - cmath.exp(-turn * 1.2e-4)) * (1.0 + gain) * cmath.exp(1j * phase - turn * delay)
+                found.append([frequency, abs(value), math.degrees(cmath.phase(value))])
+            return found
+
+        def modes(table: list[list[float]], **errors: float) -> list[dict[str, object]]:
+            return dispatch_calculation(MODES, {"response_model": "table", "response_table": table, **errors})["modes"]
+
+        sizes = {"gain": 0.02, "phase": math.radians(1.0), "delay": 2.0e-6}
+        stated = modes(rows(), table_common_gain_error=0.02, table_common_phase_error_deg=1.0, table_common_delay_error_s=2.0e-6)
+        for name, size in sizes.items():
+            more, less = (modes(rows(**{name: sign * size})) for sign in (1.0, -1.0))
+            for mode, up, down in zip(stated, more, less, strict=True):
+                errors = mode["growth_rate_common_errors_s"]
+                largest = math.hypot(errors["gain"] / sizes["gain"], errors["phase"] / sizes["phase"]) * size
+                if name == "delay":
+                    largest *= 2.0 * math.pi * mode["frequency_hz"]
+                with self.subTest(name, mode=mode["name"]):
+                    self.assertAlmostEqual(errors[name], 0.5 * abs(up["growth_rate_s"] - down["growth_rate_s"]), delta=0.04 * largest)
+        self.assertGreater(max(mode["growth_rate_common_errors_s"]["delay"] for mode in stated), 10.0)
+        for mode in stated:
+            parts = [mode["growth_rate_error_s"], *mode["growth_rate_common_errors_s"].values()]
+            self.assertAlmostEqual(mode["growth_rate_total_error_s"], math.hypot(*parts), places=9)
+
     def test_gas_posts(self) -> None:
         chamber = {"gas_profile": "layered", "oxidizer_state": "gas", "response_model": "gas_post",
                    "post_diameter_m": 0.02}

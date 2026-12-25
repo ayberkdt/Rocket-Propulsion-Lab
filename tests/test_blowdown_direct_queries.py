@@ -38,6 +38,13 @@ class BlowdownDirectQueryTests(unittest.TestCase):
                         method(value)
                     self.assertEqual(error.exception.field, field)
 
+    def test_the_ullage_gains_the_volume_of_the_expelled_liquid(self):
+        tank = BlowdownTankModel(2e6, .01, 10., 800.)
+        for remaining, volume in ((10., .01), (6., .015), (0., .0225)):
+            with self.subTest(remaining=remaining):
+                self.assertAlmostEqual(tank.ullage_volume_m3(remaining), volume, places=15)
+        self.assertAlmostEqual(tank.ullage_volume_m3(0.), tank.tank_volume_m3, places=15)
+
     def test_public_volume_outputs_do_not_export_false_zero_or_infinity(self):
         for tank, property_name in (
             (BlowdownTankModel(1., 1., 1e-300, 1e300), 'initial_propellant_volume_m3'),

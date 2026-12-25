@@ -163,8 +163,6 @@ WIEN_DISPLACEMENT_CONSTANT_M_K = SECOND_RADIATION_CONSTANT_M_K / _wien_root()
 _ATM_PA = USSA1976_SEA_LEVEL_PRESSURE_PA
 """1 atm = 101325 Pa, the total pressure of the WSGG fits."""
 
-_TOL = 1e-12
-
 
 def _positive(value: object, label: str) -> float:
     number = real(value, label)

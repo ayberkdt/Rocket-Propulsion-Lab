@@ -3,7 +3,7 @@
 import dataclasses
 import unittest
 from itertools import pairwise
-from math import atan, cos, radians, sin, sqrt, tan
+from math import atan, cos, pi, radians, sin, sqrt, tan
 
 import pytest
 
@@ -212,6 +212,13 @@ class WallPressure(unittest.TestCase):
         for ours, theirs in zip(both, (flow.wall_samples[4], flow.wall_samples[0])):
             for name in ("area_ratio", "pressure_total_ratio", "pressure_total_ratio_error", "one_dimensional_ratio"):
                 self.assertAlmostEqual(getattr(ours, name) / getattr(theirs, name), 1.0, delta=1e-12)
+        for sample, position in zip(both, (0.5 * length, 0.1 * length)):
+            self.assertAlmostEqual(sample.x_m, position, delta=1e-12 * length)
+        # Where the area is 27/16 of the throat, one-dimensional air has Mach 2 and 1.8^-3.5 of its total pressure.
+        throat = sqrt(0.01 / pi)
+        sample = contour_wall_pressure(contour, 1.4, [(sqrt(27.0 / 16.0) - 1.0) * throat / tan(radians(15.0))])[0]
+        self.assertAlmostEqual(sample.area_ratio, 27.0 / 16.0, places=12)
+        self.assertAlmostEqual(sample.one_dimensional_ratio, 1.8 ** -3.5, places=12)
         for position in (-1e-3, 1.01 * length):
             with self.assertRaises(DomainError):
                 contour_wall_pressure(contour, 1.4, [position])

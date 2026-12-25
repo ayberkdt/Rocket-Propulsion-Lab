@@ -10,6 +10,7 @@ import unittest
 from dataclasses import replace
 from unittest import mock
 
+import mpmath
 import pytest
 
 from rocket_propulsion.acoustics import certify
@@ -264,6 +265,21 @@ class Chambers(unittest.TestCase):
                 chamber.append(certify._product((d / size, -b / size, -c / size, a / size), values[6 + 8 * number:10 + 8 * number]))
         return chamber, [tuple(item(s) / size(s) for item in elements) for elements, size in balls.march]
 
+    def test_the_even_functions_on_both_sides_of_their_series(self) -> None:
+        """``cosh(q l)`` and ``sinh(q l)/q`` against sixty digits: next to zero, in the series, at its end and beyond."""
+        balls, _ = self.functions(self.chambers()["closed"], 1, 1)
+        length = 0.375
+        with certify._precision(flint, balls.bits), mpmath.workdps(60):
+            for size in (0.0, 1e-30, 1e-9, 4e-7, 0.999e-6, 1.001e-6, 1e-3, 2.0, 400.0):
+                for turn in range(8):
+                    square = size / length**2 * cmath.exp(1j * (0.1 + 0.25 * math.pi * turn))
+                    root = mpmath.sqrt(mpmath.mpc(square))
+                    exact = mpmath.cosh(root * length), mpmath.sinh(root * length) / root if root else mpmath.mpf(length)
+                    for ball, value in zip(balls.even_functions(flint.acb(square), length), exact, strict=True):
+                        with self.subTest(size=size, turn=turn):
+                            self.assertTrue(ball.overlaps(flint.acb(*(flint.arb(mpmath.nstr(part, 55)) for part in (mpmath.re(value), mpmath.im(value))))))
+                            self.assertLess(float(ball.rad()), 1e-20 * (1.0 + abs(complex(value))))
+
     def test_every_step_alone(self) -> None:
         """Change of the coordinates by each stretch, plane and piece of nozzle, element by element, against the matrices themselves."""
         closest = {}
@@ -369,6 +385,13 @@ class Chambers(unittest.TestCase):
         response = fit_transfer_function(frequencies, [abs(v) for v in values], [math.degrees(cmath.phase(v)) for v in values])
         certificate = certify_modes(layered(), tangential_order=1, maximum_frequency_hz=3500.0, response=response, damping_window=0.05)
         self.assertGreaterEqual(len(certificate.modes), 1)
+
+    def test_the_edges_keep_away_from_the_modes(self) -> None:
+        crowded = [0.4, 1.4, 2.4, 3.4, 4.7, 5.7, 6.7, 7.7, 8.7, 9.7]  # nowhere a whole step away; at 4 it is 0.6
+        for edge, outward, places, wanted in ((0.0, 1.0, [], 0.0), (0.0, 1.0, [2.5], 0.0), (0.0, 1.0, [0.5, 1.25], 3.0),
+                                              (4.0, -1.0, [3.75, 3.5], 2.0), (0.0, 1.0, crowded, 4.0)):
+            with self.subTest(places=places):
+                self.assertEqual(certify._clear_edge(edge, outward, places, 1.0), wanted)
 
     def test_a_missing_mode_is_noticed(self) -> None:
         with (mock.patch.object(certify, "chamber_modes", lambda *a, **k: chamber_modes(*a, **k)[1:]),

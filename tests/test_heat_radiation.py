@@ -146,6 +146,11 @@ class ViewFactorTests(unittest.TestCase):
         self.assertAlmostEqual(cylinder.view_factors[2][2], rad.view_factor_cylinder_interior_to_itself(0.2, 1.0),
                                places=12)
 
+    def test_residuals_are_the_largest_of_all_rows_and_pairs(self) -> None:
+        summation, reciprocity = rad.view_factor_matrix_residuals((1.0, 3.0), ((0.1, 0.8), (0.3, 0.7)))
+        self.assertAlmostEqual(summation, 0.1, places=14)
+        self.assertAlmostEqual(reciprocity, 0.1 / 3.0, places=14)
+
     def test_disk_and_rectangle_identities(self) -> None:
         # Howell C-40 (equal disks) is C-41 with R1 = R2.
         for radius in (0.1, 1.0, 5.0):

@@ -198,6 +198,36 @@ python -m scripts.physics_faults run --group acoustics --seed 3
 python -m scripts.physics_faults formulas
 ```
 
+## Faults in what changed
+
+The same script takes the whole package with `changed`. It draws places among the lines that changed since a commit and tries each fault with
+up to eight test files: those that name the function or its route, those that the registry names for the model, and those that import the
+module. A test that a mere comment makes fail watches the text of the source and does not count.
+
+```text
+python -m scripts.physics_faults changed COMMIT --count 80 --seed 1 --write
+python -m scripts.physics_faults changed COMMIT --again
+```
+
+The pipeline tries 20 faults every night in what the last two days brought. Before a release they are tried in everything since the last one.
+For 0.11.0 these were <!-- evidence:changed-faults -->
+160 faults at random places among the 3,690 in 114 modules:
+
+| Draw | Faults | Found by the tests that existed | Found by tests written for them | Change nothing that matters |
+|---|---|---|---|---|
+| first | 80 | 60 | 10 | 10 |
+| second | 80 | 59 | 8 | 13 |
+<!-- /evidence -->
+
+Again most gaps were numbers that are only reported: the scatter of a fitted line, a position, the centre of a burn in time, the enthalpy of hot
+oxygen, the error of a flame table that all its lines share. New tests also hold what other tests had only used: exact arithmetic with one rounding
+([`test_exact.py`](../tests/test_exact.py)), the search for a minimum step by step against SciPy, the Bessel functions over their whole range, and
+the defaults of the HTTP routes against those of the library.
+
+A fault that changed nothing led to an error of the library. The number of points in the sum for `bessel_jn` did not grow with the order, so
+`bessel_jn(45, 1.0)` returned 0.77 in place of a number next to zero. Orders up to 28 were right, and no calculator uses higher ones at such
+arguments; every route gives the same bits as before. The absolute error is now below 1e-13 for orders and arguments up to 10,000.
+
 ## References
 
 - D. Goldberg, *What Every Computer Scientist Should Know About

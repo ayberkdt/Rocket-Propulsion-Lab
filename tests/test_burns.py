@@ -151,6 +151,7 @@ class ConstantBurnTests(unittest.TestCase):
             result.summary.ideal_delta_v_m_s,
             190_000.0 / 51.0 * log(1_000.0 / 949.0),
         )
+        self.assertAlmostEqual(result.summary.thrust_centroid_time_s, 0.5, places=15)
         self.assertLess(result.summary.mass_closure_error_kg, 1e-12)
         self.assertLess(result.summary.impulse_closure_error_n_s, 1e-12)
         self.assertLess(result.summary.delta_v_closure_error_m_s, 1e-10)

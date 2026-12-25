@@ -492,6 +492,17 @@ def physics_faults() -> str:
     return _table(("Place of the faults", "Faults", "Found by the tests that existed", "Found by tests written for them", "Change nothing that matters"), rows)
 
 
+def changed_faults() -> str:
+    """Faults put into what changed since the last release."""
+    document, rows = _stored("changed_faults.json"), []
+    for seed in sorted({item["seed"] for item in document["faults"]}):
+        items = [item for item in document["faults"] if item["seed"] == seed]
+        added, harmless = sum(bool(item.get("new_test")) for item in items), sum(bool(item.get("reason")) for item in items)
+        rows.append((("first", "second", "third")[seed - 1], len(items), len(items) - added - harmless, added, harmless))
+    return (f"{len(document['faults'])} faults at random places among the {document['places']:,} in {document['modules']} modules:\n\n"
+            + _table(("Draw", "Faults", "Found by the tests that existed", "Found by tests written for them", "Change nothing that matters"), rows))
+
+
 def browser_check() -> str:
     found = _stored("browser_forms.json")
     return (f"on {found['date']}, {found['browser'].replace('/', ' ')} solved {found['solved']} of the {found['forms']} "
@@ -516,7 +527,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times, "benchmark-start": benchmark_start,
     "benchmark-many": benchmark_many, "benchmark-ideas": benchmark_ideas, "benchmark-densities": benchmark_densities, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
-    "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "models": models, "model-count": model_count,
+    "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "changed-faults": changed_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
 }

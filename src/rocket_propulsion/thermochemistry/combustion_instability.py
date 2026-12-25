@@ -73,8 +73,6 @@ __all__ = [
     "transverse_eigenvalue",
 ]
 
-_SP194 = "NASA SP-194 (1972)"
-
 #: Printed Table 3.5.1 of SP-194 (p. 143): ``(nu, eta) -> s_nu,eta``. Kept as
 #: printed for the tests; the 1T2R entry is a misprint of 8.5363.
 SP194_TABLE_3_5_1: dict[tuple[int, int], float] = {

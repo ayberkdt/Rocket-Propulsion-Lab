@@ -292,21 +292,6 @@ class TabulatedBurnSegment:
         """Segment duration ``end_time_s - start_time_s``, s."""
         return self.end_time_s - self.start_time_s
 
-    @staticmethod
-    def _integral(start: float, end: float, duration: float) -> float:
-        """Return the trapezoid integral ``h * (q0 + q1) / 2`` of a linear quantity."""
-        return finite_rational(
-            (exact_fraction(start) + exact_fraction(end)) * exact_fraction(duration) / 2, "Tabulated integral"
-        )
-
-    @staticmethod
-    def _local_first_moment(start: float, end: float, duration: float) -> float:
-        """Return ``h**2 * (q0 + 2 * q1) / 6``, the first moment about the segment start."""
-        return finite_rational(
-            exact_fraction(duration) ** 2 * (exact_fraction(start) + 2 * exact_fraction(end)) / 6,
-            "Tabulated local first moment",
-        )
-
     @property
     def delivered_impulse_n_s(self) -> float:
         """Delivered impulse ``integral F dt`` over the segment, N s [1]_.

@@ -68,6 +68,14 @@ class ReplayAdmissionTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.field, "maximum_calorimetry_gap_s")
 
+    def test_the_grid_has_limits(self) -> None:
+        controls = {"duration_s": 1.0, "heater_contact_resistance_m2_k_w": 3.2258e-5, "samples": [asdict(row) for row in _inputs()]}
+        for field, below, above in (("axial_cells", 7, 145), ("radial_cells", 1, 13), ("harmonics", 7, 73)):
+            for value in (below, above):
+                with self.subTest(field=field, value=value), self.assertRaises(InputError) as raised:
+                    dispatch_calculation(_ENDPOINT, controls | {field: value})
+                self.assertEqual(raised.exception.field, field)
+
     def test_exterior_probe_requires_valid_physical_location_and_boundary(self) -> None:
         channel = "heater.exterior.skin.temperature_k"
         location = {"piece": 1, "sector": 2, "from_piece_upstream_face_m": 0.52}

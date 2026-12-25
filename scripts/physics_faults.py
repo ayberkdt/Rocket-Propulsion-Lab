@@ -3,6 +3,8 @@
     PYTHONPATH=src python -m scripts.physics_faults draw 60 --group acoustics --seed 1   # choose faults and store them
     PYTHONPATH=src python -m scripts.physics_faults run [--group acoustics] [--open]     # try them, all or the open ones
     PYTHONPATH=src python -m scripts.physics_faults formulas [--write]                   # every fault of the correlations
+    PYTHONPATH=src python -m scripts.physics_faults changed COMMIT [--count 20] [--write] # faults in what changed since a commit
+    PYTHONPATH=src python -m scripts.physics_faults changed COMMIT --again               # those that nothing noticed, with new tests
 
 A fault exchanges one operator or one pair of functions, drops one sign, or changes one constant by 2 %. The places
 are drawn at random from all calculations of a module, not chosen, so the share of faults that are found says
@@ -11,6 +13,10 @@ that matters, a first guess for example; then its reason stands in ``verificatio
 
 The correlations of ``heat_transfer/convection.py`` are functions without a state, so all faults of this module can be
 tried in one process within minutes.
+
+``changed`` takes every module of the package. It names the faults that no test noticed, for a person to look at: some change only a
+first guess or the number of steps. With ``--write`` the result of a draw goes to ``verification/changed_faults.json``, where a reason can
+be added; this is meant for a release.
 """
 
 from __future__ import annotations
@@ -33,9 +39,14 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from rocket_propulsion.api.routes import ROUTES
+from rocket_propulsion.core import model_registry
+from scripts.model_revisions import home_of, imported_files
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "rocket_propulsion"
 STORED = ROOT / "verification" / "physics_faults.json"
+CHANGED = ROOT / "verification" / "changed_faults.json"
 #: Modules of each group with the tests that ought to find a fault in them, the fast ones first.
 GROUPS: dict[str, dict[str, tuple[str, ...]]] = {
     "acoustics": {
@@ -140,47 +151,138 @@ def draw(group: str, count: int, seed: int) -> list[dict[str, Any]]:
     for name in GROUPS[group]:
         text = (PACKAGE / name).read_text("utf-8")
         places += [(name, text.splitlines(), *fault) for fault in _places(text)]
-    chosen = random.Random(f"{group} {seed}").sample(places, count)
+    return _written_out(random.Random(f"{group} {seed}").sample(places, count))
+
+
+def changed_lines(commit: str) -> dict[str, set[int]]:
+    """For every module the lines, counted from zero, that are not as they were at a commit. A module that only moved has none."""
+    done = subprocess.run(["git", "diff", "--unified=0", "--find-renames", "--no-ext-diff", commit, "--", "src/rocket_propulsion"], cwd=ROOT,
+                          capture_output=True, text=True, check=True, encoding="utf-8")
+    found: dict[str, set[int]] = {}
+    lines: set[int] = set()
+    for line in done.stdout.splitlines():
+        if place := re.fullmatch(r"\+\+\+ b/src/rocket_propulsion/(\S+\.py)", line):
+            lines = found.setdefault(place.group(1), set())
+        elif line.startswith("diff --git"):
+            lines = set()
+        elif hunk := re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line):
+            first = int(hunk.group(1)) - 1
+            lines.update(range(first, first + int(hunk.group(2) or 1)))
+    return found
+
+
+def name_tests(faults: list[dict[str, Any]]) -> None:
+    """Give every fault at most eight test files that ought to find it.
+
+    They are the ones listed in ``GROUPS``, those that the registry names for the models of the module, those that use one of its routes
+    and those that import something from it. A module without any has the tests of the modules that import it. Files that name most of
+    the function with the fault, what stands around it and its route come first, then the listed ones, then those with words of the
+    module in their name, then those with the fewest other imports.
+    """
+    texts = {path.stem: path.read_text("utf-8") for path in sorted((ROOT / "tests").glob("test_*.py"))}
+    imports = {name: {home_of(node.module or "", item.name) for node in ast.walk(ast.parse(text))
+                      if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("rocket_propulsion") for item in node.names}
+               for name, text in texts.items()}
+    found: dict[str, set[str]] = {}
+    routes: dict[str, list[str]] = {}
+    for name in model_registry.model_ids():
+        described = model_registry.model(name)
+        for symbol in described.implementation:
+            found.setdefault(home_of(*symbol.rsplit(".", 1)), set()).update(
+                Path(item["artifact"]).stem for item in described.evidence if str(item["artifact"]).startswith("tests/"))
+    for path, function in ROUTES.items():
+        routes.setdefault(function.__name__, []).append(path)
+        found.setdefault(home_of(function.__module__, function.__name__), set()).update(name for name, text in texts.items() if path in text)
+    for name, modules in imports.items():
+        for module in modules:
+            found.setdefault(module, set()).add(name)
+    users: dict[str, list[str]] = {}
+    for file in sorted(PACKAGE.rglob("*.py")):
+        user = file.relative_to(PACKAGE).as_posix()
+        for module in imported_files(user):
+            users.setdefault(module, []).append(user)
+    while more := {module: tests for module, places in users.items() if not found.get(module) and (tests := set().union(*(found.get(user, set()) for user in places)))}:
+        found.update(more)
+    listed = {name: tests for group in GROUPS.values() for name, tests in group.items()}
+    for fault in faults:
+        lines = (PACKAGE / fault["file"]).read_text("utf-8").splitlines()
+        place = "\n".join(lines).index(fault["before"]) + len(fault["before"])
+        around = _around(lines, "\n".join(lines)[:place].count("\n"))
+        names, first = [*around, *(path for name in around for path in routes.get(name, ()))], listed.get(fault["file"], ())
+        words = set(Path(fault["file"]).stem.split("_"))
+        fault["tests"] = tuple(sorted({*first, *found.get(fault["file"], ())}, key=lambda name: (
+            -sum(bool(re.search(rf"{re.escape(word)}\b", texts[name])) for word in names),
+            first.index(name) if name in first else len(first), -len(words & set(name.split("_"))), len(imports[name]), name)))[:8]
+        if fault["file"].startswith("api/"):  # this one holds the defaults of all routes against those of the library
+            fault["tests"] = tuple(dict.fromkeys([*fault["tests"][:7], "test_route_examples"]))
+
+
+def changed_places(commit: str) -> list[tuple[Any, ...]]:
+    """Every fault in the calculations that changed since a commit."""
+    places = []
+    for name, lines in sorted(changed_lines(commit).items()):
+        text = (PACKAGE / name).read_text("utf-8")
+        places += [(name, text.splitlines(), *fault) for fault in _places(text) if fault[0] in lines]
+    return places
+
+
+def _written_out(chosen: list[tuple[Any, ...]]) -> list[dict[str, Any]]:
+    """Faults with enough of the text around them to find the place again."""
     faults = []
     for name, lines, line, start, end, new, says in sorted(chosen, key=lambda item: (item[0], item[2], item[3])):
         first, text = line, "\n".join(lines)
         while text.count("\n".join(lines[first:line + 1])) != 1:  # enough lines to find the place again
             first -= 1
         changed = lines[line][:start] + new + lines[line][end:]
-        faults.append({"file": name, "function": _function_at(lines, line), "fault": says, "before": "\n".join(lines[first:line + 1]),
+        faults.append({"file": name, "function": _around(lines, line)[-1], "fault": says, "before": "\n".join(lines[first:line + 1]),
                        "after": "\n".join([*lines[first:line], changed])})
     return faults
 
 
-def _function_at(lines: list[str], line: int) -> str:
-    for text in reversed(lines[:line + 1]):
-        if found := re.match(r"\s*def (\w+)", text):
-            return found.group(1)
-    return ""
+def _around(lines: list[str], line: int) -> list[str]:
+    """Names of the classes and functions around a line, the outermost first."""
+    found = [node for node in ast.walk(ast.parse("\n".join(lines))) if isinstance(node, ast.ClassDef | ast.FunctionDef)
+             and node.lineno <= line + 1 <= (node.end_lineno or 0)]
+    return [node.name for node in sorted(found, key=lambda node: node.lineno)]
 
 
 # Trying.
 
-def attempt(fault: dict[str, Any], tests: tuple[str, ...], folder: Path) -> tuple[str, str]:
-    """The first test that finds the fault, or the word ``none``; and how it shows."""
+def _notices(test: str, folder: Path) -> tuple[str, str] | None:
+    """The first test of a file that fails with the package in a folder, and how; nothing if all pass."""
+    command = [sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-o", f"pythonpath={folder} {ROOT}",
+               "--tb=no", str(ROOT / "tests" / f"{test}.py")]
+    try:
+        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False, timeout=TIME_LIMIT,
+                              preexec_fn=None if os.name == "nt" else _limit_memory,
+                              env={**os.environ, "PYTHONPATH": str(folder), "PYTHONDONTWRITEBYTECODE": "1"})
+    except subprocess.TimeoutExpired:
+        return test, "no end"
+    if done.returncode in (0, 5):  # 5: no test was selected
+        return None
+    found = re.search(r"^(?:SUB)?FAILED.*?::(\S+)", done.stdout, re.MULTILINE)
+    return f"{test}::{found.group(1)}" if found else test, "failure" if found else "error"
+
+
+def attempt(fault: dict[str, Any], tests: tuple[str, ...], folder: Path, by_text: dict[tuple[str, str], bool]) -> tuple[str, str]:
+    """The first test that finds the fault, or the word ``none``; and how it shows.
+
+    A test that a mere comment makes fail watches the text of the source and not its numbers. It does not count, and ``by_text`` keeps
+    this answer for the next fault.
+    """
     path = folder / "rocket_propulsion" / fault["file"]
     original = path.read_text("utf-8")
     if original.count(fault["before"]) != 1:
         raise SystemExit(f"{fault['file']} has changed; draw this fault again: {fault['before']}")
-    path.write_text(original.replace(fault["before"], fault["after"]), encoding="utf-8")
     try:
-        for name in tests:
-            command = [sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-o", f"pythonpath={folder} {ROOT}",
-                       "--tb=no", str(ROOT / "tests" / f"{name}.py")]
-            try:
-                done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False, timeout=TIME_LIMIT,
-                                      preexec_fn=None if os.name == "nt" else _limit_memory,
-                                      env={**os.environ, "PYTHONPATH": str(folder), "PYTHONDONTWRITEBYTECODE": "1"})
-            except subprocess.TimeoutExpired:
-                return name, "no end"
-            if done.returncode:
-                found = re.search(r"^(?:SUB)?FAILED.*?::(\S+)", done.stdout, re.MULTILINE)
-                return f"{name}::{found.group(1)}" if found else name, "failure" if found else "error"
+        for test in tests:
+            path.write_text(original.replace(fault["before"], fault["after"]), encoding="utf-8")
+            if answer := _notices(test, folder):
+                if (fault["file"], test) not in by_text:
+                    path.write_text(original + "# A comment.\n", encoding="utf-8")
+                    by_text[fault["file"], test] = _notices(test, folder) is not None
+                if not by_text[fault["file"], test]:
+                    return answer
         return "none", ""
     finally:
         path.write_text(original, encoding="utf-8")
@@ -188,12 +290,14 @@ def attempt(fault: dict[str, Any], tests: tuple[str, ...], folder: Path) -> tupl
 
 def run(faults: list[dict[str, Any]]) -> None:
     """Try faults one after the other and write what found them into their entries."""
+    by_text: dict[tuple[str, str], bool] = {}
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         shutil.copytree(PACKAGE, folder / "rocket_propulsion", ignore=shutil.ignore_patterns("__pycache__"))
         for index, fault in enumerate(faults, start=1):
             started = time.monotonic()
-            fault["found_by"], fault["shows_as"] = attempt(fault, GROUPS[fault["group"]][fault["file"]], folder)
+            tests = fault["tests"] if "tests" in fault else GROUPS[fault["group"]][fault["file"]]
+            fault["found_by"], fault["shows_as"] = attempt(fault, tests, folder, by_text)
             print(f"{index}/{len(faults)} {fault['file']} {fault['function']}: {fault['fault']}: {fault['found_by']} "
                   f"({time.monotonic() - started:.0f} s)", flush=True)
 
@@ -242,11 +346,46 @@ def formulas() -> dict[str, Any]:
         elif noticed(source, tests[:1]):
             found += 1
         else:
-            reasons.append({"function": _function_at(lines, line), "fault": says, "after": changed.strip(),
+            reasons.append({"function": _around(lines, line)[-1], "fault": says, "after": changed.strip(),
                             "reason": FORMULA_REASONS.get(changed.strip())})
             print(f"{FORMULAS} line {line + 1}, {says}: {reasons[-1]['reason'] or 'NOT NOTICED'}", flush=True)
     noticed(text, tests)
     return {"file": FORMULAS, "faults": len(places), "found": found, "found_without_the_formulas": others, "not_found": reasons}
+
+
+def changed(commit: str, count: int, seed: int, write: bool) -> int:
+    """Try faults at random places in what changed since a commit and name the ones that nothing noticed."""
+    places = changed_places(commit)
+    faults = _written_out(random.Random(seed).sample(places, min(count, len(places))))
+    name_tests(faults)
+    run(faults)
+    unseen = [item for item in faults if item["found_by"] == "none"]
+    print(f"The tests noticed {len(faults) - len(unseen)} of {len(faults)} faults in calculations that changed since {commit}.")
+    for item in unseen:
+        print(f"  not noticed by {', '.join(item['tests']) or 'any test'}: {item['file']} {item['function']}, {item['fault']}: "
+              f"{item['after'].splitlines()[-1].strip()}")
+    if write:
+        document = json.loads(CHANGED.read_text("utf-8")) if CHANGED.exists() else {}
+        kept = [item for item in document.get("faults", ()) if item["seed"] != seed] if document.get("since") == commit else []
+        _write(CHANGED, {"schema": 1, "since": commit, "places": len(places), "modules": len({place[0] for place in places}),
+                         "faults": kept + [{"seed": seed, **{key: value for key, value in item.items() if key != "tests"}} for item in faults]})
+    return 0
+
+
+def again() -> int:
+    """Try the stored faults of ``changed`` that nothing noticed and that have no reason. Whatever finds one now was written for it."""
+    document = json.loads(CHANGED.read_text("utf-8"))
+    left = [item for item in document["faults"] if item["found_by"] == "none" and not item.get("reason")]
+    name_tests(left)
+    run(left)
+    for item in left:
+        del item["tests"]
+        if item["found_by"] != "none":
+            item["new_test"] = True
+    _write(CHANGED, document)
+    still = sum(item["found_by"] == "none" for item in left)
+    print(f"{still} faults are without a test or a reason.")
+    return int(still > 0)
 
 
 def main() -> int:
@@ -261,7 +400,15 @@ def main() -> int:
     attempts.add_argument("--seed", type=int)
     attempts.add_argument("--open", action="store_true", help="only faults that nothing has found and that have no reason")
     actions.add_parser("formulas").add_argument("--write", action="store_true")
+    recent = actions.add_parser("changed")
+    recent.add_argument("commit")
+    recent.add_argument("--count", type=int, default=20)
+    recent.add_argument("--seed", type=int, default=1)
+    recent.add_argument("--write", action="store_true", help="store the result of this draw")
+    recent.add_argument("--again", action="store_true", help="only the stored faults that nothing noticed and that have no reason")
     arguments = parser.parse_args()
+    if arguments.action == "changed":
+        return again() if arguments.again else changed(arguments.commit, arguments.count, arguments.seed, arguments.write)
     document = json.loads(STORED.read_text("utf-8")) if STORED.exists() else {"schema": 1, "faults": []}
     if arguments.action == "formulas":
         answer = formulas()
@@ -279,8 +426,12 @@ def main() -> int:
     return _store(document)
 
 
+def _write(path: Path, document: dict[str, Any]) -> None:
+    path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def _store(document: dict[str, Any]) -> int:
-    STORED.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    _write(STORED, document)
     unnoticed = [item for item in document["faults"] if item.get("found_by", "none") == "none" and not item.get("reason")]
     unnoticed += [item for item in document.get("formulas", {}).get("not_found", ()) if not item["reason"]]
     print(f"{len(document['faults'])} faults stored, {len(unnoticed)} without a test or a reason.")

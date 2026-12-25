@@ -394,11 +394,11 @@ def bessel_j(order: int, x: float) -> float:
 
     ``J_n(x) = (1/2 pi) int_0^{2 pi} cos(x sin t - n t) dt``; the M-point
     trapezoidal sum of this periodic entire integrand differs from J_n by
-    aliased terms J_{n +- pM}(x), which are below 1e-17 once M exceeds x by a
-    margin of order x^(1/3) (here 12 x^(1/3) + 32).
+    aliased terms J_{n +- pM}(x), which are below 1e-15 once M - n exceeds x by
+    a margin of order x^(1/3) (here at least 12 x^(1/3) + 4).
     """
     magnitude = abs(x)
-    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.0)
+    points = int(magnitude + 12.0 * magnitude ** (1.0 / 3.0) + 32.0) + max(0, order - 28)
     total = 0.0
     for j in range(points):
         angle = 2.0 * math.pi * j / points
@@ -412,7 +412,7 @@ def bessel_jn(order: int, x: float) -> float:
     Parameters
     ----------
     order : int
-        Nonnegative integer order ``n``.
+        Integer order ``0 <= n <= 10000``.
     x : float
         Real argument with ``|x| <= 1e4``.
 
@@ -420,7 +420,8 @@ def bessel_jn(order: int, x: float) -> float:
     -------
     float
         ``J_n(x)`` from Bessel's integral DLMF 10.9.2 by the trapezoidal
-        rule; absolute error of order 1e-15, as for :func:`bessel_j0`.
+        rule; absolute error as for :func:`bessel_j0`. A value far below this
+        error, as at ``x`` well below ``n``, has no correct digit.
 
     References
     ----------
@@ -430,6 +431,8 @@ def bessel_jn(order: int, x: float) -> float:
     """
     if isinstance(order, bool) or not isinstance(order, int) or order < 0:
         raise DomainError("order must be a nonnegative integer.", field="order")
+    if order > 10000:
+        raise DomainError("Orders above 10000 are outside the supported range of J_n.", field="order")
     value = real(x, "x")
     if abs(value) > 1.0e4:
         raise DomainError("|x| above 1e4 is outside the supported range of J_n.", field="x")
@@ -442,12 +445,13 @@ def bessel_j0(x: float) -> float:
     Parameters
     ----------
     x : float
-        Real argument (|x| up to about 1e4 for the stated accuracy).
+        Real argument, |x| up to 1e4.
 
     Returns
     -------
     float
-        ``J_0(x)``; absolute error of order 1e-15.
+        ``J_0(x)``; absolute error of order 1e-15 up to |x| = 100 and below
+        1e-13 at 1e4.
 
     Raises
     ------
@@ -478,12 +482,12 @@ def bessel_j1(x: float) -> float:
     Parameters
     ----------
     x : float
-        Real argument (|x| up to about 1e4 for the stated accuracy).
+        Real argument, |x| up to 1e4.
 
     Returns
     -------
     float
-        ``J_1(x)``; absolute error of order 1e-15.
+        ``J_1(x)``; absolute error as for :func:`bessel_j0`.
 
     Raises
     ------

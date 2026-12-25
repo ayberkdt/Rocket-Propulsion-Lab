@@ -30,16 +30,14 @@ from functools import lru_cache
 from itertools import islice
 
 from rocket_propulsion.core.errors import DomainError
-from rocket_propulsion.core.exact import Intervals, finite_rational, positive_enclosed_output
+from rocket_propulsion.core.exact import finite_rational
 from rocket_propulsion.core.validation import integer, ordered_items, real, text
 
 from .staging_numerics import (
     _STAGING_POLICY,
     _allocate,
     _exports,
-    _feasible,
     _grid_difference,
-    _state,
 )
 
 _SCOPE = 'global optimum on the declared finite delta-v grid under constant-Isp structural-fraction assumptions'
@@ -470,46 +468,6 @@ def _solve(inputs):
         'refined_resolution': refined_resolution, 'refinement_performed': performed,
         'refinement_grid_nested': performed and refined_resolution % inputs.resolution == 0,
         'continuous_optimum_qualified': False, 'stage_values': stage_values}
-
-
-def _mass_factor(stage, delta_v_m_s):
-    """Return the stage initial-mass factor m_i / m_u for a given stage delta-v.
-
-    The factor is exported for inspection only; allocation ordering uses exact
-    increment comparisons and never this rounded value.
-
-    Parameters
-    ----------
-    stage : StageDefinition or Mapping
-        Stage definition.
-    delta_v_m_s : float
-        Stage delta-v, m/s; non-negative.
-
-    Returns
-    -------
-    float
-        (1 - eps) / (exp(-x) - eps), or ``inf`` when exp(-x) <= eps [1]_.
-
-    Raises
-    ------
-    DomainError
-        If the delta-v is negative or the factor is not representable.
-
-    References
-    ----------
-    .. [1] SUTTON-BIBLARZ-2017. G. P. Sutton and O. Biblarz, "Rocket Propulsion
-           Elements", 9th ed., Wiley, 2017.
-    """
-    stage = _stage(stage); dv = real(delta_v_m_s, 'Stage delta-v')
-    if dv < 0:
-        raise DomainError('Stage delta-v must be nonnegative.', field='Stage delta-v')
-    if not _feasible(stage, Fraction(dv)):
-        return float('inf')
-    def evaluate(p):
-        math = Intervals(p)
-        denominator = _state(stage, Fraction(dv), p)[1]
-        return math.div(math.rational(1-Fraction(stage.structural_fraction)), denominator)
-    return positive_enclosed_output(evaluate, 'Stage mass factor')
 
 
 def optimize_staging(*, stages, target_delta_v_m_s, payload_mass_kg, resolution=240):

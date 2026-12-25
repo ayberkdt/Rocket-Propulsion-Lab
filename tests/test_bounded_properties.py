@@ -8,6 +8,8 @@ from decimal import Decimal
 from math import inf, nextafter
 from unittest import mock
 
+import mpmath
+
 from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.thermochemistry import nasa_polynomials, species
 from rocket_propulsion.thermochemistry.species import (
@@ -44,6 +46,36 @@ class SameBits(unittest.TestCase):
             self.assertIsNone(nasa_polynomials._bounded_properties(item.intervals[0].coefficients, 517.3,
                                                                    item.molecular_mass_kg_mol))
             self.assertEqual(EVALUATE(item, 517.3), _exact_species_properties(item, 517.3))
+
+    def test_the_radius_covers_every_term(self):
+        """One coefficient at a time: each interval holds the value with eighty digits, and its half width is 1e-44 of it or little more."""
+        ends = []
+
+        def recorded(value):
+            ends.append(value)
+            return float(value)
+
+        t, mass = 731.25, 0.0280134
+        sizes = (1e3 * t**2, 1e3 * t, 1e3, 1e3 / t, 1e3 / t**2, 1e3 / t**3, 1e3 / t**4, 1e9, 1e5)
+        for place, size in enumerate(sizes):
+            coefficients = [0.0, 0.0, 2.5 if place > 6 else 0.0, *[0.0] * 6]
+            coefficients[place] = size
+            ends.clear()
+            with mock.patch.object(nasa_polynomials, "float", recorded, create=True):
+                nasa_polynomials._bounded_properties(tuple(coefficients), t, mass)
+            with mpmath.workdps(80):
+                a, b, c, d, e, f, g, h, s = map(mpmath.mpf, coefficients)
+                x, r, ln = mpmath.mpf(t), mpmath.mpf(nasa_polynomials.UNIVERSAL_GAS_CONSTANT_J_MOL_K), mpmath.log(mpmath.mpf(t))
+                cp = r * (a / x**2 + b / x + c + d * x + e * x**2 + f * x**3 + g * x**4)
+                enthalpy = r * (-a / x + b * ln + c * x + d * x**2 / 2 + e * x**3 / 3 + f * x**4 / 4 + g * x**5 / 5 + h)
+                entropy = r * (-a / x**2 / 2 - b / x + c * ln + d * x + e * x**2 / 2 + f * x**3 / 3 + g * x**4 / 4 + s)
+                exact = (cp, enthalpy, entropy, r / mass, cp / mass, (cp - r) / mass, cp / (cp - r), enthalpy / mass, entropy / mass)
+                self.assertEqual(len(ends), 2 * len(exact), place)
+                for field, (value, low, high) in enumerate(zip(exact, ends[::2], ends[1::2], strict=True)):
+                    low, high = mpmath.mpf(str(low)), mpmath.mpf(str(high))
+                    with self.subTest(coefficient=place, field=field):
+                        self.assertTrue(low < value < high)
+                        self.assertTrue(0.9e-44 < (high - low) / 2 / abs(value) < 1e-42)
 
     def test_the_context_of_the_caller_is_restored(self):
         from decimal import getcontext

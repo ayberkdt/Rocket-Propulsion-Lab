@@ -39,6 +39,9 @@ A result that contradicts a model is evidence and stays in the report.
 
 ## A release
 
+`python -m scripts.physics_faults changed COMMIT --count 80 --write` puts small faults into what changed since the commit of the last release. A fault
+that no test notices gets a test, or a reason why it changes nothing that matters ([how](docs/ADVERSARIAL_TESTING.md#faults-in-what-changed)).
+
 `python -m scripts.release check` lists what is missing. `python -m scripts.release build` writes the packages and an archive with the
 stored evidence, the revision of every model, the answers of all routes and their [origin](docs/RESULT_RECORDS.md#where-a-number-comes-from). Anyone
 with the installed version can repeat them: `python -m scripts.release verify ARCHIVE`. It names the routes whose optional package is not installed and leaves them out.

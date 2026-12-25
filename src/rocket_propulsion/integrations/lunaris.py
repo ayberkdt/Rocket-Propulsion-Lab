@@ -460,24 +460,6 @@ def _consumed_by(bridge: Any, mass_flow_scale: float, relative_time_s: float) ->
                                          exact_fraction(relative_time_s)), 'Native consumed mass')
 
 
-def _time_to_consume(bridge: Any, mass_flow_scale: float, amount_kg: float) -> float | None:
-    """Return the relative time at which ``amount_kg`` has been consumed, or ``None``.
-
-    The result is the greatest represented relative time whose exact
-    consumption does not exceed ``amount_kg`` less the inventory-limit
-    tolerance; ``None`` means the profile never consumes that much. The
-    tolerance is a model policy shared with the bridge's clamp, not a
-    measurement uncertainty.
-    """
-
-    # The bridge's clamp treats a mass within INVENTORY_LIMIT_TOLERANCE of the
-    # limit as reached; the cut uses the same margin, otherwise rounding can
-    # carry it past a zero-flow plateau that already sits at the limit.
-    target = exact_fraction(amount_kg)-exact_fraction(INVENTORY_LIMIT_TOLERANCE)
-    cut = _cutoff(bridge.artifact.segments, _scale(mass_flow_scale), target, exact_fraction(0.))
-    return None if cut is None else cut.date
-
-
 def lunaris_burn_windows(
     timeline: PropulsionTimeline,
     *,

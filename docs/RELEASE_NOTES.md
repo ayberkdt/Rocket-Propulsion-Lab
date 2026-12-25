@@ -160,7 +160,8 @@ random comparisons with new cases. [ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.
 
 **Faults in the code for sound and cooling.** Small faults were put into the code to see whether the tests notice them. Many went unnoticed at first, most of them in the correlations of convection, where the
 examples of a textbook test one point of a formula. Every gap has a test now, and every correlation is held against a second transcription. No correlation was wrong.
-[ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-the-code-for-sound-and-for-cooling)
+[ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-the-code-for-sound-and-for-cooling) The same was then done with everything that changed in this release, and the pipeline does
+it every night with what is new. [ADVERSARIAL_TESTING.md](ADVERSARIAL_TESTING.md#faults-in-what-changed)
 
 **The error of a flame table, tested with measured flames.** Five tables that other projects published were cut into halves that share no point, with rules that were fixed first. The chamber modes of
 two halves agree within the errors that the library states for them. [ACOUSTIC_STABILITY.md](ACOUSTIC_STABILITY.md)
@@ -184,7 +185,7 @@ answer of the contour route, in the chart of the workbench and through `contour_
 **Repaired on the way.** The area of a tank dome flatter than 1e-8 of its radius ended in a raw math error. On Python 3.14 a workspace
 file with thousands of nested levels did as well. Without SciPy, three calculators called the request wrong (HTTP 400); they now
 name the missing package (HTTP 501), as all others do. The search for the temperature of the largest heat capacity refused pressures up to 3 %
-above the critical one and now answers there.
+above the critical one and now answers there. The function `bessel_jn` was wrong for orders above 28 at small arguments; no calculator uses it there.
 
 **Evidence that is checked.** `scripts/evidence.py` writes the numbers about evidence in `README.md` and the
 guides from the files in `verification/`, and a test fails when one of them is out of date. The state of every

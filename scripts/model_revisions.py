@@ -99,6 +99,18 @@ def _home(module: str, name: str | None) -> str:
     return module
 
 
+def home_of(module: str, name: str) -> str:
+    """File, relative to the package, that defines what ``from module import name`` finds; empty if there is none."""
+    path = _file(_home(module, name))
+    return path.relative_to(PACKAGE).as_posix() if path else ""
+
+
+def imported_files(file: str) -> set[str]:
+    """Files of the package from which a file takes something, both relative to the package."""
+    module = ".".join(["rocket_propulsion", *Path(file).with_suffix("").parts]).removesuffix(".__init__")
+    return {home_of(source, name or "") for source, name in _imports(module)} - {"", file}
+
+
 @cache
 def _closure(module: str) -> frozenset[str]:
     seen = {module}

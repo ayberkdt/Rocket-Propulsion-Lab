@@ -2855,13 +2855,3 @@ TRANSIENT_ROUTES = {
     "/api/v1/transient/calibration": calibrate_hot_fire_route,
     "/api/v1/sass/mission": size_sass_mission_route,
 }
-
-_HISTORY_UNITS = {
-    "*_s": "s",
-    "*_n": "N",
-    "*_n_s": "N s",
-    "*_kg": "kg",
-    "*_kg_s": "kg/s",
-    "*_pa": "Pa",
-    "*_m3": "m3",
-}

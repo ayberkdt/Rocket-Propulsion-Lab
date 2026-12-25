@@ -24,8 +24,11 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import random
 import unittest
 from pathlib import Path
+
+import mpmath
 
 from rocket_propulsion.core import special
 from rocket_propulsion.core.constants import CELSIUS_OFFSET_K
@@ -92,6 +95,31 @@ class BesselFunctionTests(unittest.TestCase):
                 function = c.bessel_j0 if order == 0 else c.bessel_j1
                 self.assertAlmostEqual(function(x), series, delta=2e-15, msg=(order, x))
 
+    def test_modified_functions_over_their_whole_range(self) -> None:
+        numbers = random.Random(27)
+        with mpmath.workdps(30):
+            for kind, exact in (("i", mpmath.besseli), ("k", mpmath.besselk)):
+                for order in (0, 1):
+                    for _ in range(40):
+                        x = 10.0 ** numbers.uniform(-8.0, 6.0)
+                        scaled = exact(order, x) * mpmath.exp(-x if kind == "i" else x)
+                        with self.subTest(kind=kind, order=order, x=x):
+                            self.assertAlmostEqual(float(getattr(c, f"bessel_{kind}{order}e")(x) / scaled), 1.0, delta=5e-15)
+                            if x < 600.0:
+                                self.assertAlmostEqual(float(getattr(c, f"bessel_{kind}{order}")(x) / exact(order, x)), 1.0, delta=5e-15)
+
+    def test_j_of_every_order(self) -> None:
+        """A sum with as many points as the order is high would return ``J_0`` in place of a value next to zero."""
+        numbers = random.Random(28)
+        cases = [(45, 1.0), (50, 2.0), (100, 100.0), (28, 1e-3), (29, 3e-3)]
+        cases += [(numbers.randint(0, 200), 10.0 ** numbers.uniform(-4.0, 3.0)) for _ in range(150)]
+        cases += [(order, order * numbers.uniform(0.3, 1.6)) for order in range(1, 200, 4)]
+        with mpmath.workdps(25):
+            for order, x in cases:
+                with self.subTest(order=order, x=x):
+                    self.assertAlmostEqual(special.bessel_jn(order, x), float(mpmath.besselj(order, x)), delta=3e-14)
+                    self.assertAlmostEqual(special.bessel_jn(order, -x), (-1) ** order * float(mpmath.besselj(order, x)), delta=3e-14)
+
     def test_first_zero_of_j0_against_table_5_2(self) -> None:
         ref = DATA["bessel"]
         zero = bisect(c.bessel_j0, 2.0, 3.0)
@@ -107,6 +135,9 @@ class BesselFunctionTests(unittest.TestCase):
         with self.assertRaises(DomainError):
             c.bessel_i0(800.0)
         self.assertGreater(c.bessel_i0e(800.0), 0.0)
+        for order, x in ((-1, 1.0), (10_001, 1.0), (True, 1.0), (2, 1.1e4)):
+            with self.assertRaises(DomainError):
+                special.bessel_jn(order, x)
         with self.assertRaises(DomainError):
             c.bessel_j0(math.nan)
 

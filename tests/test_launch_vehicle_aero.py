@@ -452,6 +452,11 @@ class DatabaseTests(unittest.TestCase):
         cm = [0.002 + (3.5 - 5.0) * c for c in cn]
         fit = fit_moment_center_of_pressure(cm, cn, moment_reference=5.0)
         self.assertAlmostEqual(fit.center_of_pressure, 3.5, places=10)
+        # Residuals of equal size whose sum and first moment vanish leave the line as it is.
+        scattered = fit_linear([0.0, 1.0, 2.0, 3.0], [1.0 + 2.0 * x + 0.1 * sign for x, sign in enumerate((1, -1, -1, 1))])
+        for found, exact in ((scattered.intercept, 1.0), (scattered.slope, 2.0), (scattered.residual_rms, 0.1)):
+            self.assertAlmostEqual(found, exact, places=12)
+        self.assertEqual(scattered.count, 4)
 
 
 if __name__ == "__main__":

@@ -564,5 +564,3 @@ AERO_ROUTES = {
     "/api/v1/entry": entry_route,
     "/api/v1/launch-vehicle-aero": launch_vehicle_route,
 }
-
-_REFERENCES = ("Anderson, Fundamentals of Aerodynamics, 6th ed., 2017",)

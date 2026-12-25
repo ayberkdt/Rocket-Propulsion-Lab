@@ -223,7 +223,7 @@ STAGING_REVIEW = {
     'propulsion/staging.py': {'StageDefinition', 'StageDefinition.__post_init__', '_stage',
         'StagingInputs', 'StagingInputs.__post_init__', '_inputs', '_units', '_literal_fields',
         'StageSolution', 'StageSolution.__post_init__', 'StagingOptimizationResult',
-        'StagingOptimizationResult.__post_init__', '_solve', '_mass_factor', '_mass_factor.evaluate', 'optimize_staging'},
+        'StagingOptimizationResult.__post_init__', '_solve', 'optimize_staging'},
     'propulsion/staging_numerics.py': {'_exponent', '_feasible', '_state', '_increment_identity',
         '_compare_increment', '_allocate', '_ledger', '_objective_polynomial', '_grid_difference',
         '_grid_difference.evaluate', '_exports', '_exports.fraction'},
@@ -411,7 +411,7 @@ NATIVE_RESERVE_REVIEW = {
     'integrations/native_mass.py': {'_scale', '_consumption', '_ordered', '_from_ordered',
         '_greatest_safe', '_upper_bound', '_Cut', '_cutoff', '_cutoff.coordinate', '_cutoff.safe'},
     'integrations/lunaris.py': {'LunarisBurnWindow', 'LunarisBurnWindow.__post_init__',
-        '_consumed_by', '_time_to_consume', 'lunaris_burn_windows',
+        '_consumed_by', 'lunaris_burn_windows',
         'lunaris_burn_windows.consumed_at', 'lunaris_burn_windows.mass_at',
         'LunarisFiniteBurnDynamics.__init__', 'LunarisFiniteBurnDynamics.predicted_mass_kg',
         'LunarisFiniteBurnDynamics._predicted_mass', 'LunarisFiniteBurnDynamics._stopped',
@@ -446,8 +446,7 @@ TIME_COORDINATE_REVIEW = {
 }
 TABULATED_LEDGER_REVIEW = {
     '_segment_ledger', '_artifact_ledger', 'TabulatedBurnSegment.__post_init__',
-    'TabulatedBurnSegment._validate_stream_closure', 'TabulatedBurnSegment._integral',
-    'TabulatedBurnSegment._local_first_moment', 'TabulatedBurnSegment.delivered_impulse_n_s',
+    'TabulatedBurnSegment._validate_stream_closure', 'TabulatedBurnSegment.delivered_impulse_n_s',
     'TabulatedBurnSegment.axial_impulse_n_s', 'TabulatedBurnSegment.propellant_mass_kg',
     'TabulatedBurnSegment.delivered_thrust_first_moment_n_s2', 'TabulatedBurnSegment._fraction_at',
     'TabulatedBurnSegment._axial_at', 'TabulatedBurnSegment.state_at',

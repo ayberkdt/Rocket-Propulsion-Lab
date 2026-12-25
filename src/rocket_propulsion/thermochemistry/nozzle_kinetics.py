@@ -66,7 +66,6 @@ from .mixtures import REFERENCE_PRESSURE_PA
 from .nasa_polynomials import UNIVERSAL_GAS_CONSTANT_J_MOL_K as _R
 from .species import get_reactant
 
-_SQRT_EPS = 1.4901161193847656e-08
 _MINIMUM_TEMPERATURE_K = 300.0
 _SONIC_CLAMP_RELATIVE = 1.0e-4
 _PROFILE_STATIONS = 41
@@ -602,26 +601,6 @@ class _Expansion:
             if reference > 0.0:
                 worst = max(worst, abs(current - reference) / reference)
         return worst
-
-
-def _finite_difference_jacobian(function, x, y):
-    """Forward-difference Jacobian with increments ``sqrt(eps) max(|y|, floor)``."""
-    size = len(y)
-    base = function(x, y)
-    matrix = [[0.0] * size for _ in range(size)]
-    state = list(y)
-    for k in range(size):
-        saved = state[k]
-        floor = 1.0e-8 if k < size - 1 else 1.0
-        delta = _SQRT_EPS * max(abs(saved), floor)
-        state[k] = saved + delta
-        try:
-            shifted = function(x, state)
-        finally:
-            state[k] = saved
-        for i in range(size):
-            matrix[i][k] = (shifted[i] - base[i]) / delta
-    return matrix
 
 
 def _hermite(points, x, function):
