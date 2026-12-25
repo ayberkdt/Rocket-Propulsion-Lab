@@ -30,7 +30,29 @@ The entrainment does not change along the flame, so the oxidizer burns evenly be
 
 ## What measurements say
 
-<!-- to be filled -->
+<!-- evidence:flame-lengths -->
+| Flame | Measured | Computed | Band | Difference, % | Remark |
+|---|---|---|---|---|---|
+| BKN, LNG 1 | 102 mm | 858 | 731 … 1033 | +746 | shortened by a limit cycle |
+| BKN, LNG 2 | 102 mm | 749 | 638 … 901 | +638 | shortened by a limit cycle |
+| BKN, LNG 3 | 143 mm | 995 | 848 … 1198 | +598 | shortened by a limit cycle |
+| BKN, LNG 4 | longer than 254 mm | 657 | – | – | longer than the window |
+| BKN, H2 1, light of OH | 201 mm | 217 | 180 … 267 | +7.7 | – |
+| BKN, H2 1, blue light | 223 mm | 217 | 180 … 267 | -2.9 | – |
+| BKN, H2 2, light of OH | 195 mm | 307 | 255 … 378 | +57 | – |
+| BKN, H2 2, blue light | 211 mm | 307 | 255 … 378 | +45 | – |
+| BKN, H2 3, light of OH | 219 mm | 220 | 182 … 271 | +0.4 | – |
+| BKN, H2 3, blue light | 238 mm | 220 | 182 … 271 | -7.6 | – |
+| BKD, 1T, LP1 | 10800 Hz | 10781 | 10486 … 11027 | -0.2 | – |
+| BKD, 1T, LP4 | 10260 Hz | 10071 | 9830 … 10272 | -1.8 | – |
+<!-- /evidence -->
+
+- **Hydrogen:** two of three flames within 8 %, the third half too long.
+- **Natural gas:** not confirmed. Three flames that violent oscillations tear apart are six to eight times shorter than computed. The one quiet flame is longer than the window of the test.
+- **Chamber with 42 elements:** the first tangential mode lies within 2 % of the measurement with the computed flame, without a fit.
+
+The lengths for natural gas and the third point were predicted before the results were read, the lengths with hydrogen were not ([report](../validation/coaxial_flame/REPORT.md)). How the flame answers a sound wave does not follow from this picture:
+[study R-6](../research/r6_coaxial_response/REPORT.md) tried it, and measured phases refute it.
 
 ## Limits
 

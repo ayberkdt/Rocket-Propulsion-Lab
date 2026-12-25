@@ -281,7 +281,7 @@ packages correct outputs, state errors, and let others repeat and question a res
 | B5 Derivatives and dependent inputs | derivatives of cooling agree with differences within 1.5e-6 in place of the planned 1e-6; those of the chamber gas come from NASA CEA; dependent inputs through the package Uncertis. The comparison with the CVRC uses the derivatives, no study of phase D does |
 | B6 One numerical kernel | `core.linalg`; three special solvers stay next to their equations, and one import goes against the order of the packages: [ARCHITECTURE.md](ARCHITECTURE.md) |
 | B7 Independent solver for chamber modes | two errors of the library found and corrected: [report](../verification/euler_modes/REPORT.md) |
-| C1 Model registry | <!-- evidence:model-count -->106<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
+| C1 Model registry | <!-- evidence:model-count -->109<!-- /evidence --> models: [MODEL_REGISTRY.md](MODEL_REGISTRY.md) |
 | C2 Computation graph | one declared chain for browser and Python, and a command that repeats a result: [DESIGN_CHAIN.md](DESIGN_CHAIN.md) |
 | C3 Knowledge that can be queried | <!-- evidence:claim-count -->37<!-- /evidence --> claims with the tests that show them: [TRACEABILITY.md](TRACEABILITY.md) |
 | C4 Performance | counted work in the pipeline, three accelerations with the same numbers: [benchmarks](../benchmarks/README.md). With its example every calculator takes less than the planned 4 s; the cooling march takes about 0.7 s in place of 0.6 s |

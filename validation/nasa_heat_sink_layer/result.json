@@ -1,0 +1,201 @@
+{
+ "case": "nasa_heat_sink_layer",
+ "declaration": {
+  "revision": 1,
+  "sha256": "58831d11dd8c783a332203c0f7a27614bc9ed71019ff5df8ae42dac97b14afaf",
+  "commit": "35acec8cad05687ef6b6e32ccfee0185790dca6a"
+ },
+ "data": {
+  "../../tests/reference_data/hotfire_tn_d6396.json": "da4132f5925ada15e8525813d7ab9983bea9e3dce4ba08d4ff80f3664ff395a8",
+  "data/axial.json": "e2bf9fcc70480f5973a990a8c50d03a8c43451d1c01d650cd88fb14c62dc37ef"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.11.0",
+  "models": {
+   "nozzle-layer": 1,
+   "regen-chamber": 1
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [
+  {
+   "name": "diameters of the table against the drawing",
+   "passed": true,
+   "found": "within 0.08%; station 4 +3.1%"
+  },
+  {
+   "name": "printed constants from the printed coefficients",
+   "passed": true,
+   "found": "1.057 to 1.104 times the printed ones"
+  }
+ ],
+ "summary": [
+  {
+   "quantity": "film coefficient",
+   "model": "equilibrium",
+   "group": "chamber",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.3902354283,
+    "median": -0.3532422533,
+    "largest": -0.2726362258
+   }
+  },
+  {
+   "quantity": "film coefficient",
+   "model": "equilibrium",
+   "group": "throat",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.1280481476,
+    "median": 0.02050901309,
+    "largest": 0.09316243201
+   }
+  },
+  {
+   "quantity": "film coefficient",
+   "model": "frozen",
+   "group": "chamber",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.4414207315,
+    "median": -0.4034417773,
+    "largest": -0.2868041615
+   }
+  },
+  {
+   "quantity": "film coefficient",
+   "model": "frozen",
+   "group": "throat",
+   "split": "all",
+   "points": 5,
+   "not_decidable": 5,
+   "relative_difference": {
+    "smallest": -0.2705111892,
+    "median": -0.1225415551,
+    "largest": 0.02397539102
+   }
+  },
+  {
+   "quantity": "constant of the correlation",
+   "model": "equilibrium",
+   "split": "all",
+   "points": 12,
+   "not_decidable": 12,
+   "relative_difference": {
+    "smallest": -0.3323260103,
+    "median": 0.04844601921,
+    "largest": 0.3130518354
+   }
+  },
+  {
+   "quantity": "constant of the correlation",
+   "model": "frozen",
+   "split": "all",
+   "points": 12,
+   "not_decidable": 12,
+   "relative_difference": {
+    "smallest": -0.3717550499,
+    "median": -0.05179755527,
+    "largest": 0.1817195093
+   }
+  },
+  {
+   "quantity": "constant of the correlation",
+   "model": "bartz",
+   "split": "all",
+   "points": 12,
+   "not_decidable": 12,
+   "relative_difference": {
+    "smallest": 0.01959312204,
+    "median": 0.5390076712,
+    "largest": 0.8551019659
+   }
+  }
+ ],
+ "extra": {
+  "wall_temperature_k": {
+   "chamber": 564.1,
+   "throat": 1014.9
+  },
+  "conversion": [
+   1.082259566,
+   1.08421515,
+   1.071693254,
+   1.063509602,
+   1.075009935,
+   1.057341878,
+   1.103251612,
+   1.104022715,
+   1.099221529,
+   1.098805507
+  ]
+ },
+ "rows": [
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 24, "group": "chamber"}, "measured": 2.347666667, "computed": 1.518371603, "numerical_error": 0.01518371603, "relative_difference": -0.3532422533, "beyond_band": 0.3467746758, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 24, "group": "throat"}, "measured": 7.1505, "computed": 7.297149698, "numerical_error": 0.07297149698, "relative_difference": 0.02050901309, "beyond_band": 0.01030392296, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 24, "group": "chamber"}, "measured": 2.347666667, "computed": 1.400519854, "numerical_error": 0.01400519854, "relative_difference": -0.4034417773, "beyond_band": 0.3974761951, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 24, "group": "throat"}, "measured": 7.1505, "computed": 6.27426661, "numerical_error": 0.0627426661, "relative_difference": -0.1225415551, "beyond_band": 0.1137669706, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 27, "group": "chamber"}, "measured": 2.538166667, "computed": 1.562431796, "numerical_error": 0.01562431796, "relative_difference": -0.384425059, "beyond_band": 0.3782693096, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 27, "group": "throat"}, "measured": 8.186166667, "computed": 7.495302878, "numerical_error": 0.07495302878, "relative_difference": -0.08439405359, "beyond_band": 0.07523799413, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 27, "group": "chamber"}, "measured": 2.538166667, "computed": 1.428583698, "numerical_error": 0.01428583698, "relative_difference": -0.4371592235, "beyond_band": 0.4315308157, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 27, "group": "throat"}, "measured": 8.186166667, "computed": 6.274336854, "numerical_error": 0.06274336854, "relative_difference": -0.2335439639, "beyond_band": 0.2258794035, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 30, "group": "chamber"}, "measured": 2.508, "computed": 1.529289546, "numerical_error": 0.01529289546, "relative_difference": -0.3902354283, "beyond_band": 0.3841377826, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 30, "group": "throat"}, "measured": 8.522666667, "computed": 7.431354987, "numerical_error": 0.07431354987, "relative_difference": -0.1280481476, "beyond_band": 0.1193286291, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 30, "group": "chamber"}, "measured": 2.508, "computed": 1.400916805, "numerical_error": 0.01400916805, "relative_difference": -0.4414207315, "beyond_band": 0.4358349388, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 30, "group": "throat"}, "measured": 8.522666667, "computed": 6.217189971, "numerical_error": 0.06217189971, "relative_difference": -0.2705111892, "beyond_band": 0.2632163011, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 34, "group": "chamber"}, "measured": 2.2895, "computed": 1.525386009, "numerical_error": 0.01525386009, "relative_difference": -0.3337471022, "beyond_band": 0.3270845732, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 34, "group": "throat"}, "measured": 6.6565, "computed": 7.261736433, "numerical_error": 0.07261736433, "relative_difference": 0.09092412417, "beyond_band": 0.08001488293, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 34, "group": "chamber"}, "measured": 2.2895, "computed": 1.406037537, "numerical_error": 0.01406037537, "relative_difference": -0.385875721, "beyond_band": 0.3797344782, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 34, "group": "throat"}, "measured": 6.6565, "computed": 6.280891985, "numerical_error": 0.06280891985, "relative_difference": -0.05642725379, "beyond_band": 0.04699152633, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 37, "group": "chamber"}, "measured": 2.416666667, "computed": 1.757795788, "numerical_error": 0.01757795788, "relative_difference": -0.2726362258, "beyond_band": 0.2653625881, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "equilibrium", "reading": 37, "group": "throat"}, "measured": 7.008666667, "computed": 7.661611098, "numerical_error": 0.07661611098, "relative_difference": 0.09316243201, "beyond_band": 0.08223080769, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 37, "group": "chamber"}, "measured": 2.416666667, "computed": 1.72355661, "numerical_error": 0.0172355661, "relative_difference": -0.2868041615, "beyond_band": 0.2796722032, "outcome": "not_decidable"},
+  {"quantity": "film coefficient", "condition": {"model": "frozen", "reading": 37, "group": "throat"}, "measured": 7.008666667, "computed": 7.176702191, "numerical_error": 0.07176702191, "relative_difference": 0.02397539102, "beyond_band": 0.01373563711, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 1, "axial_distance_cm": -29.49}, "measured": 0.02673, "computed": 0.01784692574, "band": [0.01752216946, 0.01829575986], "numerical_error": 0.0001784692574, "relative_difference": -0.3323260103, "beyond_band": 0.3088578705, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 1, "axial_distance_cm": -29.49}, "measured": 0.02673, "computed": 0.01679298752, "band": [0.01648740949, 0.01721531604], "numerical_error": 0.0001679298752, "relative_difference": -0.3717550499, "beyond_band": 0.3496728053, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 1, "axial_distance_cm": -29.49}, "measured": 0.02673, "computed": 0.02725372415, "band": [0.02675779458, 0.02793913079], "relative_difference": 0.01959312204, "beyond_band": 0.00103982707, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 2, "axial_distance_cm": -22.21, "range_of_the_earlier_tests": [0.0203, 0.0312]}, "measured": 0.02228, "computed": 0.01565591815, "band": [0.01537103111, 0.0160496504], "numerical_error": 0.0001565591815, "relative_difference": -0.2973106754, "beyond_band": 0.272611778, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 2, "axial_distance_cm": -22.21, "range_of_the_earlier_tests": [0.0203, 0.0312]}, "measured": 0.02228, "computed": 0.01493656769, "band": [0.0146647705, 0.01531220892], "numerical_error": 0.0001493656769, "relative_difference": -0.3295975005, "beyond_band": 0.306033456, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 2, "axial_distance_cm": -22.21, "range_of_the_earlier_tests": [0.0203, 0.0312]}, "measured": 0.02228, "computed": 0.02725372409, "band": [0.02675779452, 0.02793913072], "relative_difference": 0.2232371675, "beyond_band": 0.20097821, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 3, "axial_distance_cm": -13.82}, "measured": 0.01913, "computed": 0.01519296208, "band": [0.01491649934, 0.01557505141], "numerical_error": 0.0001519296208, "relative_difference": -0.2058043867, "beyond_band": 0.1778891257, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 3, "axial_distance_cm": -13.82}, "measured": 0.01913, "computed": 0.01449332114, "band": [0.0142295896, 0.01485781513], "numerical_error": 0.0001449332114, "relative_difference": -0.242377358, "beyond_band": 0.2157476039, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 3, "axial_distance_cm": -13.82}, "measured": 0.01913, "computed": 0.02709274814, "band": [0.0265997478, 0.02777410637], "relative_difference": 0.4162440217, "beyond_band": 0.3904729641, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 4, "axial_distance_cm": -5.398, "range_of_the_earlier_tests": [0.0164, 0.0317]}, "measured": 0.02065, "computed": 0.01632245661, "band": [0.01602544073, 0.01673295171], "numerical_error": 0.0001632245661, "relative_difference": -0.2095662658, "beyond_band": 0.1817832314, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 4, "axial_distance_cm": -5.398, "range_of_the_earlier_tests": [0.0164, 0.0317]}, "measured": 0.02065, "computed": 0.0153569103, "band": [0.01507746424, 0.01574312278], "numerical_error": 0.000153569103, "relative_difference": -0.2563239563, "beyond_band": 0.2301844127, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 4, "axial_distance_cm": -5.398, "range_of_the_earlier_tests": [0.0164, 0.0317]}, "measured": 0.02065, "computed": 0.02615051219, "band": [0.0256746575, 0.02680817403], "relative_difference": 0.2663686289, "beyond_band": 0.2433248184, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 5, "axial_distance_cm": -3.597}, "measured": 0.0198, "computed": 0.0166344226, "band": [0.01633172995, 0.01705276336], "numerical_error": 0.000166344226, "relative_difference": -0.1598776463, "beyond_band": 0.1303481016, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 5, "axial_distance_cm": -3.597}, "measured": 0.0198, "computed": 0.01547157215, "band": [0.01519003961, 0.01586066826], "numerical_error": 0.0001547157215, "relative_difference": -0.2186074673, "beyond_band": 0.191142223, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 5, "axial_distance_cm": -3.597}, "measured": 0.0198, "computed": 0.02570352631, "band": [0.02523580532, 0.02634994686], "relative_difference": 0.2981578943, "beyond_band": 0.274535622, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 6, "axial_distance_cm": -1.798}, "measured": 0.0171, "computed": 0.01714443279, "band": [0.0168324596, 0.01757559984], "numerical_error": 0.0001714443279, "relative_difference": 0.002598408505, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 6, "axial_distance_cm": -1.798}, "measured": 0.0171, "computed": 0.01568994113, "band": [0.01540443498, 0.01608452903], "numerical_error": 0.0001568994113, "relative_difference": -0.08245958283, "beyond_band": 0.05020886291, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 6, "axial_distance_cm": -1.798}, "measured": 0.0171, "computed": 0.02529382057, "band": [0.0248335549, 0.0259299374], "relative_difference": 0.4791707938, "beyond_band": 0.4522546726, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 7, "axial_distance_cm": 0.0, "range_of_the_earlier_tests": [0.0113, 0.019]}, "measured": 0.01587, "computed": 0.01783704358, "band": [0.01751246712, 0.01828562918], "numerical_error": 0.0001783704358, "relative_difference": 0.1239472958, "beyond_band": 0.09225561963, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 7, "axial_distance_cm": 0.0, "range_of_the_earlier_tests": [0.0113, 0.019]}, "measured": 0.01587, "computed": 0.01612983233, "band": [0.01583632159, 0.0165354831], "numerical_error": 0.0001612983233, "relative_difference": 0.01637254772, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 7, "axial_distance_cm": 0.0, "range_of_the_earlier_tests": [0.0113, 0.019]}, "measured": 0.01587, "computed": 0.02537366299, "band": [0.02491194444, 0.02601178778], "relative_difference": 0.5988445486, "beyond_band": 0.5697507524, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 9, "axial_distance_cm": 1.27}, "measured": 0.01522, "computed": 0.01844968368, "band": [0.01811395915, 0.01891367662], "numerical_error": 0.0001844968368, "relative_difference": 0.2121999791, "beyond_band": 0.1780198629, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 9, "axial_distance_cm": 1.27}, "measured": 0.01522, "computed": 0.0166180033, "band": [0.01631560942, 0.01703593113], "numerical_error": 0.000166180033, "relative_difference": 0.09185304205, "beyond_band": 0.06106631999, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 9, "axial_distance_cm": 1.27}, "measured": 0.01522, "computed": 0.02582044468, "band": [0.02535059615, 0.02646980562], "relative_difference": 0.6964812535, "beyond_band": 0.6656107853, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 10, "axial_distance_cm": 2.54}, "measured": 0.01451, "computed": 0.01905238213, "band": [0.01870569044, 0.0195315324], "numerical_error": 0.0001905238213, "relative_difference": 0.3130518354, "beyond_band": 0.2760280233, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 10, "axial_distance_cm": 2.54}, "measured": 0.01451, "computed": 0.01714675008, "band": [0.01683473472, 0.01757797541], "numerical_error": 0.0001714675008, "relative_difference": 0.1817195093, "beyond_band": 0.1483988437, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 10, "axial_distance_cm": 2.54}, "measured": 0.01451, "computed": 0.02648498827, "band": [0.0260030472, 0.02715106189], "relative_difference": 0.8252920932, "beyond_band": 0.7920776846, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 11, "axial_distance_cm": 3.81, "range_of_the_earlier_tests": [0.0121, 0.0184]}, "measured": 0.0148, "computed": 0.01923235051, "band": [0.01888238398, 0.01971602682], "numerical_error": 0.0001923235051, "relative_difference": 0.2994831426, "beyond_band": 0.2628419237, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 11, "axial_distance_cm": 3.81, "range_of_the_earlier_tests": [0.0121, 0.0184]}, "measured": 0.0148, "computed": 0.01730987605, "band": [0.01699489233, 0.01774520385], "numerical_error": 0.0001730987605, "relative_difference": 0.1695862194, "beyond_band": 0.1366076733, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 11, "axial_distance_cm": 3.81, "range_of_the_earlier_tests": [0.0121, 0.0184]}, "measured": 0.0148, "computed": 0.02705576758, "band": [0.02656344017, 0.02773619579], "relative_difference": 0.828092404, "beyond_band": 0.7948270388, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 12, "axial_distance_cm": 12.1}, "measured": 0.01632, "computed": 0.01901480415, "band": [0.01866879626, 0.01949300937], "numerical_error": 0.0001901480415, "relative_difference": 0.1651228036, "beyond_band": 0.1322701114, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 12, "axial_distance_cm": 12.1}, "measured": 0.01632, "computed": 0.01707941693, "band": [0.01676862682, 0.01750894889], "numerical_error": 0.0001707941693, "relative_difference": 0.04653289995, "beyond_band": 0.01702405922, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 12, "axial_distance_cm": 12.1}, "measured": 0.01632, "computed": 0.02979957699, "band": [0.02925732114, 0.03054900954], "relative_difference": 0.8259544727, "beyond_band": 0.7927280109, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "equilibrium", "station": 13, "axial_distance_cm": 20.39, "range_of_the_earlier_tests": [0.0159, 0.0218]}, "measured": 0.01713, "computed": 0.01874524988, "band": [0.018404147, 0.01921667604], "numerical_error": 0.0001874524988, "relative_difference": 0.09429362991, "beyond_band": 0.06343809116, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "frozen", "station": 13, "axial_distance_cm": 20.39, "range_of_the_earlier_tests": [0.0159, 0.0218]}, "measured": 0.01713, "computed": 0.01676794841, "band": [0.01646282602, 0.01718964722], "numerical_error": 0.0001676794841, "relative_difference": -0.02113552771, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "constant of the correlation", "condition": {"model": "bartz", "station": 13, "axial_distance_cm": 20.39, "range_of_the_earlier_tests": [0.0159, 0.0218]}, "measured": 0.01713, "computed": 0.03177789668, "band": [0.0311996418, 0.03257708218], "relative_difference": 0.8551019659, "beyond_band": 0.821345114, "outcome": "not_decidable"}
+ ]
+}

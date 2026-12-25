@@ -116,21 +116,28 @@ def register() -> None:
 
 
 def decide(registered: Mapping[str, Any], measured: Mapping[str, Any]) -> dict[str, Any]:
-    """The three rules of the declaration."""
+    """The three rules of the declaration; a rule without any measured value is not tested."""
     bkn = registered["BKN"]
-    seen = {name: item for name, item in measured["bkn"].items() if item.get("gain") is not None}
-    wanted = 5 * len(seen) / 6
-    phases = {name: (item["phase_deg"] - bkn[name]["phase_deg"] + 180.0) % 360.0 - 180.0 for name, item in seen.items()}
-    ratios = {name: bkn[name]["gain"] / item["gain"] for name, item in seen.items()}
+    loads = _read("data/load_points.json")["bkn"]["points"]
+
+    def holds(good: list[bool]) -> bool | None:
+        return None if not good else sum(good) >= 5 * len(good) / 6
+
+    phases = {name: (item["phase_deg"] - bkn[name]["phase_deg"] + 180.0) % 360.0 - 180.0
+              for name, item in measured["bkn"].items() if item["phase_deg"] is not None}
+    ratios = {name: bkn[name]["gain"] / item["gain"] for name, item in measured["bkn"].items() if item["gain"] is not None}
+    # Not part of the declaration: the phase at 1L that follows from the time lags that the source prints for all six points.
+    lags = {name: -0.36 * loads[name]["frequency_hz"] * item["time_lag_ms"] for name, item in measured["bkn"].items()}
     order = sorted(registered["BKD"], key=lambda name: registered["BKD"][name]["gain_over_needed"])
     ranks = [{"stable": 0, "semi-unstable": 1, "unstable": 2}[measured["bkd"][name]] for name in order]
-    held = {"BKN phase": sum(abs(value) <= 45.0 for value in phases.values()) >= wanted,
-            "BKN gain": sum(1 / 1.5 <= value <= 1.5 for value in ratios.values()) >= wanted,
-            "BKD order": ranks == sorted(ranks)}
+    held = {"BKN phase": holds([abs(value) <= 45.0 for value in phases.values()]),
+            "BKN gain": holds([1 / 1.5 <= value <= 1.5 for value in ratios.values()]), "BKD order": ranks == sorted(ranks)}
+    tested = [value for value in held.values() if value is not None]
     return {"phase_difference_deg": {name: round(value, 1) for name, value in phases.items()},
+            "phase_from_printed_time_lag_deg": {name: round(value, 1) for name, value in lags.items()},
             "gain_over_measured": {name: round(value, 3) for name, value in ratios.items()},
             "bkd_order": [f"{name} ({measured['bkd'][name]})" for name in order], "held": held,
-            "outcome": "supported" if all(held.values()) else "refuted" if not any(held.values()) else "partly"}
+            "outcome": "supported" if all(value is True for value in held.values()) else "refuted" if not any(tested) else "partly"}
 
 
 def digests() -> dict[str, str]:

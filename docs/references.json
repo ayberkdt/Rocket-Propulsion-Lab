@@ -4170,18 +4170,18 @@
     },
     {
      "key": "MARTIN-2022-BKN",
-     "text": "J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, *Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access*, 9th EUCASS, 2022, doi:10.13009/EUCASS2022-4688: chamber p. 2, element and load points Tables 1 and 2 p. 4. <https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf>",
+     "text": "J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, *Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access*, 9th EUCASS, 2022, doi:10.13009/EUCASS2022-4688: chamber p. 2, element and load points Tables 1 and 2 p. 4, flame lengths Fig. 7 p. 10. <https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf>",
      "reading": {
       "status": "read",
-      "basis": "pp. 2-4 read on the page images"
+      "basis": "pp. 2-12 read on the page images"
      }
     },
     {
      "key": "MARTIN-2025-BKN-FTF",
-     "text": "J. Martin, W. Armbruster, M. Börner, J. Hardi and M. Oschwald, *Flame response of a sub- and supercritical LOX/H2 and LOX/LNG rocket combustor with large optical access*, Journal of Evolving Space Activities 3, 2025: load points Table 1 p. 3. <https://elib.dlr.de/215204/1/Martin2025_JESA-BKN_FTF.pdf>",
+     "text": "J. Martin, W. Armbruster, M. Börner, J. Hardi and M. Oschwald, *Flame response of a sub- and supercritical LOX/H2 and LOX/LNG rocket combustor with large optical access*, Journal of Evolving Space Activities 3, 2025: load points Table 1 p. 3, flame transfer functions Fig. 4 p. 6, time lags Table 2 p. 9. <https://elib.dlr.de/215204/1/Martin2025_JESA-BKN_FTF.pdf>",
      "reading": {
       "status": "read",
-      "basis": "pp. 2-3 read on the page images"
+      "basis": "pp. 2-9 read on the page images"
      }
     }
    ]

@@ -148,6 +148,20 @@
    "statement": "heat into the wall against the enthalpy that is missing at the exit, within 0.5 %",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_nozzle_layer.py"
+  },
+  {
+   "output": "heat_load_w",
+   "kind": "experiment",
+   "statement": "heated air in a cooled nozzle, 27 turbulent tests, declared before: heat load 0.95 to 1.19 times the measurement, median 1.02 (Bartz 1.36); at single plugs 0.65 to 1.70 times, low in front of the throat and high behind it",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/jpl_nozzle_layer/REPORT.md"
+  },
+  {
+   "output": "heat_flux_w_m2",
+   "kind": "experiment",
+   "statement": "chamber with liquid oxygen and hydrogen, declared before: film coefficient 0.61 to 0.73 times the measurement in the cylinder and 0.87 to 1.09 times at the throat; its distribution is not better than that of Bartz's formula",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/nasa_heat_sink_layer/REPORT.md"
   }
  ],
  "references": [
@@ -162,6 +176,14 @@
   {
    "key": "HOPKINS-1972-TND6945",
    "role": "comparison"
+  },
+  {
+   "key": "BACK-MASSIER-GIER-1965",
+   "role": "comparison"
+  },
+  {
+   "key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971",
+   "role": "comparison"
   }
  ],
  "uncertainty": {
@@ -173,8 +195,12 @@
   },
   "heat_flux_w_m2": {
    "model": {
-    "status": "unknown",
-    "basis": "no comparison with a measured nozzle yet"
+    "status": "quantified",
+    "basis": "computed over measured film coefficient minus one: 554 plugs in 27 turbulent tests with heated air (-0.35 to 0.70) and ten values of a chamber with hydrogen (-0.39 to 0.09)",
+    "form": "interval",
+    "lower": -0.39,
+    "upper": 0.7,
+    "relative": true
    },
    "numerical": {
     "status": "quantified",
@@ -182,6 +208,16 @@
     "form": "interval",
     "lower": -0.001,
     "upper": 0.005,
+    "relative": true
+   }
+  },
+  "heat_load_w": {
+   "model": {
+    "status": "quantified",
+    "basis": "heat load over the measured one minus one, 27 turbulent tests with heated air",
+    "form": "interval",
+    "lower": -0.06,
+    "upper": 0.19,
     "relative": true
    }
   }

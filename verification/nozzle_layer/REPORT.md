@@ -8,6 +8,15 @@ are coded again from the reports. Nothing of the library is imported by [`solver
 ## Result
 
 <!-- evidence:nozzle-layer-agreement -->
+| Nozzle | Heat flux | Shear | Momentum thickness |
+|---|---|---|---|
+| combustion gas, 7 MPa | 0.08 / 0.2 | 0.14 / 0.3 | 0.10 / 0.2 |
+| laminar | 0.04 / 0.4 | 0.02 / 1.5 | 0.02 / 0.1 |
+| two layers | 0.29 / 0.6 | 0.07 / 0.3 | 0.06 / 0.2 |
+| cold wall, 20 MPa | 0.14 / 0.2 | 0.24 / 0.3 | 0.17 / 0.2 |
+| hot wall | 0.03 / 0.8 | 0.03 / 0.7 | 0.02 / 0.3 |
+| throat of 5 mm, 4 MPa | 0.13 / 0.8 | 0.16 / 1.1 | 0.11 / 0.2 |
+| air | 0.03 / 0.9 | 0.05 / 0.8 | 0.03 / 0.2 |
 <!-- /evidence -->
 
 Each cell gives the median and the largest difference along the nozzle in per cent.

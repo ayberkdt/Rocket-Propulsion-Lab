@@ -72,10 +72,16 @@ _SUMMARY: tuple[tuple[str, str, str, str | None, tuple[str, ...] | None, str], .
      "end correction of the tubes"),
     ("ct57", "Resistance of a liner of narrow tubes", "resistance", None, ("dimensions of 2005",), "temperature of the air"),
     ("jpl_nozzle", "Heat load of a nozzle with heated air, turbulent flow", "heat_load", "turbulent", None, ""),
+    ("jpl_nozzle_layer", "The same heat load from the boundary layer", "heat_load", "turbulent", None, ""),
     ("jpl_nozzle", "Pressure on its wall behind the throat, marched flow", "wall_pressure", None, None, ""),
     ("nasa_heat_sink", "Film coefficient in a chamber with LOX and hydrogen, cylinder", "film coefficient", "chamber", None,
      "wall between the plugs"),
     ("nasa_heat_sink", "The same at the throat", "film coefficient", "throat", None, "wall between the plugs"),
+    ("nasa_heat_sink_layer", "The same coefficients from the boundary layer, cylinder", "film coefficient", "chamber", None, ""),
+    ("nasa_heat_sink_layer", "The same at the throat", "film coefficient", "throat", None, ""),
+    ("coaxial_flame", "Length of the flame of one element with LOX and hydrogen", "flame length", "hydrogen", None, "constant of the length"),
+    ("coaxial_flame", "The same with natural gas, shortened by oscillations", "flame length", "natural gas", None, "constant of the length"),
+    ("coaxial_flame", "First tangential mode of BKD with the computed flame", "frequency of 1T", None, None, "constant of the length"),
     ("nasa_dump_cooled", "Heat load of a dump-cooled engine with LOX and hydrogen", "heat load", None, None, "wall temperature"),
     ("kit_water", "Pressure drop of a heated water tube", "pressure drop", None, None, "heating power"),
     ("kit_water", "Its wall temperature, related to the excess over the water", "wall temperature", None, None, "heating power"),
@@ -92,7 +98,8 @@ def summary() -> str:
         rows = [row for row in result(case)["rows"] if row["quantity"] == quantity and row["outcome"] != "fitted"
                 and (group is None or row["condition"].get("group") == group)
                 and (splits is None or row.get("split", "all") in splits)
-                and row["condition"].get("model", "") in ("", "bartz", "contour_flow", "homogeneous equilibrium")]
+                and row["condition"].get("model", "") in ("", "bartz", "contour_flow", "homogeneous equilibrium", "mixing_length",
+                                                          "equilibrium")]
         ends = [(value - row["measured"]) / (row.get("scale") or abs(row["measured"]))
                 for row in rows for value in row.get("band", (row["computed"],))]
         middle = statistics.median(row["relative_difference"] for row in rows)
@@ -184,6 +191,58 @@ def jpl_wall_pressure_summary() -> str:
             root = (sum(value * value for value in values) / len(values)) ** 0.5
             rows.append((group, name, len(values), spread(values), percent(root, signed=False)))
     return table(("Stagnation temperature", "Model", "Taps behind the throat", "Difference, %", "Root mean square, %"), rows)
+
+
+# The same nozzle, boundary layer.
+
+#: Case and model of every way to compute the film coefficient of this nozzle.
+_GAS_SIDES = (("jpl_nozzle", "bartz", "Bartz"), ("jpl_nozzle", "pipe_flow", "pipe flow"),
+              ("jpl_nozzle_layer", "mixing_length", "**layer, mixing length**"),
+              ("jpl_nozzle_layer", "mixing_length_area", "the same, pressure from the area"),
+              ("jpl_nozzle_layer", "two_layer", "layer, two layers"))
+
+
+def _relative(case: str, quantity: str, model: str, group: str) -> list[dict[str, Any]]:
+    return [row for row in result(case)["rows"] if row["quantity"] == quantity and row["condition"].get("model") == model
+            and row["condition"].get("group") == group]
+
+
+def layer_overall() -> str:
+    """Film coefficient and heat load of every model against the measurement."""
+    lines = []
+    for group in ("turbulent", "laminarising"):
+        for case, model, name in _GAS_SIDES:
+            plugs = [row["relative_difference"] for row in _relative(case, "heat_transfer_coefficient", model, group)]
+            loads = [row["relative_difference"] for row in _relative(case, "heat_load", model, group)]
+            lines.append((group, name, spread(plugs), percent(statistics.median(map(abs, plugs)), signed=False), spread(loads)))
+    return table(("Tests", "Model", "Film coefficient at the plugs, %, median (range)", "Median of the distance, %",
+                  "Heat load, %, median (range)"), lines)
+
+
+def layer_by_plug() -> str:
+    """Median difference at every plug, turbulent tests, layer beside Bartz."""
+    nozzle = json.loads((protocol.FOLDER / "jpl_nozzle" / "data" / "nozzle.json").read_text("utf-8"))
+    both = [_relative(case, "heat_transfer_coefficient", model, "turbulent")
+            for case, model in (("jpl_nozzle", "bartz"), ("jpl_nozzle_layer", "mixing_length"))]
+    lines = []
+    for plug, z, ratio, *_ in nozzle["plugs"]:
+        found = [[row["relative_difference"] for row in rows if row["condition"]["plug"] == plug] for rows in both]
+        if all(found):
+            lines.append((plug, f"{z:.3f}", f"{ratio:.2f}", *(spread(values) for values in found)))
+    return table(("Plug", "z/L", "A/A*", "Bartz, %", "Layer, %"), lines)
+
+
+def layer_thicknesses() -> str:
+    """Thicknesses and friction at the traverse in front of the nozzle."""
+    lines = []
+    for quantity, name in (("displacement_thickness", "displacement thickness"), ("energy_thickness", "energy thickness"),
+                           ("half_friction_coefficient", "half friction coefficient")):
+        for model in ("mixing_length", "two_layer"):
+            found = [row["relative_difference"] for group in ("turbulent", "laminarising")
+                     for row in _relative("jpl_nozzle_layer", quantity, model, group)]
+            if found:
+                lines.append((name, model, len(found), spread(found)))
+    return table(("Quantity", "Closure", "Tests", "Computed against measured, %, median (range)"), lines)
 
 
 # Ring of absorbers in cold air.
@@ -347,6 +406,57 @@ def heat_sink() -> str:
     return table(("Place", "Measured, kW/(m² K)", "Computed", "Computed over measured", "Plugs against their mean, %"), rows)
 
 
+def heat_sink_layer() -> str:
+    """Constant of the correlation along the wall, computed over measured."""
+    rows = [row for row in result("nasa_heat_sink_layer")["rows"] if row["quantity"] == "constant of the correlation"]
+    lines = []
+    for station in sorted({row["condition"]["station"] for row in rows}):
+        found = {row["condition"]["model"]: row for row in rows if row["condition"]["station"] == station}
+        lines.append((station, f"{found['equilibrium']['measured']:.4f}",
+                      *(f"{found[model]['computed'] / found[model]['measured']:.2f}" for model in ("bartz", "equilibrium", "frozen"))))
+    return table(("Station", "Measured constant", "Bartz over measured", "Layer in equilibrium", "Layer frozen"), lines)
+
+
+def heat_sink_layer_readings() -> str:
+    """Film coefficient of the five readings at two places."""
+    lines = []
+    for place in ("chamber", "throat"):
+        found = {model: {row["condition"]["reading"]: row for row in _relative("nasa_heat_sink_layer", "film coefficient", model, place)}
+                 for model in ("equilibrium", "frozen")}
+        for reading, row in found["equilibrium"].items():
+            lines.append(("cylinder" if place == "chamber" else place, reading, f"{row['measured']:.2f}",
+                          *(f"{found[model][reading]['computed'] / row['measured']:.2f}" for model in ("equilibrium", "frozen"))))
+    return table(("Place", "Reading", "Measured, kW/(m² K)", "Layer in equilibrium over measured", "Layer frozen over measured"), lines)
+
+
+# Coaxial flames.
+
+def flame_lengths() -> str:
+    """Computed and measured lengths and frequencies."""
+    lines = []
+    for row in result("coaxial_flame")["rows"]:
+        condition, unit = row["condition"], "mm" if row["quantity"] == "flame length" else "Hz"
+        low, high = row["band"]
+        lines.append((f"{'BKN' if unit == 'mm' else 'BKD, 1T'}, {condition['firing']}"
+                      + (f", light of {condition['light']}" if condition.get("light") == "OH" else ", blue light" if "light" in condition else ""),
+                      f"{row['measured']:.0f} {unit}", f"{row['computed']:.0f}", f"{low:.0f} … {high:.0f}",
+                      percent(row["relative_difference"]), row.get("note", "")))
+        if condition["firing"] == "LNG 3":
+            other = result("coaxial_flame")["extra"]["LNG 4"]
+            lines.append(("BKN, LNG 4", f"longer than {other['longer_than_mm']:.0f} mm", f"{other['computed_mm']:.0f}", "", "", "longer than the window"))
+    return table(("Flame", "Measured", "Computed", "Band", "Difference, %", "Remark"), lines)
+
+
+def flame_criteria() -> str:
+    """The four registered criteria."""
+    names = {"lengths inside the band": "BKN: length inside the band", "median difference": "BKN: median of the difference",
+             "order of the pairs": "BKN: order of the pairs of load points", "frequency of 1T": "BKD: frequency of 1T"}
+    found = result("coaxial_flame")["extra"]["criteria"]
+    return table(("Criterion, registered before", "Wanted", "Found", "Met"),
+                 [(names[key], item["wanted"], item["found"] if isinstance(item["found"], str) else f"{item['found']:.3g}",
+                   "yes" if item["met"] else "**no**") for key, item in found.items()])
+
+
 def dump_cooled() -> str:
     """Heat load of the three firings."""
     rows = [(row["condition"]["firing"], f"{1e-3 * row['measured']:.0f}", f"{1e-3 * row['computed']:.0f}",
@@ -384,7 +494,9 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "validation-cases": listed, "validation-summary": summary, "bkd-unfitted": bkd_unfitted, "bkd-fits": bkd_fits,
     "cvrc-fits": cvrc_fits, "cvrc-predictions": cvrc_predictions, "heat-sink": heat_sink, "dump-cooled": dump_cooled,
     "water-tube": water_tube, "flashing-flow": flashing_flow, "jpl-by-plug": jpl_by_plug, "jpl-by-reynolds": jpl_by_reynolds,
-    "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure,
+    "jpl-heat-load": jpl_heat_load, "jpl-wall-pressure": jpl_wall_pressure, "layer-overall": layer_overall,
+    "layer-by-plug": layer_by_plug, "layer-thicknesses": layer_thicknesses, "heat-sink-layer": heat_sink_layer,
+    "heat-sink-layer-readings": heat_sink_layer_readings, "flame-lengths": flame_lengths, "flame-criteria": flame_criteria,
     "jpl-wall-pressure-summary": jpl_wall_pressure_summary, "ring-frequencies": ring_frequencies,
     "ring-decay": ring_decay, "ring-decay-summary": ring_decay_summary, "liner-impedance": liner_impedance,
 }

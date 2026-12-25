@@ -201,8 +201,13 @@ def _air(text: Mapping[str, Any], temperature: float) -> LayerGas:
     return _air_table(tuple(text["inputs"]["air"].items()), text["inputs"]["lowest_temperature_k"], temperature)
 
 
-def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
-    """Rows and checks of the declared comparison."""
+def sample(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
+    """Three of the 44 tests; all of them take five minutes."""
+    return compare(text, data, only=(262, 268, 245))
+
+
+def compare(text: Mapping[str, Any], data: Mapping[str, Any], *, only: tuple[int, ...] = ()) -> Comparison:
+    """Rows and checks of the declared comparison; ``only`` names the tests that are calculated, by default all."""
     nozzle = Nozzle(text, data)
     table = data[TABLES + "tests.json"]["tests"]
     printed = {row[0]: row for row in table}
@@ -220,6 +225,8 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
     rows: list[Row] = []
     begun, reynolds = {}, {}
     for test in nozzle.tests:
+        if only and test.number not in only:
+            continue
         thickness, own = nominal_thickness(test, table, nozzle.group(test))
         walls = [(z * length * INCH, statistics.fmean(values) * RANKINE) for z, values in sorted(all_walls[test.number].items())]
         starts: dict[str, float] = {}

@@ -1,0 +1,135 @@
+{
+ "case": "coaxial_flame",
+ "declaration": {
+  "revision": 1,
+  "sha256": "c20e2c159603643732d2e2d59f23bcc42d8b1db0bf3a41b81cf611d835e897e2",
+  "commit": "35acec8cad05687ef6b6e32ccfee0185790dca6a"
+ },
+ "data": {
+  "data/conditions.json": "28e1904986e1abb6b0f734ba0cf550a02fc28adad45081c76a7f9d82cae1c3f9",
+  "data/measured.json": "f2d943721817a05c1c2db18b80dbab05082c0215887d8c143ee1e69e4c4d435f",
+  "registration.json": "f074fcc445d7c25f41ab88ad34d523fe77e41e492baaeee719a822b4d1561105",
+  "../../tests/reference_data/injector_chamber_acoustics.json": "4ec647f73a0faa93166c3bb0bac182eacea03e4ac3cf21a8eb985b17c69ba63e"
+ },
+ "calculated": {
+  "on": "2026-12-26",
+  "library": "0.11.0",
+  "models": {
+   "coaxial-flame": 1,
+   "acoustics-chamber-modes": 6
+  },
+  "python": "3.12.3",
+  "system": "Linux"
+ },
+ "history": [],
+ "checks": [
+  {
+   "name": "the lengths are the registered ones",
+   "passed": true,
+   "found": "largest difference 0.03 mm"
+  },
+  {
+   "name": "constants of the model",
+   "passed": true,
+   "found": "(4.6, 6.5)"
+  },
+  {
+   "name": "momentum flux ratios of the source",
+   "passed": true,
+   "found": "6.5 against 6.8, 7.7 against 8.2, 8.8 against 10.4, 33.6 against 33.8"
+  },
+  {
+   "name": "hydrogen has one temperature",
+   "passed": true,
+   "found": "160 K, 164 K, 160 K"
+  }
+ ],
+ "summary": [
+  {
+   "quantity": "flame length",
+   "group": "natural gas",
+   "split": "all",
+   "points": 3,
+   "not_decidable": 3,
+   "relative_difference": {
+    "smallest": 5.980570068,
+    "median": 6.378449245,
+    "largest": 7.456173557
+   }
+  },
+  {
+   "quantity": "flame length",
+   "group": "hydrogen",
+   "split": "all",
+   "points": 6,
+   "not_decidable": 6,
+   "relative_difference": {
+    "smallest": -0.07631648414,
+    "median": 0.04054683233,
+    "largest": 0.5736493329
+   }
+  },
+  {
+   "quantity": "frequency of 1T",
+   "group": "hydrogen",
+   "split": "all",
+   "points": 2,
+   "not_decidable": 2,
+   "relative_difference": {
+    "smallest": -0.01839619174,
+    "median": -0.01005948713,
+    "largest": -0.001722782527
+   }
+  }
+ ],
+ "extra": {
+  "criteria": {
+   "lengths inside the band": {
+    "wanted": "at least 3 of 4",
+    "found": "0 of 4",
+    "met": false
+   },
+   "median difference": {
+    "wanted": "below 0.30",
+    "found": 6.378449245,
+    "met": false
+   },
+   "order of the pairs": {
+    "wanted": "at least 5 of 6",
+    "found": "2 of 6",
+    "met": false
+   },
+   "frequency of 1T": {
+    "wanted": "within 0.03 at both load points",
+    "found": 0.01839619174,
+    "met": true
+   }
+  },
+  "share_of_the_chamber": {
+   "LP1": 0.5265177302,
+   "LP4": 0.748828596
+  },
+  "hydrogen_temperature_k": {
+   "H2 1": 159.728967,
+   "H2 2": 163.8718953,
+   "H2 3": 159.8087063
+  },
+  "LNG 4": {
+   "computed_mm": 657.2198204,
+   "longer_than_mm": 253.5
+  }
+ },
+ "rows": [
+  {"quantity": "flame length", "condition": {"firing": "LNG 1", "group": "natural gas"}, "measured": 101.5, "computed": 858.301616, "band": [731.145821, 1033.140834], "note": "shortened by a limit cycle", "relative_difference": 7.456173557, "beyond_band": 6.203407104, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "LNG 2", "group": "natural gas"}, "measured": 101.5, "computed": 748.9125984, "band": [637.9625838, 901.4688684], "note": "shortened by a limit cycle", "relative_difference": 6.378449245, "beyond_band": 5.285345653, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "LNG 3", "group": "natural gas"}, "measured": 142.6, "computed": 995.4292917, "band": [847.9582855, 1198.201925], "note": "shortened by a limit cycle", "relative_difference": 5.980570068, "beyond_band": 4.946411539, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 1", "light": "OH", "group": "hydrogen"}, "measured": 201, "computed": 216.5319178, "band": [179.6828326, 266.6585394], "relative_difference": 0.07727322278, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 1", "light": "blue", "group": "hydrogen"}, "measured": 223, "computed": 216.5319178, "band": [179.6828326, 266.6585394], "relative_difference": -0.02900485301, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 2", "light": "OH", "group": "hydrogen"}, "measured": 195, "computed": 306.8616199, "band": [254.6971938, 377.844636], "relative_difference": 0.5736493329, "beyond_band": 0.3061394553, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 2", "light": "blue", "group": "hydrogen"}, "measured": 211, "computed": 306.8616199, "band": [254.6971938, 377.844636], "relative_difference": 0.4543204735, "beyond_band": 0.2070957052, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 3", "light": "OH", "group": "hydrogen"}, "measured": 219, "computed": 219.8366768, "band": [182.164978, 270.9628491], "relative_difference": 0.003820441888, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "flame length", "condition": {"firing": "H2 3", "light": "blue", "group": "hydrogen"}, "measured": 238, "computed": 219.8366768, "band": [182.164978, 270.9628491], "relative_difference": -0.07631648414, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP1", "group": "hydrogen"}, "measured": 10800.0, "computed": 10781.39395, "band": [10485.84668, 11026.54518], "numerical_error": 3.519763017, "relative_difference": -0.001722782527, "beyond_band": 0.0, "outcome": "not_decidable"},
+  {"quantity": "frequency of 1T", "condition": {"firing": "LP4", "group": "hydrogen"}, "measured": 10260.0, "computed": 10071.25507, "band": [9830.482305, 10271.72473], "numerical_error": 3.584224764, "relative_difference": -0.01839619174, "beyond_band": 0.0, "outcome": "not_decidable"}
+ ]
+}

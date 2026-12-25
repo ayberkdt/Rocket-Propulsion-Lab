@@ -107,16 +107,16 @@ The last stored run of the reference catalogue holds
 <!-- evidence:catalogue-observed -->200<!-- /evidence --> are observations that show how large a known
 difference is. [Reference run](docs/VALIDATION_REPORT.md#reference-verification-catalog)
 
-Each of the <!-- evidence:capability-count -->74<!-- /evidence --> capabilities stands in one class. The
+Each of the <!-- evidence:capability-count -->77<!-- /evidence --> capabilities stands in one class. The
 [table of capabilities](docs/CAPABILITIES.md) gives evidence, comparison with measurement and limit
 for every one.
 
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 44 |
+| 1 | implemented and independently verified | 46 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 19 |
+| 3 | implemented with only internal consistency checks | 20 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |
@@ -147,9 +147,15 @@ length of a flame before a firing, is varied over a range, and the range of the 
 | Modes of a cold cylinder with 42 tubes, without a flame [↗](validation/cold_absorber/REPORT.md) | 76 | end correction of the tubes | +0.2 (-4.9 … +7.5) | no | not decidable |
 | Resistance of a liner of narrow tubes [↗](validation/ct57/REPORT.md) | 12 | temperature of the air | +13 (-55 … +137) | no | not decidable |
 | Heat load of a nozzle with heated air, turbulent flow [↗](validation/jpl_nozzle/REPORT.md) | 27 | – | +36 (+19 … +75) | yes | 26 model error, 1 not decidable |
+| The same heat load from the boundary layer [↗](validation/jpl_nozzle_layer/REPORT.md) | 27 | – | +1.5 (-5.1 … +19) | yes | 15 consistent, 12 not decidable |
 | Pressure on its wall behind the throat, marched flow [↗](validation/jpl_nozzle/REPORT.md) | 55 | – | -1.2 (-7.0 … +4.4) | no | not decidable |
 | Film coefficient in a chamber with LOX and hydrogen, cylinder [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +18 (+6.5 … +31) | no | not decidable |
 | The same at the throat [↗](validation/nasa_heat_sink/REPORT.md) | 5 | wall between the plugs | +39 (+11 … +63) | no | not decidable |
+| The same coefficients from the boundary layer, cylinder [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | -35 (-39 … -27) | no | not decidable |
+| The same at the throat [↗](validation/nasa_heat_sink_layer/REPORT.md) | 5 | – | +2.1 (-13 … +9.3) | no | not decidable |
+| Length of the flame of one element with LOX and hydrogen [↗](validation/coaxial_flame/REPORT.md) | 6 | constant of the length | +4.1 (-23 … +94) | no | not decidable |
+| The same with natural gas, shortened by oscillations [↗](validation/coaxial_flame/REPORT.md) | 3 | constant of the length | +638 (+495 … +918) | no | not decidable |
+| First tangential mode of BKD with the computed flame [↗](validation/coaxial_flame/REPORT.md) | 2 | constant of the length | -1.0 (-4.2 … +2.1) | no | not decidable |
 | Heat load of a dump-cooled engine with LOX and hydrogen [↗](validation/nasa_dump_cooled/REPORT.md) | 3 | wall temperature | +14 (-16 … +56) | no | not decidable |
 | Pressure drop of a heated water tube [↗](validation/kit_water/REPORT.md) | 59 | heating power | +1.3 (-17 … +25) | yes | 26 consistent, 33 model error |
 | Its wall temperature, related to the excess over the water [↗](validation/kit_water/REPORT.md) | 59 | heating power | +3.6 (-6.0 … +14) | no | not decidable |

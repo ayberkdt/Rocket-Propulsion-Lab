@@ -76,6 +76,7 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`channel-wall-section`](../src/rocket_propulsion/models/channel-wall-section.json) | [two-dimensional conduction in the wall section of a cooled channel](REGENERATIVE_COOLING.md) | multidimensional | 1 | C-23 |
 | [`characteristic-field`](../src/rocket_propulsion/models/characteristic-field.json) | [supersonic field between an axis and one wall by characteristics](MOC_FIELD_REVIEW.md) | multidimensional | 1 | C-08 |
 | [`chemistry-capabilities`](../src/rocket_propulsion/models/chemistry-capabilities.json) | [chemistry provider capability registry](API.md) | service | 1 | C-66 |
+| [`coaxial-flame`](../src/rocket_propulsion/models/coaxial-flame.json) | [length of the flame of a coaxial element from the entrainment of the outer stream](COAXIAL_FLAME.md) | reduced order | 1 | C-76 |
 | [`combustion`](../src/rocket_propulsion/models/combustion.json) | [multi-inlet gas-phase equilibrium combustion](TOLERANCES.md) | lumped | 1 | C-12 |
 | [`combustion-finite-rate`](../src/rocket_propulsion/models/combustion-finite-rate.json) | [homogeneous closed finite-rate ideal-gas reactor](FINITE_RATE_KINETICS.md) | lumped | 1 | C-16 |
 | [`combustion-losses`](../src/rocket_propulsion/models/combustion-losses.json) | [JANNAF-style impulse loss chain with FAC and finite-rate kinetics](COMBUSTION_EFFICIENCY.md) | quasi 1d | 2 | C-16 |
@@ -125,11 +126,13 @@ stored in [`revisions.json`](../verification/revisions.json).
 | [`nozzle-chemistry`](../src/rocket_propulsion/models/nozzle-chemistry.json) | [chemistry-calibrated off-design nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
 | [`nozzle-contour`](../src/rocket_propulsion/models/nozzle-contour.json) | [multi-fidelity axisymmetric nozzle contour](NOZZLE_CONTOUR_FLOW.md) | multidimensional | 4 | C-06 |
 | [`nozzle-flow`](../src/rocket_propulsion/models/nozzle-flow.json) | [thermally perfect quasi-one-dimensional nozzle flow](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-02 |
+| [`nozzle-layer`](../src/rocket_propulsion/models/nozzle-layer.json) | [turbulent boundary layer along a cooled chamber and nozzle, from its differential equations](NOZZLE_BOUNDARY_LAYER.md) | multidimensional | 1 | C-75 |
 | [`nozzle-off-design`](../src/rocket_propulsion/models/nozzle-off-design.json) | [perfect-gas back-pressure-driven C-D nozzle](COMPRESSIBLE_ADVANCED.md) | quasi 1d | 1 | C-04 |
 | [`nozzle-separation`](../src/rocket_propulsion/models/nozzle-separation.json) | [criteria for flow separation in an overexpanded nozzle](VALIDATION_REPORT.md) | correlation | 1 | C-05 |
 | [`nozzle-thermal`](../src/rocket_propulsion/models/nozzle-thermal.json) | [prescribed signed Bartz profile and optional experimental bulk coolant balance](BARTZ_REVIEW.md) | quasi 1d | 2 | C-25 |
 | [`oblique-shock`](../src/rocket_propulsion/models/oblique-shock.json) | [theta-beta-M attached oblique shock](COMPRESSIBLE_ADVANCED.md) | analytical | 1 | C-01 |
 | [`of-sweep`](../src/rocket_propulsion/models/of-sweep.json) | [experimental equilibrium chamber with frozen/equilibrium nozzle comparison](TOLERANCES.md) | quasi 1d | 2 | C-14 |
+| [`pogo`](../src/rocket_propulsion/models/pogo.json) | [longitudinal oscillation of a vehicle with its feed lines, pumps and thrust](POGO.md) | reduced order | 1 | C-77 |
 | [`polytropic`](../src/rocket_propulsion/models/polytropic.json) | [closed-system polytropic process](COMPRESSIBLE_ADVANCED.md) | lumped | 1 | C-01 |
 | [`propagator-bridge`](../src/rocket_propulsion/models/propagator-bridge.json) | [force, mass flow and partial derivatives for orbit propagators](PROPAGATOR_PROPULSION_BRIDGE.md) | analytical | 1 | C-48 |
 | [`propellant-vaporization`](../src/rocket_propulsion/models/propellant-vaporization.json) | [Priem-Heidmann generalized length and TN 4219 c* efficiency](PROPELLANT_VAPORIZATION.md) | correlation | 1 | C-42 |

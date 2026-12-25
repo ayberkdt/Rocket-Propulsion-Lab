@@ -57,6 +57,17 @@ class StoredCases(unittest.TestCase):
             with self.subTest(case):
                 self.assertEqual(protocol.problems(case), [])
 
+    def test_the_sample_of_a_long_case_notices_a_changed_value(self):
+        """Three tests of the JPL nozzle stand for all; turbulent and laminarising ones are among them."""
+        where = protocol.FOLDER / "jpl_nozzle_layer"
+        stored = json.loads((where / "result.json").read_text("utf-8"))
+        self.assertEqual(protocol._sampled("jpl_nozzle_layer", where, stored), [])
+        chosen = [row for row in stored["rows"] if row["condition"]["test"] in (245, 262, 268)]
+        self.assertEqual({row["condition"]["group"] for row in chosen}, {"turbulent", "laminarising"})
+        chosen[7]["computed"] *= 1.001
+        self.assertEqual(len(protocol._sampled("jpl_nozzle_layer", where, stored)), 1)
+        self.assertIsNone(protocol._sampled("jpl_nozzle", where, stored))
+
     def test_the_declaration_was_committed_before_the_result(self):
         known = [case for case in protocol.cases() if protocol.order_is_known(case)]
         if not known:

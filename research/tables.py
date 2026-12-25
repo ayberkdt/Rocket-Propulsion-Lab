@@ -261,10 +261,35 @@ def packages_needed() -> str:
     return str(math.ceil((1.96 * statistics.stdev(result("r5_ageing")["summary"]["today"]["by_package"]) / 0.1) ** 2))
 
 
+# ------------------------------------------------------------------ R-6
+
+def _response(name: str) -> dict[str, Any]:
+    return json.loads((HERE / "r6_coaxial_response" / name).read_text("utf-8"))
+
+
+def response_phases() -> str:
+    loads, measured, found = (_response(name) for name in ("data/load_points.json", "data/measured.json", "result.json"))
+    registered = _response("registration.json")["predictions"]["BKN"]
+    rows = []
+    for name, item in measured["bkn"].items():
+        phase = item["phase_deg"]
+        rows.append((name, loads["bkn"]["points"][name]["frequency_hz"], f"{registered[name]['gain']:.2f}", f"{registered[name]['phase_deg']:.0f}",
+                     "not coherent" if phase is None else f"{phase:.0f}",
+                     f"{item['time_lag_ms']:g} ± {item['time_lag_uncertainty_ms']:g}", f"{found['phase_from_printed_time_lag_deg'][name]:.0f}"))
+    return _table(("Load point", "1L, Hz", "Gain, predicted", "Phase, predicted, deg", "Phase, measured, deg", "Printed time lag, ms", "Phase from it, deg"), rows)
+
+
+def response_order() -> str:
+    registered, measured = _response("registration.json")["predictions"]["BKD"], _response("data/measured.json")["bkd"]
+    rows = [(name, measured[name], f"{item['gain']:.3f}", f"{item['needed_gain']:.3f}", f"{item['gain_over_needed']:.3f}")
+            for name, item in sorted(registered.items(), key=lambda pair: pair[1]["gain_over_needed"])]
+    return _table(("Load point", "In the test", "Gain of the flame", "Gain that 1T needs", "Ratio"), rows)
+
+
 SECTIONS: dict[str, Callable[[], str]] = {
     "r1-left-out": left_out, "r1-scores": scores, "r1-scatter": scatter_given, "r1-parameters": parameters, "r1-synthetic": synthetic, "r1-third": third_combustor,
     "r1-lags": lags, "r1-fit-to-all": fit_to_all, "r1-fall": fall_of_the_rate,
     "r3-tuning": tuning, "r3-best": best_tuning, "r3-second": second_program, "r3-known": known_flame, "r3-groups": engine_groups, "r3-met": factors_met, "r4-searches": searches, "r4-details": search_details, "r4-decision": decided, "r4-modes": proven_modes, "r4-proofs": proofs,
     "r5-numbers": printed_numbers, "r5-causes": why_they_fail, "r5-packages": packages, "r5-drawn": drawn, "r5-hold": half_that_hold,
-    "r5-size": packages_needed,
+    "r5-size": packages_needed, "r6-phases": response_phases, "r6-order": response_order,
 }

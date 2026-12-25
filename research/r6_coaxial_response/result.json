@@ -1,0 +1,41 @@
+{
+ "digests": {
+  "research/r6_coaxial_response/declaration.json": "70aa7478d750dfce741b65306d4c67305f3ad94af865e7382aac6ffd2127e043",
+  "research/r6_coaxial_response/registration.json": "6dd425dd4072f63da8777f58de28a2d742cd596721a30c24b17d6bb5aeb9da3a",
+  "research/r6_coaxial_response/data/load_points.json": "432cc82b780e0f7286b27e56bf3948289e3a388174e71faf574754e955685551",
+  "research/r6_coaxial_response/data/measured.json": "6d266cb710dfe28ca09c67174256313920424a02a72c896527f82c345439896a",
+  "research/r6_coaxial_response/model.py": "d6b67e1261b35d4b85142432a0d1aec6c364255176fddc195c6de5ebe178f7c2",
+  "research/r6_coaxial_response/study.py": "64100fdab16f3134e7650ba7081b138b1f7113a03dc1a9b263346ce586e88985",
+  "src/rocket_propulsion/injection/coaxial_flame.py": "a763d726dee378977f7aaf356056e61bb321c23ad9a18d7205568c6d8decbc31",
+  "src/rocket_propulsion/acoustics/chamber_modes.py": "61974fb50f189bcdcf528f54ece8681c945d2d201f34e297773546048c52dc1a"
+ },
+ "registered_again": true,
+ "phase_difference_deg": {
+  "CNG 1": -49.2,
+  "LNG 1": -53.1,
+  "LNG 2": -52.0,
+  "LNG 3": -2.1
+ },
+ "phase_from_printed_time_lag_deg": {
+  "H2 2": -21.8,
+  "CNG 1": -47.2,
+  "LNG 1": -44.0,
+  "LNG 2": -34.8,
+  "LNG 3": -56.3,
+  "LNG 4": -59.8
+ },
+ "gain_over_measured": {},
+ "bkd_order": [
+  "LP4 (unstable)",
+  "LP5 (semi-unstable)",
+  "LP6 (stable)",
+  "LP2 (semi-unstable)",
+  "LP1 (stable)"
+ ],
+ "held": {
+  "BKN phase": false,
+  "BKN gain": null,
+  "BKD order": false
+ },
+ "outcome": "refuted"
+}

@@ -17,6 +17,7 @@ and SciPy, the proofs also python-flint (`pip install -e .[dev]`).
 | R-3 How should absorbers be tuned when the flame length is unknown? | [`r3_absorber_tuning`](r3_absorber_tuning/REPORT.md) | Hypothesis refuted by two engines of a hundred. Tubes 14 % above the mode are better in every engine with cold gas at the injector, but the gain of 20 % is not reached often enough. |
 | R-4 How often do common searches miss modes of acoustic networks? | [`r4_mode_searches`](r4_mode_searches/REPORT.md) | Hypothesis supported: defaults of a contour-integral search miss more than half of the modes of hard networks, a counted search none. All modes are proven. |
 | R-5 How fast do the numbers in the documentation of research software age? | [`r5_ageing`](r5_ageing/REPORT.md) | Pilot done: half of the printed numbers of ten packages still come out, and most others cannot be run from the page. A main study needs about 60 packages and a second reader. |
+| R-6 Does a coaxial flame answer pressure as its entrainment says? | [`r6_coaxial_response`](r6_coaxial_response/REPORT.md) | Hypothesis refuted by measured phases of one element and by the order of five load points of 42 elements. Predictions were registered before the results were read. |
 
 ## Before a publication
 
@@ -29,6 +30,7 @@ None of these studies is ready for one, and none claims to be new. The closest e
 | R-3 | dampers under uncertainty for gas turbines, [arXiv:2401.07865](https://arxiv.org/abs/2401.07865); stability maps with resonators, [10.2514/1.B35660](https://doi.org/10.2514/1.B35660) | abstracts |
 | R-4 | all zeros of a function with interval arithmetic [JOHNSON-TUCKER-2009]; contour integration for thermoacoustics, Buschmann and co-authors, 2020, [record](https://hdl.handle.net/11250/2732112) | the main sections of the first, excerpts of the second |
 | R-5 | four studies that its [declaration](r5_ageing/declaration.json) names | abstracts and excerpts |
+| R-6 | flame answers from simulations of single coaxial elements, and the measured ones of its source | the two papers with the measurements |
 
 What else is missing:
 

@@ -96,6 +96,27 @@
    "statement": "twelve laboratory flames give the constant: 5.4, from 4.6 to 6.5; five slower flames at 1 atm are 1.3 to 2.1 times shorter than computed",
    "outcome": "no_limit_declared",
    "artifact": "tests/test_coaxial_flame.py"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "liquid oxygen and hydrogen at 43 to 68 bar behind a window: two flames within 8 %, one 45 to 57 % too long",
+   "outcome": "no_limit_declared",
+   "artifact": "validation/coaxial_flame/REPORT.md"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "natural gas, registered before: three flames torn apart by oscillations are six to eight times shorter than computed, one quiet flame is longer than the window",
+   "outcome": "outside_declared_limit",
+   "artifact": "validation/coaxial_flame/REPORT.md"
+  },
+  {
+   "output": "length_m",
+   "kind": "experiment",
+   "statement": "frequency of the first tangential mode of a chamber with 42 elements within 2 % at two load points, registered before",
+   "outcome": "inside_declared_limit",
+   "artifact": "validation/coaxial_flame/REPORT.md"
   }
  ],
  "references": [
@@ -118,10 +139,10 @@
   "length_m": {
    "model": {
     "status": "quantified",
-    "basis": "range of the constant over the twelve flames it comes from; not the error in a rocket combustor",
+    "basis": "computed over measured length minus one, three steady flames of liquid oxygen and hydrogen in two kinds of light; not known for other fuels",
     "form": "interval",
-    "lower": -0.15,
-    "upper": 0.2,
+    "lower": -0.08,
+    "upper": 0.57,
     "relative": true
    },
    "numerical": {

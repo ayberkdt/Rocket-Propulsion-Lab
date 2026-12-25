@@ -6,9 +6,9 @@ numbers. It says nothing about how well a model describes a real engine.
 <!-- evidence:capability-classes -->
 | Class | Meaning | Capabilities |
 |---|---|---|
-| 1 | implemented and independently verified | 44 |
+| 1 | implemented and independently verified | 46 |
 | 2 | implemented and experimentally validated within a declared domain | 1 |
-| 3 | implemented with only internal consistency checks | 19 |
+| 3 | implemented with only internal consistency checks | 20 |
 | 4 | partially implemented | 3 |
 | 5 | theoretically documented but not implemented | 0 |
 | 6 | missing | 6 |
@@ -78,6 +78,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-29 | [Flow-boiling burnout of ethanol and MMH](HEAT_CONVECTION.md) | 3 | 22 of 23 low-pressure tests within 20 % | only with the tests of the report that supplies the correlation | electrically heated tubes |
 | C-30 | [Gray radiation and view factors](HEAT_RADIATION.md) | 1 | Planck quadrature to 1e-9; Lienhard Examples 10.1-10.10 within 0.22 %; ray tracing | not compared | gray, diffuse |
 | C-31 | [Gas radiation at chamber pressure](HEAT_RADIATION.md) | 4 | Fits at 1 atm; other pressures are refused unless the user accepts a critical warning | not compared | no model for the rocket chamber; no alumina |
+| C-75 | [Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust](NOZZLE_BOUNDARY_LAYER.md) | 1 | Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II | yes, declared before: heat load of a cooled nozzle with heated air 5 % below to 19 % above 27 turbulent tests, median 1.5 % above (Bartz 36 %); single plugs 35 % below to 70 % above. In a chamber with hydrogen right at the throat and a third too low at the injector | smooth wall, no transition law, nothing of the injector; low in front of the throat and high behind it |
 
 ### Injection
 
@@ -89,6 +90,7 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-35 | [Impinging jets and spray distributions](INJECTOR_ELEMENTS.md) | 3 | Mass and momentum of the sheet | not compared | drop size for ranking only |
 | C-36 | [Acoustics of liquid passages and gas posts](INJECTOR_ELEMENTS.md) | 1 | Marched linearised Euler equations to 1e-7 | yes, two resonances of the BKD posts: 5 and 3 % high | single elements |
 | C-37 | Coaxial, pintle and swirl drop size; element interaction | 6 | – | – | no source that can be read freely was found |
+| C-76 | [Length of the flame of a coaxial element](COAXIAL_FLAME.md) | 3 | Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen | hydrogen: two flames within 8 %, one 45 to 57 % too long; first tangential mode of a chamber with 42 elements within 2 %. Natural gas: not confirmed | one element without neighbours; steady flame, oscillations shorten it to a fraction |
 
 ### Combustion stability
 
@@ -100,11 +102,12 @@ This page is written from [`verification/capabilities.json`](../verification/cap
 | C-41 | [Neutral curve and stability margin](ACOUSTIC_STABILITY.md) | 1 | Smallest index of 781 of 792 curves proven in ball arithmetic, and in the other 11 the next mode needs less at the end of the range; none of 1194 random calls refused; the smallest index is sought between the points of the curve and carries a numerical error | not compared | as for the chamber modes |
 | C-42 | [Vaporisation length and response of evaporating drops](PROPELLANT_VAPORIZATION.md) | 3 | Curve nodes of NASA CR-168066 | not compared | original report not read; curve from a secondary source |
 | C-43 | [Flame response from a table, with its error](ACOUSTIC_STABILITY.md) | 3 | 1500 tables with known errors: with stated common errors of gain, phase and delay 63 to 72 % of the true growth rates lie within one and 94 to 96 % within two standard errors; halves of five measured tables agree within two stated errors in 97 % of 2616 comparisons | the scatter of five measured tables; no comparison of a growth rate | the common errors of the table have to be stated by the user; the error of the model is not included |
-| C-44 | Response of a coaxial flame | 6 | – | – | the weakest link of the stability chain |
+| C-44 | Response of a coaxial flame | 6 | – | – | the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6) |
 | C-45 | [Limit cycle of longitudinal modes](ACOUSTIC_STABILITY.md) | 1 | Two-mode closed form and the sawtooth of Burgers' equation | not compared | no triggering, no transverse limit cycle |
 | C-46 | Baffles, entropy waves in the chamber, droplet drag, triggering | 6 | – | – | sources for a model exist; none is implemented |
 | C-72 | [Absorbers: impedance of tubes and cavities, damping without a flame](ACOUSTIC_STABILITY.md) | 1 | Exact limits of narrow and wide tubes; finite volumes of the slotted chamber within 2e-4 | yes, two cold experiments without a stated error. Ring of 42 tubes: 1T and 2T within about 1 %, decay of the tubes 0.9 to 1.5 times the computed one in the median, up to 2 times where the mode sits in the tubes. Liner of 0.6 mm tubes: resonance 13 % too low with the printed depth, resistance within -8 to +22 % after one fit | no comparison with hot gas, grazing flow or high amplitude |
 | C-74 | [Proof that a list of chamber modes is complete](ACOUSTIC_STABILITY.md) | 1 | Ball arithmetic: the lists of 200 random layered chambers and of five firings are proven | not applicable | no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint |
+| C-77 | [Pogo: structure, feed lines, pumps, accumulators and chamber](POGO.md) | 1 | Worked example of NASA TN D-5394; roots of random vehicles within 1e-4 of eigenvalues of the system cut into cells, none missing; passive systems never grow | not compared | linear; one-dimensional lines; the compliance and the mass flow gain of the pump must be known |
 
 ### Design chain and propulsion systems
 

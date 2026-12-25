@@ -37,7 +37,7 @@ from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
 from rocket_propulsion.core.validation import real
-from rocket_propulsion.thermochemistry.combustion_efficiency import CEA_OXIDATION_STATES
+from rocket_propulsion.thermochemistry.combustion_efficiency import reactant_valence
 from rocket_propulsion.thermochemistry.equilibrium import (
     EquilibriumProblem,
     LocalEquilibriumProvider,
@@ -130,10 +130,8 @@ class CoaxialStream:
         """Oxidation states of a mole: positive for a fuel, negative for an oxidizer."""
         terms = []
         for name, value in self.mole_fractions:
-            for element, count in get_species(name).formula:
-                if element not in CEA_OXIDATION_STATES:
-                    raise InputError(f"No valence for the element {element!r}.", field="mole_fractions", code="unknown_valence")
-                terms.append(value * count * CEA_OXIDATION_STATES[element])
+            totals = reactant_valence(name)
+            terms.append(value * get_species(name).molecular_mass_kg_mol * (totals.positive_per_kg + totals.negative_per_kg))
         return fsum(terms)
 
 

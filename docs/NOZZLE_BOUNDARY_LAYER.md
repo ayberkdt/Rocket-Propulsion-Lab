@@ -63,6 +63,29 @@ A second program solves the same layers in the coordinates of von Mises, where c
 
 With 80 cells and stations 0.06 radii apart the heat flux is 0.3 % high; one nozzle takes about a second.
 
+## Against measurements
+
+Both comparisons were declared before the calculation, and nothing was fitted.
+
+<!-- evidence:layer-overall -->
+| Tests | Model | Film coefficient at the plugs, %, median (range) | Median of the distance, % | Heat load, %, median (range) |
+|---|---|---|---|---|
+| turbulent | Bartz | +46 (-12 … +121) | 46 | +36 (+19 … +75) |
+| turbulent | pipe flow | +15 (-36 … +79) | 18 | +9.8 (-4.2 … +29) |
+| turbulent | **layer, mixing length** | +16 (-35 … +70) | 21 | +1.5 (-5.1 … +19) |
+| turbulent | the same, pressure from the area | +18 (-35 … +99) | 21 | +6.0 (-1.2 … +24) |
+| turbulent | layer, two layers | +11 (-33 … +71) | 16 | +6.2 (-9.8 … +30) |
+| laminarising | Bartz | +100 (-25 … +418) | 100 | +99 (+70 … +129) |
+| laminarising | pipe flow | +46 (-47 … +273) | 46 | +42 (+22 … +61) |
+| laminarising | **layer, mixing length** | +24 (-52 … +248) | 32 | +20 (-30 … +54) |
+| laminarising | the same, pressure from the area | +30 (-50 … +295) | 35 | +25 (-26 … +61) |
+| laminarising | layer, two layers | +44 (-43 … +250) | 44 | +44 (+15 … +80) |
+<!-- /evidence -->
+
+- **Cooled nozzle with heated air, JPL, 44 tests:** the heat load is right within 2 % in the median of the turbulent tests, where Bartz's formula gives 36 % too much. At single plugs the layer is up to 19 % low in front
+  of the throat and 19 to 43 % high behind it ([report](../validation/jpl_nozzle_layer/REPORT.md)).
+- **Chamber with liquid oxygen and hydrogen, NASA:** right at the throat, a third too low at the injector, where jets still burn and mix ([report](../validation/nasa_heat_sink_layer/REPORT.md)).
+
 ## Limits
 
 - The wall is smooth. There is no transition: the layer is turbulent from a momentum Reynolds number of 60 on.

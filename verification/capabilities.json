@@ -271,16 +271,6 @@
    "guide": "REGENERATIVE_COOLING.md"
   },
   {
-   "id": "C-75",
-   "group": "Heat transfer",
-   "name": "Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust",
-   "class": 1,
-   "evidence": "Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II",
-   "measured": "not compared yet",
-   "limit": "smooth wall, no injector effect, no transition law",
-   "guide": "NOZZLE_BOUNDARY_LAYER.md"
-  },
-  {
    "id": "C-27",
    "group": "Heat transfer",
    "name": "Worked example: heated-water tube of KIT",
@@ -391,16 +381,6 @@
    "guide": ""
   },
   {
-   "id": "C-76",
-   "group": "Injection",
-   "name": "Length of the flame of a coaxial element",
-   "class": 3,
-   "evidence": "Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen",
-   "measured": "to be filled",
-   "limit": "one element without neighbours; steady flame; not confirmed for natural gas",
-   "guide": "COAXIAL_FLAME.md"
-  },
-  {
    "id": "C-38",
    "group": "Combustion stability",
    "name": "SP-194 relations: rigid modes, time lag, chugging",
@@ -467,7 +447,7 @@
    "class": 6,
    "evidence": "",
    "measured": "",
-   "limit": "the weakest link of the stability chain",
+   "limit": "the weakest link of the stability chain; an answer from the entrainment of the flame was tried and refuted by measured phases (research R-6)",
    "guide": ""
   },
   {
@@ -769,6 +749,26 @@
    "measured": "not applicable",
    "limit": "no absorbers and no injector elements; a statement about the equations with the nozzle as it is discretised; needs python-flint",
    "guide": "ACOUSTIC_STABILITY.md"
+  },
+  {
+   "id": "C-75",
+   "group": "Heat transfer",
+   "name": "Boundary layer along a cooled nozzle: heat flux, shear, loss of thrust",
+   "class": 1,
+   "evidence": "Similar laminar layers within 1e-3; a second program in other coordinates within 0.3 % in the median of seven nozzles; friction of plates against Karman-Schoenherr and Van Driest II",
+   "measured": "yes, declared before: heat load of a cooled nozzle with heated air 5 % below to 19 % above 27 turbulent tests, median 1.5 % above (Bartz 36 %); single plugs 35 % below to 70 % above. In a chamber with hydrogen right at the throat and a third too low at the injector",
+   "limit": "smooth wall, no transition law, nothing of the injector; low in front of the throat and high behind it",
+   "guide": "NOZZLE_BOUNDARY_LAYER.md"
+  },
+  {
+   "id": "C-76",
+   "group": "Injection",
+   "name": "Length of the flame of a coaxial element",
+   "class": 3,
+   "evidence": "Recovers the twelve laboratory flames that give its constant within 21 %; every step written out for oxygen and hydrogen",
+   "measured": "hydrogen: two flames within 8 %, one 45 to 57 % too long; first tangential mode of a chamber with 42 elements within 2 %. Natural gas: not confirmed",
+   "limit": "one element without neighbours; steady flame, oscillations shorten it to a fraction",
+   "guide": "COAXIAL_FLAME.md"
   },
   {
    "id": "C-77",
