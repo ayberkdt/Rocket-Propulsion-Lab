@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "jpl_nozzle_layer",
  "title": "Heat transfer in a cooled nozzle with heated air, from the boundary layer",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {"key": "BACK-MASSIER-GIER-1965", "locator": "Tables B-1 to B-3, pp. 29-54; Figs. 1, 3, 5, 8 and 9, pp. 1-9; Eqs. (4)-(6), p. 7; Appendix A, p. 28"}
@@ -16,7 +16,8 @@
  "variants": {
   "mixing_length": "closure mixing_length, flow outside the layer from the measured wall pressure. The main result: it judges the layer alone.",
   "mixing_length_area": "closure mixing_length, flow outside the layer from the area ratio. This is what a design calculation without a flow solver has.",
-  "two_layer": "closure two_layer, flow from the measured wall pressure"
+  "two_layer": "closure two_layer, flow from the measured wall pressure",
+  "two_layer_wall": "closure two_layer with density and viscosity of the wall in the damping (NASA TR R-368, p. 20), flow from the measured wall pressure. Exploration, see changes."
  },
  "inputs": {
   "air": {"N2": 0.7905, "O2": 0.2095},
@@ -35,7 +36,7 @@
    "name": "heat_transfer_coefficient",
    "unit": "W/(m^2 K)",
    "points": "every plug and test with a printed coefficient; the computed heat flux is divided by the same temperature difference as the measured one",
-   "model": ["mixing_length", "mixing_length_area", "two_layer"],
+   "model": ["mixing_length", "mixing_length_area", "two_layer", "two_layer_wall"],
    "measurement_uncertainty": {
     "status": "stated",
     "statement": "Largest total error about 8 % in the throat region at the higher pressures and temperatures, and up to 21 % at low pressure and temperature near the inlet; the accuracy is said to be probably much better",
@@ -50,7 +51,7 @@
    "name": "heat_load",
    "unit": "W",
    "points": "one value for each test, integrated over the wall between the first and the last plug with a printed coefficient, both sides with the same trapezoidal rule",
-   "model": ["mixing_length", "mixing_length_area", "two_layer"],
+   "model": ["mixing_length", "mixing_length_area", "two_layer", "two_layer_wall"],
    "measurement_uncertainty": {"status": "stated", "statement": "The heat load from the plugs agreed within 5 % with the one from the cooling water; no single value is worse than 21 %",
                                "locator": "p. 5 and p. 28", "smallest": 0.05, "largest": 0.21}
   },
@@ -58,7 +59,7 @@
    "name": "half_friction_coefficient",
    "unit": "1",
    "points": "four traverses in the approach tube",
-   "model": ["mixing_length", "two_layer"],
+   "model": ["mixing_length", "two_layer", "two_layer_wall"],
    "measurement_uncertainty": {"status": "not_stated", "statement": "Deduced by the authors from the law of the wall; no error is given", "locator": "p. 8"}
   },
   {
@@ -98,5 +99,8 @@
   "On a made-up rocket nozzle Bartz's formula gives 1.42 to 1.44 times the heat flux of the layer model at the throat, 1.3 to 1.57 times in the cylinder and up to 1.86 times at the exit. If that ratio carried over, the layer model would be close to the measurements.",
   "On flat plates the closure two_layer gives 6 to 10 % less friction than the usual formula, the closure mixing_length agrees with it within 3.5 %.",
   "No heat flux, friction or thickness of this nozzle had been calculated with the layer model when this declaration was committed. The program of the comparison was tried with measured values replaced by invented ones."
+ ],
+ "changes": [
+  {"revision": 2, "statement": "The variant two_layer_wall was added after the results of revision 1 were known. It is an exploration and does not enter the criteria. Nothing else changed."}
  ]
 }

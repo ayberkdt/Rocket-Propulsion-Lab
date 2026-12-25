@@ -80,10 +80,10 @@ class Chamber:
 
         return at
 
-    def layer(self, gas: LayerGas, pressure: float, wall: Callable[[float], float]) -> NozzleLayer:
+    def layer(self, gas: LayerGas, pressure: float, wall: Callable[[float], float], closure: str = "mixing_length") -> NozzleLayer:
         edge = nozzle_edge(gas, pressure, [0.01 * x for x in self.x], [0.01 * self.radius(x) for x in self.x],
                            spacing=self.grid["spacing"])
-        return solve_nozzle_layer(gas, edge, wall, nodes=self.grid["nodes"])
+        return solve_nozzle_layer(gas, edge, wall, closure=closure, nodes=self.grid["nodes"])
 
 
 class Reading:
@@ -130,6 +130,12 @@ class Reading:
         return stanton * transport.equilibrium_prandtl**0.7 * reynolds**0.2
 
 
+def cases(reading: Reading) -> tuple[tuple[str, LayerGas, str], ...]:
+    """Name, gas and closure of every layer that is solved for one reading."""
+    return (("equilibrium", reading.equilibrium, "mixing_length"), ("frozen", reading.frozen(), "mixing_length"),
+            ("two_layer", reading.equilibrium, "two_layer"), ("two_layer_wall", reading.equilibrium, "two_layer_wall"))
+
+
 def conversion(axial: Mapping[str, Any], table: Mapping[str, Any]) -> list[float]:
     """Constant from the library's properties over the printed one, for ten printed coefficients."""
     found, readings = [], {}
@@ -153,8 +159,8 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
         reading = Reading(run["chamber_pressure_mpa"], run["percent_fuel"])
         walls = {place: mean(run[place]["wall_k"]) for place in places}
         temperature = chamber.wall_temperature(walls["chamber"], walls["throat"])
-        for model, gas in (("equilibrium", reading.equilibrium), ("frozen", reading.frozen())):
-            layer = chamber.layer(gas, reading.pressure, temperature)
+        for model, gas, closure in cases(reading):
+            layer = chamber.layer(gas, reading.pressure, temperature, closure)
             for place, x in places.items():
                 ratio = 1.0 if place == "throat" else chamber.contraction
                 film = layer.along(0.01 * x, "heat_flux_w_m2") / (reading.adiabatic_wall_k(ratio, False) - walls[place])
@@ -166,8 +172,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
     temperature = chamber.wall_temperature(chamber.walls["chamber"], chamber.walls["throat"])
     for _, pressure, percent in axial["readings"]["rows"]:
         reading = Reading(pressure, percent)
-        layers = {"equilibrium": chamber.layer(reading.equilibrium, reading.pressure, temperature),
-                  "frozen": chamber.layer(reading.frozen(), reading.pressure, temperature)}
+        layers = {model: chamber.layer(gas, reading.pressure, temperature, closure) for model, gas, closure in cases(reading)}
         hot = hot_gas_from_reactants(reactants=reading.amounts, chamber_pressure_pa=reading.pressure,
                                      throat_radius_of_curvature_m=0.01 * axial["throat_wall_radius_cm"])
         for station, (x, radius) in stations.items():
@@ -180,7 +185,7 @@ def compare(text: Mapping[str, Any], data: Mapping[str, Any]) -> Comparison:
                 sums.setdefault((model, station), []).append(reading.constant(film, ratio, x > 0.0, 0.02 * radius, wall))
     for station, constant, low, high in axial["constant"]["rows"]:
         x, _ = stations[station]
-        for model in ("equilibrium", "frozen", "bartz"):
+        for model in ("equilibrium", "frozen", "two_layer", "two_layer_wall", "bartz"):
             value = fmean(sums[model, station])
             where = {"model": model, "station": station, "axial_distance_cm": x}
             if low is not None:

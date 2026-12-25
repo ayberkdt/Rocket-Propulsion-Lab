@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "nasa_heat_sink_layer",
  "title": "Heat transfer along a heat-sink chamber with oxygen and hydrogen, from the boundary layer",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {"key": "NASA-TN-D-6396-SCHACHT-QUENTMEYER-1971", "locator": "Fig. 1, p. 3; p. 7; Fig. 4, p. 8; Table I, pp. 10-11; appendix, p. 27"}
@@ -16,6 +16,8 @@
  "variants": {
   "equilibrium": "closure mixing_length, gas in chemical equilibrium inside the layer. The main result.",
   "frozen": "closure mixing_length, composition of the chamber everywhere in the layer",
+  "two_layer": "closure two_layer, gas in equilibrium. Exploration, see changes.",
+  "two_layer_wall": "closure two_layer with density and viscosity of the wall in the damping (NASA TR R-368, p. 20), gas in equilibrium. Exploration, see changes.",
   "bartz": "Bartz's coefficient with the correction for the wall temperature, as in the case nasa_heat_sink"
  },
  "inputs": {
@@ -29,14 +31,14 @@
    "name": "film coefficient",
    "unit": "kW/(m^2 K)",
    "points": "five readings, cylinder and throat, mean of six plugs around the circumference",
-   "model": ["equilibrium", "frozen"],
+   "model": ["equilibrium", "frozen", "two_layer", "two_layer_wall"],
    "measurement_uncertainty": {"status": "not_stated", "statement": "The report states no error. The coefficient varies around the circumference by up to 38 % in the chamber and 27 % at the throat (p. 9).", "locator": "p. 9"}
   },
   {
    "name": "constant of the correlation",
    "unit": "1",
    "points": "twelve stations along the wall, mean of four readings",
-   "model": ["equilibrium", "frozen", "bartz"],
+   "model": ["equilibrium", "frozen", "two_layer", "two_layer_wall", "bartz"],
    "measurement_uncertainty": {"status": "not_stated", "statement": "No error of these tests is stated. The 95 % range of the earlier tests is printed for five stations and stands beside the values.", "locator": "Fig. 4(b), p. 8"}
   }
  ],
@@ -58,5 +60,8 @@
   "The correlation constant of a tube, 0.026, against the measured ones is known from the report: about right in the chamber, 40 % too high at the throat.",
   "The conversion between coefficient and constant was tried with the printed pairs of Table I before the declaration.",
   "No heat flux of this chamber had been calculated with the layer model when this declaration was committed. The program of the comparison was tried with measured values replaced by invented ones."
+ ],
+ "changes": [
+  {"revision": 2, "statement": "The variants two_layer and two_layer_wall were added after the results of revision 1 were known. They are an exploration and do not enter the criteria. Nothing else changed."}
  ]
 }

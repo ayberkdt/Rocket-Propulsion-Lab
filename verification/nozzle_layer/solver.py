@@ -85,7 +85,8 @@ class Layer:
         share = u / ue
         momentum = np.sum(self.steps * middle(1.0 - share)) / (rho_e * ue * radius)
         eddy = np.zeros(count - 1)
-        limit = 0.995 if self.closure == "two_layer" else 0.99
+        layers = self.closure in ("two_layer", "two_layer_wall")
+        limit = 0.995 if layers else 0.99
         k = int(np.argmax(share >= limit))
         thickness = y[k - 1] + (limit - share[k - 1]) / (share[k] - share[k - 1]) * (y[k] - y[k - 1])
         reynolds = max(rho_e * ue * momentum / mu[-1], 1.0)
@@ -98,8 +99,10 @@ class Layer:
             # The length jumps where the outer law begins; the step that contains the place takes a share of both.
             below = np.clip((outer / 0.41 - y[:-1]) / dy, 0.0, 1.0)
             eddy = rm * (below * inner**2 + (1.0 - below) * outer**2) * np.abs(bend)
-        elif self.closure == "two_layer":
-            inner = rm * (0.4 * ym * -np.expm1(-ym / (26.0 * (mm / rm) * np.sqrt(rm / shear)))) ** 2 * np.abs(bend)
+        elif layers:
+            # A = 26 nu (tau_w / rho)^(-1/2), with local values or with those at the wall.
+            thick = 26.0 * (mu[0] / rho[0]) * np.sqrt(rho[0] / shear) if self.closure == "two_layer_wall" else 26.0 * (mm / rm) * np.sqrt(rm / shear)
+            inner = rm * (0.4 * ym * -np.expm1(-ym / thick)) ** 2 * np.abs(bend)
             defect = np.sum(dy * middle(1.0 - share))
             wake = rm * 0.0168 * ue * defect * 0.5 * (1.0 - erf(5.0 * (ym / thickness - 0.78)))
             crossed = np.cumsum(inner > wake) > 0
@@ -108,7 +111,7 @@ class Layer:
         root = 1.0 / np.sqrt(0.86)
         with np.errstate(divide="ignore", invalid="ignore"):
             exact = 0.5 * root**2 + root * x + x**2 * np.expm1(-root / x)
-        turbulent = eddy / 0.95 if self.closure == "two_layer" else eddy * np.where(x > 1e-9, exact, 0.5 * root**2)
+        turbulent = eddy / 0.95 if layers else eddy * np.where(x > 1e-9, exact, 0.5 * root**2)
         viscous, conducted = middle(mu) + eddy, middle(mu) / middle(pr) + turbulent
         tau = viscous * bend
         heat = conducted * np.diff(total) / dy + (viscous - conducted) * np.diff(energy) / dy

@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "nasa_plug_chamber",
  "title": "Heat flux along a water-cooled chamber with oxygen and hydrogen whose wall is very cold",
- "revision": 1,
+ "revision": 2,
  "declared_on": "2026-12-26",
  "source": [
   {"key": "NASA-TP-3380-QUENTMEYER-RONCACE-1993", "locator": "pp. 2-7; Fig. 3, p. 3; Fig. 9, p. 6; Figs. 10 and 11, p. 7"}
@@ -16,6 +16,7 @@
  "variants": {
   "two_layer": "closure two_layer",
   "mixing_length": "closure mixing_length, the default of the library",
+  "two_layer_wall": "closure two_layer with density and viscosity of the wall in the damping, the alternative of NASA TR R-368, p. 20. Exploration, see changes.",
   "pipe flow": "Nu = C Re^0.8 Pr^0.3 with the hydraulic diameter at Eckert's reference enthalpy, the form of the report; C from 0.023 to 0.026"
  },
  "inputs": {
@@ -32,7 +33,7 @@
    "name": "heat flux",
    "unit": "MW/m^2",
    "points": "22 stations along the tube, two faceplates, means over three and four tests; the computed flux is averaged over the width of a station",
-   "model": ["two_layer", "mixing_length", "pipe flow"],
+   "model": ["two_layer", "mixing_length", "two_layer_wall", "pipe flow"],
    "measurement_uncertainty": {"status": "not_stated", "statement": "The report states no error. The tests of one faceplate lie almost on top of one another (p. 6). The two faceplates differ by up to 9 % from station 7 on.", "locator": "Figs. 9 and 10"}
   }
  ],
@@ -55,5 +56,8 @@
   "In the chamber of NASA TN D-6396 the closure two_layer came out 12 % low in the cylinder and 9 % high at the throat, mixing_length 35 % low and 2 % high. This was calculated after the corrected closure and is the reason for this comparison.",
   "On a plate at 0.2 times the temperature of the gas, two_layer gives 20 to 25 % less friction than Van Driest II, mixing_length 30 to 40 % less.",
   "No heat flux of this chamber had been calculated when this declaration was committed. The program was tried with invented measured values, and nothing but the number of its rows was looked at."
+ ],
+ "changes": [
+  {"revision": 2, "statement": "The variant two_layer_wall was added after the results of revision 1 were known. It is an exploration and does not enter the criteria. Nothing else changed."}
  ]
 }

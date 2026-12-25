@@ -18,7 +18,7 @@ from rocket_propulsion.heat_transfer.nozzle_layer import nozzle_edge, solve_nozz
 from ..nasa_heat_sink_layer.comparison import Reading
 from ..protocol import Check, Comparison, Row
 
-DATA, FACEPLATES, CLOSURES = "data/measured.json", ("rigimesh", "platelet"), ("two_layer", "mixing_length")
+DATA, FACEPLATES, CLOSURES = "data/measured.json", ("rigimesh", "platelet"), ("two_layer", "mixing_length", "two_layer_wall")
 
 
 class Annulus:

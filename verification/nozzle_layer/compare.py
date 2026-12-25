@@ -2,7 +2,7 @@
 
     PYTHONPATH=src python -m verification.nozzle_layer.compare --write
 
-Seven layers in nozzles with a perfect gas are solved by both programs: two closures and the laminar layer, walls from cold
+Eight layers in nozzles with a perfect gas are solved by both programs: three closures and the laminar layer, walls from cold
 to hot, a large and a very small nozzle, combustion gas and air. ``comparison.json`` holds the results of the second solver,
 so that ``tests/test_nozzle_layer.py`` can compare the library again without solving them. It takes some ten minutes.
 """
@@ -61,6 +61,7 @@ CASES = (
     Case("combustion gas, 7 MPa"),
     Case("laminar", closure="laminar"),
     Case("two layers", closure="two_layer"),
+    Case("two layers, sublayer with the values of the wall", closure="two_layer_wall"),
     Case("cold wall, 20 MPa", pressure=20.0e6, wall=450.0),
     Case("hot wall", wall=2600.0),
     Case("throat of 5 mm, 4 MPa", pressure=4.0e6, scale=0.1, wall=600.0),

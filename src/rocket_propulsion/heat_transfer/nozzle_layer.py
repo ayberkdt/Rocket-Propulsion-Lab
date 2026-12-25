@@ -31,6 +31,12 @@ and ``l = lambda delta_99`` outside. ``A+`` grows when the flow accelerates (Eq.
 (Eq. (2.37)). ``"two_layer"`` is the eddy viscosity of [1]_ (Eqs. (16a)-(18)) with a constant ``A+`` and
 ``Pr_t = 0.95``; it knows nothing of the acceleration. ``"laminar"`` switches the turbulence off. No constant was changed.
 
+The closures measure the depth ``y+`` of the sublayer in different units, and next to a very cold wall that matters more than
+anything else in them. STAN5 takes the density at the wall and the local viscosity, ``y (tau_w/rho_w)^(1/2) / nu``. The two-layer model
+takes both locally, ``y (tau_w/rho)^(1/2) / nu``. ``"two_layer_wall"`` takes both at the wall, ``y (tau_w/rho_w)^(1/2) / nu_w``, which [3]_
+names as the alternative (p. 20). At a wall of 0.2 times the temperature of the gas the friction of a plate comes out 0.67, 0.80 and 1.06 times that
+of Van Driest's theory. ``docs/NOZZLE_BOUNDARY_LAYER.md`` compares all three with a nozzle and two chambers.
+
 Numerics
 --------
 Three-level backward differences along the wall and finite volumes across it, both of second order. Momentum and
@@ -45,6 +51,8 @@ References
 .. [2] NASA-CR-2742-STAN5. M. E. Crawford and W. M. Kays, "STAN5 - A Program for Numerical Computation of
        Two-Dimensional Internal and External Boundary Layer Flows", NASA CR-2742, 1976, pp. 10-24.
        https://ntrs.nasa.gov/citations/19770009347
+.. [3] NASA-TR-R-368-HARRIS-1971. J. E. Harris, NASA TR R-368, 1971, p. 20.
+       https://ntrs.nasa.gov/citations/19710022688
 """
 
 from __future__ import annotations
@@ -69,7 +77,7 @@ from rocket_propulsion.heat_transfer.layer_gas import (
 __all__ = ["CLOSURES", "LayerEdge", "LayerLoss", "LayerStation", "NozzleLayer", "layer_loss", "nozzle_edge",
            "solve_nozzle_layer"]
 
-CLOSURES = ("mixing_length", "two_layer", "laminar")
+CLOSURES = ("mixing_length", "two_layer", "two_layer_wall", "laminar")
 
 #: Constants of STAN5: von Karman (p. 12), outer mixing length (2.26), sublayer (2.24), lag (2.25), Pr_t (2.37).
 KAPPA, OUTER_LENGTH, SUBLAYER, LAG = 0.41, 0.085, 25.0, 4000.0
@@ -77,6 +85,9 @@ PRANDTL_FAR, PRANDTL_CONDUCTION = 0.86, 0.2
 #: Constants k1 to k4 of TM 83207, p. 13, its default sublayer thickness and its turbulent Prandtl number, p. 14.
 TWO_LAYER = (0.4, 0.0168, 5.0, 0.78)
 TWO_LAYER_SUBLAYER, TWO_LAYER_PRANDTL = 26.0, 0.95
+#: Below this share of the adiabatic wall temperature the closures with a local viscosity in the sublayer carry a warning (library choice; the
+#: heated-air tests that support them reach down to 0.31).
+COLD_WALL = 0.3
 
 #: Library choices of the march. The layer starts laminar at this Reynolds number of the momentum thickness, its edge is
 #: kept near this place of the grid, and a step is at most this share of the distance run.
@@ -556,12 +567,12 @@ class _March:
             return found, effective
         k1, k2, k3, k4 = TWO_LAYER
         displacement = fsum((distance[k] - distance[k - 1]) * (1.0 - 0.5 * (velocity[k] + velocity[k - 1])) for k in range(1, last + 1))
-        inside = True
+        inside, at_the_wall = True, self.closure == "two_layer_wall"
         for k in range(1, last + 1):
             y, rho, mu = 0.5 * (distance[k] + distance[k - 1]), 0.5 * (density[k] + density[k - 1]), 0.5 * (viscosity[k] + viscosity[k - 1])
             steep = abs(velocity[k] - velocity[k - 1]) / (nodes[k] - nodes[k - 1])
-            # Here the friction velocity has the local density, in the first closure that at the wall.
-            length = k1 * y * (1.0 - exp(-y * sqrt(max(shear, 0.0) * rho) / mu / TWO_LAYER_SUBLAYER))
+            depth = y * friction / kinematic if at_the_wall else y * sqrt(max(shear, 0.0) * rho) / mu
+            length = k1 * y * (1.0 - exp(-depth / TWO_LAYER_SUBLAYER))
             inner = rho * rho * length * length * factor
             wake = rho * k2 * place.velocity * displacement * 0.5 * (1.0 - erf(k3 * (y / thickness - k4)))
             # The inner law holds up to the first cell where it exceeds the outer one.
@@ -608,7 +619,7 @@ class _March:
             return _Fluxes(plain, steep, rest, heat, density, viscosity, distance, 0.0)
         shear = viscosity[0] * density[0] * place.velocity * (velocity[1] - velocity[0]) / (cells[1] * place.density * delta)
         eddy, effective = self._mixing(place, delta, velocity, state, distance, shear, lagged)
-        given = self.prandtl if self.prandtl is not None else (TWO_LAYER_PRANDTL if self.closure == "two_layer" else None)
+        given = self.prandtl if self.prandtl is not None else (TWO_LAYER_PRANDTL if self.closure.startswith("two_layer") else None)
         root, share = sqrt(1.0 / PRANDTL_FAR), PRANDTL_CONDUCTION
         half = 0.5 * root * root
         for k in range(1, last + 1):
@@ -1093,6 +1104,15 @@ def _notes(closure: str, stations: tuple[LayerStation, ...]) -> tuple[WarningMes
             f"The acceleration parameter reaches {strongest.acceleration:.2g} at x = {strongest.x_m:.4g} m; turbulent layers "
             + ("become laminar there, which this closure follows only as far as its damping of the sublayer does."
                if closure == "mixing_length" else "become laminar there, which this closure does not know."),
+            severity="warning", field="closure"))
+    coldest = min((item for item in stations if item.heat_flux_w_m2 > 0.0), default=None,
+                  key=lambda item: item.wall_temperature_k / item.adiabatic_wall_temperature_k)
+    if closure in ("mixing_length", "two_layer") and coldest is not None \
+            and coldest.wall_temperature_k < COLD_WALL * coldest.adiabatic_wall_temperature_k:
+        notes.append(WarningMessage(
+            "closure_at_a_cold_wall", f"The wall has {coldest.wall_temperature_k / coldest.adiabatic_wall_temperature_k:.2f} times the adiabatic wall "
+            f"temperature at x = {coldest.x_m:.4g} m. In a rocket chamber with walls of 0.15 to 0.24 times this closure gave "
+            + ("43" if closure == "mixing_length" else "31") + " % too little heat in the median. two_layer_wall came closer there.",
             severity="warning", field="closure"))
     thickest = max(stations, key=lambda item: item.thickness_m / item.radius_m)
     if thickest.thickness_m > 0.3 * thickest.radius_m:

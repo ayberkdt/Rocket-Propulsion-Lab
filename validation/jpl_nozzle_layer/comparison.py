@@ -175,7 +175,7 @@ def start_of_cooling(nozzle: Nozzle, test: Test, wall: Callable[[float], float |
 def solve(nozzle: Nozzle, test: Test, wall_k: list[tuple[float, float]], approach_in: float, thickness_in: float,
           variant: str, begun: dict[str, float]) -> tuple[LayerEdge, NozzleLayer]:
     """Layer of one test. ``begun`` keeps the thickness at the start of the cooled tube for each closure."""
-    grid, closure = nozzle.text["inputs"]["grid"], "two_layer" if variant == "two_layer" else "mixing_length"
+    grid, closure = nozzle.text["inputs"]["grid"], variant if variant.startswith("two_layer") else "mixing_length"
     start = min(-approach_in, nozzle.text["inputs"]["approach"]["probe_in"])
     temperature = _interpolation(wall_k)
 
