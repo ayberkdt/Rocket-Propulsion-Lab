@@ -612,5 +612,31 @@
    "of-sweep",
    "rocket-performance"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "densities of real fluids are found faster with the same bits; a list of modes that a hidden pole makes incomplete is refused; no answer changes",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve",
+   "design-feed-network",
+   "design-thrust-chamber",
+   "flow-boiling-burnout",
+   "heat-convection",
+   "injection-flashing",
+   "injection-gas-post",
+   "injection-impinging",
+   "injection-passage",
+   "injection-swirl",
+   "kit-water-replay",
+   "kit-water-rig",
+   "kit-water-transient",
+   "propellant-vaporization",
+   "real-fluid",
+   "regen-chamber",
+   "transpiration-cooling",
+   "variable-wall-tube"
+  ]
  }
 ]

@@ -34,23 +34,23 @@
    }
   },
   "cooling march": {
-   "calls": 344681,
+   "calls": 345696,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
     "core/validation:real": 47482,
     "core/validation:_scalar_kind": 31819,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 19790,
-    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 17867
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 17867,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 17867
    }
   },
   "cooling march, two-dimensional wall": {
-   "calls": 636695,
+   "calls": 637707,
    "most_called": {
     "heat_transfer/channel_wall:solve_channel_wall_section.<locals>.couple": 265052,
     "core/validation:real": 58496,
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 50000,
     "core/validation:_scalar_kind": 31819,
-    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 19402
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 17493
    }
   },
   "contour with marched flow": {
@@ -64,47 +64,47 @@
    }
   },
   "chamber modes, uniform gas": {
-   "calls": 31005,
+   "calls": 31239,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,
-    "core/validation:real": 2551,
+    "core/validation:real": 2559,
     "core/validation:_document_float": 1795,
     "core/validation:finite_float_text": 1795
    }
   },
   "chamber modes, layered gas": {
-   "calls": 176764,
+   "calls": 179137,
    "most_called": {
-    "acoustics/chamber_modes:_Family._gain": 27240,
-    "acoustics/chamber_modes:_Family._recall": 16064,
-    "acoustics/chamber_modes:_Family.advance": 15838,
-    "acoustics/chamber_modes:_hyperbolic": 15838,
-    "acoustics/chamber_modes:_Family.cross": 13560
+    "acoustics/chamber_modes:_Family._gain": 27720,
+    "acoustics/chamber_modes:_Family._recall": 16328,
+    "acoustics/chamber_modes:_Family.advance": 16102,
+    "acoustics/chamber_modes:_hyperbolic": 16102,
+    "acoustics/chamber_modes:_Family.cross": 13800
    }
   },
   "chamber modes with absorbers": {
-   "calls": 2255811,
+   "calls": 2275954,
    "most_called": {
-    "acoustics/chamber_modes:_Family._gain": 429567,
-    "acoustics/chamber_modes:_Family._recall": 309102,
-    "acoustics/chamber_modes:_Family.plane_rows": 280644,
-    "acoustics/chamber_modes:_Family.advance": 175055,
-    "acoustics/chamber_modes:_hyperbolic": 175055
+    "acoustics/chamber_modes:_Family._gain": 433449,
+    "acoustics/chamber_modes:_Family._recall": 312012,
+    "acoustics/chamber_modes:_Family.plane_rows": 283314,
+    "acoustics/chamber_modes:_Family.advance": 176507,
+    "acoustics/chamber_modes:_hyperbolic": 176507
    }
   },
   "neutral curve": {
-   "calls": 31423,
+   "calls": 31513,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 3200,
     "core/validation:_scalar_kind": 2682,
-    "core/validation:real": 2130,
+    "core/validation:real": 2132,
     "core/validation:_document_float": 1795,
     "core/validation:finite_float_text": 1795
    }
   },
   "vaporising spray": {
-   "calls": 395548,
+   "calls": 395568,
    "most_called": {
     "thermochemistry/gibbs:IdealGasEquilibrium.solve.<locals>.cost": 102432,
     "core/validation:_scalar_kind": 68330,

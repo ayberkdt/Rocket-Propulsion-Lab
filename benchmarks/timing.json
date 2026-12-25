@@ -9,58 +9,58 @@
  "cases": {
   "equilibrium of three mixtures": {
    "median_s": 0.0917,
-   "fastest_s": 0.0909,
+   "fastest_s": 0.091,
    "slowest_s": 0.1158
   },
   "rocket performance": {
-   "median_s": 0.3767,
-   "fastest_s": 0.371,
-   "slowest_s": 0.3986
+   "median_s": 0.3725,
+   "fastest_s": 0.3373,
+   "slowest_s": 0.3928
   },
   "combustion losses": {
-   "median_s": 2.654,
-   "fastest_s": 2.5512,
-   "slowest_s": 2.8257
+   "median_s": 2.5785,
+   "fastest_s": 2.4634,
+   "slowest_s": 2.6773
   },
   "cooling march": {
-   "median_s": 0.8023,
-   "fastest_s": 0.7556,
-   "slowest_s": 0.8309
+   "median_s": 0.661,
+   "fastest_s": 0.6575,
+   "slowest_s": 0.6895
   },
   "cooling march, two-dimensional wall": {
-   "median_s": 3.4322,
-   "fastest_s": 3.3,
-   "slowest_s": 4.2917
+   "median_s": 3.248,
+   "fastest_s": 2.8803,
+   "slowest_s": 3.2742
   },
   "contour with marched flow": {
-   "median_s": 0.082,
-   "fastest_s": 0.0804,
-   "slowest_s": 0.084
+   "median_s": 0.0882,
+   "fastest_s": 0.0866,
+   "slowest_s": 0.0902
   },
   "chamber modes, uniform gas": {
-   "median_s": 0.103,
-   "fastest_s": 0.1024,
-   "slowest_s": 0.1313
+   "median_s": 0.111,
+   "fastest_s": 0.1081,
+   "slowest_s": 0.1344
   },
   "chamber modes, layered gas": {
-   "median_s": 0.272,
-   "fastest_s": 0.2692,
-   "slowest_s": 0.2796
+   "median_s": 0.2824,
+   "fastest_s": 0.2785,
+   "slowest_s": 0.3095
   },
   "chamber modes with absorbers": {
-   "median_s": 2.3435,
-   "fastest_s": 2.323,
-   "slowest_s": 2.5855
+   "median_s": 2.3819,
+   "fastest_s": 2.3669,
+   "slowest_s": 2.5854
   },
   "neutral curve": {
-   "median_s": 0.0887,
-   "fastest_s": 0.0874,
-   "slowest_s": 0.0901
+   "median_s": 0.1075,
+   "fastest_s": 0.0865,
+   "slowest_s": 0.1382
   },
   "vaporising spray": {
-   "median_s": 0.9225,
-   "fastest_s": 0.9214,
-   "slowest_s": 0.9829
+   "median_s": 0.8859,
+   "fastest_s": 0.8767,
+   "slowest_s": 0.9453
   }
  }
 }

@@ -69,6 +69,29 @@ class SameStates(unittest.TestCase):
                 self.walk(fluid, random.Random(name + "j"), 40, 0.6)
 
 
+class AlongDensity(unittest.TestCase):
+    """The derivatives that a search for a density uses."""
+
+    def test_the_bits_are_those_of_the_full_derivatives(self):
+        rng = random.Random(8)
+        for name, fluid in fluids().items():
+            residual = fluid.model.residual
+            limit = min(4.0, residual.reduced_density_limit)
+            with self.subTest(name):
+                for _ in range(40):
+                    tau = rng.uniform(0.2, 3.0)
+                    along = residual.along_density(tau)
+                    for _ in range(10):
+                        delta = limit * 10.0 ** rng.uniform(-7.0, -0.01)
+                        self.assertEqual(along(delta), residual.derivatives(tau, delta)[1:3])
+
+    def test_what_is_kept_of_one_temperature_does_not_reach_the_next(self):
+        fluid = reference_fluid("oxygen")
+        densities = [0.1, 700.0, 0.1, 1100.0]
+        fresh = [RealFluid(fluid.model).pressure_unchecked(density, temperature) for density in densities for temperature in (100.0, 250.0)]
+        self.assertEqual([fluid.pressure_unchecked(density, temperature) for density in densities for temperature in (100.0, 250.0)], fresh)
+
+
 class History(unittest.TestCase):
     def test_equal_paths_give_equal_bits(self):
         """A path keeps nothing outside itself: other work in between changes no bit."""

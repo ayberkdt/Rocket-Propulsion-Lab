@@ -1,5 +1,5 @@
-"""What the counts of ``work.py`` do not show: start, memory, the way over HTTP, many calculations at once, caches, and
-time against error. For information on one machine; nothing is judged by it.
+"""What the counts of ``work.py`` do not show: start, memory, the way over HTTP, many calculations at once, caches,
+time against error, and changes that were measured before they were decided. For information on one machine; nothing is judged by it.
 """
 
 from __future__ import annotations
@@ -19,9 +19,13 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import rocket_propulsion
 from rocket_propulsion.api.routes import ROUTES, dispatch_calculation
+from rocket_propulsion.propulsion.burns import blowdown
+from rocket_propulsion.propulsion.burns.models import EngineOperatingPoint, PropellantFlow
+from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
 from .work import clear_caches
 
@@ -201,12 +205,56 @@ def levels() -> list[dict[str, Any]]:
     return rows
 
 
+# Two changes that were measured before anything was decided.
+
+def _without_checks_of_own_records(run: Callable[[], Any]) -> Any:
+    """Run a blowdown that does not check the operating points it makes itself, once per step."""
+    scaled, inside = blowdown._scaled_operating_point, [0]
+
+    def marked(*arguments: Any, **names: Any) -> Any:
+        inside[0] += 1
+        try:
+            return scaled(*arguments, **names)
+        finally:
+            inside[0] -= 1
+
+    def unless_inside(check: Callable[[Any], None]) -> Callable[[Any], None]:
+        return lambda record: None if inside[0] else check(record)
+
+    with (patch.object(blowdown, "_scaled_operating_point", marked),
+          patch.object(EngineOperatingPoint, "__post_init__", unless_inside(EngineOperatingPoint.__post_init__)),
+          patch.object(PropellantFlow, "__post_init__", unless_inside(PropellantFlow.__post_init__))):
+        return run()
+
+
+def ideas() -> dict[str, dict[str, Any]]:
+    """Time in seconds without and with a change that leaves the numbers as they are."""
+    residual, densities = reference_fluid("methane").model.residual, [0.01 * k for k in range(1, 301)]
+
+    def full() -> list[tuple[float, float]]:
+        return [residual.derivatives(1.1, density)[1:3] for density in densities]
+
+    def along() -> list[tuple[float, float]]:
+        at = residual.along_density(1.1)
+        return [at(density) for density in densities]
+
+    def emptied() -> Any:
+        return dispatch_calculation("/api/v1/transient/blowdown", {})
+
+    found = {}
+    for name, without, with_it, count in (("pressure and slope of methane, one density", full, along, len(densities)),
+                                          ("blowdown of a tank", emptied, lambda: _without_checks_of_own_records(emptied), 1)):
+        found[name] = {"without_s": float(f"{median(without, 15) / count:.3g}"), "with_s": float(f"{median(with_it, 15) / count:.3g}"),
+                       "same_bits": json.dumps(without()) == json.dumps(with_it())}
+    return found
+
+
 def measure() -> dict[str, Any]:
     """Everything of this module."""
     gc.collect()
     return {"schema": 1, "library": rocket_propulsion.__version__, "python": platform.python_version(), "system": platform.system(),
             "machine": platform.machine(), "processors": os.cpu_count(), "start": start(), "over_http": over_http(), "many": many(),
-            "levels": levels(), "caches": caches()}
+            "levels": levels(), "ideas": ideas(), "caches": caches()}
 
 
 def write() -> None:

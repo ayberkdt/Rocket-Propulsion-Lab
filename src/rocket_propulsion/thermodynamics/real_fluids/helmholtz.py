@@ -52,9 +52,10 @@ References
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from math import exp, fsum, isfinite, log, log1p
-from typing import Literal, Protocol
+from math import exp, fsum, isfinite, log, log1p, nan
+from typing import Literal, NamedTuple, Protocol
 
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, InputError
 from rocket_propulsion.core.metadata import WarningMessage
@@ -63,6 +64,8 @@ from rocket_propulsion.core.validation import real
 Phase = Literal["liquid", "vapor", "supercritical"]
 TermKind = Literal["power", "exponential", "gaussian"]
 ResidualDerivatives = tuple[float, float, float, float, float, float]
+#: From ``delta`` to ``(alphar_delta, alphar_delta_delta)`` at one ``tau``.
+AlongDensity = Callable[[float], tuple[float, float]]
 
 _TERM_KINDS = ("power", "exponential", "gaussian")
 _DENSITY_REL_TOL = 1e-14
@@ -151,6 +154,27 @@ class ResidualTerm:
             raise InputError("Gaussian terms need non-negative eta and beta.", field="eta")
 
 
+class _Plan(NamedTuple):
+    """Terms arranged for many densities at one temperature: every power that several of them share stands once."""
+
+    exponents_t: tuple[float, ...]
+    exponents_d: tuple[float, ...]
+    inner: tuple[tuple[float, float], ...]  #: pairs ``(l, c)`` of the exponentials
+    order: tuple[int, ...]  #: of the power of ``tau`` of each term
+    bells: tuple[tuple[int, float, float], ...]  #: Gaussian terms: place, ``beta`` and ``gamma``
+    rows: tuple[tuple[str, float, float, float, float, int, int], ...]  #: the part of each term that depends on the density
+
+    @classmethod
+    def of(cls, terms: tuple[ResidualTerm, ...]) -> _Plan:
+        exponents_t, exponents_d = (tuple(dict.fromkeys(values)) for values in ((term.t for term in terms), (term.d for term in terms)))
+        inner = tuple(dict.fromkeys((term.l, term.c) for term in terms if term.kind == "exponential"))
+        return cls(
+            exponents_t, exponents_d, inner, tuple(exponents_t.index(term.t) for term in terms),
+            tuple((k, term.beta, term.gamma) for k, term in enumerate(terms) if term.kind == "gaussian"),
+            tuple((term.kind, term.n, term.d, term.eta, term.epsilon, exponents_d.index(term.d),
+                   inner.index((term.l, term.c)) if term.kind == "exponential" else 0) for term in terms))
+
+
 @dataclass(frozen=True, slots=True)
 class ResidualHelmholtz:
     """Residual reduced Helmholtz energy as a sum of :class:`ResidualTerm`.
@@ -178,6 +202,7 @@ class ResidualHelmholtz:
     _packed: tuple[tuple[float, ...], ...] = field(
         default=(), init=False, repr=False, compare=False
     )
+    _plan: _Plan = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         terms = tuple(self.terms)
@@ -192,6 +217,61 @@ class ResidualHelmholtz:
             for term in terms
         )
         object.__setattr__(self, "_packed", packed)
+        object.__setattr__(self, "_plan", _Plan.of(terms))
+
+    def along_density(self, tau: float) -> AlongDensity:
+        """Return the two derivatives with respect to the density as a function of ``delta`` alone.
+
+        A search for a density asks for many of them at one temperature. What depends on the temperature, and the
+        powers that several terms share, are calculated once. The operations on the numbers are those of
+        :meth:`derivatives` in the same order, so the results have the same bits.
+
+        Parameters
+        ----------
+        tau : float
+            Inverse reduced temperature, positive.
+
+        Returns
+        -------
+        callable
+            From ``delta`` to ``(alphar_delta, alphar_delta_delta)``.
+        """
+        exponents_t, exponents_d, inner, order, bells, rows = self._plan
+        log_t = log(tau)
+        powers_t = [exp(t * log_t) for t in exponents_t]
+        weights = [powers_t[k] for k in order]
+        for k, beta, gamma in bells:
+            y = tau - gamma
+            weights[k] *= exp(-beta * y * y)
+
+        def at(delta: float) -> tuple[float, float]:
+            inv_d = 1.0 / delta
+            log_d = log(delta)
+            powers = [exp(d * log_d) for d in exponents_d]
+            parts = []
+            for el, c in inner:
+                e = c * exp(el * log_d)
+                parts.append((exp(-e), el * e * inv_d, el * (el - 1.0) * e * inv_d * inv_d))
+            ar_d = ar_dd = 0.0
+            for (kind, n, d, eta, eps, power, part), g in zip(rows, weights):
+                f = powers[power]
+                fa = d * inv_d
+                fb = -d * inv_d * inv_d
+                if kind == "exponential":
+                    decay, first, second = parts[part]
+                    f *= decay
+                    fa -= first
+                    fb -= second
+                elif kind == "gaussian":
+                    x = delta - eps
+                    f *= exp(-eta * x * x)
+                    fa -= 2.0 * eta * x
+                    fb -= 2.0 * eta
+                ar_d += n * (f * fa) * g
+                ar_dd += n * f * (fa * fa + fb) * g
+            return ar_d, ar_dd
+
+        return at
 
     def derivatives(self, tau: float, delta: float) -> ResidualDerivatives:
         """Return ``alphar`` and its derivatives at ``(tau, delta)``.
@@ -274,6 +354,9 @@ class ResidualModel(Protocol):
 
     def derivatives(self, tau: float, delta: float) -> ResidualDerivatives:
         """Return ``alphar`` and its five first and second derivatives."""
+
+    def along_density(self, tau: float) -> AlongDensity:
+        """Return the second and third of them as a function of ``delta``, with the same bits."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -705,8 +788,9 @@ class RealFluid:
 
     Notes
     -----
-    Saturation solutions are cached per temperature on the instance. The
-    calculator is otherwise stateless.
+    Saturation solutions are cached per temperature on the instance, and so is
+    what the equation of state needs of the last temperature. Neither changes a
+    number.
 
     References
     ----------
@@ -715,13 +799,14 @@ class RealFluid:
            https://srd.nist.gov/jpcrdreprint/1.1349047.pdf
     """
 
-    __slots__ = ("_sat_cache", "model")
+    __slots__ = ("_isotherm", "_sat_cache", "model")
 
     def __init__(self, model: FluidModel) -> None:
         if not isinstance(model, FluidModel):
             raise InputError("model must be a FluidModel.", field="model")
         self.model = model
         self._sat_cache: dict[float, tuple[float, float, float | None, int, float, float]] = {}
+        self._isotherm: tuple[float, AlongDensity] = (nan, model.residual.along_density(1.0))
 
     # ------------------------------------------------------------------ validation
     def _temperature(self, value: object, *, saturation: bool = False) -> float:
@@ -756,8 +841,11 @@ class RealFluid:
 
     def _p_of_delta(self, temperature: float, delta: float) -> tuple[float, float]:
         m = self.model
-        tau = m.t_reduce_k / temperature
-        _ar, ar_d, ar_dd, *_ = m.residual.derivatives(tau, delta)
+        # The searches ask for one temperature after another; what belongs to the last one is kept. It changes no number.
+        last = self._isotherm
+        if last[0] != temperature:
+            last = self._isotherm = (temperature, m.residual.along_density(m.t_reduce_k / temperature))
+        ar_d, ar_dd = last[1](delta)
         rt_rho = m.gas_constant_j_mol_k * temperature * m.rho_reduce_mol_m3
         p = rt_rho * delta * (1.0 + delta * ar_d)
         dp = rt_rho * (1.0 + 2.0 * delta * ar_d + delta * delta * ar_dd)

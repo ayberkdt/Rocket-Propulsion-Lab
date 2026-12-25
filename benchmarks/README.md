@@ -7,7 +7,7 @@ Four questions about speed, each with its own answer.
 | Does a change make a calculation do more work? | `python -m benchmarks check` | [`work.json`](work.json) |
 | How long do the calculations take on one machine? | `python -m benchmarks time --write` | [`timing.json`](timing.json) |
 | Does the faster evaluation of species properties give the same bits? | `python -m benchmarks bounded 1000000` | [`bounded_properties.json`](bounded_properties.json) |
-| What do the start, HTTP, a series of calculations, finer grids and the caches cost or bring? | `python -m benchmarks overview --write` | [`overview.json`](overview.json) |
+| What do the start, HTTP, a series of calculations, finer grids, the caches and two more ideas cost or bring? | `python -m benchmarks overview --write` | [`overview.json`](overview.json) |
 
 **Work is counted, not timed.** On a shared machine the time of one calculation varies by tens of per cent, the number of function
 calls does not vary at all. The check counts the calls of named functions of the package with empty caches. The
@@ -37,6 +37,22 @@ calculation does not depend on what ran before (`tests/test_state_path.py`).
 milliseconds for a case, the solver of this library two to three hundred. The sweep over the mixture ratio offers it as well: `/api/v1/of-sweep` with
 `provider = "cea-library"`.
 
+## Measured before deciding
+
+<!-- evidence:benchmark-ideas -->
+| Calculation | Change | Before | After | Bits | Decision |
+|---|---|---|---|---|---|
+| pressure and slope of methane, one density | powers that terms share, and what belongs to the temperature, once | 14.3 µs | 7.1 µs | the same | done |
+| blowdown of a tank | no check of the operating points that the calculation makes itself | 0.34 s | 0.18 s | the same | not done |
+<!-- /evidence -->
+
+**Equation of state.** A search for a density asks for pressure and slope many times at one temperature. `ResidualHelmholtz.along_density` calculates once what
+belongs to the temperature, and each power that several terms share. The operations are those of the full derivatives in the same order, and so are the bits
+(`tests/test_state_path.py`). The cooling march makes <!-- evidence:benchmark-densities -->17,867<!-- /evidence --> of these evaluations.
+
+**Records of a blowdown.** Every step makes a record of the operating point and checks that its flows add up. Without these checks the calculation
+would be much faster. They stay, because they would also show a mistake of the library itself.
+
 ## Many calculations at once
 
 No model of the library uses several processors itself. A series of calculations is divided from outside, with the standard library:
@@ -61,7 +77,7 @@ An answer depends on its request alone, so the bits are those of one process (`t
 is written in Python. The function has to belong to a module, or other processes cannot find it.
 
 <!-- evidence:benchmark-many -->
-48 mixtures of oxygen and methane take 24.2 s one after the other and 14.9 s on two processes, with the same bits. NASA CEA takes 0.10 s; the impulses differ by at most 5e-08.
+48 mixtures of oxygen and methane take 19.2 s one after the other and 10.0 s on two processes, with the same bits. NASA CEA takes 0.07 s; the impulses differ by at most 5e-08.
 <!-- /evidence -->
 
 ## Times
@@ -70,16 +86,16 @@ is written in Python. The function has to belong to a module, or other processes
 | Calculation | Function calls | Median time, s |
 |---|---|---|
 | equilibrium of three mixtures | 33,541 | 0.09 |
-| rocket performance | 165,684 | 0.38 |
-| combustion losses | 1,269,885 | 2.65 |
-| cooling march | 344,681 | 0.80 |
-| cooling march, two-dimensional wall | 636,695 | 3.43 |
-| contour with marched flow | 16,192 | 0.08 |
-| chamber modes, uniform gas | 31,005 | 0.10 |
-| chamber modes, layered gas | 176,764 | 0.27 |
-| chamber modes with absorbers | 2,255,811 | 2.34 |
-| neutral curve | 31,423 | 0.09 |
-| vaporising spray | 395,548 | 0.92 |
+| rocket performance | 165,684 | 0.37 |
+| combustion losses | 1,269,885 | 2.58 |
+| cooling march | 345,696 | 0.66 |
+| cooling march, two-dimensional wall | 637,707 | 3.25 |
+| contour with marched flow | 16,192 | 0.09 |
+| chamber modes, uniform gas | 31,239 | 0.11 |
+| chamber modes, layered gas | 179,137 | 0.28 |
+| chamber modes with absorbers | 2,275,954 | 2.38 |
+| neutral curve | 31,513 | 0.11 |
+| vaporising spray | 395,568 | 0.89 |
 
 Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches.
 <!-- /evidence -->
@@ -89,13 +105,13 @@ Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual mach
 <!-- evidence:benchmark-start -->
 | A new process | Time, s | Largest memory, MB |
 |---|---|---|
-| empty process | 0.02 | 10 |
-| import of the package | 0.02 | 10 |
-| import of all calculators | 0.78 | 55 |
-| first simple answer | 0.79 | 55 |
-| first rocket performance | 1.38 | 75 |
+| empty process | 0.01 | 10 |
+| import of the package | 0.01 | 10 |
+| import of all calculators | 0.73 | 55 |
+| first simple answer | 0.72 | 55 |
+| first rocket performance | 1.00 | 75 |
 
-A small calculation takes 0.09 ms as a function, 0.18 ms with its record and 2.0 ms over HTTP.
+A small calculation takes 0.08 ms as a function, 0.17 ms with its record and 1.2 ms over HTTP.
 <!-- /evidence -->
 
 ## Time against error
@@ -106,19 +122,19 @@ shows what the simpler model leaves out.
 <!-- evidence:benchmark-levels -->
 | Result | Setting | Time, s | Distance from the last row |
 |---|---|---|---|
-| frequency of the first transverse mode | combustion planes 5 | 0.58 | 8.0e-04 |
-| frequency of the first transverse mode | combustion planes 10 | 0.45 | 5.6e-05 |
-| frequency of the first transverse mode | combustion planes 20 | 0.49 | 4.1e-05 |
-| frequency of the first transverse mode | combustion planes 40 | 0.63 | 2.5e-05 |
-| frequency of the first transverse mode | combustion planes 80 | 0.91 | - |
-| the same with another gas | gas profile uniform | 0.20 | 1.5e-01 |
-| the same with another gas | gas profile layered | 0.52 | - |
-| highest wall temperature of a cooled chamber | station count 41 | 1.35 | 5.9e-03 |
-| highest wall temperature of a cooled chamber | station count 81 | 1.70 | 1.8e-03 |
-| highest wall temperature of a cooled chamber | station count 161 | 1.81 | 6.8e-04 |
-| highest wall temperature of a cooled chamber | station count 401 | 2.50 | - |
-| the same with another wall | wall model fin | 0.93 | 2.0e-02 |
-| the same with another wall | wall model 2d | 5.16 | - |
+| frequency of the first transverse mode | combustion planes 5 | 0.27 | 8.0e-04 |
+| frequency of the first transverse mode | combustion planes 10 | 0.21 | 5.6e-05 |
+| frequency of the first transverse mode | combustion planes 20 | 0.24 | 4.1e-05 |
+| frequency of the first transverse mode | combustion planes 40 | 0.31 | 2.5e-05 |
+| frequency of the first transverse mode | combustion planes 80 | 0.43 | - |
+| the same with another gas | gas profile uniform | 0.11 | 1.5e-01 |
+| the same with another gas | gas profile layered | 0.28 | - |
+| highest wall temperature of a cooled chamber | station count 41 | 0.66 | 5.9e-03 |
+| highest wall temperature of a cooled chamber | station count 81 | 0.78 | 1.8e-03 |
+| highest wall temperature of a cooled chamber | station count 161 | 0.90 | 6.8e-04 |
+| highest wall temperature of a cooled chamber | station count 401 | 1.45 | - |
+| the same with another wall | wall model fin | 0.66 | 2.0e-02 |
+| the same with another wall | wall model 2d | 3.17 | - |
 <!-- /evidence -->
 
 ## Caches
@@ -155,8 +171,9 @@ its example once, from empty caches. Every limit is a number of entries; only de
 | `propulsion.burns.isentropic_restriction:_critical_ratio_bounds` | 128 | 1 | 217 | 100 % |
 | `core.model_registry:model` | none | 106 | 199 | 47 % |
 | `thermochemistry.combustion_instability:_eigenvalue` | 1024 | 25 | 152 | 84 % |
+| `propulsion.burns.marginal_numerics:_student_primitive` | 2048 | 45 | 137 | 67 % |
 | `thermodynamics.real_fluids.transport:_fluid` | none | 2 | 130 | 98 % |
 | `core.model_registry:model_ids` | none | 1 | 107 | 99 % |
 
-75 caches in all; 20 of them are not used by the examples of the calculators, and the others are asked fewer than 100 times.
+77 caches in all; 20 of them are not used by the examples of the calculators, and the others are asked fewer than 100 times.
 <!-- /evidence -->

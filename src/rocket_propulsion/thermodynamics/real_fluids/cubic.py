@@ -61,7 +61,7 @@ from rocket_propulsion.core.constants import MOLAR_GAS_CONSTANT_J_MOL_K
 from rocket_propulsion.core.errors import DomainError, InputError
 from rocket_propulsion.core.validation import real
 
-from .helmholtz import FluidModel, IdealHelmholtz, RealFluid, ResidualDerivatives
+from .helmholtz import AlongDensity, FluidModel, IdealHelmholtz, RealFluid, ResidualDerivatives
 from .reference_fluids import reference_fluid_info, reference_fluid_model
 
 CubicKind = Literal["peng_robinson", "soave_redlich_kwong"]
@@ -244,6 +244,10 @@ class CubicResidual:
         return (-log(one) - big_a * psi, m_d - big_a * psi_d,
                 m_d * m_d - big_a * psi_dd, -big_a_t * psi, -big_a_tt * psi,
                 -big_a_t * psi_d)
+
+    def along_density(self, tau: float) -> AlongDensity:
+        """Return ``alphar_delta`` and ``alphar_delta_delta`` as a function of ``delta``; see :meth:`derivatives`."""
+        return lambda delta: self.derivatives(tau, delta)[1:3]
 
 
 def constant_cp_ideal(cp_over_r: float) -> IdealHelmholtz:

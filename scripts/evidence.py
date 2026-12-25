@@ -445,6 +445,24 @@ def benchmark_many() -> str:
     return text
 
 
+def benchmark_ideas() -> str:
+    """Changes that were measured before they were decided."""
+    def time_of(value: float) -> str:
+        return f"{1e6 * value:.1f} µs" if value < 1e-3 else f"{value:.2f} s"
+
+    decided = {"pressure and slope of methane, one density": ("powers that terms share, and what belongs to the temperature, once", "done"),
+               "blowdown of a tank": ("no check of the operating points that the calculation makes itself", "not done")}
+    return _table(("Calculation", "Change", "Before", "After", "Bits", "Decision"),
+                  [(name, decided[name][0], time_of(row["without_s"]), time_of(row["with_s"]), "the same" if row["same_bits"] else "OTHER", decided[name][1])
+                   for name, row in _benchmark("overview.json")["ideas"].items()])
+
+
+def benchmark_densities() -> str:
+    """How often the cooling march evaluates pressure and slope of the coolant."""
+    found = _benchmark("work.json")["cases"]["cooling march"]["most_called"]
+    return f"{found['thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta']:,}"
+
+
 def benchmark_levels() -> str:
     """Time against the distance from the finest grid."""
     return _table(("Result", "Setting", "Time, s", "Distance from the last row"),
@@ -497,7 +515,7 @@ SECTIONS: dict[str, Callable[[], str]] = {
     "measured-flame-tables": measured_flame_tables,
     "thermochemical-data": thermochemical_data, "six-results": six_results,
     "bounded-states": bounded_states, "benchmark-times": benchmark_times, "benchmark-start": benchmark_start,
-    "benchmark-many": benchmark_many, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
+    "benchmark-many": benchmark_many, "benchmark-ideas": benchmark_ideas, "benchmark-densities": benchmark_densities, "benchmark-levels": benchmark_levels, "benchmark-caches": benchmark_caches,
     "sobol-coverage": sobol_coverage, "forms": form_count, "browser-check": browser_check, "physics-faults": physics_faults, "models": models, "model-count": model_count,
     "certified-modes": certified_modes, "certified-indices": certified_indices, "certified-discs": certified_discs, "traceability": traceability, "claim-count": claim_count,
     **validation.SECTIONS, **euler_modes.SECTIONS, **research.SECTIONS,
