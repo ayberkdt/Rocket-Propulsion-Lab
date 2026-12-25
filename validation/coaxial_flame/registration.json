@@ -1,0 +1,65 @@
+{
+ "about": "Lengths of coaxial flames, predicted before the measured lengths of BKN were read. Lengths count from the end of the oxygen post.",
+ "written_on": "2026-12-26",
+ "model": "rocket_propulsion.injection.coaxial_flame, constant 5.4 (4.6 to 6.5) from laboratory flames of gases",
+ "criteria": [
+  "BKN: the measured length of at least three of the four load points lies between the shortest and the longest prediction.",
+  "BKN: the median of |predicted/measured - 1| is below 30 %.",
+  "BKN: predicted and measured lengths have the same order for at least five of the six pairs of load points.",
+  "BKD: with the predicted length the frequency of 1T is within 3 % of the measurement at LP1 and at LP4."
+ ],
+ "known_before": [
+  "BKD: a hand estimate of 25 December with another definition of the effective density gave 0.53 and 0.74 chamber lengths; the fits of validation/bkd gave 0.52 and 0.64.",
+  "BKN: nothing. The window of the camera is 253.5 mm long; a flame that is longer has no measured tip."
+ ],
+ "predictions": {
+  "BKN LNG 1": {
+   "length_mm": 858.3,
+   "shortest_mm": 731.1,
+   "longest_mm": 1033.1,
+   "velocity_ratio": 8.82,
+   "momentum_flux_ratio": 6.54,
+   "volume_fraction": 0.2512
+  },
+  "BKN LNG 2": {
+   "length_mm": 748.9,
+   "shortest_mm": 638.0,
+   "longest_mm": 901.5,
+   "velocity_ratio": 9.12,
+   "momentum_flux_ratio": 7.75,
+   "volume_fraction": 0.2709
+  },
+  "BKN LNG 3": {
+   "length_mm": 995.4,
+   "shortest_mm": 848.0,
+   "longest_mm": 1198.2,
+   "velocity_ratio": 11.51,
+   "momentum_flux_ratio": 8.85,
+   "volume_fraction": 0.2103
+  },
+  "BKN LNG 4": {
+   "length_mm": 657.2,
+   "shortest_mm": 559.9,
+   "longest_mm": 791.1,
+   "velocity_ratio": 31.82,
+   "momentum_flux_ratio": 33.57,
+   "volume_fraction": 0.1168
+  },
+  "BKD LP1": {
+   "length_mm": 105.3,
+   "shortest_mm": 89.7,
+   "longest_mm": 126.8,
+   "velocity_ratio": 44.72,
+   "momentum_flux_ratio": 34.1,
+   "volume_fraction": 0.1192
+  },
+  "BKD LP4": {
+   "length_mm": 149.8,
+   "shortest_mm": 127.6,
+   "longest_mm": 180.3,
+   "velocity_ratio": 27.26,
+   "momentum_flux_ratio": 13.88,
+   "volume_fraction": 0.1291
+  }
+ }
+}

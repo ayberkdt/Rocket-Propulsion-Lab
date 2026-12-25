@@ -5,7 +5,7 @@ says what was read of a source:
 
 | Note | Meaning | Sources |
 |---|---|---|
-| read | read, or the passages that are used were read | 37 |
+| read | read, or the passages that are used were read | 44 |
 | passage named | the page, table or equation that is used is named, here or in the code | 229 |
 | record opened | only the record or the start page was opened | 4 |
 | not read | cited for its origin; the text was not read | 65 |
@@ -643,3 +643,13 @@ These entries index sources linked in the two pages. Each entry repeats the page
 - **IOOSS-PRIEUR-2019**: B. Iooss and C. Prieur, Shapley effects for sensitivity analysis with correlated inputs, Int. J. Uncertainty Quantification 9(5), 493-514, 2019. <https://arxiv.org/abs/1707.01334> [not read]
 - **ARB-JOHANSSON-2017**: F. Johansson, *Arb: Efficient Arbitrary-Precision Midpoint-Radius Interval Arithmetic*, IEEE Transactions on Computers 66(8), 1281-1292, 2017. The library behind `python-flint`. <https://doi.org/10.1109/TC.2017.2690633> [not read]
 - **JOHNSON-TUCKER-2009**: T. Johnson and W. Tucker, *Enclosing all zeros of an analytic function - A rigorous approach*, Journal of Computational and Applied Mathematics 228, 418-423, 2009. The argument principle with enclosures of the integral on a rectangle. <https://doi.org/10.1016/j.cam.2008.10.014> [read]
+
+## Boundary layers, coaxial flames and pogo (added 2026-12-26)
+
+- **NASA-TM-83207**: J. E. Harris and D. K. Blanchard, *Computer Program for Solving Laminar, Transitional, or Turbulent Compressible Boundary-Layer Equations for Two-Dimensional and Axisymmetric Flow*, NASA TM 83207, 1982: equations pp. 8-12, eddy viscosity and its constants p. 13, turbulent Prandtl number p. 14. <https://ntrs.nasa.gov/citations/19830024829> [read]
+- **NASA-CR-2742-STAN5**: M. E. Crawford and W. M. Kays, *STAN5 - A Program for Numerical Computation of Two-Dimensional Internal and External Boundary Layer Flows*, NASA CR-2742, 1976: energy equation p. 10, mixing length and sublayer pp. 12-16, turbulent Prandtl number pp. 19-20, wall units p. 24. <https://ntrs.nasa.gov/citations/19770009347> [read]
+- **NASA-TN-D-5394**: W. Lewis, *Simplified Analytical Model for Use in Design of Pump-Inlet Accumulators for the Prevention of Liquid-Rocket Longitudinal Oscillation (Pogo)*, NASA TN D-5394, 1969: equations (1)-(42) pp. 4-20, accumulators pp. 23-27, worked example pp. 28-34. <https://ntrs.nasa.gov/citations/19690023941> [read]
+- **BRENNEN-2013-PUMPS**: C. E. Brennen, *A Review of the Dynamics of Cavitating Pumps*, Journal of Fluids Engineering 135, 061301, 2013: transfer matrix of a cavitating pump with cavitation compliance and mass flow gain factor, Eqs. (1)-(3). <https://authors.library.caltech.edu/records/pay03-6qt22> [read]
+- **SCHUMAKER-2008-COAX**: S. A. Schumaker and J. F. Driscoll, *Mixing Lengths of Reacting and Nonreacting Coaxial Injectors in a Laboratory Rocket Combustor*, AIAA 2008-5022, 2008: entrainment model Eqs. (3)-(9) pp. 2-6, conditions Table 1 p. 6, measured lengths Fig. 6 p. 8. <https://deepblue.lib.umich.edu> [read]
+- **MARTIN-2022-BKN**: J. Martin, W. Armbruster, R. Stützer, D. Suslov, J. Hardi and M. Oschwald, *Flame dynamics of an injection element operated with LOX/H2 and LOX/CNG in a high-pressure rocket combustor with large optical access*, 9th EUCASS, 2022, doi:10.13009/EUCASS2022-4688: chamber p. 2, element and load points Tables 1 and 2 p. 4. <https://elib.dlr.de/191591/1/MartinEUCASS2022-4688.pdf> [read]
+- **MARTIN-2025-BKN-FTF**: J. Martin, W. Armbruster, M. Börner, J. Hardi and M. Oschwald, *Flame response of a sub- and supercritical LOX/H2 and LOX/LNG rocket combustor with large optical access*, Journal of Evolving Space Activities 3, 2025: load points Table 1 p. 3. <https://elib.dlr.de/215204/1/Martin2025_JESA-BKN_FTF.pdf> [read]
