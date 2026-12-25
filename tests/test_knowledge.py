@@ -4,11 +4,13 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from rocket_propulsion.core.model_registry import model_ids
+from rocket_propulsion.core.model_registry import model, model_ids
 from scripts import knowledge
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +105,50 @@ class QuestionTests(unittest.TestCase):
     def test_what_nobody_knows(self):
         with self.assertRaises(KeyError):
             knowledge.affected("phlogiston")
+
+
+def floats(value) -> bool:
+    if isinstance(value, dict):
+        return any(map(floats, value.values()))
+    return any(map(floats, value)) if isinstance(value, list) else isinstance(value, float)
+
+
+class MethodTests(unittest.TestCase):
+    """Entries of the registry in the format of YKN."""
+
+    def test_a_range_is_written_in_whole_numbers(self):
+        found = knowledge.method("acoustics-chamber-modes")
+        limit = next(item for item in found["conditions"] if item["id"] == "C.sound_speed_factor")
+        self.assertEqual(limit["constraints"], [{"terms": {"sound_speed_factor": 10}, "op": ">=", "value": 3},
+                                                {"terms": {"sound_speed_factor": 5}, "op": "<=", "value": 6}])
+
+    def test_nothing_of_an_entry_is_left_out(self):
+        for name in model_ids():
+            with self.subTest(name):
+                entry, found = model(name), knowledge.method(name)
+                self.assertEqual(len(found["inputs"]) + len(found.get("x_rpl_further_inputs", [])), len(entry.inputs))
+                self.assertEqual(len(found["conditions"]), len(entry.ranges))
+                self.assertEqual(len(found["limitations"]), len(entry.numerical_limits) + len(entry.failure_modes))
+                self.assertLessEqual({f"REF-{item['key']}" for item in entry.references if re.fullmatch("[A-Z0-9-]+", item["key"])},
+                                     {item["reference_id"] for item in found["citations"]})
+                self.assertEqual(found.get("x_rpl_assumptions", {}), dict(entry.assumptions))
+                self.assertFalse(floats(found), "YKN takes no floating-point number")
+
+    def test_a_place_that_nobody_checked_is_pending(self):
+        reading = knowledge._reading()
+        for name in model_ids():
+            for item in knowledge.method(name)["citations"]:
+                if item["review"] != "pending":
+                    self.assertTrue(item["locator"])
+                    self.assertEqual(reading[item["reference_id"].removeprefix("REF-")], "read")
+
+    @unittest.skipUnless((YKN / "src" / "ykn").is_dir(), "no clone of YKN beside this repository or in YKN_SOURCE")
+    def test_ykn_accepts_every_entry(self):
+        code = ("import json, sys; from ykn.contracts.spec import validate_method; "
+                "print([str(item) for entry in json.load(sys.stdin) for item in validate_method(entry)])")
+        done = subprocess.run([sys.executable, "-c", code], input=json.dumps([knowledge.method(name) for name in model_ids()]), capture_output=True,
+                              text=True, check=True, env={**os.environ, "PYTHONPATH": str(YKN / "src")})
+        self.assertEqual(done.stdout.strip(), "[]")
 
 
 @unittest.skipUnless((YKN / "src" / "ykn").is_dir(), "no clone of YKN beside this repository or in YKN_SOURCE")

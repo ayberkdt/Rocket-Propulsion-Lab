@@ -30,8 +30,10 @@ tests, programs, documents and stored results to look at. It follows imports, na
 python -m scripts.knowledge audit --ykn ../YKN
 ```
 
-It runs the marked tests, and reports every claim that is not supported by a passing test of the present code. The format was
-tested with YKN at `43af8a1`. The library and its tests do not need YKN.
+It runs the marked tests, and reports every claim that is not supported by a passing test of the present code. YKN also receives every entry of the
+[registry](MODEL_REGISTRY.md) as a method in its own format, so that there is no second system of knowledge inside the library: ranges as
+conditions with bounds, numerical limits and failure modes as limitations, and the sources of the equations with what was read. For the rest, such as assumptions and errors, it has no
+field; those names start with `x_rpl_`. The format was tested with YKN at `43af8a1`. The library and its tests do not need YKN.
 
 ## Claims
 

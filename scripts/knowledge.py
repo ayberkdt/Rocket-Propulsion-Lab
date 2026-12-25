@@ -23,6 +23,7 @@ import subprocess
 import sys
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -278,34 +279,118 @@ def _reading() -> dict[str, str]:
 
 # The audit under YKN.
 
+#: How far a source was read, in the words of YKN. A place that is only named was not checked by anybody.
+_REVIEW = {"read": "equation_read"}
+
+
+def _plain(name: str) -> str:
+    """Name of a quantity as YKN writes names: ``exits/*/mach`` becomes ``exits_mach``."""
+    return re.sub(r"_+", "_", re.sub(r"[^a-z0-9]", "_", name.lower())).strip("_")
+
+
+def _exact(value: Any) -> Any:
+    """The same value without floating-point numbers, which YKN does not take: whole numbers or the shortest text."""
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else repr(value)
+    if isinstance(value, Mapping):
+        return {key: _exact(item) for key, item in value.items()}
+    return [_exact(item) for item in value] if isinstance(value, (list, tuple)) else value
+
+
+def _bound(quantity: str, sign: str, value: float, closed: bool) -> dict[str, Any]:
+    """One end of a range in whole numbers: ``x >= 0.3`` is written ``10 x >= 3``."""
+    exact = Fraction(repr(value))
+    return {"terms": {quantity: exact.denominator}, "op": sign + "=" * closed, "value": exact.numerator}
+
+
+def _ports(items: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    return [{"name": _plain(item["name"]), "semantic": _plain(item["name"].rsplit("/", 1)[-1]), "shape": ["n"] * item["name"].count("*"),
+             "unit": item["unit"]} for item in items]
+
+
+def _citations(name: str) -> list[dict[str, Any]]:
+    """Sources of the equations with the equation as a note, then the other sources of a model."""
+    found: dict[tuple[str, str | None], dict[str, Any]] = {}
+    rows = [(entry["source"], entry.get("locator"), entry["statement"], "equations") for entry in model(name).equations if entry.get("source")]
+    named = {row[0] for row in rows}
+    for key, place, note, role in [*rows, *((entry["key"], None, entry["role"], entry["role"]) for entry in model(name).references
+                                            if entry["key"] not in named)]:
+        identifier = "REF-" + re.sub(r"[^A-Z0-9]+", "-", key.upper()).strip("-")
+        link = found.setdefault((key, place), {
+            "reference_id": identifier, "locator": place, "relation": "implements" if role == "equations" else "background",
+            "review": _REVIEW.get(_reading().get(key, ""), "pending") if place else "pending",
+            "note": key if identifier != f"REF-{key}" else ""})
+        link["note"] = "; ".join(filter(None, (link["note"], note)))[:500]
+    return list(found.values())
+
+
+def method(name: str, digests: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """The entry of a model in the registry as a method of YKN.
+
+    Ranges become conditions with bounds, numerical limits and failure modes become limitations. For what YKN has no field
+    the names start with ``x_rpl_``: assumptions, the basis of every range, closures, errors, evidence and history.
+
+    Parameters
+    ----------
+    name : str
+        Identifier from the registry.
+    digests : mapping, optional
+        Digest of the source of every function, from the catalogue of YKN. A model is what its functions and classes do, so
+        a change of any of them makes the evidence for its claims old.
+
+    Returns
+    -------
+    dict
+    """
+    item, identifier = model(name), f"rpl.{name.replace('-', '_')}"
+    symbols = [symbol for symbol in digests or {} if any(symbol == part or symbol.startswith(f"{part}.") for part in item.implementation)]
+    conditions = []
+    for limit in item.ranges:
+        quantity = _plain(limit.quantity)
+        bounds = [_bound(quantity, sign, value, closed) for sign, value, closed in (
+            (">", limit.minimum, limit.inclusive_minimum), ("<", limit.maximum, limit.inclusive_maximum)) if value is not None]
+        conditions.append({"id": f"{'C' if limit.enforced else 'A'}.{quantity}", "kind": "executable" if limit.enforced else "intended_use",
+                           "description": limit.basis[:500], "checker": "rocket_propulsion.declared_range" if limit.enforced else None,
+                           **({"constraints": bounds, "variables": {quantity: {"quantity": f"rpl.{quantity}", "unit": limit.unit}}} if bounds else {})})
+    limits = [*item.numerical_limits, *(f"{entry['condition']}: {entry['behaviour']}" for entry in item.failure_modes)]
+    inputs, outputs = _ports(item.inputs), _ports(item.outputs)
+    more = {"assumptions": item.assumptions, "boundary_conditions": item.boundary_conditions, "initial_conditions": item.initial_conditions,
+            "constitutive_relations": item.constitutive_relations, "uncertainty": item.uncertainty, "evidence": item.evidence,
+            "depends_on": [f"rpl.{other.replace('-', '_')}" for other in item.depends_on], "routes": item.routes, "history": item.history,
+            "further_inputs": inputs[64:], "further_outputs": outputs[64:], "further_limitations": limits[32:]}
+    return {
+        "schema_version": "1.2" if any("variables" in entry for entry in conditions) else "1.0", "method_id": identifier, "revision": item.revision,
+        "operation": identifier, "summary": item.title[:200],
+        "implementations": [{"symbol": symbol, "backend": "python", "source_digest": (digests or {})[symbol]} for symbol in symbols[:32]],
+        "citations": _citations(name), "inputs": inputs[:64], "outputs": outputs[:64] or [{"name": "result", "semantic": identifier, "shape": []}],
+        "conditions": conditions, "capabilities": {"level": item.level, "capability": item.capability, "guide": item.guide},
+        "limitations": [text[:500] for text in limits[:32]], "lifecycle": "experimental",
+        "required_claims": [{"claim_id": claim["id"], "proposition": claim["statement"], "requirement": {"kind": claim["requires"]}}
+                            for claim in claims().values() if claim["model"] == name],
+        **{f"x_rpl_{key}": _exact(value) for key, value in more.items() if value}}
+
+
 def export(digests: Mapping[str, str], root: Path = ROOT) -> None:
-    """Write methods and claims in the format of YKN.
+    """Write every model as a method and every claim in the format of YKN.
 
     Parameters
     ----------
     digests : mapping
-        Digest of the source of every function, from the catalogue of YKN. A model is what its functions and classes do, so
-        a change of any of them makes the evidence for its claims old.
+        Digest of the source of every function, for :func:`method`.
     root : Path, optional
-        Project to write to.
+        Project to write to. Of a project with some of the claims only their models are written.
     """
     for folder in ("methods", "claims"):
         (root / WORK / folder).mkdir(parents=True, exist_ok=True)
     named = claims(root)
-    for name in sorted({claim["model"] for claim in named.values()}):
-        item, identifier = model(name), f"rpl.{name.replace('-', '_')}"
-        own = [claim for claim in named.values() if claim["model"] == name]
-        symbols = [symbol for symbol in digests if any(symbol == part or symbol.startswith(f"{part}.") for part in item.implementation)]
-        method = {"schema_version": "1.0", "method_id": identifier, "revision": item.revision, "operation": identifier, "summary": item.title[:200],
-                  "implementations": [{"symbol": symbol, "backend": "python", "source_digest": digests[symbol]} for symbol in symbols[:32]],
-                  "citations": [], "inputs": [], "outputs": [{"name": "result", "semantic": identifier, "shape": []}], "conditions": [],
-                  "lifecycle": "experimental", "required_claims": [
-                      {"claim_id": claim["id"], "proposition": claim["statement"], "requirement": {"kind": claim["requires"]}} for claim in own]}
-        (root / WORK / "methods" / f"{name}.method.json").write_text(json.dumps(method, indent=1) + "\n", "utf-8")
-        for claim in own:
-            text = {"schema_version": "1.0", "claim_id": claim["id"], "subject": {"kind": "method", "id": identifier},
-                    "proposition": claim["statement"], "scope": {}, "requirement": {"kind": claim["requires"]}}
-            (root / WORK / "claims" / f"{name}-{claim['id'].partition('#')[2]}.claims.json").write_text(json.dumps(text, indent=1) + "\n", "utf-8")
+    for name in model_ids() if len(named) == len(claims()) else sorted({claim["model"] for claim in named.values()}):
+        # The catalogue of YKN finds the version of the format itself and refuses a file that states another than 1.0.
+        entry = {key: value for key, value in method(name, digests).items() if key != "schema_version"}
+        (root / WORK / "methods" / f"{name}.method.json").write_text(json.dumps(entry, indent=1) + "\n", "utf-8")
+    for identifier, claim in named.items():
+        text = {"schema_version": "1.0", "claim_id": identifier, "subject": {"kind": "method", "id": identifier.partition("#")[0]},
+                "proposition": claim["statement"], "scope": {}, "requirement": {"kind": claim["requires"]}}
+        (root / WORK / "claims" / f"{claim['model']}-{identifier.partition('#')[2]}.claims.json").write_text(json.dumps(text, indent=1) + "\n", "utf-8")
 
 
 def audit(ykn: Path, root: Path = ROOT) -> dict[str, str]:
