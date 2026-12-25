@@ -132,6 +132,26 @@ Independent checks:
   -0.78 % at 100, 300, 1000, 2000 K. Svehla used tabulated collision integrals;
   the gap is the Neufeld fit's, so the tolerance is 1 %.
 
+## Derivatives of the chamber gas
+
+`cea_chamber_derivatives` asks the package of NASA CEA for the temperature and the molecular mass of the chamber gas and for their derivatives
+with respect to the mixture ratio, the chamber pressure and the enthalpy of the propellants. CEA differentiates its equations at the solution, so one solution is
+enough:
+
+```python
+from rocket_propulsion.thermochemistry import cea_chamber_derivatives
+
+found = cea_chamber_derivatives(fuel="CH4(L)", oxidizer="O2(L)", oxidizer_fuel_ratio=3.4, chamber_pressure_pa=7.0e6)
+found.temperature_k                                             # 3551.2 K
+found.derivatives["oxidizer_fuel_ratio"].temperature_k          # 98.1 K per unit of the ratio
+```
+
+They agree with central differences of the local solver, another program, within 1e-5 for three pairs of propellants, and with differences of CEA itself within 1e-6, also with soot in
+the chamber (`tests/test_cea_gate.py`). A derivative ranks inputs and carries small uncertainties. It does not replace a second solution for a large change.
+
+The package converts a mixture ratio to mass fractions in single precision (`Mixture.of_ratio_to_weights`, version 3.3.4). That moves the ratio by up to 6e-8 and the
+temperature by about 2e-5 K, which is harmless for one result and spoils a difference of two close ones. The function passes the mass fractions itself.
+
 ## Not verified / not included
 
 - CEA's correlation for species missing from trans.inp and its

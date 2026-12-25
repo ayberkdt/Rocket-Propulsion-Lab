@@ -20,12 +20,12 @@ References
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from math import isfinite
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from rocket_propulsion.core.constants import STANDARD_GRAVITY_M_S2
 from rocket_propulsion.core.errors import ConvergenceError, DomainError, FeatureUnavailableError
@@ -99,6 +99,38 @@ def cea_library_info() -> CeaLibraryInfo:
     return CeaLibraryInfo(True, str(cea.__version__), digest, str(Path(cea.__file__).parent))
 
 
+class ChamberChange(NamedTuple):
+    """Change of the chamber gas per unit of one input: temperature in K, molecular mass in kg/mol."""
+
+    temperature_k: float
+    molecular_mass_kg_mol: float
+
+
+@dataclass(frozen=True, slots=True)
+class CeaChamberDerivatives:
+    """Chamber gas of NASA CEA with its derivatives [1]_.
+
+    Attributes
+    ----------
+    temperature_k : float
+        Equilibrium temperature at the enthalpy of the propellants and the chamber pressure.
+    molecular_mass_kg_mol : float
+        Mass of the mixture per mole of its gas, the ``M`` of ``p = rho R T/M``. Soot adds mass and no moles.
+    derivatives : mapping of str to ChamberChange
+        By input: ``oxidizer_fuel_ratio`` moves elements and enthalpy at once, ``chamber_pressure_pa`` and
+        ``reactant_enthalpy_j_kg`` keep the ratio. The last stands for warmer propellants or a loss of heat.
+
+    References
+    ----------
+    .. [1] NASA-CEA-PY. NASA Glenn Research Center, "CEA: Chemical Equilibrium
+           with Applications", Python package. https://pypi.org/project/cea/
+    """
+
+    temperature_k: float
+    molecular_mass_kg_mol: float
+    derivatives: Mapping[str, ChamberChange]
+
+
 def _station(name: str, area_ratio: float | None, solution: Any, index: int) -> RocketStation:
     fractions = {
         str(key): float(values[index])
@@ -139,15 +171,50 @@ class _CeaPropellants:
             for record in self.records
         ])
         self.reactants = self.cea.Mixture(names)
-        products = self.cea.Mixture(names, products_from_reactants=True)
-        self.solver = self.cea.RocketSolver(products, reactants=self.reactants)
+        self.products = self.cea.Mixture(names, products_from_reactants=True)
+        self.solver = self.cea.RocketSolver(self.products, reactants=self.reactants)
 
-    def solution(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float, ratios: Sequence[float], chemistry: str) -> Any:
-        """Check one case and run it."""
+    @staticmethod
+    def check(oxidizer_fuel_ratio: float, chamber_pressure_pa: float) -> None:
+        """Refuse a case without a chamber."""
         if not isfinite(oxidizer_fuel_ratio) or oxidizer_fuel_ratio <= 0.0:
             raise DomainError("O/F ratio must be positive.", field="oxidizer_fuel_ratio")
         if not isfinite(chamber_pressure_pa) or chamber_pressure_pa <= 0.0:
             raise DomainError("Chamber pressure must be positive.", field="chamber_pressure_pa")
+
+    def chamber_derivatives(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float) -> CeaChamberDerivatives:
+        """Solve the chamber at given enthalpy and pressure and differentiate it."""
+        self.check(oxidizer_fuel_ratio, chamber_pressure_pa)
+        cea, whole = self.cea, 1.0 + oxidizer_fuel_ratio
+        # Mass fractions of fuel and oxidizer; the conversion of the package itself rounds the ratio to single precision.
+        weights = self.array([1.0 / whole, oxidizer_fuel_ratio / whole])
+        fuel, oxidizer, mixture = (float(self.reactants.calc_property(cea.ENTHALPY, self.array(parts), self.temperatures)) / cea.R
+                                   for parts in ([1.0, 0.0], [0.0, 1.0], weights))
+        solver = cea.EqSolver(self.products, reactants=self.reactants, trace=1.0e-15, smooth_truncation=True)
+        solution = cea.EqSolution(solver)
+        solver.solve(solution, cea.HP, mixture, chamber_pressure_pa / 1.0e5, weights)
+        found = cea.EqDerivatives(solver, solution)
+        if solution.converged:
+            found.compute_derivatives()
+        if not solution.converged or found.last_error:
+            raise ConvergenceError("NASA CEA did not converge.", code="cea_not_converged",
+                                   details={"oxidizer_fuel_ratio": oxidizer_fuel_ratio, "chamber_pressure_pa": chamber_pressure_pa})
+
+        def change(state: float, pressure: float, parts: Any) -> tuple[float, float, float]:
+            """Change with the ratio, the pressure in Pa and the enthalpy in J/kg; the first moves elements and enthalpy."""
+            moved = (float(parts[1]) - float(parts[0]) + state * (oxidizer - fuel)) / whole**2
+            return moved, pressure / 1.0e5, state / cea.R
+
+        moles = float(solution.n)
+        warmer = change(float(found.dT_dstate1), float(found.dT_dstate2), found.dT_dw0)
+        more = change(float(found.dn_dstate1), float(found.dn_dstate2), found.dn_dw0)
+        return CeaChamberDerivatives(
+            float(solution.T), 1.0e-3 / moles, {name: ChamberChange(temperature, -1.0e-3 * amount / moles**2) for name, temperature, amount in zip(
+                ("oxidizer_fuel_ratio", "chamber_pressure_pa", "reactant_enthalpy_j_kg"), warmer, more, strict=True)})
+
+    def solution(self, oxidizer_fuel_ratio: float, chamber_pressure_pa: float, ratios: Sequence[float], chemistry: str) -> Any:
+        """Check one case and run it."""
+        self.check(oxidizer_fuel_ratio, chamber_pressure_pa)
         if not ratios or any(not isfinite(value) or value <= 1.0 for value in ratios):
             raise DomainError("Rocket area ratios must all exceed one.", field="area_ratios")
         if chemistry not in ("equilibrium", "frozen"):
@@ -254,6 +321,47 @@ def solve_cea_rocket(
     """
 
     return _CeaPropellants(fuel, oxidizer).solve(oxidizer_fuel_ratio, chamber_pressure_pa, area_ratios, chemistry)
+
+
+def cea_chamber_derivatives(*, fuel: str, oxidizer: str, oxidizer_fuel_ratio: float, chamber_pressure_pa: float) -> CeaChamberDerivatives:
+    """Temperature and molecular mass of the chamber gas and their derivatives, from one solution of NASA CEA [1]_.
+
+    CEA differentiates its equations at the solution, so the derivatives need no second solution and no step.
+
+    Parameters
+    ----------
+    fuel, oxidizer : str
+        As in :func:`solve_cea_rocket`.
+    oxidizer_fuel_ratio : float
+        Oxidizer-to-fuel mass ratio.
+    chamber_pressure_pa : float
+        Chamber pressure in Pa.
+
+    Returns
+    -------
+    CeaChamberDerivatives
+
+    Raises
+    ------
+    FeatureUnavailableError
+        If the ``cea`` package is not installed.
+    DomainError
+        If the ratio or the pressure is out of range.
+    ConvergenceError
+        If CEA reports no solution.
+
+    Notes
+    -----
+    A derivative ranks inputs and carries small uncertainties. Where a condensed product appears or vanishes, the
+    temperature has a corner, and the derivative belongs to one side of it.
+
+    References
+    ----------
+    .. [1] NASA-CEA-PY. NASA Glenn Research Center, "CEA: Chemical Equilibrium
+           with Applications", Python package. https://pypi.org/project/cea/
+    """
+
+    return _CeaPropellants(fuel, oxidizer).chamber_derivatives(oxidizer_fuel_ratio, chamber_pressure_pa)
 
 
 @dataclass(frozen=True, slots=True)

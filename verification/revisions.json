@@ -602,5 +602,15 @@
    "acoustics-neutral-curve",
    "injection-impinging"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "a function for the derivatives of the chamber gas; no answer of a route changes",
+  "models": [
+   "chemistry-capabilities",
+   "of-sweep",
+   "rocket-performance"
+  ]
  }
 ]
