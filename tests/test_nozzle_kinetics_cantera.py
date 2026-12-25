@@ -57,6 +57,11 @@ def _gas(own_species: bool):
     return ct.Solution(yaml="\n".join(lines) + "\n")
 
 
+def _fraction(gas, name: str) -> float:
+    """Mole fraction of one species. ``gas[name]`` ends in an error of Cantera 3.2 on Python 3.14."""
+    return float(gas.X[gas.species_index(name)])
+
+
 class SecondSolution:
     """The same nozzle with Cantera's gas; every quantity is per kilogram."""
 
@@ -149,7 +154,7 @@ class NozzleAgainstCantera(unittest.TestCase):
                 self.assertLess(abs(gas.T / ours.exit.temperature_k - 1.0), 2.0e-6)
                 self.assertLess(abs(gas.P / ours.exit.pressure_pa - 1.0), 2.0e-6)
                 for name, fraction in ours.exit.mole_fractions:
-                    self.assertLess(abs(gas[name].X[0] / fraction - 1.0), 2.0e-5, name)
+                    self.assertLess(abs(_fraction(gas, name) / fraction - 1.0), 2.0e-5, name)
 
     def test_finite_rates_from_the_chamber_through_the_throat(self) -> None:
         """Slow rates, for which the march passes the sonic point: before it and after it."""
@@ -179,7 +184,7 @@ class NozzleAgainstCantera(unittest.TestCase):
         _, impulse = other.exit([math.log(after.velocity_m_s), after.temperature_k, *gas.Y], after.x_m)
         self.assertLess(abs(impulse / ours.vacuum_specific_impulse_s - 1.0), 1.0e-7)
         for name, fraction in ours.exit.mole_fractions:
-            self.assertLess(abs(gas[name].X[0] / fraction - 1.0), 2.0e-5, name)
+            self.assertLess(abs(_fraction(gas, name) / fraction - 1.0), 2.0e-5, name)
 
     def test_what_the_species_data_change(self) -> None:
         """GRI-Mech's own thermodynamics: little in the impulse, up to a quarter in the OH that is left."""
@@ -187,7 +192,7 @@ class NozzleAgainstCantera(unittest.TestCase):
         for (reactants, pressure, radius), ours in zip(CASES, self.library, strict=True):
             _, impulse = SecondSolution(gas, reactants, pressure, _nozzle(radius)).from_equilibrium(1.1)
             impulses.append(impulse / ours.vacuum_specific_impulse_s - 1.0)
-            hydroxyl.append(gas["OH"].X[0] / dict(ours.exit.mole_fractions)["OH"] - 1.0)
+            hydroxyl.append(_fraction(gas, "OH") / dict(ours.exit.mole_fractions)["OH"] - 1.0)
         self.assertTrue(all(0.0 < change < 3.0e-4 for change in impulses), impulses)
         self.assertTrue(all(-0.30 < change < -0.10 for change in hydroxyl), hydroxyl)
 
