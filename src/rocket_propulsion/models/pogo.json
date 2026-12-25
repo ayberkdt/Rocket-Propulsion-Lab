@@ -1,0 +1,166 @@
+{
+ "id": "pogo",
+ "revision": 1,
+ "title": "longitudinal oscillation of a vehicle with its feed lines, pumps and thrust",
+ "level": "reduced_order",
+ "capability": "C-77",
+ "guide": "POGO.md",
+ "reviews": [],
+ "routes": [],
+ "implementation": [
+  "rocket_propulsion.acoustics.pogo.pogo_modes",
+  "rocket_propulsion.acoustics.pogo.neutral_damping_factor",
+  "rocket_propulsion.acoustics.pogo.critical_damping",
+  "rocket_propulsion.acoustics.pogo.feed_feedback",
+  "rocket_propulsion.acoustics.pogo.gas_accumulator"
+ ],
+ "equations": [
+  {
+   "statement": "structure, closed tank, suction line, cavitating pump, discharge line, injector and chamber for small oscillations",
+   "source": "NASA-TN-D-5394",
+   "locator": "Eqs. (1)-(30), pp. 4-13"
+  },
+  {
+   "statement": "feedback of one feed system over its detuning, and accumulators",
+   "source": "NASA-TN-D-5394",
+   "locator": "Eqs. (31)-(42), pp. 14-20; (B1)-(B6), pp. 23-27"
+  },
+  {
+   "statement": "change of the bubble volume with pressure and flow at the pump inlet",
+   "source": "BRENNEN-2013-PUMPS",
+   "locator": "Eqs. (1)-(3)"
+  }
+ ],
+ "boundary_conditions": [
+  "free liquid surface in the tank",
+  "pressure of the ambient on the nozzle does not oscillate"
+ ],
+ "initial_conditions": [],
+ "constitutive_relations": [
+  "linear resistances, inertances and compliances",
+  "first-order lag of the chamber"
+ ],
+ "numerical_limits": [
+  "all roots in a window, counted by the argument principle",
+  "against eigenvalues of the system cut into cells: within 1e-4"
+ ],
+ "assumptions": {
+  "small-oscillation": "small oscillations of a linear system; the amplitude is not computed",
+  "tank-as-mass": "the liquid of the tank moves as one mass, without modes of its own beyond those in the data of the structure",
+  "one-dimensional-line": "one line per propellant along the axis, without friction",
+  "chamber-as-volume": "one pressure in the chamber",
+  "frozen-flight-point": "masses and modes of one moment of the flight"
+ },
+ "range": [
+  {
+   "quantity": "angular_frequency_rad_s",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "rad/s",
+   "basis": "a mode of the structure",
+   "enforced": true
+  },
+  {
+   "quantity": "pump_gain",
+   "lower": 0.0,
+   "upper": null,
+   "open_lower": true,
+   "unit": "1",
+   "basis": "change of discharge over suction pressure",
+   "enforced": true
+  }
+ ],
+ "failure_modes": [
+  {
+   "condition": "the list of modes cannot be confirmed as complete",
+   "behaviour": "error instead of a list"
+  },
+  {
+   "condition": "a feed system resonates without damping at the frequency asked for",
+   "behaviour": "refused"
+  },
+  {
+   "condition": "a long line without a sound speed",
+   "behaviour": "note with the sound speed that the line needs"
+  }
+ ],
+ "units": {
+  "*_hz": "Hz",
+  "*_1_s": "1/s",
+  "*_rad_s": "rad/s"
+ },
+ "inputs": [],
+ "outputs": [],
+ "evidence": [
+  {
+   "output": "feedback",
+   "kind": "published_table",
+   "statement": "worked example of NASA TN D-5394: every number of the columns without contradictions within 2 %; five printed numbers contradict the printed inputs",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/reference_data/pogo_lewis_1969.json"
+  },
+  {
+   "output": "root_1_s",
+   "kind": "independent_code",
+   "statement": "roots of 15 random vehicles against eigenvalues of the system in time, with the lines cut into cells: within 1e-4, none missing and none too many",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_pogo.py"
+  },
+  {
+   "output": "root_1_s",
+   "kind": "exact_solution",
+   "statement": "structure alone, quarter waves of the line, inertance against compliance, growth by the mass flow gain factor",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_pogo.py"
+  },
+  {
+   "output": "growth_rate_1_s",
+   "kind": "conservation",
+   "statement": "systems without thrust never grow, and lossless ones neither grow nor decay",
+   "outcome": "no_limit_declared",
+   "artifact": "tests/test_pogo.py"
+  }
+ ],
+ "references": [
+  {
+   "key": "NASA-TN-D-5394",
+   "role": "equations"
+  },
+  {
+   "key": "BRENNEN-2013-PUMPS",
+   "role": "equations"
+  }
+ ],
+ "uncertainty": {
+  "*": {
+   "measurement": {
+    "status": "not_applicable",
+    "basis": "no measurement enters"
+   }
+  },
+  "growth_rate_1_s": {
+   "model": {
+    "status": "unknown",
+    "basis": "no comparison with a flight or a test stand"
+   },
+   "numerical": {
+    "status": "quantified",
+    "basis": "largest difference from independent eigenvalues in 60 random vehicles, mostly the error of those",
+    "form": "interval",
+    "lower": -1e-05,
+    "upper": 1e-05,
+    "relative": true
+   }
+  }
+ },
+ "depends_on": [],
+ "optional_packages": [],
+ "history": [
+  {
+   "revision": 1,
+   "release": "0.12.0",
+   "change": "first revision"
+  }
+ ]
+}

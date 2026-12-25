@@ -1,0 +1,392 @@
+"""Pogo model against the worked example of its report, a second calculation and energy arguments.
+
+* the printed table of NASA TN D-5394, as far as it agrees with its own inputs;
+* eigenvalues of the same system in the time domain, with the feed line cut into cells and extrapolated to none (SciPy);
+* closed-form roots of simple systems, among them the instability that a mass flow gain factor causes;
+* passive systems, whose oscillations cannot grow.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import random
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+from scipy.linalg import eig
+
+from rocket_propulsion.acoustics.pogo import (
+    Accumulator,
+    FeedSystem,
+    PogoSystem,
+    StructuralMode,
+    circle_of_feedback,
+    critical_damping,
+    duct_area_for_flow,
+    feed_feedback,
+    gas_accumulator,
+    neutral_damping_factor,
+    pogo_modes,
+    pogo_notes,
+    structural_area,
+    thrust_response,
+)
+from rocket_propulsion.core.errors import DomainError, InputError
+
+REPORT = json.loads((Path(__file__).parent / "reference_data" / "pogo_lewis_1969.json").read_text("utf-8"))
+NAMES = ("oxygen", "fuel")
+
+
+def vehicle(k: int, damping: float = 0.015) -> PogoSystem:
+    """The vehicle of the report at one of its five times, in inch, pound force and second."""
+    feeds = []
+    for name in NAMES:
+        fixed, table = REPORT["fixed"][name], REPORT[name]
+        feeds.append(FeedSystem(name, fixed["density"], fixed["line_area"], fixed["line_length"], fixed["sound_speed"],
+                                table["liquid_level"][k], table["pump_gain"][k], fixed["resistance"], fixed["inertance"],
+                                table["cavitation_compliance"][k], fixed["chamber_partial_resistance"]))
+    structure = REPORT["structure"]
+    mode = StructuralMode(structure["angular_frequency"][k], structure["modal_mass"][k], damping, (1.0, 1.0),
+                          tuple(REPORT[name]["liquid_mode_factor"][k] for name in NAMES))
+    return PogoSystem((mode,), tuple(feeds), 285.0, 0.0025)
+
+
+def cells(system: PogoSystem, count: int) -> np.ndarray:
+    """Eigenvalues of ``E dy/dt = A y`` with every feed line cut into cells.
+
+    Unknowns are velocity and displacement of the structure, flows between and pressures in the cells, suction pressures,
+    pump flows, flows into and volumes in the accumulators, and the chamber pressure. Nothing is eliminated.
+    """
+    names: list[tuple] = [(kind, k) for k in range(len(system.modes)) for kind in "vx"]
+    lengths = [count if feed.sound_speed_m_s else 0 for feed in system.feeds]
+    for j, feed in enumerate(system.feeds):
+        names += [("Q", j, i) for i in range(lengths[j] + 1)] + [("p", j, i) for i in range(1, lengths[j] + 1)]
+        names += [("s", j), ("pump", j)] + [(kind, j, a) for a in range(len(feed.accumulators)) for kind in "qw"]
+    at = {name: place for place, name in enumerate([*names, ("chamber",)])}
+    e, a = np.zeros((len(at), len(at))), np.zeros((len(at), len(at)))
+    chamber = at["chamber",]
+    e[chamber, chamber], a[chamber, chamber] = system.chamber_time_constant_s, -1.0
+    for k, mode in enumerate(system.modes):
+        row, place = at["v", k], at["x", k]
+        mass, omega = mode.modal_mass_kg, mode.angular_frequency_rad_s
+        e[row, row], a[row, place], a[row, row] = mass, -mass * omega**2, -2.0 * mode.damping_ratio * omega * mass
+        a[row, chamber] = system.thrust_per_pressure_m2
+        e[place, place] = a[place, row] = 1.0
+        for j, feed in enumerate(system.feeds):
+            a[row, at["s", j]] = -feed.line_area_m2 * mode.pump_shapes[j]
+            # The liquid that leaves the tank takes its momentum along, and the tank feels it.
+            e[row, at["Q", j, 0]] = -feed.density_kg_m3 * feed.liquid_level_m * mode.liquid_shapes[j]
+    for j, feed in enumerate(system.feeds):
+        n, rho, area = lengths[j], feed.density_kg_m3, feed.line_area_m2
+        step = feed.line_length_m / max(n, 1)
+        for i in range(n + 1):
+            row = at["Q", j, i]
+            e[row, row] = rho * step / area * (0.5 if n and i in (0, n) else 1.0)
+            if i > 0:
+                a[row, at["p", j, i]] = 1.0
+            a[row, at["p", j, i + 1] if i < n else at["s", j]] = -1.0
+        for k, mode in enumerate(system.modes):
+            e[at["Q", j, 0], at["v", k]] -= rho * feed.liquid_level_m * mode.liquid_shapes[j]
+        for i in range(1, n + 1):
+            row = at["p", j, i]
+            e[row, row] = area * step / (rho * feed.sound_speed_m_s**2)
+            a[row, at["Q", j, i - 1]], a[row, at["Q", j, i]] = 1.0, -1.0
+        suction, pump = at["s", j], at["pump", j]
+        entering = {at["Q", j, n]: 1.0, **{at["v", k]: area * mode.pump_shapes[j] for k, mode in enumerate(system.modes)},
+                    **{at["q", j, i]: -1.0 for i in range(len(feed.accumulators))}}
+        e[suction, suction], a[suction, pump] = feed.cavitation_compliance_m3_pa, -1.0
+        for column, value in entering.items():
+            a[suction, column], e[suction, column] = value, feed.mass_flow_gain_s * value
+        e[pump, pump], a[pump, suction] = feed.inertance_kg_m4, feed.pump_gain
+        a[pump, pump], a[pump, chamber] = -feed.resistance_pa_s_m3, -1.0
+        a[chamber, pump] = feed.chamber_resistance_pa_s_m3
+        for i, item in enumerate(feed.accumulators):
+            flow, volume = at["q", j, i], at["w", j, i]
+            e[flow, flow], a[flow, suction] = item.inertance_kg_m4, 1.0
+            a[flow, volume], a[flow, flow] = -1.0 / item.compliance_m3_pa, -item.resistance_pa_s_m3
+            e[volume, volume] = a[volume, flow] = 1.0
+    for axis in (1, 0):  # rows, then columns near one at 100 rad/s
+        largest = np.maximum(100.0 * np.abs(e).max(axis), np.abs(a).max(axis))
+        shape = (-1, 1) if axis == 1 else (1, -1)
+        e, a = e / largest.reshape(shape), a / largest.reshape(shape)
+    found = eig(a, e, right=False)
+    return found[np.isfinite(found)]
+
+
+def anything(chance: random.Random) -> PogoSystem:
+    """A vehicle with one to three modes, one or two feed systems and up to two accumulators in each."""
+    between = chance.uniform
+
+    def branch() -> Accumulator:
+        return Accumulator(10 ** between(-9, -6.5), 10 ** between(3, 5.5) if chance.random() < 0.6 else 0.0,
+                           10 ** between(4, 7) if chance.random() < 0.6 else 0.0)
+
+    feeds = tuple(FeedSystem(
+        f"feed {j}", chance.choice((70.0, 800.0, 1140.0)), 10 ** between(-2.3, -0.8), between(0.5, 15.0),
+        chance.choice((None, between(300.0, 1200.0))), between(0.0, 12.0), between(1.0, 5.0), 10 ** between(5, 7.5),
+        10 ** between(3, 5), 10 ** between(-9, -6.5), 10 ** between(5, 7.5), chance.choice((0.0, between(-0.003, 0.006))),
+        tuple(branch() for _ in range(chance.choice((0, 1, 2))))) for j in range(chance.choice((1, 2))))
+    modes = tuple(StructuralMode(between(30.0, 200.0), 10 ** between(2.5, 5.5), between(0.0, 0.02),
+                                 tuple(between(-1.5, 1.5) for _ in feeds), tuple(between(-1.5, 1.5) for _ in feeds))
+                  for _ in range(chance.choice((1, 2, 3))))
+    return PogoSystem(modes, feeds, 10 ** between(-1.5, 0.0), between(0.0, 0.006))
+
+
+#: Line of 4 m with a pump that passes no flow: the suction pressure rings alone. Its inertance is 1e5 kg/m4.
+FEED = FeedSystem("oxygen", 1000.0, 0.04, 4.0, None, 0.0, 1.0, 1.0e14, 0.0, 4.0e-9, 0.0)
+HEAVY = StructuralMode(60.0, 1.0e12, 0.01, (0.0,), (0.0,))
+
+
+class Report(unittest.TestCase):
+    """Table II of NASA TN D-5394. Its misprints are listed in the data file."""
+
+    def rows(self, name: str, k: int):
+        area = None if name == "oxygen" else REPORT["results"]["fuel"]["area"][k]
+        return feed_feedback(vehicle(k), NAMES.index(name), structural_area_m2=area)
+
+    def test_whole_columns(self):
+        """At 0 and 80 s the table is free of contradictions: every number, to the last digit or 2 %."""
+        fields = {"area": ("structural_area_m2", 0.5), "effective_resistance": ("effective_resistance_pa_s_m3", 5e-4),
+                  "effective_reactance": ("effective_reactance_pa_s_m3", 5e-4), "scale_factor": ("scale", 5e-5),
+                  "amplitude": ("amplitude", 0.01), "phase_deg": ("phase_deg", 0.4), "xi_max": ("largest_feedback", 1e-5),
+                  "xi_min": ("smallest_feedback", 1e-5), "susceptance": ("susceptance_m3_pa_s", 0.5),
+                  "detuning_deg": ("detuning_deg", 0.1), "xi": ("feedback", 1e-5)}
+        for name in NAMES:
+            for k in (0, 2):
+                found = self.rows(name, k)
+                for column, (field, last_digit) in fields.items():
+                    printed, value = REPORT["results"][name][column][k], getattr(found, field)
+                    with self.subTest(name=name, time=REPORT["times_s"][k], column=column):
+                        self.assertAlmostEqual(value, printed, delta=max(last_digit, 0.02 * abs(printed)))
+
+    def test_impedances_at_all_times(self):
+        for name in NAMES:
+            for k in range(5):
+                found, printed = self.rows(name, k), REPORT["results"][name]
+                with self.subTest(name=name, k=k):
+                    self.assertAlmostEqual(found.structural_area_m2, printed["area"][k], delta=0.51)
+                    self.assertAlmostEqual(found.effective_resistance_pa_s_m3, printed["effective_resistance"][k], delta=6e-4)
+                    self.assertAlmostEqual(found.effective_reactance_pa_s_m3, printed["effective_reactance"][k], delta=7e-4)
+                    if (name, k) != ("oxygen", 4):
+                        self.assertAlmostEqual(found.susceptance_m3_pa_s, printed["susceptance"][k], delta=0.5)
+                        self.assertAlmostEqual(found.detuning_deg, printed["detuning_deg"][k], delta=4.0)
+
+    def test_the_named_contradictions_are_real(self):
+        """The printed inputs, put into the printed equations by hand, do not give the printed results."""
+        structure, results = REPORT["structure"], REPORT["results"]
+        for name, own in (("oxygen", 0.034), ("fuel", 0.030)):
+            scale = 285.0 * results[name]["area"][1] * own / (2.0 * structure["angular_frequency"][1] * structure["modal_mass"][1])
+            self.assertAlmostEqual(scale / results[name]["scale_factor"][1], 1.085, delta=0.005)
+        for k, right in ((1, 2.45), (3, 0.51)):
+            area, r, x = (results["oxygen"][key][k] for key in ("area", "effective_resistance", "effective_reactance"))
+            self.assertAlmostEqual(area * (r * r + x * x) / (285.0 * 0.034 * r), right, delta=0.01)
+            self.assertGreater(results["oxygen"]["retarding"][k], 1.09 * right)
+        self.assertAlmostEqual(148.0 * 1.5 - 36.0 / (148.0 * 1.06e-4 * 30.0), 145.5, delta=0.1)
+        self.assertAlmostEqual((complex(1.0, -0.197 / 0.195) / complex(1.0, 148.0 * 0.0025)).imag, -1.21, delta=0.005)
+
+    def test_accumulator(self):
+        """Pages 32 to 34: the susceptance of the worst detuning, the accumulator that causes it, and what damping gains."""
+        given = REPORT["accumulator_at_78_percent"]
+        omega = given["angular_frequency"]
+        square = given["effective_resistance"] ** 2 + given["effective_reactance"] ** 2
+        total = (given["effective_reactance"] - math.tan(math.radians(given["detuning_deg"])) * given["effective_resistance"]) / square
+        self.assertAlmostEqual(total, given["total_susceptance"], delta=0.5)
+        branch = Accumulator(given["C"], given["L"])
+        admittance = 1j * omega * branch.compliance_m3_pa / branch.denominator(1j * omega)
+        self.assertAlmostEqual(admittance.imag, given["accumulator_susceptance"], delta=1.0)
+        self.assertAlmostEqual(admittance.real, 0.0, delta=1e-12)
+        for key, (conductance, _) in given["damped_admittance"].items():
+            reduction = given["effective_resistance"] / (given["effective_resistance"] + conductance * square)
+            self.assertAlmostEqual(reduction, given["damped_lambda"][key], delta=0.01)
+
+    def test_the_sum_of_both_is_the_exact_coupling_where_it_is_weak(self):
+        """The design numbers leave the other propellant out; at 80 s that changes the critical damping by a seventh."""
+        system = vehicle(2)
+        parts = math.fsum(feed_feedback(system, j).feedback for j in range(2))
+        self.assertAlmostEqual(critical_damping(system) / parts, 0.864, delta=0.005)
+
+    def test_the_vehicle_is_unstable_late_in_flight(self):
+        growth = [max(mode.growth_rate_1_s for mode in pogo_modes(vehicle(k))) for k in range(5)]
+        self.assertEqual([value > 0.0 for value in growth], [False, False, False, True, False])
+
+
+class SecondCalculation(unittest.TestCase):
+    def test_eigenvalues_in_the_time_domain(self):
+        """Every root is an eigenvalue of the system cut into cells, and every such eigenvalue in the window is found."""
+        chance = random.Random(20261226)
+        for case in range(15):
+            system = anything(chance)
+            naturals = [mode.angular_frequency_rad_s for mode in system.modes]
+            low, high = 0.5 * min(naturals), 2.0 * max(naturals)
+            coarse, fine = cells(system, 24), cells(system, 48)
+            best = np.array([z + (z - coarse[np.argmin(abs(coarse - z))]) / 3.0 for z in fine])
+            found = np.array([mode.root_1_s for mode in pogo_modes(system)])
+            with self.subTest(case=case):
+                for root in found:
+                    self.assertLess(abs(best - root).min() / abs(root), 1e-4)
+                inside = [z for z in best if 1.01 * low < z.imag < 0.99 * high and abs(z.real) < 0.249 * high]
+                for other in inside:
+                    self.assertLess(abs(found - other).min() / abs(other), 1e-4)
+
+    def test_neutral_damping(self):
+        """With the damping of the neutral factor the most dangerous eigenvalue lies on the axis."""
+        system = vehicle(3)
+        factor = neutral_damping_factor(system)
+        self.assertAlmostEqual(factor, 1.9913, delta=1e-3)
+        roots = cells(vehicle(3, 0.015 * factor), 60)
+        self.assertAlmostEqual(max(roots[(roots.imag > 60.0) & (roots.imag < 250.0)].real), 0.0, delta=0.01)
+        # The rule of the report, first order in the coupling, asks for a third less here.
+        self.assertAlmostEqual(critical_damping(system) / (0.015 * factor), 0.687, delta=0.002)
+
+
+class Physics(unittest.TestCase):
+    def test_structure_alone(self):
+        system = PogoSystem((replace(HEAVY, damping_ratio=0.02),), (replace(FEED, resistance_pa_s_m3=1.0e6),), 0.5, 0.002)
+        mode = min(pogo_modes(system), key=lambda item: abs(item.root_1_s - 60.0j))
+        self.assertAlmostEqual(mode.growth_rate_1_s, -1.2, delta=1e-9)
+        self.assertAlmostEqual(mode.root_1_s.imag, 60.0 * math.sqrt(1.0 - 0.02**2), delta=1e-9)
+        self.assertAlmostEqual(mode.structural_share, 1.0, delta=1e-9)
+
+    def test_line_between_tank_and_blocked_pump(self):
+        """Open and closed end: a quarter of a wave, three quarters and so on, if nothing gives way at the pump."""
+        system = PogoSystem((HEAVY,), (replace(FEED, sound_speed_m_s=800.0, cavitation_compliance_m3_pa=0.0),), 0.0, 0.0)
+        found = [mode.frequency_hz for mode in pogo_modes(system, lowest_hz=20.0, highest_hz=300.0)]
+        np.testing.assert_allclose(found, [50.0, 150.0, 250.0], rtol=1e-9)
+
+    def test_bubbles_and_accumulator_lower_the_frequency_of_the_line(self):
+        """Inertance of the line against all compliances: ``1/sqrt(L C)``."""
+        inertance, more = 1.0e5, Accumulator(12.0e-9)
+        for extra, whole in (((), 4.0e-9), ((more,), 16.0e-9), ((more, more), 28.0e-9)):
+            system = PogoSystem((HEAVY,), (replace(FEED, accumulators=extra),), 0.0, 0.0)
+            mode = min(pogo_modes(system, highest_hz=20.0, lowest_hz=1.0), key=lambda item: item.structural_share)
+            self.assertAlmostEqual(mode.root_1_s.imag * math.sqrt(inertance * whole), 1.0, delta=1e-6)
+
+    def test_mass_flow_gain_drives_the_line(self):
+        """``L C s^2 - M s + 1 = 0`` for a pump that passes no flow: a positive factor lets the line grow by itself."""
+        for gain in (0.002, -0.002):
+            system = PogoSystem((HEAVY,), (replace(FEED, mass_flow_gain_s=gain),), 0.0, 0.0)
+            mode = min(pogo_modes(system, lowest_hz=2.0, highest_hz=20.0), key=lambda item: item.structural_share)
+            self.assertAlmostEqual(mode.growth_rate_1_s, gain / (2.0 * 1.0e5 * 4.0e-9), delta=1e-5)
+
+    def test_passive_systems_do_not_grow(self):
+        """Without thrust and with pumps that add nothing the liquid can only take energy from the structure."""
+        chance = random.Random(5)
+        for _ in range(12):
+            system = anything(chance)
+            feeds = tuple(replace(feed, pump_gain=1.0, mass_flow_gain_s=0.0, chamber_resistance_pa_s_m3=0.0)
+                          for feed in system.feeds)
+            quiet = replace(system, feeds=feeds, thrust_per_pressure_m2=0.0)
+            self.assertLessEqual(max(mode.growth_rate_1_s for mode in pogo_modes(quiet)), 1e-9)
+            for k in range(len(quiet.modes)):
+                self.assertLessEqual(thrust_response(quiet, 77.0j, k).real, 1e-9 * abs(thrust_response(quiet, 77.0j, k)))
+
+    def test_lossless_systems_neither_grow_nor_decay(self):
+        chance = random.Random(6)
+        for _ in range(8):
+            system = anything(chance)
+            feeds = tuple(replace(feed, pump_gain=1.0, mass_flow_gain_s=0.0, chamber_resistance_pa_s_m3=0.0,
+                                  resistance_pa_s_m3=0.0, accumulators=tuple(
+                                      replace(item, resistance_pa_s_m3=0.0) for item in feed.accumulators))
+                          for feed in system.feeds)
+            modes = tuple(replace(mode, damping_ratio=0.0) for mode in system.modes)
+            for mode in pogo_modes(PogoSystem(modes, feeds, 0.0, system.chamber_time_constant_s)):
+                self.assertAlmostEqual(mode.growth_rate_1_s / mode.root_1_s.imag, 0.0, delta=1e-8)
+
+    def test_first_order_growth(self):
+        """A light coupling: the growth rate is the critical damping less the damping of the structure."""
+        for damping in (0.0, 2.0e-4):
+            light = replace(vehicle(2, damping), modes=(replace(vehicle(2, damping).modes[0], modal_mass_kg=1.0e5),))
+            mode = max(pogo_modes(light), key=lambda item: item.structural_share)
+            self.assertAlmostEqual(mode.growth_rate_1_s / 104.0, critical_damping(light) - damping, delta=2e-8)
+
+    def test_a_long_line_becomes_a_mass_when_it_stiffens(self):
+        """The error of the rigid line falls with the square of ``omega l / a``."""
+        base = vehicle(2)
+        rigid = min(pogo_modes(base.with_feed(1, sound_speed_m_s=None)), key=lambda item: abs(item.root_1_s - 104j)).root_1_s
+        errors = [abs(min(pogo_modes(base.with_feed(1, sound_speed_m_s=speed)), key=lambda item: abs(item.root_1_s - 104j)).root_1_s
+                      - rigid) for speed in (4.0e5, 8.0e5)]
+        self.assertAlmostEqual(errors[0] / errors[1], 4.0, delta=0.05)
+
+
+class Design(unittest.TestCase):
+    def test_circle(self):
+        result = feed_feedback(vehicle(2), 0)
+        circle = circle_of_feedback(result, 721)
+        self.assertAlmostEqual(max(x for x, _ in circle), result.largest_feedback, delta=1e-7)
+        self.assertAlmostEqual(min(x for x, _ in circle), result.smallest_feedback, delta=1e-7)
+        self.assertLess(min(math.hypot(x - result.feedback, 0.0) for x, _ in circle), 2e-5)
+
+    def test_an_accumulator_makes_the_vehicle_stable(self):
+        """Compliance at the oxygen pump detunes the inlet: enough of it moves the system away from the worst point."""
+        system = vehicle(3)
+        self.assertGreater(neutral_damping_factor(system), 1.0)
+        helped = system.with_feed(0, accumulators=(Accumulator(5.0),))
+        self.assertLess(max(mode.growth_rate_1_s for mode in pogo_modes(helped)), 0.0)
+
+    def test_gas_accumulator(self):
+        """``V/(gamma p)`` and ``rho l/S``."""
+        found = gas_accumulator(0.02, 4.0e5, heat_capacity_ratio=1.25, duct_area_m2=0.01, duct_length_m=0.3,
+                                liquid_density_kg_m3=1100.0, resistance_pa_s_m3=7.0)
+        self.assertAlmostEqual(found.compliance_m3_pa, 4.0e-8, delta=1e-20)
+        self.assertAlmostEqual(found.inertance_kg_m4, 33000.0, delta=1e-9)
+        self.assertEqual((found.resistance_pa_s_m3, gas_accumulator(1.0, 1.0e5).inertance_kg_m4), (7.0, 0.0))
+
+    def test_duct(self):
+        """The jet loss ``8/(3 pi) sigma rho Q/(2 S^2)`` of an oscillation is a quarter of ``|Z'|`` at the area found."""
+        area = duct_area_for_flow(loss_coefficient=1.5, density_kg_m3=1100.0, structural_area_m2=0.07,
+                                  gimbal_acceleration_m_s2=5.0, effective_impedance_pa_s_m3=2.0e6, angular_frequency_rad_s=100.0)
+        flow = 0.07 * 5.0 / 100.0
+        self.assertAlmostEqual(8.0 / (3.0 * math.pi) * 1.5 * 1100.0 * flow / (2.0 * area**2), 0.25 * 2.0e6, delta=1.0)
+
+    def test_structural_area(self):
+        self.assertAlmostEqual(structural_area(vehicle(0), 0), 336.0, delta=1e-9)
+
+    def test_neutral_factor_at_its_ends(self):
+        self.assertEqual(neutral_damping_factor(vehicle(4)), 0.0)
+        driven = PogoSystem((HEAVY,), (replace(FEED, mass_flow_gain_s=0.002),), 0.0, 0.0)
+        self.assertIsNone(neutral_damping_factor(driven, lowest_hz=2.0, highest_hz=20.0))
+        with self.assertRaises(DomainError):
+            neutral_damping_factor(vehicle(2, 0.0))
+
+    def test_notes(self):
+        system = vehicle(3)
+        codes = [note.code for note in pogo_notes(system, pogo_modes(system))]
+        self.assertEqual(codes, ["linear_model", "pogo_unstable", "line_as_one_mass"])
+        self.assertEqual([note.code for note in pogo_notes(vehicle(0), pogo_modes(vehicle(0)))], ["linear_model", "line_as_one_mass"])
+
+
+class Refusals(unittest.TestCase):
+    def test_inputs(self):
+        system = vehicle(0)
+        for wrong in (lambda: StructuralMode(60.0, 1.0, 0.01, (1.0,), ()), lambda: StructuralMode(0.0, 1.0, 0.01, (1.0,), (1.0,)),
+                      lambda: Accumulator(0.0), lambda: Accumulator(1.0, -1.0), lambda: replace(FEED, pump_gain=0.0),
+                      lambda: replace(FEED, sound_speed_m_s=-1.0), lambda: gas_accumulator(1.0, 1.0, heat_capacity_ratio=0.9),
+                      lambda: pogo_modes(system, lowest_hz=30.0, highest_hz=20.0), lambda: thrust_response(system, 0.0),
+                      lambda: thrust_response(system, 1.0j, 3), lambda: circle_of_feedback(feed_feedback(system, 0), 2),
+                      lambda: feed_feedback(system.with_feed(0, mass_flow_gain_s=0.001), 0),
+                      lambda: feed_feedback(system.with_feed(0, chamber_resistance_pa_s_m3=0.0), 0)):
+            with self.assertRaises(DomainError):
+                wrong()
+        for wrong in (lambda: PogoSystem((), (FEED,), 1.0, 0.0), lambda: PogoSystem((HEAVY,), (FEED, FEED), 1.0, 0.0),
+                      lambda: replace(FEED, accumulators=(1.0,))):
+            with self.assertRaises(InputError):
+                wrong()
+
+    def test_undamped_resonance(self):
+        """A lossless branch that resonates with the pump inlet gives no finite answer there."""
+        lossless = replace(FEED, resistance_pa_s_m3=0.0, inertance_kg_m4=1.0e5, cavitation_compliance_m3_pa=0.0)
+        system = PogoSystem((replace(HEAVY, pump_shapes=(1.0,)),), (lossless,), 0.0, 0.0)
+        # Line and pump in series have no resonance; the compliance between them has one at sqrt(2/(L C)) = 100 rad/s.
+        ringing = system.with_feed(0, cavitation_compliance_m3_pa=2.0e-9)
+        self.assertTrue(math.isfinite(abs(thrust_response(system, 100.0j))))
+        self.assertGreater(abs(thrust_response(ringing, 100.001j)), 1e3 * abs(thrust_response(ringing, 50.0j)))
+        with self.assertRaises(DomainError) as caught:
+            thrust_response(ringing, 100.0j)
+        self.assertEqual(caught.exception.code, "undamped_resonance")
+
+
+if __name__ == "__main__":
+    unittest.main()

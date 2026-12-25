@@ -1,0 +1,129 @@
+{
+ "source": "W. Lewis, Simplified Analytical Model for Use in Design of Pump-Inlet Accumulators for the Prevention of Liquid-Rocket Longitudinal Oscillation (Pogo), NASA TN D-5394, 1969",
+ "reference": "NASA-TN-D-5394",
+ "url": "https://ntrs.nasa.gov/citations/19690023941",
+ "kind": "Worked example of a hypothetical vehicle. It is a calculation, not a measurement.",
+ "locators": {
+  "inputs": "Table I, p. 29",
+  "results": "Table II, p. 30",
+  "accumulator": "pp. 32-34"
+ },
+ "units": "inch, pound force, second, degree; the equations hold in any consistent set of units",
+ "contradictions": [
+  "The printed scale factors at 60 s are 8 % below thrust x area x chamber resistance / (2 omega M) of the printed inputs, for both propellants.",
+  "Oxygen at 60 s: the retarding term is printed as 3.80; the printed area, resistance and reactance give 2.45.",
+  "Oxygen at 95 s: the retarding term is printed as 0.56; the printed numbers give 0.51.",
+  "Oxygen at 100 s: the susceptance is printed as 45; the printed inputs give 145.5.",
+  "Fuel at 100 s: the imaginary part of the driving term is printed as -1.00; the printed numbers give -1.21."
+ ],
+ "comment": "The structural area of the fuel line contains a kinematic factor (-0.78) that is defined only in another report. The printed area is therefore an input here.",
+ "fixed": {
+  "oxygen": {
+   "density": 0.000106,
+   "chamber_partial_resistance": 0.034,
+   "line_area": 36.0,
+   "line_length": 30.0,
+   "sound_speed": null,
+   "resistance": 0.11,
+   "inertance": 0.0009,
+   "pump_mode_factor": 1.0,
+   "kinematic_factor": 0.0,
+   "thrust_over_pressure": 285.0,
+   "chamber_time_constant": 0.0025
+  },
+  "fuel": {
+   "density": 7.95e-05,
+   "chamber_partial_resistance": 0.03,
+   "line_area": 22.0,
+   "line_length": 320.0,
+   "sound_speed": 28000.0,
+   "resistance": 0.165,
+   "inertance": 0.00141,
+   "pump_mode_factor": 1.0,
+   "kinematic_factor": -0.78,
+   "thrust_over_pressure": 285.0,
+   "chamber_time_constant": 0.0025
+  }
+ },
+ "times_s": [0, 60, 80, 95, 100],
+ "structure": {
+  "angular_frequency": [72, 92, 104, 126, 148],
+  "modal_mass": [2600, 500, 180, 50, 25]
+ },
+ "oxygen": {
+  "liquid_mode_factor": [1.0, 1.0, 1.0, 1.0, 1.0],
+  "pump_gain": [1.0, 1.3, 1.8, 3.0, 5.4],
+  "liquid_level": [250, 110, 63, 27, 15],
+  "suction_pressure": [61, 45, 43.5, 41.5, 40.5],
+  "cavitation_compliance": [0.04, 0.2, 0.4, 0.75, 1.5]
+ },
+ "fuel": {
+  "liquid_mode_factor": [-0.5, -0.24, 0.18, 0.5, 0.58],
+  "pump_gain": [1.0, 1.0, 1.0, 1.0, 1.0],
+  "liquid_level": [200, 83, 50, 23, 15],
+  "suction_pressure": [62, 42, 50, 61, 65],
+  "cavitation_compliance": [0.02, 0.04, 0.03, 0.021, 0.019]
+ },
+ "results": {
+  "oxygen": {
+   "area": [336, 168, 112, 68, 54],
+   "effective_resistance": [0.144, 0.111, 0.08, 0.048, 0.027],
+   "effective_reactance": [0.059, 0.058, 0.047, 0.034, 0.022],
+   "scale_factor": [0.0087, 0.0163, 0.029, 0.0526, 0.0705],
+   "driving_real": [0.9, 0.84, 0.79, 0.71, 0.61],
+   "driving_imag": [-0.57, -0.72, -0.79, -0.94, -1.06],
+   "retarding": [5.85, 3.8, 1.24, 0.56, 0.26],
+   "amplitude": [4.98, 3.04, 0.91, 0.96, 1.12],
+   "phase_deg": [-173.4, -166.5, -119.4, -81.2, -71.5],
+   "xi_max": [0.00015, 0.00067, 0.00675, 0.029, 0.052],
+   "xi_min": [-0.0431, -0.0488, -0.0198, -0.0212, -0.027],
+   "susceptance": [-154, -105, -67, 4.5, 45],
+   "tan_detuning": [26.4, 15.3, 7.78, 0.39, -1.23],
+   "detuning_deg": [87.8, 86.3, 82.7, 21.2, -50.9],
+   "phase_sum_deg": [-85.6, -80.2, -36.7, -60.0, -122.4],
+   "xi": [0.00012, 0.00055, 0.00273, 0.0234, -0.0267]
+  },
+  "fuel": {
+   "area": [40, 42, 37, 32, 31],
+   "effective_resistance": [0.195, 0.195, 0.195, 0.195, 0.195],
+   "effective_reactance": [0.096, 0.123, 0.139, 0.168, 0.197],
+   "scale_factor": [0.0009, 0.0036, 0.0084, 0.0215, 0.0353],
+   "driving_real": [0.88, 0.81, 0.76, 0.66, 0.55],
+   "driving_imag": [-0.65, -0.81, -0.91, -1.07, -1.0],
+   "retarding": [1.13, 1.33, 1.27, 1.26, 1.4],
+   "amplitude": [0.7, 0.96, 1.04, 1.22, 1.31],
+   "phase_deg": [-110.9, -122.5, -119.0, -119.3, -130.3],
+   "xi_max": [0.00021, 0.0008, 0.00225, 0.00671, 0.0082],
+   "xi_min": [-0.00043, -0.00265, -0.0065, -0.0196, -0.0381],
+   "susceptance": [-7.7, -2.0, -0.86, 1.6, 4.0],
+   "tan_detuning": [2.37, 1.18, 0.96, 0.328, -0.58],
+   "detuning_deg": [67.1, 49.9, 44.0, 18.2, -30.1],
+   "phase_sum_deg": [-43.8, -72.6, -75.0, -101.1, -160.4],
+   "xi": [0.00018, 0.00067, 0.00163, -0.0048, -0.0377]
+  }
+ },
+ "accumulator_at_78_percent": {
+  "angular_frequency": 102.5,
+  "phase_deg": -124,
+  "suction_pressure": 43.7,
+  "effective_reactance": 0.048,
+  "susceptance": -71,
+  "effective_resistance": 0.083,
+  "detuning_deg": 62,
+  "total_susceptance": -12,
+  "accumulator_susceptance": 59,
+  "LC": 3.1e-05,
+  "C": 0.39,
+  "L": 8e-05,
+  "damped_admittance": {
+   "0.5": [15, 86],
+   "1.0": [18, 75],
+   "2.0": [14, 65]
+  },
+  "damped_lambda": {
+   "0.5": 0.37,
+   "1.0": 0.34,
+   "2.0": 0.39
+  }
+ }
+}
