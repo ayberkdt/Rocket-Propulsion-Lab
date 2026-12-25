@@ -130,7 +130,8 @@ class SideraEnsembleHandoffTests(unittest.TestCase):
             payload["mass_flow_channel"],
             "total_tank_mass_flow_kg_s",
         )
-        self.assertEqual(handoff.jobs[0].direction, (0.0, 0.6, 0.8))
+        for found, expected in zip(handoff.jobs[0].direction, (0.0, 0.6, 0.8), strict=True):
+            self.assertAlmostEqual(found, expected, places=15)
         self.assertTrue(
             any(
                 item.artifact.delivered_total_impulse_n_s == 0.0

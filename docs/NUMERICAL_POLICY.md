@@ -74,8 +74,9 @@ python -m pytest --quick
 ```
 
 Two of five results of every elementary function, of `**` and of `abs` of a complex number then move to
-the neighbouring number, more often than between real libraries. A test that fails there demands more
-digits than machines share. `tests/test_stored_answers.py` calculates all routes in this way.
+the neighbouring number, more often than between real libraries. `OTHER_MACHINE=2` moves other results,
+and `OTHER_MACHINE=0` moves all of them up. A test that fails there demands more digits than machines
+share. `tests/test_stored_answers.py` calculates all routes in this way.
 
 ## Platforms
 

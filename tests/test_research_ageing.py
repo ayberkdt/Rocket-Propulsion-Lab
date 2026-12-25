@@ -32,7 +32,10 @@ class Comparison(unittest.TestCase):
                 self.assertEqual(pilot.compare(want, got), outcome)
 
     def test_numbers_and_their_last_digit(self) -> None:
-        self.assertEqual(pilot.numbers("x1 = -2.50 m, 3e-3"), [(-2.5, 0.01), (0.003, 0.001)])
+        ((first, first_digit), (second, second_digit)) = pilot.numbers("x1 = -2.50 m, 3e-3")
+        self.assertEqual((first, second), (-2.5, 0.003))
+        self.assertAlmostEqual(first_digit, 0.01, places=15)
+        self.assertAlmostEqual(second_digit, 0.001, places=15)
 
     def test_a_version_is_no_number(self) -> None:
         self.assertIsNone(pilot.DECIMAL.search("'0.9.8'"))

@@ -1,5 +1,6 @@
 """Repeating a calculation from its record (``scripts/replay.py``)."""
 
+import builtins
 import copy
 import json
 import shutil
@@ -12,6 +13,8 @@ from rocket_propulsion.api.answers import answer
 from rocket_propulsion.core.records import with_upstream
 from scripts.replay import LOCK, ROOT, commit_of, replay
 
+#: A replay starts a process of its own, which rounds as this machine does (``scripts/other_machine``).
+IMITATED = hasattr(builtins, "power_of_another_machine")
 REQUEST = {"mach": 0.8, "static_pressure_pa": 101325.0, "static_temperature_k": 288.15, "gamma": 1.4, "gas_constant_j_kg_k": 287.05}
 
 
@@ -25,6 +28,7 @@ class ReplayTests(unittest.TestCase):
         record.update(fields)
         return with_upstream(record, record["upstream"])
 
+    @unittest.skipIf(IMITATED, "The record comes from an imitated machine.")
     def test_the_same_library_gives_the_same_bits(self):
         found = replay(self.body["record"], self.body["data"])
         self.assertEqual((found["outcome"], found["commit"], found["environment"]), ("bitwise", None, {}))
@@ -43,6 +47,7 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(found["outcome"], "different")
         self.assertAlmostEqual(found["largest_difference"], 0.01 / 1.01, places=9)
 
+    @unittest.skipIf(IMITATED, "The record comes from an imitated machine.")
     def test_an_older_library_is_found_and_used(self):
         with tempfile.TemporaryDirectory() as folder:
             repository = Path(folder) / "clone"

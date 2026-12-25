@@ -5,7 +5,7 @@
 Two mathematical libraries round the last digit of ``exp``, ``sin`` or a power differently. Here two of five results are
 replaced by the number next to them, always the same for the same argument. A test that fails, or a number that moves by more
 than ``docs/NUMERICAL_POLICY.md`` allows, would do so on some machine too. ``OTHER_MACHINE=2`` in the environment picks other
-results. On Windows the folders on the path are separated by ``;``.
+results, and ``OTHER_MACHINE=0`` moves every one up. On Windows the folders on the path are separated by ``;``.
 """
 
 import ast
@@ -42,7 +42,7 @@ def _of_another_machine(name, arguments, value):
             text += struct.pack("<dd", argument.real, argument.imag)
         except (AttributeError, OverflowError, TypeError, struct.error):
             return value
-    choice = zlib.crc32(text, SEED)
+    choice = zlib.crc32(text, SEED) if SEED else 0
     return _shifted(value, choice) if value.__class__ is float else complex(_shifted(value.real, choice),
                                                                             _shifted(value.imag, choice // 5))
 

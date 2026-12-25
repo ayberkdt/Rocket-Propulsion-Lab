@@ -4,7 +4,7 @@ import unittest
 from dataclasses import asdict, replace
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from math import isfinite, log, nextafter, ulp
+from math import isfinite, nextafter, ulp
 from random import Random
 from sys import float_info
 from unittest.mock import patch
@@ -133,7 +133,7 @@ class PerformanceAttacks(unittest.TestCase):
         self.assertEqual(caught.exception.field,'Mass ratio')
 
     def test_inverse_final_mass_underflow_boundary_preserves_the_last_nonzero_cell(self):
-        delta=log(6.)
+        delta=1.791759469228055  # the logarithm of 6, correctly rounded
         self.check_rocket({'initial_mass_kg': 3*TINY,'delta_v_m_s': nextafter(delta,0.),
                               'effective_exhaust_velocity_m_s': 1.},2200)
         with self.assertRaises(DomainError) as caught:
