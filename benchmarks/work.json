@@ -112,6 +112,76 @@
     "core/validation:real": 24045,
     "thermochemistry/gibbs:_log_weights": 21244
    }
+  },
+  "sweep of the mixture ratio": {
+   "calls": 154215,
+   "most_called": {
+    "core/validation:_scalar_kind": 30450,
+    "thermochemistry/gibbs:_log_weights": 13760,
+    "thermochemistry/_records:_property_identity": 12450,
+    "core/validation:real": 11110,
+    "thermochemistry/gibbs:_MomentSystem._side": 10284
+   }
+  },
+  "nozzle with finite reaction rates": {
+   "calls": 401849,
+   "most_called": {
+    "thermochemistry/kinetics:ArrheniusRate.__call__": 54264,
+    "thermochemistry/kinetics:_forward_constant": 52326,
+    "core/validation:_scalar_kind": 41658,
+    "thermochemistry/gibbs:_log_weights": 22604,
+    "thermochemistry/kinetics:_mass_action_derivative": 17670
+   }
+  },
+  "states of real fluids": {
+   "calls": 12659,
+   "most_called": {
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 5851,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 5851,
+    "core/validation:real": 162,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 142,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._jkd": 106
+   }
+  },
+  "saturation curve": {
+   "calls": 7101,
+   "most_called": {
+    "thermodynamics/real_fluids/helmholtz:RealFluid._p_of_delta": 3292,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.along_density.<locals>.at": 3292,
+    "thermodynamics/real_fluids/helmholtz:ResidualHelmholtz.derivatives": 118,
+    "thermodynamics/real_fluids/helmholtz:RealFluid._jkd": 94,
+    "core/validation:real": 57
+   }
+  },
+  "blowdown of a tank": {
+   "calls": 479651,
+   "most_called": {
+    "core/validation:real": 146476,
+    "core/exact:exact_fraction": 107729,
+    "core/validation:_scalar_kind": 34933,
+    "core/validation:_text_value": 21540,
+    "core/validation:text": 17835
+   }
+  },
+  "entry into an atmosphere": {
+   "calls": 86910,
+   "most_called": {
+    "core/validation:real": 18047,
+    "aerodynamics/entry:_nonnegative": 18034,
+    "aerodynamics/entry:ussa1976_density": 9016,
+    "aerodynamics/entry:ussa1976_geopotential_altitude": 9016,
+    "compressible/off_design_nozzle:standard_atmosphere_pressure_pa": 9016
+   }
+  },
+  "limit cycle": {
+   "calls": 10304,
+   "most_called": {
+    "acoustics/limit_cycle:_rates": 8609,
+    "api/aero_routes:_clean": 622,
+    "api/routes:_not_finite": 622,
+    "acoustics/limit_cycle:LimitCycle.pressure": 201,
+    "core/model_registry:model": 106
+   }
   }
  }
 }

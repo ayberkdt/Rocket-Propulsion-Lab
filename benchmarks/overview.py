@@ -27,7 +27,7 @@ from rocket_propulsion.propulsion.burns import blowdown
 from rocket_propulsion.propulsion.burns.models import EngineOperatingPoint, PropellantFlow
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 
-from .work import clear_caches
+from .work import clear_caches, kinetic_impulse
 
 STORED = Path(__file__).with_name("overview.json")
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +54,8 @@ _START = {
     "import of all calculators": "import rocket_propulsion.api.routes",
     "first simple answer": "from rocket_propulsion.api.answers import answer; answer('/api/v1/isentropic', {'value': 2.0})",
     "first rocket performance": "from rocket_propulsion.api.answers import answer; answer('/api/v1/rocket-performance', {})",
+    "all calculators, each with its example": "import json; from rocket_propulsion.api.routes import ROUTES, dispatch_calculation; "
+        f"examples = json.load(open({str(EXAMPLES)!r}, encoding='utf-8')); [dispatch_calculation(name, examples[name]) for name in ROUTES]",
 }
 #: Largest memory of the process in kilobytes. ``resource`` would also count the process that started it.
 _MEMORY = """
@@ -70,7 +72,7 @@ def start() -> dict[str, dict[str, float]]:
     found = {}
     for name, program in {"empty process": "pass", **_START}.items():
         times, memory = [], 0
-        for _ in range(5):
+        for _ in range(1 if name.startswith("all calculators") else 5):
             begin = time.perf_counter()
             done = subprocess.run([sys.executable, "-c", program + _MEMORY], capture_output=True, text=True, check=True,
                                   env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
@@ -191,6 +193,10 @@ LEVELS: tuple[tuple[str, str, Callable[[dict[str, Any]], float], dict[str, Any],
 )
 
 
+#: Relative tolerances of the integrator for stiff equations.
+TOLERANCES = (1e-4, 1e-6, 1e-8)
+
+
 def levels() -> list[dict[str, Any]]:
     """Time and distance from the finest setting."""
     rows = []
@@ -202,6 +208,11 @@ def levels() -> list[dict[str, Any]]:
         for value in values:
             rows.append({"result": name, "setting": f"{setting.replace('_', ' ')} {value}", "seconds": round(median(lambda chosen=value: run(chosen), 3), 3),
                          "relative_error": float(f"{abs(read(run(value)) / finest - 1.0):.2e}")})
+    impulses = {tolerance: kinetic_impulse(tolerance) for tolerance in TOLERANCES}
+    for tolerance, impulse in impulses.items():
+        rows.append({"result": "vacuum impulse with finite reaction rates", "setting": f"tolerance {tolerance:.0e}",
+                     "seconds": round(median(lambda chosen=tolerance: kinetic_impulse(chosen), 3), 3),
+                     "relative_error": float(f"{abs(impulse / impulses[TOLERANCES[-1]] - 1.0):.2e}")})
     return rows
 
 

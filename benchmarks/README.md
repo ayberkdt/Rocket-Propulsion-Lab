@@ -42,8 +42,8 @@ milliseconds for a case, the solver of this library two to three hundred. The sw
 <!-- evidence:benchmark-ideas -->
 | Calculation | Change | Before | After | Bits | Decision |
 |---|---|---|---|---|---|
-| pressure and slope of methane, one density | powers that terms share, and what belongs to the temperature, once | 14.3 µs | 7.1 µs | the same | done |
-| blowdown of a tank | no check of the operating points that the calculation makes itself | 0.34 s | 0.18 s | the same | not done |
+| pressure and slope of methane, one density | powers that terms share, and what belongs to the temperature, once | 15.9 µs | 7.8 µs | the same | done |
+| blowdown of a tank | no check of the operating points that the calculation makes itself | 0.34 s | 0.17 s | the same | not done |
 <!-- /evidence -->
 
 **Equation of state.** A search for a density asks for pressure and slope many times at one temperature. `ResidualHelmholtz.along_density` calculates once what
@@ -77,7 +77,7 @@ An answer depends on its request alone, so the bits are those of one process (`t
 is written in Python. The function has to belong to a module, or other processes cannot find it.
 
 <!-- evidence:benchmark-many -->
-48 mixtures of oxygen and methane take 19.2 s one after the other and 10.0 s on two processes, with the same bits. NASA CEA takes 0.07 s; the impulses differ by at most 5e-08.
+48 mixtures of oxygen and methane take 19.7 s one after the other and 9.8 s on two processes, with the same bits. NASA CEA takes 0.06 s; the impulses differ by at most 5e-08.
 <!-- /evidence -->
 
 ## Times
@@ -86,16 +86,23 @@ is written in Python. The function has to belong to a module, or other processes
 | Calculation | Function calls | Median time, s |
 |---|---|---|
 | equilibrium of three mixtures | 33,541 | 0.09 |
-| rocket performance | 165,684 | 0.37 |
-| combustion losses | 1,269,885 | 2.58 |
-| cooling march | 345,696 | 0.66 |
-| cooling march, two-dimensional wall | 637,707 | 3.25 |
-| contour with marched flow | 16,192 | 0.09 |
-| chamber modes, uniform gas | 31,239 | 0.11 |
-| chamber modes, layered gas | 179,137 | 0.28 |
-| chamber modes with absorbers | 2,275,954 | 2.38 |
-| neutral curve | 31,513 | 0.11 |
-| vaporising spray | 395,568 | 0.89 |
+| rocket performance | 165,684 | 0.38 |
+| combustion losses | 1,269,885 | 2.66 |
+| cooling march | 345,696 | 0.67 |
+| cooling march, two-dimensional wall | 637,707 | 3.30 |
+| contour with marched flow | 16,192 | 0.08 |
+| chamber modes, uniform gas | 31,239 | 0.10 |
+| chamber modes, layered gas | 179,137 | 0.26 |
+| chamber modes with absorbers | 2,275,954 | 2.35 |
+| neutral curve | 31,513 | 0.09 |
+| vaporising spray | 395,568 | 0.91 |
+| sweep of the mixture ratio | 154,215 | 0.37 |
+| nozzle with finite reaction rates | 401,849 | 0.75 |
+| states of real fluids | 12,659 | 0.04 |
+| saturation curve | 7,101 | 0.02 |
+| blowdown of a tank | 479,651 | 0.35 |
+| entry into an atmosphere | 86,910 | 0.03 |
+| limit cycle | 10,304 | 0.06 |
 
 Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual machine, empty caches.
 <!-- /evidence -->
@@ -108,10 +115,11 @@ Library 0.11.0, Python 3.12.3 on Linux (x86_64), one processor of a virtual mach
 | empty process | 0.01 | 10 |
 | import of the package | 0.01 | 10 |
 | import of all calculators | 0.73 | 55 |
-| first simple answer | 0.72 | 55 |
-| first rocket performance | 1.00 | 75 |
+| first simple answer | 0.74 | 56 |
+| first rocket performance | 1.15 | 75 |
+| all calculators, each with its example | 19.27 | 219 |
 
-A small calculation takes 0.08 ms as a function, 0.17 ms with its record and 1.2 ms over HTTP.
+A small calculation takes 0.09 ms as a function, 0.19 ms with its record and 1.3 ms over HTTP.
 <!-- /evidence -->
 
 ## Time against error
@@ -122,19 +130,22 @@ shows what the simpler model leaves out.
 <!-- evidence:benchmark-levels -->
 | Result | Setting | Time, s | Distance from the last row |
 |---|---|---|---|
-| frequency of the first transverse mode | combustion planes 5 | 0.27 | 8.0e-04 |
-| frequency of the first transverse mode | combustion planes 10 | 0.21 | 5.6e-05 |
-| frequency of the first transverse mode | combustion planes 20 | 0.24 | 4.1e-05 |
-| frequency of the first transverse mode | combustion planes 40 | 0.31 | 2.5e-05 |
-| frequency of the first transverse mode | combustion planes 80 | 0.43 | - |
+| frequency of the first transverse mode | combustion planes 5 | 0.33 | 8.0e-04 |
+| frequency of the first transverse mode | combustion planes 10 | 0.25 | 5.6e-05 |
+| frequency of the first transverse mode | combustion planes 20 | 0.29 | 4.1e-05 |
+| frequency of the first transverse mode | combustion planes 40 | 0.35 | 2.5e-05 |
+| frequency of the first transverse mode | combustion planes 80 | 0.52 | - |
 | the same with another gas | gas profile uniform | 0.11 | 1.5e-01 |
-| the same with another gas | gas profile layered | 0.28 | - |
+| the same with another gas | gas profile layered | 0.29 | - |
 | highest wall temperature of a cooled chamber | station count 41 | 0.66 | 5.9e-03 |
 | highest wall temperature of a cooled chamber | station count 81 | 0.78 | 1.8e-03 |
-| highest wall temperature of a cooled chamber | station count 161 | 0.90 | 6.8e-04 |
+| highest wall temperature of a cooled chamber | station count 161 | 0.92 | 6.8e-04 |
 | highest wall temperature of a cooled chamber | station count 401 | 1.45 | - |
 | the same with another wall | wall model fin | 0.66 | 2.0e-02 |
-| the same with another wall | wall model 2d | 3.17 | - |
+| the same with another wall | wall model 2d | 3.50 | - |
+| vacuum impulse with finite reaction rates | tolerance 1e-04 | 0.59 | 4.9e-09 |
+| vacuum impulse with finite reaction rates | tolerance 1e-06 | 0.76 | 5.5e-10 |
+| vacuum impulse with finite reaction rates | tolerance 1e-08 | 2.00 | - |
 <!-- /evidence -->
 
 ## Caches

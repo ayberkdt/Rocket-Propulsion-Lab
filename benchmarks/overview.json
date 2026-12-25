@@ -7,80 +7,84 @@
  "processors": 2,
  "start": {
   "empty process": {
-   "seconds": 0.014,
+   "seconds": 0.015,
    "megabytes": 10.1
   },
   "import of the package": {
-   "seconds": 0.014,
+   "seconds": 0.015,
    "megabytes": 10.1
   },
   "import of all calculators": {
-   "seconds": 0.734,
-   "megabytes": 55.0
-  },
-  "first simple answer": {
-   "seconds": 0.725,
+   "seconds": 0.731,
    "megabytes": 55.4
   },
+  "first simple answer": {
+   "seconds": 0.736,
+   "megabytes": 55.5
+  },
   "first rocket performance": {
-   "seconds": 1.003,
-   "megabytes": 74.8
+   "seconds": 1.145,
+   "megabytes": 75.1
+  },
+  "all calculators, each with its example": {
+   "seconds": 19.271,
+   "megabytes": 218.6
   }
  },
  "over_http": {
-  "function_ms": 0.079,
-  "with_record_ms": 0.173,
-  "http_ms": 1.198
+  "function_ms": 0.091,
+  "with_record_ms": 0.187,
+  "http_ms": 1.345
  },
  "many": {
   "calculations": 48,
-  "one_process_s": 19.21,
-  "two_processes_s": 10.0,
+  "one_process_s": 19.71,
+  "two_processes_s": 9.83,
   "same_bits": true,
-  "nasa_cea_s": 0.074,
+  "nasa_cea_s": 0.063,
   "largest_difference_to_cea": 4.7e-08
  },
  "levels": [
   {
    "result": "frequency of the first transverse mode",
    "setting": "combustion planes 5",
-   "seconds": 0.271,
+   "seconds": 0.328,
    "relative_error": 0.000799
   },
   {
    "result": "frequency of the first transverse mode",
    "setting": "combustion planes 10",
-   "seconds": 0.211,
+   "seconds": 0.251,
    "relative_error": 5.59e-05
   },
   {
    "result": "frequency of the first transverse mode",
    "setting": "combustion planes 20",
-   "seconds": 0.238,
+   "seconds": 0.29,
    "relative_error": 4.1e-05
   },
   {
    "result": "frequency of the first transverse mode",
    "setting": "combustion planes 40",
-   "seconds": 0.311,
+   "seconds": 0.354,
    "relative_error": 2.5e-05
   },
   {
    "result": "frequency of the first transverse mode",
    "setting": "combustion planes 80",
-   "seconds": 0.434,
+   "seconds": 0.517,
    "relative_error": 0.0
   },
   {
    "result": "the same with another gas",
    "setting": "gas profile uniform",
-   "seconds": 0.107,
+   "seconds": 0.106,
    "relative_error": 0.148
   },
   {
    "result": "the same with another gas",
    "setting": "gas profile layered",
-   "seconds": 0.281,
+   "seconds": 0.286,
    "relative_error": 0.0
   },
   {
@@ -92,43 +96,61 @@
   {
    "result": "highest wall temperature of a cooled chamber",
    "setting": "station count 81",
-   "seconds": 0.777,
+   "seconds": 0.779,
    "relative_error": 0.00179
   },
   {
    "result": "highest wall temperature of a cooled chamber",
    "setting": "station count 161",
-   "seconds": 0.899,
+   "seconds": 0.924,
    "relative_error": 0.000678
   },
   {
    "result": "highest wall temperature of a cooled chamber",
    "setting": "station count 401",
-   "seconds": 1.445,
+   "seconds": 1.453,
    "relative_error": 0.0
   },
   {
    "result": "the same with another wall",
    "setting": "wall model fin",
-   "seconds": 0.655,
+   "seconds": 0.657,
    "relative_error": 0.0201
   },
   {
    "result": "the same with another wall",
    "setting": "wall model 2d",
-   "seconds": 3.166,
+   "seconds": 3.497,
+   "relative_error": 0.0
+  },
+  {
+   "result": "vacuum impulse with finite reaction rates",
+   "setting": "tolerance 1e-04",
+   "seconds": 0.593,
+   "relative_error": 4.94e-09
+  },
+  {
+   "result": "vacuum impulse with finite reaction rates",
+   "setting": "tolerance 1e-06",
+   "seconds": 0.761,
+   "relative_error": 5.47e-10
+  },
+  {
+   "result": "vacuum impulse with finite reaction rates",
+   "setting": "tolerance 1e-08",
+   "seconds": 2.002,
    "relative_error": 0.0
   }
  ],
  "ideas": {
   "pressure and slope of methane, one density": {
-   "without_s": 1.43e-05,
-   "with_s": 7.07e-06,
+   "without_s": 1.59e-05,
+   "with_s": 7.79e-06,
    "same_bits": true
   },
   "blowdown of a tank": {
-   "without_s": 0.339,
-   "with_s": 0.18,
+   "without_s": 0.34,
+   "with_s": 0.172,
    "same_bits": true
   }
  },

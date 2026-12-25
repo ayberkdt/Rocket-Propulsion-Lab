@@ -115,7 +115,7 @@ parameters, and none gives the growth at both of the shortest posts. No table sh
 **Faster, with the same numbers.** Species records are computed with 50-digit numbers and an error radius before the exact evaluation is needed; a
 million random states gave the same bits. The cooling march starts each density of the coolant from the last one and takes a quarter of the
 time; its results move by less than 1e-14 of the density. A search for a density in a real fluid now needs half the time for each step, with the same bits. `solve_cea_rocket_batch` runs many cases with one solver of NASA CEA. The pipeline now counts the function calls
-of eleven calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
+of eighteen calculations and refuses a growth of more than 3 %. [Benchmarks](../benchmarks/README.md)
 
 **One numerical kernel.** Seven separate eliminations are one, in `core.linalg`, with an estimate of the condition number; the answers of all routes kept
 their bits. The derivatives of an equilibrium composition now state how well their system was conditioned (`system_condition`). Exact arithmetic and Bessel
