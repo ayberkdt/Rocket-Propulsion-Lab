@@ -256,7 +256,7 @@ class CompressibleVerificationTests(unittest.TestCase):
         with self.assertRaisesRegex(DomainError, "infinite-Mach limit"):
             mach_from_fanno_friction(0.9, "supersonic")
         with self.assertRaisesRegex(DomainError, "branch limit"):
-            mach_from_rayleigh_deficit((1.0 / 1.4) ** 2, "supersonic")
+            mach_from_rayleigh_deficit((1.0 / 1.4) ** 2 * (1.0 + 1e-15), "supersonic")
         with self.assertRaisesRegex(DomainError, "branch limit"):
             mach_from_rayleigh_deficit(1.0, "subsonic")
         with self.assertRaisesRegex(DomainError, "Duct-flow branch"):

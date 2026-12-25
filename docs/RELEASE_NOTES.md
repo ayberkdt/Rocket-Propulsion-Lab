@@ -16,6 +16,7 @@ result say what it is, what it rests on and how large its known errors are.
 | Exit Mach number of a nozzle contour on the axis | one value | `exit_samples` at 10, 50 and 90 % of the radius and `mean_exit_mach`, each with its grid error | The value of the innermost cell did not converge where an internal shock meets the axis. `exit_mach_axis` stays for one release and is listed in `deprecated_fields`. |
 | Nozzle admittance and chamber modes for short waves, `abs(s) L_nozzle/c` above 10 | about 30 steps at every frequency | steps in proportion to the frequency | Between 30 and 100 the error of the admittance had reached 7 %. The first three tangential modes of an ordinary chamber stay below 8 and keep their numbers. |
 | Stations of the finite-rate nozzle | wherever the integrator stopped | 41 fixed area ratios | The positions moved by up to 7e-4 between Python versions. |
+| Sensitivities of an output that varies by rounding only, such as the end pressure of a tank that every sample empties to its limit | correlations, ranks and a histogram of the last digits | undefined, with the reason, and one bin | Another machine gave other correlations for the same samples. |
 
 The first change moves all five frequencies away from the measured values. It is a correction, not
 an improvement of the fit. `propellant_enthalpy="storage"` returns to the old starting point, and requests
@@ -80,7 +81,11 @@ answer and the workbench say so.
 hot-fire calibration. All 93 routes now give the same bits on Python 3.11 to 3.14, except one zero
 that carries a minus sign on 3.14. Python 3.13 and 3.14 are supported. The pipeline tests Linux, Windows and
 macOS every night and compares the answers of all routes. [NUMERICAL_POLICY.md](NUMERICAL_POLICY.md)
-defines four classes of equality, and `core.equality` contains them as code.
+defines four classes of equality, and `core.equality` contains them as code. It also says what two machines
+with different mathematical libraries share, and how to try another machine without having one: the folder
+`scripts/other_machine` moves two of five results of `exp`, `sin` and the others to the neighbouring number.
+This showed that the heat-transfer calculators could refuse a contour whose area ratios came from another
+library, for a difference in the last digit. They now allow four units in the last place.
 
 **Results that identify themselves.** Every answer now carries a [record](RESULT_RECORDS.md): model and revision, digests of the source
 files and data sets, inputs with all defaults that were used, warnings, and for each output what is known about five sources of

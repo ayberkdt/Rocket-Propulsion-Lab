@@ -10,7 +10,7 @@ following the imports from the functions named in the model's description. A cha
 needs a decision: the revision stays, or it rises.
 
 ``--keep`` runs the example of every affected route and compares the numbers with
-``verification/route_answers.json`` by the classes of ``docs/NUMERICAL_POLICY.md``. It refuses if a number
+``verification/route_answers.json`` by the rules of ``docs/NUMERICAL_POLICY.md``. It refuses if a number
 moved or disappeared; an additional output does not change the ones before it. ``--raise`` stores the new numbers. Both write the decision to ``verification/revisions.json``.
 """
 
@@ -27,8 +27,9 @@ from typing import Any
 
 from rocket_propulsion.api.routes import ROUTES, dispatch_calculation
 from rocket_propulsion.core import model_registry
-from rocket_propulsion.core.equality import differences
 from rocket_propulsion.core.records import digest
+
+from . import platform_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
@@ -191,10 +192,10 @@ def run_examples(routes: list[str]) -> dict[str, Any]:
 
 
 def moved(old: dict[str, Any], new: dict[str, Any]) -> tuple[list[str], list[str]]:
-    """Numbers that left the class ``tolerance`` of a solver with a relative tolerance of 1e-9, and numbers that are new."""
+    """Numbers that changed by more than 1e-8 of their value and by more than another machine changes them, and new numbers."""
     changes, additions = [], []
     for route, answer in new.items():
-        for item in differences(old.get(route), answer, "tolerance", tolerance=1e-9, floor=1e-9):
+        for item in platform_fingerprint.unequal(route, old.get(route), answer, accepted=1e-8):
             place = additions if (item.first, item.second) == ("absent", "present") else changes
             place.append(f"{route} {item.path}: {item.first} -> {item.second}")
     return changes, additions

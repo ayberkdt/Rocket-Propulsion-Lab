@@ -12,7 +12,6 @@ stores the new digests if the numbers are the same.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import statistics
 import sys
@@ -22,6 +21,8 @@ from itertools import product
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
+
+from rocket_propulsion.core.records import text_digest
 
 from ..repeated import confirmed
 from .engines import ASSUMPTIONS, Drawn, Engine, engines, first_tangential, needed_index
@@ -40,7 +41,7 @@ def declaration() -> dict[str, Any]:
 
 
 def digests() -> dict[str, str]:
-    return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in SOURCES}
+    return {name: text_digest(ROOT / name) for name in SOURCES}
 
 
 def factors(job: tuple[Drawn, str, Sequence[float]]) -> dict[str, Any]:

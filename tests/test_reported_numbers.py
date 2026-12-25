@@ -15,6 +15,7 @@ from math import cos, pi, radians, sin, sqrt, tan, tanh
 from typing import Any
 
 from rocket_propulsion.api.answers import answer
+from rocket_propulsion.core.errors import FeatureUnavailableError
 from tests.test_route_examples import EXAMPLES
 
 G0 = 9.80665
@@ -41,7 +42,10 @@ def holders(part: Any, name: str) -> Iterator[dict[str, Any]]:
 class ReportedNumbers(unittest.TestCase):
     def ask(self, route: str, **request: Any) -> tuple[dict[str, Any], dict[str, Any]]:
         """Data of an answer to the stored example with some changes, and all inputs that were used."""
-        found = answer(f"/api/v1/{route}", {**EXAMPLES[f"/api/v1/{route}"], **request})
+        try:
+            found = answer(f"/api/v1/{route}", {**EXAMPLES[f"/api/v1/{route}"], **request})
+        except FeatureUnavailableError as error:
+            self.skipTest(str(error))
         return found["data"], {**found["record"]["defaults"], **found["record"]["inputs"]}
 
     def same(self, name: str, found: float, expected: float, relative: float = 1e-9) -> None:

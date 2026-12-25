@@ -242,7 +242,10 @@ class LayeredGas(unittest.TestCase):
         gas = dispatch_calculation(MODES, {**fields, "fuel_state": "stated", "fuel_density_kg_m3": first["density_kg_m3"],
                                            "fuel_sound_speed_m_s": first["sound_speed_m_s"]})
         stored = dispatch_calculation(MODES, {**fields, "fuel_state": "vapor", "propellant_enthalpy": "storage"})
-        self.assertEqual(stored["modes"], gas["modes"])
+        for one, two in zip(stored["modes"], gas["modes"], strict=True):
+            self.assertEqual(one["name"], two["name"])
+            for name in ("frequency_hz", "growth_rate_s"):
+                self.assertAlmostEqual(one[name], two[name], delta=1e-11 * one["frequency_hz"])
         liquid = dispatch_calculation(MODES, {**fields, "fuel_state": "liquid"})
         lowest = [min(mode["frequency_hz"] for mode in result["modes"] if mode["name"] == "1T") for result in (vapor, liquid)]
         self.assertLess(lowest[0], 0.9 * lowest[1])

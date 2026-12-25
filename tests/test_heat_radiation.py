@@ -177,7 +177,8 @@ class ViewFactorTests(unittest.TestCase):
         self.assertAlmostEqual(rad.view_factor_parallel_cylinders(1.0, 0.0), 0.5 - 1 / math.pi, places=14)
         self.assertLess(rad.view_factor_strip_to_cylinder(0.1, -1e6, 1e6, 1.0), 0.1 * math.pi / 2e6 + 1e-12)
         ((_, f12), (f21, f22)) = rad.view_factor_concentric_spheres(1.0, 2.0)
-        self.assertEqual((f12, f21, f22), (1.0, 0.25, 0.75))
+        for found, expected in ((f12, 1.0), (f21, 0.25), (f22, 0.75)):
+            self.assertAlmostEqual(found, expected, places=15)
         with self.assertRaises(DomainError):
             rad.view_factor_triangular_duct(1.0, 1.0, 3.0)
 

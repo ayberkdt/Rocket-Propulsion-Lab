@@ -81,7 +81,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install package and development tools
-        run: python -m pip install -e ".[dev,cea,water-equilibrium,cavity-cad]"
+        run: python -m pip install -e ".[dev,cea,kinetics,water-equilibrium,cavity-cad]"
       - name: Verify the pinned NASA thermodynamic source
         shell: pwsh
         run: |

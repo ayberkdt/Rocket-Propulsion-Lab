@@ -1,6 +1,6 @@
 {
  "id": "uncertainty",
- "revision": 2,
+ "revision": 3,
  "title": "seeded bounded uncertainty propagation",
  "level": "statistical",
  "capability": "C-55",
@@ -225,6 +225,11 @@
    "revision": 2,
    "release": "0.10.0",
    "change": "state before the registry, then called version 2.0"
+  },
+  {
+   "revision": 3,
+   "release": "0.11.0",
+   "change": "An output whose values differ by rounding only (1e-12 of their size) counts as constant and has no sensitivities"
   }
  ]
 }

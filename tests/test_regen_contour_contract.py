@@ -16,6 +16,7 @@ from rocket_propulsion.core.errors import DomainError
 from rocket_propulsion.geometry import generate_moc_nozzle, generate_rao_contour
 from rocket_propulsion.heat_transfer.regen_chamber import solve_regen_chamber
 from rocket_propulsion.thermodynamics import snapshot_thermal_contour
+from rocket_propulsion.thermodynamics.heat_transfer import BartzContour, BartzContourStation
 from rocket_propulsion.thermodynamics.real_fluids import reference_fluid
 from tests.test_regen_channel_geometry import CONSTANT, contour, coolant, gas
 from tests.test_regen_solver_contract import MutableScalar, fixture
@@ -90,6 +91,23 @@ class RegenContourContractTests(unittest.TestCase):
             for n, source in enumerate(cases):
                 with self.subTest(axial=axial, case=n):
                     self.refuse_before_work(source, axial)
+
+    def test_an_area_ratio_may_carry_the_rounding_of_another_machine(self):
+        """``(r / r_t)**2`` is three rounded steps, and another mathematical library rounds the last one differently."""
+        def moved(ulps):
+            points = []
+            for index, radius in enumerate((0.1, 0.1 / 3.0, 0.07, 1.0 / 7.0)):
+                ratio = float((Fraction(radius) / Fraction(0.1 / 3.0)) ** 2)
+                points.append(BartzContourStation(0.1 * index, radius, ratio + ulps * math.ulp(ratio), 1.0))
+            return BartzContour(0.1 / 3.0, tuple(points))
+
+        for ulps in (-3, -2, 0, 2, 3):
+            with self.subTest(ulps=ulps):
+                self.assertEqual(len(moved(ulps).stations), 4)
+        for ulps in (-12, 12):
+            with self.subTest(ulps=ulps), self.assertRaises(DomainError) as caught:
+                moved(ulps)
+            self.assertEqual(caught.exception.field, "Contour geometry")
 
     def test_subunity_area_ratio_is_not_clamped_even_with_overlapping_cells(self):
         # Representation overlap is weaker than the coupled Bartz A/At >= 1

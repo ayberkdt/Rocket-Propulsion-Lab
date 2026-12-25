@@ -233,6 +233,17 @@ class EnsembleRouteTests(unittest.TestCase):
             self.assertEqual(len(histogram["edges"]), len(histogram["counts"]) + 1)
         self.assertEqual(result["series"]["realizations"]["point_count"], 16)
 
+    def test_an_output_that_is_constant_up_to_rounding_has_no_sensitivities(self) -> None:
+        """Every sample ends at the lower limit of the supply pressure. Its last digits are no result."""
+        result = default_result("/api/v1/transient/uncertainty")
+        pressures = result["series"]["realizations"]["columns"]["final_supply_pressure_pa"]
+        self.assertLess(max(pressures) - min(pressures), 1e-8)
+        self.assertEqual(result["histograms"]["final_supply_pressure_pa"]["counts"], [16])
+        rows = [row for row in result["sensitivity"] if row["metric"] == "final_supply_pressure_pa"]
+        self.assertEqual({(row["correlation"], row["rank"], row["undefined_reason"]) for row in rows},
+                         {(None, None, "constant_input_or_output")})
+        self.assertTrue(any(row["correlation"] is not None for row in result["sensitivity"]))
+
     def test_uncertainty_is_seed_deterministic(self) -> None:
         payload = {**FAST_ENSEMBLE, "seed": 7}
         first = dispatch_calculation("/api/v1/transient/uncertainty", payload)

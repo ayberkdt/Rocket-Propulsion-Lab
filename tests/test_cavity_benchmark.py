@@ -352,9 +352,10 @@ class CavityCadTests(unittest.TestCase):
         square = [(0, 0), (1, 0), (1, 1), (0, 1)]
         for unit, size in (("in", 0.0254), ("ft", 0.3048), ("mm", 0.001), ("cm", 0.01), ("m", 1.0)):
             with self.subTest(unit=unit):
-                self.assertEqual(
+                self.assertAlmostEqual(
                     read_cavity_dxf(_legacy_square_drawing(square, units=0), units=unit).side_m,
                     size,
+                    delta=1e-15 * size,
                 )
         self.assertEqual(
             read_cavity_dxf(_line_drawing(ROTATED_SQUARE_SEGMENTS_MM, units=0), units="mm"),
@@ -569,7 +570,7 @@ class CavityVerificationTests(unittest.TestCase):
                     _iterate(case, initial, poisson_solver=record_poisson)
                 self.assertEqual(len(actual), len(expected))
                 for stage, reference in zip(actual, expected, strict=True):
-                    np.testing.assert_array_equal(stage, reference)
+                    np.testing.assert_allclose(stage, reference, rtol=1e-13, atol=1e-13)
 
     @unittest.skipUnless(HAS_SCIPY, "optional SciPy is not installed")
     def test_poisson_backends_recover_a_discrete_sine_field(self):

@@ -53,9 +53,10 @@ class MickleyFilmTheory(unittest.TestCase):
         self.assertLess(rel(tp.film_theory_correction(-40.0).value, 40.0), 1e-15)
 
     def test_series_branch_is_continuous_with_the_closed_form(self) -> None:
+        # One unit in the last place of ``exp(phi)`` is 2.2e-13 of ``exp(phi) - 1``.
         for phi in (-1.0001e-3, -0.9999e-3, 0.9999e-3, 1.0001e-3):
             with self.subTest(phi=phi):
-                self.assertLess(rel(tp.film_theory_correction(phi).value, phi / (exp(phi) - 1.0)), 2e-13)
+                self.assertLess(rel(tp.film_theory_correction(phi).value, phi / (exp(phi) - 1.0)), 5e-13)
 
     def test_resistance_factor_identity(self) -> None:
         # Eq. (28) R = phi/theta with Eq. (30) phi = ln(1 + R).

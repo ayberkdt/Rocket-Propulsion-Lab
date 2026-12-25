@@ -84,8 +84,8 @@ class PropagatorBridgeTests(unittest.TestCase):
         self.assertTrue(value.active)
         self.assertEqual(value.phase, "ramp")
         self.assertAlmostEqual(value.axial_thrust_n, 150.0)
-        self.assertEqual(value.force_vector_n, (90.0, 120.0, 0.0))
-        self.assertEqual(value.acceleration_m_s2, (0.9, 1.2, 0.0))
+        for found, expected in zip((*value.force_vector_n, *value.acceleration_m_s2), (90.0, 120.0, 0.0, 0.9, 1.2, 0.0), strict=True):
+            self.assertAlmostEqual(found, expected, delta=1e-15 * abs(expected) * 8)
         self.assertAlmostEqual(value.mass_derivative_kg_s, -3.0)
         drains = dict(value.additional_state_derivatives)
         self.assertAlmostEqual(drains["oxidizer_mass_kg"], -2.25)

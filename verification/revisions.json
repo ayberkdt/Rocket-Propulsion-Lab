@@ -704,5 +704,105 @@
    "variable-wall-tube",
    "wing"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "An output whose values differ by rounding only, such as the end pressure of a tank that every sample empties to its limit, counts as constant: no correlations, no ranks and one bin",
+  "models": [
+   "transient-uncertainty"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "raised",
+  "reason": "An output whose values differ by rounding only (1e-12 of their size) counts as constant and has no sensitivities",
+  "models": [
+   "uncertainty"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "One digest for text files and a rule for constant outputs were added to the core; no formula changed",
+  "models": [
+   "acoustics-chamber-modes",
+   "acoustics-neutral-curve",
+   "chemistry-capabilities",
+   "combustion",
+   "combustion-losses",
+   "combustion-products",
+   "combustion-stability",
+   "condensed-equilibrium",
+   "design-feed-network",
+   "design-tank-geometry",
+   "design-thrust-chamber",
+   "duct-flow",
+   "entry",
+   "equilibrium",
+   "equilibrium-transport",
+   "flat-plate",
+   "flow-boiling-burnout",
+   "frozen-gas-process",
+   "frozen-gas-state",
+   "heat-convection",
+   "injection-gas-post",
+   "injection-impinging",
+   "injection-passage",
+   "injection-swirl",
+   "kit-water-replay",
+   "kit-water-rig",
+   "kit-water-transient",
+   "launch-vehicle-aero",
+   "model-discrepancy",
+   "nozzle-chemistry",
+   "nozzle-flow",
+   "nozzle-off-design",
+   "nozzle-separation",
+   "oblique-shock",
+   "of-sweep",
+   "polytropic",
+   "propellant-vaporization",
+   "regen-chamber",
+   "rocket-performance",
+   "sass-mission",
+   "species",
+   "stagnation",
+   "supersonic-body",
+   "thermal-properties",
+   "thermo-process",
+   "transient-blowdown",
+   "transient-calibration",
+   "transient-electric",
+   "transient-feed-line",
+   "transient-pulse-mode",
+   "transient-regulated-feed",
+   "transient-scenarios",
+   "transient-timeline",
+   "transpiration-cooling",
+   "variable-wall-tube",
+   "water-equilibrium",
+   "water-pressure-enthalpy",
+   "water-pressure-entropy",
+   "water-volume-energy"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "An unreachable check was removed and docstrings were completed",
+  "models": [
+   "transient-uncertainty",
+   "uncertainty"
+  ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "The check that area ratio and radius agree allows four units in the last place, so that a contour from another machine passes",
+  "models": [
+   "nozzle-thermal",
+   "regen-chamber"
+  ]
  }
 ]

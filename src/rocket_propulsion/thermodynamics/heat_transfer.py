@@ -119,6 +119,10 @@ def _rounding_cell(value):
     return (center+before)/2, (center+Fraction(after))/2 if isfinite(after) else center+(center-before)/2
 
 
+#: What dividing two radii, squaring and the mathematical library of the system may move an area ratio by: four units in the last place.
+_AREA_RATIO_ROUNDING=Fraction(1,2**50)
+
+
 @dataclass(frozen=True,slots=True)
 class BartzContour:
     """Axially ordered stations sampled on a nozzle wall, with the throat radius.
@@ -135,8 +139,8 @@ class BartzContour:
     DomainError
         If the throat radius is not positive, fewer than two stations are
         given, ``x_m`` is not strictly increasing, or a station's area ratio
-        disagrees with ``(radius / throat_radius)^2`` beyond the binary64
-        rounding cells of the three values.
+        disagrees with ``(radius / throat_radius)^2`` by more than the binary64
+        rounding cells of both radii and four units in its own last place.
 
     Notes
     -----
@@ -162,9 +166,10 @@ class BartzContour:
         for index,point in enumerate(points):
             if index and point.x_m<=points[index-1].x_m:
                 raise DomainError('Contour x must increase strictly.',field='Contour stations')
-            lo,hi=_rounding_cell(point.radius_m);alo,ahi=_rounding_cell(point.area_ratio)
+            lo,hi=_rounding_cell(point.radius_m)
+            alo,ahi=(Fraction(point.area_ratio)*(1+side*_AREA_RATIO_ROUNDING) for side in (-1,1))
             if hi<rlo or ahi<(lo/rhi)**2 or alo>(hi/rlo)**2:
-                raise DomainError('Area ratio and radius disagree beyond binary64 representation cells.',field='Contour geometry')
+                raise DomainError('Area ratio and radius disagree by more than rounding.',field='Contour geometry')
         object.__setattr__(self,'stations',points)
 
 
@@ -182,7 +187,7 @@ def snapshot_thermal_contour(value: NozzleContour | BartzContour | Mapping) -> B
         A fresh immutable thermal profile. Only the throat radius and each station's ``x_m``, ``radius_m``,
     ``area_ratio`` and ``mach`` are retained; other contour metadata is not
     used. The returned record owns native-float copies and checks ordering and
-    radius/area-ratio coherence within binary64 representation cells. This is
+    radius/area-ratio coherence up to rounding. This is
     shared admission for prescribed and coupled thermal calculations, not
     verification of an isentropic flow solution or unused contour metadata.
 

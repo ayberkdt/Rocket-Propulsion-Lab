@@ -1,6 +1,6 @@
 {
  "id": "transient-uncertainty",
- "revision": 1,
+ "revision": 2,
  "title": "seeded pressure-fed blowdown uncertainty ensemble",
  "level": "statistical",
  "capability": "C-55",
@@ -383,6 +383,11 @@
    "revision": 1,
    "release": "0.10.0",
    "change": "first revision in the registry"
+  },
+  {
+   "revision": 2,
+   "release": "0.11.0",
+   "change": "An output whose values differ by rounding only, such as the end pressure of a tank that every sample empties to its limit, counts as constant: no correlations, no ranks and one bin"
   }
  ]
 }

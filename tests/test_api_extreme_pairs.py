@@ -22,7 +22,7 @@ from typing import Any
 from rocket_propulsion.api.answers import answer
 from rocket_propulsion.api.numeric_contracts import NUMERIC_FIELDS
 from rocket_propulsion.api.routes import ROUTES
-from rocket_propulsion.core.errors import RocketPropulsionError
+from rocket_propulsion.core.errors import FeatureUnavailableError, RocketPropulsionError
 
 EXAMPLES = json.loads((Path(__file__).parent / "reference_data" / "route_examples.json").read_text("utf-8"))
 NIGHTLY = os.environ.get("HYPOTHESIS_PROFILE") == "nightly"
@@ -65,7 +65,10 @@ class Pairs(unittest.TestCase):
 def _make(path: str) -> Any:
     def test(self: unittest.TestCase) -> None:
         chance, fields = random.Random(f"{SEED} {path}"), sorted(NUMERIC_FIELDS[path])
-        valid = {**answer(path, dict(EXAMPLES[path]))["record"]["defaults"], **EXAMPLES[path]}
+        try:
+            valid = {**answer(path, dict(EXAMPLES[path]))["record"]["defaults"], **EXAMPLES[path]}
+        except FeatureUnavailableError as error:
+            self.skipTest(str(error))
         wrong = []
         for _ in range(PAIRS):
             request = dict(EXAMPLES[path])

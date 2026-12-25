@@ -23,12 +23,13 @@ from functools import cache
 from hashlib import sha256
 from importlib import metadata as packages
 from math import isfinite
+from pathlib import Path
 from typing import Any
 
 from .errors import InputError
 
 __all__ = ["RECORD_SCHEMA", "UNCERTAINTY_SOURCES", "canonical_json", "contribution", "digest",
-           "environment", "result_record", "uncertainty_statement", "with_upstream"]
+           "environment", "result_record", "text_digest", "uncertainty_statement", "with_upstream"]
 
 RECORD_SCHEMA = "rpl-result-record/1"
 
@@ -118,6 +119,11 @@ def canonical_json(value: Any) -> bytes:
 def digest(value: Any) -> str:
     """SHA-256 of :func:`canonical_json` as 64 hexadecimal digits."""
     return sha256(canonical_json(value)).hexdigest()
+
+
+def text_digest(path: Path) -> str:
+    """SHA-256 of a text file, the same for the line ends of every system."""
+    return sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 @cache

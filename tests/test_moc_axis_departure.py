@@ -2,7 +2,7 @@
 import itertools
 import unittest
 from dataclasses import asdict, replace
-from math import inf, ldexp, nextafter, sqrt
+from math import inf, ldexp, nextafter, sqrt, ulp
 
 import mpmath as mp
 
@@ -253,7 +253,8 @@ class MocAxisDepartureAttacks(unittest.TestCase):
         from math import asin, tan
         axis=solve_moc_axis_point(incoming=MocFlowPoint(0.,tan(asin(.5)),2.,0.),
             axis_history=(MocFlowPoint(-1.,0.,2.0086363055731224,0.),MocFlowPoint(0.,0.,2.002154418338075,0.)))
-        self.assertEqual(axis.point,MocFlowPoint(1.,0.,2.,0.));self.assertEqual(axis.source_term_per_m,0.)
+        self.assertAlmostEqual(axis.point.x_m,1.,delta=4*ulp(1.));self.assertEqual(axis.point,MocFlowPoint(axis.point.x_m,0.,2.,0.))
+        self.assertAlmostEqual(axis.source_term_per_m,0.,places=15)
         r=self.solve(axis_result=axis,minus_parent=MocFlowPoint(1.,.01,2.,0.))
         self.assertEqual(r.solution_kind,'iterated_axis_departure')
         self.assertGreater(r.point.flow_angle_deg,0.)

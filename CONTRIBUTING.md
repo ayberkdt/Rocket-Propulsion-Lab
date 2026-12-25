@@ -6,7 +6,7 @@ Open an issue before a larger change, so that model, source and evidence are agr
 
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest -q -n auto --quick     # about a minute
+python -m pytest -q -n auto --quick     # without the files that take long: two minutes on two processors
 python -m pytest -q -n auto             # everything
 python -m ruff check . && python -m mypy
 ```
@@ -23,6 +23,7 @@ special purpose are optional extras in `pyproject.toml`.
 | A comparison with a measurement | Commit the declaration first, then calculate: [validation/README.md](validation/README.md). |
 | A reference | Add it to `docs/references.json` and run `python scripts/build_reference_index.py`. State honestly what was read. |
 | A sum of floating-point numbers | `math.fsum`, never the builtin `sum`: [NUMERICAL_POLICY.md](docs/NUMERICAL_POLICY.md). |
+| A test that compares calculated numbers | A tolerance of some units in the last place at least, because another machine rounds in another way. `PYTHONPATH=scripts/other_machine:src` [shows it](docs/NUMERICAL_POLICY.md#two-machines). |
 | The amount of work of a calculation | `python -m benchmarks check`; store a growth that is wanted with `python -m benchmarks count --write`. |
 
 ## What a model needs
