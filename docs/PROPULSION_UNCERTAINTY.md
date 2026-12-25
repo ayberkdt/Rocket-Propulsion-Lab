@@ -123,6 +123,9 @@ They are explicitly labelled screening sensitivities: they can miss nonlinear
 interactions and are not Sobol indices or evidence of causality.
 Constant input/output vectors have undefined coefficients, magnitudes and ranks
 (null fields with an explicit reason), rather than a misleading zero coefficient.
+An output counts as constant when its values differ by less than 1e-12 of their
+size. The final supply pressure is one if every sample empties the tank to its
+lower limit: what varies then is the rounding of the machine.
 
 The legacy mean-ci95 field names do not establish 95% coverage. In particular,
 LHS rows are dependent, so the IID formula is not a design-specific standard

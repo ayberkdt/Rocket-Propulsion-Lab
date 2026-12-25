@@ -283,7 +283,8 @@ def rank_sensitivity(inputs: Mapping[str, Sequence[float]], output: Sequence[flo
     SRRC is the coefficient of the regression of ``rank(y)`` on all input
     ranks scaled by ``sd(rank x_j)/sd(rank y)``. Regressions use modified
     Gram-Schmidt with reorthogonalization. A constant input gets ``None``
-    coefficients; collinear inputs give ``None`` PRCC and SRRC. When the
+    coefficients, and so does every input if the output varies by rounding only
+    (1e-12 of its size); collinear inputs give ``None`` PRCC and SRRC. When the
     other inputs reproduce the output ranks exactly (residual below 1e-9 of
     the output's rank spread), PRCC is ``0/0`` and is returned as ``None``
     with an ``output_determined_by_other_inputs`` warning.
@@ -424,7 +425,8 @@ def sobol_indices(model: Callable[[Mapping[str, float]], float], parameters: Seq
         If the parameters are empty or names repeat, or a count is outside
         its range.
     DomainError
-        If the model returns a non-finite value or a constant output.
+        If the model returns a non-finite value, or an output that is constant
+        up to rounding (1e-12 of its size).
 
     Notes
     -----
@@ -494,8 +496,6 @@ def sobol_indices(model: Callable[[Mapping[str, float]], float], parameters: Seq
         raise DomainError("The model output is constant up to rounding; Sobol indices are undefined.", code="constant_output")
     centre = fsum(y / magnitude for y in every) / len(every)
     spread = max(abs(y / magnitude - centre) for y in every)
-    if spread == 0.0:
-        raise DomainError("The model output is constant; Sobol indices are undefined.", code="constant_output")
 
     def normalized(values: Sequence[float]) -> list[float]:
         return [(y / magnitude - centre) / spread for y in values]

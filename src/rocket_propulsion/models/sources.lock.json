@@ -2296,7 +2296,7 @@
     162,
     164
    ],
-   "digest": "afb1df9d79f41433278e6166dd9f42f3e8422d8526c0518eb56aa3db6c88dc72"
+   "digest": "0e621dd86bf249abb60d27436b7a73de514b125e68e81f55482f5e821d2cd67e"
   },
   "transpiration-cooling": {
    "revision": 1,
@@ -2351,7 +2351,7 @@
     162,
     164
    ],
-   "digest": "b48ec267d6f10c11d317c8f933913aeec33f28caedd3f4a1a47ee818ad613dd9"
+   "digest": "33db15af1a8f8cab28a09f50a9d88e2c1f13e3d77ef8a8d9d2f8b96b7d995d80"
   },
   "variable-wall-layer": {
    "revision": 1,

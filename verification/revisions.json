@@ -786,5 +786,14 @@
    "water-pressure-entropy",
    "water-volume-energy"
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "decision": "kept",
+  "reason": "An unreachable check was removed and docstrings were completed",
+  "models": [
+   "transient-uncertainty",
+   "uncertainty"
+  ]
  }
 ]
